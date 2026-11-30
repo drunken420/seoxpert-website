@@ -20,7 +20,7 @@ const upd = Astro.url.pathname === '/case-studies/' ? undefined : updated[Astro.
   <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">{ms ? 'Laman utama' : 'Home'}</a><span aria-hidden="true">/</span><span aria-current="page">{crumb}</span></nav>
   {upd && <p class="phupd">{ms ? 'Dikemas kini' : 'Updated'} <time datetime={upd}>{ms ? tarikh(upd) : niceDate(upd)}</time></p>}
-  <div class="pgrid">
+  <div class:list={['pgrid', !art && 'solo']}>
     <div class="ptext">
       <p class="krow">{brand && <span class="xp">{brand}</span>}<span class="kicker">{kicker}</span></p>
       <h1><slot name="title" /></h1>
