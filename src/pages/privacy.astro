@@ -56,7 +56,7 @@ const toc = [
   ['keep', 'How long do we keep it?'], ['safe', 'How do we keep it safe?'], ['rights', 'What are your rights?'], ['changes', 'Will this policy change?'], ['contact-us', 'How do I contact you?'],
 ];
 ---
-<Base title={`Privacy Policy: How ${biz} Uses Your Data`} description={`What personal data ${biz} collects on ${web} and our dashboards, why, who it is shared with, cookies and how to see, correct or stop the use of your data.`} path={path} crumb="Privacy policy">
+<Base title={`Privacy Policy: How ${biz} Uses Your Data`} description={`What personal data ${biz} collects on ${web} and our dashboards, why, who it is shared with, cookies and how to see, correct or stop the use of your data.`} path={path} crumb="Privacy policy" alternates={[{ lang: 'en', path: '/privacy/' }, { lang: 'ms', path: '/privasi/' }]}>
 <main id="main">
 <PageHero kicker="Privacy policy" crumb="Privacy policy" word="Privacy">
   <Fragment slot="title">How we use <em>your personal data</em>.</Fragment>
@@ -66,6 +66,7 @@ const toc = [
 
 <section class="solid band"><div class="wrap">
   <div class="prose">
+    <p lang="ms"><a href="/privasi/" hreflang="ms">Baca dasar privasi ini dalam Bahasa Melayu</a></p>
     <div class="note"><h3>Draft for review</h3><p><span class="ph">[DRAFT]</span> This page is waiting for final approval before it goes live. This is not legal advice. A lawyer can check it.</p></div>
     <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
 

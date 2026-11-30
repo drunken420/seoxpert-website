@@ -3,9 +3,11 @@
 // brand = which product name to show as a pill next to the kicker; art = which picture (see HeroArt.astro);
 // word = the big outlined word that drifts behind the banner (decoration only).
 import HeroArt from './HeroArt.astro';
-import { updated, niceDate } from '../data/updated';
-interface Props { kicker: string; crumb: string; brand?: 'XpertForge' | 'XpertCore' | 'XpertRank' | 'XpertLab' | 'XpertAdvice' | 'XpertInsight' | 'XpertForesight'; art?: string; word?: string }
-const { kicker, crumb, brand, art, word } = Astro.props;
+import { updated, niceDate, tarikh } from '../data/updated';
+// lang 'ms' (only /privasi/, W-88 2026-11-30) shows the breadcrumb and "Updated" line in Malay.
+interface Props { lang?: 'en' | 'ms'; kicker: string; crumb: string; brand?: 'XpertForge' | 'XpertCore' | 'XpertRank' | 'XpertLab' | 'XpertAdvice' | 'XpertInsight' | 'XpertForesight'; art?: string; word?: string }
+const { kicker, crumb, brand, art, word, lang = 'en' } = Astro.props;
+const ms = lang === 'ms';
 // "Updated" line under the breadcrumbs (the Case studies page shows its own date in the text).
 const upd = Astro.url.pathname === '/case-studies/' ? undefined : updated[Astro.url.pathname];
 ---
@@ -16,8 +18,8 @@ const upd = Astro.url.pathname === '/case-studies/' ? undefined : updated[Astro.
     {[0, 1, 2, 3, 4, 5, 6].map((i) => <i class="phpet" style={`--i:${i}`}></i>)}
   </div>
   <div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{crumb}</span></nav>
-  {upd && <p class="phupd">Updated <time datetime={upd}>{niceDate(upd)}</time></p>}
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">{ms ? 'Laman utama' : 'Home'}</a><span aria-hidden="true">/</span><span aria-current="page">{crumb}</span></nav>
+  {upd && <p class="phupd">{ms ? 'Dikemas kini' : 'Updated'} <time datetime={upd}>{ms ? tarikh(upd) : niceDate(upd)}</time></p>}
   <div class="pgrid">
     <div class="ptext">
       <p class="krow">{brand && <span class="xp">{brand}</span>}<span class="kicker">{kicker}</span></p>

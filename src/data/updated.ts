@@ -37,3 +37,7 @@ export const pageType: Record<string, string> = {
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const niceDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${months[m - 1]} ${y}`; };
+
+// The same date in Malay, for /privasi/ (W-88, 2026-11-30): "30 November 2026".
+const bulan = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+export const tarikh = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${bulan[m - 1]} ${y}`; };

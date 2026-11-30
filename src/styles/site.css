@@ -716,3 +716,5 @@ main :where(p,li,dd,figcaption,td,small) a:where(:not([class])):hover{text-decor
 .suite .stafter .more{margin:12px auto 0;white-space:nowrap}
 /* chat header privacy link (W-88, 2026-11-30) */
 .cp-head small a{color:#e6d6fa;text-underline-offset:2px}
+/* footer "Bahasa Melayu" link next to Privacy policy (W-88, 2026-11-30) */
+.foot nav a.fsm{font-size:13px;opacity:.85}
