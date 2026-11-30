@@ -132,6 +132,15 @@ export function mailKey(ev, who, m = {}) {
   return `sx-${checkout ? o.id || ev.id : ev.id}-${what}-${who}`.slice(0, 256);
 }
 
+/** Resend's 409 answers (https://resend.com/docs/dashboard/emails/idempotency-keys): only "invalid_idempotent_request" means an
+ *  email with this key was already accepted. "concurrent_idempotent_requests" (the first one is still being sent) or any
+ *  other 409 is NOT a success: answer 500 so Stripe tries again. */
+export async function alreadySent(res) {
+  if (!res || res.status !== 409) return false;
+  const j = await res.clone().json().catch(() => ({}));
+  return j && j.name === 'invalid_idempotent_request';
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.text();
   if (!(await verify(body, request.headers.get('stripe-signature'), String(env.STRIPE_WEBHOOK_SECRET || '').trim()))) return new Response('bad signature', { status: 400 });
@@ -168,15 +177,18 @@ async function handle(ev, env) {
   const html = paymentMail(ev, m);
   // If the email fails, Stripe still has the payment; answer 500 so Stripe tries this message again later.
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'team', m) }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
-  // 409 = Resend already accepted an email with this key (an earlier delivery of the same order): treat it as sent.
-  if (!r.ok && r.status !== 409) return new Response('mail failed', { status: 500 });
+  // A 409 "invalid_idempotent_request" = Resend already accepted this email (an earlier delivery of the same order): treat it as sent.
+  if (!r.ok && !(await alreadySent(r))) return new Response('mail failed', { status: 500 });
   // The buyer's own email (order-mail.js), only after ours went out, so a Stripe retry never sends it twice.
   const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(ev.data.object, { invited }) : null;
   if (om) {
     // Our email went out first. A temporary failure (network, 429, 5xx) answers 500 so Stripe tries again: our email is then a
     // 409 (already sent) and only the buyer's email is tried again. A 409 here means the buyer email already went out.
     let b; try { b = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'buyer', m) }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { return new Response('buyer mail failed', { status: 500 }); }
-    if (!b.ok && b.status !== 409 && (b.status === 429 || b.status >= 500)) return new Response('buyer mail failed', { status: 500 });
+    if (!b.ok && !(await alreadySent(b))) {
+      if (b.status === 409 || b.status === 429 || b.status >= 500) return new Response('buyer mail failed', { status: 500 });
+      console.log(`Buyer email not sent (${b.status}) for ${ev.data.object.id}: send it by hand`); // a permanent error: retrying won't help
+    }
   }
   return new Response('ok');
 }

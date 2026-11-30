@@ -85,7 +85,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
         if (insight === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
-      if (String(url).includes('resend.com') && mailAnswer) { const k = mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length); if (k) return new Response('{}', { status: k }); }
+      if (String(url).includes('resend.com') && mailAnswer) { const k = mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length); if (k) return new Response(JSON.stringify({ name: k.name || '' }), { status: k.status || k }); }
       return new Response('{}', { status: 200 });
     };
     console.log = () => {};
@@ -158,9 +158,19 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
   // Resend answers (2026-11-30 review): 409 on our team email = already sent -> the buyer email still goes out, answer 200;
   // a 503 on the buyer email -> answer 500 so Stripe tries again.
-  mailAnswer = (o, n) => (n === 1 ? 409 : 0);
+  const done409 = { status: 409, name: 'invalid_idempotent_request' }, busy409 = { status: 409, name: 'concurrent_idempotent_requests' };
+  mailAnswer = (o, n) => (n === 1 ? done409 : 0);
   const r409 = await run(session('build', { payment_status: 'paid' }));
-  want(r409.status === 200 && mails(r409).length === 2, `a 409 on the team email should still send the buyer email (status ${r409.status}, ${mails(r409).length} emails)`);
+  want(r409.status === 200 && mails(r409).length === 2, `an "already sent" 409 on the team email should still send the buyer email (status ${r409.status}, ${mails(r409).length} emails)`);
+  mailAnswer = (o, n) => (n === 1 ? busy409 : 0);
+  const rBusyT = await run(session('build', { payment_status: 'paid' }));
+  want(rBusyT.status === 500, `a "still sending" 409 on the team email must answer 500 so Stripe retries (got ${rBusyT.status})`);
+  mailAnswer = (o, n) => (n === 2 ? busy409 : 0);
+  const rBusyB = await run(session('build', { payment_status: 'paid' }));
+  want(rBusyB.status === 500, `a "still sending" 409 on the buyer email must answer 500 (got ${rBusyB.status})`);
+  mailAnswer = (o, n) => (n === 2 ? done409 : 0);
+  const rDoneB = await run(session('build', { payment_status: 'paid' }));
+  want(rDoneB.status === 200, `an "already sent" 409 on the buyer email should answer 200 (got ${rDoneB.status})`);
   mailAnswer = (o, n) => (n === 2 ? 503 : 0);
   const r503 = await run(session('build', { payment_status: 'paid' }));
   want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
