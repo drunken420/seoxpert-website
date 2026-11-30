@@ -28,6 +28,7 @@ Copied from the workspace file `C:\Websites\seoxpert\business\AGENTS.md` (Suhen 
 - Customer emails signed "The Founder, SEOXpert". Never name outside tools (Ubersuggest, DataForSEO, the AI provider) to customers.
 - Never use the old phone number or the Ara Damansara address. English only.
 - Never invent clients, reviews, results or prices: use `[PLACEHOLDER]` and ask.
+- Examples are called "example" (e.g. "example dashboard", "an example bakery"). Never say "made up", "made-up", "fictional" or "not a real business" anywhere on the website (Suhen 2026-11-30: "dont say made up business or not real anywhere on the website or dashboard or presentation just say example dashboard"). For our own real numbers say "Real numbers only" (Suhen picked it on a card). `npm test` fails on these words.
 - Never promise rankings. The only exception is the exact money-back promise: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."
 
 ### How to test

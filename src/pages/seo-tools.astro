@@ -90,7 +90,7 @@ const pf = pageFaq(['What is XpertForesight?', 'Who is XpertForesight for?', 'Is
 <section id="tools" class="solid tint band"><div class="wrap">
   <span class="eyebrow rv">Inside XpertForesight</span>
   <h2 class="rv">Which SEO tools are inside XpertForesight?</h2>
-  <p class="sub rv">Real screens from XpertForesight, shown with example data for a made-up bakery. Yours shows your own websites and searches.</p>
+  <p class="sub rv">Real screens from XpertForesight, shown with example data. Yours shows your own websites and searches.</p>
   <div class="work appwork">
     {tools.map((t) => <article class="workcard fsglow rv" id={t.id}>
       <figure class="pshot"><div class="xiwbar" aria-hidden="true"><i></i><i></i><i></i><span>foresight.seoxpert.my/<b>{t.path}</b></span></div><img src={`/img/${t.shot === 'home' ? 'fs-shot2' : 'fs-shot'}-${t.shot}.webp`} srcset={`/img/${t.shot === 'home' ? 'fs-shot2' : 'fs-shot'}-${t.shot}-720.webp 720w, /img/${t.shot === 'home' ? 'fs-shot2' : 'fs-shot'}-${t.shot}.webp 1200w`} sizes="(max-width: 900px) 94vw, 620px" width="1200" height="750" loading="lazy" decoding="async" alt={t.alt} /></figure>
