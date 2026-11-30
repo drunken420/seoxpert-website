@@ -824,7 +824,7 @@ html.payon .pksum [data-sum=send]{background:transparent;color:#fff;box-shadow:i
   .cmpsay .cmptab tbody th:first-child{display:block;position:static;width:auto;min-width:0;max-width:none;background:none;box-shadow:none;padding:0 0 4px;border:0;color:var(--ink);font-weight:700}
   .cmpsay .cmptab td{display:block;border:0;border-radius:14px;padding:10px 14px;margin-top:8px;background:#f7f2fc}
   .cmpsay .cmptab td.hot{background:rgba(123,24,193,.07)}
-  .cmpsay .cmptab td::before{content:attr(data-col);display:block;font:600 11.5px/1.2 var(--f-b);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .cmpsay .cmptab td::before{content:attr(data-col);display:block;font:600 11.5px/1.2 var(--f-b);color:#6a5e7b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
   .cmpsay .cmptab td.hot::before{color:var(--acc)}
 }
 .pshot.sm{margin-top:28px;transform:none;box-shadow:0 30px 60px -30px rgba(74,14,120,.45),0 0 0 1px var(--line)}
@@ -930,3 +930,36 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 .pkterms{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-size:13.5px;line-height:1.5;color:#e6d6fa}
 .pkterms:empty{display:none}.pkterms b{color:#fff}
 .pksubline{display:block;margin-top:8px;font-weight:600;color:var(--acc)}
+/* SEO packages short answer + price table (/seo-packages-malaysia/ #prices, SEO round 3, 2026-11-30): the answer AI tools
+   and Google can quote, then one row per package. On phones each package is a card with its four prices in a 2 x 2 grid. */
+.pshort{background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);color:#fff;border-radius:22px;padding:24px 26px;margin-top:22px}
+.pshort p{max-width:62em}
+.pshort b{font:600 13px/1 var(--f-m);color:#d9b8ff;letter-spacing:.04em;text-transform:uppercase}
+.pshort p{margin:10px 0 0;font-size:18.5px;line-height:1.55}
+.pxgrid .cmptab td{text-align:center}
+.pxgrid .cmptab thead th:not(:first-child){text-align:center}
+.pxgrid .cmptab tbody th small{display:block;margin-top:5px;font:600 12px/1 var(--f-b);color:var(--mute)}
+.pxgrid .cmptab td b{font:700 17px/1.2 var(--f-d)}
+@media (min-width:701px) and (max-width:1000px){.pxgrid .cmptab thead th{font-size:15px;line-height:1.2}}
+.pxnote{margin:16px 0 0;max-width:62em;font-size:15px;line-height:1.55;color:var(--soft)}
+@media (max-width:700px){
+  .pshort{padding:20px}.pshort p{font-size:17px}
+  .pxgrid .cmptab tr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pxgrid .cmptab tbody th:first-child{grid-column:1/-1}
+  .pxgrid .cmptab td{margin-top:0;text-align:left}
+}
+/* Sub-questions and lists inside the SEO expert column (/seo-services-malaysia/ #seo-expert, 2026-11-30) */
+#seo-expert .prose h3{font:700 21px/1.3 var(--f-d);letter-spacing:-.01em;color:var(--ink);margin:30px 0 12px}
+#seo-expert .prose ul{margin:0 0 18px;padding-left:1.2em}
+#seo-expert .prose li{margin:0 0 10px;line-height:1.55}
+#seo-expert .prose li::marker{color:var(--acc)}
+#seo-expert .prose li b{color:var(--ink)}
+.pxgrid .cmptab tbody th.hot{background:linear-gradient(180deg,rgba(123,24,193,.07),rgba(123,24,193,.04))}
+@media (max-width:700px){.pxgrid .cmptab tbody th.hot{background:none;color:var(--acc)}}
+/* A .prose column inside a dark band (/seo-packages-malaysia/ "Already have a website?", fixed 2026-11-30 after Suhen: "its hard
+   to read this layer"): light text and links like .dark .sub, so they pass AA everywhere on the gradient. Checked by
+   scripts/check-contrast.mjs in npm test. */
+.dark .prose{color:#cbbbe2}
+.dark .prose a{color:#f1e6ff;text-decoration-color:rgba(241,230,255,.55)}
+.dark .prose a:hover{color:#fff;text-decoration-color:#fff}
+.dark .prose b,.dark .prose strong{color:#fff}

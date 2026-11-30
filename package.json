@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/fluid-html.mjs && node scripts/squash.mjs && node scripts/obfuscate.mjs && node scripts/version-js.mjs",
     "preview": "astro preview",
-    "test": "npm run build && node scripts/check-site.mjs"
+    "test": "npm run build && node scripts/check-site.mjs && node scripts/check-contrast.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
