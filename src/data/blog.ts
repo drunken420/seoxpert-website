@@ -165,7 +165,7 @@ export const posts: Post[] = [
     // competitor research and analysis 590, competitor analysis example(s) 70 (25), competitor analysis template / format 50 (14),
     // seo competitor analysis / competitor analysis seo 40, seo tools for competitor analysis 30, what is competitor analysis 30,
     // how to do competitor analysis 20 (56), keyword competitor analysis 20 (66). No numbers are shown on the page.
-    // The worked example is a made-up bakery with no figures. The "set aside" list mirrors realRivals() in xpertinsight lib/foresight.js.
+    // The worked example is an example bakery with no figures. The "set aside" list mirrors realRivals() in xpertinsight lib/foresight.js.
     // XpertForesight has no backlink tool: never say it does. Competitor tracking in XpertRank is Plus and up (`locked` in packages.ts).
     slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'pick', date: '2026-11-19', updated: '2026-11-30',
     h1: 'SEO competitor analysis: a step by step guide (with a template)',
