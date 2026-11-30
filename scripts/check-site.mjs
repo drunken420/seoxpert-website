@@ -5,6 +5,10 @@ import path from 'node:path';
 const dist = 'dist';
 // Old launch offer terms (Suhen 2026-11-20): hosting is 6 months (was 1 year), free fixes 14 days (was 30).
 const offerOld = [/\b(1|one|a) year (of )?free (high speed )?(cloud )?hosting/i, /\byear free (cloud )?hosting/i, /\b(30|thirty) days of free fix/i];
+// Suhen 2026-11-30: the editing dashboard for handed-over websites is not built, so no page, llms.txt, chat.json or order email
+// may promise one (or a CMS, or a login to edit the website). editPromises() lets denials and the XpertInsight dashboard through.
+// Build time only, on our own text: the live chat never runs this heuristic (it relies on its rules 3 and 16).
+const { editPromises } = await import('./edit-promises.mjs');
 // Suhen 2026-11-30: "dont say made up business or not real anywhere ... just say example": examples are "example", never made up / fictional / not a real business.
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords];
@@ -17,6 +21,7 @@ for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
+  for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   if (title.length < 20 || title.length > 65) fail(p, `title is ${title.length} characters (want 20 to 65)`);
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
@@ -35,6 +40,7 @@ for (const p of pages) {
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
+for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
 
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
@@ -70,6 +76,28 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     if (got !== want) fail(fsPage, `the SoftwareApplication Offers should be priced ${want} (got ${got || 'none'})`);
   }
 }
+// Editing dashboard check (scripts/edit-promises.mjs, Suhen 2026-11-30): promises must be caught, honest lines must pass.
+// Only sentences the heuristic really handles are listed here.
+{
+  const promise = ['Without XpertRank, you get a simple editing dashboard.', 'Log in to a dashboard to edit your website.', 'You can edit it yourself in a dashboard.', 'Your website comes with a CMS.', 'It has a content management system, so you can change your own text.', 'We hand it over with an admin panel.', "There's no need for a developer: our admin panel lets you change it.", 'Not every site needs it, but yours comes with a CMS.', "Not to worry: you'll get a CMS.", 'We give you a login to edit your website', 'You can log in and edit your website yourself', 'Your report dashboard lets you edit your website', 'No coding skills are needed to use the CMS we include', 'With XpertInsight you can log in and edit your website yourself'];
+  const honest = ['We do not provide an editing dashboard.', 'There is no editing dashboard or CMS: without XpertRank, changes are made by you or by a developer you choose.', 'Your XpertInsight dashboard shows how your website is doing, and you can refresh it yourself every week.', 'Log in to your dashboard to see your monthly report.', 'Without XpertRank, changes are made by you or by a developer you choose.', 'An editing dashboard is not included.', "A CMS isn't part of it.", 'The editing dashboard is not built yet.', 'Instead of an editing dashboard, changes are made by you or a developer you choose.', 'A headless CMS is not used.', 'Your XpertInsight dashboard shows your keywords', 'We do not provide an editing dashboard, CMS or admin panel', 'Log in to see ranking updates and update your account details'];
+  for (const x of promise) if (!editPromises(x).length) fail('edit-promises.mjs', `missed an editing dashboard or CMS promise: "${x}"`);
+  for (const x of honest) if (editPromises(x).length) fail('edit-promises.mjs', `flagged an honest sentence: "${x}"`);
+}
+
+// Order email (functions/api/order-mail.js, Suhen 2026-11-30): a paid build email states the hand-over from packages.ts and never
+// promises an editing dashboard or CMS.
+{
+  const { orderMail } = await import('../functions/api/order-mail.js');
+  const { build, buyer } = await import('../src/data/packages.ts');
+  const m = orderMail({ id: 'cs_test_handover', created: 1764460800, metadata: { kind: 'build', item: build.tiers[0].id }, customer_details: { email: 'buyer@example.com', name: 'Test Buyer' }, amount_total: build.tiers[0].rm * 100, amount_subtotal: build.tiers[0].rm * 100, currency: 'myr' });
+  if (!m) fail('order-mail.js', 'a paid Starter build email did not render');
+  else {
+    if (!m.text.includes(buyer.handover)) fail('order-mail.js', 'the build email does not carry the hand-over words from packages.ts');
+    for (const x of editPromises(m.html.replace(/<style[\s\S]*?<\/style>/g, ' ') + ' ' + m.text)) fail('order-mail.js', `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
+  }
+}
+
 // Stripe webhook (functions/api/stripe-webhook.js, 2026-11-21): signed test events with a stand-in fetch, nothing leaves this PC.
 // Build orders go to /hooks/paid, failed payments and cancellations to /hooks/event (ids only), other events nowhere,
 // and a dashboard that is down or slow never changes the answer or the team email.

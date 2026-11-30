@@ -1,7 +1,8 @@
 ---
 import { site, whatsappLink, emailLink, ways } from '../config';
-interface Props { title?: string; text?: string }
-const { title = 'Tell us about your business. We will take it from there.', text = `${ways}. No pressure, just honest insight.` } = Astro.props;
+// email / chat: optional button labels (only /privasi/ uses them, in Malay; W-88 2026-11-30). WhatsApp stays English.
+interface Props { title?: string; text?: string; email?: string; chat?: string }
+const { title = 'Tell us about your business. We will take it from there.', text = `${ways}. No pressure, just honest insight.`, email = 'Email us', chat = 'Chat now' } = Astro.props;
 ---
 <section id="talk" class="talk band"><div class="wrap"><div class="frame rv">
   <i class="fl" style="--x:8%;--y:18%;--s:54px;--t:7s"></i><i class="fl" style="--x:86%;--y:22%;--s:38px;--t:9s"></i><i class="fl" style="--x:16%;--y:72%;--s:30px;--t:8s"></i><i class="fl" style="--x:78%;--y:70%;--s:60px;--t:10s"></i><i class="fl" style="--x:50%;--y:8%;--s:22px;--t:6s"></i>
@@ -9,7 +10,7 @@ const { title = 'Tell us about your business. We will take it from there.', text
   <p>{text}</p>
   <div class="ways">
     {site.whatsapp && <a class="btn" href={whatsappLink}>WhatsApp us</a>}
-    {emailLink ? <a class={site.whatsapp ? 'btn line' : 'btn'} href={emailLink}>Email us</a> : <a class="btn line" href="/contact/">Email us</a>}
-    <button class="btn line" type="button" data-chat-open>Chat now</button>
+    {emailLink ? <a class={site.whatsapp ? 'btn line' : 'btn'} href={emailLink}>{email}</a> : <a class="btn line" href="/contact/">{email}</a>}
+    <button class="btn line" type="button" data-chat-open>{chat}</button>
   </div>
 </div></div></section>
