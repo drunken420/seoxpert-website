@@ -15,14 +15,14 @@ import Packages from '../components/Packages.astro';
 import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, fmt, fmtOther, px, offersLd, offerOn, rankNote } from '../data/packages';
+import { care, fmt, fmtOther, px, offersLd, offerOn, rankNote, rankLaunch } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 const [basic, , , elite] = care.tiers;
 const promise = "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.";
 const pf = pageFaq(['How much do SEO services cost in Malaysia?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Is XpertRank an SEO service?', 'How is XpertRank different from an SEO agency?', 'What does an SEO expert do?', 'Will a real SEO expert work on my website?', 'Is there a money-back promise?', 'Can you guarantee first page on Google?', 'How long before I see results?', 'Can you look after a website built by someone else?']);
-const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-services-malaysia/`, areaServed: areaLd, description: 'XpertRank, our expert SEO service for websites built by SEOXpert: keyword tracking, on page and technical SEO, new blog posts every month, AI search (LLM) optimisation and a live XpertInsight dashboard, with high speed cloud hosting included.', offers: offersLd(care) }, pf.ld];
+const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-services-malaysia/`, areaServed: areaLd, description: `XpertRank, our expert SEO service for any website: keyword tracking, on page and technical SEO, new blog posts every month, AI search (LLM) optimisation and a live XpertInsight dashboard. The listed monthly prices are for websites SEOXpert builds, which also get high speed cloud hosting and the money-back promise; for a website built elsewhere XpertRank costs ${fmtOther(basic)} to ${fmtOther(elite)} a month.`, offers: offersLd(care) }, pf.ld];
 ---
-<Base title="SEO Services Malaysia: SEO Agency for Google and AI | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia: XpertRank from ${fmt(basic)} a month for websites we build, with a money-back promise, or ${fmtOther(basic)} for existing websites. Done by SEO experts.`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
+<Base title="SEO Services Malaysia: SEO Agency for Google and AI | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia by SEO experts: XpertRank from ${fmt(basic)} a month for websites we build (${rankLaunch() ? 'launch price, ' : ''}money-back promise) or ${fmtOther(basic)} for existing websites.`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="SEO services" brand="XpertRank" art="seo" crumb="SEO services" word="SEO">
   <Fragment slot="title">SEO services in Malaysia, <em>built into your website</em>.</Fragment>
@@ -100,14 +100,14 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
   <div class="stick">
     <span class="eyebrow rv">An SEO expert and consultant, not a call centre</span>
     <h2 class="rv">Looking for an SEO expert in Malaysia?</h2>
-    <p class="sub rv">Talk to the SEO experts who do the work, not a salesperson.</p>
+    <p class="sub rv">Talk to the SEO experts who do the work.</p>
   </div>
   <div class="prose">
     <p class="rv"><b>SEOXpert is founder led.</b> Your SEO is planned and overseen by our founder, after more than 7 years of hands-on SEO, and done in house by our own team, with no outsourcing and no white labelling. You talk to the people who do the work.</p>
     <p class="rv">Like a good SEO consultant, we start with research: the <a href="/blog/keyword-research-seo-malaysia/">keywords your customers type</a>, how hard each one is, and which ones your website can realistically win. We do it with XpertForesight, the <a href="/seo-tools/">SEO research tool</a> we built ourselves. Then, unlike most consultants, our SEO experts do the work themselves, every month, and show it in your <a href="/website-report-dashboard/">XpertInsight dashboard</a>.</p>
     <h3 class="rv">What do our SEO experts do for you?</h3>
     <ul class="rv">
-      <li>Choose your target keywords, then plan and improve one page for each search.</li>
+      <li>Choose your target keywords, group related searches and improve the page that best answers them.</li>
       <li>Fix what makes your website hard for Google and AI tools to read, from the weekly <a href="/seo-audit-malaysia/">technical SEO audit</a>.</li>
       <li>Write new SEO blog posts that answer the questions your customers ask.</li>
       <li>Check your Google positions every week and what AI tools say about you every month.</li>
