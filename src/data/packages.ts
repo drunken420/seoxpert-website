@@ -59,20 +59,21 @@ export const build = {
   tiers: [
     // `time` = how long the build usually takes, counted from the day we have the client's details (Suhen 2026-11-19: "give realistic ones").
     { id: 'starter', name: 'XpertForge Starter', rm: 799, usd: 199, rmNew: 1199, usdNew: 279, time: '1 to 2 weeks', for: 'For a first website', start: 'A complete website with the six extras every build gets', short: '7 pages in total: up to 5 website pages and 2 blog posts', rows: ['<b>7 pages in total</b>', 'Up to <b>5</b> website pages and <b>2</b> blog posts at launch', '<b>2</b> revision rounds'], free: `1 month of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
-    { id: 'business', name: 'XpertForge Business', rm: 1499, usd: 349, rmNew: 1999, usdNew: 449, time: '2 to 3 weeks', for: 'For a growing business', hot: true, up: 'Double the pages of Starter, at a lower price per page', short: '15 pages in total: up to 10 website pages and 5 blog posts', rows: ['<b>15 pages in total</b>', 'Up to <b>10</b> website pages and <b>5</b> blog posts at launch', '<b>3</b> revision rounds'], free: `2 months of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
-    { id: 'growth', name: 'XpertForge Growth', rm: 2499, usd: 549, rmNew: 2999, usdNew: 699, time: '4 to 6 weeks', for: 'For a bigger website', up: 'Double the pages and blog posts of Business, at our lowest price per page', short: '30 pages in total: up to 20 website pages and 10 blog posts', rows: ['<b>30 pages in total</b>', 'Up to <b>20</b> website pages and <b>10</b> blog posts at launch', '<b>3</b> revision rounds'], free: `4 months of XpertRank Plus free, plus ${hostMonths} months of free high speed cloud hosting` },
+    { id: 'business', name: 'XpertForge Business', rm: 1499, usd: 349, rmNew: 1999, usdNew: 449, time: '1 to 2 weeks', for: 'For a growing business', hot: true, up: 'Double the pages of Starter, at a lower price per page', short: '15 pages in total: up to 10 website pages and 5 blog posts', rows: ['<b>15 pages in total</b>', 'Up to <b>10</b> website pages and <b>5</b> blog posts at launch', '<b>3</b> revision rounds'], free: `2 months of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
+    { id: 'growth', name: 'XpertForge Growth', rm: 2499, usd: 549, rmNew: 2999, usdNew: 699, time: '2 to 4 weeks', for: 'For a bigger website', up: 'Double the pages and blog posts of Business, at our lowest price per page', short: '30 pages in total: up to 20 website pages and 10 blog posts', rows: ['<b>30 pages in total</b>', 'Up to <b>20</b> website pages and <b>10</b> blog posts at launch', '<b>3</b> revision rounds'], free: `4 months of XpertRank Plus free, plus ${hostMonths} months of free high speed cloud hosting` },
   ] as Tier[],
 };
 
 /** Buyer answers (Suhen 2026-11-19, after the customer review): build times, the domain name, hosting after launch, changes after launch,
     who owns what, and what happens after paying. One place, used by the FAQ (faq-more.ts), the package cards, /packages/, /website-design/,
     /paid/, llms.txt and the chat facts (chat-ai.js). Times are usual times, never a promise. "No admin login" is only ever about websites we
-    build AND manage with XpertRank; a website we hand over gets a simple editing dashboard (with a login). */
+    build AND manage with XpertRank. The editing dashboard is not built (Suhen 2026-11-30), so never promise one: without XpertRank,
+    changes are made by the client or a developer they choose. */
 const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
 const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
 export const buyer = {
-  /** "Starter usually takes 1 to 2 weeks, Business 2 to 3 weeks and Growth 4 to 6 weeks" */
+  /** "Starter usually takes 1 to 2 weeks, Business 1 to 2 weeks and Growth 2 to 4 weeks" (Suhen 2026-11-30) */
   times: `${shortName(bStarter)} usually takes ${bStarter.time}, ${shortName(bBusiness)} ${bBusiness.time} and ${shortName(bGrowth)} ${bGrowth.time}`,
   from: 'counted from the day we have your details: your business information, your logo and photos (or we use good stock photos)',
   revision: 'Each revision round usually takes 2 to 3 working days once we have your feedback.',
@@ -83,10 +84,13 @@ export const buyer = {
   hosting: offerOn()
     ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
     : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.',
-  handover: 'Without a paid XpertRank plan, we hand your website over to the hosting of your choice, with a simple editing dashboard, and guide you through the move. The new hosting is at your own cost.',
+  // Suhen 2026-11-30 (GPT-6.2 review): the hand-over comes AFTER any free hosting included with the website ends, never the day XpertRank stops.
+  handover: 'Without a paid XpertRank plan, we hand your website over when any free hosting included with it ends, and guide you through the move to the hosting of your choice. The new hosting is at your own cost.',
+  /** For places that show the hand-over without buyer.hosting before it. Empty once the launch offer has ended. */
+  stopNote: offerOn() ? `If you stop XpertRank during the ${hostMonths} free hosting months of the launch offer, your hosting still runs until they end.` : '',
   /** "14 days of free fixes after launch" (Suhen 2026-11-20, was 30 days) */
   fixes: `${fixDays} days of free fixes after launch`,
-  edits: 'With XpertRank, our team makes the changes for you. Without XpertRank, we hand your website over with a simple editing dashboard, so you can change your own content, on the hosting you prefer.',
+  edits: 'With XpertRank, our team makes the changes for you. Without XpertRank, changes are made by you or by a developer you choose.',
   owner: 'Your content, your data and your domain name are yours. If you stop working with us, we hand over your website or web app so you can host it wherever you like.',
   /** What happens after paying for a website build, in order (the /packages/ list, /paid/ and the FAQ). */
   steps: [] as { t: string; d: string }[],
@@ -122,7 +126,7 @@ export const care = {
 };
 
 /** XpertRank Trial: try XpertRank for 14 days (Suhen 2026-11-13: RM25 or US$5). The price after the launch offer is not decided; it stays RM25 until Suhen says otherwise. */
-export const trial: Tier & { days: number } = { id: 'trial', kw: 5, name: 'XpertRank Trial', rm: 25, usd: 5, rmNew: 25, usdNew: 5, days: 14, for: 'Try XpertRank first', short: 'XpertRank for 14 days, with your own XpertInsight dashboard, 5 keywords tracked, a technical SEO audit of up to 20 pages and 1 dashboard refresh. Your XpertRecap PDF carries a light watermark during the trial. AI answer checks and backlink checks come with the paid plans, and so does the money-back promise on websites we build. Choose a paid XpertRank plan after your trial and the trial price comes off your first month', rows: ['<b>14 days</b> of XpertRank', 'Your own <b>XpertInsight</b> dashboard', '<b>5</b> keywords tracked', 'Technical SEO audit of up to <b>20</b> pages', '<b>1</b> dashboard refresh', 'XpertRecap PDF with a light watermark', 'No AI answer checks or backlink checks'] };
+export const trial: Tier & { days: number } = { id: 'trial', kw: 5, name: 'XpertRank Trial', rm: 25, usd: 5, rmNew: 25, usdNew: 5, days: 14, for: 'Try XpertRank first', short: 'XpertRank for 14 days, with your own XpertInsight dashboard, 5 keywords tracked, a technical SEO audit of up to 20 pages and 1 dashboard refresh. Your XpertRecap PDF carries a light watermark during the trial. AI answer checks and backlink checks come with the paid plans, and so does the money-back promise on websites we build. Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard, and the price of your paid Trial comes off your first subscription payment, monthly or yearly', rows: ['<b>14 days</b> of XpertRank', 'Your own <b>XpertInsight</b> dashboard', '<b>5</b> keywords tracked', 'Technical SEO audit of up to <b>20</b> pages', '<b>1</b> dashboard refresh', 'XpertRecap PDF with a light watermark', 'No AI answer checks or backlink checks'] };
 
 /** A monthly billing period for an Offer in structured data (P1M, UN/CEFACT unit MON). Never on a one-off price (Trials, builds). */
 const monthlyLd = (rm: number) => ({ priceSpecification: { '@type': 'UnitPriceSpecification', price: rm, priceCurrency: 'MYR', billingDuration: 'P1M', unitCode: 'MON' } });
@@ -175,7 +179,7 @@ const FS_PRICES: Record<string, { rm: number; usd: number }> = {
   'XpertForesight Elite': { rm: 999, usd: 229 },
 };
 const FS_TRIAL = 'XpertForesight Trial';
-const FS_TRIAL_PRICE = { RM: 25, USD: 5 }; // once, for 14 days, taken off the first paid month
+const FS_TRIAL_PRICE = { RM: 25, USD: 5 }; // once, for 14 days, taken off the first subscription payment (monthly or yearly)
 const FS_YEARLY = 10;
 const FS_TRIAL_DAYS = 14;
 /** What a plan includes, in plain words: the exact wording of fsLines() in lib/fsplans.js (emails, the plan page, the join page). */
@@ -260,5 +264,5 @@ export const fsTable: [string, (t: FsTier) => string][] = [
 export const fsOffersLd = () => [foresight.trial, ...foresight.tiers].map((t) => ({
   '@type': 'Offer', name: t.name, price: t.rm, priceCurrency: 'MYR', url: foresight.join,
   ...(t === foresight.trial ? {} : monthlyLd(t.rm)),
-  description: t === foresight.trial ? `${FS_TRIAL_DAYS} days, paid once, taken off the first paid month. ${t.short}` : `A month. ${t.short}`,
+  description: t === foresight.trial ? `${FS_TRIAL_DAYS} days, paid once; the price of your paid Trial comes off your first subscription payment, monthly or yearly. ${t.short}` : `A month. ${t.short}`,
 }));
