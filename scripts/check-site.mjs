@@ -75,15 +75,17 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const wh = await import('../functions/api/stripe-webhook.js');
   const { createHmac } = await import('node:crypto');
   const secret = 'whsec_check';
+  let mailAnswer = null; // (request, n) => status for the n-th email, to test Resend answers
   const run = async (ev, insight = 'ok', waitUntil) => {
     const calls = [], realFetch = globalThis.fetch, realLog = console.log;
     globalThis.fetch = async (url, o = {}) => {
-      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null });
+      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, key: (o.headers || {})['Idempotency-Key'] });
       if (String(url).includes('insight.')) {
         if (insight === 'down') throw new Error('network down');
         if (insight === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
+      if (String(url).includes('resend.com') && mailAnswer) { const k = mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length); if (k) return new Response(JSON.stringify({ name: k.name || '' }), { status: k.status || k }); }
       return new Response('{}', { status: 200 });
     };
     console.log = () => {};
@@ -132,6 +134,63 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const other = await run({ id: 'evt_o', type: 'invoice.paid', livemode: false, data: { object: { id: 'in_2' } } });
   want(other.status === 200 && !other.calls.length, 'an event we do not use should call nothing');
   want(wh.tasksFor(session('xpertrank')).length === 0, 'tasksFor should ignore checkouts that are not builds');
+  // Bank payments confirmed later (FPX business banking, 2026-11-30): "unpaid" at checkout = only a "Payment pending"
+  // team email (no buyer email, no invite, no Tasks note); async_payment_succeeded = exactly like a paid checkout;
+  // async_payment_failed = one team email and nothing else. Free test codes ("no_payment_required") work as before.
+  const pend = (kind, extra = {}) => session(kind, { payment_status: 'unpaid', ...extra });
+  const late = (kind, type, extra = {}) => { const e = session(kind, { payment_status: type.endsWith('succeeded') ? 'paid' : 'unpaid', ...extra }); e.type = type; return e; };
+  for (const kind of ['build', 'trial', 'foresight']) {
+    const p = await run(pend(kind, { metadata: { kind, item: 'starter' } }));
+    want(p.status === 200 && mails(p).length === 1 && /^Payment pending/.test(mails(p)[0].body.subject), `a pending ${kind} payment should send one "Payment pending" team email only (sent ${mails(p).length})`);
+    want(!hooks(p, '/hooks/paid').length && !hooks(p, '/hooks/event').length, `a pending ${kind} payment must not tell XpertInsight anything yet`);
+    const s = await run(late(kind, 'checkout.session.async_payment_succeeded', { metadata: { kind, item: 'starter' } }));
+    want(s.status === 200 && hooks(s, '/hooks/paid').length === 1, `a late-confirmed ${kind} payment should reach /hooks/paid once like a paid checkout`);
+    if (kind !== 'foresight') want(mails(s).length === 2 && /^New payment/.test(mails(s)[0].body.subject), `a late-confirmed ${kind} payment should send the team email and the buyer email (sent ${mails(s).length})`);
+    const f = await run(late(kind, 'checkout.session.async_payment_failed', { metadata: { kind, item: 'starter' } }));
+    want(f.status === 200 && mails(f).length === 1 && /^Bank payment failed/.test(mails(f)[0].body.subject) && !hooks(f, '/hooks/paid').length, `a failed bank payment for ${kind} should send one "Bank payment failed" team email and nothing else`);
+  }
+  // Same checkout twice (a Stripe retry, or completed then a stray late success): the email keys repeat, so Resend sends once.
+  const k1 = await run(session('trial', { payment_status: 'paid', metadata: { kind: 'trial', item: 'trial:trial' } }));
+  const k2 = await run(late('trial', 'checkout.session.async_payment_succeeded', { metadata: { kind: 'trial', item: 'trial:trial' } }));
+  want(mails(k1).every((c) => c.key) && mails(k1).length === 2, 'every payment email should carry an Idempotency-Key');
+  want(JSON.stringify(mails(k1).map((c) => c.key)) === JSON.stringify(mails(k2).map((c) => c.key)), 'the same checkout must reuse the same email keys');
+  const kp = await run(pend('trial', { metadata: { kind: 'trial', item: 'trial:trial' } }));
+  want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
+  // Resend answers (2026-11-30 review): 409 on our team email = already sent -> the buyer email still goes out, answer 200;
+  // a 503 on the buyer email -> answer 500 so Stripe tries again.
+  const done409 = { status: 409, name: 'invalid_idempotent_request' }, busy409 = { status: 409, name: 'concurrent_idempotent_requests' };
+  mailAnswer = (o, n) => (n === 1 ? done409 : 0);
+  const r409 = await run(session('build', { payment_status: 'paid' }));
+  want(r409.status === 200 && mails(r409).length === 2, `an "already sent" 409 on the team email should still send the buyer email (status ${r409.status}, ${mails(r409).length} emails)`);
+  mailAnswer = (o, n) => (n === 1 ? busy409 : 0);
+  const rBusyT = await run(session('build', { payment_status: 'paid' }));
+  want(rBusyT.status === 500, `a "still sending" 409 on the team email must answer 500 so Stripe retries (got ${rBusyT.status})`);
+  mailAnswer = (o, n) => (n === 2 ? busy409 : 0);
+  const rBusyB = await run(session('build', { payment_status: 'paid' }));
+  want(rBusyB.status === 500, `a "still sending" 409 on the buyer email must answer 500 (got ${rBusyB.status})`);
+  mailAnswer = (o, n) => (n === 2 ? done409 : 0);
+  const rDoneB = await run(session('build', { payment_status: 'paid' }));
+  want(rDoneB.status === 200, `an "already sent" 409 on the buyer email should answer 200 (got ${rDoneB.status})`);
+  mailAnswer = (o, n) => (n === 2 ? 422 : 0);
+  const r422 = await run(session('build', { payment_status: 'paid' }));
+  want(r422.status === 200, `a permanent buyer-email error (422) should answer 200 and be logged (got ${r422.status})`);
+  mailAnswer = (o, n) => (n === 1 ? { status: 409 } : 0);
+  const rNoName = await run(session('build', { payment_status: 'paid' }));
+  want(rNoName.status === 500, `a 409 without a known name on the team email must answer 500 (got ${rNoName.status})`);
+  mailAnswer = (o, n) => { if (n === 2) throw new Error('network down'); return 0; };
+  const rThrow = await run(session('build', { payment_status: 'paid' }));
+  want(rThrow.status === 500, `a buyer email that cannot be sent at all (network) must answer 500 (got ${rThrow.status})`);
+  mailAnswer = (o, n) => (n === 2 ? 503 : 0);
+  const r503 = await run(session('build', { payment_status: 'paid' }));
+  want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
+  mailAnswer = null;
+  const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'care:basic' } }));
+  want(hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
+}
+// /paid/ is shown before a bank payment may be confirmed (FPX business banking, 2026-11-30): never claim it went through.
+{
+  const paidPage = fs.readFileSync(path.join(dist, 'paid', 'index.html'), 'utf8');
+  if (/payment (went through|was successful|has been received)|is booked|has started|is paid and|receipt straight away|This was a one-time payment/i.test(paidPage)) fail('dist/paid/index.html', 'the thank-you page must not say the order is paid, booked or started before the payment is confirmed (a bank payment can still be pending)');
 }
 // Code protection (scripts/obfuscate.mjs): no source maps anywhere, our scripts are obfuscated, three.js is left alone.
 {
