@@ -83,7 +83,7 @@ export function mail(ev) {
     const link = dash(o.payment_intent ? `payments/${o.payment_intent}` : o.subscription ? `subscriptions/${o.subscription}` : 'payments');
     const test = ev.livemode ? '' : ' (TEST)';
     if (ev.type === ASYNC_FAILED) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { subject: `Bank payment failed: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: 'The bank did not confirm this online banking payment, so nothing was paid and nothing was set up. You may want to email them to try again.', link }; }
-    if (pendingCheckout(ev)) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { pending: true, subject: `Payment pending: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: 'They paid by online banking, which their bank confirms later. Do not start yet: you get a "New payment" email when Stripe confirms it, or a "Bank payment failed" email if it does not go through.', link }; }
+    if (pendingCheckout(ev)) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { pending: true, subject: `Payment pending: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: m.kind === 'foresight' ? 'Checkout is complete and the online banking payment is waiting for their bank to confirm it. XpertForesight sets up their account by itself once it is confirmed; you get a "Bank payment failed" email if it does not go through.' : 'Checkout is complete and the online banking payment is waiting for their bank to confirm it. Do not start yet: you get a "New payment" email when it is confirmed, or a "Bank payment failed" email if it does not go through.', link }; }
     return { free, subject: `${free ? 'Free test order' : 'New payment'}: ${what}, ${money(o.amount_total || 0, o.currency)}${ev.livemode ? '' : ' (TEST)'}`, reply: who.email, rows, next: why, link: dash(o.payment_intent ? `payments/${o.payment_intent}` : o.subscription ? `subscriptions/${o.subscription}` : 'payments') };
   }
   if (ev.type === 'invoice.payment_failed') return { subject: `XpertRank payment failed${ev.livemode ? '' : ' (TEST)'}`, reply: o.customer_email, rows: [['Amount', money(o.amount_due || 0, o.currency)], ['Email', o.customer_email], ['Attempt', o.attempt_count]], next: 'Stripe tries again and emails the client. You may want to check in with them.', link: dash(`invoices/${o.id}`) };
@@ -123,6 +123,15 @@ export function tasksFor(ev) {
   return [];
 }
 
+/** One key per email and outcome (Resend's Idempotency-Key, kept 24 hours): a Stripe retry or a repeated event for the same
+ *  checkout never sends the same email twice. Checkout emails are keyed by the Checkout Session, others by the event. */
+export function mailKey(ev, who, m = {}) {
+  const o = (ev && ev.data && ev.data.object) || {};
+  const checkout = ev.type === 'checkout.session.completed' || ev.type === ASYNC_FAILED;
+  const what = ev.type === ASYNC_FAILED ? 'failed' : m.pending ? 'pending' : checkout ? 'paid' : ev.type;
+  return `sx-${checkout ? o.id || ev.id : ev.id}-${what}-${who}`.slice(0, 256);
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.text();
   if (!(await verify(body, request.headers.get('stripe-signature'), String(env.STRIPE_WEBHOOK_SECRET || '').trim()))) return new Response('bad signature', { status: 400 });
@@ -158,10 +167,10 @@ async function handle(ev, env) {
   if (!m || !env.RESEND_API_KEY) return new Response('ok');
   const html = paymentMail(ev, m);
   // If the email fails, Stripe still has the payment; answer 500 so Stripe tries this message again later.
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'team', m) }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
   if (!r.ok) return new Response('mail failed', { status: 500 });
   // The buyer's own email (order-mail.js), only after ours went out, so a Stripe retry never sends it twice.
   const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(ev.data.object, { invited }) : null;
-  if (om) { try { await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { /* the payment and our email are safe */ } }
+  if (om) { try { await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'buyer', m) }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { /* the payment and our email are safe */ } }
   return new Response('ok');
 }

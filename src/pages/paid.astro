@@ -9,12 +9,13 @@ const paidTerms = { trial: terms.trial, xpertrank: `Your plan is a subscription:
 // After a Stripe payment (functions/api/checkout.js sends people here). Not for search engines.
 // The line under the heading follows what was paid (?kind=trial|xpertrank|build), filled in by the small script.
 ---
-<Base title="Payment Received | SEOXpert Website Design" description="Thank you, your payment to SEOXpert went through. Stripe emails your receipt, and our team emails you the next step within one working day." path="/paid/" noindex>
+<Base title="Thank You for Your Order | SEOXpert Website Design" description="Thank you for your order with SEOXpert. Stripe emails your receipt once your payment is confirmed, and our team emails you the next step within one working day." path="/paid/" noindex>
 <main id="main">
 <section class="phero center band"><div class="wrap">
   <p class="paidtick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></p>
-  <h1>Thank you, your payment went through.</h1>
-  <p class="lede" id="paidnext">Stripe has emailed your receipt. Our team will email you the next step within one working day.</p>
+  <h1>Thank you for your order.</h1>
+  <p class="lede" id="paidnext">Stripe emails your receipt, and our team will email you the next step within one working day.</p>
+  <p class="sub" id="paidbank">Paid by online banking from a business account? Your bank may take a little while to confirm it. Your receipt and next steps follow as soon as it is confirmed.</p>
   <p class="sub">Questions? Write to <Fragment set:html="<!--email_off-->" /><a href={`mailto:${site.email}`}>{site.email}</a><Fragment set:html="<!--/email_off-->" />.</p>
   <div class="cta-row"><a class="btn" href="/">Back to the homepage</a><a class="btn ghost" href="/blog/">Read our guides</a></div>
   {/* For a website build only (?kind=build), the script below shows what happens next (Suhen 2026-11-19, `buyer` in packages.ts). */}
@@ -28,9 +29,9 @@ const paidTerms = { trial: terms.trial, xpertrank: `Your plan is a subscription:
   (function () {
     var k = (/[?&]kind=([a-z]+)/.exec(location.search) || [])[1], el = document.getElementById('paidnext');
     // Trial and XpertRank: the XpertInsight invite is emailed straight after the payment (Suhen 2026-11-16, functions/api/stripe-webhook.js invite()).
-    var t = { trial: 'Your XpertRank Trial is booked. Stripe has emailed your receipt, and your invite to set up your XpertInsight dashboard is on its way to the same inbox in a few minutes.',
-      xpertrank: 'Your XpertRank plan has started. Stripe has emailed your receipt, and your invite to set up your XpertInsight dashboard is on its way to the same inbox in a few minutes.',
-      build: 'Your website is paid and booked. Stripe has emailed your receipt, and we will email you within one working day to plan your website together.' }[k];
+    var t = { trial: 'Your XpertRank Trial is booked. Stripe emails your receipt, and your invite to set up your XpertInsight dashboard is on its way to the same inbox in a few minutes.',
+      xpertrank: 'Your XpertRank plan has started. Stripe emails your receipt, and your invite to set up your XpertInsight dashboard is on its way to the same inbox in a few minutes.',
+      build: 'Your website is booked. Stripe emails your receipt, and we will email you within one working day to plan your website together.' }[k];
     if (t && el) el.textContent = t + ' ' + paidTerms[k];
     var st = document.getElementById('paidsteps');
     if (k === 'build' && st) st.hidden = false;

@@ -78,7 +78,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const run = async (ev, insight = 'ok', waitUntil) => {
     const calls = [], realFetch = globalThis.fetch, realLog = console.log;
     globalThis.fetch = async (url, o = {}) => {
-      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null });
+      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, key: (o.headers || {})['Idempotency-Key'] });
       if (String(url).includes('insight.')) {
         if (insight === 'down') throw new Error('network down');
         if (insight === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
@@ -147,8 +147,20 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     const f = await run(late(kind, 'checkout.session.async_payment_failed', { metadata: { kind, item: 'starter' } }));
     want(f.status === 200 && mails(f).length === 1 && /^Bank payment failed/.test(mails(f)[0].body.subject) && !hooks(f, '/hooks/paid').length, `a failed bank payment for ${kind} should send one "Bank payment failed" team email and nothing else`);
   }
+  // Same checkout twice (a Stripe retry, or completed then a stray late success): the email keys repeat, so Resend sends once.
+  const k1 = await run(session('trial', { payment_status: 'paid', metadata: { kind: 'trial', item: 'trial:trial' } }));
+  const k2 = await run(late('trial', 'checkout.session.async_payment_succeeded', { metadata: { kind: 'trial', item: 'trial:trial' } }));
+  want(mails(k1).every((c) => c.key) && mails(k1).length === 2, 'every payment email should carry an Idempotency-Key');
+  want(JSON.stringify(mails(k1).map((c) => c.key)) === JSON.stringify(mails(k2).map((c) => c.key)), 'the same checkout must reuse the same email keys');
+  const kp = await run(pend('trial', { metadata: { kind: 'trial', item: 'trial:trial' } }));
+  want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
   const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'care:basic' } }));
   want(hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
+}
+// /paid/ is shown before a bank payment may be confirmed (FPX business banking, 2026-11-30): never claim it went through.
+{
+  const paidPage = fs.readFileSync(path.join(dist, 'paid', 'index.html'), 'utf8');
+  if (/payment (went through|was successful|has been received)/i.test(paidPage)) fail('dist/paid/index.html', 'the thank-you page must not say the payment went through (a bank payment can still be pending)');
 }
 // Code protection (scripts/obfuscate.mjs): no source maps anywhere, our scripts are obfuscated, three.js is left alone.
 {
