@@ -175,7 +175,7 @@ const FS_PRICES: Record<string, { rm: number; usd: number }> = {
   'XpertForesight Elite': { rm: 999, usd: 229 },
 };
 const FS_TRIAL = 'XpertForesight Trial';
-const FS_TRIAL_PRICE = { RM: 25, USD: 5 }; // once, for 14 days, taken off the first paid month
+const FS_TRIAL_PRICE = { RM: 25, USD: 5 }; // once, for 14 days, taken off the first subscription payment (monthly or yearly)
 const FS_YEARLY = 10;
 const FS_TRIAL_DAYS = 14;
 /** What a plan includes, in plain words: the exact wording of fsLines() in lib/fsplans.js (emails, the plan page, the join page). */

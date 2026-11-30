@@ -8,7 +8,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
   <div><span class="pktag">New</span><h3>{trial.name}</h3>
     {/* What the Trial includes as short ticks instead of a long sentence (Suhen 2026-11-16 polish); the last row is what it leaves out. */}
     <ul class="pktrows">{trial.rows.map((r, i) => <li class:list={[i === trial.rows.length - 1 && 'no']} set:html={r} />)}</ul>
-    <p>{terms.trial} Choose a paid XpertRank plan after your trial and the trial price comes off your first month.</p></div>
+    <p>{terms.trial} Choose a paid XpertRank plan from Your plan after your trial, and its price comes off your first subscription payment, monthly or yearly.</p></div>
   <div class="pktside">
     <p class="pktprice"><span {...price(trial)}>{fmt(trial)}</span><small>for {trial.days} days</small></p>
     {site.payments && <a class="btn payon-only" href="/contact/?need=trial" data-pay="trial" data-track="pay-trial"><span>Pay <span {...price(trial)}>{fmt(trial)}</span> and start</span></a>}
