@@ -59,8 +59,8 @@ export const build = {
   tiers: [
     // `time` = how long the build usually takes, counted from the day we have the client's details (Suhen 2026-11-19: "give realistic ones").
     { id: 'starter', name: 'XpertForge Starter', rm: 799, usd: 199, rmNew: 1199, usdNew: 279, time: '1 to 2 weeks', for: 'For a first website', start: 'A complete website with the six extras every build gets', short: '7 pages in total: up to 5 website pages and 2 blog posts', rows: ['<b>7 pages in total</b>', 'Up to <b>5</b> website pages and <b>2</b> blog posts at launch', '<b>2</b> revision rounds'], free: `1 month of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
-    { id: 'business', name: 'XpertForge Business', rm: 1499, usd: 349, rmNew: 1999, usdNew: 449, time: '2 to 3 weeks', for: 'For a growing business', hot: true, up: 'Double the pages of Starter, at a lower price per page', short: '15 pages in total: up to 10 website pages and 5 blog posts', rows: ['<b>15 pages in total</b>', 'Up to <b>10</b> website pages and <b>5</b> blog posts at launch', '<b>3</b> revision rounds'], free: `2 months of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
-    { id: 'growth', name: 'XpertForge Growth', rm: 2499, usd: 549, rmNew: 2999, usdNew: 699, time: '4 to 6 weeks', for: 'For a bigger website', up: 'Double the pages and blog posts of Business, at our lowest price per page', short: '30 pages in total: up to 20 website pages and 10 blog posts', rows: ['<b>30 pages in total</b>', 'Up to <b>20</b> website pages and <b>10</b> blog posts at launch', '<b>3</b> revision rounds'], free: `4 months of XpertRank Plus free, plus ${hostMonths} months of free high speed cloud hosting` },
+    { id: 'business', name: 'XpertForge Business', rm: 1499, usd: 349, rmNew: 1999, usdNew: 449, time: '1 to 2 weeks', for: 'For a growing business', hot: true, up: 'Double the pages of Starter, at a lower price per page', short: '15 pages in total: up to 10 website pages and 5 blog posts', rows: ['<b>15 pages in total</b>', 'Up to <b>10</b> website pages and <b>5</b> blog posts at launch', '<b>3</b> revision rounds'], free: `2 months of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
+    { id: 'growth', name: 'XpertForge Growth', rm: 2499, usd: 549, rmNew: 2999, usdNew: 699, time: '2 to 4 weeks', for: 'For a bigger website', up: 'Double the pages and blog posts of Business, at our lowest price per page', short: '30 pages in total: up to 20 website pages and 10 blog posts', rows: ['<b>30 pages in total</b>', 'Up to <b>20</b> website pages and <b>10</b> blog posts at launch', '<b>3</b> revision rounds'], free: `4 months of XpertRank Plus free, plus ${hostMonths} months of free high speed cloud hosting` },
   ] as Tier[],
 };
 
@@ -72,7 +72,7 @@ const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
 const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
 export const buyer = {
-  /** "Starter usually takes 1 to 2 weeks, Business 2 to 3 weeks and Growth 4 to 6 weeks" */
+  /** "Starter usually takes 1 to 2 weeks, Business 1 to 2 weeks and Growth 2 to 4 weeks" (Suhen 2026-11-30) */
   times: `${shortName(bStarter)} usually takes ${bStarter.time}, ${shortName(bBusiness)} ${bBusiness.time} and ${shortName(bGrowth)} ${bGrowth.time}`,
   from: 'counted from the day we have your details: your business information, your logo and photos (or we use good stock photos)',
   revision: 'Each revision round usually takes 2 to 3 working days once we have your feedback.',
