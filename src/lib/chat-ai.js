@@ -95,24 +95,28 @@ export function allowedMoney() {
 /** Spots the mistakes the AI has made before (Suhen's screenshot, 2026-11-16): a build size that is not its real page count, or a price that is not in packages.ts.
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
 /** Sentences that promise the client an editing dashboard, a CMS or a login to edit their own website (Suhen 2026-11-30: not built,
-    so never promised). Used by checkReply() and by npm test on every page, llms.txt, chat.json and an order email. Lets through
-    denials ("We do not provide an editing dashboard") and the XpertInsight / XpertForesight reporting dashboards. */
+    so never promised). Used by checkReply() and by npm test on every page, llms.txt, chat.json and an order email.
+    Each sentence is cut into parts at , ; : "but" and "however"; a part that names the tool is a promise unless that SAME part
+    holds a negation (before or after it), so honest denials pass ("An editing dashboard is not included.", "Instead of an
+    editing dashboard, ...") and "Not every site needs it, but yours comes with a CMS." is caught. The XpertInsight /
+    XpertForesight dashboards (reports, not website editing) are let through by name only. */
 const EDIT_TOOL = /editing\s+dashboard|\bcms\b|content\s+management\s+system|admin\s+(panel|area|dashboard)/i;
-const EDIT_NEG = /\b(not|no|never|none|cannot|can't|don't|doesn't|isn't|aren't|won't)\b/i;
+const EDIT_LOGIN = /\blog\s?-?in\b[^.]{0,30}?\b(edit|edits|editing|change|update)\b/i;
 const EDIT_OWN = /\b(edit|edits|editing|change|update)\b[^.]{0,40}?\b(yourself|your own|your (website|site|content|text|photos?|pages?)|the website|it)\b/i;
+const EDIT_NEG = /\b(no|not|never|none|cannot|without)\b|n't\b|\binstead\s+of\b|\brather\s+than\b/i;
+const EDIT_OURS = /\bxpert(insight|foresight)\b/i;
 export function editPromises(text) {
   const out = [];
   for (const s of String(text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/)) {
-    const tool = s.match(EDIT_TOOL);
-    const dash = !tool && /\b(dashboard|panel|editor)\b/i.test(s) && !/xpertinsight|xpertforesight|report/i.test(s) && s.match(EDIT_OWN);
-    const hit = tool || dash;
-    if (!hit) continue;
-    if (EDIT_NEG.test(tool ? s.slice(0, hit.index) : s)) continue; // a denial, not a promise
-    out.push(s.trim());
+    const ours = EDIT_OURS.test(s);
+    const hit = s.split(/[,;:]|\bbut\b|\bhowever\b/i).some((p) => {
+      const named = EDIT_TOOL.test(p) || (!ours && (EDIT_LOGIN.test(p) || (/\b(dashboard|panel|editor)\b/i.test(p) && EDIT_OWN.test(p))));
+      return named && !EDIT_NEG.test(p); // a negation in the same part makes it a denial
+    });
+    if (hit) out.push(s.trim());
   }
   return out;
 }
-
 export function checkReply(text) {
   const out = [];
   const t = String(text).replace(/\*\*/g, '');
