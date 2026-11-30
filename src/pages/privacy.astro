@@ -29,6 +29,8 @@
 // lib/blueprint.js (what an XpertBlueprint scan sends to the AI provider), lib/foresight.js (KEEP_DAYS 30, empty answers 1 day,
 // the 'recent' search list: last 80, with the searcher's email, no expiry yet). Round 3 (2026-11-30) after the GPT-6.2 review.
 // Wording rule: the visible text names NO outside provider (payment, analytics, hosting, email, AI, search data): by type only.
+// One exception (Suhen 2026-12-01, "Yes, only Google Analytics"): Google Analytics is named, with Google's own page, because
+// the Google Analytics Terms (section 7) require it: https://marketingplatform.google.com/about/analytics/terms/us/ (W-45).
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
@@ -111,7 +113,7 @@ const toc = [
       <li><b>Our email inbox provider</b>, where your messages to us are kept.</li>
       <li><b>Our AI provider</b>, which receives the recent chat conversation to write the answers, the websites and keywords researched in XpertForesight, and, for an XpertBlueprint scan, the website, its scan results and the client's name and plan.</li>
       <li><b>Our hosting and security provider</b>, which runs this website and our dashboards, protects them and sends the one-time sign-in codes for the dashboards.</li>
-      <li><b>Our analytics service</b>, which counts visits to this website.</li>
+      <li><b>Google Analytics</b>, our analytics service, which counts visits to this website. Google explains how it uses this data in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites or apps that use our services</a>.</li>
       <li><b>Our private, access-controlled storage provider</b>, where our XpertInsight and XpertForesight client and order records are kept.</li>
       <li><b>Our search data providers</b>, which see the website addresses and keywords we research or watch, and the AI search questions we check, not your contact details.</li>
       <li>Professional advisers, or the authorities when the law requires it.</li>
@@ -119,7 +121,7 @@ const toc = [
     <p>We never sell your personal data or share it for other companies' marketing.</p>
 
     <h2 id="cookies">Which cookies do we use?</h2>
-    <p>This website uses two kinds of cookies: <b>analytics cookies</b> that tell visits apart, which last up to 2 years, and a <b>country cookie</b> (sx-cc) that shows prices in RM in Malaysia and US$ elsewhere, which lasts 30 days. It also keeps two small notes in your browser: the currency you picked (sx-cur, until you clear it) and whether the pay buttons are on (sx-payon, until you close the tab). The notes themselves stay in your browser, but the currency shown (RM or US$) is sent with your chat questions and when you ask for a price or check out, on this website and in the dashboards.</p>
+    <p>This website uses two kinds of cookies: <b>analytics cookies</b> from Google Analytics (_ga and _ga_ followed by an id) that tell visits apart, which last up to 2 years, and a <b>country cookie</b> (sx-cc) that shows prices in RM in Malaysia and US$ elsewhere, which lasts 30 days. It also keeps two small notes in your browser: the currency you picked (sx-cur, until you clear it) and whether the pay buttons are on (sx-payon, until you close the tab). The notes themselves stay in your browser, but the currency shown (RM or US$) is sent with your chat questions and when you ask for a price or check out, on this website and in the dashboards.</p>
     <p>The XpertInsight and XpertForesight dashboards set a sign-in cookie that keeps you signed in for about 2 weeks.</p>
 
     <h2 id="clients">What do XpertInsight and XpertForesight keep?</h2>
