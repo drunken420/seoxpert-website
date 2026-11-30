@@ -25,11 +25,12 @@ const biz = site.name, web = new URL(site.url).host;
 const host = (u: string) => new URL(u).host;
 const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight
 const fsJoin = foresight.join; // XpertForesight sign-up and Stripe checkout
+const insightJoin = insightUrl + 'join/insight/'; // XpertInsight on its own: sign-up and checkout (round 3, 2026-11-30)
 const on = offerOn(), rl = rankLaunch();
 const names = (ts: { name: string }[]) => ts.map((t) => t.name.replace(/^(XpertForge|XpertRank|XpertForesight) /, '')).join(', ');
 const toc = [
   ['who', 'Who are we?'], ['what', 'What do we sell?'], ['prices', 'How are prices shown?'], ['pay', 'How do I pay?'],
-  ['builds', 'What happens with a website build?'], ['xpertrank', 'How does XpertRank work?'], ['xpertforesight', 'How does XpertForesight work?'],
+  ['builds', 'What happens with a website build?'], ['xpertrank', 'How does XpertRank work?'], ['xpertforesight', 'How does XpertForesight work?'], ['xpertinsight', 'What if I buy XpertInsight on its own?'],
   ['cancel', 'How do I cancel?'], ['refunds', 'Can I get a refund?'], ...(on ? [['offer', 'What are the launch offer terms?']] : []),
   ['rankings', 'Do you guarantee rankings?'], ['your-part', 'What do you need from me?'], ['liability', 'What are you responsible for?'],
   ['law', 'Which law applies?'], ['changes', 'Will these terms change?'], ['contact-us', 'How do I contact you?'],
@@ -64,7 +65,7 @@ const toc = [
     <p>Prices are in Malaysian ringgit (RM). Outside Malaysia, the website can show US dollar (US$) prices instead, and you can switch between them. You pay the price and currency shown on the secure payment page.</p>
 
     <h2 id="pay">How do I pay?</h2>
-    <p>Online payments go through our payment provider's secure payment page: on {web} for website builds, XpertRank and the {trial.name}, on {host(fsJoin)} for XpertForesight, and on {host(insightUrl)} for XpertInsight plan changes. On {web} you pay by card, or by another payment method shown on that page. You get your receipt by email. Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank only, never for website builds.</p>
+    <p>Online payments go through our payment provider's secure payment page: on {web} for website builds, XpertRank and the {trial.name}, on {host(fsJoin)} for XpertForesight, and on {host(insightUrl)} for XpertInsight plan changes. On {web} you pay by card, or by another payment method shown on that page. You get your receipt by email. Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank on {web}, and on the XpertForesight and XpertInsight checkouts, never for website builds. If you move to a bigger plan inside XpertInsight or XpertForesight, the difference for the rest of your current period is charged straight away to your saved payment method.</p>
 
     <h2 id="builds">What happens with a website build?</h2>
     <ul>
@@ -84,9 +85,13 @@ const toc = [
     <h2 id="xpertforesight">How does XpertForesight work?</h2>
     <p>XpertForesight plans are subscriptions too. They renew every month, or every year if you pay yearly, until you cancel. The {foresight.trial.name}: {terms.fsTrial} You sign up and pay at <a href={fsJoin} rel="noopener">{host(fsJoin)}{new URL(fsJoin).pathname}</a>. XpertForesight has no money-back promise.</p>
 
+    <h2 id="xpertinsight">What if I buy XpertInsight on its own?</h2>
+    <p>XpertInsight comes free with every XpertRank plan. Bought on its own at <a href={insightJoin} rel="noopener">{host(insightJoin)}{new URL(insightJoin).pathname}</a>, it is a subscription: it renews every month, or every year if you pay yearly, until you cancel. It has no money-back promise.</p>
+
     <h2 id="cancel">How do I cancel?</h2>
     <ul>
-      <li><b>XpertRank:</b> {terms.cancel}</li>
+      <li><b>XpertRank:</b> {terms.cancel} If our team set up your plan with a payment link, you can also cancel by emailing <a href={mail}>{site.email}</a>.</li>
+      <li><b>XpertInsight on its own:</b> cancel any time from Your plan in your XpertInsight dashboard. Your plan stays on until the end of the time you paid for.</li>
       <li><b>XpertForesight:</b> {terms.fsCancel}</li>
       <li>Website builds and both Trials are one payment, so there is nothing to cancel.</li>
     </ul>
@@ -95,7 +100,7 @@ const toc = [
     <h2 id="refunds">Can I get a refund?</h2>
     <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. Websites built elsewhere and the {trial.name} are not covered.</p>
     <p><b>Website builds:</b> no refunds, except where the law requires one.</p>
-    <p><b>Subscriptions (XpertRank and XpertForesight):</b> no refund for time already paid. When you cancel, your plan stays on until the end of the time you paid for.</p>
+    <p><b>Subscriptions (XpertRank, XpertForesight and XpertInsight on its own):</b> no refund for time already paid, except the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for.</p>
     <p><b>Trials:</b> the {trial.name} and the {foresight.trial.name} are not refunded.</p>
     <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank. We answer payment and refund questions within 7 working days.</p>
 
