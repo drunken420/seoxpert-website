@@ -6,7 +6,7 @@ const dist = 'dist';
 // Old launch offer terms (Suhen 2026-11-20): hosting is 6 months (was 1 year), free fixes 14 days (was 30).
 const offerOld = [/\b(1|one|a) year (of )?free (high speed )?(cloud )?hosting/i, /\byear free (cloud )?hosting/i, /\b(30|thirty) days of free fix/i];
 // Suhen 2026-11-30: "dont say made up business or not real anywhere ... just say example": examples are "example", never made up / fictional / not a real business.
-const exampleWords = [/made[- ]up/i, /fictional/i, /not a real (business|bakery|company|client|website)/i];
+const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords];
 const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(dist);
