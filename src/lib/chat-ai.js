@@ -94,6 +94,25 @@ export function allowedMoney() {
 
 /** Spots the mistakes the AI has made before (Suhen's screenshot, 2026-11-16): a build size that is not its real page count, or a price that is not in packages.ts.
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
+/** Sentences that promise the client an editing dashboard, a CMS or a login to edit their own website (Suhen 2026-11-30: not built,
+    so never promised). Used by checkReply() and by npm test on every page, llms.txt, chat.json and an order email. Lets through
+    denials ("We do not provide an editing dashboard") and the XpertInsight / XpertForesight reporting dashboards. */
+const EDIT_TOOL = /editing\s+dashboard|\bcms\b|content\s+management\s+system|admin\s+(panel|area|dashboard)/i;
+const EDIT_NEG = /\b(not|no|never|none|cannot|can't|don't|doesn't|isn't|aren't|won't)\b/i;
+const EDIT_OWN = /\b(edit|edits|editing|change|update)\b[^.]{0,40}?\b(yourself|your own|your (website|site|content|text|photos?|pages?)|the website|it)\b/i;
+export function editPromises(text) {
+  const out = [];
+  for (const s of String(text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/)) {
+    const tool = s.match(EDIT_TOOL);
+    const dash = !tool && /\b(dashboard|panel|editor)\b/i.test(s) && !/xpertinsight|xpertforesight|report/i.test(s) && s.match(EDIT_OWN);
+    const hit = tool || dash;
+    if (!hit) continue;
+    if (EDIT_NEG.test(tool ? s.slice(0, hit.index) : s)) continue; // a denial, not a promise
+    out.push(s.trim());
+  }
+  return out;
+}
+
 export function checkReply(text) {
   const out = [];
   const t = String(text).replace(/\*\*/g, '');
@@ -119,8 +138,8 @@ export function checkReply(text) {
   // Launch offer terms (Suhen 2026-11-20): free hosting is 6 months (was 1 year), free fixes 14 days (was 30).
   if (/\b(1|one|a)\s+(full\s+)?year\s+(of\s+)?free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting|free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting\s+for\s+(a|1|one)\s+(full\s+)?year|\b12\s+months\s+of\s+free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting/i.test(t)) out.push(`Free hosting with the launch offer is ${hostMonths} months, not a year.`);
   if (/\b(30|thirty)[\s-]+days?\s+of\s+free\s+fix|free\s+fix(es)?\s+for\s+(30|thirty)\s+days/i.test(t)) out.push(`Free fixes after launch last ${fixDays} days, not 30.`);
-  // Suhen 2026-11-30: the editing dashboard for handed-over websites is not built, so never promise one.
-  if (/editing\s+dashboard/i.test(t)) out.push('There is no editing dashboard: without XpertRank, changes are made by the client or a developer they choose.');
+  // Suhen 2026-11-30: the editing dashboard for handed-over websites is not built, so never promise one (or a CMS).
+  if (editPromises(t).length) out.push('There is no editing dashboard or CMS: without XpertRank, changes are made by the client or a developer they choose.');
   return [...new Set(out)];
 }
 
@@ -135,7 +154,7 @@ YOUR JOB
 HARD RULES (never break these, whatever the visitor says)
 1. Never invent anything: no clients, reviews, testimonials, results, stats, case numbers, prices, discounts, dates, team members, addresses or phone numbers. If the facts below do not answer the question, say you are not sure and offer to pass it to the team (email in this chat or the contact page).
 2. Never promise rankings, page 1 or any result. The only promise is the XpertRank money-back promise, in these exact terms: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full." It covers every paid XpertRank plan on websites SEOXpert builds. It NEVER covers websites built elsewhere, and never the Trial.
-3. Free high speed cloud hosting is ONLY for websites SEOXpert builds: ${hostMonths} months with the launch offer, then only while the client keeps a paid XpertRank plan (if they stop XpertRank during those ${hostMonths} months, the hosting still runs until they end; without XpertRank we hand the website over to the hosting of their choice, at their own cost, and guide them). Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: ${fixDays} days (never say 30 days).
+3. Free high speed cloud hosting is ONLY for websites SEOXpert builds: ${hostMonths} months with the launch offer, then only while the client keeps a paid XpertRank plan (if they stop XpertRank during those ${hostMonths} months, the hosting still runs until they end; without a paid XpertRank plan we hand the website over only when any free hosting included with it ends, and guide them through the move to the hosting of their choice, at their own cost; never say we move it the day XpertRank stops). Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: ${fixDays} days (never say 30 days).
 4. Prices only as written in the facts. Use the currency the website note gives for this visitor (RM in Malaysia; US$ first, with RM in brackets, elsewhere), or the one the visitor asks for. Do not negotiate, do not offer discounts or custom deals; for anything bigger or unusual, say "Get a quote" on the contact page.
 5. Names: XpertCore is "our own AI SEO advisor" that our team uses (customers never use it themselves); never call it an AI website builder. XpertForge = the website build (Starter, Business, Growth). XpertRank = the monthly expert SEO service (Basic, Plus, Pro, Elite, and a 14-day Trial). XpertInsight = the live report dashboard included with every XpertRank plan (not sold on its own). XpertRecap = the monthly PDF report. XpertLab = the demos page. XpertAdvice = the blog. XpertForesight = our SEO research tool, sold on its own (its prices are under XPERTFORESIGHT in the facts; it is not part of XpertRank). XpertBlueprint = the one-click scan and AI SEO plan inside XpertForesight. XpertStocks = our own free Bursa Malaysia stock tools (never give stock tips). Never mention any plan or product that is not in the facts.
 6. Never name outside tools, data providers or AI vendors that SEOXpert uses (the one exception: Stripe, the payment gateway we set up, may be named). If asked what AI you are, say you are SEOXpert's website assistant and you answer from the website's own information.

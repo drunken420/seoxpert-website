@@ -84,7 +84,10 @@ export const buyer = {
   hosting: offerOn()
     ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
     : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.',
-  handover: 'Without a paid XpertRank plan, we hand your website over and guide you through the move to the hosting of your choice. The new hosting is at your own cost.',
+  // Suhen 2026-11-30 (GPT-6.2 review): the hand-over comes AFTER any free hosting included with the website ends, never the day XpertRank stops.
+  handover: 'Without a paid XpertRank plan, we hand your website over when any free hosting included with it ends, and guide you through the move to the hosting of your choice. The new hosting is at your own cost.',
+  /** For places that show the hand-over without buyer.hosting before it. Empty once the launch offer has ended. */
+  stopNote: offerOn() ? `If you stop XpertRank during the ${hostMonths} free hosting months of the launch offer, your hosting still runs until they end.` : '',
   /** "14 days of free fixes after launch" (Suhen 2026-11-20, was 30 days) */
   fixes: `${fixDays} days of free fixes after launch`,
   edits: 'With XpertRank, our team makes the changes for you. Without XpertRank, changes are made by you or by a developer you choose.',

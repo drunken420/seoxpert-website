@@ -5,9 +5,10 @@ import path from 'node:path';
 const dist = 'dist';
 // Old launch offer terms (Suhen 2026-11-20): hosting is 6 months (was 1 year), free fixes 14 days (was 30).
 const offerOld = [/\b(1|one|a) year (of )?free (high speed )?(cloud )?hosting/i, /\byear free (cloud )?hosting/i, /\b(30|thirty) days of free fix/i];
-// Suhen 2026-11-30: the editing dashboard for handed-over websites is not built, so no page, llms.txt or chat.json may promise one.
-const promiseOld = [/editing\s+dashboard/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...promiseOld];
+// Suhen 2026-11-30: the editing dashboard for handed-over websites is not built, so no page, llms.txt, chat.json or order email
+// may promise one (or a CMS, or a login to edit the website). editPromises() lets denials and the XpertInsight dashboard through.
+const { editPromises } = await import('../src/lib/chat-ai.js');
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld];
 const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(dist);
 
@@ -17,6 +18,7 @@ for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
+  for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   if (title.length < 20 || title.length > 65) fail(p, `title is ${title.length} characters (want 20 to 65)`);
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
@@ -34,7 +36,8 @@ for (const p of pages) {
 }
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
-for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of [...offerOld, ...promiseOld]) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old wording ${re}`); }
+for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
+for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
 
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
@@ -57,7 +60,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const oldTerms = 'Growth comes with 4 months of XpertRank Plus free and 1 year of free high speed cloud hosting, plus 30 days of free fixes.';
   if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
   const newTerms = 'Growth comes with 4 months of XpertRank Plus free and 6 months of free high speed cloud hosting, plus 14 days of free fixes.';
-  if (!checkReply('Without XpertRank you get a simple editing dashboard.').length) fail('chat-ai.js', 'the fact check missed an editing dashboard promise');
+  // Suhen 2026-11-30: no editing dashboard or CMS is offered. Promises must be caught; denials and the XpertInsight dashboard must pass.
+  for (const x of ['Without XpertRank, you get a simple editing dashboard.', 'Log in to a dashboard to edit your website.', 'You can edit it yourself in a dashboard.', 'Your website comes with a CMS.', 'It has a content management system, so you can change your own text.', 'We hand it over with an admin panel.'])
+    if (!checkReply(x).length) fail('chat-ai.js', `the fact check missed a dashboard or CMS promise: "${x}"`);
+  for (const x of ['We do not provide an editing dashboard.', 'There is no editing dashboard or CMS: without XpertRank, changes are made by you or by a developer you choose.', 'Your XpertInsight dashboard shows how your website is doing, and you can refresh it yourself every week.', 'Log in to your dashboard to see your monthly report.', 'Without XpertRank, changes are made by you or by a developer you choose.'])
+    if (checkReply(x).length) fail('chat-ai.js', `the fact check flagged a true sentence: "${x}" ${JSON.stringify(checkReply(x))}`);
   if (checkReply(newTerms).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms)));
   if (!facts.includes('6 months of free high speed cloud hosting') || !facts.includes('first 20 XpertRank clients')) fail('chat-ai.js', 'the chat facts miss the 6 months of hosting or the first 20 clients limit');
   const fsPage = path.join(dist, 'seo-tools', 'index.html');
@@ -71,6 +78,19 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     if (got !== want) fail(fsPage, `the SoftwareApplication Offers should be priced ${want} (got ${got || 'none'})`);
   }
 }
+// Order email (functions/api/order-mail.js, Suhen 2026-11-30): a paid build email states the hand-over from packages.ts and never
+// promises an editing dashboard or CMS.
+{
+  const { orderMail } = await import('../functions/api/order-mail.js');
+  const { build, buyer } = await import('../src/data/packages.ts');
+  const m = orderMail({ id: 'cs_test_handover', created: 1764460800, metadata: { kind: 'build', item: build.tiers[0].id }, customer_details: { email: 'buyer@example.com', name: 'Test Buyer' }, amount_total: build.tiers[0].rm * 100, amount_subtotal: build.tiers[0].rm * 100, currency: 'myr' });
+  if (!m) fail('order-mail.js', 'a paid Starter build email did not render');
+  else {
+    if (!m.text.includes(buyer.handover)) fail('order-mail.js', 'the build email does not carry the hand-over words from packages.ts');
+    for (const x of editPromises(m.html.replace(/<style[\s\S]*?<\/style>/g, ' ') + ' ' + m.text)) fail('order-mail.js', `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
+  }
+}
+
 // Stripe webhook (functions/api/stripe-webhook.js, 2026-11-21): signed test events with a stand-in fetch, nothing leaves this PC.
 // Build orders go to /hooks/paid, failed payments and cancellations to /hooks/event (ids only), other events nowhere,
 // and a dashboard that is down or slow never changes the answer or the team email.
