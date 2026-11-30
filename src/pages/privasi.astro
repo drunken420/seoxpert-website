@@ -3,7 +3,7 @@
 // (Act 709, s.7(3)) asks for the notice "in the national and English languages"; the rest of the site stays English).
 // A faithful translation of src/pages/privacy.astro: same sections, same facts, same owner decisions (no provider names,
 // no transfer section, no cookie banner). When the English page changes, change this page the same day.
-// Not legal advice: a Malay speaker or a lawyer can check the translation. The [DRAFT] box comes off just before go live.
+// Not legal advice: a Malay speaker or a lawyer can check the translation. Live since 2026-11-30 (Suhen: "go live all five").
 // Sources: as listed at the top of src/pages/privacy.astro.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
@@ -42,7 +42,6 @@ const toc = [
 <section class="solid band"><div class="wrap">
   <div class="prose">
     <p lang="en"><a href="/privacy/" hreflang="en">Read this privacy policy in English</a></p>
-    <div class="note"><h3>Draf untuk semakan</h3><p><span class="ph">[DRAFT]</span> Halaman ini sedang menunggu kelulusan akhir sebelum diterbitkan. Ini bukan nasihat undang-undang. Peguam boleh menyemaknya.</p><p style="margin-top:10px">Halaman ini ialah terjemahan halaman Bahasa Inggeris kami. Penutur Bahasa Melayu atau peguam boleh menyemak terjemahan ini.</p></div>
     <nav aria-label="Dalam halaman ini" style="margin-top:28px"><p><b>Dalam halaman ini</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
 
     <h2 id="ringkasan">Jawapan ringkas</h2>
