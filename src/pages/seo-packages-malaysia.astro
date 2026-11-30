@@ -69,7 +69,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRan
       <tbody role="rowgroup">{care.tiers.map((t) => <tr role="row"><th scope="row" role="rowheader" class:list={[t.hot && 'hot']}>{short(t.name)}<small>{t.for}</small></th><td role="cell" class:list={[t.hot && 'hot']} data-col="Target keywords"><b>{t.kw}</b></td><td role="cell" class:list={[t.hot && 'hot']} data-col="We build, monthly"><b set:html={px(t)} /></td><td role="cell" class:list={[t.hot && 'hot']} data-col="We build, yearly"><b set:html={px(t, 'year')} /></td><td role="cell" class:list={[t.hot && 'hot']} data-col="Elsewhere, monthly"><b set:html={px(t, 'other')} /></td></tr>)}</tbody>
     </table>
   </div>
-  <p class="pxnote rv">{rankLaunch() ? `Prices for websites we build are launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText}. ` : ''}Paid yearly means {yearly.pay + yearly.free} months for the price of {yearly.pay}. Not sure yet? Try the {trial.name}: <Fragment set:html={px(trial)} /> for {trial.days} days, paid once, and taken off your first month when you choose a paid package.</p>
+  <p class="pxnote rv">{rankLaunch() ? `Prices for websites we build are launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText}. ` : ''}Paid yearly means {yearly.pay + yearly.free} months for the price of {yearly.pay}. Not sure yet? Try the {trial.name}: <Fragment set:html={px(trial)} /> for {trial.days} days, paid once, and its price comes off your first subscription payment, monthly or yearly, when you choose a paid package from Your plan.</p>
 </div></section>
 
 <section id="plans" class="solid tint band"><div class="wrap">
@@ -106,7 +106,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRan
   </div>
   <div class="prose">
     <p class="rv">XpertRank, our <a href="/website-maintenance/">website maintenance and SEO service</a>, works on any website. For a website built by someone else, the same packages cost {care.tiers.map((t, i) => <>{i ? (i === care.tiers.length - 1 ? ' and ' : ', ') : ''}<Fragment set:html={px(t, 'other')} /> ({short(t.name)})</>)} a month. Free hosting and the money-back promise are only for websites we build.</p>
-    <p class="rv">Not sure? Try the {trial.name} first: <Fragment set:html={px(trial)} /> for {trial.days} days, paid once (it does not renew), and taken off your first month when you choose a paid plan.</p>
+    <p class="rv">Not sure? Try the {trial.name} first: <Fragment set:html={px(trial)} /> for {trial.days} days, paid once (it does not renew), and its price comes off your first subscription payment, monthly or yearly, when you choose a paid plan from Your plan.</p>
     <p class="rv">Bigger website, shop or booking system? <a href="/contact/">Get a quote</a>. Read more about our <a href="/seo-services-malaysia/">SEO services</a>, our <a href="/seo-services-malaysia/#seo-expert">SEO experts</a>, <a href="/ai-seo-services-malaysia/">AI SEO services</a> and the weekly <a href="/seo-audit-malaysia/">SEO audit</a> in every package. Need a new website first? See our <a href="/packages/">web design and SEO packages</a>.</p>
   </div>
 </div></section>
