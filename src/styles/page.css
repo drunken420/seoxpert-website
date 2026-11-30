@@ -541,6 +541,8 @@ pre.codecard{margin:0;overflow-x:auto}
 .cshots figure,.cwide{margin:0}
 .cwide{margin-top:20px}
 .cnarrow{max-width:480px}
+/* "Almost on page 1" table: two short columns fit a phone, so the search keeps its full width (2026-11-30). */
+@media (max-width:640px){.btable.cnear :is(td,thead th):first-child{width:auto;max-width:none}.btable.cnear :is(td,th):last-child{width:1%;white-space:nowrap}}
 .cshots img,.cwide img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line),0 20px 44px -30px rgba(40,10,80,.5);background:#fff}
 /* The Search Console pictures open full size, so the small rows can be read (2026-11-19 review) */
 .czoom{position:relative;display:block;border-radius:18px;cursor:zoom-in}
