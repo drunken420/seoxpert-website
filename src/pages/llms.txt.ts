@@ -71,5 +71,7 @@ ${posts.map((p) => `- [${p.h1}](${site.url}${postUrl(p)}): ${p.card.replace(/<[^
 - [About](${site.url}/about/): Founder led, selective, white hat only. Clarity over complexity, transparency over buzzwords, strategy over shortcuts.
 - [Contact](${site.url}/contact/): ${site.whatsapp ? 'WhatsApp, email or chat' : 'Email or chat'}.
 - [Questions](${site.url}/faq/): Short, plain answers about prices, websites, website maintenance, Google and AI search, grouped by topic.
+- [Privacy policy](${site.url}/privacy/): What personal data SEOXpert collects (contact form, chat, Stripe payments, Google Analytics), why, who it is shared with, the cookies used and how to see, correct or stop the use of your data, under Malaysia's Personal Data Protection Act 2010.
+- [Terms of service](${site.url}/terms/): How payments, subscriptions, cancelling, the money-back promise, the launch offer and website ownership work.
 `;
 export const GET = () => new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

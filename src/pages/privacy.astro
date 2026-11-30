@@ -1,0 +1,140 @@
+---
+// Privacy policy (W-88, Suhen OK'd the draft 2026-11-30: "w-89, W-88 and W-87 yes please proceed"). DRAFT for Suhen to read:
+// every [PLACEHOLDER] is a question for him (listed in the pull request). Not legal advice: a lawyer can check it.
+//
+// Sources (official only, checked 2026-11-30):
+// - Personal Data Protection Act 2010 [Act 709], reprint 2026 (English), pdp.gov.my:
+//   https://www.pdp.gov.my/wp-content/uploads/2026/10/Akta-709-cetakan-semula-2026-BI.pdf
+//   s.6 (consent and its exceptions), s.7 (notice: what it must say; 7(3) national AND English languages), s.8 (disclosure),
+//   s.9 (security), s.10 (retention), s.12 (access), s.12A (data protection officer), s.12B (breach notification),
+//   s.30-31 and s.34-35 (access and correction, answered within 21 days), s.38 (withdraw consent), s.43 (direct marketing),
+//   s.43A (data portability), s.129 (transfers outside Malaysia).
+// - Personal Data Protection (Amendment) Act 2024 [Act A1727], commencement P.U. (B) 522 (24 Dec 2024): sections 7, 11, 13, 14
+//   from 1 Jan 2025; 2, 3, 4, 5, 8, 10, 12 from 1 Apr 2025; 6 and 9 from 1 Jun 2025. All in force now.
+//   https://www.pdp.gov.my/wp-content/uploads/2024/12/PENETAPAN-TARIKH-PERMULAAN-KUAT-KUASA.pdf
+// - PDP Commissioner Circular No. 1/2025 (data breach notification: Commissioner within 72 hours, affected people within 7 days
+//   of that when significant harm is likely): https://www.pdp.gov.my/wp-content/uploads/2025/02/Pekeliling-DBN.pdf
+// - PDP Commissioner Circular No. 2/2025 (data protection officer: needed above 20,000 data subjects, above 10,000 for sensitive
+//   data including financial data, or regular and systematic monitoring): https://www.pdp.gov.my/wp-content/uploads/2025/02/Pekeliling-DPO.pdf
+// - PDP Guideline No. 3/2025, cross-border transfer: https://www.pdp.gov.my/wp-content/uploads/2025/08/GP_CBPDT_EN-1.pdf
+// - Stripe: what a business website must show https://support.stripe.com/questions/business-website-for-account-activation-faq ,
+//   https://docs.stripe.com/get-started/checklist/website ; Stripe's own privacy policy https://stripe.com/privacy
+// - Google Analytics 4 cookies (_ga, _ga_<container-id>, 2 years): https://support.google.com/analytics/answer/11397207 ;
+//   IP addresses: https://support.google.com/analytics/answer/12017362 ; opt-out add-on https://tools.google.com/dlpage/gaoptout
+// What the site collects was checked in the code: functions/api/contact.js, chat.js, checkout.js, stripe-webhook.js,
+// order-mail.js, functions/_middleware.js, src/layouts/Base.astro, public/js/ui.js, pay.js, and the XpertInsight AGENTS.md.
+// Wording rules: never name our email delivery, AI or search data providers (Stripe, Google and Cloudflare may be named).
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import '../styles/page.css';
+import { site } from '../config';
+import { updated, niceDate } from '../data/updated';
+
+const path = '/privacy/';
+const upd = updated[path];
+const mail = `mailto:${site.email}`;
+const P = (t: string) => `<span class="ph">[PLACEHOLDER] ${t}</span>`;
+// On this page (every link needs its section id: npm test checks it)
+const toc = [
+  ['short-answer', 'The short answer'], ['who', 'Who looks after your data?'], ['what', 'What personal data do we collect?'],
+  ['why', 'Why do we use it?'], ['must', 'Do you have to give it?'], ['share', 'Who do we share it with?'],
+  ['abroad', 'Does your data leave Malaysia?'], ['cookies', 'Which cookies do we use?'], ['clients', 'What about XpertInsight and XpertForesight?'],
+  ['keep', 'How long do we keep it?'], ['safe', 'How do we keep it safe?'], ['rights', 'What are your rights?'], ['changes', 'Will this policy change?'], ['contact-us', 'How do I contact you?'],
+];
+---
+<Base title="Privacy Policy: How SEOXpert Uses Your Data" description="What personal data SEOXpert collects on seoxpert.my, why, who it is shared with, the cookies we use and how to see, correct or stop the use of your data." path={path} crumb="Privacy policy">
+<main id="main">
+<PageHero kicker="Privacy policy" crumb="Privacy policy" word="Privacy">
+  <Fragment slot="title">How we use <em>your personal data</em>.</Fragment>
+  <Fragment slot="lede">What we collect when you write to us, chat, pay or use our dashboards, why, and how to reach us about it. This is not legal advice. A lawyer can check it.</Fragment>
+  <Fragment slot="cta"><a class="btn" href={mail}>Email us about your data</a><a class="btn ghost" href="/terms/">Read our terms</a></Fragment>
+</PageHero>
+
+<section class="solid band"><div class="wrap">
+  <div class="prose">
+    <div class="note"><h3>Draft for review</h3><p>This page is a draft. Parts marked [PLACEHOLDER] are still being decided. This is not legal advice. A lawyer can check it.</p></div>
+    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
+
+    <h2 id="short-answer">The short answer</h2>
+    <p>We collect only what you give us when you contact us, chat with our assistant or pay, plus basic visit statistics from Google Analytics. We use it to answer you, do the work you order and run this website. We never sell your data. Card and bank details are typed into Stripe's own payment page and never reach us. Email <a href={mail}>{site.email}</a> to see, correct or remove your data.</p>
+
+    <h2 id="who">Who looks after your data?</h2>
+    <p>SEOXpert, a sole proprietorship registered with the Companies Commission of Malaysia (SSM), runs seoxpert.my and is responsible for your personal data under Malaysia's Personal Data Protection Act 2010 (the PDPA). <Fragment set:html={P('Registered business name and SSM registration number.')} /></p>
+    <p>Our contact for anything about your data is <a href={mail}>{site.email}</a>. <Fragment set:html={P('Data protection officer: name or role and a dedicated email, if we need to appoint one.')} /></p>
+
+    <h2 id="what">What personal data do we collect?</h2>
+    <p><b>When you use the contact form:</b> your name, email address, company or business name, your website (if you give it), what you need and your message. You get a copy of your message by email.</p>
+    <p id="chat"><b>When you use the chat:</b> the questions you type and the page you are on. Our AI provider writes the answers from our own website facts. If you type your email address in the chat, we receive the conversation by email so a real person can reply. To limit how many questions one visitor can ask, we count questions per internet (IP) address for about an hour. Please do not type card numbers or passwords in the chat.</p>
+    <p><b>When you pay:</b> Stripe's payment page asks for your email address, your full name, your company or business name, your website, your phone number and your payment details. We receive your name, email, phone, company, website, what you bought and the amount. Stripe keeps your card or bank details; we never see them.</p>
+    <p><b>When you visit:</b> Google Analytics records which pages you visit and the buttons and links you press (with their words, where they sit and where they go), with general details like your device, browser and approximate location. Cloudflare, our hosting and security provider, handles every request to this website, including your IP address, to deliver pages and block attacks. The contact form uses Cloudflare's spam check, which looks at signals from your browser to tell people from bots.</p>
+    <p><b>When we work together:</b> the emails we exchange and the details you give us for your website or SEO plan.</p>
+    <p>We do not ask for sensitive personal data (such as health, religion or biometric data) and we ask you not to send it.</p>
+
+    <h2 id="why">Why do we use it?</h2>
+    <ul>
+      <li>To answer your message or chat question.</li>
+      <li>To take your payment, send your order email and receipt, and start the work you ordered (for example, inviting you to your XpertInsight dashboard).</li>
+      <li>To do the work: build your website, run your XpertRank plan or your XpertForesight account, and send you reports and reminders about it.</li>
+      <li>To see how the website is used so we can improve it.</li>
+      <li>To keep the website, the forms and the chat safe from spam and abuse.</li>
+      <li>To keep business records and meet our legal duties.</li>
+    </ul>
+    <p>We use your data with your consent, which you give when you send it to us, or where the PDPA allows it without consent, for example to carry out a contract with you or to meet a legal duty. We do not use it for anything unrelated.</p>
+
+    <h2 id="must">Do you have to give it?</h2>
+    <p>Visiting the website needs nothing from you. The contact form needs your name, email, business name and message, or we cannot reply. To pay, Stripe needs the details its page asks for, or the payment cannot go through. Your website address is optional on the contact form and for a new website build. The chat works without your email; leave it out and nobody will reply by email.</p>
+
+    <h2 id="share">Who do we share it with?</h2>
+    <p>Only with the kinds of service providers that help us run SEOXpert, and only what each one needs:</p>
+    <ul>
+      <li><b>Stripe</b>, our payment provider, which takes payments, sends receipts and keeps card and bank details. Stripe also uses payment data for its own fraud prevention under <a href="https://stripe.com/privacy" rel="noopener">its own privacy policy</a>.</li>
+      <li><b>Our email delivery provider</b>, which sends our emails to you and to our inbox.</li>
+      <li><b>Our AI provider</b>, which receives the chat questions to write the answers.</li>
+      <li><b>Cloudflare</b>, which hosts this website and our dashboards, protects them and runs the one-time code sign-in for the dashboards.</li>
+      <li><b>Google</b>, for Google Analytics on this website and, for clients, the Google Search Console and Analytics data of your own website.</li>
+      <li><b>Our search data providers and website monitoring</b>, which see the website addresses and keywords we research or watch for clients, not your contact details.</li>
+      <li>Professional advisers, or the authorities when the law requires it.</li>
+    </ul>
+    <p>We never sell your personal data or share it for other companies' marketing.</p>
+
+    <h2 id="abroad">Does your data leave Malaysia?</h2>
+    <p>Yes. Several of these providers process data outside Malaysia, for example in the United States, or on networks spread around the world. The PDPA (section 129) allows this in set cases, such as when it is needed to carry out a contract with you, when you agree to it, or when the other place has laws that protect personal data as well as the PDPA. <Fragment set:html={P('Which of these cases we rely on for each provider, after a check of each provider.')} /></p>
+
+    <h2 id="cookies">Which cookies do we use?</h2>
+    <ul>
+      <li><b>sx-cc</b> (30 days): your country from Cloudflare, so prices show in RM in Malaysia and US$ elsewhere.</li>
+      <li><b>_ga</b> and <b>_ga_&lt;id&gt;</b> (2 years by default, per Google): Google Analytics cookies that tell visits apart. Google says Google Analytics 4 does not log or store IP addresses.</li>
+    </ul>
+    <p>We also keep two small notes in your browser, not cookies: <b>sx-cur</b>, the currency you picked (until you clear it), and <b>sx-payon</b>, whether the pay buttons are on (until you close the tab).</p>
+    <p>You can block or delete cookies in your browser settings, and turn off Google Analytics with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's opt-out add-on</a>. The website still works without them. <Fragment set:html={P('Should Google Analytics wait for a "yes" (a cookie banner) before it starts?')} /></p>
+
+    <h2 id="clients">What about XpertInsight and XpertForesight?</h2>
+    <p>Clients sign in to XpertInsight (insight.seoxpert.my) and XpertForesight (foresight.seoxpert.my) with a one-time code sent to their email by Cloudflare, so we keep the email addresses allowed to sign in. For XpertInsight we collect data about your website: Google Search Console and Google Analytics reports you give us access to, keyword positions, site checks, speed and uptime. For XpertForesight we keep your account, your plan and the searches and scans you run. Billing goes through Stripe. Dashboards are private, not shown to search engines, and each client can only open their own. <Fragment set:html={P('Anything else the dashboards collect, who on our team can see it, and how long it is kept.')} /></p>
+
+    <h2 id="keep">How long do we keep it?</h2>
+    <p>Only as long as we need it for the reason we collected it, then we delete it, as the PDPA requires. Some things end by themselves: the chat question counts after about an hour, the sx-cc cookie after 30 days and the Google Analytics cookies after 2 years. <Fragment set:html={P('How long we keep enquiries, chat emails, client files, dashboard data and payment records, and the Google Analytics data retention setting.')} /></p>
+
+    <h2 id="safe">How do we keep it safe?</h2>
+    <p>Every page uses HTTPS. Payments happen on Stripe's own page. Our dashboards need a one-time sign-in code, and only our team can see client data. No system is perfectly safe, so if a data breach happens we tell the Personal Data Protection Commissioner, and the people affected when it could seriously harm them, as the law and the Commissioner's rules require.</p>
+
+    <h2 id="rights">What are your rights?</h2>
+    <ul>
+      <li><b>See your data:</b> ask for a copy of the personal data we hold about you. We answer within 21 days, as the PDPA requires.</li>
+      <li><b>Correct it:</b> ask us to fix data that is wrong, incomplete, misleading or out of date. We answer within 21 days.</li>
+      <li><b>Withdraw your consent</b> or ask us to stop or limit using your data. If we need it to do work you ordered, we explain what that changes.</li>
+      <li><b>Stop direct marketing:</b> tell us and we stop. This website has no newsletter sign-up.</li>
+      <li><b>Move your data:</b> ask us to send your data to another provider, where it is technically possible.</li>
+    </ul>
+    <p>Email <a href={mail}>{site.email}</a> with your request. We may ask you to confirm who you are first. <Fragment set:html={P('Any fee for a copy of your data, as the PDPA regulations allow.')} /> If you are not happy with our answer, you can complain to the <a href="https://www.pdp.gov.my/" rel="noopener">Personal Data Protection Commissioner</a>.</p>
+
+    <h2 id="changes">Will this policy change?</h2>
+    <p>Yes, when what we collect or how we use it changes. The date at the top of this page shows the last change{upd ? <>, {niceDate(upd)}</> : ''}. <Fragment set:html={P('A Bahasa Malaysia version of this notice: the PDPA (section 7(3)) asks for the notice in the national language and in English.')} /></p>
+
+    <h2 id="contact-us">How do I contact you?</h2>
+    <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
+  </div>
+</div></section>
+<Cta />
+</main>
+</Base>

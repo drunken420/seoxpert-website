@@ -77,7 +77,7 @@ const needs = needsIn('RM'), needsUsd = needsIn('USD');
       {/* Spam check: contact.js loads Turnstile only when the form comes near the screen or a box is used (2026-11-19, speed),
           and it only shows itself when a visitor must click something (interaction-only), so no empty box sits above Send. */}
       {site.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-size="flexible" data-appearance="interaction-only" data-before-interactive-callback="sxTsShow" data-after-interactive-callback="sxTsHide"></div>}
-      <div class="cfoot"><button class="btn" type="submit">Send message<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><p class="cnote">A real person reads every message and replies by email within one working day.</p></div>
+      <div class="cfoot"><button class="btn" type="submit">Send message<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><p class="cnote">A real person reads every message and replies by email within one working day. See our <a href="/privacy/">privacy policy</a>.</p></div>
       <p class="cstatus" role="status" aria-live="polite"></p>
     </form>
     </div>

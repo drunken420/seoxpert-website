@@ -1,0 +1,118 @@
+---
+// Terms of service (W-88, Suhen OK'd the draft 2026-11-30: "w-89, W-88 and W-87 yes please proceed"). DRAFT for Suhen to read:
+// every [PLACEHOLDER] is a question for him (listed in the pull request). Not legal advice: a lawyer can check it.
+// Nothing here is new policy: every term is read from src/data/packages.ts (terms, buyer, offer, trial, foresight) or is
+// already said on the site (the money-back promise in its exact words). Anything not decided is a [PLACEHOLDER].
+//
+// Sources (official only, checked 2026-11-30):
+// - Stripe, what a business website must show (services, currency, customer service contact, refund and dispute policy,
+//   cancellation policy, promotion terms, privacy policy): https://support.stripe.com/questions/business-website-for-account-activation-faq ,
+//   https://docs.stripe.com/get-started/checklist/website
+// - Personal Data Protection Act 2010 [Act 709], for the link to the privacy policy: https://www.pdp.gov.my/en/akta709/
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import '../styles/page.css';
+import { site } from '../config';
+import { build, care, trial, terms, buyer, offer, offerOn, rankLaunch, foresight, yearly, fixDays } from '../data/packages';
+
+const mail = `mailto:${site.email}`;
+const P = (t: string) => `<span class="ph">[PLACEHOLDER] ${t}</span>`;
+const on = offerOn(), rl = rankLaunch();
+const names = (ts: { name: string }[]) => ts.map((t) => t.name.replace(/^(XpertForge|XpertRank|XpertForesight) /, '')).join(', ');
+const toc = [
+  ['who', 'Who are we?'], ['what', 'What do we sell?'], ['prices', 'How are prices shown?'], ['pay', 'How do I pay?'],
+  ['builds', 'What happens with a website build?'], ['xpertrank', 'How does XpertRank work?'], ['xpertforesight', 'How does XpertForesight work?'],
+  ['cancel', 'How do I cancel?'], ['refunds', 'Can I get a refund?'], ...(on ? [['offer', 'What are the launch offer terms?']] : []),
+  ['rankings', 'Do you guarantee rankings?'], ['your-part', 'What do you need from me?'], ['liability', 'What are you responsible for?'],
+  ['law', 'Which law applies?'], ['changes', 'Will these terms change?'], ['contact-us', 'How do I contact you?'],
+];
+---
+<Base title="Terms of Service: Payments, Cancelling and Refunds" description="SEOXpert's terms for website builds, XpertRank and XpertForesight: how you pay, what renews, how to cancel, our money-back promise and who owns your website." path="/terms/" crumb="Terms">
+<main id="main">
+<PageHero kicker="Terms of service" crumb="Terms" word="Terms">
+  <Fragment slot="title">Our terms, <em>in plain words</em>.</Fragment>
+  <Fragment slot="lede">How you pay, what renews, how to cancel, refunds and who owns your website. This is not legal advice. A lawyer can check it.</Fragment>
+  <Fragment slot="cta"><a class="btn" href="/packages/">See packages and prices</a><a class="btn ghost" href="/privacy/">Read our privacy policy</a></Fragment>
+</PageHero>
+
+<section class="solid band"><div class="wrap">
+  <div class="prose">
+    <div class="note"><h3>Draft for review</h3><p>This page is a draft. Parts marked [PLACEHOLDER] are still being decided. This is not legal advice. A lawyer can check it.</p></div>
+    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
+
+    <h2 id="who">Who are we?</h2>
+    <p>SEOXpert is a sole proprietorship registered with the Companies Commission of Malaysia (SSM), based in Malaysia. <Fragment set:html={P('Registered business name and SSM registration number.')} /> These terms apply when you order or use anything from SEOXpert, on seoxpert.my, insight.seoxpert.my or foresight.seoxpert.my. By paying or starting work with us, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we use your personal data.</p>
+
+    <h2 id="what">What do we sell?</h2>
+    <ul>
+      <li><b>XpertForge</b> website builds ({names(build.tiers)}): your website designed and built for Google and AI search.</li>
+      <li><b>XpertRank</b> ({names(care.tiers)}): our monthly expert SEO service, with your XpertInsight dashboard and the monthly XpertRecap PDF, for websites we build and websites built elsewhere.</li>
+      <li>The <b>{trial.name}</b>: {trial.days} days of XpertRank.</li>
+      <li><b>XpertForesight</b>: our own SEO research tool, sold on its own and not part of XpertRank. It is new and in early access, so it keeps changing.</li>
+    </ul>
+    <p>What each package includes is on our <a href="/packages/">packages page</a>, the <a href="/website-maintenance/">XpertRank page</a> and the <a href="/seo-tools/">XpertForesight page</a>. Bigger websites, online shops, bookings and web apps are quoted on their scope.</p>
+
+    <h2 id="prices">How are prices shown?</h2>
+    <p>Prices are in Malaysian ringgit (RM). Outside Malaysia, the website can show US dollar (US$) prices instead, and you can switch between them. You pay the price and currency shown on Stripe's payment page. <Fragment set:html={P('Whether prices include any tax, such as Malaysian Sales and Service Tax.')} /></p>
+
+    <h2 id="pay">How do I pay?</h2>
+    <p>Online payments go through Stripe's own secure payment page, by card, FPX online banking or GrabPay. Stripe emails your receipt. Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank only, never for website builds.</p>
+
+    <h2 id="builds">What happens with a website build?</h2>
+    <ul>
+      <li><b>Time:</b> {buyer.times}, {buyer.from}. These are usual times, not a promise. {buyer.bigger}</li>
+      <li><b>Revision rounds:</b> {buyer.rounds}. {buyer.revision}</li>
+      <li><b>After launch:</b> if anything needs fixing in the first {fixDays} days, we fix it for free.</li>
+      <li><b>Domain:</b> {buyer.domain}</li>
+      <li><b>Hosting:</b> {buyer.hosting} {buyer.handover}</li>
+      <li><b>Changes:</b> {buyer.edits}</li>
+      <li><b>Ownership:</b> {buyer.owner}</li>
+    </ul>
+
+    <h2 id="xpertrank">How does XpertRank work?</h2>
+    <p>Every XpertRank plan is a subscription. It renews automatically every month, or every year if you pay yearly (12 months for the price of {yearly.pay}), until you cancel. Websites built elsewhere pay their own price, with no free hosting, no launch price and no money-back promise.</p>
+    <p>The {trial.name} is different: {terms.trial} Choose a paid XpertRank plan after your trial and the trial price comes off your first month.</p>
+
+    <h2 id="xpertforesight">How does XpertForesight work?</h2>
+    <p>XpertForesight plans are subscriptions too. They renew every month, or every year if you pay yearly, until you cancel. The {foresight.trial.name}: {terms.fsTrial} You sign up and pay at <a href={foresight.join} rel="noopener">foresight.seoxpert.my</a>. XpertForesight has no money-back promise.</p>
+
+    <h2 id="cancel">How do I cancel?</h2>
+    <ul>
+      <li><b>XpertRank:</b> {terms.cancel}</li>
+      <li><b>XpertForesight:</b> {terms.fsCancel}</li>
+      <li>Website builds and both Trials are one payment, so there is nothing to cancel.</li>
+    </ul>
+    <p>Need help? Email <a href={mail}>{site.email}</a>.</p>
+
+    <h2 id="refunds">Can I get a refund?</h2>
+    <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. Websites built elsewhere and the {trial.name} are not covered.</p>
+    <p><b>Website builds:</b> <Fragment set:html={P('Refunds for a build, for example before work starts or after the first draft.')} /></p>
+    <p><b>Subscriptions:</b> when you cancel, your plan stays on until the end of the time you paid for. <Fragment set:html={P('Refunds for unused time, a yearly plan or a Trial.')} /></p>
+    <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank, and we will sort it out with you. <Fragment set:html={P('How quickly we answer a refund or payment question.')} /></p>
+
+    {on && <h2 id="offer">What are the launch offer terms?</h2>}
+    {on && <p>For websites ordered by {offer.endsText}: {offer.text} The offer is only for websites we build, never websites built elsewhere and never the Trial. {offer.months}{rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.</p>}
+
+    <h2 id="rankings">Do you guarantee rankings?</h2>
+    <p>No. Nobody controls Google or AI search, so we never promise rankings, page 1 or that an AI tool will name your business. The only promise is the money-back promise above, in those exact words.</p>
+
+    <h2 id="your-part">What do you need from me?</h2>
+    <p>Your details on time: your business information, your logo and photos, and your feedback in each revision round. Build times are counted from the day we have them. <Fragment set:html={P('What you confirm about the content you send us (for example, that you may use the photos and words), and what happens if a project stays on hold.')} /></p>
+
+    <h2 id="liability">What are you responsible for?</h2>
+    <p>We do the work with care and fix what we got wrong. <Fragment set:html={P('Limits of our liability, for example capped at what you paid us, and anything we are not responsible for, such as outages at Google, Stripe or a hosting company.')} /></p>
+
+    <h2 id="law">Which law applies?</h2>
+    <p><Fragment set:html={P('Which law applies and where disputes are settled (for example, the laws of Malaysia).')} /></p>
+
+    <h2 id="changes">Will these terms change?</h2>
+    <p>Yes, when our packages or the way we work change. The date at the top of this page shows the last change. <Fragment set:html={P('How we tell existing clients about a change, and whether it applies to plans already paid for.')} /></p>
+
+    <h2 id="contact-us">How do I contact you?</h2>
+    <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
+  </div>
+</div></section>
+<Cta />
+</main>
+</Base>
