@@ -168,9 +168,15 @@ async function handle(ev, env) {
   const html = paymentMail(ev, m);
   // If the email fails, Stripe still has the payment; answer 500 so Stripe tries this message again later.
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'team', m) }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
-  if (!r.ok) return new Response('mail failed', { status: 500 });
+  // 409 = Resend already accepted an email with this key (an earlier delivery of the same order): treat it as sent.
+  if (!r.ok && r.status !== 409) return new Response('mail failed', { status: 500 });
   // The buyer's own email (order-mail.js), only after ours went out, so a Stripe retry never sends it twice.
   const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(ev.data.object, { invited }) : null;
-  if (om) { try { await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'buyer', m) }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { /* the payment and our email are safe */ } }
+  if (om) {
+    // Our email went out first. A temporary failure (network, 429, 5xx) answers 500 so Stripe tries again: our email is then a
+    // 409 (already sent) and only the buyer's email is tried again. A 409 here means the buyer email already went out.
+    let b; try { b = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'buyer', m) }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { return new Response('buyer mail failed', { status: 500 }); }
+    if (!b.ok && b.status !== 409 && (b.status === 429 || b.status >= 500)) return new Response('buyer mail failed', { status: 500 });
+  }
   return new Response('ok');
 }

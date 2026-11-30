@@ -75,6 +75,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const wh = await import('../functions/api/stripe-webhook.js');
   const { createHmac } = await import('node:crypto');
   const secret = 'whsec_check';
+  let mailAnswer = null; // (request, n) => status for the n-th email, to test Resend answers
   const run = async (ev, insight = 'ok', waitUntil) => {
     const calls = [], realFetch = globalThis.fetch, realLog = console.log;
     globalThis.fetch = async (url, o = {}) => {
@@ -84,6 +85,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
         if (insight === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
+      if (String(url).includes('resend.com') && mailAnswer) { const k = mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length); if (k) return new Response('{}', { status: k }); }
       return new Response('{}', { status: 200 });
     };
     console.log = () => {};
@@ -154,13 +156,22 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   want(JSON.stringify(mails(k1).map((c) => c.key)) === JSON.stringify(mails(k2).map((c) => c.key)), 'the same checkout must reuse the same email keys');
   const kp = await run(pend('trial', { metadata: { kind: 'trial', item: 'trial:trial' } }));
   want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
+  // Resend answers (2026-11-30 review): 409 on our team email = already sent -> the buyer email still goes out, answer 200;
+  // a 503 on the buyer email -> answer 500 so Stripe tries again.
+  mailAnswer = (o, n) => (n === 1 ? 409 : 0);
+  const r409 = await run(session('build', { payment_status: 'paid' }));
+  want(r409.status === 200 && mails(r409).length === 2, `a 409 on the team email should still send the buyer email (status ${r409.status}, ${mails(r409).length} emails)`);
+  mailAnswer = (o, n) => (n === 2 ? 503 : 0);
+  const r503 = await run(session('build', { payment_status: 'paid' }));
+  want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
+  mailAnswer = null;
   const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'care:basic' } }));
   want(hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
 }
 // /paid/ is shown before a bank payment may be confirmed (FPX business banking, 2026-11-30): never claim it went through.
 {
   const paidPage = fs.readFileSync(path.join(dist, 'paid', 'index.html'), 'utf8');
-  if (/payment (went through|was successful|has been received)/i.test(paidPage)) fail('dist/paid/index.html', 'the thank-you page must not say the payment went through (a bank payment can still be pending)');
+  if (/payment (went through|was successful|has been received)|is booked|has started|is paid and|receipt straight away|This was a one-time payment/i.test(paidPage)) fail('dist/paid/index.html', 'the thank-you page must not say the order is paid, booked or started before the payment is confirmed (a bank payment can still be pending)');
 }
 // Code protection (scripts/obfuscate.mjs): no source maps anywhere, our scripts are obfuscated, three.js is left alone.
 {
