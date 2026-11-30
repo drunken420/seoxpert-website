@@ -5,7 +5,9 @@ import path from 'node:path';
 const dist = 'dist';
 // Old launch offer terms (Suhen 2026-11-20): hosting is 6 months (was 1 year), free fixes 14 days (was 30).
 const offerOld = [/\b(1|one|a) year (of )?free (high speed )?(cloud )?hosting/i, /\byear free (cloud )?hosting/i, /\b(30|thirty) days of free fix/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld];
+// Suhen 2026-11-30: the editing dashboard for handed-over websites is not built, so no page, llms.txt or chat.json may promise one.
+const promiseOld = [/editing\s+dashboard/i];
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...promiseOld];
 const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(dist);
 
@@ -32,7 +34,7 @@ for (const p of pages) {
 }
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
-for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
+for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of [...offerOld, ...promiseOld]) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old wording ${re}`); }
 
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
@@ -55,6 +57,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const oldTerms = 'Growth comes with 4 months of XpertRank Plus free and 1 year of free high speed cloud hosting, plus 30 days of free fixes.';
   if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
   const newTerms = 'Growth comes with 4 months of XpertRank Plus free and 6 months of free high speed cloud hosting, plus 14 days of free fixes.';
+  if (!checkReply('Without XpertRank you get a simple editing dashboard.').length) fail('chat-ai.js', 'the fact check missed an editing dashboard promise');
   if (checkReply(newTerms).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms)));
   if (!facts.includes('6 months of free high speed cloud hosting') || !facts.includes('first 20 XpertRank clients')) fail('chat-ai.js', 'the chat facts miss the 6 months of hosting or the first 20 clients limit');
   const fsPage = path.join(dist, 'seo-tools', 'index.html');

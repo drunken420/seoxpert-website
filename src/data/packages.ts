@@ -67,7 +67,8 @@ export const build = {
 /** Buyer answers (Suhen 2026-11-19, after the customer review): build times, the domain name, hosting after launch, changes after launch,
     who owns what, and what happens after paying. One place, used by the FAQ (faq-more.ts), the package cards, /packages/, /website-design/,
     /paid/, llms.txt and the chat facts (chat-ai.js). Times are usual times, never a promise. "No admin login" is only ever about websites we
-    build AND manage with XpertRank; a website we hand over gets a simple editing dashboard (with a login). */
+    build AND manage with XpertRank. The editing dashboard is not built (Suhen 2026-11-30), so never promise one: without XpertRank,
+    changes are made by the client or a developer they choose. */
 const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
 const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
@@ -83,10 +84,10 @@ export const buyer = {
   hosting: offerOn()
     ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
     : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.',
-  handover: 'Without a paid XpertRank plan, we hand your website over to the hosting of your choice, with a simple editing dashboard, and guide you through the move. The new hosting is at your own cost.',
+  handover: 'Without a paid XpertRank plan, we hand your website over and guide you through the move to the hosting of your choice. The new hosting is at your own cost.',
   /** "14 days of free fixes after launch" (Suhen 2026-11-20, was 30 days) */
   fixes: `${fixDays} days of free fixes after launch`,
-  edits: 'With XpertRank, our team makes the changes for you. Without XpertRank, we hand your website over with a simple editing dashboard, so you can change your own content, on the hosting you prefer.',
+  edits: 'With XpertRank, our team makes the changes for you. Without XpertRank, changes are made by you or by a developer you choose.',
   owner: 'Your content, your data and your domain name are yours. If you stop working with us, we hand over your website or web app so you can host it wherever you like.',
   /** What happens after paying for a website build, in order (the /packages/ list, /paid/ and the FAQ). */
   steps: [] as { t: string; d: string }[],
