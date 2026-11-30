@@ -7,7 +7,8 @@ const dist = 'dist';
 const offerOld = [/\b(1|one|a) year (of )?free (high speed )?(cloud )?hosting/i, /\byear free (cloud )?hosting/i, /\b(30|thirty) days of free fix/i];
 // Suhen 2026-11-30: the editing dashboard for handed-over websites is not built, so no page, llms.txt, chat.json or order email
 // may promise one (or a CMS, or a login to edit the website). editPromises() lets denials and the XpertInsight dashboard through.
-const { editPromises } = await import('../src/lib/chat-ai.js');
+// Build time only, on our own text: the live chat never runs this heuristic (it relies on its rules 3 and 16).
+const { editPromises } = await import('./edit-promises.mjs');
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld];
 const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(dist);
@@ -60,11 +61,6 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const oldTerms = 'Growth comes with 4 months of XpertRank Plus free and 1 year of free high speed cloud hosting, plus 30 days of free fixes.';
   if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
   const newTerms = 'Growth comes with 4 months of XpertRank Plus free and 6 months of free high speed cloud hosting, plus 14 days of free fixes.';
-  // Suhen 2026-11-30: no editing dashboard or CMS is offered. Promises must be caught; denials and the XpertInsight dashboard must pass.
-  for (const x of ['Without XpertRank, you get a simple editing dashboard.', 'Log in to a dashboard to edit your website.', 'You can edit it yourself in a dashboard.', 'Your website comes with a CMS.', 'It has a content management system, so you can change your own text.', 'We hand it over with an admin panel.', "There's no need for a developer: our admin panel lets you change it.", 'Not every site needs it, but yours comes with a CMS.', "Not to worry: you'll get a CMS.", 'We give you a login to edit your website', 'You can log in and edit your website yourself', 'Your report dashboard lets you edit your website'])
-    if (!checkReply(x).length) fail('chat-ai.js', `the fact check missed a dashboard or CMS promise: "${x}"`);
-  for (const x of ['We do not provide an editing dashboard.', 'There is no editing dashboard or CMS: without XpertRank, changes are made by you or by a developer you choose.', 'Your XpertInsight dashboard shows how your website is doing, and you can refresh it yourself every week.', 'Log in to your dashboard to see your monthly report.', 'Without XpertRank, changes are made by you or by a developer you choose.', 'An editing dashboard is not included.', "A CMS isn't part of it.", 'The editing dashboard is not built yet.', 'Instead of an editing dashboard, changes are made by you or a developer you choose.', 'A headless CMS is not used.', 'Your XpertInsight dashboard shows your keywords'])
-    if (checkReply(x).length) fail('chat-ai.js', `the fact check flagged a true sentence: "${x}" ${JSON.stringify(checkReply(x))}`);
   if (checkReply(newTerms).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms)));
   if (!facts.includes('6 months of free high speed cloud hosting') || !facts.includes('first 20 XpertRank clients')) fail('chat-ai.js', 'the chat facts miss the 6 months of hosting or the first 20 clients limit');
   const fsPage = path.join(dist, 'seo-tools', 'index.html');
@@ -78,6 +74,15 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     if (got !== want) fail(fsPage, `the SoftwareApplication Offers should be priced ${want} (got ${got || 'none'})`);
   }
 }
+// Editing dashboard check (scripts/edit-promises.mjs, Suhen 2026-11-30): promises must be caught, honest lines must pass.
+// Only sentences the heuristic really handles are listed here.
+{
+  const promise = ['Without XpertRank, you get a simple editing dashboard.', 'Log in to a dashboard to edit your website.', 'You can edit it yourself in a dashboard.', 'Your website comes with a CMS.', 'It has a content management system, so you can change your own text.', 'We hand it over with an admin panel.', "There's no need for a developer: our admin panel lets you change it.", 'Not every site needs it, but yours comes with a CMS.', "Not to worry: you'll get a CMS.", 'We give you a login to edit your website', 'You can log in and edit your website yourself', 'Your report dashboard lets you edit your website', 'No coding skills are needed to use the CMS we include', 'With XpertInsight you can log in and edit your website yourself'];
+  const honest = ['We do not provide an editing dashboard.', 'There is no editing dashboard or CMS: without XpertRank, changes are made by you or by a developer you choose.', 'Your XpertInsight dashboard shows how your website is doing, and you can refresh it yourself every week.', 'Log in to your dashboard to see your monthly report.', 'Without XpertRank, changes are made by you or by a developer you choose.', 'An editing dashboard is not included.', "A CMS isn't part of it.", 'The editing dashboard is not built yet.', 'Instead of an editing dashboard, changes are made by you or a developer you choose.', 'A headless CMS is not used.', 'Your XpertInsight dashboard shows your keywords', 'We do not provide an editing dashboard, CMS or admin panel', 'Log in to see ranking updates and update your account details'];
+  for (const x of promise) if (!editPromises(x).length) fail('edit-promises.mjs', `missed an editing dashboard or CMS promise: "${x}"`);
+  for (const x of honest) if (editPromises(x).length) fail('edit-promises.mjs', `flagged an honest sentence: "${x}"`);
+}
+
 // Order email (functions/api/order-mail.js, Suhen 2026-11-30): a paid build email states the hand-over from packages.ts and never
 // promises an editing dashboard or CMS.
 {
