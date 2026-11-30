@@ -4,6 +4,8 @@
 .phero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc2),var(--acc),transparent);opacity:.5}
 .phero .wrap>*{position:relative;z-index:1}
 .pgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:52px;align-items:center}
+/* a banner with no picture (the legal pages): the text column takes the full width (W-88, 2026-11-30) */
+.pgrid.solo{grid-template-columns:minmax(0,1fr)}
 .phero h1{font-size:clamp(38px,4.6vw,66px);max-width:13em}
 .phero .lede{max-width:32em}
 .krow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
@@ -963,3 +965,7 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 .dark .prose a{color:#f1e6ff;text-decoration-color:rgba(241,230,255,.55)}
 .dark .prose a:hover{color:#fff;text-decoration-color:#fff}
 .dark .prose b,.dark .prose strong{color:#fff}
+/* Privacy policy and terms links (W-88, 2026-11-30): under the contact form, the plan picker pay button and the Trial pay button */
+.cnote a,.pktrial .pktlegal a{color:var(--acc);font-weight:600;text-underline-offset:3px}
+.pktrial .pktlegal{margin:0;font-size:12.5px;color:var(--soft);text-align:center}
+.pksum .pknote a{color:#fff;font-weight:600;text-underline-offset:3px}

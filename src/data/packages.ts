@@ -126,7 +126,7 @@ export const care = {
 };
 
 /** XpertRank Trial: try XpertRank for 14 days (Suhen 2026-11-13: RM25 or US$5). The price after the launch offer is not decided; it stays RM25 until Suhen says otherwise. */
-export const trial: Tier & { days: number } = { id: 'trial', kw: 5, name: 'XpertRank Trial', rm: 25, usd: 5, rmNew: 25, usdNew: 5, days: 14, for: 'Try XpertRank first', short: 'XpertRank for 14 days, with your own XpertInsight dashboard, 5 keywords tracked, a technical SEO audit of up to 20 pages and 1 dashboard refresh. Your XpertRecap PDF carries a light watermark during the trial. AI answer checks and backlink checks come with the paid plans, and so does the money-back promise on websites we build. Choose a paid XpertRank plan after your trial and the trial price comes off your first month', rows: ['<b>14 days</b> of XpertRank', 'Your own <b>XpertInsight</b> dashboard', '<b>5</b> keywords tracked', 'Technical SEO audit of up to <b>20</b> pages', '<b>1</b> dashboard refresh', 'XpertRecap PDF with a light watermark', 'No AI answer checks or backlink checks'] };
+export const trial: Tier & { days: number } = { id: 'trial', kw: 5, name: 'XpertRank Trial', rm: 25, usd: 5, rmNew: 25, usdNew: 5, days: 14, for: 'Try XpertRank first', short: 'XpertRank for 14 days, with your own XpertInsight dashboard, 5 keywords tracked, a technical SEO audit of up to 20 pages and 1 dashboard refresh. Your XpertRecap PDF carries a light watermark during the trial. AI answer checks and backlink checks come with the paid plans, and so does the money-back promise on websites we build. Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard, and the price of your paid Trial comes off your first subscription payment, monthly or yearly', rows: ['<b>14 days</b> of XpertRank', 'Your own <b>XpertInsight</b> dashboard', '<b>5</b> keywords tracked', 'Technical SEO audit of up to <b>20</b> pages', '<b>1</b> dashboard refresh', 'XpertRecap PDF with a light watermark', 'No AI answer checks or backlink checks'] };
 
 /** A monthly billing period for an Offer in structured data (P1M, UN/CEFACT unit MON). Never on a one-off price (Trials, builds). */
 const monthlyLd = (rm: number) => ({ priceSpecification: { '@type': 'UnitPriceSpecification', price: rm, priceCurrency: 'MYR', billingDuration: 'P1M', unitCode: 'MON' } });
@@ -179,7 +179,7 @@ const FS_PRICES: Record<string, { rm: number; usd: number }> = {
   'XpertForesight Elite': { rm: 999, usd: 229 },
 };
 const FS_TRIAL = 'XpertForesight Trial';
-const FS_TRIAL_PRICE = { RM: 25, USD: 5 }; // once, for 14 days, taken off the first paid month
+const FS_TRIAL_PRICE = { RM: 25, USD: 5 }; // once, for 14 days, taken off the first subscription payment (monthly or yearly)
 const FS_YEARLY = 10;
 const FS_TRIAL_DAYS = 14;
 /** What a plan includes, in plain words: the exact wording of fsLines() in lib/fsplans.js (emails, the plan page, the join page). */
@@ -264,5 +264,5 @@ export const fsTable: [string, (t: FsTier) => string][] = [
 export const fsOffersLd = () => [foresight.trial, ...foresight.tiers].map((t) => ({
   '@type': 'Offer', name: t.name, price: t.rm, priceCurrency: 'MYR', url: foresight.join,
   ...(t === foresight.trial ? {} : monthlyLd(t.rm)),
-  description: t === foresight.trial ? `${FS_TRIAL_DAYS} days, paid once, taken off the first paid month. ${t.short}` : `A month. ${t.short}`,
+  description: t === foresight.trial ? `${FS_TRIAL_DAYS} days, paid once; the price of your paid Trial comes off your first subscription payment, monthly or yearly. ${t.short}` : `A month. ${t.short}`,
 }));

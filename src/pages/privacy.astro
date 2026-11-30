@@ -1,0 +1,171 @@
+---
+// Privacy policy (W-88, Suhen OK'd the draft 2026-11-30: "w-89, W-88 and W-87 yes please proceed"; his answers to the
+// 18 questions came the same day, round 2). Not legal advice: a lawyer can check it. Live since 2026-11-30 (Suhen: "go live all five").
+// Suhen's answers used here (2026-11-30): English only for now (1b); "registered with SSM in Malaysia", no name or number (2b);
+// no data protection officer, contact@seoxpert.my handles data requests (3a); name NO outside provider, only by type (4c,
+// "lets not name any yet"); no section on data leaving Malaysia (5b); no cookie banner and no opt-out instructions, only what the
+// cookies do and how long they last (6c); keep enquiries and chats 2 years, client files while a client plus 2 years, payment
+// records 7 years, analytics 14 months (7a); dashboard data from the Dashboards manager's list (8a,
+// business/plans/privacy-dashboard-data-2026-11-30.md); a copy of your data is free (9a); deletion as settled by the Dashboards manager
+// (round 3, 2026-11-30; done by hand, never "automatically"): on request within 30 days; when a plan ends within 90 days unless
+// asked sooner; backup and version-history copies removed within 90 days of deletion; payment records as long as the law requires (7 years).
+//
+// Sources (official only, checked 2026-11-30):
+// - Personal Data Protection Act 2010 [Act 709], reprint 2026 (English), pdp.gov.my:
+//   https://www.pdp.gov.my/wp-content/uploads/2026/10/Akta-709-cetakan-semula-2026-BI.pdf
+//   s.6 (consent and its exceptions), s.7 (what a notice must say), s.8 (disclosure), s.9 (security), s.10 (retention),
+//   s.12 (access), s.12B (breach notification), s.30-31 and s.34-35 (access and correction, answered within 21 days),
+//   s.38 (withdraw consent), s.43 (direct marketing), s.43A (data portability).
+// - Personal Data Protection (Amendment) Act 2024 [Act A1727], commencement P.U. (B) 522 (24 Dec 2024): sections 7, 11, 13, 14
+//   from 1 Jan 2025; 2, 3, 4, 5, 8, 10, 12 from 1 Apr 2025; 6 and 9 from 1 Jun 2025. All in force now.
+//   https://www.pdp.gov.my/wp-content/uploads/2024/12/PENETAPAN-TARIKH-PERMULAAN-KUAT-KUASA.pdf
+// - PDP Commissioner Circular No. 2/2025 (data breach notification; the file is Pekeliling-DBN, "BILANGAN 2 TAHUN 2025"): https://www.pdp.gov.my/wp-content/uploads/2025/02/Pekeliling-DBN.pdf
+// - PDP Commissioner Circular No. 1/2025 (data protection officer; the file is Pekeliling-DPO, "BILANGAN 1 TAHUN 2025"): https://www.pdp.gov.my/wp-content/uploads/2025/02/Pekeliling-DPO.pdf
+// - Stripe, what a business website must show: https://support.stripe.com/questions/business-website-for-account-activation-faq
+// - Google Analytics 4 cookies (_ga, _ga_<container-id>, 2 years): https://support.google.com/analytics/answer/11397207
+// What the site collects was checked in the code: functions/api/contact.js, chat.js, checkout.js, stripe-webhook.js,
+// order-mail.js, functions/_middleware.js, src/layouts/Base.astro, public/js/ui.js, pay.js; the dashboards from the
+// Dashboards manager's list and xpertdashboards lib/fscheckout.js, lib/incheckout.js, lib/stripe.js (billing page fields),
+// lib/blueprint.js (what an XpertBlueprint scan sends to the AI provider), lib/foresight.js (KEEP_DAYS 30, empty answers 1 day,
+// the 'recent' search list: last 80, with the searcher's email, no expiry yet). Round 3 (2026-11-30) after the GPT-6.2 review.
+// Wording rule: the visible text names NO outside provider (payment, analytics, hosting, email, AI, search data): by type only.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import '../styles/page.css';
+import { site } from '../config';
+import { updated, niceDate } from '../data/updated';
+import { foresight } from '../data/packages';
+
+// ONE place for the names a copy of this page must swap (BuySERP will copy it, W-88 2026-11-30): the business, its website
+// and contact email come from src/config.ts; the product websites below. Never type them anywhere else on this page.
+const biz = site.name, web = new URL(site.url).host;
+const host = (u: string) => new URL(u).host;
+const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight (sign-in, self-setup /start/, its own sign-up and billing)
+const fsJoin = foresight.join; // XpertForesight sign-up and checkout (/join/ on its own website)
+const insightJoin = insightUrl + 'join/insight/'; // XpertInsight on its own: sign-up and checkout
+
+const path = '/privacy/';
+const upd = updated[path];
+const mail = `mailto:${site.email}`;
+// On this page (every link needs its section id: npm test checks it)
+const toc = [
+  ['short-answer', 'The short answer'], ['who', 'Who looks after your data?'], ['what', 'What personal data do we collect?'],
+  ['why', 'Why do we use it?'], ['must', 'Do you have to give it?'], ['share', 'Who do we share it with?'],
+  ['cookies', 'Which cookies do we use?'], ['clients', 'What do XpertInsight and XpertForesight keep?'],
+  ['keep', 'How long do we keep it?'], ['safe', 'How do we keep it safe?'], ['rights', 'What are your rights?'], ['changes', 'Will this policy change?'], ['contact-us', 'How do I contact you?'],
+];
+---
+<Base title={`Privacy Policy: How ${biz} Uses Your Data`} description={`What personal data ${biz} collects on ${web} and our dashboards, why, who it is shared with, cookies and how to see, correct or stop the use of your data.`} path={path} crumb="Privacy policy" alternates={[{ lang: 'en', path: '/privacy/' }, { lang: 'ms', path: '/privasi/' }]}>
+<main id="main">
+<PageHero kicker="Privacy policy" crumb="Privacy policy" word="Privacy">
+  <Fragment slot="title">How we use <em>your personal data</em>.</Fragment>
+  <Fragment slot="lede">What we collect when you write to us, chat, pay or use our dashboards, why, and how to reach us about it. This is not legal advice. A lawyer can check it.</Fragment>
+  <Fragment slot="cta"><a class="btn" href={mail}>Email us about your data</a><a class="btn ghost" href="/terms/">Read our terms</a></Fragment>
+</PageHero>
+
+<section class="solid band"><div class="wrap">
+  <div class="prose">
+    <p lang="ms"><a href="/privasi/" hreflang="ms">Baca dasar privasi ini dalam Bahasa Melayu</a></p>
+    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
+
+    <h2 id="short-answer">The short answer</h2>
+    <p>We collect what you give us, basic visit statistics and, for dashboard clients, reports from the accounts you connect. We use it to answer you, do the work you order and run this website. We never sell your data. Card and bank details are typed into our payment provider's secure payment page and never reach us. Email <a href={mail}>{site.email}</a> to see, correct or remove your data. A copy of your data is free.</p>
+
+    <h2 id="who">Who looks after your data?</h2>
+    <p>{biz}, a sole proprietorship registered with SSM in Malaysia, runs {web}, {host(insightUrl)} (XpertInsight) and {host(fsJoin)} (XpertForesight) and is responsible for your personal data under Malaysia's Personal Data Protection Act 2010 (the PDPA). For anything about your data, email <a href={mail}>{site.email}</a>.</p>
+
+    <h2 id="what">What personal data do we collect?</h2>
+    <p><b>When you use the contact form:</b> your name, email address, company or business name, your website (if you give it), what you need and your message. The email we receive also shows the page you sent it from. You get a copy of your message by email. To stop floods of messages, the form uses your internet (IP) address to allow at most 6 messages an hour; that count is kept only in the server's memory, for up to an hour, and is not stored anywhere else.</p>
+    <p id="chat"><b>When you use the chat:</b> the questions you type, the page you are on and the currency you see (RM or US$). With each question, our AI provider receives the recent conversation (up to the last 16 messages), including anything you typed in it, such as an email address, and writes the answer from our own website facts. If you type your email address in the chat, we receive the conversation by email so a real person can reply. To limit how many questions one visitor can ask, we count questions per internet (IP) address for about an hour. Please do not type card numbers or passwords in the chat.</p>
+    <p id="checkouts"><b>When you pay:</b> every payment happens on our payment provider's secure payment page, the page you see when you pay. It keeps your card or bank details; we never see them. Which details each checkout asks for:</p>
+    <ul>
+      <li><b>On {web}</b> (XpertForge website builds, XpertRank for websites built elsewhere, the XpertRank Trial): your email address, full name, company or business name, website (optional for a new build), phone number and payment details.</li>
+      <li><b>On {host(fsJoin)}</b> (XpertForesight sign-up at <a href={fsJoin} rel="noopener">{host(fsJoin)}{new URL(fsJoin).pathname}</a>): your email address, business name, website and payment details.</li>
+      <li><b>On {host(insightUrl)}</b> (XpertInsight on its own at <a href={insightJoin} rel="noopener">{host(insightJoin)}{new URL(insightJoin).pathname}</a>, plan upgrades and billing): your email address, business name, website and payment details.</li>
+    </ul>
+    <p>The checkout on {web} also receives the currency you chose (RM or US$). When you complete a checkout, we receive the details above (never your card or bank details), the name given with the payment, what you bought, the amount and the payment reference, even if an online banking payment is still pending or then fails (our team gets an email about that too). Once your payment is confirmed, we email you about your order. The dashboards' billing page lets you see invoices, change your card, and update your email, billing address and phone number, which then sit with our payment provider.</p>
+    <p><b>When you visit:</b> our analytics service records which pages you visit and the buttons and links you press (with their words, where they sit and where they go), with general details like your device, browser and approximate location. Our hosting and security provider handles every request to this website, including your IP address, to deliver pages and block attacks. The contact form uses a spam check that looks at your IP address and signals from your browser to tell people from bots.</p>
+    <p><b>When we work together:</b> the emails we exchange and the details you give us for your website or SEO plan.</p>
+    <p>We do not ask for sensitive personal data (such as health, religion or biometric data) and we ask you not to send it.</p>
+
+    <h2 id="why">Why do we use it?</h2>
+    <ul>
+      <li>To answer your message or chat question.</li>
+      <li>To take your payment, send your order email and receipt, and start the work you ordered (for example, inviting you to your XpertInsight dashboard).</li>
+      <li>To do the work: build your website, run your XpertRank plan or your XpertForesight account, and send you reports and reminders about it.</li>
+      <li>To see how the website is used so we can improve it.</li>
+      <li>To keep the website, the forms and the chat safe from spam and abuse.</li>
+      <li>To keep business records and meet our legal duties.</li>
+    </ul>
+    <p>We use your data with your consent, which you give when you send it to us, or where the PDPA allows it without consent, for example to carry out a contract with you or to meet a legal duty. We do not use it for anything unrelated.</p>
+
+    <h2 id="must">Do you have to give it?</h2>
+    <p>Visiting the website needs nothing from you. The contact form needs your name, email, business name and message, or we cannot reply. To pay, the payment page needs the details it asks for, or the payment cannot go through. Your website address is optional on the contact form and for a new website build. The chat works without your email; leave it out and nobody will reply by email.</p>
+
+    <h2 id="share">Who do we share it with?</h2>
+    <p>Only with the kinds of service providers that help us run {biz}, and only what each one needs:</p>
+    <ul>
+      <li><b>Our payment provider</b> (the secure payment page you see when you pay), which takes payments, sends receipts and keeps card and bank details. It also uses payment data to prevent fraud.</li>
+      <li><b>Our email delivery provider</b>, which sends our emails to you and to our inbox.</li>
+      <li><b>Our email inbox provider</b>, where your messages to us are kept.</li>
+      <li><b>Our AI provider</b>, which receives the recent chat conversation to write the answers, the websites and keywords researched in XpertForesight, and, for an XpertBlueprint scan, the website, its scan results and the client's name and plan.</li>
+      <li><b>Our hosting and security provider</b>, which runs this website and our dashboards, protects them and sends the one-time sign-in codes for the dashboards.</li>
+      <li><b>Our analytics service</b>, which counts visits to this website.</li>
+      <li><b>Our private, access-controlled storage provider</b>, where our XpertInsight and XpertForesight client and order records are kept.</li>
+      <li><b>Our search data providers</b>, which see the website addresses and keywords we research or watch, and the AI search questions we check, not your contact details.</li>
+      <li>Professional advisers, or the authorities when the law requires it.</li>
+    </ul>
+    <p>We never sell your personal data or share it for other companies' marketing.</p>
+
+    <h2 id="cookies">Which cookies do we use?</h2>
+    <p>This website uses two kinds of cookies: <b>analytics cookies</b> that tell visits apart, which last up to 2 years, and a <b>country cookie</b> (sx-cc) that shows prices in RM in Malaysia and US$ elsewhere, which lasts 30 days. It also keeps two small notes in your browser: the currency you picked (sx-cur, until you clear it) and whether the pay buttons are on (sx-payon, until you close the tab). The notes themselves stay in your browser, but the currency shown (RM or US$) is sent with your chat questions and when you ask for a price or check out, on this website and in the dashboards.</p>
+    <p>The XpertInsight and XpertForesight dashboards set a sign-in cookie that keeps you signed in for about 2 weeks.</p>
+
+    <h2 id="clients">What do XpertInsight and XpertForesight keep?</h2>
+    <p><b>Required:</b> the email address you sign in with, and at checkout your email, business name and website. Without them we cannot open your account. <b>Optional:</b> the name given with your payment, the billing address and phone number you add on the billing page, more sign-in emails for your team, report button messages, and access to your own search and analytics accounts (without it, XpertInsight shows less).</p>
+    <ul>
+      <li><b>Account and billing details:</b> your business name, website, the email addresses allowed to sign in, your plan, its dates (renewal, trial or free months) and the payment references for your plan. Card details stay with our payment provider. These records are kept with our private, access-controlled storage provider.</li>
+      <li><b>Sign-in:</b> you sign in with a one-time code sent to your email, so there is no password to keep.</li>
+      <li><b>Your website's numbers (XpertInsight):</b> with your permission, we read search performance and website analytics reports from your own accounts, such as clicks and searches, visits, page views, traffic sources and top pages. These are totals for your website, not data about single visitors. We also keep your keyword positions, AI answer checks, site checks, speed, uptime and the websites that link to yours.</li>
+      <li><b>Report button messages:</b> the message, the page and the date, with your email address, which other clients never see. A copy comes to our inbox.</li>
+      <li><b>XpertForesight:</b> search results are kept for 30 days (empty results for 1 day); your last XpertBlueprint scan and its SEO plan expire after 30 days; your usage counts are kept for 70 days. The list of recent searches (the last 80, with the sign-in email of whoever searched, which other clients never see) and the list of every XpertForesight sign-in email, used to find your account, are kept until we delete your dashboard data (see <a href="#keep">How long do we keep it?</a>).</li>
+      <li><b>Settings in your browser:</b> things like updates you have seen, banners you closed and your saved currency preference stay in your browser. The currency you select is sent with your chat questions and when you ask for a price or check out.</li>
+    </ul>
+    <p>The dashboards run no analytics or ad tracking.</p>
+
+    <h2 id="keep">How long do we keep it?</h2>
+    <ul>
+      <li>Enquiries and chat emails: 2 years.</li>
+      <li>Client files: while you are a client, plus 2 years.</li>
+      <li>Dashboard data: when a plan ends, we delete its dashboard data within 90 days, unless you ask us to do it sooner. If you ask us to delete your data, we delete your dashboard data within 30 days.</li>
+      <li>Payment records: kept by our payment provider and in our own records for as long as the law requires (7 years for tax).</li>
+      <li>Analytics data: up to 14 months.</li>
+      <li>Chat question counts: about an hour. The country cookie: 30 days. Analytics cookies: up to 2 years.</li>
+    </ul>
+    <p>Copies in our backups and version history are removed within 90 days of deletion.</p>
+
+    <h2 id="safe">How do we keep it safe?</h2>
+    <p>Every page uses HTTPS. Payments happen on our payment provider's secure page. Our dashboards need a one-time sign-in code, and each client can only open their own. No system is perfectly safe. If we have reason to believe a personal data breach has happened, we notify the Personal Data Protection Commissioner as soon as practicable, and we notify the people affected without unnecessary delay where the breach causes or is likely to cause them significant harm, as the PDPA and the Commissioner's rules require.</p>
+
+    <h2 id="rights">What are your rights?</h2>
+    <ul>
+      <li><b>See your data:</b> ask for a copy of the personal data we hold about you. It is free, and we answer within 21 days, as the PDPA requires.</li>
+      <li><b>Correct it:</b> ask us to fix data that is wrong, incomplete, misleading or out of date. We answer within 21 days.</li>
+      <li><b>Delete it:</b> ask us to delete your data, unless the law says we must keep it (like payment records for tax). See <a href="#keep">How long do we keep it?</a></li>
+      <li><b>Withdraw your consent</b> or ask us to stop or limit using your data. If we need it to do work you ordered, we explain what that changes.</li>
+      <li><b>Stop direct marketing:</b> tell us and we stop. This website has no newsletter sign-up.</li>
+      <li><b>Move your data:</b> email us to ask us to send your personal data directly to another organisation you choose, where it is technically feasible and in a compatible format.</li>
+    </ul>
+    <p>Email <a href={mail}>{site.email}</a> with your request. We may ask you to confirm who you are first. If you are not happy with our answer, you can complain to the <a href="https://www.pdp.gov.my/" rel="noopener">Personal Data Protection Commissioner</a>.</p>
+
+    <h2 id="changes">Will this policy change?</h2>
+    <p>Yes, when what we collect or how we use it changes. The date at the top of this page shows the last change{upd ? <>, {niceDate(upd)}</> : ''}.</p>
+
+    <h2 id="contact-us">How do I contact you?</h2>
+    <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
+  </div>
+</div></section>
+<Cta />
+</main>
+</Base>

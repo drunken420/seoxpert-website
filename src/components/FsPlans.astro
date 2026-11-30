@@ -59,7 +59,7 @@ const free = `${12 - foresight.yearly} months free`;
   <div class="pktrial fstrial rv">
     <div><span class="pktag">Try first</span><h3>{trial.name}</h3>
       <ul class="pktrows">{trial.rows.map((r) => <li>{r}</li>)}</ul>
-      <p>{terms.fsTrial} If you choose a paid plan from Your plan inside XpertForesight, the trial price comes off your first month.</p></div>
+      <p>{terms.fsTrial} If you choose a paid plan from Your plan inside XpertForesight, the trial price comes off your first subscription payment, monthly or yearly.</p></div>
     <div class="pktside">
       <p class="pktprice"><Fragment set:html={fsPx(trial)} /><small>for {foresight.days} days</small></p>
       <a class="btn" href={`${foresight.join}#trial`} data-track="foresight-trial">Start the {foresight.days}-day trial</a>
