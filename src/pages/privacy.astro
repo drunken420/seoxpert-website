@@ -6,8 +6,9 @@
 // "lets not name any yet"); no section on data leaving Malaysia (5b); no cookie banner and no opt-out instructions, only what the
 // cookies do and how long they last (6c); keep enquiries and chats 2 years, client files while a client plus 2 years, payment
 // records 7 years, analytics 14 months (7a); dashboard data from the Dashboards manager's list (8a,
-// business/plans/privacy-dashboard-data-2026-11-30.md); a copy of your data is free (9a); dashboard data deleted 90 days after
-// the plan ends unless asked sooner (19a); backups and version history keep data for a while and are cleaned on request (20a).
+// business/plans/privacy-dashboard-data-2026-11-30.md); a copy of your data is free (9a); deletion as settled by the Dashboards manager
+// (round 3, 2026-11-30; done by hand, never "automatically"): on request within 30 days; when a plan ends within 90 days unless
+// asked sooner; backup and version-history copies removed within 90 days of deletion; payment records as long as the law requires (7 years).
 //
 // Sources (official only, checked 2026-11-30):
 // - Personal Data Protection Act 2010 [Act 709], reprint 2026 (English), pdp.gov.my:
@@ -47,8 +48,6 @@ const insightJoin = insightUrl + 'join/insight/'; // XpertInsight on its own: si
 const path = '/privacy/';
 const upd = updated[path];
 const mail = `mailto:${site.email}`;
-// Deletion promises the manager is still confirming with the Dashboards manager (W-88 round 3): STRICT fails until settled.
-const P = (t: string) => `<span class="ph">[PLACEHOLDER] ${t}</span>`;
 // On this page (every link needs its section id: npm test checks it)
 const toc = [
   ['short-answer', 'The short answer'], ['who', 'Who looks after your data?'], ['what', 'What personal data do we collect?'],
@@ -137,12 +136,12 @@ const toc = [
     <ul>
       <li>Enquiries and chat emails: 2 years.</li>
       <li>Client files: while you are a client, plus 2 years.</li>
-      <li>Dashboard data: deleted 90 days after your plan ends, or sooner if you ask. <Fragment set:html={P('Being confirmed with the dashboards team.')} /></li>
-      <li>Payment records: 7 years, for tax.</li>
+      <li>Dashboard data: when a plan ends, we delete its dashboard data within 90 days, unless you ask us to do it sooner. If you ask us to delete your data, we delete your dashboard data within 30 days.</li>
+      <li>Payment records: kept by our payment provider and in our own records for as long as the law requires (7 years for tax).</li>
       <li>Analytics data: 14 months.</li>
       <li>Chat question counts: about an hour. The country cookie: 30 days. Analytics cookies: up to 2 years.</li>
     </ul>
-    <p>Backups and the version history of our systems can keep a copy for a while after we delete something. When you ask us to delete your data, we also clean it from that history. <Fragment set:html={P('Being confirmed with the dashboards team.')} /></p>
+    <p>Copies in our backups and version history are removed within 90 days of deletion.</p>
 
     <h2 id="safe">How do we keep it safe?</h2>
     <p>Every page uses HTTPS. Payments happen on our payment provider's secure page. Our dashboards need a one-time sign-in code, and each client can only open their own. No system is perfectly safe. If we have reason to believe a personal data breach has happened, we notify the Personal Data Protection Commissioner as soon as practicable, and we notify the people affected without unnecessary delay where the breach causes or is likely to cause them significant harm, as the PDPA and the Commissioner's rules require.</p>
