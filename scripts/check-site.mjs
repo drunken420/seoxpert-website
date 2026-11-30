@@ -106,8 +106,8 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const { createHmac } = await import('node:crypto');
   const secret = 'whsec_check';
   let mailAnswer = null; // (request, n) => status for the n-th email, to test Resend answers
-  const run = async (ev, insight = 'ok', waitUntil) => {
-    const calls = [], realFetch = globalThis.fetch, realLog = console.log;
+  const run = async (ev, insight = 'ok', waitUntil, { env = {}, age = 0, tampered = false, twoSignatures = false } = {}) => {
+    const calls = [], logs = [], realFetch = globalThis.fetch, realLog = console.log;
     globalThis.fetch = async (url, o = {}) => {
       calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, key: (o.headers || {})['Idempotency-Key'] });
       if (String(url).includes('insight.')) {
@@ -118,18 +118,20 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       if (String(url).includes('resend.com') && mailAnswer) { const k = mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length); if (k) return new Response(JSON.stringify({ name: k.name || '' }), { status: k.status || k }); }
       return new Response('{}', { status: 200 });
     };
-    console.log = () => {};
+    console.log = (...args) => logs.push(args.join(' '));
     try {
-      const body = JSON.stringify(ev), t = Math.floor(Date.now() / 1000);
+      const body = JSON.stringify(ev), t = Math.floor(Date.now() / 1000) - age;
       const sig = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex');
-      const request = new Request('https://seoxpert.my/api/stripe-webhook', { method: 'POST', body, headers: { 'stripe-signature': `t=${t},v1=${sig}` } });
-      const res = await wh.onRequestPost({ request, env: { STRIPE_WEBHOOK_SECRET: secret, RESEND_API_KEY: 're_check' }, waitUntil });
-      return { status: res.status, calls };
+      const wrong = (sig[0] === '0' ? '1' : '0') + sig.slice(1);
+      const header = twoSignatures ? `t=${t},v1=${wrong},v1=${sig}` : `t=${t},v1=${sig}`;
+      const request = new Request('https://seoxpert.my/api/stripe-webhook', { method: 'POST', body: tampered ? body + ' ' : body, headers: { 'stripe-signature': header } });
+      const res = await wh.onRequestPost({ request, env: { STRIPE_WEBHOOK_SECRET: secret, RESEND_API_KEY: 're_check', ...env }, waitUntil });
+      return { status: res.status, calls, logs };
     } finally { globalThis.fetch = realFetch; console.log = realLog; }
   };
   const hooks = (r, p) => r.calls.filter((c) => c.url.endsWith(p));
   const mails = (r) => r.calls.filter((c) => c.url.includes('resend.com'));
-  const session = (kind, extra = {}) => ({ id: 'evt_s', type: 'checkout.session.completed', livemode: false, data: { object: { id: 'cs_test_1', mode: 'payment', amount_total: 79900, amount_subtotal: 79900, currency: 'myr', metadata: { kind, item: 'starter' }, customer_details: { email: 'buyer@example.com', name: 'Test' }, ...extra } } });
+  const session = (kind, extra = {}) => ({ id: 'evt_s', type: 'checkout.session.completed', livemode: false, data: { object: { id: 'cs_test_1', mode: 'payment', amount_total: 79900, amount_subtotal: 79900, currency: 'myr', payment_status: 'paid', metadata: { kind, item: 'starter' }, customer_details: { email: 'buyer@example.com', name: 'Test' }, ...extra } } });
   const failed = { id: 'evt_f', type: 'invoice.payment_failed', livemode: false, data: { object: { id: 'in_1', amount_due: 19900, currency: 'myr', customer_email: 'c@example.com', attempt_count: 1 } } };
   const ended = { id: 'evt_d', type: 'customer.subscription.deleted', livemode: false, data: { object: { id: 'sub_1', customer: 'cus_1', metadata: { item: 'care:basic' } } } };
   const want = (ok, msg) => { if (!ok) fail('stripe-webhook.js', msg); };
@@ -161,33 +163,60 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   // Other events keep their old behaviour: the Trial still invites through /hooks/paid, nothing goes to /hooks/event
   const tr = await run(session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial:trial' } }));
   want(hooks(tr, '/hooks/paid').length === 1 && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');
-  const other = await run({ id: 'evt_o', type: 'invoice.paid', livemode: false, data: { object: { id: 'in_2' } } });
+  const unused = { id: 'evt_o', type: 'invoice.paid', livemode: false, data: { object: { id: 'in_2' } } };
+  const other = await run(unused);
   want(other.status === 200 && !other.calls.length, 'an event we do not use should call nothing');
+
+  // Signature and email settings (2026-12-01): reject bad signatures before doing any work.
+  const badSignatures = [
+    [{ env: { STRIPE_WEBHOOK_SECRET: undefined } }, 'a missing secret'],
+    [{ tampered: true }, 'a changed body'],
+    [{ age: 301 }, 'a timestamp older than five minutes'],
+  ];
+  for (const [options, why] of badSignatures) {
+    const r = await run(session('trial'), 'ok', undefined, options);
+    want(r.status === 400 && !r.calls.length, `The webhook should answer 400 and call nothing with ${why}`);
+  }
+  const two = await run(session('build'), 'ok', undefined, { twoSignatures: true });
+  want(two.status === 200 && mails(two).length === 2, 'a valid second v1 signature should be accepted');
+  const noMailKey = { env: { RESEND_API_KEY: undefined } };
+  const noKeyPaid = await run(session('build'), 'ok', undefined, noMailKey);
+  want(noKeyPaid.status === 500 && !mails(noKeyPaid).length, 'a paid event without a Resend key should answer 500');
+  want(noKeyPaid.logs.some((line) => line.includes('RESEND_API_KEY is missing')), 'a missing Resend key should log a configuration error');
+  const noKeyUnused = await run(unused, 'ok', undefined, noMailKey);
+  want(noKeyUnused.status === 200 && !noKeyUnused.calls.length, 'an unused event without a Resend key should answer 200');
   want(wh.tasksFor(session('xpertrank')).length === 0, 'tasksFor should ignore checkouts that are not builds');
-  // Bank payments confirmed later (FPX business banking, 2026-11-30): "unpaid" at checkout = only a "Payment pending"
-  // team email (no buyer email, no invite, no Tasks note); async_payment_succeeded = exactly like a paid checkout;
+  // An unpaid, missing or unexpected payment status gets only a "Payment pending" team email (2026-12-01).
+  // async_payment_succeeded with "paid" works like a paid checkout;
   // async_payment_failed = one team email and nothing else. Free test codes ("no_payment_required") work as before.
   const pend = (kind, extra = {}) => session(kind, { payment_status: 'unpaid', ...extra });
   const late = (kind, type, extra = {}) => { const e = session(kind, { payment_status: type.endsWith('succeeded') ? 'paid' : 'unpaid', ...extra }); e.type = type; return e; };
   for (const kind of ['build', 'trial', 'foresight']) {
-    const p = await run(pend(kind, { metadata: { kind, item: 'starter' } }));
-    want(p.status === 200 && mails(p).length === 1 && /^Payment pending/.test(mails(p)[0].body.subject), `a pending ${kind} payment should send one "Payment pending" team email only (sent ${mails(p).length})`);
-    want(!hooks(p, '/hooks/paid').length && !hooks(p, '/hooks/event').length, `a pending ${kind} payment must not tell XpertInsight anything yet`);
+    for (const status of ['unpaid', undefined, 'unknown']) {
+      const p = await run(session(kind, { payment_status: status }));
+      const label = `${kind} checkout with payment status ${status ?? 'missing'}`;
+      want(p.status === 200 && mails(p).length === 1 && /^Payment pending/.test(mails(p)[0].body.subject), `${label} should send one "Payment pending" team email only (sent ${mails(p).length})`);
+      want(!hooks(p, '/hooks/paid').length && !hooks(p, '/hooks/event').length, `${label} must not tell XpertInsight anything yet`);
+    }
     const s = await run(late(kind, 'checkout.session.async_payment_succeeded', { metadata: { kind, item: 'starter' } }));
     want(s.status === 200 && hooks(s, '/hooks/paid').length === 1, `a late-confirmed ${kind} payment should reach /hooks/paid once like a paid checkout`);
     if (kind !== 'foresight') want(mails(s).length === 2 && /^New payment/.test(mails(s)[0].body.subject), `a late-confirmed ${kind} payment should send the team email and the buyer email (sent ${mails(s).length})`);
     const f = await run(late(kind, 'checkout.session.async_payment_failed', { metadata: { kind, item: 'starter' } }));
     want(f.status === 200 && mails(f).length === 1 && /^Bank payment failed/.test(mails(f)[0].body.subject) && !hooks(f, '/hooks/paid').length, `a failed bank payment for ${kind} should send one "Bank payment failed" team email and nothing else`);
   }
-  // Same checkout twice (a Stripe retry, or completed then a stray late success): the email keys repeat, so Resend sends once.
-  const k1 = await run(session('trial', { payment_status: 'paid', metadata: { kind: 'trial', item: 'trial:trial' } }));
-  const k2 = await run(late('trial', 'checkout.session.async_payment_succeeded', { metadata: { kind: 'trial', item: 'trial:trial' } }));
-  want(mails(k1).every((c) => c.key) && mails(k1).length === 2, 'every payment email should carry an Idempotency-Key');
-  want(JSON.stringify(mails(k1).map((c) => c.key)) === JSON.stringify(mails(k2).map((c) => c.key)), 'the same checkout must reuse the same email keys');
+  // The same checkout must reuse both email keys even when Stripe sends a new event id.
+  const paidTrial = session('trial', { metadata: { kind: 'trial', item: 'trial:trial' } });
+  const k1 = await run(paidTrial);
+  const k2 = await run({ ...paidTrial, id: 'evt_repeat' });
+  const k3 = await run({ ...paidTrial, id: 'evt_late', type: 'checkout.session.async_payment_succeeded' });
+  const keys = (r) => mails(r).map((c) => c.key);
+  want(keys(k1).length === 2 && keys(k1).every(Boolean), 'every payment email should carry an Idempotency-Key');
+  for (const repeat of [k2, k3]) {
+    want(JSON.stringify(keys(k1)) === JSON.stringify(keys(repeat)), 'the same checkout with a new event id must reuse both email keys');
+  }
   const kp = await run(pend('trial', { metadata: { kind: 'trial', item: 'trial:trial' } }));
   want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
-  // Resend answers (2026-11-30 review): 409 on our team email = already sent -> the buyer email still goes out, answer 200;
-  // a 503 on the buyer email -> answer 500 so Stripe tries again.
+  // Resend errors (2026-12-01): temporary failures ask Stripe to retry. A permanent team failure still lets the buyer email go out.
   const done409 = { status: 409, name: 'invalid_idempotent_request' }, busy409 = { status: 409, name: 'concurrent_idempotent_requests' };
   mailAnswer = (o, n) => (n === 1 ? done409 : 0);
   const r409 = await run(session('build', { payment_status: 'paid' }));
@@ -201,21 +230,49 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   mailAnswer = (o, n) => (n === 2 ? done409 : 0);
   const rDoneB = await run(session('build', { payment_status: 'paid' }));
   want(rDoneB.status === 200, `an "already sent" 409 on the buyer email should answer 200 (got ${rDoneB.status})`);
+  mailAnswer = (o, n) => (n === 1 ? 422 : 0);
+  const rTeam422 = await run(session('build'));
+  want(rTeam422.status === 200 && mails(rTeam422).length === 2 && mails(rTeam422)[1].body.to.includes('buyer@example.com'), 'a permanent team-email error (422) should still try the buyer email and answer 200');
+  want(rTeam422.logs.includes('Team email not sent (422) for cs_test_1: check Stripe'), 'a permanent team email error should log the checkout session id');
+  const failed422 = await run(failed);
+  want(failed422.logs.includes('Team email not sent (422) for evt_f: check Stripe'), 'a permanent team email error for a failed renewal should log the Stripe event id');
+  for (const [number, who] of [[1, 'team'], [2, 'buyer']]) {
+    mailAnswer = (o, n) => (n === number ? 408 : 0);
+    const timeout = await run(session('build'));
+    want(timeout.status === 500 && mails(timeout).length === number, `a 408 on the ${who} email should answer 500 so Stripe retries`);
+  }
   mailAnswer = (o, n) => (n === 2 ? 422 : 0);
   const r422 = await run(session('build', { payment_status: 'paid' }));
   want(r422.status === 200, `a permanent buyer-email error (422) should answer 200 and be logged (got ${r422.status})`);
   mailAnswer = (o, n) => (n === 1 ? { status: 409 } : 0);
   const rNoName = await run(session('build', { payment_status: 'paid' }));
   want(rNoName.status === 500, `a 409 without a known name on the team email must answer 500 (got ${rNoName.status})`);
-  mailAnswer = (o, n) => { if (n === 2) throw new Error('network down'); return 0; };
-  const rThrow = await run(session('build', { payment_status: 'paid' }));
-  want(rThrow.status === 500, `a buyer email that cannot be sent at all (network) must answer 500 (got ${rThrow.status})`);
+  for (const [number, who] of [[1, 'team'], [2, 'buyer']]) {
+    mailAnswer = (o, n) => { if (n === number) throw new Error('network down'); return 0; };
+    const rThrow = await run(session('build'));
+    want(rThrow.status === 500 && mails(rThrow).length === number, `a network error on the ${who} email should answer 500`);
+  }
   mailAnswer = (o, n) => (n === 2 ? 503 : 0);
   const r503 = await run(session('build', { payment_status: 'paid' }));
   want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
   mailAnswer = null;
   const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'care:basic' } }));
   want(hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
+}
+// Checkout errors (2026-12-01): Stripe's message stays on the server, with credentials removed.
+{
+  const { onRequestPost } = await import('../functions/api/checkout.js');
+  const realFetch = globalThis.fetch, realLog = console.log;
+  const logs = [], key = 'sk_test_dummy';
+  globalThis.fetch = async () => Response.json({ error: { message: `secret detail (${key})` } }, { status: 400 });
+  console.log = (...args) => logs.push(args.join(' '));
+  try {
+    const request = new Request('https://example.pages.dev/api/checkout', { method: 'POST', body: JSON.stringify({ item: 'trial' }) });
+    const res = await onRequestPost({ request, env: { STRIPE_SECRET_KEY: key } });
+    const body = await res.json();
+    if (res.status !== 502 || body.ok !== false || body.error !== 'stripe' || Object.keys(body).length !== 2) fail('checkout.js', 'a Stripe error should answer 502 with only the generic error');
+    if (!logs.some((line) => line.includes('secret detail')) || logs.some((line) => line.includes(key))) fail('checkout.js', 'the Stripe message should be logged with the key removed');
+  } finally { globalThis.fetch = realFetch; console.log = realLog; }
 }
 // /paid/ is shown before a bank payment may be confirmed (FPX business banking, 2026-11-30): never claim it went through.
 {

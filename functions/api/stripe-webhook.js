@@ -1,6 +1,6 @@
 // Stripe tells us here when something happens to a payment (Cloudflare Pages Function, runs at /api/stripe-webhook).
 // We check the message really came from Stripe (its signature), then email contact@seoxpert.my so our team can start:
-//   checkout.session.completed     someone paid (Trial, XpertRank, a build, or an upgrade in the XpertInsight dashboard)
+//   checkout.session.completed     checkout finished (Trial, XpertRank, a build, or a dashboard upgrade)
 //   invoice.payment_failed         a monthly XpertRank payment failed (Stripe retries and emails the client itself)
 //   customer.subscription.deleted  an XpertRank plan was cancelled
 //   checkout.session.async_payment_succeeded / _failed  a bank payment that the bank confirms later (2026-11-30, FPX)
@@ -59,8 +59,9 @@ export async function verify(body, header, secret, now = Date.now()) {
 }
 
 export const SUCCEEDED = 'checkout.session.async_payment_succeeded', ASYNC_FAILED = 'checkout.session.async_payment_failed';
-/** A checkout the bank has not confirmed yet (FPX business banking): "unpaid" on checkout.session.completed. */
-export const pendingCheckout = (ev) => ev.type === 'checkout.session.completed' && ((ev.data && ev.data.object) || {}).payment_status === 'unpaid';
+/** A completed checkout stays pending until Stripe says "paid" or "no_payment_required" (2026-12-01). */
+export const pendingCheckout = (ev) => ev.type === 'checkout.session.completed'
+  && !['paid', 'no_payment_required'].includes(ev.data?.object?.payment_status);
 /** A late bank confirmation reads exactly like a paid checkout from here on (same Checkout Session object). */
 export const asPaid = (ev) => (ev && ev.type === SUCCEEDED ? { ...ev, type: 'checkout.session.completed' } : ev);
 
@@ -143,6 +144,8 @@ export async function alreadySent(res) {
   return sent;
 }
 
+const retryableMailStatus = (status) => status === 408 || status === 409 || status === 429 || status >= 500;
+
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.text();
   if (!(await verify(body, request.headers.get('stripe-signature'), String(env.STRIPE_WEBHOOK_SECRET || '').trim()))) return new Response('bad signature', { status: 400 });
@@ -159,7 +162,7 @@ async function handle(ev, env) {
   // Trial and XpertRank for a website built elsewhere: XpertInsight sends the dashboard invite by itself (Suhen 2026-11-16,
   // "Yes, automatic"). It asks Stripe about the session with its own key, so we only pass the id. Builds stay manual
   // (no invite, same emails); tasksFor() only tells XpertInsight about them for its team Tasks board.
-  // A pending bank payment (or a failed one) sets nothing up: only the team email goes out, below.
+  // Pending and failed payments only need a team email.
   const kind = m && !m.pending && ev.type === 'checkout.session.completed' ? ((ev.data.object.metadata || {}).kind || '') : '';
   let invited; // did XpertInsight send the dashboard invite? (the buyer's email says so)
   // A free test code on a dashboard upgrade: XpertInsight still has to stop that plan after its first month.
@@ -175,20 +178,29 @@ async function handle(ev, env) {
   // our team itself (finish() in its lib/fscheckout.js). We only pass the session on, in case the buyer closed the page
   // before it came back from Stripe, and send no second email.
   if (kind === 'foresight') { const r = await invite(env, ev.data.object.id); if (r.ok || r.already) return new Response('ok'); m.next = `XpertForesight did not confirm this order (${r.why || 'no answer'}). Open the XpertForesight team page and check the customer's plan.`; }
-  if (!m || !env.RESEND_API_KEY) return new Response('ok');
+  if (!m) return new Response('ok');
+  if (!env.RESEND_API_KEY) {
+    console.log('Stripe webhook: RESEND_API_KEY is missing');
+    return new Response('mail not configured', { status: 500 });
+  }
   const html = paymentMail(ev, m);
-  // If the email fails, Stripe still has the payment; answer 500 so Stripe tries this message again later.
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'team', m) }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
-  // A 409 "invalid_idempotent_request" = Resend already accepted this email (an earlier delivery of the same order): treat it as sent.
-  if (!r.ok && !(await alreadySent(r))) return new Response('mail failed', { status: 500 });
-  // The buyer's own email (order-mail.js), only after ours went out, so a Stripe retry never sends it twice.
+  let r;
+  try {
+    r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'team', m) }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
+  } catch { return new Response('mail failed', { status: 500 }); }
+  if (!r.ok && !(await alreadySent(r))) {
+    if (r.status < 400 || retryableMailStatus(r.status)) return new Response('mail failed', { status: 500 });
+    const checkout = ev.type === 'checkout.session.completed' || ev.type === ASYNC_FAILED;
+    const id = checkout ? ev.data?.object?.id || ev.id : ev.id;
+    console.log(`Team email not sent (${r.status}) for ${id}: check Stripe`);
+  }
+  // Try the team email first. A permanent team email error still lets the buyer get their email.
   const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(ev.data.object, { invited }) : null;
   if (om) {
-    // Our email went out first. A temporary failure (network, 429, 5xx) answers 500 so Stripe tries again: our email is then a
-    // 409 (already sent) and only the buyer's email is tried again. A 409 here means the buyer email already went out.
+    // Stripe retries temporary failures. The same email keys let Resend skip any email it already accepted.
     let b; try { b = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'buyer', m) }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { return new Response('buyer mail failed', { status: 500 }); }
     if (!b.ok && !(await alreadySent(b))) {
-      if (b.status === 409 || b.status === 429 || b.status >= 500) return new Response('buyer mail failed', { status: 500 });
+      if (retryableMailStatus(b.status)) return new Response('buyer mail failed', { status: 500 });
       console.log(`Buyer email not sent (${b.status}) for ${ev.data.object.id}: send it by hand`); // a permanent error: retrying won't help
     }
   }
