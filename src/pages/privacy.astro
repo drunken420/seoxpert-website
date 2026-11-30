@@ -30,6 +30,14 @@ import Cta from '../components/Cta.astro';
 import '../styles/page.css';
 import { site } from '../config';
 import { updated, niceDate } from '../data/updated';
+import { foresight } from '../data/packages';
+
+// ONE place for the names a copy of this page must swap (BuySERP will copy it, W-88 2026-11-30): the business, its website
+// and contact email come from src/config.ts; the product websites below. Never type them anywhere else on this page.
+const biz = site.name, web = new URL(site.url).host;
+const host = (u: string) => new URL(u).host;
+const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight (sign-in, self-setup /start/, its own sign-up and billing)
+const fsJoin = foresight.join; // XpertForesight sign-up and Stripe checkout (/join/ on its own website)
 
 const path = '/privacy/';
 const upd = updated[path];
@@ -43,7 +51,7 @@ const toc = [
   ['keep', 'How long do we keep it?'], ['safe', 'How do we keep it safe?'], ['rights', 'What are your rights?'], ['changes', 'Will this policy change?'], ['contact-us', 'How do I contact you?'],
 ];
 ---
-<Base title="Privacy Policy: How SEOXpert Uses Your Data" description="What personal data SEOXpert collects on seoxpert.my, why, who it is shared with, the cookies we use and how to see, correct or stop the use of your data." path={path} crumb="Privacy policy">
+<Base title={`Privacy Policy: How ${biz} Uses Your Data`} description={`What personal data ${biz} collects on ${web} and our dashboards, why, who it is shared with, cookies and how to see, correct or stop the use of your data.`} path={path} crumb="Privacy policy">
 <main id="main">
 <PageHero kicker="Privacy policy" crumb="Privacy policy" word="Privacy">
   <Fragment slot="title">How we use <em>your personal data</em>.</Fragment>
@@ -60,13 +68,19 @@ const toc = [
     <p>We collect only what you give us when you contact us, chat with our assistant or pay, plus basic visit statistics from Google Analytics. We use it to answer you, do the work you order and run this website. We never sell your data. Card and bank details are typed into Stripe's own payment page and never reach us. Email <a href={mail}>{site.email}</a> to see, correct or remove your data.</p>
 
     <h2 id="who">Who looks after your data?</h2>
-    <p>SEOXpert, a sole proprietorship registered with the Companies Commission of Malaysia (SSM), runs seoxpert.my and is responsible for your personal data under Malaysia's Personal Data Protection Act 2010 (the PDPA). <Fragment set:html={P('Registered business name and SSM registration number.')} /></p>
+    <p>{biz}, a sole proprietorship registered with the Companies Commission of Malaysia (SSM), runs {web}, {host(insightUrl)} (XpertInsight) and {host(fsJoin)} (XpertForesight) and is responsible for your personal data under Malaysia's Personal Data Protection Act 2010 (the PDPA). <Fragment set:html={P('Registered business name and SSM registration number.')} /></p>
     <p>Our contact for anything about your data is <a href={mail}>{site.email}</a>. <Fragment set:html={P('Data protection officer: name or role and a dedicated email, if we need to appoint one.')} /></p>
 
     <h2 id="what">What personal data do we collect?</h2>
     <p><b>When you use the contact form:</b> your name, email address, company or business name, your website (if you give it), what you need and your message. You get a copy of your message by email.</p>
     <p id="chat"><b>When you use the chat:</b> the questions you type and the page you are on. Our AI provider writes the answers from our own website facts. If you type your email address in the chat, we receive the conversation by email so a real person can reply. To limit how many questions one visitor can ask, we count questions per internet (IP) address for about an hour. Please do not type card numbers or passwords in the chat.</p>
-    <p><b>When you pay:</b> Stripe's payment page asks for your email address, your full name, your company or business name, your website, your phone number and your payment details. We receive your name, email, phone, company, website, what you bought and the amount. Stripe keeps your card or bank details; we never see them.</p>
+    <p id="checkouts"><b>When you pay:</b> every payment happens on Stripe's own payment page. Stripe keeps your card or bank details; we never see them. Which details each checkout asks for:</p>
+    <ul>
+      <li><b>On {web}</b> (XpertForge website builds, XpertRank for websites built elsewhere, the XpertRank Trial): your email address, full name, company or business name, website (optional for a new build), phone number and payment details.</li>
+      <li><b>On {host(fsJoin)}</b> (XpertForesight sign-up at <a href={fsJoin} rel="noopener">{host(fsJoin)}{new URL(fsJoin).pathname}</a>): your email address, business name, website and payment details.</li>
+      <li><b>On {host(insightUrl)}</b> (XpertInsight sign-up, plan upgrades and billing): your email address, business name, website and payment details. Stripe's billing page there lets you see invoices, change your card or contact details and cancel.</li>
+    </ul>
+    <p>From each payment we receive the details above (never your card or bank details), what you bought, the amount and Stripe's payment reference. Then we email you about your order.</p>
     <p><b>When you visit:</b> Google Analytics records which pages you visit and the buttons and links you press (with their words, where they sit and where they go), with general details like your device, browser and approximate location. Cloudflare, our hosting and security provider, handles every request to this website, including your IP address, to deliver pages and block attacks. The contact form uses Cloudflare's spam check, which looks at signals from your browser to tell people from bots.</p>
     <p><b>When we work together:</b> the emails we exchange and the details you give us for your website or SEO plan.</p>
     <p>We do not ask for sensitive personal data (such as health, religion or biometric data) and we ask you not to send it.</p>
@@ -86,7 +100,7 @@ const toc = [
     <p>Visiting the website needs nothing from you. The contact form needs your name, email, business name and message, or we cannot reply. To pay, Stripe needs the details its page asks for, or the payment cannot go through. Your website address is optional on the contact form and for a new website build. The chat works without your email; leave it out and nobody will reply by email.</p>
 
     <h2 id="share">Who do we share it with?</h2>
-    <p>Only with the kinds of service providers that help us run SEOXpert, and only what each one needs:</p>
+    <p>Only with the kinds of service providers that help us run {biz}, and only what each one needs:</p>
     <ul>
       <li><b>Stripe</b>, our payment provider, which takes payments, sends receipts and keeps card and bank details. Stripe also uses payment data for its own fraud prevention under <a href="https://stripe.com/privacy" rel="noopener">its own privacy policy</a>.</li>
       <li><b>Our email delivery provider</b>, which sends our emails to you and to our inbox.</li>
@@ -110,7 +124,7 @@ const toc = [
     <p>You can block or delete cookies in your browser settings, and turn off Google Analytics with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's opt-out add-on</a>. The website still works without them. <Fragment set:html={P('Should Google Analytics wait for a "yes" (a cookie banner) before it starts?')} /></p>
 
     <h2 id="clients">What about XpertInsight and XpertForesight?</h2>
-    <p>Clients sign in to XpertInsight (insight.seoxpert.my) and XpertForesight (foresight.seoxpert.my) with a one-time code sent to their email by Cloudflare, so we keep the email addresses allowed to sign in. For XpertInsight we collect data about your website: Google Search Console and Google Analytics reports you give us access to, keyword positions, site checks, speed and uptime. For XpertForesight we keep your account, your plan and the searches and scans you run. Billing goes through Stripe. Dashboards are private, not shown to search engines, and each client can only open their own. <Fragment set:html={P('Anything else the dashboards collect, who on our team can see it, and how long it is kept.')} /></p>
+    <p>Clients sign in to XpertInsight ({host(insightUrl)}) and XpertForesight ({host(fsJoin)}) with a one-time code sent to their email by Cloudflare, so we keep the email addresses allowed to sign in. To set up XpertInsight you give us your business name, your website and your Google Search Console and Google Analytics details, and you add our reporting account as a user there. Then we collect data about your website: Search Console and Analytics reports, keyword positions, site checks, speed and uptime. For XpertForesight we keep your account, your plan and the searches and scans you run. Billing goes through Stripe. Dashboards are private, not shown to search engines, and each client can only open their own. <Fragment set:html={P('Anything else the dashboards collect, who on our team can see it, and how long it is kept.')} /></p>
 
     <h2 id="keep">How long do we keep it?</h2>
     <p>Only as long as we need it for the reason we collected it, then we delete it, as the PDPA requires. Some things end by themselves: the chat question counts after about an hour, the sx-cc cookie after 30 days and the Google Analytics cookies after 2 years. <Fragment set:html={P('How long we keep enquiries, chat emails, client files, dashboard data and payment records, and the Google Analytics data retention setting.')} /></p>

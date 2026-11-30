@@ -17,6 +17,12 @@ import { site } from '../config';
 import { build, care, trial, terms, buyer, offer, offerOn, rankLaunch, foresight, yearly, fixDays } from '../data/packages';
 
 const mail = `mailto:${site.email}`;
+// ONE place for the names a copy of this page must swap (BuySERP will copy it, W-88 2026-11-30): the business, its website
+// and contact email come from src/config.ts; the product websites below. Never type them anywhere else on this page.
+const biz = site.name, web = new URL(site.url).host;
+const host = (u: string) => new URL(u).host;
+const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight
+const fsJoin = foresight.join; // XpertForesight sign-up and Stripe checkout
 const P = (t: string) => `<span class="ph">[PLACEHOLDER] ${t}</span>`;
 const on = offerOn(), rl = rankLaunch();
 const names = (ts: { name: string }[]) => ts.map((t) => t.name.replace(/^(XpertForge|XpertRank|XpertForesight) /, '')).join(', ');
@@ -28,7 +34,7 @@ const toc = [
   ['law', 'Which law applies?'], ['changes', 'Will these terms change?'], ['contact-us', 'How do I contact you?'],
 ];
 ---
-<Base title="Terms of Service: Payments, Cancelling and Refunds" description="SEOXpert's terms for website builds, XpertRank and XpertForesight: how you pay, what renews, how to cancel, our money-back promise and who owns your website." path="/terms/" crumb="Terms">
+<Base title="Terms of Service: Payments, Cancelling and Refunds" description={`${biz}'s terms for website builds, XpertRank and XpertForesight: how you pay, what renews, how to cancel, our money-back promise and who owns your website.`} path="/terms/" crumb="Terms">
 <main id="main">
 <PageHero kicker="Terms of service" crumb="Terms" word="Terms">
   <Fragment slot="title">Our terms, <em>in plain words</em>.</Fragment>
@@ -42,7 +48,7 @@ const toc = [
     <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
 
     <h2 id="who">Who are we?</h2>
-    <p>SEOXpert is a sole proprietorship registered with the Companies Commission of Malaysia (SSM), based in Malaysia. <Fragment set:html={P('Registered business name and SSM registration number.')} /> These terms apply when you order or use anything from SEOXpert, on seoxpert.my, insight.seoxpert.my or foresight.seoxpert.my. By paying or starting work with us, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we use your personal data.</p>
+    <p>{biz} is a sole proprietorship registered with the Companies Commission of Malaysia (SSM), based in Malaysia. <Fragment set:html={P('Registered business name and SSM registration number.')} /> These terms apply when you order or use anything from {biz}, on {web}, {host(insightUrl)} (XpertInsight) or {host(fsJoin)} (XpertForesight). By paying or starting work with us, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we use your personal data.</p>
 
     <h2 id="what">What do we sell?</h2>
     <ul>
@@ -57,7 +63,7 @@ const toc = [
     <p>Prices are in Malaysian ringgit (RM). Outside Malaysia, the website can show US dollar (US$) prices instead, and you can switch between them. You pay the price and currency shown on Stripe's payment page. <Fragment set:html={P('Whether prices include any tax, such as Malaysian Sales and Service Tax.')} /></p>
 
     <h2 id="pay">How do I pay?</h2>
-    <p>Online payments go through Stripe's own secure payment page, by card, FPX online banking or GrabPay. Stripe emails your receipt. Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank only, never for website builds.</p>
+    <p>Online payments go through Stripe's own secure payment page: on {web} for website builds, XpertRank and the {trial.name}, on {host(fsJoin)} for XpertForesight, and on {host(insightUrl)} for XpertInsight plan changes. On {web} you can pay by card, FPX online banking or GrabPay. Stripe emails your receipt. Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank only, never for website builds.</p>
 
     <h2 id="builds">What happens with a website build?</h2>
     <ul>
@@ -75,7 +81,7 @@ const toc = [
     <p>The {trial.name} is different: {terms.trial} Choose a paid XpertRank plan after your trial and the trial price comes off your first month.</p>
 
     <h2 id="xpertforesight">How does XpertForesight work?</h2>
-    <p>XpertForesight plans are subscriptions too. They renew every month, or every year if you pay yearly, until you cancel. The {foresight.trial.name}: {terms.fsTrial} You sign up and pay at <a href={foresight.join} rel="noopener">foresight.seoxpert.my</a>. XpertForesight has no money-back promise.</p>
+    <p>XpertForesight plans are subscriptions too. They renew every month, or every year if you pay yearly, until you cancel. The {foresight.trial.name}: {terms.fsTrial} You sign up and pay at <a href={fsJoin} rel="noopener">{host(fsJoin)}{new URL(fsJoin).pathname}</a>. XpertForesight has no money-back promise.</p>
 
     <h2 id="cancel">How do I cancel?</h2>
     <ul>
