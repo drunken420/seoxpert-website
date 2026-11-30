@@ -1,8 +1,10 @@
 ---
 // SEO case studies (Suhen asked 2026-11-15): live results from websites we built.
 // REAL NUMBERS ONLY. Every number here comes from a screenshot Suhen posted (Google Search Console)
-// or from the XpertInsight dashboard (Google Analytics), with the dates they cover. Never round up,
+// or from the XpertInsight dashboard (its Search Console data), with the dates they cover. Never round up,
 // never invent. Client websites are added only with the client's permission.
+// Google Analytics visitor counts are NOT used here: they include our own team and test visits (2026-11-30).
+// Search Console numbers are for ALL countries (no country filter), so never label them "Google Malaysia".
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
@@ -13,11 +15,22 @@ import '../styles/blog.css';
 import { site, whatsappLink, talkLabel } from '../config';
 import { posts } from '../data/blog';
 
-const updated = '2026-11-15';
+const updated = '2026-11-30';
 // seoxpert.my, our own website. The new version went live on 11 November 2026.
 const first = { range: '10 to 13 November 2026', impressions: 410, clicks: 5, searches: 84, position: '54.9' };
 const day = { range: '1 PM on 14 November to 12 PM on 15 November 2026, Malaysia time', impressions: 237, clicks: 1, searches: 73, position: '55.7' };
-const visits = { range: '11 to 14 November 2026', people: 29, computer: 59, phone: 41 };
+// Latest numbers (2026-11-30), from the XpertInsight data file for seoxpert.my (auto.json, refreshed 30 November 2026):
+// impressions and clicks = the sum of days[].gscImpressions / gscClicks from 10 to 28 November. 29 November still
+// showed 0 (Search Console reports a day or two late), so we stop at 28 November. All countries.
+const latest = { range: '10 to 28 November 2026', impressions: 3200, clicks: 12 };
+// ranges.28.almostPage1: searches at average positions 11 to 20 (page 2), Search Console's 28-day view
+// from 1 to 28 November 2026 (the new site went live on 11 November). All countries.
+const nearRange = '1 to 28 November 2026';
+const near = [
+  ['web design packages', 16], ['web design package', 15], ['web design price in kuala lumpur', 17],
+  ['website design cost malaysia', 16], ['affordable web design packages', 19],
+];
+const shown = latest.impressions.toLocaleString('en');
 // Top searches in the first days, from Search Console (impressions = times Google showed seoxpert.my).
 const queries = [
   ['malaysia web design package', 53, 0], ['website maintenance malaysia', 32, 1], ['seo expert', 20, 0], ['wordpress website maintenance malaysia', 16, 0],
@@ -26,32 +39,46 @@ const queries = [
 ];
 const guides = posts.length;
 const url = `${site.url}/case-studies/`;
-const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my, the first days after launch', description: `Live Google results for seoxpert.my after launch: ${first.impressions} Google impressions from ${first.searches} different searches in the first days, and ${visits.people} visitors.`, url, mainEntityOfPage: url, datePublished: updated, dateModified: updated, inLanguage: 'en', author: { '@id': `${site.url}/#org` }, publisher: { '@id': `${site.url}/#org` }, about: { '@type': 'WebSite', name: 'SEOXpert', url: site.url }, image: { '@type': 'ImageObject', url: `${site.url}/work/gsc-seoxpert-first-days.jpg`, width: 1400, height: 936 } }];
+const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my, the first weeks after launch', description: `Live Google results for seoxpert.my after launch: shown ${shown} times in Google search results (all countries) from ${latest.range}, with ${near.length} searches at positions 15 to 19, the second page of Google.`, url, mainEntityOfPage: url, datePublished: updated, dateModified: updated, inLanguage: 'en', author: { '@id': `${site.url}/#org` }, publisher: { '@id': `${site.url}/#org` }, about: { '@type': 'WebSite', name: 'SEOXpert', url: site.url }, image: { '@type': 'ImageObject', url: `${site.url}/work/gsc-seoxpert-first-days.jpg`, width: 1400, height: 936 } }];
 ---
-<Base title="SEO Case Studies Malaysia: Live Results | SEOXpert" image="/work/gsc-seoxpert-first-days.jpg" description={`Live SEO results from a website we built, straight from Google. seoxpert.my was shown on Google ${first.impressions} times for ${first.searches} different searches in its first days.`} path="/case-studies/" crumb="Case studies" extraLd={extraLd}>
+<Base title="SEO Case Studies Malaysia: Live Results | SEOXpert" image="/work/gsc-seoxpert-first-days.jpg" description={`Live SEO results from a website we built, straight from Google. seoxpert.my was shown ${shown} times in Google search results from ${latest.range}.`} path="/case-studies/" crumb="Case studies" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="Case studies" brand="XpertRank" art="seo" crumb="Case studies" word="Results">
   <Fragment slot="title">Live SEO results, <em>from a real website</em>.</Fragment>
-  <Fragment slot="lede">Our first case study is our own website, seoxpert.my, with real numbers straight from Google Search Console and Google Analytics. No made-up figures. We add client websites, with their permission, as their results come in.</Fragment>
+  <Fragment slot="lede">Our first case study is our own website, seoxpert.my, with real numbers straight from Google Search Console. Real numbers only. We add client websites, with their permission, as their results come in.</Fragment>
   <Fragment slot="cta"><a class="btn" href="#seoxpert">See the first case study</a><a class="btn ghost" href="/seo-services-malaysia/">Our SEO services</a></Fragment>
 </PageHero>
 
 <section id="seoxpert" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Case study 1: seoxpert.my</span>
-  <h2 class="rv">Our own website, in its first days on Google.</h2>
-  <p class="sub rv">We rebuilt seoxpert.my with XpertForge and XpertCore, the same way we build every client website, and the new version went live on 11 November 2026. Updated <time datetime={updated}>15 November 2026</time>.</p>
+  <h2 class="rv">Our own website, in its first weeks on Google.</h2>
+  <p class="sub rv">We rebuilt seoxpert.my with XpertForge and XpertCore, the same way we build every client website, and the new version went live on 11 November 2026. Updated <time datetime={updated}>30 November 2026</time>. The Search Console numbers below cover all countries.</p>
   <div class="cstats">
-    <div class="cstat rv" style="--d:0"><b>{first.impressions}</b><span>times Google showed the website</span><small>{first.range}</small></div>
-    <div class="cstat rv" style="--d:1"><b>{first.searches}</b><span>different Google searches it showed up for</span><small>{first.range}</small></div>
-    <div class="cstat rv" style="--d:2"><b>{visits.people}</b><span>visitors</span><small>{visits.range}</small></div>
-    <div class="cstat rv" style="--d:3"><b>{day.impressions}</b><span>times shown on Google in the last 24 hours</span><small>for {day.searches} different searches</small></div>
+    <div class="cstat rv" style="--d:0"><b>{shown}</b><span>times shown in Google search results</span><small>{latest.range}, all countries</small></div>
+    <div class="cstat rv" style="--d:1"><b>{latest.clicks}</b><span>clicks from Google search results</span><small>{latest.range}, all countries</small></div>
+    <div class="cstat rv" style="--d:2"><b>{near.length}</b><span>searches almost on page 1, at positions 15 to 19</span><small>{nearRange}, all countries</small></div>
+    <div class="cstat rv" style="--d:3"><b>{first.impressions}</b><span>times shown in the first four days, for comparison</span><small>{first.range}</small></div>
   </div>
 </div></section>
 
-<section class="solid tint band"><div class="wrap split">
+<section id="almost-page-1" class="solid tint band"><div class="wrap split">
   <div class="stick">
-    <span class="eyebrow rv">From Google Search Console</span>
-    <h2 class="rv">The searches we already show up for.</h2>
+    <span class="eyebrow rv">Almost on page 1</span>
+    <h2 class="rv">Searches where we are on the second page of Google.</h2>
+    <p class="sub rv">From Google Search Console, {nearRange}, all countries. Positions 15 to 19 are the second page of Google: close to page 1, but not there yet.</p>
+  </div>
+  <div>
+    <div class="btable fit cnear rv" tabindex="0" role="region" aria-label={`Searches where seoxpert.my is on the second page of Google, ${nearRange}`}><table><thead><tr><th>Search</th><th>Average position</th></tr></thead><tbody>
+      {near.map((q) => <tr><td>{q[0]}</td><td>{q[1]}</td></tr>)}
+    </tbody></table></div>
+    <figure class="cwide cnarrow rv"><img src="/work/xi-seoxpert-almost-page1-2026-11-28.webp" alt={`Our own XpertInsight dashboard for seoxpert.my, the "Almost on page 1" panel, ${nearRange}, all countries: web design packages position 16, web design package 15, web design price in kuala lumpur 17, website design cost malaysia 16, affordable web design packages 19.`} width="750" height="628" loading="lazy" decoding="async"><figcaption>The same searches in XpertInsight, our own dashboard, for seoxpert.my ({nearRange}, from Search Console, all countries).</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="solid band"><div class="wrap split">
+  <div class="stick">
+    <span class="eyebrow rv">The first days</span>
+    <h2 class="rv">The searches we showed up for first.</h2>
     <p class="sub rv">The top searches in the first days, {first.range}. Impressions are the times Google showed seoxpert.my in its results.</p>
   </div>
   <div>
@@ -62,24 +89,24 @@ const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my, t
   </div>
 </div></section>
 
-<section class="solid band"><div class="wrap">
+<section class="solid tint band"><div class="wrap">
   <span class="eyebrow rv">The proof</span>
   <h2 class="rv">Straight from Google, not retyped.</h2>
+  <p class="sub rv">Our first Search Console screenshots, from the days after launch. Each picture shows only its own dates.</p>
   <div class="cshots">
     <figure class="rv"><a class="czoom" href="/work/gsc-seoxpert-first-days.webp" target="_blank" rel="noopener"><img src="/work/gsc-seoxpert-first-days.webp" alt={`Google Search Console for seoxpert.my, ${first.range}: ${first.clicks} clicks, ${first.impressions} impressions, average position ${first.position}, with the top searches.`} width="1400" height="936" loading="lazy" decoding="async"><span class="czhint" aria-hidden="true">Open full size</span><span class="vh"> (opens full size in a new tab)</span></a><figcaption>Google Search Console, {first.range}. Click or tap the picture to see it full size.</figcaption></figure>
-    <figure class="rv" style="--d:1"><a class="czoom" href="/work/gsc-seoxpert-24-hours.webp" target="_blank" rel="noopener"><img src="/work/gsc-seoxpert-24-hours.webp" alt={`Google Search Console for seoxpert.my, the last 24 hours: ${day.clicks} click, ${day.impressions} impressions, average position ${day.position}, with the top searches.`} width="1400" height="982" loading="lazy" decoding="async"><span class="czhint" aria-hidden="true">Open full size</span><span class="vh"> (opens full size in a new tab)</span></a><figcaption>Google Search Console, the last 24 hours. Click or tap the picture to see it full size.</figcaption></figure>
+    <figure class="rv" style="--d:1"><a class="czoom" href="/work/gsc-seoxpert-24-hours.webp" target="_blank" rel="noopener"><img src="/work/gsc-seoxpert-24-hours.webp" alt={`Google Search Console for seoxpert.my, the last 24 hours: ${day.clicks} click, ${day.impressions} impressions, average position ${day.position}, with the top searches.`} width="1400" height="982" loading="lazy" decoding="async"><span class="czhint" aria-hidden="true">Open full size</span><span class="vh"> (opens full size in a new tab)</span></a><figcaption>Google Search Console, the 24 hours from {day.range}. Click or tap the picture to see it full size.</figcaption></figure>
   </div>
-  <figure class="cwide rv"><img src="/work/xi-seoxpert-visitors.webp" alt="Visitors by day for seoxpert.my in the XpertInsight dashboard, from Google Analytics: visitors start on 11 November 2026, the day the new website went live." width="1400" height="395" loading="lazy" decoding="async"><figcaption>Visitors by day in XpertInsight, our live dashboard, from Google Analytics. {visits.computer}% of visitors used a computer and {visits.phone}% a phone.</figcaption></figure>
 </div></section>
 
-<section class="solid tint band"><div class="wrap split">
+<section class="solid band"><div class="wrap split">
   <div class="stick">
     <span class="eyebrow rv">What it means</span>
     <h2 class="rv">An honest reading of the numbers.</h2>
   </div>
   <div class="prose">
-    <p class="rv">These are first results, a few days after launch. Google already shows the new website for {first.searches} different searches, including ones we planned for, such as "website maintenance malaysia" and "malaysia web design package".</p>
-    <p class="rv">An average position of about 55 means the website is mostly on page 5 or 6 of Google for now. That is normal for a new website: Google tests new pages before it trusts them. Most websites begin to see results after eight to twelve weeks, so we will keep adding the numbers here every month, good or bad.</p>
+    <p class="rv">In its first four days ({first.range}) Google showed the new website {first.impressions} times. From {latest.range} it was shown {shown} times in Google search results, with {latest.clicks} clicks, in all countries.</p>
+    <p class="rv">In the first days the average position was about 55, mostly page 5 or 6 of Google. By late November, {near.length} searches we planned for, such as "web design packages" and "website design cost malaysia", were at positions 15 to 19, the second page of Google. They are not on page 1, and Google can still move them up or down. That is normal for a new website: Google tests new pages before it trusts them, and most websites begin to see results after eight to twelve weeks. We will keep adding the numbers here, good or bad.</p>
     <p class="rv">Every page was planned with XpertCore: one clear topic per page, answer first writing, structured data, an AI ranking file for AI tools, and {guides} guides on <a href="/blog/">XpertAdvice</a>. It is the same work that goes into every <a href="/website-design/">website we design</a> and every <a href="/seo-services-malaysia/">XpertRank SEO plan</a>.</p>
   </div>
 </div></section>
