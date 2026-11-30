@@ -1,8 +1,10 @@
 ---
-// Terms of service (W-88, Suhen OK'd the draft 2026-11-30: "w-89, W-88 and W-87 yes please proceed"). DRAFT for Suhen to read:
-// every [PLACEHOLDER] is a question for him (listed in the pull request). Not legal advice: a lawyer can check it.
-// Nothing here is new policy: every term is read from src/data/packages.ts (terms, buyer, offer, trial, foresight) or is
-// already said on the site (the money-back promise in its exact words). Anything not decided is a [PLACEHOLDER].
+// Terms of service (W-88, Suhen OK'd the draft 2026-11-30: "w-89, W-88 and W-87 yes please proceed"; his answers to the
+// 18 questions came the same day, round 2). Not legal advice: a lawyer can check it. The [DRAFT] box comes off just before go live.
+// Every term is read from src/data/packages.ts (terms, buyer, offer, trial, foresight), is already said on the site (the
+// money-back promise in its exact words) or is Suhen's answer of 2026-11-30 (refunds 10c/11a, 7 working days 12b, no tax line 13,
+// content line 14b, liability 15a (manager to confirm), Malaysian law 16a, 14 days' notice 17a).
+// Wording rule (Suhen 2026-11-30, "4c lets not name any yet"): name NO outside provider in the visible text, only by type.
 //
 // Sources (official only, checked 2026-11-30):
 // - Stripe, what a business website must show (services, currency, customer service contact, refund and dispute policy,
@@ -23,7 +25,6 @@ const biz = site.name, web = new URL(site.url).host;
 const host = (u: string) => new URL(u).host;
 const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight
 const fsJoin = foresight.join; // XpertForesight sign-up and Stripe checkout
-const P = (t: string) => `<span class="ph">[PLACEHOLDER] ${t}</span>`;
 const on = offerOn(), rl = rankLaunch();
 const names = (ts: { name: string }[]) => ts.map((t) => t.name.replace(/^(XpertForge|XpertRank|XpertForesight) /, '')).join(', ');
 const toc = [
@@ -44,11 +45,11 @@ const toc = [
 
 <section class="solid band"><div class="wrap">
   <div class="prose">
-    <div class="note"><h3>Draft for review</h3><p>This page is a draft. Parts marked [PLACEHOLDER] are still being decided. This is not legal advice. A lawyer can check it.</p></div>
+    <div class="note"><h3>Draft for review</h3><p><span class="ph">[DRAFT]</span> This page is waiting for final approval before it goes live. This is not legal advice. A lawyer can check it.</p></div>
     <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
 
     <h2 id="who">Who are we?</h2>
-    <p>{biz} is a sole proprietorship registered with the Companies Commission of Malaysia (SSM), based in Malaysia. <Fragment set:html={P('Registered business name and SSM registration number.')} /> These terms apply when you order or use anything from {biz}, on {web}, {host(insightUrl)} (XpertInsight) or {host(fsJoin)} (XpertForesight). By paying or starting work with us, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we use your personal data.</p>
+    <p>{biz} is a sole proprietorship registered with SSM in Malaysia. These terms apply when you order or use anything from {biz}, on {web}, {host(insightUrl)} (XpertInsight) or {host(fsJoin)} (XpertForesight). By paying or starting work with us, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we use your personal data.</p>
 
     <h2 id="what">What do we sell?</h2>
     <ul>
@@ -60,10 +61,10 @@ const toc = [
     <p>What each package includes is on our <a href="/packages/">packages page</a>, the <a href="/website-maintenance/">XpertRank page</a> and the <a href="/seo-tools/">XpertForesight page</a>. Bigger websites, online shops, bookings and web apps are quoted on their scope.</p>
 
     <h2 id="prices">How are prices shown?</h2>
-    <p>Prices are in Malaysian ringgit (RM). Outside Malaysia, the website can show US dollar (US$) prices instead, and you can switch between them. You pay the price and currency shown on Stripe's payment page. <Fragment set:html={P('Whether prices include any tax, such as Malaysian Sales and Service Tax.')} /></p>
+    <p>Prices are in Malaysian ringgit (RM). Outside Malaysia, the website can show US dollar (US$) prices instead, and you can switch between them. You pay the price and currency shown on the secure payment page.</p>
 
     <h2 id="pay">How do I pay?</h2>
-    <p>Online payments go through Stripe's own secure payment page: on {web} for website builds, XpertRank and the {trial.name}, on {host(fsJoin)} for XpertForesight, and on {host(insightUrl)} for XpertInsight plan changes. On {web} you pay by card, or by another payment method Stripe shows you on its payment page. Stripe emails your receipt. Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank only, never for website builds.</p>
+    <p>Online payments go through our payment provider's secure payment page: on {web} for website builds, XpertRank and the {trial.name}, on {host(fsJoin)} for XpertForesight, and on {host(insightUrl)} for XpertInsight plan changes. On {web} you pay by card, or by another payment method shown on that page. You get your receipt by email. Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank only, never for website builds.</p>
 
     <h2 id="builds">What happens with a website build?</h2>
     <ul>
@@ -93,9 +94,10 @@ const toc = [
 
     <h2 id="refunds">Can I get a refund?</h2>
     <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. Websites built elsewhere and the {trial.name} are not covered.</p>
-    <p><b>Website builds:</b> <Fragment set:html={P('Refunds for a build, for example before work starts or after the first draft.')} /></p>
-    <p><b>Subscriptions:</b> when you cancel, your plan stays on until the end of the time you paid for. <Fragment set:html={P('Refunds for unused time, a yearly plan or a Trial.')} /></p>
-    <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank, and we will sort it out with you. <Fragment set:html={P('How quickly we answer a refund or payment question.')} /></p>
+    <p><b>Website builds:</b> no refunds, except where the law requires one.</p>
+    <p><b>Subscriptions (XpertRank and XpertForesight):</b> no refund for time already paid. When you cancel, your plan stays on until the end of the time you paid for.</p>
+    <p><b>Trials:</b> the {trial.name} and the {foresight.trial.name} are not refunded.</p>
+    <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank. We answer payment and refund questions within 7 working days.</p>
 
     {on && <h2 id="offer">What are the launch offer terms?</h2>}
     {on && <p>For websites ordered by {offer.endsText}: {offer.text} The offer is only for websites we build, never websites built elsewhere and never the Trial. {offer.months}{rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.</p>}
@@ -104,16 +106,16 @@ const toc = [
     <p>No. Nobody controls Google or AI search, so we never promise rankings, page 1 or that an AI tool will name your business. The only promise is the money-back promise above, in those exact words.</p>
 
     <h2 id="your-part">What do you need from me?</h2>
-    <p>Your details on time: your business information, your logo and photos, and your feedback in each revision round. Build times are counted from the day we have them. <Fragment set:html={P('What you confirm about the content you send us (for example, that you may use the photos and words), and what happens if a project stays on hold.')} /></p>
+    <p>Your details on time: your business information, your logo and photos, and your feedback in each revision round. Build times are counted from the day we have them. When you send us content, such as words, photos or logos, you confirm you may use it.</p>
 
     <h2 id="liability">What are you responsible for?</h2>
-    <p>We do the work with care and fix what we got wrong. <Fragment set:html={P('Limits of our liability, for example capped at what you paid us, and anything we are not responsible for, such as outages at Google, Stripe or a hosting company.')} /></p>
+    <p>We do the work with care and fix what we got wrong. Our total responsibility to you is limited to what you paid us in the last 12 months. We are not responsible for outages or changes at the outside services we rely on, such as search engines, payment, hosting or email providers.</p>
 
     <h2 id="law">Which law applies?</h2>
-    <p><Fragment set:html={P('Which law applies and where disputes are settled (for example, the laws of Malaysia).')} /></p>
+    <p>The laws of Malaysia. Any dispute goes to the courts of Malaysia.</p>
 
     <h2 id="changes">Will these terms change?</h2>
-    <p>Yes, when our packages or the way we work change. The date at the top of this page shows the last change. <Fragment set:html={P('How we tell existing clients about a change, and whether it applies to plans already paid for.')} /></p>
+    <p>Yes, when our packages or the way we work change. The date at the top of this page shows the last change. We email existing clients 14 days before a change. Time you have already paid for keeps the terms you bought it under.</p>
 
     <h2 id="contact-us">How do I contact you?</h2>
     <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
