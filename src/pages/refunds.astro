@@ -2,7 +2,10 @@
 // Refunds and cancellations (W-94, Suhen OK'd 2026-11-30: "One shared policy (recommended)"; added to the W-88 pull request).
 // Not legal advice: a lawyer can check it. The [DRAFT] box comes off just before go live.
 // Money-back claim (Suhen 2026-11-30, "Email within 14 days (recommended)"): email within 14 days after the first month ends; we check
-// the keyword positions in the dashboard and refund within 7 working days. Keep the same words on /terms/ #refunds.
+// the keyword positions in the dashboard and ISSUE an eligible refund within 7 working days of receiving the claim, then the payment
+// method's own time (round 8, GPT-6.2 review). Keep the same words on /terms/ #refunds. The 20% discount: the public XpertForesight
+// checkout charges the normal price and finish() adds it afterwards for the same email (functions/join/api.js, lib/fscheckout.js);
+// never say how long it lasts or when it ends (Suhen "Leave it off the page").
 // Facts ONLY from src/data/packages.ts (terms, buyer, trial, foresight, care, build), the xpertdashboards repo (read-only,
 // origin/main 2026-11-30: lib/fsplans.js FS_TRIAL_PRICE "taken off the first paid month"; lib/fscheckout.js trialCredit()
 // (duration once) and the combo; lib/inplans.js COMBO_OFF = 20, hasInsight: "a paid plan (stand-alone or XpertRank), not a trial
@@ -55,13 +58,13 @@ const toc = [
     <h2 id="money-back">What is the money-back promise?</h2>
     <p><b>If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</b></p>
     <p>It covers every paid XpertRank plan ({names(care.tiers)}) on websites we build. Websites built elsewhere and the {trial.name} are not covered. Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p>
-    <p><b>How to claim it:</b> Email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and refund within 7 working days.</p>
+    <p><b>How to claim it:</b> Email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks; GrabPay, usually within a few minutes.</p>
 
     <h2 id="trials">Can I get a refund on a Trial?</h2>
     <p>No. The {trial.name} and the {foresight.trial.name} are each one payment that never renews, and they are not refunded.</p>
     <ul>
-      <li><b>{trial.name}:</b> {terms.trial} If you choose a paid XpertRank plan after your trial, the trial price comes off your first month.</li>
-      <li><b>{foresight.trial.name}:</b> {terms.fsTrial} If you choose a paid plan from Your plan inside XpertForesight, the trial price comes off your first month.</li>
+      <li><b>{trial.name}:</b> {terms.trial} If you choose a paid XpertRank plan from Your plan in your XpertInsight dashboard after your trial, the trial price comes off your first subscription payment, monthly or yearly.</li>
+      <li><b>{foresight.trial.name}:</b> {terms.fsTrial} If you choose a paid plan from Your plan inside XpertForesight, the trial price comes off your first subscription payment, monthly or yearly.</li>
     </ul>
 
     <h2 id="builds">Can I get a refund on a website build?</h2>
@@ -79,7 +82,7 @@ const toc = [
     </ul>
 
     <h2 id="combo">What about the XpertForesight discount for XpertInsight clients?</h2>
-    <p>If your account also has a paid XpertInsight plan, on its own or inside a paid XpertRank plan (not a trial or a free test), your XpertForesight plan gets {COMBO_OFF}% off. If you are still on your {foresight.trial.name} credit, the discount starts from the payment after it.</p>
+    <p>On the public XpertForesight sign-up, everyone pays the normal price for the first payment (a promotion code box may show). If the same email address has a paid XpertInsight plan, on its own or inside a paid XpertRank plan (not a trial or a free test), the {COMBO_OFF}% discount is added to your XpertForesight plan afterwards. If your {foresight.trial.name} credit comes off a payment, the discount starts from the payment after it.</p>
 
     <h2 id="how-long">How long does a refund take?</h2>
     <p>A refund goes back to the same card, bank account or e-wallet you paid with. Once we send it through our payment provider:</p>
