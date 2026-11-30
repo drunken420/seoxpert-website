@@ -92,7 +92,7 @@ export const buyer = {
   steps: [] as { t: string; d: string }[],
 };
 buyer.steps = [
-  { t: 'We email you within one working day', d: 'Stripe emails your receipt straight away, and our team emails you within one working day to plan your website with you.' },
+  { t: 'We email you within one working day', d: 'Stripe emails your receipt as soon as your payment is confirmed, and our team emails you within one working day after that to plan your website with you.' },
   { t: 'A short call or a simple form', d: 'You give us your details: your business information, your logo and your photos. No photos yet? We use good stock photos.' },
   { t: 'Your first draft', d: 'XpertCore, our own AI SEO advisor, guides the page plan and the words, and we design every page by hand.' },
   { t: 'Your revision rounds', d: `You check the design and the words, and we refine them in your revision rounds (${buyer.rounds}). ${buyer.revision}` },
