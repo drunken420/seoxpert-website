@@ -1,0 +1,97 @@
+---
+// Refunds and cancellations (W-94, Suhen OK'd 2026-11-30: "One shared policy (recommended)"; added to the W-88 pull request).
+// Not legal advice: a lawyer can check it. The [DRAFT] box comes off just before go live; every [PLACEHOLDER] is a question for Suhen.
+// Facts ONLY from src/data/packages.ts (terms, buyer, trial, foresight, care, build), the xpertdashboards repo (read-only,
+// origin/main 2026-11-30: lib/fsplans.js FS_TRIAL_PRICE "taken off the first paid month"; lib/fscheckout.js trialCredit()
+// (duration once) and the combo; lib/inplans.js COMBO_OFF = 20, hasInsight: "a paid plan (stand-alone or XpertRank), not a trial
+// or a free test"; lib/incheckout.js comboCoupon() duration 'forever'; no code yet removes the combo when XpertInsight or
+// XpertRank ends, so that is a [PLACEHOLDER]) and Suhen's answers on /terms/ (builds 10c, subscriptions and Trials 11a,
+// 7 working days 12b). Keep in step with /terms/ (#refunds, #cancel).
+// Refund timing, official sources (checked 2026-11-30):
+// - online banking (FPX): "normally take up to 14 days to complete, but can take up to 6 weeks" https://docs.stripe.com/payments/fpx
+// - GrabPay: "take up to 5 minutes to complete" https://docs.stripe.com/payments/grabpay
+// - cards: "approximately 5-10 business days later, depending upon the bank" https://docs.stripe.com/refunds
+// Wording rule (Suhen 2026-11-30, "4c"): name NO outside provider in the visible text; "our payment provider" only.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import '../styles/page.css';
+import { site } from '../config';
+import { trial, terms, foresight, care, build } from '../data/packages';
+
+// ONE place for the names a copy of this page must swap (BuySERP will copy it): business, website and contact email come from
+// src/config.ts; the product websites below. Never type them anywhere else on this page.
+const biz = site.name, web = new URL(site.url).host;
+const host = (u: string) => new URL(u).host;
+const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight
+const fsJoin = foresight.join; // XpertForesight sign-up and checkout
+const mail = `mailto:${site.email}`;
+const COMBO_OFF = 20; // a COPY of COMBO_OFF in xpertdashboards lib/inplans.js: keep them matching
+const P = (t: string) => `<span class="ph">[PLACEHOLDER] ${t}</span>`;
+const names = (ts: { name: string }[]) => ts.map((t) => t.name.replace(/^(XpertForge|XpertRank) /, '')).join(', ');
+const toc = [
+  ['short-answer', 'The short answer'], ['money-back', 'What is the money-back promise?'], ['trials', 'Can I get a refund on a Trial?'],
+  ['builds', 'Can I get a refund on a website build?'], ['subscriptions', 'What if I cancel a subscription?'], ['cancel', 'How do I cancel?'],
+  ['combo', 'What about the XpertForesight discount for XpertInsight clients?'], ['how-long', 'How long does a refund take?'], ['contact-us', 'How do I ask about a payment?'],
+];
+---
+<Base title="Refunds and Cancellations: Our Refund Policy" description={`${biz}'s refund policy: the XpertRank money-back promise, Trials, website builds, cancelling a subscription and how long a refund takes to reach you.`} path="/refunds/" crumb="Refunds">
+<main id="main">
+<PageHero kicker="Refund policy" crumb="Refunds" word="Refunds">
+  <Fragment slot="title">Refunds and cancelling, <em>in plain words</em>.</Fragment>
+  <Fragment slot="lede">When you can get money back, what never renews, how to cancel and how long a refund takes. This is not legal advice. A lawyer can check it.</Fragment>
+  <Fragment slot="cta"><a class="btn" href={mail}>Email us about a payment</a><a class="btn ghost" href="/terms/">Read our terms</a></Fragment>
+</PageHero>
+
+<section class="solid band"><div class="wrap">
+  <div class="prose">
+    <div class="note"><h3>Draft for review</h3><p><span class="ph">[DRAFT]</span> This page is waiting for final approval before it goes live. This is not legal advice. A lawyer can check it.</p></div>
+    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
+
+    <h2 id="short-answer">The short answer</h2>
+    <p>Paid XpertRank plans on websites we build have a money-back promise for the first month. Trials and website builds are one payment and are not refunded, except where the law requires it. Subscriptions are not refunded for time already paid: when you cancel, your plan stays on until the end of the time you paid for. These rules apply to everything {biz} sells, on {web}, {host(insightUrl)} (XpertInsight) and {host(fsJoin)} (XpertForesight). Our <a href="/terms/">terms</a> have the full details.</p>
+
+    <h2 id="money-back">What is the money-back promise?</h2>
+    <p><b>If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</b></p>
+    <p>It covers every paid XpertRank plan ({names(care.tiers)}) on websites we build. Websites built elsewhere and the {trial.name} are not covered. Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p>
+    <p><b>How to claim it:</b> <Fragment set:html={P('How a client claims the money-back promise (for example, by email within a set number of days after the first month), and how quickly we pay it.')} /></p>
+
+    <h2 id="trials">Can I get a refund on a Trial?</h2>
+    <p>No. The {trial.name} and the {foresight.trial.name} are each one payment that never renews, and they are not refunded.</p>
+    <ul>
+      <li><b>{trial.name}:</b> {terms.trial} If you choose a paid XpertRank plan after your trial, the trial price comes off your first month.</li>
+      <li><b>{foresight.trial.name}:</b> {terms.fsTrial} If you choose a paid plan from Your plan inside XpertForesight, the trial price comes off your first month.</li>
+    </ul>
+
+    <h2 id="builds">Can I get a refund on a website build?</h2>
+    <p>XpertForge website builds ({names(build.tiers)}) are paid in full before we start. {terms.build} There are no refunds on a website build, except where the law requires one.</p>
+
+    <h2 id="subscriptions">What if I cancel a subscription?</h2>
+    <p>XpertRank, XpertForesight and XpertInsight on its own are subscriptions. They renew every month, or every year if you pay yearly, until you cancel. There is no refund for time already paid, except the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for, and nothing more is charged.</p>
+
+    <h2 id="cancel">How do I cancel?</h2>
+    <ul>
+      <li><b>XpertRank:</b> {terms.cancel} If our team set up your plan with a payment link, you can also cancel by emailing <a href={mail}>{site.email}</a>.</li>
+      <li><b>XpertInsight on its own:</b> cancel any time from Your plan in your XpertInsight dashboard (Cancel subscription, or Manage billing). Your plan stays on until the end of the time you paid for.</li>
+      <li><b>XpertForesight:</b> {terms.fsCancel}</li>
+      <li>Website builds and both Trials are one payment, so there is nothing to cancel.</li>
+    </ul>
+
+    <h2 id="combo">What about the XpertForesight discount for XpertInsight clients?</h2>
+    <p>If your account also has a paid XpertInsight plan, on its own or inside a paid XpertRank plan (not a trial or a free test), your XpertForesight plan gets {COMBO_OFF}% off for as long as it runs. If you are still on your {foresight.trial.name} credit, the discount starts from the payment after it. <Fragment set:html={P('What happens to the discount when the XpertInsight or XpertRank plan ends (today nothing removes it).')} /></p>
+
+    <h2 id="how-long">How long does a refund take?</h2>
+    <p>A refund goes back to the same card, bank account or e-wallet you paid with. Once we send it through our payment provider:</p>
+    <ul>
+      <li><b>Card:</b> usually 5 to 10 working days to show on your statement, depending on your bank.</li>
+      <li><b>Online banking (FPX):</b> usually up to 14 days, and sometimes up to 6 weeks. It shows as a credit to your bank account, not always labelled as a refund.</li>
+      <li><b>GrabPay:</b> usually within a few minutes, back to your GrabPay balance or the payment method linked to it.</li>
+    </ul>
+
+    <h2 id="contact-us">How do I ask about a payment?</h2>
+    <p>Email <a href={mail}>{site.email}</a>. Think a payment is wrong? Email us before you contact your bank. We answer payment and refund questions within 7 working days.</p>
+  </div>
+</div></section>
+<Cta />
+</main>
+</Base>
