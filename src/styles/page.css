@@ -956,3 +956,10 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 #seo-expert .prose li b{color:var(--ink)}
 .pxgrid .cmptab tbody th.hot{background:linear-gradient(180deg,rgba(123,24,193,.07),rgba(123,24,193,.04))}
 @media (max-width:700px){.pxgrid .cmptab tbody th.hot{background:none;color:var(--acc)}}
+/* A .prose column inside a dark band (/seo-packages-malaysia/ "Already have a website?", fixed 2026-11-30 after Suhen: "its hard
+   to read this layer"): light text and links like .dark .sub, so they pass AA everywhere on the gradient. Checked by
+   scripts/check-contrast.mjs in npm test. */
+.dark .prose{color:#cbbbe2}
+.dark .prose a{color:#f1e6ff;text-decoration-color:rgba(241,230,255,.55)}
+.dark .prose a:hover{color:#fff;text-decoration-color:#fff}
+.dark .prose b,.dark .prose strong{color:#fff}

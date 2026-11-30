@@ -39,6 +39,7 @@ Copied from the workspace file `C:\Websites\seoxpert-my\AGENTS.md` (Suhen 2026-1
 | `OBFUSCATE=off npm run build` | Readable build for debugging only |
 
 - `npm test` fails on a source map, an unobfuscated script, a broken link, a repeated id, or a title/description outside the limits.
+- `npm test` also runs `scripts/check-contrast.mjs` (2026-11-30, after Suhen: "its hard to read this layer"): every page opens in headless Chrome (no npm package; `CHROME_PATH`, the usual install places or the Playwright cache) and all text on a dark band (`.dark`, `.pshort`) must reach WCAG AA (4.5:1, large text 3:1) against the band's lightest colour. No Chrome: it fails on CI and only warns on a PC. A new dark surface needs adding to `SURFACES` there.
 - Every new kind of bug gets a permanent check in `scripts/check-site.mjs`.
 - Before sending a preview: look at the changed pages at phone (390, 360), tablet (768) and desktop (~1366) widths; save pictures in `C:\Websites\seoxpert-my\release\<topic>-<YYYY-MM-DD>\`.
 - After go-live: check the live pages yourself, then tell Suhen what is live and what was not checked.
