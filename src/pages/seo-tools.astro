@@ -13,7 +13,7 @@
 // Facts come from the xpertinsight code (lib/fsplans.js, lib/foresight.js PLACES, src/join.html); prices from `foresight` in packages.ts
 // (a COPY of lib/fsplans.js). XpertForesight is in early access (v0.5): never call it finished. Not part of XpertRank. No money-back promise.
 // Never name the data or AI provider, never name or compare other paid SEO tools, never mention XpertAutopilot or the hidden top tier.
-// Screenshots (fs-shot-*, fs-phone-*) show Example Bakery with example numbers.
+// Screenshots (fs-shot3-*, fs-phone2-*) show Example Bakery with example numbers.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
@@ -61,7 +61,7 @@ const tools = [
   { id: 'site-audit', shot: 'audit', path: 'audit', name: 'Site audit', eyebrow: 'SEO audit tool', h: 'What is wrong with your website, and how do you fix it?',
     p: 'The XpertCore site audit checks your website every week, like an SEO checker that never forgets. It lists every problem, the pages it is on and how to fix it, errors first.',
     ticks: ['A site health score out of 100', 'Errors, warnings and notices, with the pages each one is on', 'How to fix each problem, and what you fixed since last week', 'Export the list as CSV on every paid plan'],
-    alt: 'XpertForesight Site audit for the example website Example Bakery: a site health score of 92 out of 100, 3 errors, 14 warnings and 7 notices, a score trend, the issues to fix and the site basics' },
+    alt: 'XpertForesight Site audit for the example website Example Bakery: a site health score of 92 out of 100, 3 errors, 17 warnings and 7 notices, a score trend, the issues to fix and the site basics' },
 ];
 const extraLd = [{
   '@type': 'SoftwareApplication', name: foresight.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}/seo-tools/`,
@@ -93,7 +93,7 @@ const pf = pageFaq(['What is XpertForesight?', 'Who is XpertForesight for?', 'Is
   <p class="sub rv">Real screens from XpertForesight, shown with example data. Yours shows your own websites and searches.</p>
   <div class="work appwork">
     {tools.map((t) => <article class="workcard fsglow rv" id={t.id}>
-      <figure class="pshot"><div class="xiwbar" aria-hidden="true"><i></i><i></i><i></i><span>foresight.seoxpert.my/<b>{t.path}</b></span></div><img src={`/img/${t.shot === 'home' ? 'fs-shot2' : 'fs-shot'}-${t.shot}.webp`} srcset={`/img/${t.shot === 'home' ? 'fs-shot2' : 'fs-shot'}-${t.shot}-720.webp 720w, /img/${t.shot === 'home' ? 'fs-shot2' : 'fs-shot'}-${t.shot}.webp 1200w`} sizes="(max-width: 900px) 94vw, 620px" width="1200" height="750" loading="lazy" decoding="async" alt={t.alt} /></figure>
+      <figure class="pshot"><div class="xiwbar" aria-hidden="true"><i></i><i></i><i></i><span>foresight.seoxpert.my/<b>{t.path}</b></span></div><img src={`/img/fs-shot3-${t.shot}.webp`} srcset={`/img/fs-shot3-${t.shot}-720.webp 720w, /img/fs-shot3-${t.shot}.webp 1200w`} sizes="(max-width: 900px) 94vw, 620px" width="1200" height="750" loading="lazy" decoding="async" alt={t.alt} /></figure>
       <div class="workinfo"><span class="xp">{t.name}</span><span class="eyebrow">{t.eyebrow}</span><h3>{t.h}</h3><p>{t.p}</p>
         <ul class="ticks">{t.ticks.map((x) => <li>{x}</li>)}</ul></div>
     </article>)}
@@ -125,7 +125,7 @@ const pf = pageFaq(['What is XpertForesight?', 'Who is XpertForesight for?', 'Is
       <svg class="fssvg" viewBox="0 0 200 200"><defs><linearGradient id="fsg3d" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#9a35e8"/><stop offset="1" stop-color="#6a12ad"/></linearGradient></defs><path fill="url(#fsg3d)" d="M190 103A87 87 0 0 1 103 190A87 87 0 0 1 190 103Z M97 190A87 87 0 0 1 10 103A87 87 0 0 1 97 190Z"/><path fill="#b06cff" d="M100 14A42 42 0 0 0 142 56A42 42 0 0 0 100 98A42 42 0 0 0 58 56A42 42 0 0 0 100 14Z"/></svg>
     </figure>
   </div>
-  <div class="fswin rv"><figure class="pshot fsflat"><div class="xiwbar" aria-hidden="true"><i></i><i></i><i></i><span>foresight.seoxpert.my/<b>blueprint</b></span></div><img src="/img/fs-shot2-blueprint.webp" srcset="/img/fs-shot2-blueprint-720.webp 720w, /img/fs-shot2-blueprint.webp 1200w" sizes="(max-width: 1120px) 94vw, 1080px" width="1200" height="750" loading="lazy" decoding="async" alt="XpertBlueprint in XpertForesight, with example data: one click runs a full scan of samplebakery.example (website on Google, main keyword, keyword ideas, keyword gap, questions people ask and site audit) and our AI turns it into a step by step SEO plan" /></figure></div>
+  <div class="fswin rv"><figure class="pshot fsflat"><div class="xiwbar" aria-hidden="true"><i></i><i></i><i></i><span>foresight.seoxpert.my/<b>blueprint</b></span></div><img src="/img/fs-shot3-blueprint.webp" srcset="/img/fs-shot3-blueprint-720.webp 720w, /img/fs-shot3-blueprint.webp 1200w" sizes="(max-width: 1120px) 94vw, 1080px" width="1200" height="750" loading="lazy" decoding="async" alt="XpertBlueprint in XpertForesight, with example data: one click runs a full scan of samplebakery.example (website on Google, main keyword, keyword ideas, keyword gap, questions people ask and site audit) and our AI turns it into a step by step SEO plan" /></figure></div>
 </div></section>
 
 <section id="countries" class="solid band"><div class="wrap appph">
@@ -135,7 +135,7 @@ const pf = pageFaq(['What is XpertForesight?', 'Who is XpertForesight for?', 'Is
     <p class="sub rv">Twelve countries, in English, and in Malay for Malaysia. Costs per click and ad values are shown in the money of the country you search, so a search in Malaysia shows RM and a search in Singapore shows S$. XpertForesight works in the browser on any phone, tablet or computer.</p>
     <ul class="fsplaces rv">{places.map(([c, m]) => <li>{c}<span class="fscur">{m}</span></li>)}</ul>
   </div>
-  <img class="rv fsphone" src="/img/fs-phone-ideas.webp" srcset="/img/fs-phone-ideas-360.webp 360w, /img/fs-phone-ideas.webp 640w" sizes="(max-width: 900px) 240px, 300px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertForesight Keyword ideas on a phone, with example data: 'birthday cake' searched in Malaysia in English, with filters for All ideas, Easy wins and Buyers and an Export CSV button" />
+  <img class="rv fsphone" src="/img/fs-phone2-ideas.webp" srcset="/img/fs-phone2-ideas-360.webp 360w, /img/fs-phone2-ideas.webp 640w" sizes="(max-width: 900px) 240px, 300px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertForesight Keyword ideas on a phone, with example data: 'birthday cake' searched in Malaysia in English, with filters for All ideas, Easy wins and Buyers and an Export CSV button" />
 </div></section>
 
 <section id="plans" class="solid tint band"><div class="wrap">

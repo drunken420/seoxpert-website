@@ -32,14 +32,14 @@ const groups = [
   ['Google and AI search', 'See where you show up on Google, whether AI tools name your business, and who links to you.', ['keywords', 'ai-answers', 'links']],
   ['Health and SEO work', 'See that your website is healthy, the SEO work our team did this month, your reports and your plan.', ['health', 'xpertrank', 'reports', 'plan']],
 ];
-// Alt text for each screen picture (xi-shot2-*, taken 19 Nov 2026 on the 28 day range), saying what is really on it.
+// Alt text for each screen picture (xi-shot3-*, retaken 30 Nov 2026 from the renamed Example Bakery, on the 28 day range), saying what is really on it.
 const shotAlt: Record<string, string> = {
   overview: 'The XpertInsight Overview for Example Bakery: an Xpert score of 86, 1,629 visitors, 58 leads, 532 Google clicks, 4 of 10 keywords on page 1 and insights from our experts',
   visitors: 'The Visitors view of XpertInsight: 1,629 people in the last 28 days and a visitors by day chart from 12 October to 8 November',
   leads: 'The Leads view of XpertInsight: 58 leads from WhatsApp clicks, form messages and calls, leads by week and the pages that bring leads',
   keywords: 'The Keywords view of XpertInsight: 4 keywords on page 1, 10 in the top 100, a table of tracked keywords with Google positions and weekly trends, and keywords almost on page 1',
   'ai-answers': 'The AI answers view of XpertInsight: which questions ChatGPT, Gemini, Perplexity and Google AI Overview name Example Bakery for, and visits sent by AI tools',
-  health: 'The Site health view of XpertInsight: a site health score of 92 with 3 errors, 14 warnings and 7 notices, the checks run every week and the site basics',
+  health: 'The Site health view of XpertInsight: a site health score of 92 with 3 errors, 17 warnings and 7 notices, the checks run every week and the site basics',
   links: 'The Backlinks view of XpertInsight: 104 websites linking with 353 links, a list of linking websites with authority, and new and lost websites each month',
   xpertrank: "The XpertRank view of XpertInsight: the plan's work this month, what our team did and what is coming next",
   reports: 'The Reports view of XpertInsight: the six pages inside an XpertRecap PDF and the list of past monthly reports',
@@ -108,7 +108,7 @@ const pf = pageFaq(['What is XpertInsight?', 'Does XpertInsight cost extra?', 'I
       </div>
       <div class="xitwin">
         <div class="xiwbar" aria-hidden="true"><i></i><i></i><i></i><span>insight.seoxpert.my/<b data-xitu>{tabs[0].f}</b></span></div>
-        <div class="xitshots">{tabs.map(({ f, h }, i) => <img class={i ? '' : 'on'} data-i={i} src={`/img/xi-shot2-${f}.webp`} srcset={`/img/xi-shot2-${f}-720.webp 720w, /img/xi-shot2-${f}.webp 1200w`} sizes="(max-width: 1000px) 94vw, 904px" width="1200" height="750" loading={i ? 'lazy' : 'eager'} decoding="async" alt={shotAlt[f] || `The ${h} view of XpertInsight on a computer`} />)}</div>
+        <div class="xitshots">{tabs.map(({ f, h }, i) => <img class={i ? '' : 'on'} data-i={i} src={`/img/xi-shot3-${f}.webp`} srcset={`/img/xi-shot3-${f}-720.webp 720w, /img/xi-shot3-${f}.webp 1200w`} sizes="(max-width: 1000px) 94vw, 904px" width="1200" height="750" loading={i ? 'lazy' : 'eager'} decoding="async" alt={shotAlt[f] || `The ${h} view of XpertInsight on a computer`} />)}</div>
       </div>
     </div>
   </div>
@@ -127,9 +127,9 @@ const pf = pageFaq(['What is XpertInsight?', 'Does XpertInsight cost extra?', 'I
   </div>
   <div class="xiph rv" data-xiph>
     <i class="xiorb"></i><i class="xiorb b"></i><i class="xiglow"></i>
-    <div class="p1 xiphn" data-v="leads"><img src="/img/xi-phone2-leads.webp" srcset="/img/xi-phone2-leads-360.webp 360w, /img/xi-phone2-leads.webp 640w" sizes="210px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertInsight Leads view on a phone: 58 leads, 33 WhatsApp clicks, 22 form messages and 3 call clicks" /></div>
-    <div class="p3 xiphn" data-v="health"><img src="/img/xi-phone2-health.webp" srcset="/img/xi-phone2-health-360.webp 360w, /img/xi-phone2-health.webp 640w" sizes="210px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertInsight Site health view on a phone: a score of 92 with errors, warnings, notices and the score trend" /></div>
-    <div class="p2 xiphn" data-v="overview"><img src="/img/xi-phone2-overview.webp" srcset="/img/xi-phone2-overview-360.webp 360w, /img/xi-phone2-overview.webp 640w" sizes="250px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertInsight Overview on a phone with an Xpert score of 86 for Example Bakery" /></div>
+    <div class="p1 xiphn" data-v="leads"><img src="/img/xi-phone3-leads-28.webp" srcset="/img/xi-phone3-leads-28-360.webp 360w, /img/xi-phone3-leads-28.webp 640w" sizes="210px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertInsight Leads view on a phone: 58 leads, 33 WhatsApp clicks, 22 form messages and 3 call clicks" /></div>
+    <div class="p3 xiphn" data-v="health"><img src="/img/xi-phone3-health-28.webp" srcset="/img/xi-phone3-health-28-360.webp 360w, /img/xi-phone3-health-28.webp 640w" sizes="210px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertInsight Site health view on a phone: a score of 92 with errors, warnings, notices and the score trend" /></div>
+    <div class="p2 xiphn" data-v="overview"><img src="/img/xi-phone3-overview-28.webp" srcset="/img/xi-phone3-overview-28-360.webp 360w, /img/xi-phone3-overview-28.webp 640w" sizes="250px" width="640" height="1322" loading="lazy" decoding="async" alt="XpertInsight Overview on a phone with an Xpert score of 86 for Example Bakery" /></div>
     <span class="hchip xic1" aria-hidden="true">Code sent to your email</span>
     <span class="hchip plus xic2" aria-hidden="true">Download PDF</span>
   </div>
