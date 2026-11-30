@@ -3,6 +3,11 @@
 //   checkout.session.completed     someone paid (Trial, XpertRank, a build, or an upgrade in the XpertInsight dashboard)
 //   invoice.payment_failed         a monthly XpertRank payment failed (Stripe retries and emails the client itself)
 //   customer.subscription.deleted  an XpertRank plan was cancelled
+//   checkout.session.async_payment_succeeded / _failed  a bank payment that the bank confirms later (2026-11-30, FPX)
+// Bank payments (FPX business banking) can finish checkout as "unpaid" and be confirmed minutes or hours later. Then
+// checkout.session.completed only tells the team it is pending (no buyer email, no dashboard invite, no Tasks note),
+// and the later async_payment_succeeded is handled exactly like a paid checkout.session.completed. Card, GrabPay and
+// personal FPX are "paid" straight away; free test codes are "no_payment_required" and work as before.
 // Stripe sends the client their own receipt, so nothing goes to the client from here.
 // XpertInsight hears about build orders, failed payments and cancellations too (notify(), for its team Tasks board).
 //
@@ -13,8 +18,9 @@ import { teamMail } from '../../src/lib/team-mail.js';
 
 /** Our own payment alert (src/lib/team-mail.js layout): the amount big in the band, a status chip, Open in Stripe. */
 export function paymentMail(ev, m) {
-  const type = ev.type, failed = type === 'invoice.payment_failed', ended = type === 'customer.subscription.deleted';
-  const tone = failed ? 'failed' : ended ? 'ended' : m.free ? 'free' : 'paid';
+  const type = ev.type, failed = type === 'invoice.payment_failed' || type === 'checkout.session.async_payment_failed', ended = type === 'customer.subscription.deleted';
+  const pending = !!m.pending;
+  const tone = failed ? 'failed' : ended ? 'ended' : pending ? 'free' : m.free ? 'free' : 'paid';
   const money = m.rows.find((r) => r[0] === 'Paid' || r[0] === 'Amount');
   // "build:business" style ids read as a name ("Business"), so the title says what was bought in plain words
   const pretty = (s) => String(s ?? '').replace(/(?:build|care|xpertrank|trial|fs):([a-z_]+)/g, (_, id) => id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, ' '));
@@ -23,9 +29,9 @@ export function paymentMail(ev, m) {
   const email = m.reply || (m.rows.find((r) => r[0] === 'Email') || [])[1];
   return teamMail({
     tone, test: !ev.livemode,
-    kicker: failed ? 'Payment failed' : ended ? 'Plan cancelled' : m.free ? 'Free test order' : 'New payment',
+    kicker: failed ? 'Payment failed' : ended ? 'Plan cancelled' : pending ? 'Payment pending' : m.free ? 'Free test order' : 'New payment',
     title: what || m.subject, big: !ended && money && !m.free ? money[1] : '', sub: name ? `From ${name}` : '',
-    chip: failed ? 'Stripe will retry' : ended ? 'Cancelled' : m.free ? 'Nothing charged' : 'Paid',
+    chip: type === 'checkout.session.async_payment_failed' ? 'Not paid' : failed ? 'Stripe will retry' : ended ? 'Cancelled' : pending ? 'Waiting for the bank' : m.free ? 'Nothing charged' : 'Paid',
     actions: [[m.link, 'Open in Stripe'], email ? [`mailto:${email}`, 'Email them'] : null],
     rows: m.rows.filter((r) => r !== money || m.free).map((r) => (r[0] === 'Email' && r[1] ? [r[0], r[1], `mailto:${r[1]}`] : r[0] === 'For' || r[0] === 'Plan' ? [r[0], pretty(r[1])] : r)),
     note: String(m.next || '').replace(/^Next:\s*/, ''), // the box already says "Next step"
@@ -52,11 +58,17 @@ export async function verify(body, header, secret, now = Date.now()) {
   return sigs.some((s) => s.length === hex.length && [...s].reduce((d, ch, i) => d | (ch.charCodeAt(0) ^ hex.charCodeAt(i)), 0) === 0);
 }
 
+export const SUCCEEDED = 'checkout.session.async_payment_succeeded', ASYNC_FAILED = 'checkout.session.async_payment_failed';
+/** A checkout the bank has not confirmed yet (FPX business banking): "unpaid" on checkout.session.completed. */
+export const pendingCheckout = (ev) => ev.type === 'checkout.session.completed' && ((ev.data && ev.data.object) || {}).payment_status === 'unpaid';
+/** A late bank confirmation reads exactly like a paid checkout from here on (same Checkout Session object). */
+export const asPaid = (ev) => (ev && ev.type === SUCCEEDED ? { ...ev, type: 'checkout.session.completed' } : ev);
+
 /** The email for one Stripe event, or null when we don't need to hear about it. */
 export function mail(ev) {
   const o = ev.data && ev.data.object || {};
   const dash = (path) => `https://dashboard.stripe.com/${ev.livemode ? '' : 'test/'}${path}`;
-  if (ev.type === 'checkout.session.completed') {
+  if (ev.type === 'checkout.session.completed' || ev.type === ASYNC_FAILED) {
     const m = o.metadata || {}, who = o.customer_details || {};
     // The boxes from checkout.js fields(): name, company, website (older payments had one box, website or business name).
     const box = {}; (o.custom_fields || []).forEach((f) => { if (f.text && f.text.value) box[f.key] = f.text.value; });
@@ -68,6 +80,10 @@ export function mail(ev) {
     const free = (o.amount_total || 0) === 0 && (o.amount_subtotal || 0) > 0;
     if (free) { rows[0] = ['Paid', `Nothing: a free test code took off ${money(o.amount_subtotal, o.currency)}`]; }
     const why = free ? (m.kind === 'build' ? 'A free test code was used, so nothing was paid. Check with them before starting any work.' : next) : next;
+    const link = dash(o.payment_intent ? `payments/${o.payment_intent}` : o.subscription ? `subscriptions/${o.subscription}` : 'payments');
+    const test = ev.livemode ? '' : ' (TEST)';
+    if (ev.type === ASYNC_FAILED) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { subject: `Bank payment failed: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: 'The bank did not confirm this online banking payment, so nothing was paid and nothing was set up. You may want to email them to try again.', link }; }
+    if (pendingCheckout(ev)) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { pending: true, subject: `Payment pending: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: 'They paid by online banking, which their bank confirms later. Do not start yet: you get a "New payment" email when Stripe confirms it, or a "Bank payment failed" email if it does not go through.', link }; }
     return { free, subject: `${free ? 'Free test order' : 'New payment'}: ${what}, ${money(o.amount_total || 0, o.currency)}${ev.livemode ? '' : ' (TEST)'}`, reply: who.email, rows, next: why, link: dash(o.payment_intent ? `payments/${o.payment_intent}` : o.subscription ? `subscriptions/${o.subscription}` : 'payments') };
   }
   if (ev.type === 'invoice.payment_failed') return { subject: `XpertRank payment failed${ev.livemode ? '' : ' (TEST)'}`, reply: o.customer_email, rows: [['Amount', money(o.amount_due || 0, o.currency)], ['Email', o.customer_email], ['Attempt', o.attempt_count]], next: 'Stripe tries again and emails the client. You may want to check in with them.', link: dash(`invoices/${o.id}`) };
@@ -102,7 +118,7 @@ export async function notify(env, path, payload, f = fetch, ms = 4000) {
  *  payments and cancellations (to follow up). Every other event: nothing, as before. */
 export function tasksFor(ev) {
   const o = (ev && ev.data && ev.data.object) || {};
-  if (ev.type === 'checkout.session.completed' && (o.metadata || {}).kind === 'build') return [['/hooks/paid', { session: o.id }]];
+  if (ev.type === 'checkout.session.completed' && (o.metadata || {}).kind === 'build' && !pendingCheckout(ev)) return [['/hooks/paid', { session: o.id }]];
   if (ev.type === 'invoice.payment_failed' || ev.type === 'customer.subscription.deleted') return [['/hooks/event', { id: ev.id, object: o.id }]];
   return [];
 }
@@ -110,7 +126,7 @@ export function tasksFor(ev) {
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.text();
   if (!(await verify(body, request.headers.get('stripe-signature'), String(env.STRIPE_WEBHOOK_SECRET || '').trim()))) return new Response('bad signature', { status: 400 });
-  let ev; try { ev = JSON.parse(body); } catch { return new Response('bad body', { status: 400 }); }
+  let ev; try { ev = asPaid(JSON.parse(body)); } catch { return new Response('bad body', { status: 400 }); }
   const notes = tasksFor(ev).map(([path, payload]) => notify(env, path, payload));
   // Fire and forget: Cloudflare keeps the notes running after we answer (waitUntil); without it (tests) we wait for them.
   const res = await handle(ev, env);
@@ -123,7 +139,8 @@ async function handle(ev, env) {
   // Trial and XpertRank for a website built elsewhere: XpertInsight sends the dashboard invite by itself (Suhen 2026-11-16,
   // "Yes, automatic"). It asks Stripe about the session with its own key, so we only pass the id. Builds stay manual
   // (no invite, same emails); tasksFor() only tells XpertInsight about them for its team Tasks board.
-  const kind = m && ev.type === 'checkout.session.completed' ? ((ev.data.object.metadata || {}).kind || '') : '';
+  // A pending bank payment (or a failed one) sets nothing up: only the team email goes out, below.
+  const kind = m && !m.pending && ev.type === 'checkout.session.completed' ? ((ev.data.object.metadata || {}).kind || '') : '';
   let invited; // did XpertInsight send the dashboard invite? (the buyer's email says so)
   // A free test code on a dashboard upgrade: XpertInsight still has to stop that plan after its first month.
   if (['trial', 'xpertrank'].includes(kind) || (kind === 'upgrade' && m.free)) {
@@ -144,7 +161,7 @@ async function handle(ev, env) {
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
   if (!r.ok) return new Response('mail failed', { status: 500 });
   // The buyer's own email (order-mail.js), only after ours went out, so a Stripe retry never sends it twice.
-  const om = ev.type === 'checkout.session.completed' ? orderMail(ev.data.object, { invited }) : null;
+  const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(ev.data.object, { invited }) : null;
   if (om) { try { await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { /* the payment and our email are safe */ } }
   return new Response('ok');
 }

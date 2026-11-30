@@ -132,6 +132,23 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const other = await run({ id: 'evt_o', type: 'invoice.paid', livemode: false, data: { object: { id: 'in_2' } } });
   want(other.status === 200 && !other.calls.length, 'an event we do not use should call nothing');
   want(wh.tasksFor(session('xpertrank')).length === 0, 'tasksFor should ignore checkouts that are not builds');
+  // Bank payments confirmed later (FPX business banking, 2026-11-30): "unpaid" at checkout = only a "Payment pending"
+  // team email (no buyer email, no invite, no Tasks note); async_payment_succeeded = exactly like a paid checkout;
+  // async_payment_failed = one team email and nothing else. Free test codes ("no_payment_required") work as before.
+  const pend = (kind, extra = {}) => session(kind, { payment_status: 'unpaid', ...extra });
+  const late = (kind, type, extra = {}) => { const e = session(kind, { payment_status: type.endsWith('succeeded') ? 'paid' : 'unpaid', ...extra }); e.type = type; return e; };
+  for (const kind of ['build', 'trial', 'foresight']) {
+    const p = await run(pend(kind, { metadata: { kind, item: 'starter' } }));
+    want(p.status === 200 && mails(p).length === 1 && /^Payment pending/.test(mails(p)[0].body.subject), `a pending ${kind} payment should send one "Payment pending" team email only (sent ${mails(p).length})`);
+    want(!hooks(p, '/hooks/paid').length && !hooks(p, '/hooks/event').length, `a pending ${kind} payment must not tell XpertInsight anything yet`);
+    const s = await run(late(kind, 'checkout.session.async_payment_succeeded', { metadata: { kind, item: 'starter' } }));
+    want(s.status === 200 && hooks(s, '/hooks/paid').length === 1, `a late-confirmed ${kind} payment should reach /hooks/paid once like a paid checkout`);
+    if (kind !== 'foresight') want(mails(s).length === 2 && /^New payment/.test(mails(s)[0].body.subject), `a late-confirmed ${kind} payment should send the team email and the buyer email (sent ${mails(s).length})`);
+    const f = await run(late(kind, 'checkout.session.async_payment_failed', { metadata: { kind, item: 'starter' } }));
+    want(f.status === 200 && mails(f).length === 1 && /^Bank payment failed/.test(mails(f)[0].body.subject) && !hooks(f, '/hooks/paid').length, `a failed bank payment for ${kind} should send one "Bank payment failed" team email and nothing else`);
+  }
+  const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'care:basic' } }));
+  want(hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
 }
 // Code protection (scripts/obfuscate.mjs): no source maps anywhere, our scripts are obfuscated, three.js is left alone.
 {
