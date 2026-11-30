@@ -1,6 +1,12 @@
 ---
-// SEO packages in Malaysia (DRAFT, keyword round 5, 2026-11-16): seo package malaysia 140 a month (difficulty 12),
-// seo price malaysia 140 (6), seo package 70, seo optimization package 50. Rivals mostly hide prices; we show XpertRank's real ones.
+// SEO packages in Malaysia. This page OWNS "seo packages malaysia", "seo package malaysia", "malaysia seo package",
+// "seo price malaysia" and "seo optimization packages" (one owner per keyword). /seo-services-malaysia/ owns "seo services",
+// "seo agency", "seo company" and "seo expert(s)": link there for those, never repeat its title start, H1 or H2s here.
+// Keywords (Ubersuggest, Malaysia, 2026-11-16): seo package malaysia 140 a month (difficulty 12), seo price malaysia 140 (6),
+// seo package 70, seo optimization package 50. Search Console (Suhen's screenshots, 30 Nov 2026): "seo packages malaysia"
+// 83 impressions at position 53, "seo package malaysia" 27 at 67, "malaysia seo package" 11 at 72, "seo optimization packages" at 84.
+// SEO round 3 (2026-11-30): sharper title and description, a short answer with a price table at the top, question H2s,
+// "which package do you need", "what a good SEO package includes", new FAQs. Rivals mostly hide prices; we show XpertRank's real ones.
 // Every number comes from packages.ts. Prices for websites built elsewhere are rmOther (no launch price, no hosting, no money-back promise).
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
@@ -13,11 +19,15 @@ import pictures from '../data/pictures.json';
 import Packages from '../components/Packages.astro';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaLd } from '../config';
-import { care, trial, fmt, fmtOther, offersLd, offerOn, rankLaunch, rankNote } from '../data/packages';
+import { care, trial, fmt, fmtOther, px, yearly, offersLd, rankLaunch, rankFirst, rankNote } from '../data/packages';
 import { pageFaq } from '../lib/faq';
-const [basic] = care.tiers;
+const [basic, , , elite] = care.tiers;
 const short = (n: string) => n.replace('XpertRank ', '');
 const num = (t: typeof basic, re: RegExp) => t.rows.join(' ').match(re)?.[1] ?? '';
+// "10, 20, 30 or 50": one number per package, read from packages.ts, never typed
+const each = (f: (t: typeof basic) => string | number) => { const v = care.tiers.map((t) => String(f(t))); return `${v.slice(0, -1).join(', ')} or ${v[v.length - 1]}`; };
+const kws = each((t) => t.kw ?? '');
+const blogMin = num(basic, /<b>(\d+)<\/b> new SEO blog post/), blogMax = num(elite, /<b>(\d+)<\/b> new SEO blog post/);
 const rows: [string, (t: typeof basic) => string][] = [
   ['Target keywords we optimise for Google and AI search (LLM)', (t) => String(t.kw)],
   ['New SEO blog posts a month', (t) => num(t, /<b>(\d+)<\/b> new SEO blog post/)],
@@ -28,27 +38,49 @@ const rows: [string, (t: typeof basic) => string][] = [
   ['Competitor tracking', (t) => (t.rows.some((r) => r.includes('Competitor tracking')) ? 'Yes' : 'From Plus')],
   ['XpertInsight dashboard and XpertRecap PDF', () => 'Yes'],
 ];
-const pf = pageFaq(['How much do SEO services cost in Malaysia?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Which XpertRank plan fits my website?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'Can I try XpertRank first?']);
-const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-packages-malaysia/`, areaServed: areaLd, description: 'XpertRank SEO packages with published monthly prices: Basic, Plus, Pro and Elite, plus a 14-day Trial.', offers: offersLd(care) }, pf.ld];
+// What to look for in any SEO package: each point is something XpertRank really does (facts from packages.ts and the site).
+const look: [string, string][] = [
+  ['A set number of target keywords', `Ask how many searches the package works on. Ours say it up front: ${kws} target keywords, optimised for Google and AI search and checked on Google every week.`],
+  ['A price you can see', `You should know the monthly price before the first call. Every price is on this page, with yearly billing at 12 months for the price of ${yearly.pay}.`],
+  ['New content every month', `Google and AI tools need useful pages that answer real questions. Every package adds new SEO blog posts, from ${blogMin} to ${blogMax} a month, written for you.`],
+  ['Fixes, not only a report', 'A <a href="/seo-audit-malaysia/">weekly technical SEO audit</a> finds the problems, and our team fixes them. On-page SEO edits are counted in every package.'],
+  ['AI search as well as Google', 'People now ask ChatGPT, Gemini, Perplexity and Google\'s AI answers too. Every paid package checks those answers every month. See our <a href="/ai-seo-services-malaysia/">AI SEO services</a>.'],
+  ['Honest reports, no ranking guarantee', 'A <a href="/website-report-dashboard/">live dashboard</a> and a monthly PDF in plain words. Be wary of anyone who guarantees page 1: nobody controls Google. Our one promise is the money-back promise.'],
+];
+const pf = pageFaq(['How much is an SEO package in Malaysia?', 'What is included in an SEO package?', 'What is the difference between the XpertRank plans?', 'Which XpertRank plan fits my website?', 'Is XpertRank a subscription? How do I cancel?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'Can I try XpertRank first?', 'Can you guarantee first page on Google?']);
+const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-packages-malaysia/`, areaServed: areaLd, description: `XpertRank SEO packages in Malaysia with published monthly prices: Basic, Plus, Pro and Elite, with ${kws} target keywords optimised for Google and AI search, plus a ${trial.days}-day Trial.`, offers: offersLd(care) }, pf.ld];
 ---
-<Base image={`/img/${pictures["seo-packages-malaysia"].file}.jpg`} title="SEO Packages and SEO Price in Malaysia | SEOXpert" description={`SEO packages in Malaysia with real prices: XpertRank from ${fmt(basic)} a month for websites we build, ${fmtOther(basic)} for existing websites, or a ${fmt(trial)} trial. Compare every package.`} path="/seo-packages-malaysia/" crumb="SEO packages" extraLd={extraLd}>
+<Base image={`/img/${pictures["seo-packages-malaysia"].file}.jpg`} title={`SEO Packages Malaysia: SEO Prices From ${fmt(basic)} a Month | SEOXpert`} description={`Compare 4 SEO packages in Malaysia with real prices: XpertRank from ${fmt(basic)} a month for websites we build or ${fmtOther(basic)} for existing websites, and what each includes.`} path="/seo-packages-malaysia/" crumb="SEO packages" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="SEO packages" brand="XpertRank" art="seopack" crumb="SEO packages" word="Price">
   <Fragment slot="title">SEO packages in Malaysia, <em>with the price on show</em>.</Fragment>
-  <Fragment slot="lede">No "contact us for a quote". XpertRank, our expert SEO service, comes in four sizes with the monthly price on every card: from {fmt(basic)} a month for websites we build{rankNote()}, and from {fmtOther(basic)} a month for websites built elsewhere. Compare what each package includes below.</Fragment>
-  <Fragment slot="cta"><a class="btn" href="#plans">See the prices</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
+  <Fragment slot="lede">Our SEO packages cost from <Fragment set:html={px(basic)} /> to <Fragment set:html={px(elite)} /> a month for websites we build{rankNote(true)}, and from <Fragment set:html={px(basic, 'other')} /> a month for websites built elsewhere. Each one is an XpertRank plan, our expert SEO service, with {kws} target keywords. No "contact us for a quote": every price and what it includes is below.</Fragment>
+  <Fragment slot="cta"><a class="btn" href="#prices">See the prices</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
 </PageHero>
 
-<section id="plans" class="solid band"><div class="wrap">
+<section id="prices" class="solid band"><div class="wrap">
   <span class="eyebrow rv">SEO price in Malaysia</span>
-  <h2 class="rv">How much does SEO cost in Malaysia?</h2>
-  <p class="sub rv">Prices shown are for websites we build with XpertForge{rankLaunch() ? ', at the launch price for our first 20 XpertRank clients' : ''}. Every package is a subscription that renews monthly, or yearly with 2 months free, until you cancel, and you can cancel any time from your dashboard. Every package includes <a href="/website-report-dashboard/">XpertInsight, your website report dashboard</a>.</p>
+  <h2 class="rv">How much does an SEO package cost in Malaysia?</h2>
+  <div class="pshort rv"><b>Short answer</b><p>With SEOXpert, an SEO package costs <Fragment set:html={px(basic)} /> to <Fragment set:html={px(elite)} /> a month for a website we build, or <Fragment set:html={px(basic, 'other')} /> to <Fragment set:html={px(elite, 'other')} /> a month for a website built elsewhere. The price depends on how many target keywords we optimise and track: {kws}. Every package includes new SEO blog posts, on-page SEO edits, AI search checks, a weekly technical SEO audit and your XpertInsight dashboard, and you can cancel any time.</p></div>
+  <div class="cmpwrap cmpsay pxgrid rv" role="region" aria-label="SEO package prices in Malaysia">
+    <table class="cmptab">
+      <thead><tr><th scope="col">SEO package</th><th scope="col">Target keywords</th><th scope="col">Website we build, a month</th><th scope="col">Paid yearly</th><th scope="col">Website built elsewhere, a month</th></tr></thead>
+      <tbody>{care.tiers.map((t) => <tr><th scope="row" class:list={[t.hot && 'hot']}>{short(t.name)}<small>{t.for}</small></th><td class:list={[t.hot && 'hot']} data-col="Target keywords"><b>{t.kw}</b></td><td class:list={[t.hot && 'hot']} data-col="Website we build"><b set:html={px(t)} /></td><td class:list={[t.hot && 'hot']} data-col="Paid yearly"><b set:html={px(t, 'year')} /></td><td class:list={[t.hot && 'hot']} data-col="Built elsewhere"><b set:html={px(t, 'other')} /></td></tr>)}</tbody>
+    </table>
+  </div>
+  <p class="pxnote rv">{rankLaunch() ? `Prices for websites we build are launch prices for our first ${rankFirst} XpertRank clients. ` : ''}Paid yearly means 12 months for the price of {yearly.pay}. Not sure yet? Try the {trial.name}: <Fragment set:html={px(trial)} /> for {trial.days} days, paid once, and taken off your first month when you choose a paid package.</p>
+</div></section>
+
+<section id="plans" class="solid tint band"><div class="wrap">
+  <span class="eyebrow rv">Pick your package</span>
+  <h2 class="rv">Which SEO package do you need?</h2>
+  <p class="sub rv">Choose by how many searches you want to win and how big your website is. A package can be as big as the website, not bigger: Basic fits any website we build, Plus needs a Business or Growth website, and Pro and Elite need Growth. For a website built elsewhere, any package fits. Every package is a subscription that renews monthly, or yearly with {yearly.free} months free, until you cancel, and every package includes <a href="/website-report-dashboard/">XpertInsight, your website report dashboard</a>.</p>
   <Packages show="care" pickHref="/packages/#plan" />
 </div></section>
 
-<section class="solid tint band"><div class="wrap">
+<section id="compare" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Compare SEO packages</span>
-  <h2 class="rv">What each SEO package includes.</h2>
+  <h2 class="rv">What does each SEO package include?</h2>
   <div class="cmpwrap rv" tabindex="0" role="region" aria-label="XpertRank SEO packages compared">
     <table class="cmptab">
       <thead><tr><th scope="col">Every month</th>{care.tiers.map((t) => <th scope="col" class:list={[t.hot && "hot"]}>{short(t.name)}<small>{t.for}</small></th>)}</tr></thead>
@@ -57,15 +89,24 @@ const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRan
   </div>
 </div></section>
 
+<section id="what-to-look-for" class="solid tint band"><div class="wrap">
+  <span class="eyebrow rv">Before you buy any SEO package</span>
+  <h2 class="rv">What should a good SEO package include?</h2>
+  <p class="sub rv">Whether it is called an SEO package, an SEO plan or an SEO optimisation package, check for these six things. Here is how each of our packages does it.</p>
+  <div class="grid3">
+    {look.map(([h, p], i) => <div class="fcard rv" style={`--d:${i % 3}`}><div class="pet" style={`--r:${i * 60}deg`}></div><h3>{h}</h3><p set:html={p} /></div>)}
+  </div>
+</div></section>
+
 <section class="dark band"><div class="wrap split">
   <div class="stick">
     <span class="eyebrow rv">Already have a website?</span>
-    <h2 class="rv">SEO packages for websites built elsewhere.</h2>
+    <h2 class="rv">How much is an SEO package for a website built elsewhere?</h2>
   </div>
   <div class="prose">
-    <p class="rv">XpertRank, our <a href="/website-maintenance/">website maintenance and SEO service</a>, works on any website. For a website built by someone else, the same packages cost {care.tiers.map((t, i) => <>{i ? (i === care.tiers.length - 1 ? ' and ' : ', ') : ''}{fmtOther(t)} ({short(t.name)})</>)} a month. Free hosting and the money-back promise are only for websites we build.</p>
-    <p class="rv">Not sure? Try the {trial.name} first: {fmt(trial)} for {trial.days} days, paid once (it does not renew), and taken off your first month when you choose a paid plan.</p>
-    <p class="rv">Bigger website, shop or booking system? <a href="/contact/">Get a quote</a>. Read more about our <a href="/seo-services-malaysia/">SEO services</a>, <a href="/ai-seo-services-malaysia/">AI SEO services</a> and the weekly <a href="/seo-audit-malaysia/">SEO audit</a> in every package. Need a new website first? See our <a href="/packages/">web design and SEO packages</a>.</p>
+    <p class="rv">XpertRank, our <a href="/website-maintenance/">website maintenance and SEO service</a>, works on any website. For a website built by someone else, the same packages cost {care.tiers.map((t, i) => <>{i ? (i === care.tiers.length - 1 ? ' and ' : ', ') : ''}<Fragment set:html={px(t, 'other')} /> ({short(t.name)})</>)} a month. Free hosting and the money-back promise are only for websites we build.</p>
+    <p class="rv">Not sure? Try the {trial.name} first: <Fragment set:html={px(trial)} /> for {trial.days} days, paid once (it does not renew), and taken off your first month when you choose a paid plan.</p>
+    <p class="rv">Bigger website, shop or booking system? <a href="/contact/">Get a quote</a>. Read more about our <a href="/seo-services-malaysia/">SEO services</a>, our <a href="/seo-services-malaysia/#seo-expert">SEO experts</a>, <a href="/ai-seo-services-malaysia/">AI SEO services</a> and the weekly <a href="/seo-audit-malaysia/">SEO audit</a> in every package. Need a new website first? See our <a href="/packages/">web design and SEO packages</a>.</p>
   </div>
 </div></section>
 <Suite here="rank" tint title="SEO packages or SEO tools: which fits you?" intro="Our SEO packages are XpertRank plans: our team does the work. If you would rather do your own SEO, XpertForesight gives you our SEO research tools instead." />

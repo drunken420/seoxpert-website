@@ -12,5 +12,8 @@
 /faqs/ /faq/ 301
 /ai-website-builder /ai-seo-advisor/ 301
 /ai-website-builder/ /ai-seo-advisor/ 301
+# Old WordPress date archive (SEO round 3, 2026-11-30): Google still shows https://seoxpert.my/2025/09/ (Search Console,
+# Suhen's screenshot 30 Nov 2026; it answered 404). One rule sends it and any other old /2025/ date address to the guides.
+/2025/* /blog/ 301
 # The sitemap lives at /sitemap-index.xml (made by the build); people and tools often try /sitemap.xml first (2026-11-19).
 /sitemap.xml /sitemap-index.xml 301
