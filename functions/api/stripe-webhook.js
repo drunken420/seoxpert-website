@@ -83,7 +83,7 @@ export function mail(ev) {
     const link = dash(o.payment_intent ? `payments/${o.payment_intent}` : o.subscription ? `subscriptions/${o.subscription}` : 'payments');
     const test = ev.livemode ? '' : ' (TEST)';
     if (ev.type === ASYNC_FAILED) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { subject: `Bank payment failed: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: 'The bank did not confirm this online banking payment, so nothing was paid and nothing was set up. You may want to email them to try again.', link }; }
-    if (pendingCheckout(ev)) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { pending: true, subject: `Payment pending: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: m.kind === 'foresight' ? 'Checkout is complete and the online banking payment is waiting for their bank to confirm it. XpertForesight sets up their account by itself once it is confirmed; you get a "Bank payment failed" email if it does not go through.' : 'Checkout is complete and the online banking payment is waiting for their bank to confirm it. Do not start yet: you get a "New payment" email when it is confirmed, or a "Bank payment failed" email if it does not go through.', link }; }
+    if (pendingCheckout(ev)) { rows[0] = ['Amount', money(o.amount_total || 0, o.currency)]; return { pending: true, subject: `Payment pending: ${what}, ${money(o.amount_total || 0, o.currency)}${test}`, reply: who.email, rows, next: m.kind === 'foresight' ? 'Checkout is complete and the online banking payment is waiting for their bank to confirm it. XpertForesight sets up their account by itself once it is confirmed; you get a "Bank payment failed" email if it does not go through.' : 'Checkout is complete and the online banking payment is waiting for their bank to confirm it. Do not start yet: you get a "New payment" email when it is confirmed, or a "Bank payment failed" email if it does not go through. (Ignore this if you already had a "New payment" email for this order.)', link }; }
     return { free, subject: `${free ? 'Free test order' : 'New payment'}: ${what}, ${money(o.amount_total || 0, o.currency)}${ev.livemode ? '' : ' (TEST)'}`, reply: who.email, rows, next: why, link: dash(o.payment_intent ? `payments/${o.payment_intent}` : o.subscription ? `subscriptions/${o.subscription}` : 'payments') };
   }
   if (ev.type === 'invoice.payment_failed') return { subject: `XpertRank payment failed${ev.livemode ? '' : ' (TEST)'}`, reply: o.customer_email, rows: [['Amount', money(o.amount_due || 0, o.currency)], ['Email', o.customer_email], ['Attempt', o.attempt_count]], next: 'Stripe tries again and emails the client. You may want to check in with them.', link: dash(`invoices/${o.id}`) };
@@ -138,7 +138,9 @@ export function mailKey(ev, who, m = {}) {
 export async function alreadySent(res) {
   if (!res || res.status !== 409) return false;
   const j = await res.clone().json().catch(() => ({}));
-  return j && j.name === 'invalid_idempotent_request';
+  const sent = !!j && j.name === 'invalid_idempotent_request';
+  if (sent) console.log('Resend 409: this email was already accepted earlier, counted as sent'); // a trail to check in Resend's logs
+  return sent;
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {

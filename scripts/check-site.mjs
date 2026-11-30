@@ -171,6 +171,15 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   mailAnswer = (o, n) => (n === 2 ? done409 : 0);
   const rDoneB = await run(session('build', { payment_status: 'paid' }));
   want(rDoneB.status === 200, `an "already sent" 409 on the buyer email should answer 200 (got ${rDoneB.status})`);
+  mailAnswer = (o, n) => (n === 2 ? 422 : 0);
+  const r422 = await run(session('build', { payment_status: 'paid' }));
+  want(r422.status === 200, `a permanent buyer-email error (422) should answer 200 and be logged (got ${r422.status})`);
+  mailAnswer = (o, n) => (n === 1 ? { status: 409 } : 0);
+  const rNoName = await run(session('build', { payment_status: 'paid' }));
+  want(rNoName.status === 500, `a 409 without a known name on the team email must answer 500 (got ${rNoName.status})`);
+  mailAnswer = (o, n) => { if (n === 2) throw new Error('network down'); return 0; };
+  const rThrow = await run(session('build', { payment_status: 'paid' }));
+  want(rThrow.status === 500, `a buyer email that cannot be sent at all (network) must answer 500 (got ${rThrow.status})`);
   mailAnswer = (o, n) => (n === 2 ? 503 : 0);
   const r503 = await run(session('build', { payment_status: 'paid' }));
   want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
