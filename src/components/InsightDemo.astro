@@ -1,6 +1,6 @@
 ---
 // A live, coded copy of XpertInsight, our client dashboard (styles: src/styles/insight.css, script: public/js/insight.js).
-// Every name and number here belongs to the made-up "Sample Bakery" from the dashboard's own sample data. Suhen (2026-11-12): no "sample" notes or captions; the name Sample Bakery is the only label.
+// Every name and number here belongs to Example Bakery from the dashboard's own sample data. Suhen (2026-11-12): no "sample" notes or captions; the name Example Bakery is the only label.
 import { care } from '../data/packages';
 const plus = care.tiers[1];
 const num = (r: string) => Number(r.match(/<b>(\d+)<\/b>/)?.[1] || 0);
@@ -34,7 +34,7 @@ const uptime = Array.from({ length: 28 }, (_, i) => (i === 13 || i === 25 ? 'w' 
       <span class="xipdf">Download PDF</span>
     </div>
     <div class="ximain">
-      <div class="xihead"><b>Sample Bakery</b><span><i></i>Live</span><em>28 days</em></div>
+      <div class="xihead"><b>Example Bakery</b><span><i></i>Live</span><em>28 days</em></div>
 
       <section class="xiv on" id="xiv0" role="tabpanel" aria-labelledby="xit0">
         <div class="xihero" style="--n:0">

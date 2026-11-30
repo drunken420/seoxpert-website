@@ -13,7 +13,7 @@
 // Facts come from the xpertinsight code (lib/fsplans.js, lib/foresight.js PLACES, src/join.html); prices from `foresight` in packages.ts
 // (a COPY of lib/fsplans.js). XpertForesight is in early access (v0.5): never call it finished. Not part of XpertRank. No money-back promise.
 // Never name the data or AI provider, never name or compare other paid SEO tools, never mention XpertAutopilot or the hidden top tier.
-// Screenshots (fs-shot-*, fs-phone-*) show the made-up Sample Bakery with example numbers.
+// Screenshots (fs-shot-*, fs-phone-*) show Example Bakery with example numbers.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
@@ -40,7 +40,7 @@ const jump = [
   { to: 'ai-questions', r: 45, h: 'AI questions', p: 'The questions people ask, for blog posts and AI answer checks.' },
   { to: 'site-audit', r: 135, h: 'Site audit', p: 'A weekly XpertCore site audit: errors, warnings and notices, and how to fix each one.' },
 ];
-// One card per tool, with the real screen it shows (example data for the made-up Sample Bakery).
+// One card per tool, with the real screen it shows (example data for Example Bakery).
 const tools = [
   { id: 'keyword-overview', shot: 'overview', path: 'keyword', name: 'Keyword overview', eyebrow: 'Keyword tool', h: 'How hard is a keyword, and who is on page 1?',
     p: 'Type one keyword and see how many people search for it each month, how hard it is to rank for, what advertisers pay per click and who is on page 1 of Google right now.',
@@ -53,7 +53,7 @@ const tools = [
   { id: 'domain-overview', shot: 'home', path: 'home', name: 'Domain overview and keyword gap', eyebrow: 'Competitor analysis SEO tool', h: 'What do your competitors rank for that you do not?',
     p: 'Domain overview shows the keywords any website is on Google for, its estimated visits and its real competitors. Keyword gap then lists the keywords a rival is on Google for and you are not, so you know what to write next. Both start from the research home shown here: type a website instead of a keyword.',
     ticks: ['Any website: its keywords, estimated visits and real competitors', 'Keyword gap: your website against one rival', 'Save competitors to each of your websites'],
-    alt: 'XpertForesight Research home for the example website Sample Bakery: one search box for keyword overview, keyword ideas, domain overview, keyword gap and AI questions, with the XpertBlueprint full scan banner' },
+    alt: 'XpertForesight Research home for the example website Example Bakery: one search box for keyword overview, keyword ideas, domain overview, keyword gap and AI questions, with the XpertBlueprint full scan banner' },
   { id: 'ai-questions', shot: 'ai', path: 'questions', name: 'AI questions', eyebrow: 'AI SEO tool', h: 'What questions do people ask about your topic?',
     p: 'See the questions people ask Google about a topic, and the question searches with the most people behind them. Use them for blog posts, FAQs and the questions to check in ChatGPT, Gemini, Perplexity and Google AI Overviews.',
     ticks: ["Google's \"People also ask\" questions", 'Question searches, biggest first', 'Save questions to each website', 'Ideas for answer-first blog posts and FAQs'],
@@ -61,7 +61,7 @@ const tools = [
   { id: 'site-audit', shot: 'audit', path: 'audit', name: 'Site audit', eyebrow: 'SEO audit tool', h: 'What is wrong with your website, and how do you fix it?',
     p: 'The XpertCore site audit checks your website every week, like an SEO checker that never forgets. It lists every problem, the pages it is on and how to fix it, errors first.',
     ticks: ['A site health score out of 100', 'Errors, warnings and notices, with the pages each one is on', 'How to fix each problem, and what you fixed since last week', 'Export the list as CSV on every paid plan'],
-    alt: 'XpertForesight Site audit for the example website Sample Bakery: a site health score of 92 out of 100, 3 errors, 14 warnings and 7 notices, a score trend, the issues to fix and the site basics' },
+    alt: 'XpertForesight Site audit for the example website Example Bakery: a site health score of 92 out of 100, 3 errors, 14 warnings and 7 notices, a score trend, the issues to fix and the site basics' },
 ];
 const extraLd = [{
   '@type': 'SoftwareApplication', name: foresight.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}/seo-tools/`,
