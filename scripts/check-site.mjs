@@ -105,10 +105,10 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const { createHmac } = await import('node:crypto');
   const secret = 'whsec_check';
   let mailAnswer = null; // (request, n) => status for the n-th email, to test Resend answers
-  const run = async (ev, insight = 'ok', waitUntil, { env = {}, age = 0, tampered = false, twoSignatures = false } = {}) => {
-    const calls = [], logs = [], realFetch = globalThis.fetch, realLog = console.log;
+  const run = async (ev, insight = 'ok', waitUntil, { env = {}, age = 0, tampered = false, twoSignatures = false, now } = {}) => {
+    const calls = [], logs = [], realFetch = globalThis.fetch, realLog = console.log, realNow = Date.now;
     globalThis.fetch = async (url, o = {}) => {
-      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, payload: o.body, key: (o.headers || {})['Idempotency-Key'] });
+      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, payload: o.body, key: (o.headers || {})['Idempotency-Key'], redirect: o.redirect });
       if (String(url).endsWith('/hooks/paid') || String(url).endsWith('/hooks/event')) {
         if (typeof insight === 'function') return insight(o);
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
@@ -121,6 +121,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       return new Response('{}', { status: 200 });
     };
     console.log = (...args) => logs.push(args.join(' '));
+    if (now !== undefined) Date.now = () => now;
     try {
       const body = JSON.stringify(ev), t = Math.floor(Date.now() / 1000) - age;
       const sig = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex');
@@ -129,7 +130,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       const request = new Request('https://seoxpert.my/api/stripe-webhook', { method: 'POST', body: tampered ? body + ' ' : body, headers: { 'stripe-signature': header } });
       const res = await wh.onRequestPost({ request, env: { STRIPE_WEBHOOK_SECRET: secret, RESEND_API_KEY: 're_check', ...env }, waitUntil });
       return { status: res.status, calls, logs };
-    } finally { globalThis.fetch = realFetch; console.log = realLog; }
+    } finally { globalThis.fetch = realFetch; console.log = realLog; Date.now = realNow; }
   };
   const hooks = (r, p) => r.calls.filter((c) => c.url.endsWith(p));
   const mails = (r) => r.calls.filter((c) => c.url.includes('resend.com'));
@@ -163,7 +164,10 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const insightHooks = hooks(xi, '/hooks/paid');
   want(xi.status === 200 && insightHooks.length === 1 && insightHooks[0]?.url === 'https://insight.seoxpert.my/hooks/paid'
     && JSON.stringify(insightHooks[0].body) === '{"session":"cs_test_1"}', 'a stand-alone XpertInsight order must post only its session id to XpertInsight /hooks/paid');
-  want(mails(xi).length === 1 && mails(xi)[0]?.body.subject.startsWith('New payment: A payment'), 'a stand-alone XpertInsight order must keep its existing team payment alert and send no website buyer email');
+  const insightMail = mails(xi)[0]?.body;
+  want(mails(xi).length === 1 && insightMail?.subject.startsWith('New payment: XpertInsight (stand-alone)')
+    && insightMail.text.includes('For: XpertInsight (stand-alone)') && insightMail.html.includes('XpertInsight (stand-alone)'),
+    'a stand-alone XpertInsight order must name the product in its team email and send no website buyer email');
   const upgrade = session('upgrade', {
     metadata: { kind: 'upgrade', item: 'basic', slug: 'example-bakery', plan: 'XpertRank Basic', bill: 'month', built: 'us' },
     mode: 'subscription',
@@ -192,12 +196,18 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   });
   const realTimeout = AbortSignal.timeout;
   const later = [];
-  let clientErrorBodyReads = 0;
+  let finalErrorBodyReads = 0;
   const cases = [
-    ['503', () => Response.json({ ok: true }, { status: 503 }), 500],
-    ['502', () => new Response('Bad gateway', { status: 502 }), 500],
-    ['202', () => Response.json({ ok: true }, { status: 202 }), 500],
-    ['200 pending', () => Response.json({ ok: true, pending: true }), 500],
+    ...[300, 302, 304, 307, 399].map((status) => [String(status), () => {
+      const response = new Response(null, { status, headers: { location: 'https://example.com/private-dashboard-detail' } });
+      response.text = () => { finalErrorBodyReads++; return Promise.resolve('{"already":true}'); };
+      return response;
+    }, 500, status]),
+    ['503', () => Response.json({ ok: true }, { status: 503 }), 500, 503],
+    ['502', () => new Response('Bad gateway', { status: 502 }), 500, 502],
+    ['202', () => Response.json({ ok: true }, { status: 202 }), 500, 202],
+    ['200 pending', () => Response.json({ ok: true, pending: true }), 500, 200],
+    ['200 ok false', () => Response.json({ ok: false, error: 'private-dashboard-detail' }), 200, 200],
     ['200 ok', () => Response.json({ ok: true }), 200],
     ['200 without JSON', () => new Response('ok'), 200],
     ['204', () => new Response(null, { status: 204 }), 200],
@@ -206,14 +216,14 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     ['400 pending', () => {
       const response = Response.json({ pending: true }, { status: 400 });
       const read = response.text.bind(response);
-      response.text = () => { clientErrorBodyReads++; return read(); };
+      response.text = () => { finalErrorBodyReads++; return read(); };
       return response;
     }, 200, 400],
-    ['network error', () => { throw new Error('private-dashboard-detail'); }, 500],
+    ['network error', () => { throw new Error('private-dashboard-detail'); }, 500, 'network error'],
     ['response body network error', () => new Response(new ReadableStream({ start(controller) {
       controller.error(new Error('private-dashboard-detail'));
-    } })), 500],
-    ['timeout', stalled, 500],
+    } })), 500, 'network error'],
+    ['timeout', stalled, 500, 'timeout'],
   ];
   for (const [label, ev, hook, budget, emailCount] of [
     ['Trial invite', trialOrder, '/hooks/paid', 8000, 2],
@@ -246,19 +256,24 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       }
       const sent = mails(result);
       const context = `${label} with ${name}`;
+      const redirected = logStatus >= 300 && logStatus < 400;
       want(result.status === expected, `${context} should answer Stripe ${expected} (got ${result.status})`);
       const count = label === 'XpertForesight setup' && name === '200 ok' ? 0 : emailCount;
       want(sent.length === count && (!count || (sent[0].body.to[0] === 'contact@seoxpert.my'
         && sent.filter((mail) => mail.body.to[0] === 'contact@seoxpert.my').length === 1)),
         `${context} should send ${count} email(s), with exactly one team email first when due`);
       if (expected === 500) {
-        want([sent[0]?.body.text, sent[0]?.body.html].every((body) => body?.includes('could not be confirmed yet, Stripe will retry automatically')),
-          `${context} team email should explain the automatic retry`);
+        want([sent[0]?.body.text, sent[0]?.body.html].every((body) => body?.includes('hook could not be reached') && body.includes('check the /hooks Bypass')),
+          `${context} team email should mention reaching the hook and checking the /hooks Bypass`);
         const finalMails = mails(final);
         want(sent.length === finalMails.length && sent.every((mail, i) => mail.key && mail.key === finalMails[i].key && mail.payload === finalMails[i].payload),
           `${context} and a final reply must use identical Resend keys and payloads when email is due`);
       }
-      if (logStatus) {
+      if (redirected) {
+        want(hooks(result, hook)[0]?.redirect === 'manual' && result.logs.length === 1
+          && result.logs[0] === `hook ${hook} redirected (${logStatus}): check the /hooks Access Bypass`,
+          `${context} must leave redirects unfollowed and log the Access Bypass on one line`);
+      } else if (logStatus) {
         want(result.logs.length === 1 && result.logs[0].includes(hook) && result.logs[0].includes(String(logStatus)),
           `${context} must log the dashboard path and status on one line`);
       }
@@ -266,9 +281,42 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
         && !sent.some((mail) => mail.payload.includes('private-dashboard-detail')), `${context} must keep upstream error details out of logs and emails`);
     }
   }
-  want(clientErrorBodyReads === 0, 'a 4xx dashboard response is final without reading its body');
+  want(finalErrorBodyReads === 0, 'a 3xx or 4xx dashboard response should skip reading its body');
   want(later.length === 0, 'the webhook must await dashboard hooks before answering, without waitUntil');
   await Promise.all(later);
+
+  const unavailable = () => new Response(null, { status: 503 });
+  const atHour = (hours) => (created + hours * 3600) * 1000;
+  const retryStore = () => {
+    const values = new Map();
+    return { get: async (key) => values.get(key), put: async (key, value) => { values.set(key, value); } };
+  };
+  const skipped = (r) => r.logs.filter((line) => line.includes('skipped repeat emails')).length;
+  for (const [ev, path, count] of [[trialOrder, '/hooks/paid', 2], [session('build'), '/hooks/paid', 2],
+    [failed, '/hooks/event', 1], [session('foresight'), '/hooks/paid', 1]]) {
+    const env = { CHAT_KV: retryStore() };
+    const fresh = await run(ev, unavailable, undefined, { env, now: atHour(1) });
+    want(fresh.status === 500 && mails(fresh).length === count && hooks(fresh, path).length === 1,
+      `${ev.data.object.metadata?.kind || ev.type}: a fresh event with hook 503 must send its emails and answer 500`);
+    const old = await run(ev, unavailable, undefined, { env, now: atHour(24) });
+    want(old.status === 500 && !mails(old).length && hooks(old, path).length === 1 && skipped(old) === 1,
+      `${ev.data.object.metadata?.kind || ev.type}: a 24-hour-old hook-only retry must skip and log repeat emails, call the hook and answer 500 (sent ${mails(old).length})`);
+    const recovered = await run(ev, 'ok', undefined, { env, now: atHour(24) });
+    want(recovered.status === 200 && !mails(recovered).length && hooks(recovered, path).length === 1,
+      `${ev.data.object.metadata?.kind || ev.type}: an old hook-only retry must skip repeat emails when the hook recovers too`);
+  }
+  for (const status of ['missing key', 401, 403, 503]) {
+    const env = { CHAT_KV: retryStore() };
+    mailAnswer = (o, n) => n === 1 && typeof status === 'number' ? status : 0;
+    const first = await run(trialOrder, unavailable, undefined, { env: { ...env, ...(status === 'missing key' ? { RESEND_API_KEY: undefined } : {}) }, now: atHour(1) });
+    mailAnswer = null;
+    const retry = await run(trialOrder, unavailable, undefined, { env, now: atHour(24) });
+    want(first.status === 500 && retry.status === 500 && mails(retry).length === 2 && hooks(retry, '/hooks/paid').length === 1 && skipped(retry) === 0,
+      `a 24-hour-old event must still attempt its emails after an earlier Resend ${status}`);
+  }
+  const delayed = await run(trialOrder, unavailable, undefined, { env: { CHAT_KV: retryStore() }, now: atHour(24) });
+  want(delayed.status === 500 && mails(delayed).length === 2 && !skipped(delayed),
+    'a first delivery more than 23 hours after event creation must still send its emails');
 
   const defaultInsight = 'https://insight.seoxpert.my';
   for (const [value, base, name] of [

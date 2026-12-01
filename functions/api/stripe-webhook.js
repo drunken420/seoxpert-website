@@ -102,7 +102,7 @@ export function mail(ev) {
     // The boxes from checkout.js fields(): name, company, website (older payments had one box, website or business name).
     const box = {}; (o.custom_fields || []).forEach((f) => { if (f.text && f.text.value) box[f.key] = f.text.value; });
     const site = box.website || (m.slug ? `insight.seoxpert.my/${m.slug}/` : m.kind === 'build' ? 'None yet' : 'Not given');
-    const what = { foresight: m.plan || 'XpertForesight', trial: 'XpertRank Trial', xpertrank: 'XpertRank (website built elsewhere)', build: 'XpertForge website build', upgrade: 'XpertRank upgrade from the XpertInsight dashboard' }[m.kind] || 'A payment';
+    const what = { foresight: m.plan || 'XpertForesight', insight: 'XpertInsight (stand-alone)', trial: 'XpertRank Trial', xpertrank: 'XpertRank (website built elsewhere)', build: 'XpertForge website build', upgrade: 'XpertRank upgrade from the XpertInsight dashboard' }[m.kind] || 'A payment';
     const rows = [['Paid', money(o.amount_total || 0, o.currency)], ['For', `${what}: ${m.item || ''}${m.bill && m.bill !== 'once' ? `, every ${m.bill}` : ''}`], ['Name', box.name || who.name], ['Company', box.company], ['Email', who.email], ['Phone', who.phone], ['Website', site]];
     const next = { trial: 'Next: set up their XpertInsight Trial (setup page, "Let the client set it up") and email them.', xpertrank: 'Next: add them in XpertInsight with "Who built the website?" set to elsewhere, and email them.', build: 'Next: email them to start planning their website. It is paid in full.', upgrade: `Their dashboard (${m.slug || 'their link'}) switches to the new plan by itself. Nothing to change; maybe say thank you.` }[m.kind] || '';
     // A free test code (XpertInsight team home "Free test codes"): 100% off, so nothing was paid.
@@ -141,14 +141,22 @@ function dashboardUrl(env, setting = 'INSIGHT_URL') {
 
 // Both dashboard hooks use the same retry contract. Keep upstream response details out of logs and emails.
 async function dashboardHook(env, path, payload, f, ms) {
+  let signal;
   try {
-    const signal = AbortSignal.timeout(ms);
+    signal = AbortSignal.timeout(ms);
     const r = await f(`${dashboardUrl(env)}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), redirect: 'manual', signal });
+    if (r.status >= 300 && r.status < 400) {
+      console.log(`hook ${path} redirected (${r.status}): check the /hooks Access Bypass`);
+      return { retry: true, confirmed: false };
+    }
     if (r.status >= 400 && r.status < 500) {
       console.log(`Dashboard ${path} answered ${r.status}`);
       return { retry: false, confirmed: false };
     }
-    if (r.status === 202 || (r.status >= 500 && r.status < 600)) return { retry: true, confirmed: false };
+    if (r.status === 202 || (r.status >= 500 && r.status < 600)) {
+      console.log(`hook ${path} answered ${r.status} (retry)`);
+      return { retry: true, confirmed: false };
+    }
 
     // A non-JSON reply is valid. A read failure or a timeout is a network error and should retry.
     const body = await r.text();
@@ -156,8 +164,12 @@ async function dashboardHook(env, path, payload, f, ms) {
     let j;
     try { j = JSON.parse(body); } catch { /* no JSON */ }
     const retry = j?.pending === true;
+    if (retry || (r.ok && j?.ok === false)) {
+      console.log(`hook ${path} answered ${r.status} (${retry ? 'pending, retry' : 'ok: false'})`);
+    }
     return { retry, confirmed: !retry && !!((r.ok && j?.ok) || j?.already) };
   } catch {
+    console.log(`hook ${path}: ${signal?.aborted ? 'timeout' : 'network error'}`);
     return { retry: true, confirmed: false };
   }
 }
@@ -209,6 +221,8 @@ function retryableMailStatus(status) {
 const MAIL_TIMEOUT = 4000;
 const FORESIGHT_HOOK_TIMEOUT = 5000;
 const FORESIGHT_DEADLINE = FORESIGHT_HOOK_TIMEOUT + MAIL_TIMEOUT;
+const REPEAT_MAIL_AGE = 23 * 60 * 60 * 1000;
+const MAIL_RECORD_TTL = 4 * 24 * 60 * 60; // Covers Stripe's three-day automatic retry window.
 
 async function sendMail(env, key, body, ms) {
   const signal = AbortSignal.timeout(ms);
@@ -263,13 +277,27 @@ async function sendOrderMails(ev, env, m, timeout) {
 }
 
 const dashboardRetry = () => new Response('dashboard retry', { status: 500 });
-const retryNote = (action) => `If a temporary issue means the ${action} could not be confirmed yet, Stripe will retry automatically.`;
+const retryNote = (action) => `If the dashboard hook could not be reached for ${action}, check the /hooks Bypass. Stripe will retry temporary issues automatically.`;
 const malformedEvent = () => {
   console.log('Stripe webhook: ignored a malformed signed event');
   return new Response('ok');
 };
 
-export async function onRequestPost({ request, env }) {
+// An absent record allows email retries. Bound the lookup so KV cannot use up the mail deadline.
+async function mailWasHandled(kv, key) {
+  let timer;
+  try {
+    const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('KV lookup timeout')), 250); });
+    return await Promise.race([kv.get(key), limit]) === '1';
+  } catch {
+    console.log('Stripe webhook: could not read email retry state');
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.text();
   if (!(await verify(body, request.headers.get('stripe-signature'), String(env.STRIPE_WEBHOOK_SECRET || '').trim()))) return new Response('bad signature', { status: 400 });
   let event;
@@ -277,26 +305,23 @@ export async function onRequestPost({ request, env }) {
   if (!validEvent(event)) return malformedEvent();
   const ev = asPaid(event);
   const tasks = tasksFor(ev);
-  const notes = Promise.all(tasks.map(([path, payload]) => notify(env, path, payload)));
-  const [res, results] = await Promise.all([handle(ev, env, tasks.length > 0), notes]);
-  return res.ok && results.some((r) => r.retry) ? dashboardRetry() : res;
+  const followUps = tasks.length ? Promise.all(tasks.map(([path, payload]) => notify(env, path, payload))) : undefined;
+  return handle(ev, env, followUps, waitUntil);
 }
 
-async function handle(ev, env, hasFollowUp) {
+async function handle(ev, env, followUps, waitUntil) {
   const m = mail(ev);
   if (!m) return new Response('ok');
   const o = ev.data.object;
   const kind = !m.pending && ev.type === 'checkout.session.completed' ? o.metadata.kind : '';
   let hook;
-  let mailTimeout = MAIL_TIMEOUT;
+  let deadline = Infinity;
   if (kind === 'foresight') {
     // The dashboard owns Foresight emails when setup succeeds. Reserve time for our fallback alert.
-    const deadline = performance.now() + FORESIGHT_DEADLINE;
+    deadline = performance.now() + FORESIGHT_DEADLINE;
     hook = await invite(env, o.id, fetch, FORESIGHT_HOOK_TIMEOUT);
     if (hook.confirmed) return new Response('ok');
     m.next = `${retryNote('XpertForesight setup')} Open the XpertForesight team page to check the customer's plan.`;
-    mailTimeout = Math.min(MAIL_TIMEOUT, Math.floor(deadline - performance.now()));
-    if (mailTimeout <= 0) return new Response('mail failed', { status: 500 });
   } else {
     const freeUpgrade = kind === 'upgrade' && m.free;
     if (['trial', 'xpertrank', 'insight'].includes(kind) || freeUpgrade) {
@@ -310,7 +335,30 @@ async function handle(ev, env, hasFollowUp) {
       }
     }
   }
-  if (hasFollowUp) m.next += ` ${retryNote('XpertInsight follow-up')}`;
-  const [res, result] = await Promise.all([sendOrderMails(ev, env, m, mailTimeout), hook]);
-  return res.ok && result?.retry ? dashboardRetry() : res;
+  if (followUps) m.next += ` ${retryNote('XpertInsight follow-up')}`;
+
+  const kv = (hook || followUps) && env.CHAT_KV;
+  const key = `sx-webhook-mail:${ev.livemode ? 'live' : 'test'}:${ev.id}`;
+  const skipMail = kv && Date.now() - ev.created * 1000 > REPEAT_MAIL_AGE && await mailWasHandled(kv, key);
+  let emails;
+  if (skipMail) {
+    console.log('Stripe webhook: skipped repeat emails for a hook-only retry older than 23 hours');
+    emails = new Response('ok');
+  } else {
+    const timeout = Math.min(MAIL_TIMEOUT, Math.floor(deadline - performance.now()));
+    emails = timeout > 0 ? sendOrderMails(ev, env, m, timeout) : new Response('mail failed', { status: 500 });
+  }
+
+  const [res, inviteResult, followUpResults] = await Promise.all([emails, hook, followUps]);
+  const retryHook = inviteResult?.retry || followUpResults?.some((result) => result.retry);
+  if (!res.ok || !retryHook) return res;
+  if (kv && !skipMail) {
+    // Keep only a completion marker when every email has reached a final outcome and the hook alone needs a retry.
+    const record = kv.put(key, '1', { expirationTtl: MAIL_RECORD_TTL }).catch(() => {
+      console.log('Stripe webhook: could not write email retry state');
+    });
+    if (waitUntil) waitUntil(record);
+    else await record;
+  }
+  return dashboardRetry();
 }
