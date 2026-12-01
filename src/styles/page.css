@@ -33,6 +33,29 @@
 .creed em{font-style:normal;color:#d9b8ff}
 .prose{max-width:40em;font-size:18px;color:var(--soft)}
 .prose p{margin:0 0 18px}
+.blog-intro .prose{max-width:800px}
+.legal-layout{display:grid;gap:30px;justify-content:center;grid-template-columns:minmax(0,740px)}
+html:has(.legal-copy){scroll-behavior:auto}
+.legal-copy{min-width:0;max-width:none;overflow-wrap:anywhere}
+.legal-copy [id]{scroll-margin-top:calc(max(var(--head-h),70px) + env(safe-area-inset-top,0px) + 16px)}
+.legal .legal-copy h2{max-width:none;margin:36px 0 14px;padding-inline-start:14px;border-inline-start:3px solid var(--acc);font-size:clamp(26px,2.4vw,34px);line-height:1.18;color:var(--ink)}
+.legal .legal-copy h2:first-child{margin-top:0}
+.legal-toc{min-width:0;padding:18px 22px;border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow-wrap:anywhere}
+.legal-toc p{margin:0 0 8px}
+.legal-toc ul{margin:0;padding-inline-start:18px}
+.legal-toc li::marker{color:var(--acc)}
+.legal-toc a{display:block;padding:3px 0;color:var(--acc);text-underline-offset:3px}
+.legal-toc a:hover{text-decoration-thickness:2px}
+.legal-toc a:focus-visible{outline-color:var(--acc)}
+@media (max-width:767px){
+  .legal-toc{padding:12px 16px}
+  .legal-toc ul{max-height:124px;overflow-y:auto;padding:5px 8px 5px 22px;scrollbar-gutter:stable}
+}
+@media (min-width:1100px){
+  .legal-layout{grid-template-columns:minmax(0,740px) minmax(260px,300px);gap:clamp(30px,4vw,64px);align-items:start}
+  .legal-toc{grid-column:2;grid-row:1;position:sticky;top:calc(var(--head-h) + 20px);max-height:calc(100dvh - var(--head-h) - 40px);overflow-y:auto}
+  .legal-copy{grid-column:1;grid-row:1}
+}
 .center{text-align:center;padding-block:110px}
 .center h1{margin-inline:auto}.center .lede{margin-inline:auto}.center .cta-row{justify-content:center}
 .big404{font:800 clamp(90px,18vw,220px)/.9 var(--f-d);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--acc2);margin:0}
@@ -83,7 +106,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .acc .ph,.plan .ph,.note .ph,.way .ph{color:var(--soft)}
 
 /* Packages: cards, RM or USD switch, launch offer, plan picker */
-.pkbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between;margin:26px 0 18px}
+.pkbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin:26px 0 18px}
 .pkseg{display:inline-flex;padding:5px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .pkseg[hidden],.pkcur[hidden]{display:none}
 .pkseg button{border:0;cursor:pointer;font:600 15px/1 var(--f-b);padding:12px 18px;border-radius:99px;background:transparent;color:var(--soft)}
@@ -435,7 +458,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .cneed span{display:inline-block;padding:10px 16px;border-radius:99px;font:600 14.5px/1 var(--f-b);color:var(--soft);background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);transition:all .15s ease}
 .cneed input:checked+span{background:var(--acc);color:#fff;box-shadow:none}
 .cneed input:focus-visible+span{outline:3px solid var(--acc2);outline-offset:2px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Turnstile shows only when a visitor must click something (interaction-only): no empty band above Send (2026-11-19) */
 .cform{position:relative}.cform .cf-turnstile:not(.on){position:absolute;left:0;right:0;height:0;overflow:hidden;pointer-events:none}
 .cfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -605,7 +628,9 @@ pre.codecard{margin:0;overflow-x:auto}
 .cpact{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .cplink{font-weight:600;color:var(--acc);font-size:15px}
 .chint{width:100%;margin:6px 0 0;padding:10px 14px;border-radius:12px;background:rgba(123,24,193,.06);color:var(--soft);font-size:14.5px;line-height:1.45}
-.cside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.cside{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.cside>.way:last-child{grid-column:1/-1}
+@media (min-width:808px){.cside:has(>.way:nth-child(3):last-child)>.way:last-child{grid-column:auto}}
 @media (max-width:900px){.cpicks{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cpick{transition:none}}
 /* The "Money-back promise included" chip is a link to the promise under the cards (Suhen 2026-11-15) */
@@ -618,7 +643,7 @@ a.pkmbadge:hover,a.pkmbadge:focus-visible{transform:translateY(-1px);box-shadow:
 /* The Trial box has its own button (Suhen 2026-11-15: "why can't trial be selected?") */
 .pktside{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .pktside .btn{white-space:nowrap}
-@media (max-width:700px){.pktside{align-items:stretch;width:100%}.pktside .pktprice{justify-content:flex-start}}
+@media (max-width:900px){.pktside{align-items:stretch;width:100%}.pktside .pktprice{justify-content:flex-start}}
 /* The small live 3D shield in the plan picker's promise box (Suhen 2026-11-15) */
 .pkmb .pm3d.pmsm{flex:none;width:150px;max-width:150px;margin:-16px -8px -16px -16px}
 @media (max-width:420px){.pkmb .pm3d.pmsm{width:140px;max-width:140px;margin:-10px auto -14px}}
@@ -867,7 +892,7 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 .fsfglow{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(176,108,255,.5),rgba(123,24,193,.2) 45%,rgba(123,24,193,0) 70%);pointer-events:none}
 .fsshard{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);rotate:var(--r);background:linear-gradient(135deg,#e3ccff,#7b18c1);clip-path:polygon(50% 0,100% 100%,0 72%);opacity:.85;animation:hfl 7s ease-in-out infinite;transition:opacity .6s ease}
 .fsshard:nth-child(even){animation-duration:9s;animation-delay:-3s}
-.fssvg{position:absolute;inset:25%;width:50%;height:50%;filter:drop-shadow(0 24px 34px rgba(20,0,40,.55)) drop-shadow(0 0 26px rgba(176,108,255,.4));transition:opacity .6s ease}
+.fssvg{position:absolute;inset:12%;width:76%;height:76%;filter:drop-shadow(0 24px 34px rgba(20,0,40,.55)) drop-shadow(0 0 26px rgba(176,108,255,.4));transition:opacity .6s ease}
 .fscv{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .9s ease;pointer-events:none}
 .fsfig.gl .fscv{opacity:1}
 .fsfig.gl .fssvg,.fsfig.gl .fsshard{opacity:0}

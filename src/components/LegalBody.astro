@@ -1,0 +1,16 @@
+---
+interface Props {
+  toc: readonly (readonly string[])[];
+  label?: string;
+}
+const { toc, label = 'On this page' } = Astro.props;
+---
+<section class="solid band legal">
+  <div class="wrap legal-layout">
+    <nav class="legal-toc" aria-label={label}>
+      <p><b>{label}</b></p>
+      <ul>{toc.map(([id, title]) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+    </nav>
+    <div class="prose legal-copy"><slot /></div>
+  </div>
+</section>

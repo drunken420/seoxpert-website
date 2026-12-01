@@ -13,6 +13,7 @@
 // - Personal Data Protection Act 2010 [Act 709], for the link to the privacy policy: https://www.pdp.gov.my/en/akta709/
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/page.css';
 import { site } from '../config';
@@ -44,10 +45,7 @@ const toc = [
   <Fragment slot="cta"><a class="btn" href="/packages/">See packages and prices</a><a class="btn ghost" href="/privacy/">Read our privacy policy</a></Fragment>
 </PageHero>
 
-<section class="solid band"><div class="wrap">
-  <div class="prose">
-    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
-
+<LegalBody toc={toc}>
     <h2 id="who">Who are we?</h2>
     <p>{biz} is a sole proprietorship registered with SSM in Malaysia. These terms apply when you order or use anything from {biz}, on {web}, {host(insightUrl)} (XpertInsight) or {host(fsJoin)} (XpertForesight). By paying or starting work with us, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we use your personal data.</p>
 
@@ -99,7 +97,7 @@ const toc = [
 
     <h2 id="refunds">Can I get a refund?</h2>
     <p>Our <a href="/refunds/">refund policy</a> puts all of this in one place, with how long a refund takes.</p>
-    <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. Websites built elsewhere and the {trial.name} are not covered. To claim it, email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks; GrabPay, usually within a few minutes.</p>
+    <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. Websites built elsewhere and the {trial.name} are not covered. To claim it, email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks.</p>
     <p><b>Website builds:</b> no refunds, except where the law requires one.</p>
     <p><b>Subscriptions (XpertRank, XpertForesight and XpertInsight on its own):</b> no refund for time already paid, except the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for.</p>
     <p><b>Trials:</b> the {trial.name} and the {foresight.trial.name} are not refunded.</p>
@@ -125,8 +123,7 @@ const toc = [
 
     <h2 id="contact-us">How do I contact you?</h2>
     <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
-  </div>
-</div></section>
+</LegalBody>
 <Cta />
 </main>
 </Base>

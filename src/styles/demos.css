@@ -221,7 +221,7 @@
 /* 13 globe, 14 headline that decodes */
 .dmstage[data-demo="globe"]{cursor:grab;background:radial-gradient(60% 70% at 50% 50%,#fff,#efe2fc)}
 .dmstage[data-demo="globe"].drag{cursor:grabbing}
-.gpin{position:absolute;left:-99px;top:0;translate:-50% calc(-100% - 14px);font:600 12.5px/1 var(--f-m);padding:7px 10px;border-radius:99px;background:#2a0d47;color:#fff;box-shadow:0 8px 18px rgba(60,10,110,.3);pointer-events:none;transition:opacity .3s ease;white-space:nowrap}
+.gpin{position:absolute;left:50%;top:50%;opacity:0;translate:-50% calc(-100% - 14px);font:600 12.5px/1 var(--f-m);padding:7px 10px;border-radius:99px;background:#2a0d47;color:#fff;box-shadow:0 8px 18px rgba(60,10,110,.3);pointer-events:none;transition:opacity .3s ease;white-space:nowrap}
 .dmglobe{position:absolute;left:6%;top:7%;right:6%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 .dmstage[data-demo="scramble"]{background:linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66);box-shadow:0 30px 60px rgba(60,10,110,.28);display:grid;place-items:center}
 .dmscr{display:grid;gap:18px;justify-items:center;text-align:center;padding:8%;color:#fff;width:100%;box-sizing:border-box}
@@ -270,6 +270,8 @@ canvas.wx.page{position:fixed;inset:0;width:100vw;height:100vh;z-index:35;pointe
 .dm.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr);grid-template-areas:"info stage" "ctl stage" "good stage";grid-template-rows:auto auto 1fr;column-gap:48px;align-items:start}
 .dm.wide.flip{grid-template-columns:minmax(0,9fr) minmax(0,5fr);grid-template-areas:"stage info" "stage ctl" "stage good"}
 .dm.wide .dminfo{grid-area:info;margin-top:6%}.dm.wide .dmstage{grid-area:stage}.dm.wide .dmctl{grid-area:ctl;margin-top:6px}.dm.wide .dmgood{grid-area:good}
+.dm.wide#devices{grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "stage" "ctl" "good";grid-template-rows:auto;row-gap:18px}
+.dm.wide#devices .dminfo{margin-top:0}
 .dm.wide .dmctl b{width:64px}
 .dmctl .dmtog{margin-left:auto;box-shadow:inset 0 0 0 1.5px var(--acc2);color:var(--acc)}
 .dmctl .dmtog[aria-pressed="true"]{box-shadow:none}

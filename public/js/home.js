@@ -67,12 +67,18 @@
       reset: function () { snap(); mode = 'I'; }
     };
     function fit() {
-      W = hero.clientWidth; H = hero.clientHeight; phone = window.innerWidth < 900;
+      W = hero.clientWidth; H = hero.clientHeight; phone = window.innerWidth <= 900;
       R.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2)); R.setSize(W, H, false);
       camera.aspect = W / H; far = Math.max(1, Math.min(2.1, 0.84 / camera.aspect)); camera.position.set(0, 0, 24 * far); camera.lookAt(0, 0, 0);
-      // Phones: the scene sits in the space above the words (.copy padding-top, 40svh), centred there whatever the hero's height (Suhen 2026-11-16: header on mobile).
-      if (phone) { var cp = hero.querySelector('.copy'), room = cp ? cp.getBoundingClientRect().top - hero.getBoundingClientRect().top + parseFloat(getComputedStyle(cp).paddingTop) : H * 0.5; camera.setViewOffset(W, H, 0, Math.round(H / 2 - room / 2 - 8), W, H); } else camera.setViewOffset(W, H, -Math.round(W * 0.215), 0, W, H);
-      stage.scale.setScalar(phone ? 0.8 : 1); camera.updateProjectionMatrix();
+      var scale = phone ? 0.8 : 1;
+      if (phone) {
+        // The stacked hero reserves room above the copy. Fit the tablet scene into its shorter space.
+        var cp = hero.querySelector('.copy'), style = getComputedStyle(cp);
+        var room = cp.getBoundingClientRect().top - hero.getBoundingClientRect().top + parseFloat(style.paddingTop);
+        if (style.getPropertyValue('--hero-art-space')) scale = Math.min(scale, room / H);
+        camera.setViewOffset(W, H, 0, Math.round(H / 2 - room / 2 - 8), W, H);
+      } else camera.setViewOffset(W, H, -Math.round(W * 0.215), 0, W, H);
+      stage.scale.setScalar(scale); camera.updateProjectionMatrix();
     }
     fit(); window.addEventListener('resize', fit);
     var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3(), hx = 999, hy = 999, mx = -1e4, my = -1e4, px = 0, py = 0;

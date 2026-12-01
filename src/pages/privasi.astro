@@ -7,6 +7,7 @@
 // Sources: as listed at the top of src/pages/privacy.astro.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/page.css';
 import { site } from '../config';
@@ -39,11 +40,8 @@ const toc = [
   <Fragment slot="cta"><a class="btn" href={mail}>E-mel kami tentang data anda</a><a class="btn ghost" href="/privacy/" hreflang="en" lang="en">Read this privacy policy in English</a></Fragment>
 </PageHero>
 
-<section class="solid band"><div class="wrap">
-  <div class="prose">
+<LegalBody toc={toc} label="Dalam halaman ini">
     <p lang="en"><a href="/privacy/" hreflang="en">Read this privacy policy in English</a></p>
-    <nav aria-label="Dalam halaman ini" style="margin-top:28px"><p><b>Dalam halaman ini</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
-
     <h2 id="ringkasan">Jawapan ringkas</h2>
     <p>Kami mengumpul apa yang anda berikan kepada kami, statistik lawatan asas dan, bagi klien papan pemuka, laporan daripada akaun yang anda sambungkan. Kami menggunakannya untuk membalas anda, melaksanakan kerja yang anda tempah dan mengendalikan laman web ini. Kami tidak sekali-kali menjual data anda. Butiran kad dan bank dimasukkan di halaman pembayaran selamat penyedia pembayaran kami dan tidak sampai kepada kami. E-mel <a href={mail}>{site.email}</a> untuk melihat, membetulkan atau memadam data anda. Salinan data anda adalah percuma.</p>
 
@@ -139,8 +137,7 @@ const toc = [
 
     <h2 id="hubungi">Bagaimana cara menghubungi kami?</h2>
     <p>E-mel <a href={mail}>{site.email}</a>, atau gunakan <a href="/contact/">halaman hubungan</a> kami. Seorang manusia membaca setiap mesej.</p>
-  </div>
-</div></section>
+</LegalBody>
 <Cta title="Ada soalan tentang data anda? Hubungi kami." text="Melalui e-mel atau sembang. Seorang manusia membaca setiap mesej." email="E-mel kami" chat="Sembang sekarang" />
 </main>
 </Base>

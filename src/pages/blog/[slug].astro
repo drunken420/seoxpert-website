@@ -52,7 +52,7 @@ const extraLd = [
 <section class="solid tint band"><div class="wrap">
   <span class="eyebrow rv">More guides</span>
   <h2 class="rv">Keep reading.</h2>
-  <div class="bgrid">
+  <div class="bgrid brelated">
     {others.map((p, i) => <a class="bcard rv" style={`--d:${i}`} href={postUrl(p)}><BlogArt kind={p.art} /><div class="cb"><span class="btag">{p.tag}</span><h3>{p.h1}</h3><p set:html={p.card} /><span class="bmore">Read the guide</span></div></a>)}
   </div>
 </div></section>
