@@ -277,7 +277,18 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 // Google Analytics Terms s.7 (Suhen 2026-12-01, W-45): both privacy pages must name Google Analytics and link Google's own page.
 for (const pg of ['privacy', 'privasi']) {
   const html = fs.readFileSync(path.join(dist, pg, 'index.html'), 'utf8');
-  if (!/Google Analytics/.test(html) || !/policies\.google\.com\/technologies\/partner-sites/.test(html)) fail(`/${pg}/`, "must name Google Analytics and link Google's partner-sites page (Google Analytics Terms)");
+  const body = html.replace(/<!--[\s\S]*?-->|<(script|style)(?=[\s>])[^>]*>[\s\S]*?<\/\1\s*>/gi, '').match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] || '';
+  const tags = /<\/?[a-z][\w:-]*(?=[\s/>])(?:[^'"<>]|"[^"]*"|'[^']*')*>/gi;
+  const text = body.replace(tags, ' ').replace(/\s+/g, ' ');
+  const url = 'https://policies.google.com/technologies/partner-sites' + (pg === 'privasi' ? '?hl=ms' : '');
+  const links = [...body.matchAll(tags)].filter(([tag]) => /^<a(?=[\s>])/i.test(tag));
+  const hasLink = links.some(([link]) => {
+    const attrs = link.slice(2, -1).matchAll(/\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g);
+    const href = [...attrs].find(([, name]) => name.toLowerCase() === 'href');
+    return href && (href[2] ?? href[3] ?? href[4]) === url;
+  });
+  if (!text.includes('Google Analytics')) fail(`/${pg}/`, 'must name Google Analytics in visible text (Google Analytics Terms)');
+  if (!hasLink) fail(`/${pg}/`, `must link to ${url} (Google Analytics Terms)`);
 }
 // /paid/ is shown before a bank payment may be confirmed (FPX business banking, 2026-11-30): never claim it went through.
 {
