@@ -2,7 +2,7 @@
 // The 3D demos share one copy of three.js, loaded on demand from /vendor/.
 // Demos that move by themselves stop as soon as a visitor takes over, and stay still for people who ask for less motion.
 (function () {
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, kicks = [];
+  var motion = matchMedia('(prefers-reduced-motion: reduce)'), still = motion.matches, kicks = [];
   var stage = function (id) { return document.querySelector('.dmstage[data-demo="' + id + '"]'); };
   var now = function () { return performance.now(); };
   var threeP = null;
@@ -272,7 +272,7 @@
   (function () {
     var el = stage('weather'); if (!el) return;
     var ctl = el.parentNode.querySelector('.dmctl'), cv = document.createElement('canvas'), cx = cv.getContext('2d'), head = document.querySelector('.site-head');
-    var kind = 'clear', page = false, near = false, mine = false, W = 0, H = 0, P = [], drops = [], pops = [], resting = [], raf = 0, nextAuto = 0, ai = 0, lastT = 0;
+    var kind = 'clear', page = false, near = false, mine = false, W = 0, H = 0, P = [], drops = [], pops = [], resting = [], raf = 0, nextAuto = 0, ai = 0, lastT = null, elapsed = 0;
     var S = [], SV = [], M = [], MV = []; // S: tops weather can land on. M: everything weather goes behind. SV and MV: the ones on screen this frame
     var piles = new Map(), stale = true, measuredAt = 0, glow = null, sky = 0, boltAt = -9, nextBolt = 0, bolt = null;
     var PC = ['#7b18c1', '#9a35e8', '#b06cff', '#d9b8ff'], cycle = ['snow', 'petals', 'rain', 'bubbles', 'fireflies', 'storm'];
@@ -281,14 +281,35 @@
     var DEPTH = [0.6, 1, 1.7], LONG = [0.55, 1, 2.2]; // far, middle, near rain: speed and length
     var INK = { light: [0.22, 0.4, 0.15], dark: [0.24, 0.52, 0.2] }, WIDE = [1, 1.4, 2.2]; // strength and width of each rain layer
     var HIDE = { rain: 0.85, storm: 0.9, snow: 0.55, petals: 0.7, bubbles: 0.6, fireflies: 0.6 }; // how much whole-page weather hides behind content (1 = all)
-    var CLOUD = 0.26, BOLT_GAP = [5, 5]; // darkest point of the storm sky (0 to 1); seconds between flashes: at least, plus up to
+    var CLOUD = 0.10, BOLT_GAP = [5, 5]; // darkest point of the storm sky (0 to 1); seconds between flashes: at least, plus up to
     // rain splashes on buttons only; snow, petals and bubbles also use cards
-    var LAND = { page: 'main .btn, main .dmstage, .wxland, .dmgood li, .dmctl > div', pageRain: 'main .btn, main .dmpause, main .dmnav a, main .dmctl > div', box: '.wxland', boxRain: '.wxbtn' };
+    var LAND = { page: 'main .btn, main .dmstage, .wxland, .dmgood li, .dmctl > div', pageRain: 'main .btn, main .dmpause, main .dmnav a, main .dmctl button', box: '.wxland', boxRain: '.wxbtn' };
     var MASK = { page: 'main :is(h1,h2,h3,h4,p,li,a,button,figure,.eyebrow,.dmstage,.dmctl>div), footer :is(h2,h3,h4,p,li,a)', box: '.wxsite :is(.tbar,strong,p,.wxbtn,.xp,.wxcards b)' };
     cv.className = 'wx'; cv.setAttribute('aria-hidden', 'true'); el.appendChild(cv);
     var chip = document.createElement('div'); chip.className = 'wxchip'; chip.hidden = true;
     chip.innerHTML = '<span><i>Weather: </i><b></b></span><button type="button" class="wxsnd" aria-pressed="false" hidden>Sound: off</button><button type="button" class="wxoff">Turn off</button>'; document.body.appendChild(chip);
-    var sndBtn = chip.querySelector('.wxsnd');
+    var sndBtn = chip.querySelector('.wxsnd'), info = el.parentNode.querySelector('.dminfo'), chipOffset = 0, chipFrame = 0;
+    function placeChip() {
+      chipFrame = 0;
+      if (chip.hidden) return;
+      var r = chip.getBoundingClientRect(), gap = 8;
+      var top = r.top - chipOffset, bottom = r.bottom - chipOffset, above = 0, below = 0;
+      var bounds = [info.getBoundingClientRect(), ctl.getBoundingClientRect()].filter(function (b) {
+        return r.left < b.right + gap && r.right > b.left - gap;
+      });
+      function crosses(b, offset) { return top + offset < b.bottom + gap && bottom + offset > b.top - gap; }
+      // Find the nearest free spot in each direction, keeping the controls and their instructions clear.
+      for (var i = bounds.length - 1; i >= 0; i--) if (crosses(bounds[i], above)) above = Math.floor(bounds[i].top - gap - bottom);
+      for (var j = 0; j < bounds.length; j++) if (crosses(bounds[j], below)) below = Math.ceil(bounds[j].bottom + gap - top);
+      var ceiling = head ? head.getBoundingClientRect().bottom + gap : gap;
+      var offset = top + above >= ceiling || bottom + below > innerHeight - gap ? above : below;
+      if (offset !== chipOffset) { chipOffset = offset; chip.style.translate = '0 ' + offset + 'px'; }
+    }
+    function queueChip() { if (!chip.hidden && !chipFrame) chipFrame = requestAnimationFrame(placeChip); }
+    if (window.ResizeObserver) {
+      var chipResize = new ResizeObserver(placeChip);
+      chipResize.observe(chip); chipResize.observe(info); chipResize.observe(ctl);
+    }
     function dark() { return !page && /snow|fireflies|storm/.test(kind); }
     function rainy() { return kind === 'rain' || kind === 'storm'; }
     function run() { return !document.hidden && (page || near) && (kind !== 'clear' || piles.size > 0 || !mine); }
@@ -348,7 +369,7 @@
       var a = sky * (1 - 0.45 * f), g = cx.createLinearGradient(0, y0, 0, y0 + H * 0.34), e = Math.min(170, W * 0.14);
       g.addColorStop(0, 'rgba(30,16,54,' + (CLOUD * a).toFixed(3) + ')'); g.addColorStop(0.35, 'rgba(52,30,88,' + (CLOUD * 0.45 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(70,40,110,0)');
       cx.fillStyle = g; cx.fillRect(0, y0, W, H * 0.34);
-      [0, 1].forEach(function (r) { var s = cx.createLinearGradient(r ? W : 0, 0, r ? W - e : e, 0); s.addColorStop(0, 'rgba(40,22,70,' + (0.1 * a).toFixed(3) + ')'); s.addColorStop(1, 'rgba(40,22,70,0)'); cx.fillStyle = s; cx.fillRect(r ? W - e : 0, y0, e, H - y0); });
+      [0, 1].forEach(function (r) { var s = cx.createLinearGradient(r ? W : 0, 0, r ? W - e : e, 0); s.addColorStop(0, 'rgba(40,22,70,' + (CLOUD * 0.45 * a).toFixed(3) + ')'); s.addColorStop(1, 'rgba(40,22,70,0)'); cx.fillStyle = s; cx.fillRect(r ? W - e : 0, y0, e, H - y0); });
     }
     function strike(t, y0) { var x = W * (0.18 + Math.random() * 0.64), y = y0, end = y0 + H * (page ? 0.16 + Math.random() * 0.12 : 0.3 + Math.random() * 0.2), pts = [[x, y]]; while (y < end) { y += 12 + Math.random() * 22; x += (Math.random() - 0.5) * 46; pts.push([x, y]); } bolt = pts; boltAt = t; thunder(); }
     // one soft pulse: up in under a tenth of a second, then a slow fade (0 to 1)
@@ -375,8 +396,11 @@
       cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.lineWidth = Math.max(1.2, p.r * 0.14); cx.lineCap = 'round'; cx.beginPath(); cx.arc(p.x, p.y, p.r * 0.68, 3.6, 4.3); cx.stroke(); cx.restore(); }
     function sprite(c) { var cvs = document.createElement('canvas'); cvs.width = cvs.height = 64; var g = cvs.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); c.forEach(function (st) { gr.addColorStop(st[0], st[1]); }); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return cvs; }
     function frame(ts) {
-      raf = 0; if (!run()) { cx.clearRect(0, 0, W, H); return; }
-      fit(); var real = ts / 1000, t = still ? 2 : real, dt = real - lastT, step = still ? 0 : dt > 0.2 ? 1 : dt * 60, mv = still ? 0 : 1, n = count(); lastT = real; // step: rain keeps its speed on fast and slow screens; mv: 0 holds everything still
+      raf = 0; if (!run()) return;
+      fit();
+      var real = ts / 1000, dt = still || lastT === null ? 0 : Math.min(real - lastT, 0.05);
+      lastT = still ? null : real; elapsed += dt;
+      var t = still ? 2 : elapsed, step = dt * 60, n = count(); // movement is expressed in 60 Hz frame units
       var wind = kind === 'storm' ? -3.4 : kind === 'rain' ? -1.4 : Math.sin(t * 0.3) * 0.6, y0 = page && head ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
       if (!mine && !page && !still) { if (!nextAuto) nextAuto = t + (kind === 'clear' ? 0.6 : 7); else if (t > nextAuto) { nextAuto = t + 7; set(cycle[ai++ % cycle.length], true); n = count(); } }
       measure(real); place();
@@ -386,7 +410,7 @@
       // 1. lightning: at most one soft flash every 5 to 10 seconds (the sky itself is painted in step 5)
       var f = 0;
       if (kind === 'storm' && !still) { if (!nextBolt) nextBolt = t + 2; else if (t > nextBolt) { nextBolt = t + BOLT_GAP[0] + Math.random() * BOLT_GAP[1]; strike(t, y0); } f = pulse(t); if (f) boltLine(t, f); }
-      sky += ((page && kind === 'storm' ? 1 : 0) - sky) * (still ? 1 : 0.05);
+      sky += ((page && kind === 'storm' ? 1 : 0) - sky) * (still ? 1 : 1 - Math.pow(0.95, step));
 
       // 2. everything that falls behind the content
       if (rainy()) {
@@ -394,15 +418,15 @@
         streaks(0, wind); streaks(1, wind);
       } else if (kind === 'snow') {
         cx.fillStyle = 'rgba(255,255,255,.95)'; cx.beginPath();
-        P.forEach(function (p) { var py = p.y; p.y += p.vy * mv; p.x += (wind + Math.sin(t * 1.2 + p.ph) * 0.6) * mv; var s = hit(p, py); if (s) { settle(s, p.x, p.r * 0.5); spawn(p, true); } else if (p.y > H + 10) spawn(p, true); cx.moveTo(p.x + p.r, p.y); cx.arc(p.x, p.y, p.r, 0, 6.283); }); cx.fill(); if (!dark()) { cx.strokeStyle = 'rgba(123,24,193,.4)'; cx.lineWidth = 1; cx.stroke(); }
+        P.forEach(function (p) { var py = p.y; p.y += p.vy * step; p.x += (wind + Math.sin(t * 1.2 + p.ph) * 0.6) * step; var s = hit(p, py); if (s) { settle(s, p.x, p.r * 0.5); spawn(p, true); } else if (p.y > H + 10) spawn(p, true); cx.moveTo(p.x + p.r, p.y); cx.arc(p.x, p.y, p.r, 0, 6.283); }); cx.fill(); if (!dark()) { cx.strokeStyle = 'rgba(123,24,193,.4)'; cx.lineWidth = 1; cx.stroke(); }
       } else if (kind === 'bubbles') {
-        P.forEach(function (p) { var py = p.y; p.y += p.vy * mv; p.x += (Math.sin(t * 1.4 + p.ph) * 0.5 + wind * 0.3) * mv; var s = hitUnder(p, py);
+        P.forEach(function (p) { var py = p.y; p.y += p.vy * step; p.x += (Math.sin(t * 1.4 + p.ph) * 0.5 + wind * 0.3) * step; var s = hitUnder(p, py);
           if (s || p.y < -30) { if (s) pops.push({ x: p.x, y: s.B, r: p.r, life: 1 }); spawn(p, true); }
           bubble(p, Math.sin(t * 3 + p.ph) * 0.04); });
       } else if (kind === 'petals') {
         P.forEach(function (p) {
-          if (p.rest > 0) { if (!still) { p.rest--; if (p.rest < 40) p.fade = p.rest / 40 * 0.88; if (!p.rest) { p.fade = null; p.skip = p.on; p.vy = 0.6; } } resting.push(p); return; }
-          var py = p.y; p.y += p.vy * mv; p.x += (wind + Math.sin(t * 1.3 + p.ph) * 0.9) * mv; p.a += 0.025 * mv;
+          if (p.rest > 0) { if (!still) { p.rest = Math.max(0, p.rest - step); if (p.rest < 40) p.fade = p.rest / 40 * 0.88; if (!p.rest) { p.fade = null; p.skip = p.on; p.vy = 0.6; } } resting.push(p); return; }
+          var py = p.y; p.y += p.vy * step; p.x += (wind + Math.sin(t * 1.3 + p.ph) * 0.9) * step; p.a += 0.025 * step;
           var s = hit(p, py); if (s) { p.y = s.T - 2; p.on = s.n; p.rest = 120 + Math.floor(Math.random() * 120); p.a = (Math.random() - 0.5) * 0.6; }
           else if (p.y > H + 20) spawn(p, true);
           leaf(p, false);
@@ -412,9 +436,15 @@
         if (!glow) glow = { night: sprite([[0, 'rgba(250,255,190,1)'], [0.18, 'rgba(226,255,120,.9)'], [0.5, 'rgba(176,255,90,.22)'], [1, 'rgba(176,255,90,0)']]), day: sprite([[0, 'rgba(255,214,90,1)'], [0.14, 'rgba(255,170,20,.95)'], [0.42, 'rgba(255,160,40,.3)'], [1, 'rgba(255,160,40,0)']]) };
         var spr = dark() ? glow.night : glow.day;
         cx.save(); cx.globalCompositeOperation = dark() ? 'lighter' : 'source-over';
+        var drag = Math.pow(0.97, step), jitter = Math.sqrt(step) * 0.04;
         P.forEach(function (p) {
-          if (!still) { p.vx += Math.sin(t * 0.7 * p.sp + p.ph) * 0.03 + (Math.random() - 0.5) * 0.04; p.vy += Math.cos(t * 0.6 * p.sp + p.ph * 1.7) * 0.03 + (Math.random() - 0.5) * 0.04; p.vx *= 0.97; p.vy *= 0.97; p.x += p.vx; p.y += p.vy;
-            if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20; if (p.y < H * 0.05) p.vy += 0.05; if (p.y > H) p.vy -= 0.05; }
+          if (step) {
+            p.vx = (p.vx + Math.sin(t * 0.7 * p.sp + p.ph) * 0.03 * step + (Math.random() - 0.5) * jitter) * drag;
+            p.vy = (p.vy + Math.cos(t * 0.6 * p.sp + p.ph * 1.7) * 0.03 * step + (Math.random() - 0.5) * jitter) * drag;
+            p.x += p.vx * step; p.y += p.vy * step;
+            if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
+            if (p.y < H * 0.05) p.vy += 0.05 * step; if (p.y > H) p.vy -= 0.05 * step;
+          }
           var b = Math.max(0, Math.sin(t * p.sp * 1.6 + p.ph)), a = 0.15 + 0.85 * b * b, sz = 18 + 16 * b; cx.globalAlpha = a; cx.drawImage(spr, p.x - sz / 2, p.y - sz / 2, sz, sz); });
         cx.restore();
       }
@@ -424,13 +454,13 @@
 
       // 4. the few things allowed in front: near rain (faint), splashes, pops, snow piles and resting petals
       if (rainy() && !still) streaks(2, wind);
-      if (pops.length) { cx.strokeStyle = dark() ? 'rgba(233,216,255,.8)' : 'rgba(123,24,193,.5)'; pops = pops.filter(function (q) { q.life -= 0.07; if (q.life <= 0) return false; var rr = q.r * (1.6 - q.life * 0.6);
+      if (pops.length) { cx.strokeStyle = dark() ? 'rgba(233,216,255,.8)' : 'rgba(123,24,193,.5)'; pops = pops.filter(function (q) { q.life -= 0.07 * step; if (q.life <= 0) return false; var rr = q.r * (1.6 - q.life * 0.6);
         cx.globalAlpha = q.life; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(q.x, q.y + q.r * 0.3, rr, 0, 6.283); cx.stroke();
         for (var k = 0; k < 6; k++) { var an = k * 1.047 + q.r; cx.beginPath(); cx.arc(q.x + Math.cos(an) * rr * 1.35, q.y + q.r * 0.3 + Math.sin(an) * rr * 1.35, 1.3, 0, 6.283); cx.stroke(); } return true; }); cx.globalAlpha = 1; }
-      if (drops.length) { cx.fillStyle = dark() ? 'rgba(226,208,255,.8)' : kind === 'storm' ? 'rgba(84,48,128,.5)' : 'rgba(123,24,193,.42)'; cx.beginPath(); drops = drops.filter(function (d) { d.vy += 0.22; d.x += d.vx; d.y += d.vy; d.life -= 0.045; if (d.life <= 0) return false; cx.moveTo(d.x + 1.4, d.y); cx.arc(d.x, d.y, 1.4, 0, 6.283); return true; }); cx.fill(); }
-      var gone = []; // snow piles melt away once the snow stops
+      if (drops.length) { cx.fillStyle = dark() ? 'rgba(226,208,255,.8)' : kind === 'storm' ? 'rgba(84,48,128,.5)' : 'rgba(123,24,193,.42)'; cx.beginPath(); drops = drops.filter(function (d) { d.x += d.vx * step; d.y += (d.vy + 0.11 * (step + 1)) * step; d.vy += 0.22 * step; d.life -= 0.045 * step; if (d.life <= 0) return false; cx.moveTo(d.x + 1.4, d.y); cx.arc(d.x, d.y, 1.4, 0, 6.283); return true; }); cx.fill(); }
+      var gone = [], melt = Math.pow(0.985, step); // snow piles melt away once the snow stops
       SV.forEach(function (s) { var b = s.pile; if (!b) return; var any = false, i, bw = (s.R - s.L) / b.length;
-        if (kind !== 'snow' && !still) for (i = 0; i < b.length; i++) b[i] = Math.max(0, b[i] * 0.985 - 0.015);
+        if (kind !== 'snow' && !still) for (i = 0; i < b.length; i++) b[i] = Math.max(0, (b[i] + 1) * melt - 1);
         for (i = 0; i < b.length; i++) if (b[i] > 0.25) { any = true; break; }
         if (!any) { gone.push(s.n); s.pile = null; return; }
         cx.beginPath(); cx.moveTo(s.L, s.T + 1); for (i = 0; i < b.length; i++) cx.lineTo(s.L + (i + 0.5) * bw, s.T - b[i]); cx.lineTo(s.R, s.T + 1); cx.closePath();
@@ -442,38 +472,66 @@
       if (f || sky > 0.01) { cx.save(); cx.globalCompositeOperation = 'destination-over'; if (f) glowAt(y0, f); if (sky > 0.01) cloud(y0, f); cx.restore(); }
       if (!still) raf = requestAnimationFrame(frame); // with less motion: this one still picture stays until something changes
     }
-    function wake() { if (!raf && run()) raf = requestAnimationFrame(frame); else if (!run()) cx.clearRect(0, 0, W, H); }
+    function sleepWeather() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; lastT = null;
+    }
+    function wake() {
+      if (run()) { if (!raf) raf = requestAnimationFrame(frame); }
+      else { sleepWeather(); if (!document.hidden) cx.clearRect(0, 0, W, H); }
+    }
 
     // Storm sound, made in the browser (no audio file): a soft rain hiss, and a low rumble a moment after each flash.
     // It is OFF until the visitor presses "Sound" on the chip, and stops with the weather, the tab or "Pause all motion".
-    var snd = { on: false, ac: null, master: null, hiss: null, brown: null };
-    function soundOk() { return snd.on && page && rainy() && !still && !document.hidden; }
-    function sound() {
-      var ok = soundOk(); sndBtn.hidden = !(page && rainy() && !still && (window.AudioContext || window.webkitAudioContext)); sndBtn.setAttribute('aria-pressed', String(snd.on)); sndBtn.textContent = snd.on ? 'Sound: on' : 'Sound: off';
-      if (!snd.ac) { if (!ok) return;
-        var ac = snd.ac = new (window.AudioContext || window.webkitAudioContext)(), len = ac.sampleRate * 3, white = ac.createBuffer(1, len, ac.sampleRate), brown = snd.brown = ac.createBuffer(1, len, ac.sampleRate), a = white.getChannelData(0), b = brown.getChannelData(0), last = 0;
-        for (var i = 0; i < len; i++) { a[i] = Math.random() * 2 - 1; last = (last + 0.02 * a[i]) / 1.02; b[i] = last * 3.5; }
-        var src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); src.buffer = white; src.loop = true; hp.type = 'highpass'; hp.frequency.value = 900; lp.type = 'lowpass'; lp.frequency.value = 5200;
-        snd.hiss = ac.createGain(); snd.master = ac.createGain(); snd.master.gain.value = 0; src.connect(hp); hp.connect(lp); lp.connect(snd.hiss); snd.hiss.connect(snd.master); snd.master.connect(ac.destination); src.start(); }
-      if (ok) snd.ac.resume(); else setTimeout(function () { if (!soundOk()) snd.ac.suspend(); }, 900);
-      snd.hiss.gain.value = kind === 'storm' ? 0.05 : 0.035; snd.master.gain.setTargetAtTime(ok ? 1 : 0, snd.ac.currentTime, 0.2);
+    var Audio = window.AudioContext || window.webkitAudioContext;
+    var snd = { ac: null, master: null, hiss: null, brown: null };
+    function soundAvailable() { return Audio && page && rainy() && !still && !document.hidden; }
+    function stopSound() {
+      if (!snd.ac) return;
+      snd.master?.disconnect(); // silence rain and any scheduled thunder immediately
+      snd.ac.close().catch(function () {});
+      snd.ac = snd.master = snd.hiss = snd.brown = null;
+    }
+    function syncSound() {
+      if (!soundAvailable()) stopSound();
+      if (snd.hiss) snd.hiss.gain.value = kind === 'storm' ? 0.035 : 0.025;
+      sndBtn.hidden = !soundAvailable();
+      sndBtn.setAttribute('aria-pressed', String(!!snd.ac));
+      sndBtn.textContent = snd.ac ? 'Sound: on' : 'Sound: off';
+    }
+    function startSound() {
+      var ac = snd.ac = new Audio(), len = ac.sampleRate * 3, white = ac.createBuffer(1, len, ac.sampleRate), brown = snd.brown = ac.createBuffer(1, len, ac.sampleRate), a = white.getChannelData(0), b = brown.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) { a[i] = Math.random() * 2 - 1; last = (last + 0.02 * a[i]) / 1.02; b[i] = last * 3.5; }
+      var src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); src.buffer = white; src.loop = true; hp.type = 'highpass'; hp.frequency.value = 900; lp.type = 'lowpass'; lp.frequency.value = 5200;
+      snd.hiss = ac.createGain(); snd.master = ac.createGain(); snd.master.gain.value = 0.6;
+      src.connect(hp); hp.connect(lp); lp.connect(snd.hiss); snd.hiss.connect(snd.master); snd.master.connect(ac.destination);
+      src.start();
+      ac.resume().catch(function () { if (snd.ac === ac) { stopSound(); syncSound(); } });
     }
     function thunder() {
-      if (!snd.ac || !soundOk()) return; var ac = snd.ac, s = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime + 0.5 + Math.random() * 0.9;
-      s.buffer = snd.brown; lp.type = 'lowpass'; lp.frequency.value = 160; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.45, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.001, t0 + 2.6);
+      if (!snd.ac || !soundAvailable()) return; var ac = snd.ac, s = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime + 0.5 + Math.random() * 0.9;
+      s.buffer = snd.brown; lp.type = 'lowpass'; lp.frequency.value = 160; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.2, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.001, t0 + 2.6);
       s.connect(lp); lp.connect(g); g.connect(snd.master); s.start(t0, Math.random()); s.stop(t0 + 2.7);
     }
 
-    function sync() { chip.hidden = !(page && kind !== 'clear'); chip.querySelector('b').textContent = names[kind] || ''; [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (o) { o.setAttribute('aria-pressed', String((o.dataset.whole === '1') === page)); }); sound(); }
+    function sync() { chip.hidden = !(page && kind !== 'clear'); chip.querySelector('b').textContent = names[kind] || ''; [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (o) { o.setAttribute('aria-pressed', String((o.dataset.whole === '1') === page)); }); syncSound(); placeChip(); }
     function set(k, auto) { if (!auto) mine = true; kind = k; P = []; drops = []; pops = []; nextBolt = 0; boltAt = -9; stale = true; el.dataset.sky = k; [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (o) { o.setAttribute('aria-pressed', String(o.dataset.wx === k)); }); sync(); wake(); }
-    function setPage(on) { mine = true; page = on; sky = 0; cx.clearRect(0, 0, W, H); W = H = 0; P = []; drops = []; piles.clear(); S = []; M = []; stale = true; if (on) { cv.classList.add('page'); document.body.appendChild(cv); if (kind === 'clear') set('snow'); } else { cv.classList.remove('page'); el.appendChild(cv); } sync(); wake(); }
+    function setPage(on) { mine = true; page = on; sky = 0; cx.clearRect(0, 0, W, H); W = H = 0; P = []; drops = []; pops = []; piles.clear(); S = []; M = []; stale = true; if (on) { cv.classList.add('page'); document.body.appendChild(cv); if (kind === 'clear') set('snow'); } else { cv.classList.remove('page'); el.appendChild(cv); } sync(); wake(); }
     [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (b) { b.addEventListener('click', function () { set(b.dataset.wx); }); });
     [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (b) { b.addEventListener('click', function () { if ((b.dataset.whole === '1') !== page) setPage(!page); }); });
-    chip.querySelector('.wxoff').addEventListener('click', function () { snd.on = false; setPage(false); set('clear'); });
-    sndBtn.addEventListener('click', function () { snd.on = !snd.on; sound(); });
-    document.addEventListener('visibilitychange', function () { sound(); wake(); }); document.addEventListener('dmmotion', function () { sound(); wake(); });
+    chip.querySelector('.wxoff').addEventListener('click', function () { setPage(false); set('clear'); });
+    sndBtn.addEventListener('click', function () {
+      if (snd.ac) stopSound();
+      else if (soundAvailable()) { try { startSound(); } catch (_) { stopSound(); } }
+      syncSound(); placeChip();
+    });
+    document.addEventListener('visibilitychange', function () { syncSound(); queueChip(); wake(); });
+    document.addEventListener('dmmotion', function () { sleepWeather(); syncSound(); queueChip(); wake(); });
+    addEventListener('pagehide', function () { stopSound(); sleepWeather(); });
+    addEventListener('pageshow', function () { syncSound(); queueChip(); wake(); });
     // a still picture has to be drawn again when the page moves under it; moving weather redraws anyway
-    addEventListener('scroll', function () { if (still) wake(); }, { passive: true }); addEventListener('resize', function () { stale = true; if (still) wake(); });
+    addEventListener('scroll', function () { queueChip(); if (still) wake(); }, { passive: true });
+    addEventListener('resize', function () { stale = true; queueChip(); if (still) wake(); });
     new IntersectionObserver(function (es) { near = es[0].isIntersecting; el.classList.toggle('vis', near); wake(); }).observe(el);
   })();
 
@@ -1003,7 +1061,9 @@
   (function () {
     var b = document.querySelector('.dmpause'); if (!b) return;
     function show() { b.setAttribute('aria-pressed', String(still)); b.textContent = still ? 'Play motion' : 'Pause all motion'; document.documentElement.classList.toggle('dmpaused', still); }
-    b.addEventListener('click', function () { still = !still; show(); kicks.forEach(function (k) { k(); }); document.dispatchEvent(new Event('dmmotion')); });
+    function setMotion(paused) { still = paused; show(); kicks.forEach(function (k) { k(); }); document.dispatchEvent(new Event('dmmotion')); }
+    b.addEventListener('click', function () { setMotion(!still); });
+    motion.addEventListener('change', function (e) { setMotion(e.matches); });
     show();
   })();
 })();

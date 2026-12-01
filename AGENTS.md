@@ -102,4 +102,5 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 
 ## Speed
 - Require Lighthouse mobile 95+ and working pages without 3D. Load phone 3D on touch or scroll and demos near view. Pause on interaction, keep a pause switch, use stills for reduced motion and play videos only in view.
+- 2026-12-01: Keep XpertLab weather readable, refresh-rate independent and silent until Sound is clicked, with a still view for reduced motion.
 - Preload Sora/Inter with matched fallbacks. Remeasure `size-adjust` on heading font or weight changes. Use 640/900/1200px art. Prioritise guide art and rename refreshed art. Clip horizontal overflow, use px sizing and px breakpoints (menu at 1200px) and scale past 1920px.
