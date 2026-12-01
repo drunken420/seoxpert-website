@@ -238,7 +238,14 @@
 canvas.wx.page{position:fixed;inset:0;width:100vw;height:100vh;z-index:35;pointer-events:none}
 .wxchip{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:39;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;border-radius:99px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),0 12px 28px rgba(60,10,110,.2);font:600 13.5px/1 var(--f-b)}
 .wxchip[hidden]{display:none}
-.wxchip button{border:0;cursor:pointer;font:600 13px/1 var(--f-b);padding:9px 12px;border-radius:99px;background:var(--acc);color:#fff}
+.wxchip i{font-style:normal;color:var(--soft)}
+.wxchip b{font-weight:700}
+.wxchip button{border:0;cursor:pointer;font:600 13px/1 var(--f-b);padding:9px 12px;border-radius:99px;background:var(--acc);color:#fff;white-space:nowrap}
+.wxchip button[hidden]{display:none}
+.wxchip .wxsnd{background:#fff;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc);margin-right:-4px}
+.wxchip .wxsnd[aria-pressed="true"]{background:#f1e4fc}
+.wxchip button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+@media (max-width:420px){.wxchip{gap:8px;padding-left:13px}.wxchip i{display:none}}
 .dmstage[data-demo="logo3d"]{transition:background .4s ease}
 .dmstage[data-demo="logo3d"][data-bg="dark"]{background:radial-gradient(120% 90% at 50% 40%,#1d1326,#08050c 75%)}
 .dmstage[data-demo="logo3d"][data-bg="purple"]{background:linear-gradient(150deg,#5a0f93,#b06cff)}
@@ -297,7 +304,7 @@ canvas.wx.page{position:fixed;inset:0;width:100vw;height:100vh;z-index:35;pointe
 .dmstage[data-sky="bubbles"] .wxsite{background-color:#eef2ff;background-image:linear-gradient(170deg,rgba(120,170,255,.16),transparent 60%)}
 .dmstage[data-sky="snow"] .wxsite,.dmstage[data-sky="fireflies"] .wxsite,.dmstage[data-sky="storm"] .wxsite{background-color:#271a4a;color:#fff;--logo-a:#d9b8ff;--logo-b:#b06cff}
 .dmstage[data-sky="fireflies"] .wxsite{background-color:#0d0716;background-image:radial-gradient(70% 60% at 80% 100%,rgba(90,160,60,.18),transparent 70%)}
-.dmstage[data-sky="storm"] .wxsite{background-color:#161021}
+.dmstage[data-sky="storm"] .wxsite{background-color:#1b1238;background-image:linear-gradient(180deg,rgba(7,4,16,.9),rgba(7,4,16,.35) 46%,rgba(60,30,120,.18))}
 .dmstage:is([data-sky="snow"],[data-sky="fireflies"],[data-sky="storm"]) .wxhero p,.dmstage:is([data-sky="snow"],[data-sky="fireflies"],[data-sky="storm"]) .wxcards small{color:#cbbbe2}
 .dmstage:is([data-sky="snow"],[data-sky="fireflies"],[data-sky="storm"]) .wxcards b{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .dmstage:is([data-sky="snow"],[data-sky="fireflies"],[data-sky="storm"]) .wxbtn{background:#b06cff;color:#1a0b2e}
