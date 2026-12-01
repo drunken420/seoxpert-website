@@ -33,11 +33,24 @@ const types = {
   '.woff2': 'font/woff2', '.json': 'application/json', '.mp4': 'video/mp4', '.webm': 'video/webm',
 };
 // These pages are served only by this local checker and never written into dist.
+function canvasFixture(paint) {
+  return '<canvas width="480" height="240" style="width:40%;height:240px"></canvas>' +
+    '<script>const ctx = document.querySelector("canvas").getContext("2d");' + paint + '</script>';
+}
+
 const fixtures = new Map([
   ['/__fluid-test__/tablet', { expected: 'lone text column' }],
   ['/__fluid-test__/small-art', { art: '<canvas width="50" height="32"></canvas>', expected: 'lone text column' }],
   ['/__fluid-test__/blank-art', { art: '<canvas width="480" height="240" style="width:40%;height:240px"></canvas>', expected: 'lone text column' }],
-  ['/__fluid-test__/real-art', { art: '<svg style="width:40%;height:240px"><rect width="100%" height="100%" /></svg>' }],
+  ['/__fluid-test__/solid-art', { art: canvasFixture('ctx.fillRect(0, 0, 480, 240);'), expected: 'lone text column' }],
+  ['/__fluid-test__/small-mark', { art: canvasFixture('ctx.fillRect(225, 110, 20, 20);'), expected: 'lone text column' }],
+  ['/__fluid-test__/solid-with-mark', { art: canvasFixture(
+    'ctx.fillRect(0, 0, 480, 240); ctx.fillStyle = "white"; ctx.fillRect(225, 110, 20, 20);'
+  ), expected: 'lone text column' }],
+  ['/__fluid-test__/painted-canvas', { art: canvasFixture(
+    'ctx.fillStyle = "purple"; ctx.fillRect(40, 30, 160, 180); ctx.fillStyle = "orange"; ctx.fillRect(275, 30, 160, 180);'
+  ) }],
+  ['/__fluid-test__/real-art', { art: '<svg viewBox="0 0 240 240" style="width:40%;height:240px"><circle cx="85" cy="100" r="72" fill="purple"/><path d="M20 210 170 60 235 215Z" fill="orange"/></svg>' }],
   ['/__fluid-test__/stylesheet', { html: '<link rel="stylesheet" href="/__fluid-test__/missing.css">', expected: 'Stylesheet HTTP 404' }],
   ['/__fluid-test__/document', { html: '<p>Missing page</p>', status: 404, expected: 'Document HTTP 404' }],
 ]);
@@ -122,20 +135,54 @@ function probe() {
   if (viewport >= 768) {
     const artwork = [...document.querySelectorAll('img, svg, canvas')].filter(visible);
     function realArtwork(el) {
-      if (el instanceof HTMLImageElement) return el.complete && el.naturalWidth > 0;
+      if (el instanceof HTMLImageElement && (!el.complete || !el.naturalWidth || !el.naturalHeight)) return false;
       if (el instanceof SVGSVGElement) {
         const box = el.getBBox();
-        return box.width > 0 && box.height > 0;
+        const view = el.viewBox.baseVal;
+        const width = view.width || el.clientWidth;
+        const height = view.height || el.clientHeight;
+        return box.width * box.height >= width * height * 0.12 && width > 0 && height > 0;
       }
+      const size = 32;
       const sample = document.createElement('canvas');
-      sample.width = sample.height = 16;
+      sample.width = sample.height = size;
       const context = sample.getContext('2d');
+      let data;
       try {
-        context.drawImage(el, 0, 0, 16, 16);
-        return context.getImageData(0, 0, 16, 16).data.some((value, i) => i % 4 === 3 && value > 0);
+        context.drawImage(el, 0, 0, size, size);
+        data = context.getImageData(0, 0, size, size).data;
       } catch {
         return false;
       }
+      // Use the most common sampled colour as the background. Premultiplying RGB
+      // makes nearly transparent pixels count only when they visibly differ.
+      const pixels = [];
+      const colours = new Map();
+      let background;
+      let highestCount = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3];
+        const pixel = [data[i] * alpha / 255, data[i + 1] * alpha / 255, data[i + 2] * alpha / 255, alpha];
+        pixels.push(pixel);
+        const key = pixel.map((channel) => Math.floor(channel / 32)).join(',');
+        const group = colours.get(key) ?? { count: 0, pixel };
+        colours.set(key, group);
+        if (++group.count > highestCount) {
+          highestCount = group.count;
+          background = group.pixel;
+        }
+      }
+      let painted = 0;
+      const cells = Array(16).fill(0);
+      for (const [i, pixel] of pixels.entries()) {
+        if (!pixel.some((channel, j) => Math.abs(channel - background[j]) >= 32)) continue;
+        painted++;
+        const row = Math.floor(i / size / 8);
+        const column = Math.floor((i % size) / 8);
+        cells[row * 4 + column]++;
+      }
+      // Reject a flat fill, tiny mark or detail confined to one part of the artwork.
+      return painted >= size * size * 0.08 && cells.filter((count) => count >= 4).length >= 4;
     }
     function artBounds(el, bounds) {
       const rect = el.getBoundingClientRect();
@@ -215,6 +262,19 @@ const legalAnchors = {
   '/refunds/': ['short-answer', 'subscriptions', 'contact-us'],
   '/terms/': ['who', 'xpertinsight', 'refunds'],
 };
+
+function probeHomeTablet() {
+  const problems = [];
+  const wrap = document.querySelector('.hero .wrap').getBoundingClientRect();
+  const lead = document.querySelector('.hero .lede').getBoundingClientRect();
+  const prompt = document.querySelector('.hero .prompt').getBoundingClientRect();
+  const gapDifference = Math.abs((lead.left - wrap.left) - (wrap.right - lead.right));
+  if (gapDifference > 24) problems.push('Home hero lead has uneven side gaps (' + Math.round(gapDifference) + 'px difference)');
+  if (prompt.bottom > innerHeight - 40) {
+    problems.push('Home hero prompt needs 40px of room below it (bottom ' + Math.round(prompt.bottom) + 'px)');
+  }
+  return problems;
+}
 
 function probeLegal(anchor, compact) {
   const problems = [];
@@ -383,6 +443,11 @@ try {
     for (const page of pages) await check(page, width, layout);
     if (width === 768 || width === 1280) {
       for (const [page, { expected }] of fixtures) await check(page, width, layout, { expected });
+    }
+    if (width === 768) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+      await check('/', width, '(async () => { await document.fonts.ready; return (' + probeHomeTablet + ')(); })()');
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     }
     await motion('no-preference');
     for (const [page, anchors] of Object.entries(legalAnchors)) {

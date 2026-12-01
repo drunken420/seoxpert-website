@@ -72,6 +72,15 @@ body{background:radial-gradient(50vw 62vh at 74% 40%,rgba(176,108,255,.26),trans
 .hero h1 em{color:#6a12ad}
 .hero .lede{text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
 @media (max-width:900px){.copy::before{inset:40svh -16px -20px;background:linear-gradient(rgba(247,242,252,0),rgba(247,242,252,.92) 60px)}}
+@media (min-width:601px) and (max-width:900px){
+  .hero{--hero-art-space:clamp(200px,30svh,280px);align-items:center}
+  .hero .copy{padding-top:var(--hero-art-space);text-align:center}
+  .hero .copy::before{inset-block-start:var(--hero-art-space)}
+  .hero .poster{top:calc(var(--hero-art-space) / 2);width:min(150px,calc(var(--hero-art-space) * .62))}
+  .hero .lede{max-width:640px;margin-inline:auto}
+  .hero .prompt{margin-inline:auto}
+  .hero .steps{justify-content:center}
+}
 .badge3d{right:calc(var(--gr) + 78px)}
 
 /* XpertLab teaser: three small live demos that link to the demos page */
