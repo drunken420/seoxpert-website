@@ -186,10 +186,13 @@ export async function notify(env, path, payload, f = fetch, ms = 4000) {
 
 /** What XpertInsight hears about for its Tasks board: a website build order (shows as "not started yet"), and failed
  *  payments and cancellations (to follow up). Every other event: nothing, as before. */
+export const LIVE_AGAIN = ['customer.subscription.updated', 'customer.subscription.resumed'];
 export function tasksFor(ev) {
   const o = (ev && ev.data && ev.data.object) || {};
   if (ev.type === 'checkout.session.completed' && (o.metadata || {}).kind === 'build' && !pendingCheckout(ev)) return [['/hooks/paid', { session: o.id }]];
   if (ev.type === 'invoice.payment_failed' || ev.type === 'customer.subscription.deleted') return [['/hooks/event', { id: ev.id, object: o.id }]];
+  // 2026-12-01 (Dashboards #94): a subscription that is live again reopens a locked dashboard. Hook only, no team email.
+  if (LIVE_AGAIN.includes(ev.type) && isId(o.id)) return [['/hooks/event', { id: ev.id, object: o.id }]];
   return [];
 }
 
@@ -311,7 +314,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
 async function handle(ev, env, followUps, waitUntil) {
   const m = mail(ev);
-  if (!m) return new Response('ok');
+  if (!m) {
+    // No email for this event (e.g. a subscription live again): still finish its dashboard follow-up, same retry contract.
+    if (!followUps) return new Response('ok');
+    const results = await followUps;
+    return results.some((result) => result.retry) ? new Response('hook retry', { status: 500 }) : new Response('ok');
+  }
   const o = ev.data.object;
   const kind = !m.pending && ev.type === 'checkout.session.completed' ? o.metadata.kind : '';
   let hook;

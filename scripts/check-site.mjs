@@ -172,6 +172,18 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     metadata: { kind: 'upgrade', item: 'basic', slug: 'example-bakery', plan: 'XpertRank Basic', bill: 'month', built: 'us' },
     mode: 'subscription',
   });
+  // Dashboards #94 (2026-12-01): a subscription live again goes to /hooks/event with no email; a hook retry becomes Stripe 500.
+  for (const type of ['customer.subscription.updated', 'customer.subscription.resumed']) {
+    const again = { id: 'evt_u', type, livemode: false, created, data: { object: { id: 'sub_1', customer: 'cus_1', status: 'active', metadata: {} } } };
+    const ok = await run(again);
+    const hook = hooks(ok, '/hooks/event');
+    want(ok.status === 200 && hook.length === 1 && hook[0]?.payload === '{"id":"evt_u","object":"sub_1"}' && !mails(ok).length && !hooks(ok, '/hooks/paid').length,
+      `${type} should forward {id, object} to /hooks/event and send no email`);
+    const busy = await run(again, () => new Response(JSON.stringify({ pending: true }), { status: 503 }));
+    want(busy.status === 500 && !mails(busy).length, `${type} with a 503 hook should answer Stripe 500 and send no email`);
+    const final = await run(again, () => new Response('{}', { status: 404 }));
+    want(final.status === 200, `${type} with a 4xx hook should be final (200)`);
+  }
   const paidUpgrade = await run(upgrade);
   const paidUpgradeHook = hooks(paidUpgrade, '/hooks/paid');
   want(paidUpgrade.status === 200 && paidUpgradeHook.length === 1 && paidUpgradeHook[0]?.payload === '{"session":"cs_test_1"}'
