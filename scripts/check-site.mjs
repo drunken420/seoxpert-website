@@ -1,6 +1,7 @@
 // Checks the built site against SEOXpert's own rules. Run with: npm test
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const dist = 'dist';
 // Old launch offer terms (Suhen 2026-11-20): hosting is 6 months (was 1 year), free fixes 14 days (was 30).
@@ -558,8 +559,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 {
   const { onRequestPost } = await import('../functions/api/checkout.js');
   const realFetch = globalThis.fetch, realLog = console.log;
-  const logs = [], key = 'sk_test_dummy';
-  globalThis.fetch = async () => Response.json({ error: { message: `secret detail (${key})` } }, { status: 400 });
+  const logs = [], successUrls = [], key = 'sk_test_dummy';
+  globalThis.fetch = async (_url, options) => {
+    successUrls.push(options.body.get('success_url'));
+    return Response.json({ error: { message: `secret detail (${key})` } }, { status: 400 });
+  };
   console.log = (...args) => logs.push(args.join(' '));
   try {
     const request = new Request('https://example.pages.dev/api/checkout', { method: 'POST', body: JSON.stringify({ item: 'trial' }) });
@@ -567,7 +571,187 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     const body = await res.json();
     if (res.status !== 502 || body.ok !== false || body.error !== 'stripe' || Object.keys(body).length !== 2) fail('checkout.js', 'a Stripe error should answer 502 with only the generic error');
     if (!logs.some((line) => line.includes('secret detail')) || logs.some((line) => line.includes(key))) fail('checkout.js', 'the Stripe message should be logged with the key removed');
+    if (!successUrls.length || successUrls.some((url) => url !== 'https://example.pages.dev/paid/?item=trial&kind=trial&session_id={CHECKOUT_SESSION_ID}')) fail('checkout.js', 'the success URL must keep the item and kind and add the literal Checkout Session template');
   } finally { globalThis.fetch = realFetch; console.log = realLog; }
+}
+// Buyer payment details: mock Stripe without returning any customer data to the browser.
+{
+  const { onRequestGet } = await import('../functions/api/paid-details.js');
+  const want = (ok, msg) => { if (!ok) fail('paid-details.js', msg); };
+  const requestOrigin = 'https://seoxpert.my';
+  const key = 'sk_test_dummy', id = 'cs_test_0123456789ABCDEF';
+  const customer = { email: 'buyer@example.com', name: 'Buyer', address: 'Test address', phone: 'Test phone' };
+  const charge = {
+    created: Date.UTC(2025, 10, 30, 16, 15) / 1000, amount: 79950, currency: 'myr', status: 'succeeded',
+    statement_descriptor: 'ORDER 123', calculated_statement_descriptor: 'CARD DESCRIPTOR', billing_details: customer,
+    payment_method_details: { type: 'fpx', fpx: { bank: 'maybank2u', transaction_id: 'FPX123456' } },
+  };
+  const session = {
+    id, created: Date.UTC(2025, 10, 30, 16, 5) / 1000, amount_total: 123456, currency: 'myr', status: 'complete', payment_status: 'paid',
+    ...customer, customer_details: customer, customer_email: customer.email,
+    payment_intent: { status: 'succeeded', latest_charge: charge, payment_method: { type: 'fpx', fpx: { bank: 'cimb' }, billing_details: customer } },
+  };
+  const calls = [], realFetch = globalThis.fetch;
+  let stripeReply = () => Response.json(session);
+  globalThis.fetch = async (url, options) => { calls.push({ url: new URL(url), ...options }); return stripeReply(); };
+  const run = async (sessionId, headers, extraEnv = {}) => {
+    const url = new URL('/api/paid-details', requestOrigin);
+    if (sessionId !== null) url.searchParams.set('session_id', sessionId);
+    const response = await onRequestGet({ request: new Request(url, { headers }), env: { STRIPE_SECRET_KEY: key, ...extraEnv } });
+    want(response.headers.get('cache-control') === 'no-store', 'each response must send no-store');
+    want(response.headers.get('x-robots-tag') === 'noindex', 'each response must send noindex');
+    return { status: response.status, body: await response.json() };
+  };
+  const matches = (actual, expected) => Object.keys(actual).length === Object.keys(expected).length
+    && Object.entries(expected).every(([key, value]) => actual[key] === value);
+  try {
+    for (const invalid of [null, '', 'cs_other_0123456789', 'cs_live_123456789', 'cs_live_0123456789_', `${id}\n`, `cs_test_${'a'.repeat(201)}`]) {
+      const reply = await run(invalid);
+      want(reply.status === 404 && matches(reply.body, { error: 'Not found' }), 'an invalid or missing session ID should return only Not found');
+    }
+    for (const headers of [{ origin: 'https://elsewhere.example' }, { origin: 'http://seoxpert.my' }, { origin: 'null' }, { 'sec-fetch-site': 'same-site' }, { 'sec-fetch-site': 'cross-site' }]) {
+      const reply = await run(id, headers);
+      want(reply.status === 403 && matches(reply.body, { error: 'Payment details unavailable' }), 'foreign origins should return a generic 403');
+    }
+    want(calls.length === 0, 'invalid IDs and foreign origins must never reach Stripe');
+
+    const fpx = await run(id, { origin: requestOrigin, 'sec-fetch-site': 'same-origin' });
+    const expected = { date: '1 Dec 2025, 12:15 AM (MYT)', amount: 'RM799.50', status: 'Payment confirmed' };
+    const fpxFields = { sellerOrderNumber: 'ORDER 123', fpxTransactionId: 'FPX123456', bank: 'Maybank2U' };
+    want(fpx.status === 200 && matches(fpx.body, { ...expected, ...fpxFields }), 'all six FPX fields must come from the Charge without exposing customer data or the session ID');
+    const call = calls[0];
+    want(call?.url.origin === 'https://api.stripe.com' && call.url.pathname === `/v1/checkout/sessions/${id}`
+      && call.headers.Authorization === `Bearer ${key}`
+      && call.url.searchParams.getAll('expand[]').includes('payment_intent.latest_charge'), 'retrieve the Checkout Session privately with the Charge expanded');
+
+    stripeReply = () => Response.json({
+      ...session, payment_intent: { latest_charge: { ...charge, statement_descriptor: null, payment_method_details: { type: 'fpx', fpx: {} } }, payment_method: session.payment_intent.payment_method },
+    });
+    const missing = await run(id);
+    want(matches(missing.body, { ...expected, sellerOrderNumber: 'SEOXPERT.MY', fpxTransactionId: null, bank: null }), 'no payment-level descriptor: Seller Order No. falls back to the account descriptor (Stripe FPX docs); other missing fields stay missing');
+    stripeReply = () => Response.json({ ...session, payment_intent: { latest_charge: { ...charge, payment_method_details: { type: 'fpx', fpx: { bank: 'some_new_bank', transaction_id: 'FPX1' } } }, payment_method: session.payment_intent.payment_method } });
+    const newBank = await run(id);
+    want(newBank.body?.bank === 'some_new_bank', 'an unknown FPX bank code shows the raw code, never Not available');
+    stripeReply = () => Response.json({ ...session, payment_intent: { latest_charge: { ...charge, payment_method_details: { type: 'fpx', fpx: { bank: 'mbsb_bank', transaction_id: 'FPX1' } } }, payment_method: session.payment_intent.payment_method } });
+    const mbsb = await run(id);
+    want(mbsb.body?.bank === 'MBSB Bank', 'MBSB Bank (missing before) has its Stripe name');
+
+    const cardCharge = { ...charge, currency: 'usd', amount: 123456, status: 'failed', payment_method_details: { type: 'card' } };
+    stripeReply = () => Response.json({ ...session, payment_intent: { latest_charge: cardCharge } });
+    const card = await run(id);
+    want(card.status === 200 && matches(card.body, { ...expected, amount: 'US$1,234.56', status: 'Not completed' }), 'card details must use the Charge date, amount, currency and status and omit FPX fields');
+
+    stripeReply = () => Response.json({ ...session, status: 'open', payment_status: 'unpaid' });
+    const open = await run(id);
+    want(open.status === 404 && matches(open.body, { error: 'Not found' }), 'an open unpaid session must look the same as a missing session');
+
+    for (const status of ['pending', 'processing']) {
+      stripeReply = () => Response.json({ ...session, payment_status: 'unpaid', payment_intent: { latest_charge: { ...charge, status } } });
+      const pending = await run(id);
+      want(pending.status === 200 && matches(pending.body, { ...expected, ...fpxFields, status: 'Waiting for your bank' }), 'a pending or processing FPX Charge must show the bank and wait for confirmation');
+    }
+
+    for (const payment_intent of [
+      { status: 'processing', payment_method: session.payment_intent.payment_method },
+      { latest_charge: { ...cardCharge, status: 'pending' } },
+      { latest_charge: { ...charge, status: 'failed' } },
+      null,
+    ]) {
+      stripeReply = () => Response.json({ ...session, payment_status: 'unpaid', payment_intent });
+      const unpaid = await run(id);
+      want(unpaid.status === 200 && unpaid.body.status === 'Not completed', 'only an actual pending FPX Charge may say it is waiting for the bank');
+    }
+
+    const noCharge = { date: '1 Dec 2025, 12:05 AM (MYT)', amount: 'RM1,234.56' };
+    stripeReply = () => Response.json({ ...session, payment_intent: null });
+    const subscription = await run(id);
+    want(subscription.status === 200 && matches(subscription.body, { ...noCharge, status: 'Payment confirmed' }), 'a paid subscription without a Charge must still show session details');
+    stripeReply = () => Response.json({ ...session, payment_status: 'no_payment_required', amount_total: 0, payment_intent: null });
+    const free = await run(id);
+    want(free.status === 200 && matches(free.body, { ...noCharge, amount: 'RM0', status: 'No payment required' }), 'a free checkout must show zero and say no payment was required');
+    stripeReply = () => Response.json({ error: { message: `Private Stripe message ${key}` } }, { status: 500 });
+    const error = await run(id);
+    want(error.status === 502 && matches(error.body, { error: 'Payment details unavailable' }), 'Stripe errors must return only generic JSON');
+    stripeReply = () => { throw new Error('Private network error'); };
+    const offline = await run(id);
+    want(offline.status === 502 && matches(offline.body, error.body), 'network errors must return the same generic JSON');
+
+    const realTimeout = AbortSignal.timeout;
+    let timeoutMs;
+    AbortSignal.timeout = (ms) => {
+      timeoutMs = ms;
+      return AbortSignal.abort(new DOMException('Private Stripe timeout', 'TimeoutError'));
+    };
+    try {
+      stripeReply = () => {
+        const signal = calls.at(-1).signal;
+        if (signal?.aborted) throw signal.reason;
+        return Response.json(session);
+      };
+      const timeout = await run(id);
+      want(timeoutMs === 5000 && timeout.status === 502 && matches(timeout.body, error.body), 'Stripe fetch must abort after five seconds and return generic JSON');
+    } finally { AbortSignal.timeout = realTimeout; }
+
+    const kv = new Map();
+    const CHAT_KV = {
+      async get(k) { return kv.get(k) ?? null; },
+      async put(k, value) { kv.set(k, value); },
+    };
+    stripeReply = () => Response.json({}, { status: 404 });
+    const checkLimit = async (ip, env, label) => {
+      const before = calls.length;
+      for (let i = 0; i < 30; i++) await run(id, { 'CF-Connecting-IP': ip }, env);
+      const limited = await run(id, { 'CF-Connecting-IP': ip }, env);
+      want(calls.length - before === 30 && limited.status === 429 && matches(limited.body, error.body), label + ' must block lookup 31 before Stripe and return generic JSON');
+    };
+    await checkLimit('192.0.2.1', {}, 'The per-isolate limit');
+    await checkLimit('192.0.2.2', { CHAT_KV }, 'The KV-backed limit');
+    const kvKey = [...kv.keys()].find((k) => k.includes('192.0.2.2'));
+    if (kvKey) kv.set(kvKey.replace('192.0.2.2', '192.0.2.3'), '30');
+    const before = calls.length;
+    const shared = await run(id, { 'CF-Connecting-IP': '192.0.2.3' }, { CHAT_KV });
+    want(shared.status === 429 && calls.length === before, 'an exhausted KV count must block Stripe even for an IP fresh to this isolate');
+    const beforeIndependent = calls.length;
+    const independent = await run(id, { 'CF-Connecting-IP': '192.0.2.4' }, { CHAT_KV });
+    want(independent.status === 404 && calls.length === beforeIndependent + 1, 'a different IP should still reach Stripe');
+  } finally { globalThis.fetch = realFetch; }
+}
+// Run the payment script against simulated status responses and timers.
+{
+  const script = fs.readFileSync(path.join('public', 'js', 'paid-details.js'), 'utf8');
+  const check = async (statuses, expected) => {
+    const status = { dataset: { detail: 'status' }, parentElement: { hidden: true } };
+    const box = { hidden: true, querySelectorAll: () => [status] };
+    const timers = [], delays = [];
+    let requests = 0;
+    await vm.runInNewContext(script, {
+      document: { getElementById: () => box },
+      location: { search: '?session_id=cs_test_0123456789ABCDEF' },
+      URLSearchParams,
+      fetch: async () => {
+        const current = statuses[Math.min(requests++, statuses.length - 1)];
+        return current === 'unavailable' ? new Response(null, { status: 502 }) : Response.json({ status: current });
+      },
+      setTimeout(fn, ms) { timers.push(fn); delays.push(ms); },
+    });
+    const first = status.textContent;
+    while (timers.length && requests < 9) {
+      await timers.shift()();
+      // Allow an async timer callback to consume the response before inspecting its changes.
+      await new Promise(setImmediate);
+    }
+    if (box.hidden || first !== statuses[0] || status.textContent !== expected.status || requests !== expected.requests
+      || timers.length || delays.some((delay) => delay !== 10000)) fail('paid-details.js', expected.description);
+  };
+  await check(['Waiting for your bank', 'unavailable', 'Payment confirmed'], {
+    status: 'Payment confirmed', requests: 3, description: 'pending FPX must recheck after a temporary failure, show confirmation, and stop',
+  });
+  await check(['Waiting for your bank'], {
+    status: 'Waiting for your bank', requests: 7, description: 'pending FPX must stop after six rechecks ten seconds apart',
+  });
+  await check(['Not completed'], {
+    status: 'Not completed', requests: 1, description: 'a non-pending payment must render without polling',
+  });
 }
 // Google Analytics Terms s.7 (Suhen 2026-12-01, W-45): both privacy pages must name Google Analytics and link Google's own page.
 for (const pg of ['privacy', 'privasi']) {
@@ -588,7 +772,33 @@ for (const pg of ['privacy', 'privasi']) {
 // /paid/ is shown before a bank payment may be confirmed (FPX business banking, 2026-11-30): never claim it went through.
 {
   const paidPage = fs.readFileSync(path.join(dist, 'paid', 'index.html'), 'utf8');
+  const headers = fs.readFileSync(path.join(dist, '_headers'), 'utf8').replace(/\r/g, '');
+  const paidHeaders = headers.match(/^\/paid\/\n((?:[ \t]+[^\n]+\n?)*)/m);
+  if (!paidHeaders || paidHeaders.index < headers.indexOf('/*\n')
+    || !/^\s+! Referrer-Policy\n\s+Referrer-Policy: no-referrer\s*$/m.test(paidHeaders[1])) {
+    fail('dist/_headers', '/paid/ must override the default Referrer-Policy before any font preload');
+  }
+  const { onRequest } = await import('../functions/_middleware.js');
+  for (const pathname of ['/paid/', '/paid']) {
+    const response = await onRequest({
+      request: new Request('https://seoxpert.my' + pathname + '?session_id=cs_test_0123456789ABCDEF'),
+      next: async () => new Response('', { headers: { 'content-type': 'text/html', 'referrer-policy': 'strict-origin-when-cross-origin' } }),
+    });
+    if (response.headers.get('referrer-policy') !== 'no-referrer') fail('functions/_middleware.js', pathname + ' must serve no-referrer even if the asset supplies the default policy');
+  }
+  const labels = ['Transaction Date &amp; Time', 'Amount', 'Seller Order No.', 'FPX Transaction ID', 'Buyer Bank Name', 'Transaction Status'];
+  const paymentBox = paidPage.match(/<section\b[^>]*id="payment-details"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const builtLabels = Array.from(paymentBox.matchAll(/<dt\b[^>]*>([^<]*)<\/dt>/g), ([, label]) => label);
+  if (builtLabels.join('|') !== labels.join('|')) fail('/paid/', 'must show Stripe’s six FPX labels without a session order number');
+  if (!/<dd\b(?=[^>]*data-detail="status")(?=[^>]*aria-live="polite")[^>]*>/.test(paidPage)) fail('/paid/', 'the payment status must announce changes politely');
+  if (!/<noscript>\s*<p\b[^>]*>[^<]*payment details[^<]*Stripe[^<]*email receipt[^<]*<\/p>\s*<\/noscript>/i.test(paidPage)) fail('/paid/', 'show the Stripe email receipt fallback without JavaScript');
   if (/payment (went through|was successful|has been received)|is booked|has started|is paid and|receipt straight away|This was a one-time payment/i.test(paidPage)) fail('dist/paid/index.html', 'the thank-you page must not say the order is paid, booked or started before the payment is confirmed (a bank payment can still be pending)');
+  if (!/<meta name="robots" content="noindex"/.test(paidPage)) fail('/paid/', 'must stay noindex');
+  if (!/<meta name="referrer" content="no-referrer"/.test(paidPage) || /googletagmanager\.com/.test(paidPage)) fail('/paid/', 'must keep the Checkout Session ID out of referrers and analytics');
+  if (!/<section\b[^>]*id="payment-details"[^>]*\shidden\b/.test(paidPage) || !/src="\/js\/paid-details\.js\?v=/.test(paidPage)) fail('/paid/', 'the payment details box must start hidden and load the versioned script');
+  for (const file of fs.readdirSync(dist).filter((name) => /^sitemap.*\.xml$/.test(name))) {
+    if (/<loc>https?:\/\/[^/]+\/paid\/?(?:[?#][^<]*)?<\/loc>/i.test(fs.readFileSync(path.join(dist, file), 'utf8'))) fail(file, 'must exclude /paid/');
+  }
 }
 // Code protection (scripts/obfuscate.mjs): no source maps anywhere, our scripts are obfuscated, three.js is left alone.
 {
