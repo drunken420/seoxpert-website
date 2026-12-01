@@ -7,10 +7,10 @@ Sync shared edits with `C:\Websites\seoxpert\business\AGENTS.md` and all SEOXper
 - Use plain words and one summary. Give one step per message with exact clicks or text and what to expect.
 - Clarify vague feedback using Suhen's question rules.
 - Ask before deleting, overwriting, first push, merges, deploys, DNS, Stripe or Cloudflare changes.
-- For approval, send a live pages.dev preview and pictures.
+- For approval, send a live pages.dev preview and pictures, never only a PR.
 - Git: `drunken420` <`350644280+drunken420@users.noreply.github.com`>.
-- Each change needs a new branch, PR and passing tests. `main` deploys to Cloudflare Pages. Check logs if stale.
-- Only the owning manager thread merges, and only after Suhen's literal 'go live'
+- Each change needs a new branch, PR and passing tests. `main` deploys to Cloudflare Pages; if live looks stale, check the Pages deploy log.
+- Only the owning manager thread merges, and only after Suhen's literal 'go live'.
 - Ask before price changes. Match `src/data/packages.ts` to xpertinsight's `lib/prices.js`.
 
 ### Wording
@@ -20,7 +20,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Sign customer emails "The Founder, SEOXpert". Don't name outside tools to customers.
 - Use English except on the approved Malay privacy page. Ban the old phone number and Ara Damansara address.
 - Use `[PLACEHOLDER]` and ask for missing clients, reviews, results, stats or prices. Mark drafts `[DRAFT]`.
-- Call demos "example". Never invent demo numbers. Site tests ban "made up", "made-up", "fictional" and "not a real business". Say "Real numbers only" for our figures.
+- Call demos "example". Never invent demo numbers. Never say "made up", "made-up", "fictional" or "not a real business" anywhere (tests enforce). Say "Real numbers only" for our figures.
 - Never promise rankings or page 1. Use the exact refund promise. "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."
 
 ### Tests
@@ -30,7 +30,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Tests reject source maps, unobfuscated scripts, broken links, duplicate IDs and bad title or description lengths. Add a check for each new bug type in `scripts/check-site.mjs`.
 - `scripts/check-contrast.mjs` checks all pages in headless Chrome. Require WCAG AA on `.dark` and `.pshort` against the lightest colour (4.5:1, large text 3:1). Add surfaces to `SURFACES`. Find Chrome via `CHROME_PATH`, standard installs or Playwright cache. Fail CI and warn locally if absent.
 - Before previews, check changed pages at 360, 390, 768 and ~1366px. Save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
-- After go-live, check live pages and report coverage.
+- After go-live, check live pages; tell Suhen what is live and what wasn't checked.
 
 ## Products
 - Host only our builds with XpertRank or the build offer. Say "high speed cloud hosting included". Exclude Trial.
@@ -84,7 +84,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Allow codes only for Trial and XpertRank. Free codes are product-scoped 14-day invites. Skip cards when zero is due.
 - Reject foreign origins and verify webhooks. Fulfil only paid, `no_payment_required` or async success. Notify only the team on pending or failed bank payments. Subscribe to completion, both async events, failed renewal and cancellation. Use FPX/GrabPay only for one-time RM.
 - Keep `/paid/` noindex and off sitemap. Say "as soon as your payment is confirmed". Never say paid, booked or started.
-- Key Resend by session and outcome. Only `invalid_idempotent_request` counts as sent. Retry missing credentials, transient errors and other 409s. Log permanent errors. Try buyer mail if team mail fails. Redact Stripe logs, return generic errors and Bcc `ALERT_TO`.
+- Key Resend by session and outcome. Only `invalid_idempotent_request` counts as sent. Missing `RESEND_API_KEY` returns 500 so Stripe retries; retry transient errors and other 409s. Log permanent errors. Try buyer mail if team mail fails. Redact Stripe logs, return generic errors and Bcc `ALERT_TO`.
 - Auto-invite Trial and XpertRank buyers. Forward build sessions, failed renewals and cancellations without blocking. Builds stay manual without invites. The dashboard verifies Stripe, needs hook bypass and owns Foresight emails. Fall back if forwarding fails.
 - Order emails (`functions/api/order-mail.js`) stay DRAFT until Suhen approves the email gallery. Keep separate client layouts and one team layout (MYT, test ribbon, PNGs). Ban SVGs and negative margins. Free invites omit personal names and founder note. Omit refund promises and mention hosting only for our builds.
 - Hide WhatsApp until set. Keep email/chat, `NEEDS`, spam checks, limits, Reply-To and visitor copy. Load GA4 only if set, after the page shows. Skip Tag Manager. Track clicks.
@@ -95,4 +95,4 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 
 ## Speed
 - Require Lighthouse mobile 95+ and working pages without 3D. Load phone 3D on touch or scroll and demos near view. Pause on interaction, keep a pause switch, use stills for reduced motion and play videos only in view.
-- Preload Sora/Inter with matched fallbacks. Remeasure `size-adjust` on heading font or weight changes. Use 640/900/1200px art. Prioritise guide art and rename refreshed art. Clip horizontal overflow, use px sizing, keep the 1200px menu breakpoint and scale past 1920px.
+- Preload Sora/Inter with matched fallbacks. Remeasure `size-adjust` on heading font or weight changes. Use 640/900/1200px art. Prioritise guide art and rename refreshed art. Clip horizontal overflow, use px sizing and px breakpoints (menu at 1200px) and scale past 1920px.
