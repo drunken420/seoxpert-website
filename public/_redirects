@@ -18,3 +18,21 @@
 /2025/* /blog/ 301
 # The sitemap lives at /sitemap-index.xml (made by the build); people and tools often try /sitemap.xml first (2026-11-19).
 /sitemap.xml /sitemap-index.xml 301
+
+# Old-site addresses with a clear new page (Search Console 404/5xx export, Suhen 1 Dec 2026 "Redirect matching ones").
+/support /contact/ 301
+/support/ /contact/ 301
+/press /about/ 301
+/press/ /about/ 301
+/customer-stories /case-studies/ 301
+/customer-stories/ /case-studies/ 301
+/lead-capture/contact-us /contact/ 301
+/lead-capture/contact-us/ /contact/ 301
+/lead-capture/pricing /packages/ 301
+/lead-capture/pricing/ /packages/ 301
+/lead-capture/services /website-design/ 301
+/lead-capture/services/ /website-design/ 301
+/services-cat/marketing /seo-services-malaysia/ 301
+/services-cat/marketing/ /seo-services-malaysia/ 301
+/blog/page/* /blog/ 301
+# Old theme demo pages (/teams/, /whitepapers/, /success_stories/, /home-onepage-*, /wp-*) stay 404 on purpose: no matching page.
