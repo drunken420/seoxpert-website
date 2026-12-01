@@ -54,6 +54,7 @@ const heading = (t) => `<p style="${F};margin:0 0 10px;font-size:12px;letter-spa
  * note      optional "Next step" text
  * test      true shows a TEST MODE ribbon
  * foot      one small line at the bottom (where it came from)
+ * date      optional event time as a Date (defaults to the current time)
  */
 export function teamMail(o) {
   const t = TONE[o.tone] || TONE.lead;
@@ -88,7 +89,7 @@ ${band}
 ${acts}
 ${rows ? card(heading('Details') + rows) : ''}
 ${msg}${chat}${note}
-<tr><td style="${F};padding:4px 24px 22px;font-size:12px;line-height:1.6;color:#786c88">${o.foot ? `${esc(o.foot)}<br>` : ''}${esc(myt())} · <a href="${SITE}" style="color:#7b18c1;text-decoration:none">seoxpert.my</a></td></tr>
+<tr><td style="${F};padding:4px 24px 22px;font-size:12px;line-height:1.6;color:#786c88">${o.foot ? `${esc(o.foot)}<br>` : ''}${esc(myt(o.date))} · <a href="${SITE}" style="color:#7b18c1;text-decoration:none">seoxpert.my</a></td></tr>
 </table>
 </td></tr></table></body></html>`;
 }

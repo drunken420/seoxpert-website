@@ -8,7 +8,7 @@
 // checkout.session.completed only tells the team it is pending (no buyer email, no dashboard invite, no Tasks note),
 // and the later async_payment_succeeded is handled exactly like a paid checkout.session.completed. Card, GrabPay and
 // personal FPX are "paid" straight away; free test codes are "no_payment_required" and work as before.
-// Stripe sends the client their own receipt, so nothing goes to the client from here.
+// Stripe sends the client their receipt. We send a separate buyer email for Trial, XpertRank, build and upgrade orders.
 // XpertInsight hears about build orders, failed payments and cancellations too (notify(), for its team Tasks board).
 //
 // Settings (Cloudflare Pages > Settings > Variables and Secrets): STRIPE_WEBHOOK_SECRET (whsec_..., from the webhook
@@ -28,7 +28,7 @@ export function paymentMail(ev, m) {
   const name = (m.rows.find((r) => r[0] === 'Name') || [])[1];
   const email = m.reply || (m.rows.find((r) => r[0] === 'Email') || [])[1];
   return teamMail({
-    tone, test: !ev.livemode,
+    tone, test: !ev.livemode, date: new Date((ev.created ?? ev.data.object.created) * 1000),
     kicker: failed ? 'Payment failed' : ended ? 'Plan cancelled' : pending ? 'Payment pending' : m.free ? 'Free test order' : 'New payment',
     title: what || m.subject, big: !ended && money && !m.free ? money[1] : '', sub: name ? `From ${name}` : '',
     chip: type === 'checkout.session.async_payment_failed' ? 'Not paid' : failed ? 'Stripe will retry' : ended ? 'Cancelled' : pending ? 'Waiting for the bank' : m.free ? 'Nothing charged' : 'Paid',
@@ -59,6 +59,34 @@ export async function verify(body, header, secret, now = Date.now()) {
 }
 
 export const SUCCEEDED = 'checkout.session.async_payment_succeeded', ASYNC_FAILED = 'checkout.session.async_payment_failed';
+const CHECKOUT_EVENTS = ['checkout.session.completed', SUCCEEDED, ASYNC_FAILED];
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isId = (value) => typeof value === 'string' && value.length > 0;
+const isTimestamp = (seconds) => Number.isInteger(seconds) && seconds >= 0 && Number.isFinite(new Date(seconds * 1000).getTime());
+const hasStrings = (object, keys) => keys.every((key) => object[key] == null || typeof object[key] === 'string');
+const hasNumbers = (object, keys) => keys.every((key) => object[key] == null || Number.isFinite(object[key]));
+const isMetadata = (value) => isRecord(value) && Object.values(value).every((item) => typeof item === 'string');
+
+function validEvent(ev) {
+  if (!isRecord(ev) || !isId(ev.type) || !isId(ev.id) || !isRecord(ev.data?.object)
+    || (ev.livemode != null && typeof ev.livemode !== 'boolean')) return false;
+  const o = ev.data.object;
+  const checkout = CHECKOUT_EVENTS.includes(ev.type);
+  const invoice = ev.type === 'invoice.payment_failed';
+  const subscription = ev.type === 'customer.subscription.deleted';
+  if (!checkout && !invoice && !subscription) return true;
+  if (!isId(o.id) || !isTimestamp(ev.created ?? o.created)) return false;
+  if (invoice) return hasStrings(o, ['customer_email', 'currency']) && hasNumbers(o, ['amount_due', 'attempt_count']);
+  if (!isMetadata(o.metadata)) return false;
+  if (subscription) return hasStrings(o, ['customer']);
+  const { customer_details: customer, custom_fields: fields } = o;
+  return (o.created == null || isTimestamp(o.created))
+    && hasStrings(o, ['currency', 'payment_status', 'mode', 'payment_intent', 'subscription', 'customer_email'])
+    && hasNumbers(o, ['amount_total', 'amount_subtotal'])
+    && (customer == null || (isRecord(customer) && hasStrings(customer, ['email', 'name', 'phone'])))
+    && (fields == null || (Array.isArray(fields) && fields.every((field) => isRecord(field)
+      && hasStrings(field, ['key']) && (field.text == null || (isRecord(field.text) && hasStrings(field.text, ['value']))))));
+}
 /** A completed checkout stays pending until Stripe says "paid" or "no_payment_required" (2026-12-01). */
 export const pendingCheckout = (ev) => ev.type === 'checkout.session.completed'
   && !['paid', 'no_payment_required'].includes(ev.data?.object?.payment_status);
@@ -74,7 +102,7 @@ export function mail(ev) {
     // The boxes from checkout.js fields(): name, company, website (older payments had one box, website or business name).
     const box = {}; (o.custom_fields || []).forEach((f) => { if (f.text && f.text.value) box[f.key] = f.text.value; });
     const site = box.website || (m.slug ? `insight.seoxpert.my/${m.slug}/` : m.kind === 'build' ? 'None yet' : 'Not given');
-    const what = { foresight: m.plan || 'XpertForesight', trial: 'XpertRank Trial', xpertrank: 'XpertRank (website built elsewhere)', build: 'XpertForge website build', upgrade: 'XpertRank upgrade from the XpertInsight dashboard' }[m.kind] || 'A payment';
+    const what = { foresight: m.plan || 'XpertForesight', insight: 'XpertInsight (stand-alone)', trial: 'XpertRank Trial', xpertrank: 'XpertRank (website built elsewhere)', build: 'XpertForge website build', upgrade: 'XpertRank upgrade from the XpertInsight dashboard' }[m.kind] || 'A payment';
     const rows = [['Paid', money(o.amount_total || 0, o.currency)], ['For', `${what}: ${m.item || ''}${m.bill && m.bill !== 'once' ? `, every ${m.bill}` : ''}`], ['Name', box.name || who.name], ['Company', box.company], ['Email', who.email], ['Phone', who.phone], ['Website', site]];
     const next = { trial: 'Next: set up their XpertInsight Trial (setup page, "Let the client set it up") and email them.', xpertrank: 'Next: add them in XpertInsight with "Who built the website?" set to elsewhere, and email them.', build: 'Next: email them to start planning their website. It is paid in full.', upgrade: `Their dashboard (${m.slug || 'their link'}) switches to the new plan by itself. Nothing to change; maybe say thank you.` }[m.kind] || '';
     // A free test code (XpertInsight team home "Free test codes"): 100% off, so nothing was paid.
@@ -93,39 +121,82 @@ export function mail(ev) {
   return null;
 }
 
-/** Asks XpertInsight to invite the payer (insight.seoxpert.my/hooks/paid). Never throws: the payment email still goes out. */
-export async function invite(env, session, f = fetch) {
-  try {
-    const r = await f(`${env.INSIGHT_URL || 'https://insight.seoxpert.my'}/hooks/paid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session }), redirect: 'manual' });
-    const j = await r.json().catch(() => ({}));
-    const t = { test: !!j.test, testError: j.testError || '' };
-    if (r.ok && j.ok) return { ok: true, invited: j.invited, plan: j.plan, ...t };
-    if (j.already) return { already: true, ...t };
-    return { ...t, why: j.skip || j.error || (j.notes && j.notes[0]) || (r.status >= 300 && r.status < 400 ? 'the dashboard asked for a login: the /hooks Bypass is not set up yet' : `error ${r.status}`), plan: j.plan };
-  } catch (e) { return { why: e.message }; }
+const DEFAULT_INSIGHT_URL = 'https://insight.seoxpert.my';
+
+function dashboardUrl(env, setting = 'INSIGHT_URL') {
+  const value = String(env[setting] ?? '').trim();
+  if (!value) return DEFAULT_INSIGHT_URL;
+  if (/^https:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      const allowedHost = /^(?:[a-z0-9-]+\.)*(?:seoxpert\.my|[a-z0-9-]+\.pages\.dev)$/.test(url.hostname);
+      if (allowedHost && !url.username && !url.password && !url.search && !url.hash) {
+        return url.origin + url.pathname.replace(/\/+$/, '');
+      }
+    } catch { /* invalid URL */ }
+  }
+  console.log(`Stripe webhook: invalid ${setting}, using the default XpertInsight URL`);
+  return DEFAULT_INSIGHT_URL;
 }
 
-/** A short note to XpertInsight for its team Tasks board (Suhen 2026-11-21): only Stripe ids, the dashboard reads the rest
- *  from Stripe with its own key. Short timeout, never throws: a dashboard that is down never breaks this webhook. */
-export async function notify(env, path, payload, f = fetch, ms = 4000) {
+// Both dashboard hooks use the same retry contract. Keep upstream response details out of logs and emails.
+async function dashboardHook(env, path, payload, f, ms) {
+  let signal;
   try {
-    const r = await f(`${env.INSIGHT_URL || 'https://insight.seoxpert.my'}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), redirect: 'manual', signal: AbortSignal.timeout(ms) });
-    if (!r.ok) console.log(`XpertInsight ${path} answered ${r.status}`);
-    return r.ok;
-  } catch (e) { console.log(`XpertInsight ${path} failed: ${e.message}`); return false; }
+    signal = AbortSignal.timeout(ms);
+    const r = await f(`${dashboardUrl(env)}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), redirect: 'manual', signal });
+    if (r.status >= 300 && r.status < 400) {
+      console.log(`hook ${path} redirected (${r.status}): check the /hooks Access Bypass`);
+      return { retry: true, confirmed: false };
+    }
+    if (r.status >= 400 && r.status < 500) {
+      console.log(`Dashboard ${path} answered ${r.status}`);
+      return { retry: false, confirmed: false };
+    }
+    if (r.status === 202 || (r.status >= 500 && r.status < 600)) {
+      console.log(`hook ${path} answered ${r.status} (retry)`);
+      return { retry: true, confirmed: false };
+    }
+
+    // A non-JSON reply is valid. A read failure or a timeout is a network error and should retry.
+    const body = await r.text();
+    if (signal.aborted) throw signal.reason;
+    let j;
+    try { j = JSON.parse(body); } catch { /* no JSON */ }
+    const retry = j?.pending === true;
+    if (retry || (r.ok && j?.ok === false)) {
+      console.log(`hook ${path} answered ${r.status} (${retry ? 'pending, retry' : 'ok: false'})`);
+    }
+    return { retry, confirmed: !retry && !!((r.ok && j?.ok) || j?.already) };
+  } catch {
+    console.log(`hook ${path}: ${signal?.aborted ? 'timeout' : 'network error'}`);
+    return { retry: true, confirmed: false };
+  }
+}
+
+/** Ask the dashboard to fulfill the order. It reads the session from Stripe with its own key. */
+export async function invite(env, session, f = fetch, ms = 8000) {
+  return dashboardHook(env, '/hooks/paid', { session }, f, ms);
+}
+
+/** Send Stripe ids to XpertInsight for its team Tasks board. */
+export async function notify(env, path, payload, f = fetch, ms = 4000) {
+  return dashboardHook(env, path, payload, f, ms);
 }
 
 /** What XpertInsight hears about for its Tasks board: a website build order (shows as "not started yet"), and failed
  *  payments and cancellations (to follow up). Every other event: nothing, as before. */
+export const LIVE_AGAIN = ['customer.subscription.updated', 'customer.subscription.resumed'];
 export function tasksFor(ev) {
   const o = (ev && ev.data && ev.data.object) || {};
   if (ev.type === 'checkout.session.completed' && (o.metadata || {}).kind === 'build' && !pendingCheckout(ev)) return [['/hooks/paid', { session: o.id }]];
   if (ev.type === 'invoice.payment_failed' || ev.type === 'customer.subscription.deleted') return [['/hooks/event', { id: ev.id, object: o.id }]];
+  // 2026-12-01 (Dashboards #94): a subscription that is live again reopens a locked dashboard. Hook only, no team email.
+  if (LIVE_AGAIN.includes(ev.type) && isId(o.id)) return [['/hooks/event', { id: ev.id, object: o.id }]];
   return [];
 }
 
-/** One key per email and outcome (Resend's Idempotency-Key, kept 24 hours): a Stripe retry or a repeated event for the same
- *  checkout never sends the same email twice. Checkout emails are keyed by the Checkout Session, others by the event. */
+/** Resend deduplicates the same key for 24 hours. Checkout emails are keyed by session and outcome, others by event. */
 export function mailKey(ev, who, m = {}) {
   const o = (ev && ev.data && ev.data.object) || {};
   const checkout = ev.type === 'checkout.session.completed' || ev.type === ASYNC_FAILED;
@@ -138,71 +209,165 @@ export function mailKey(ev, who, m = {}) {
  *  other 409 is NOT a success: answer 500 so Stripe tries again. */
 export async function alreadySent(res) {
   if (!res || res.status !== 409) return false;
-  const j = await res.clone().json().catch(() => ({}));
+  const j = await res.json().catch(() => ({}));
   const sent = !!j && j.name === 'invalid_idempotent_request';
   if (sent) console.log('Resend 409: this email was already accepted earlier, counted as sent'); // a trail to check in Resend's logs
   return sent;
 }
 
-const retryableMailStatus = (status) => status === 408 || status === 409 || status === 429 || status >= 500;
-
-export async function onRequestPost({ request, env, waitUntil }) {
-  const body = await request.text();
-  if (!(await verify(body, request.headers.get('stripe-signature'), String(env.STRIPE_WEBHOOK_SECRET || '').trim()))) return new Response('bad signature', { status: 400 });
-  let ev; try { ev = asPaid(JSON.parse(body)); } catch { return new Response('bad body', { status: 400 }); }
-  const notes = tasksFor(ev).map(([path, payload]) => notify(env, path, payload));
-  // Fire and forget: Cloudflare keeps the notes running after we answer (waitUntil); without it (tests) we wait for them.
-  const res = await handle(ev, env);
-  if (notes.length) { if (waitUntil) waitUntil(Promise.all(notes)); else await Promise.all(notes); }
-  return res;
+function retryableMailStatus(status) {
+  const authFailed = status === 401 || status === 403;
+  if (authFailed) console.log(`Stripe webhook: Resend rejected the API key (${status})`);
+  return authFailed || status === 408 || status === 409 || status === 429 || status >= 500;
 }
 
-async function handle(ev, env) {
-  const m = mail(ev);
-  // Trial and XpertRank for a website built elsewhere: XpertInsight sends the dashboard invite by itself (Suhen 2026-11-16,
-  // "Yes, automatic"). It asks Stripe about the session with its own key, so we only pass the id. Builds stay manual
-  // (no invite, same emails); tasksFor() only tells XpertInsight about them for its team Tasks board.
-  // Pending and failed payments only need a team email.
-  const kind = m && !m.pending && ev.type === 'checkout.session.completed' ? ((ev.data.object.metadata || {}).kind || '') : '';
-  let invited; // did XpertInsight send the dashboard invite? (the buyer's email says so)
-  // A free test code on a dashboard upgrade: XpertInsight still has to stop that plan after its first month.
-  if (['trial', 'xpertrank'].includes(kind) || (kind === 'upgrade' && m.free)) {
-    const r = await invite(env, ev.data.object.id);
-    invited = !!(r.ok || r.already);
-    m.next = kind === 'upgrade' ? m.next : r.ok ? `Done for you: ${r.invited} got their XpertInsight invite (${r.plan}). They set up their dashboard at /start/ and you get an email when it is ready. Next: choose their target keywords on the setup page.`
-      : r.already ? 'Their XpertInsight invite was already sent.'
-      : `The automatic XpertInsight invite did not go out (${r.why}). Send it on the setup page: "Let the client set it up" with ${r.plan || 'their plan'}.`;
-    if (m.free && ev.data.object.mode === 'subscription') m.next = (m.next ? m.next + ' ' : '') + (r.test ? 'Free code (founder\'s invite): this plan stops by itself after 14 days, so they are never charged.' : `Free code: please check in Stripe that this plan is set to cancel after 14 days${r.testError ? ` (${r.testError})` : ''}.`);
+const MAIL_TIMEOUT = 4000;
+const FORESIGHT_HOOK_TIMEOUT = 5000;
+const FORESIGHT_DEADLINE = FORESIGHT_HOOK_TIMEOUT + MAIL_TIMEOUT;
+const REPEAT_MAIL_AGE = 23 * 60 * 60 * 1000;
+const MAIL_RECORD_TTL = 4 * 24 * 60 * 60; // Covers Stripe's three-day automatic retry window.
+
+async function sendMail(env, key, body, ms) {
+  const signal = AbortSignal.timeout(ms);
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': key },
+    body: JSON.stringify({ from: FROM, ...body }),
+    signal,
+  });
+  const sent = res.ok || await alreadySent(res);
+  if (signal.aborted) throw signal.reason;
+  return { sent, status: res.status };
+}
+
+async function attemptMail(ev, env, m, who, body, ms) {
+  let result;
+  try {
+    result = await sendMail(env, mailKey(ev, who, m), body, ms);
+  } catch { return false; }
+  if (result.sent) return true;
+  const { status } = result;
+  if (retryableMailStatus(status) || (who === 'team' && status < 400)) return false;
+  if (who === 'team') {
+    const checkout = ev.type === 'checkout.session.completed' || ev.type === ASYNC_FAILED;
+    console.log(`Team email not sent (${status}) for ${checkout ? ev.data.object.id : ev.id}: check Stripe`);
+  } else {
+    console.log(`Buyer email not sent (${status}) for ${ev.data.object.id}: send it by hand`);
   }
-  // XpertForesight (Suhen 2026-11-17, ready to sell): XpertInsight makes the account, sends the welcome email and emails
-  // our team itself (finish() in its lib/fscheckout.js). We only pass the session on, in case the buyer closed the page
-  // before it came back from Stripe, and send no second email.
-  if (kind === 'foresight') { const r = await invite(env, ev.data.object.id); if (r.ok || r.already) return new Response('ok'); m.next = `XpertForesight did not confirm this order (${r.why || 'no answer'}). Open the XpertForesight team page and check the customer's plan.`; }
-  if (!m) return new Response('ok');
+  return true;
+}
+
+async function sendOrderMails(ev, env, m, timeout) {
   if (!env.RESEND_API_KEY) {
     console.log('Stripe webhook: RESEND_API_KEY is missing');
     return new Response('mail not configured', { status: 500 });
   }
-  const html = paymentMail(ev, m);
-  let r;
+  const to = env.CONTACT_TO || TO;
+  const team = attemptMail(ev, env, m, 'team', {
+    to: [to], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject,
+    text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html: paymentMail(ev, m),
+  }, timeout);
+  const o = ev.data.object;
+  const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(o, new Date((o.created ?? ev.created) * 1000)) : null;
+  // Both emails can start immediately. Their separate keys let Resend deduplicate each retry.
+  const buyer = !om || attemptMail(ev, env, m, 'buyer', {
+    to: [om.to], reply_to: to, subject: om.subject, text: om.text, html: om.html,
+  }, timeout);
+  const [teamDone, buyerDone] = await Promise.all([team, buyer]);
+  if (!teamDone) return new Response('mail failed', { status: 500 });
+  if (!buyerDone) return new Response('buyer mail failed', { status: 500 });
+  return new Response('ok');
+}
+
+const dashboardRetry = () => new Response('dashboard retry', { status: 500 });
+const retryNote = (action) => `If the dashboard hook could not be reached for ${action}, check the /hooks Bypass. Stripe will retry temporary issues automatically.`;
+const malformedEvent = () => {
+  console.log('Stripe webhook: ignored a malformed signed event');
+  return new Response('ok');
+};
+
+// An absent record allows email retries. Bound the lookup so KV cannot use up the mail deadline.
+async function mailWasHandled(kv, key) {
+  let timer;
   try {
-    r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'team', m) }, body: JSON.stringify({ from: FROM, to: [env.CONTACT_TO || TO], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject, text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html }) });
-  } catch { return new Response('mail failed', { status: 500 }); }
-  if (!r.ok && !(await alreadySent(r))) {
-    if (r.status < 400 || retryableMailStatus(r.status)) return new Response('mail failed', { status: 500 });
-    const checkout = ev.type === 'checkout.session.completed' || ev.type === ASYNC_FAILED;
-    const id = checkout ? ev.data?.object?.id || ev.id : ev.id;
-    console.log(`Team email not sent (${r.status}) for ${id}: check Stripe`);
+    const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('KV lookup timeout')), 250); });
+    return await Promise.race([kv.get(key), limit]) === '1';
+  } catch {
+    console.log('Stripe webhook: could not read email retry state');
+    return false;
+  } finally {
+    clearTimeout(timer);
   }
-  // Try the team email first. A permanent team email error still lets the buyer get their email.
-  const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(ev.data.object, { invited }) : null;
-  if (om) {
-    // Stripe retries temporary failures. The same email keys let Resend skip any email it already accepted.
-    let b; try { b = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': mailKey(ev, 'buyer', m) }, body: JSON.stringify({ from: FROM, to: [om.to], reply_to: env.CONTACT_TO || TO, subject: om.subject, text: om.text, html: om.html }) }); } catch { return new Response('buyer mail failed', { status: 500 }); }
-    if (!b.ok && !(await alreadySent(b))) {
-      if (retryableMailStatus(b.status)) return new Response('buyer mail failed', { status: 500 });
-      console.log(`Buyer email not sent (${b.status}) for ${ev.data.object.id}: send it by hand`); // a permanent error: retrying won't help
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
+  const body = await request.text();
+  if (!(await verify(body, request.headers.get('stripe-signature'), String(env.STRIPE_WEBHOOK_SECRET || '').trim()))) return new Response('bad signature', { status: 400 });
+  let event;
+  try { event = JSON.parse(body); } catch { return malformedEvent(); }
+  if (!validEvent(event)) return malformedEvent();
+  const ev = asPaid(event);
+  const tasks = tasksFor(ev);
+  const followUps = tasks.length ? Promise.all(tasks.map(([path, payload]) => notify(env, path, payload))) : undefined;
+  return handle(ev, env, followUps, waitUntil);
+}
+
+async function handle(ev, env, followUps, waitUntil) {
+  const m = mail(ev);
+  if (!m) {
+    // No email for this event (e.g. a subscription live again): still finish its dashboard follow-up, same retry contract.
+    if (!followUps) return new Response('ok');
+    const results = await followUps;
+    return results.some((result) => result.retry) ? new Response('hook retry', { status: 500 }) : new Response('ok');
+  }
+  const o = ev.data.object;
+  const kind = !m.pending && ev.type === 'checkout.session.completed' ? o.metadata.kind : '';
+  let hook;
+  let deadline = Infinity;
+  if (kind === 'foresight') {
+    // The dashboard owns Foresight emails when setup succeeds. Reserve time for our fallback alert.
+    deadline = performance.now() + FORESIGHT_DEADLINE;
+    hook = await invite(env, o.id, fetch, FORESIGHT_HOOK_TIMEOUT);
+    if (hook.confirmed) return new Response('ok');
+    m.next = `${retryNote('XpertForesight setup')} Open the XpertForesight team page to check the customer's plan.`;
+  } else {
+    const freeUpgrade = kind === 'upgrade' && m.free;
+    // 2026-12-01 (agreed with the Dashboards manager): every dashboard upgrade, paid or free, goes to /hooks/paid so the
+    // dashboard finishes it on the server even when the buyer closes the tab (free ones also get their 14-day stop).
+    if (['trial', 'xpertrank', 'insight', 'upgrade'].includes(kind)) {
+      hook = invite(env, o.id);
+      m.next = kind === 'upgrade'
+        ? `${m.next} ${retryNote(freeUpgrade ? 'XpertInsight free-plan setup' : 'XpertInsight plan change')}`
+        : `${retryNote('automatic XpertInsight invite')} Check the customer's setup before sending an invite by hand.`;
+      if (kind !== 'insight' && m.free && o.mode === 'subscription') {
+        m.next += ' Free code: check in Stripe that this plan is set to cancel after 14 days.';
+      }
     }
   }
-  return new Response('ok');
+  if (followUps) m.next += ` ${retryNote('XpertInsight follow-up')}`;
+
+  const kv = (hook || followUps) && env.CHAT_KV;
+  const key = `sx-webhook-mail:${ev.livemode ? 'live' : 'test'}:${ev.id}`;
+  const skipMail = kv && Date.now() - ev.created * 1000 > REPEAT_MAIL_AGE && await mailWasHandled(kv, key);
+  let emails;
+  if (skipMail) {
+    console.log('Stripe webhook: skipped repeat emails for a hook-only retry older than 23 hours');
+    emails = new Response('ok');
+  } else {
+    const timeout = Math.min(MAIL_TIMEOUT, Math.floor(deadline - performance.now()));
+    emails = timeout > 0 ? sendOrderMails(ev, env, m, timeout) : new Response('mail failed', { status: 500 });
+  }
+
+  const [res, inviteResult, followUpResults] = await Promise.all([emails, hook, followUps]);
+  const retryHook = inviteResult?.retry || followUpResults?.some((result) => result.retry);
+  if (!res.ok || !retryHook) return res;
+  if (kv && !skipMail) {
+    // Keep only a completion marker when every email has reached a final outcome and the hook alone needs a retry.
+    const record = kv.put(key, '1', { expirationTtl: MAIL_RECORD_TTL }).catch(() => {
+      console.log('Stripe webhook: could not write email retry state');
+    });
+    if (waitUntil) waitUntil(record);
+    else await record;
+  }
+  return dashboardRetry();
 }
