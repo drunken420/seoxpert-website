@@ -35,6 +35,21 @@
     "/ai-website-builder",
     "/ai-website-builder/",
     "/2025",
-    "/2025/*"
+    "/2025/*",
+    "/support",
+    "/support/",
+    "/press",
+    "/press/",
+    "/customer-stories",
+    "/customer-stories/",
+    "/lead-capture/contact-us",
+    "/lead-capture/contact-us/",
+    "/lead-capture/pricing",
+    "/lead-capture/pricing/",
+    "/lead-capture/services",
+    "/lead-capture/services/",
+    "/services-cat/marketing",
+    "/services-cat/marketing/",
+    "/blog/page/*"
   ]
 }
