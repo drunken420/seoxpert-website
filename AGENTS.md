@@ -1,120 +1,98 @@
 # SEOXpert website (seoxpert.my)
 
-History and long details: [docs/agents-history.md](docs/agents-history.md) (read it before changing an area it covers).
+Read this file and [relevant history](docs/agents-history.md) before edits. Date new decisions here.
 
-## Shared SEOXpert rules (the same in every SEOXpert repo)
+## Shared rules
+Sync shared edits with `C:\Websites\seoxpert\business\AGENTS.md` and all SEOXpert repos. Repo rules win.
+- Use plain words and one summary. Give one step per message with exact clicks or text and what to expect.
+- Clarify vague feedback using Suhen's question rules.
+- Ask before deleting, overwriting, first push, merges, deploys, DNS, Stripe or Cloudflare changes.
+- For approval, send a live pages.dev preview and pictures.
+- Git: `drunken420` <`350644280+drunken420@users.noreply.github.com`>.
+- Each change needs a new branch, PR and passing tests. `main` deploys to Cloudflare Pages. Check logs if stale.
+- Only the owning manager thread merges, and only after Suhen's literal 'go live'
+- Ask before price changes. Match `src/data/packages.ts` to xpertinsight's `lib/prices.js`.
 
-Copied from the workspace file `C:\Websites\seoxpert\business\AGENTS.md` (Suhen 2026-11-26), which also has the tech stack, secrets, code protection, SEO and design rules. If you change a shared rule, change it there and in every repo. When a rule for this repo (further down) disagrees with a shared rule, the repo rule wins.
+### Wording
+See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
+- Use product names often in copy, kickers and visuals. Never say "XpertCare" or call XpertCore an "AI website builder".
+- Never say "ready-made", "unhackable" or "100% secure". Use "no admin login" only for sites we build and manage.
+- Sign customer emails "The Founder, SEOXpert". Don't name outside tools to customers.
+- Use English except on the approved Malay privacy page. Ban the old phone number and Ara Damansara address.
+- Use `[PLACEHOLDER]` and ask for missing clients, reviews, results, stats or prices. Mark drafts `[DRAFT]`.
+- Call demos "example". Never invent demo numbers. Site tests ban "made up", "made-up", "fictional" and "not a real business". Say "Real numbers only" for our figures.
+- Never promise rankings or page 1. Use the exact refund promise. "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."
 
-### How to work with Suhen
-- Beginner with code, servers and the command line. Windows PC, Malaysia.
-- Explain simply, in small chunks. One step per message when he must do something: say exactly what to click or type and what he should see.
-- One short question at a time, only when it matters. Vague feedback: ask one question first.
-- Summarise in one place; don't land many things at once.
-- **Ask before anything hard to undo:** deleting, overwriting, first push, merging, deploys, DNS, Stripe or Cloudflare settings.
-- For approvals: send a live preview link (pages.dev) and pictures, never only a pull request.
-- Git identity: `drunken420` / `350644280+drunken420@users.noreply.github.com`.
+### Tests
+- Preview with `npm run dev` at http://localhost:4321.
+- Run `npm test` to build and check all pages. Require "0 problem(s)". Run `STRICT=1 npm test` before go-live to reject placeholders.
+- Debug only: `OBFUSCATE=off npm run build`.
+- Tests reject source maps, unobfuscated scripts, broken links, duplicate IDs and bad title or description lengths. Add a check for each new bug type in `scripts/check-site.mjs`.
+- `scripts/check-contrast.mjs` checks all pages in headless Chrome. Require WCAG AA on `.dark` and `.pshort` against the lightest colour (4.5:1, large text 3:1). Add surfaces to `SURFACES`. Find Chrome via `CHROME_PATH`, standard installs or Playwright cache. Fail CI and warn locally if absent.
+- Before previews, check changed pages at 360, 390, 768 and ~1366px. Save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
+- After go-live, check live pages and report coverage.
 
-### Releases
-- Every change = new branch + pull request; tests must pass (see "How to test").
-- **Never merge to `main` without Suhen saying "go live".** `main` auto-deploys to Cloudflare Pages.
-- Never change a price without asking. Keep seoxpert-site `src/data/packages.ts` and xpertinsight `lib/prices.js` matching.
-- Read this whole file before changing anything; record each new decision in it with the date.
+## Products
+- Host only our builds with XpertRank or the build offer. Say "high speed cloud hosting included". Exclude Trial.
+- Use `src/data/packages.ts` for prices/terms. Match limits/prices in dashboard `lib/plans.js` and `lib/fsplans.js`. Hide Xplorer and other hidden tiers.
+- Use RM by default and for HTML, metadata, schema, bots and AI ranking file. Use `px` or price tokens, or `fmt` for text. Use HTML-only `sx-cc`, then timezone, for USD abroad. Saved choice wins. Send shown currency to chat and checkout.
+- Launch ends 31 January 2027. Show plain "From 1 February 2027: RMx" (also USD). Rebuild from 1 February, retain browser fallback and drop picker offer row.
+- On the 20th eligible XpertRank signup on our builds, set `rankFull = true` and rebuild. Label its launch prices with the first-20 limit. Use `rankLaunch()` and `rankNote()`, never `offerOn()`.
+- Launch builds get 6 hosting months from launch. Starter gets 1 month of Basic, Business 2 of Basic and Growth 4 of Plus. Say "free months of XpertRank". Never make XpertRank sound free for a year. After expiry, charge only if clients opt in. Remind clients 14 and 3 days before and on expiry. Say XpertRank is included in a banner without boxes. Show months on cards.
+- Suhen ruled out a fourth build package. Build totals with posts are 7, 15 and 30 pages. Keep six `packages.ts` extras (14 days of fixes), upgrade lines and Starter/Basic stars across price sets and currencies. Omit "once" from prices.
+- XpertForge builds sites. XpertRank does expert SEO for any site. Ban "monthly care", its old name and "who you serve". Say "highly rankable content". Check and fix issues every few days. Put speed work under website development.
+- Lead with weekly Google and AI keyword tracking. Basic gets 10 keywords and 2 monthly edits, Plus 20 and 4, Pro 30 and 6, Elite 50 and 10. Use taglines "Essential SEO", "Growth SEO", "Competitive SEO" and "Market-leading SEO". Keep core features on all plans. Plus and up get competitor tracking. Grey out and lock missing features.
+- Say "XpertRadar Standard", "XpertRadar Priority" and "XpertRadar Live". Never say "slow, medium or instant". Yearly XpertRank gives 12 months for the price of 10.
+- Sites built elsewhere use `rmOther` and `usdOther` without offer or hosting. Reserve the exact promise and badge for paid XpertRank on our builds.
+- In the picker, Starter takes Basic, Business takes Basic or Plus, and Growth takes any plan through Elite. Use "Add XpertRank, our expert SEO service" and "No SEO plan". Keep "I already have a website", the highlights and "Get a quote".
+- Trial costs RM25/US$5 for 14 days, five keywords and a 20-page audit. Put it between XpertRank and dashboard cards, outside the picker. Credit it on the first monthly or yearly payment in Your plan without a deadline.
+- XpertCore is our team-only AI SEO advisor. Keep its kicker and `/ai-website-builder/` redirect to `/ai-seo-advisor/`. Keep XpertLab at `/demos/`. XpertAdvice is only a menu and breadcrumb label. Keep `/blog/` and title "Website design and SEO guides".
+- Use Malaysia in titles, H1s and copy. Name Kuala Lumpur, Selangor and Petaling Jaya. Say based in Malaysia, remote worldwide. Other places belong on the XpertLab globe only. Never invent addresses.
+- Keep `/llms.txt`. Say "AI ranking file" in copy.
+- Get Suhen's preview OK for big changes or new designs. Use purple #7B18C1. Never redraw `src/fragments/logo.svg` or `icon.svg`.
 
-### Wording rules (full list in `C:\Websites\seoxpert\business\HANDOVER.md` section 3)
-- Product names: XpertForge, XpertRank, XpertInsight, XpertRecap, XpertForesight, XpertCore. Never "XpertCare". Never call XpertCore an "AI website builder".
-- Never "ready-made"; never "unhackable" / "100% secure"; "no admin login" only for sites we build **and manage**.
-- Customer emails signed "The Founder, SEOXpert". Never name outside tools (Ubersuggest, DataForSEO, the AI provider) to customers.
-- Never use the old phone number or the Ara Damansara address. English only.
-- Never invent clients, reviews, results or prices: use `[PLACEHOLDER]` and ask.
-- Examples are called "example" (e.g. "example dashboard", "an example bakery"). Never say "made up", "made-up", "fictional" or "not a real business" anywhere on the website (Suhen 2026-11-30: "dont say made up business or not real anywhere on the website or dashboard or presentation just say example dashboard"). For our own real numbers say "Real numbers only" (Suhen picked it on a card). `npm test` fails on these words.
-- Never promise rankings. The only exception is the exact money-back promise: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."
+## SEO and copy
+- Use "website design" and "website maintenance" in relevant titles, H1s, URLs and descriptions. Target Malaysian company terms on Home, design on `/website-design/`, services and expert terms on `/seo-services-malaysia/` and its `#seo-expert`. Link package, price and optimisation terms to `/seo-packages-malaysia/`. Qualify its from-price in the description only.
+- Keep "Get (your business) named in ChatGPT, Gemini, Perplexity and Google AI answers".
+- Leave the maintenance page, `/packages/` and price/packages guides alone until about 10 Dec 2026.
+- Use one H1, 20–65 character titles and 70–170 character descriptions. Answer first, use question H2s and match schema to copy. Add pages to menu, footer, `Related.astro`, copy, `llms.txt.ts` and keyword `footLines`. Put redirects in `_redirects` and `_routes.json` exclusions (100 max). Redirect `/2025/*` to `/blog/`.
+- Keep "Build your website", "Grow it", Explore, FAQ, mobile Company (About and FAQ) and one fixed phone Contact button. Ban menu labels "Monthly care", "AI builder" and "Website building".
+- Date go-live edits in `src/data/updated.ts`. Sync schema/sitemap. Show "Updated <date>". Date case studies in copy.
+- Match FAQ picks to exact wording. Use true, finished answers in schema (only Home's ten on Home). Update AI ranking facts. Add guides atop `blog.ts` with Malaysia terms and links to the four SEO pages.
+- Keep "At a glance" art except on legal pages. Rerun `make-pics.cjs` on text, title or heading changes. No prices in art. Compare builds in HTML.
+- Case studies need permission, real numbers and dates. SEOXpert uses all-country Search Console, never Google Malaysia or Analytics visitor totals. Label Rank Guard "Example" and refresh its still on edits.
+- Include XpertInsight in every XpertRank plan and XpertRecap as a six-page monthly PDF. No separate sales on the showcase or Suite. Use Example Bakery with `data-nosnippet` and no sample captions. Match demo/PDF to dashboard. Keep shots uncropped, phone ranges real and team, plan and test labels hidden.
+- Sell XpertForesight separately in early access without a refund promise. Never name XpertAutopilot, hidden tiers, data or AI providers or competing paid tools. Mark Plus "Recommended" without popularity claims. Omit `data-pk` and use one MYR Offer per plan.
+- Use one Suite per relevant page. It's Home's only price summary. Get Suite prices and launch terms only from `packages.ts`. Omit self-links, XpertInsight prices and buy buttons, and "the other dashboard website". Use `Trio.astro` only on Home and About.
+- Claim real features only. Optimise custom builds for SEO and AI from day one. Claim security only on sites we build and manage. No security numbers.
+- Quote web apps by scope. Omit prices and timelines. Never offer App Store or Play Store apps.
+- Say XpertStocks offers free Bursa Malaysia tools and education. Never give tips. Match `Work.astro`, the web app page and Home's Our work panel.
 
-### How to test
-| Command | What it does |
-|---|---|
-| `npm run dev` | Local preview at http://localhost:4321 |
-| `npm test` | Builds the site and checks every page. Must end with "0 problem(s)" |
-| `STRICT=1 npm test` | Same, and also fails on leftover placeholders. Run before going live |
-| `OBFUSCATE=off npm run build` | Readable build for debugging only |
+## Terms and privacy
+- Reuse `buyer`, `terms`, `offer` and `trial` throughout. From client details, usual build times are 1–2 weeks for Starter/Business and 2–4 for Growth. Never promise these times. Revisions usually take 2–3 working days. Agree bigger schedules up front. Email within one working day of payment.
+- Clients own content, data and domain. Guide domain purchase or transfer at their cost. Keep hosting through expiry, then only on our builds with paid XpertRank. Hand over the site or app and guide migration at client cost. Clients choose their editor. Never promise a CMS, editing dashboard, admin panel or edit login. Run `edit-promises.mjs` only at build time.
+- Builds and Trials never renew. Plans renew monthly or yearly and run through paid time after cancellation. Cancel in Your plan or email for payment links. Sync terms/refunds per history. Claim XpertRank refunds by email within 14 days after month one. Verify ranks and issue within 7 working days plus processing.
+- Paid XpertInsight or XpertRank on the same email gets 20% off XpertForesight on the next public signup payment or first Your plan payment unless Trial credit applies first. Omit discount duration. Keep eligible public codes. Hide the signed-in code box with credit or discount.
+- Sync `/privacy/` and `/privasi/` same day. Keep hreflang and lang. Name and link Google Analytics only. Keep consent pending Suhen. Disclose actual data including pending and failed orders.
+- Keep enquiries and chats 2 years, client files through the relationship plus 2 years and analytics up to 14 months. Analytics cookies last up to 2 years and `sx-cc` 30 days. See history for other retention.
+- Delete dashboard data by hand within 30 days of request or 90 days of plan end, sooner if asked. Remove backups and version history within 90 more days. We and the provider keep legally required payment records (7 years for tax). Never promise faster or automatic deletion.
+- Keep legal links, shared config and art-free heroes. Keep drafts until approval. Use English UI on `/privasi/`. Keep "This is not legal advice. A lawyer can check it."
 
-- `npm test` fails on a source map, an unobfuscated script, a broken link, a repeated id, or a title/description outside the limits.
-- `npm test` also runs `scripts/check-contrast.mjs` (2026-11-30, after Suhen: "its hard to read this layer"): every page opens in headless Chrome (no npm package; `CHROME_PATH`, the usual install places or the Playwright cache) and all text on a dark band (`.dark`, `.pshort`) must reach WCAG AA (4.5:1, large text 3:1) against the band's lightest colour. No Chrome: it fails on CI and only warns on a PC. A new dark surface needs adding to `SURFACES` there.
-- Every new kind of bug gets a permanent check in `scripts/check-site.mjs`.
-- Before sending a preview: look at the changed pages at phone (390, 360), tablet (768) and desktop (~1366) widths; save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
-- After go-live: check the live pages yourself, then tell Suhen what is live and what was not checked.
+## Checkout and build
+- Store secrets only in `.env`, `.dev.vars` or Cloudflare. Never print secrets or commit them or `ALERT_TO`. No live Stripe keys on previews. Require live key and readiness for production pay buttons. Show contact otherwise.
+- Price on the server from `packages.ts`. Sell fully prepaid builds, Trial and XpertRank for sites built elsewhere. Start XpertRank on our builds by team link after launch. Collect name, company and website (optional for builds).
+- Allow codes only for Trial and XpertRank. Free codes are product-scoped 14-day invites. Skip cards when zero is due.
+- Reject foreign origins and verify webhooks. Fulfil only paid, `no_payment_required` or async success. Notify only the team on pending or failed bank payments. Subscribe to completion, both async events, failed renewal and cancellation. Use FPX/GrabPay only for one-time RM.
+- Keep `/paid/` noindex and off sitemap. Say "as soon as your payment is confirmed". Never say paid, booked or started.
+- Key Resend by session and outcome. Only `invalid_idempotent_request` counts as sent. Retry missing credentials, transient errors and other 409s. Log permanent errors. Try buyer mail if team mail fails. Redact Stripe logs, return generic errors and Bcc `ALERT_TO`.
+- Auto-invite Trial and XpertRank buyers. Forward build sessions, failed renewals and cancellations without blocking. Builds stay manual without invites. The dashboard verifies Stripe, needs hook bypass and owns Foresight emails. Fall back if forwarding fails.
+- Order emails (`functions/api/order-mail.js`) stay DRAFT until Suhen approves the email gallery. Keep separate client layouts and one team layout (MYT, test ribbon, PNGs). Ban SVGs and negative margins. Free invites omit personal names and founder note. Omit refund promises and mention hosting only for our builds.
+- Hide WhatsApp until set. Keep email/chat, `NEEDS`, spam checks, limits, Reply-To and visitor copy. Load GA4 only if set, after the page shows. Skip Tag Manager. Track clicks.
+- Chat uses approved rules, packages, AI ranking file and FAQ only. Sync `chat-ai.js` hard rules with this file. Chat may quote XpertForesight prices and only the join-page cancelling sentence.
+- Cap AI at 30 answers per visitor per hour and `CHAT_DAILY` (default 500) per site per day. Previews need their own `ANTHROPIC_API_KEY`. Validate replies and fall back to FAQ when off or on error. Allow only our links and safe email. Keep scrolling chips, IPv6 /64 limits and lead mail. Mock tests. Paid test `node scripts/chat-eval.mjs <site url>`.
+- Sync CSP and safety headers in `_headers` and middleware. Try script CSP Report-Only. Extend `security.txt` before 18 Nov 2027. No Astro downgrade for a build-only audit fix.
+- Squash output only. Keep content, markup, links and schema. Use `/f/` for fonts. Then obfuscate our scripts in FULL and all animations in LIGHT. Exclude vendor, `land.js`, inline scripts and page/SEO content. Use unique prefixes and a fixed seed. Keep top-level names, properties, JS URLs and CSS classes. No source maps. Version plain `/js/` paths after build.
 
-## Hard rules
-- The shared rules also cover testimonials and stats. Mark draft copy `[DRAFT]`.
-- Hosting is included only for our builds with XpertRank or the build offer. Say "high speed cloud hosting included". No Trial hosting.
-- Prices/terms only from `src/data/packages.ts`. Match dashboard limits/prices (`lib/plans.js`, `lib/fsplans.js`). Never show Xplorer or hidden tiers.
-- RM first and for HTML, metadata, schema, bots and AI ranking file. Use `px`/price tokens or `fmt`. USD abroad via HTML-only `sx-cc`, then timezone; saved switch wins. Send shown currency to chat/checkout.
-- Launch ends 31 January 2027. Show plain "From 1 February 2027: RMx" (USD too). Rebuild from 1 February; keep browser fallback and drop picker offer row.
-- On eligible built-by-us XpertRank client 20, set `rankFull = true` and rebuild. Label all XpertRank launch prices with limit. Use `rankLaunch()`/`rankNote()`, never `offerOn()`.
-- Launch builds get 6 months hosting from launch and Starter/Business/Growth get 1 Basic/2 Basic/4 Plus months. Say "free months of XpertRank"; opt-in after expiry, reminders 14/3/0 days before. Box-free banner; months on cards.
-- Build totals incl. posts 7/15/30. Keep six extras in packages.ts (14 days of fixes), upgrade lines and Starter/Basic stars in both price sets/currencies. No "once" in prices.
-- XpertForge builds sites. XpertRank is expert SEO for any site; never "monthly care", its old name or "who you serve". Say "highly rankable content". Check/fix every few days; speed belongs to development.
-- Basic/Plus/Pro/Elite: lead with 10/20/30/50 Google/AI keywords, tracked weekly; 2/4/6/10 monthly edits. Keep core features, competitors Plus+, grey locks. XpertRadar Standard/Priority/Live. Yearly 12 for 10.
-- Other sites use `rmOther`/`usdOther`, no offer, hosting or promise. Exact promise/badge only for paid XpertRank on our builds. Picker: Basic/Plus/Elite caps, own-site toggle, highlights, quote link. Never promise page 1.
-- Trial: RM25/US$5, 14 days, 5 keywords, 20-page audit. Below care cards, dashboard card beneath; omit from picker. Paid credit on first monthly/yearly payment from Your plan, no deadline.
-- XpertCore is our own AI SEO advisor, team use only. Keep kicker and builder→advisor redirect. XpertLab `/demos/`; XpertAdvice menu/breadcrumb only.
-- Malaysia in titles/H1s/copy; name Kuala Lumpur, Selangor and Petaling Jaya. Based in Malaysia, remote worldwide. No other places or invented address; only XpertLab globe labels world landmarks/cities.
-- Keep `/llms.txt` at that URL. In visible copy say "AI ranking file". English only, with the approved Malay privacy page as the exception.
-- Preview and get Suhen’s yes before new designs/big changes. Purple #7B18C1. Never redraw `src/fragments/logo.svg` or `icon.svg`.
-
-## SEO and content
-- Use "website design"/"website maintenance" in relevant title/H1/URL/description. Home owns Malaysia company query; `/website-design/` design, `/seo-services-malaysia/` services and `#seo-expert`. Link costs to `/seo-packages-malaysia/` for packages/price/optimisation terms; qualify from-price in description only.
-- One H1, title 20–65 chars, description 70–170, answer first, question H2s, schema matches copy. Add pages to menu/footer, `Related.astro`, in-copy links, `llms.txt.ts`, keyword `footLines`. Redirects in `_redirects` + `_routes.json` exclusions (100 max). `/2025/*` → `/blog/`.
-- Keep "Build your website", "Grow it", Explore, FAQ, mobile Company (About, FAQ) and one fixed phone Contact button. No "Monthly care", "AI builder" or "Website building" menu label.
-- Page dates: real go-live edits in `src/data/updated.ts`. Sync schema/sitemap; date case studies in copy. Keep the visible 'Updated <date>' lines on pages (Suhen 2026-11-30, '1a').
-- FAQ picks match exact text; schema only true, finished answers (Home uses its ten). Update AI ranking facts. New guides atop `blog.ts`, Malaysia terms and links to four SEO pages.
-- Keep "At a glance" art except on legal pages. Rerun `make-pics.cjs` on text/title/heading changes. No prices in art. Build comparison uses HTML.
-- Case studies need permission, real numbers and dates. SEOXpert uses all-country Search Console, never Google Malaysia or Analytics visitor totals. Rank Guard says "Example"; refresh its still on changes.
-- XpertInsight included with every XpertRank plan; XpertRecap six-page monthly PDF. No stand-alone sales on showcase/Suite. Example Bakery, no sample captions; `data-nosnippet`, match demo/PDF to dashboard. Uncropped shots, real phone ranges, no team/plan/test labels.
-- XpertForesight is separate, early access, no refund promise. Never mention XpertAutopilot, hidden tiers, data/AI providers or competing paid tools. Plus "Recommended", no popularity claims. No `data-pk` on its cards; one MYR Offer per plan.
-- One Suite per relevant page, Home’s only price summary. Data prices/launch terms only; no self-links or XpertInsight price/buy buttons. Trio only Home/About.
-- Claim only real features. Custom SEO/AI builds from day one; security for sites we build/manage, no security numbers. Web apps only, quote by scope. XpertStocks: free Bursa tools/education, never tips.
-
-## Buyer terms and privacy
-
-- Share `buyer`/`terms`/`offer`/`trial` across surfaces. From client details: Starter/Business 1–2 weeks, Growth 2–4, revisions usually 2–3 working days. Agree bigger schedules up front. Email within one working day of payment.
-- Clients own content/data/domain and pay for domain; guide purchase/transfer. Keep included hosting through expiry, then include only on our builds with paid XpertRank. Hand over site/app and guide migration at their cost. Client chooses editor. Never promise CMS/editing dashboard/admin panel/edit login. `edit-promises.mjs` build-only.
-- Builds/Trials never renew. Plans renew monthly/yearly and run through paid time after cancellation. Cancel in Your plan or email for payment links. Sync terms/refunds per history. Claim by email within 14 days after month one; verify ranks, issue within 7 working days plus provider processing.
-- Same-email paid XpertInsight/XpertRank gets 20% XpertForesight off next public-signup payment or first in Your plan unless Trial credit applies first. Never say how long. Keep eligible public codes; hide signed-in code box with credit/discount.
-- Sync `/privacy/` and `/privasi/` same day; keep hreflang/lang. Name/link Google Analytics only. Keep consent pending Suhen; update actual data disclosures incl. pending/failed orders. Follow retention in history. Manual deletion within 30 days on request or 90 after plan ends; backups/history within 90 more. Keep legally required payment records. Never promise faster/automatic deletion.
-- Legal pages: preserve links, drafts until approval, shared config, art-free hero, English UI labels on Malay.
-
-## Safety, checkout and build
-- Secrets only in `.env`/`.dev.vars` or Cloudflare secrets. Never print/commit secrets or use live Stripe keys on previews. Production pay buttons require live key and readiness; otherwise use contact. Never commit `ALERT_TO`.
-- Server prices from packages.ts. Sell full upfront builds, Trial and built-elsewhere XpertRank. For our builds, start XpertRank by team link after launch. Collect name/company/site (optional site for builds). Codes only for Trial/XpertRank. Free codes product-scoped, 14-day invites, no card if zero due.
-- Reject foreign origins and verify webhooks. Fulfil only paid, `no_payment_required` or async success. Pending/failed bank: team only. Subscribe to completion, both async events, renewal failure and cancellation. FPX/GrabPay one-time RM only. `/paid/` noindex, off sitemap; say "as soon as your payment is confirmed", never paid/booked/started.
-- Resend keys per session/outcome. Only `invalid_idempotent_request` counts as sent. Retry missing credentials, transient failures and other 409s. Log permanent errors; try buyer after team error. Redact Stripe logs, return generic error, Bcc `ALERT_TO`.
-- Auto-invite Trial/XpertRank. Forward build sessions (manual, no invite), failed renewals/cancellations without blocking. Dashboard verifies Stripe, needs hook bypass and owns Foresight emails; fallback on forwarding failure.
-- Separate client layouts, shared team layout (MYT, test ribbon, PNG). No SVG/negative margins. Free invites omit personal name/founder note; order emails omit refund promise, hosting only for our builds.
-- Hide WhatsApp until set. Preserve email/chat, `NEEDS`, spam checks, limits, Reply-To/visitor copy. GA4 only when configured, after page shows, no Tag Manager; track clicks.
-- Chat: approved rules, packages, AI ranking file and FAQ only. Validate, fall back to FAQ on off/error. Own links/safe email only. Keep scrolling chips, caps, IPv6 /64, lead mail. Mock tests.
-- Sync `_headers`/middleware CSP and safety headers. Try script CSP Report-Only. Extend security.txt before 18 Nov 2027. No Astro downgrade for build-only audit fix.
-- Squash output only; preserve content, markup, links and schema; fonts `/f/`. Obfuscate own scripts after squash: FULL everyday, LIGHT animation (including new). Exclude vendor, land.js, inline and page/SEO content. Unique prefixes, fixed seed; preserve top-level names, properties, JS URLs and CSS classes. No source maps. Version plain `/js/` paths after build.
-
-## Where things are
-- `src/config.ts` — site settings.
-- `src/layouts/Base.astro` — shared layout and SEO.
-- `src/pages/`, `src/fragments/home-*.html` — routes and homepage copy.
-- `src/components/`, `src/styles/` — shared UI and styles.
-- `src/data/`, `src/lib/` — data and helpers.
-- `functions/api/`, `functions/_middleware.js` — APIs and middleware.
-- `public/js/`, `public/vendor/` — JS and three.js.
-- `public/img/`, `public/work/` — media.
-- `public/_headers`, `_routes.json`, `_redirects` — Cloudflare rules.
-- `scripts/`, `astro.config.mjs` — build, tests and sitemap.
-
-## Speed rule
-
-- Pages work without 3D, Lighthouse mobile 95+. Phone 3D after touch/scroll, demos near view, pause on use, stills for reduced motion. Pause switch; videos in view only.
-- Preload Sora/Inter with matched fallbacks; remeasure `size-adjust` on heading font/weight edits. 640/900/1200 art, high-priority guide art, fresh filenames on refresh. Clip overflow, px sizing, 1200px menu, scale past 1920px.
-
-## Commands
-See [How to test](#how-to-test).
-
-## Releases (Suhen 2026-11-13)
-- Hand branches to "Review and approve all changes" to combine on latest main and send previews. Owning thread merges only after "go live". Check deploy logs if missing live.
+## Speed
+- Require Lighthouse mobile 95+ and working pages without 3D. Load phone 3D on touch or scroll and demos near view. Pause on interaction, keep a pause switch, use stills for reduced motion and play videos only in view.
+- Preload Sora/Inter with matched fallbacks. Remeasure `size-adjust` on heading font or weight changes. Use 640/900/1200px art. Prioritise guide art and rename refreshed art. Clip horizontal overflow, use px sizing, keep the 1200px menu breakpoint and scale past 1920px.
