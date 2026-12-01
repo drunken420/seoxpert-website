@@ -99,8 +99,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 }
 
 // Stripe webhook (functions/api/stripe-webhook.js, 2026-11-21): signed test events with a stand-in fetch, nothing leaves this PC.
-// Build orders go to /hooks/paid, failed payments and cancellations to /hooks/event (ids only), other events nowhere,
-// and a dashboard that is down or slow never changes the answer or the team email.
+// The dashboard hooks get Stripe ids only. Verify which replies ask Stripe to retry after the emails are sent.
 {
   const wh = await import('../functions/api/stripe-webhook.js');
   const { createHmac } = await import('node:crypto');
@@ -112,11 +111,13 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, payload: o.body, key: (o.headers || {})['Idempotency-Key'] });
       if (String(url).endsWith('/hooks/paid') || String(url).endsWith('/hooks/event')) {
         if (typeof insight === 'function') return insight(o);
-        if (insight === 'down') throw new Error('network down');
-        if (insight === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
-      if (String(url).includes('resend.com') && mailAnswer) { const k = mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length); if (k) return new Response(JSON.stringify({ name: k.name || '' }), { status: k.status || k }); }
+      if (String(url).includes('resend.com') && mailAnswer) {
+        const answer = await mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length);
+        if (answer instanceof Response) return answer;
+        if (answer) return Response.json({ name: answer.name || '' }, { status: answer.status || answer });
+      }
       return new Response('{}', { status: 200 });
     };
     console.log = (...args) => logs.push(args.join(' '));
@@ -132,9 +133,10 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   };
   const hooks = (r, p) => r.calls.filter((c) => c.url.endsWith(p));
   const mails = (r) => r.calls.filter((c) => c.url.includes('resend.com'));
-  const session = (kind, extra = {}) => ({ id: 'evt_s', type: 'checkout.session.completed', livemode: false, data: { object: { id: 'cs_test_1', mode: 'payment', amount_total: 79900, amount_subtotal: 79900, currency: 'myr', payment_status: 'paid', metadata: { kind, item: 'starter' }, customer_details: { email: 'buyer@example.com', name: 'Test' }, ...extra } } });
-  const failed = { id: 'evt_f', type: 'invoice.payment_failed', livemode: false, data: { object: { id: 'in_1', amount_due: 19900, currency: 'myr', customer_email: 'c@example.com', attempt_count: 1 } } };
-  const ended = { id: 'evt_d', type: 'customer.subscription.deleted', livemode: false, data: { object: { id: 'sub_1', customer: 'cus_1', metadata: { item: 'care:basic' } } } };
+  const created = Date.parse('2026-12-01T12:00:00Z') / 1000;
+  const session = (kind, extra = {}) => ({ id: 'evt_s', type: 'checkout.session.completed', livemode: false, created, data: { object: { id: 'cs_test_1', created, mode: 'payment', amount_total: 79900, amount_subtotal: 79900, currency: 'myr', payment_status: 'paid', metadata: { kind, item: 'starter' }, customer_details: { email: 'buyer@example.com', name: 'Test' }, ...extra } } });
+  const failed = { id: 'evt_f', type: 'invoice.payment_failed', livemode: false, created, data: { object: { id: 'in_1', amount_due: 19900, currency: 'myr', customer_email: 'c@example.com', attempt_count: 1 } } };
+  const ended = { id: 'evt_d', type: 'customer.subscription.deleted', livemode: false, created, data: { object: { id: 'sub_1', customer: 'cus_1', metadata: { item: 'care:basic' } } } };
   const want = (ok, msg) => { if (!ok) fail('stripe-webhook.js', msg); };
 
   const b = await run(session('build'));
@@ -143,10 +145,6 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   want(mails(b).length === 2, `a build order should still send the team email and the order email (sent ${mails(b).length})`);
   const bMail = mails(b)[0] && mails(b)[0].body.text || '';
   want(bMail.includes('Next: email them to start planning their website. It is paid in full.'), 'the build team email "Next" line changed');
-  for (const how of ['down', 'slow']) {
-    const r = await run(session('build'), how);
-    want(r.status === 200 && mails(r).length === 2, `a ${how} dashboard broke the build order (status ${r.status}, ${mails(r).length} emails)`);
-  }
   for (const [ev, name] of [[failed, 'failed payment'], [ended, 'cancellation']]) {
     const r = await run(ev);
     const h = hooks(r, '/hooks/event');
@@ -154,46 +152,109 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     want(h.length === 1 && h[0].body.id === ev.id && h[0].body.object === ev.data.object.id && Object.keys(h[0].body).length === 2, `a ${name} should send only {id, object} to /hooks/event once`);
     want(mails(r).length === 1, `a ${name} should still send one team email (sent ${mails(r).length})`);
     want(!hooks(r, '/hooks/paid').length, `a ${name} must not call /hooks/paid`);
-    const d = await run(ev, 'down');
-    want(d.status === 200 && mails(d).length === 1, `a ${name} with the dashboard down answered ${d.status}`);
-    // On Cloudflare the note runs after the answer (waitUntil)
-    const later = []; const w = await run(ev, 'ok', (p) => later.push(p));
-    want(w.status === 200 && later.length === 1, `a ${name} should hand its note to waitUntil`);
-    await Promise.all(later);
   }
-  // Other events keep their old behaviour: the Trial still invites through /hooks/paid, nothing goes to /hooks/event
-  const tr = await run(session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial:trial' } }));
+
+  const trialOrder = session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial:trial' } });
+  const tr = await run(trialOrder);
   want(hooks(tr, '/hooks/paid').length === 1 && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');
 
-  // The mock stalls until aborted, with a fallback response to keep this test bounded if the signal is missing.
+  const insightOrder = session('insight');
+  const xi = await run(insightOrder);
+  const insightHooks = hooks(xi, '/hooks/paid');
+  want(xi.status === 200 && insightHooks.length === 1 && insightHooks[0]?.url === 'https://insight.seoxpert.my/hooks/paid'
+    && JSON.stringify(insightHooks[0].body) === '{"session":"cs_test_1"}', 'a stand-alone XpertInsight order must post only its session id to XpertInsight /hooks/paid');
+  want(mails(xi).length === 1 && mails(xi)[0]?.body.subject.startsWith('New payment: A payment'), 'a stand-alone XpertInsight order must keep its existing team payment alert and send no website buyer email');
+  for (const free of [false, true]) {
+    const up = await run(session('upgrade', {
+      metadata: { kind: 'upgrade', item: 'basic' }, mode: 'subscription',
+      ...(free ? { amount_total: 0, payment_status: 'no_payment_required' } : {}),
+    }));
+    want(up.status === 200 && hooks(up, '/hooks/paid').length === 0 && hooks(up, '/hooks/event').length === 0,
+      `a ${free ? 'free' : 'paid'} upgrade must never be forwarded to the dashboard`);
+    want(mails(up).length === 2, 'an upgrade should still send the team and buyer emails');
+  }
+
+  // Exercise real aborts quickly, with a fallback if the signal is missing.
   let aborted = false;
   const stalled = ({ signal }) => new Promise((resolve, reject) => {
-    const fallback = setTimeout(() => resolve(Response.json({ ok: false }, { status: 503 })), 250);
+    const fallback = setTimeout(() => resolve(Response.json({ ok: true })), 250);
     signal?.addEventListener('abort', () => {
       clearTimeout(fallback);
       aborted = true;
       reject(signal.reason);
     }, { once: true });
   });
-  await wh.invite({}, 'cs_test_1', (_, options) => stalled(options), 20);
-  want(aborted, 'invite should abort a stalled fetch at the supplied timeout');
-
   const realTimeout = AbortSignal.timeout;
-  let inviteTimeout;
-  aborted = false;
-  try {
-    AbortSignal.timeout = (ms) => {
-      inviteTimeout = ms;
-      return realTimeout(20); // exercise the real abort without waiting eight seconds
-    };
-    const slow = await run(session('trial'), stalled);
-    const team = mails(slow)[0]?.body;
-    want(inviteTimeout === 8000 && aborted, 'the webhook should abort a stalled invite using the default 8000ms timeout');
-    want(slow.status === 200 && [team?.text, team?.html].every((body) => body?.includes('invite could not be confirmed') && !body.includes('invite did not go out')),
-      'the team email should say that the invite could not be confirmed after timing out');
-  } finally {
-    AbortSignal.timeout = realTimeout;
+  const later = [];
+  const cases = [
+    ['503', () => Response.json({ ok: true }, { status: 503 }), 500],
+    ['502', () => new Response('Bad gateway', { status: 502 }), 500],
+    ['202', () => Response.json({ ok: true }, { status: 202 }), 500],
+    ['200 pending', () => Response.json({ ok: true, pending: true }), 500],
+    ['200 ok', () => Response.json({ ok: true }), 200],
+    ['200 without JSON', () => new Response('ok'), 200],
+    ['204', () => new Response(null, { status: 204 }), 200],
+    ['404', () => Response.json({ error: 'private-dashboard-detail' }, { status: 404 }), 200, 404],
+    ['400', () => Response.json({ error: 'private-dashboard-detail' }, { status: 400 }), 200, 400],
+    ['400 pending', () => Response.json({ pending: true }, { status: 400 }), 500, 400],
+    ['network error', () => { throw new Error('private-dashboard-detail'); }, 500],
+    ['response body network error', () => new Response(new ReadableStream({ start(controller) {
+      controller.error(new Error('private-dashboard-detail'));
+    } })), 500],
+    ['timeout', stalled, 500],
+  ];
+  for (const [label, ev, hook, budget, emailCount] of [
+    ['Trial invite', trialOrder, '/hooks/paid', 8000, 2],
+    ['XpertRank invite', session('xpertrank', { metadata: { kind: 'xpertrank', item: 'basic' } }), '/hooks/paid', 8000, 2],
+    ['build follow-up', session('build'), '/hooks/paid', 4000, 2],
+    ['failed payment follow-up', failed, '/hooks/event', 4000, 1],
+    ['cancellation follow-up', ended, '/hooks/event', 4000, 1],
+    ['XpertInsight invite', insightOrder, '/hooks/paid', 8000, 1],
+    ['XpertForesight setup', session('foresight'), '/hooks/paid', 8000, 1],
+  ]) {
+    const final = label === 'XpertForesight setup' ? await run(ev, () => new Response(null, { status: 404 })) : await run(ev);
+    for (const [name, answer, expected, logStatus] of cases) {
+      let result;
+      if (name === 'timeout') {
+        const limits = [];
+        aborted = false;
+        try {
+          AbortSignal.timeout = (ms) => {
+            limits.push(ms);
+            return realTimeout(20);
+          };
+          result = await run(ev, answer, (p) => later.push(p));
+          want(limits[0] === budget && aborted, `${label} must await a timeout with the ${budget}ms dashboard limit`);
+        } finally {
+          AbortSignal.timeout = realTimeout;
+        }
+      } else {
+        result = await run(ev, answer, (p) => later.push(p));
+      }
+      const sent = mails(result);
+      const context = `${label} with ${name}`;
+      want(result.status === expected, `${context} should answer Stripe ${expected} (got ${result.status})`);
+      const count = label === 'XpertForesight setup' && name === '200 ok' ? 0 : emailCount;
+      want(sent.length === count && (!count || (sent[0].body.to[0] === 'contact@seoxpert.my'
+        && sent.filter((mail) => mail.body.to[0] === 'contact@seoxpert.my').length === 1)),
+        `${context} should send ${count} email(s), with exactly one team email first when due`);
+      if (expected === 500) {
+        want([sent[0]?.body.text, sent[0]?.body.html].every((body) => body?.includes('could not be confirmed yet, Stripe will retry automatically')),
+          `${context} team email should explain the automatic retry`);
+        const finalMails = mails(final);
+        want(sent.length === finalMails.length && sent.every((mail, i) => mail.key && mail.key === finalMails[i].key && mail.payload === finalMails[i].payload),
+          `${context} and a final reply must use identical Resend keys and payloads when email is due`);
+      }
+      if (logStatus) {
+        want(result.logs.length === 1 && result.logs[0].includes(hook) && result.logs[0].includes(String(logStatus)),
+          `${context} must log the dashboard path and status on one line`);
+      }
+      want(!result.logs.some((line) => line.includes('private-dashboard-detail'))
+        && !sent.some((mail) => mail.payload.includes('private-dashboard-detail')), `${context} must keep upstream error details out of logs and emails`);
+    }
   }
+  want(later.length === 0, 'the webhook must await dashboard hooks before answering, without waitUntil');
+  await Promise.all(later);
 
   const defaultInsight = 'https://insight.seoxpert.my';
   for (const [value, base, name] of [
@@ -245,7 +306,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   // async_payment_failed = one team email and nothing else. Free test codes ("no_payment_required") work as before.
   const pend = (kind, extra = {}) => session(kind, { payment_status: 'unpaid', ...extra });
   const late = (kind, type, extra = {}) => { const e = session(kind, { payment_status: type.endsWith('succeeded') ? 'paid' : 'unpaid', ...extra }); e.type = type; return e; };
-  for (const kind of ['build', 'trial', 'foresight']) {
+  for (const kind of ['build', 'trial', 'foresight', 'insight']) {
     for (const status of ['unpaid', undefined, 'unknown']) {
       const p = await run(session(kind, { payment_status: status }));
       const label = `${kind} checkout with payment status ${status ?? 'missing'}`;
@@ -254,7 +315,9 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     }
     const s = await run(late(kind, 'checkout.session.async_payment_succeeded', { metadata: { kind, item: 'starter' } }));
     want(s.status === 200 && hooks(s, '/hooks/paid').length === 1, `a late-confirmed ${kind} payment should reach /hooks/paid once like a paid checkout`);
-    if (kind !== 'foresight') want(mails(s).length === 2 && /^New payment/.test(mails(s)[0].body.subject), `a late-confirmed ${kind} payment should send the team email and the buyer email (sent ${mails(s).length})`);
+    const count = { foresight: 0, insight: 1 }[kind] ?? 2;
+    want(mails(s).length === count && (!count || /^New payment/.test(mails(s)[0].body.subject)),
+      `a late-confirmed ${kind} payment should send ${count} website email(s)`);
     const f = await run(late(kind, 'checkout.session.async_payment_failed', { metadata: { kind, item: 'starter' } }));
     want(f.status === 200 && mails(f).length === 1 && /^Bank payment failed/.test(mails(f)[0].body.subject) && !hooks(f, '/hooks/paid').length, `a failed bank payment for ${kind} should send one "Bank payment failed" team email and nothing else`);
   }
@@ -339,6 +402,20 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     mailAnswer = (o, n) => { if (n === number) throw new Error('network down'); return 0; };
     const rThrow = await run(session('build'));
     want(rThrow.status === 500 && mails(rThrow).length === number, `a network error on the ${who} email should answer 500`);
+  }
+  const mailLimits = [];
+  try {
+    AbortSignal.timeout = (ms) => {
+      mailLimits.push(ms);
+      return realTimeout(20);
+    };
+    mailAnswer = (o, n) => n === 2 ? stalled(o) : 0;
+    aborted = false;
+    const slowMail = await run(trialOrder);
+    want(slowMail.status === 500 && mails(slowMail).length === 2 && aborted && String(mailLimits) === '8000,4000,4000',
+      'a stalled Resend request should abort and leave at most 16 seconds for an invite and both emails');
+  } finally {
+    AbortSignal.timeout = realTimeout;
   }
   mailAnswer = (o, n) => (n === 2 ? 503 : 0);
   const r503 = await run(session('build', { payment_status: 'paid' }));

@@ -26,7 +26,7 @@ const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').rep
 const money = (n, c) => (String(c).toLowerCase() === 'usd' ? 'US$' : 'RM') + (n / 100).toLocaleString('en-US', { minimumFractionDigits: n % 100 ? 2 : 0 });
 
 /** Everything the email needs, worked out from a completed Checkout Session. null = not one of our orders. */
-export function orderOf(o, { invited } = {}) {
+export function orderOf(o) {
   const m = o.metadata || {}, kind = m.kind, id = String(m.item || '');
   const box = {}; (o.custom_fields || []).forEach((f) => { if (f.text && f.text.value) box[f.key] = f.text.value; });
   const email = (o.customer_details && o.customer_details.email) || o.customer_email;
@@ -36,14 +36,14 @@ export function orderOf(o, { invited } = {}) {
   const t = kind === 'trial' ? trial : kind === 'build' ? build.tiers.find((x) => x.id === id) : care.tiers.find((x) => x.id === id);
   if (!t) return null;
   const at = (o.created ? o.created * 1000 : Date.now()), day = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
-  return { date: day(at), ends: day(at + GUEST_DAYS * 864e5), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency), invited: invited !== false };
+  return { date: day(at), ends: day(at + GUEST_DAYS * 864e5), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency) };
 }
 
 /** Subject, header picture, words and lists for one order. */
 export function content(d) {
   const { kind, t, free } = d, kw = t.kw;
   const num = (row) => (String(row || '').match(/<b>([^<]+)<\/b>/) || [])[1] || '';
-  const invite = d.invited ? 'Open the XpertInsight invite we just emailed you and set up your dashboard. It takes about 5 minutes.' : 'Our team sends your XpertInsight dashboard invite shortly. Setting it up takes about 5 minutes.';
+  const invite = 'Look for your XpertInsight dashboard invite by email. Setting up your dashboard takes about 5 minutes.';
   const work = 'We check your website every few days, fix what we find, and make SEO and AI search (LLM) optimisations when needed.';
   const reach = 'Feel free to reach out at any time: for an extra dashboard refresh, to report a bug, or to share an idea to make it better. Reply to this email or press Report in your dashboard. I read every message.';
   // paying customers get the same direct line, said as a member perk (Suhen 2026-11-16: "make paid customers feel special too")
@@ -94,13 +94,13 @@ export function content(d) {
     lead: free ? guest(`use ${t.name}, our expert SEO service${d.site ? `, on ${esc(d.site)}` : ''}`) : `Thank you for choosing ${t.name}, our expert SEO service${d.site ? `, for ${esc(d.site)}` : ''}. You now have a team working on your website every month.`,
     pass: free ? pass : '', reach: free ? reach : member, tiles: careTiles,
     steps: [invite, `We choose your ${kw} target keywords with you. We optimise them for Google and AI search (LLM) and track them weekly.`, work, free ? `Like it? Choose a paid XpertRank plan on seoxpert.my before ${d.ends} to keep going.` : 'Every month you get your XpertRecap, a short PDF report of what changed and what we did.'],
-    billing, manage, incTitle: `${t.name} includes`, inc: t.rows, cta: d.invited && !free ? null : ['See XpertRank plans', `${SITE}/packages/#xpertrank`],
+    billing, manage, incTitle: `${t.name} includes`, inc: t.rows, cta: free ? ['See XpertRank plans', `${SITE}/packages/#xpertrank`] : null,
   };
 }
 
 /** The finished email: { to, subject, html, text }. */
-export function orderMail(o, opts) {
-  const d = orderOf(o, opts); if (!d) return null;
+export function orderMail(o) {
+  const d = orderOf(o); if (!d) return null;
   const c = content(d), pic = `${SITE}/img/mail/${c.pic}${d.free ? '-free' : ''}.jpg`, sub = d.kind === 'xpertrank' || d.kind === 'upgrade';
   const guestRun = d.free && d.kind !== 'build';
   const summary = d.free
