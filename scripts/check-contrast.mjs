@@ -13,6 +13,7 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
+import { checkWeather } from './check-weather.mjs';
 
 const dist = 'dist';
 // The lightest point of each dark surface (site.css .dark: the radial glow rgba(176,108,255,.22) over #3d0a66; page.css .pshort ends at #3d0a66).
@@ -108,6 +109,27 @@ for (const p of pages) {
   const bad = r.result?.result?.value;
   if (!Array.isArray(bad)) { errors++; console.log(`FAIL ${p}: contrast check could not run (${JSON.stringify(r.result?.exceptionDetails?.text || r.result)})`); continue; }
   for (const b of bad) { errors++; console.log(`FAIL ${p}: low contrast on a dark band ${b.ratio}:1 (want ${b.need}:1) ${b.el} "${b.text}" ${b.color}`); }
+}
+try {
+  const count = await checkWeather({ send, base,
+    async openPage(url) {
+      events.length = 0;
+      await send('Page.navigate', { url });
+      for (let i = 0; i < 100 && !events.includes('Page.loadEventFired'); i++) await sleep(50);
+    },
+    async evalInPage(expression) {
+      const response = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+      if (response.result?.exceptionDetails || !Array.isArray(response.result?.result?.value)) {
+        throw Error(response.result?.exceptionDetails?.exception?.description || 'could not run browser checks');
+      }
+      return response.result.result.value;
+    },
+  });
+  errors += count;
+  console.log(`Weather checked, ${count} problem(s).`);
+} catch (error) {
+  errors++;
+  console.log(`FAIL /demos/: ${error.message}`);
 }
 ws.close(); proc.kill(); server.close();
 try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}

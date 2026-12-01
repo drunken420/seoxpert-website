@@ -237,10 +237,19 @@
 .dmctl button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 /* whole-page weather sits UNDER the site menu (.site-head is z-index 20), so the menu is never covered or dimmed */
 canvas.wx.page{position:fixed;inset:0;width:100%;height:100%;z-index:18;pointer-events:none}
+/* Keep whole-page Storm in the gutters even while the browser scrolls between canvas frames. */
+canvas.wx.page.storm{
+  --wx-left:max(var(--gl),calc((100% - 1240px + var(--gl) - var(--gr))/2));
+  --wx-right:max(var(--gr),calc((100% - 1240px + var(--gr) - var(--gl))/2));
+  clip-path:polygon(evenodd,0 0,var(--wx-left) 0,var(--wx-left) 100%,0 100%,0 0,100% 0,100% 100%,calc(100% - var(--wx-right)) 100%,calc(100% - var(--wx-right)) 0,100% 0)
+}
 /* Keep the control surfaces above the canvas so even a lightning peak cannot dim the labels. */
 body:has(canvas.wx.page) .solid:has(#weather){z-index:auto}
 body:has(canvas.wx.page) .dmctl{position:relative;z-index:19}
 body:has(canvas.wx.page) #weather .dmctl{transform:none}
+#weather .dmctl b{color:var(--soft)}
+body:has(canvas.wx.page.storm) .phero .lede{color:var(--ink)}
+body:has(canvas.wx.page.storm) .phero h1 em{background:none;-webkit-text-fill-color:currentColor;color:var(--acc);animation:none}
 body:has(canvas.wx.page) :is(.crumbs,.crumbs a:not(:hover),.phupd,.foot nav b,.fbar,.fbar a:not(:hover),.fcur button:not(:hover):not([aria-pressed="true"])){color:color-mix(in srgb,var(--mute) 76%,var(--ink))}
 .wxchip{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:39;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;border-radius:99px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),0 12px 28px rgba(60,10,110,.2);font:600 13.5px/1 var(--f-b)}
 .wxchip[hidden]{display:none}
@@ -288,22 +297,22 @@ body:has(canvas.wx.page) :is(.crumbs,.crumbs a:not(:hover),.phupd,.foot nav b,.f
 .dmctl .dmtog{margin-left:auto;box-shadow:inset 0 0 0 1.5px var(--acc2);color:var(--acc)}
 .dmctl .dmtog[aria-pressed="true"]{box-shadow:none}
 
-/* Weather: a small website under the sky */
+/* Weather: switch text and surfaces in the same paint when the sky changes. */
 .dmstage[data-demo="weather"] canvas.wx{pointer-events:none;z-index:2}
-.wxsite{position:absolute;inset:0;padding:4% 5.5% 5%;display:flex;flex-direction:column;gap:5%;background-color:#fff;background-image:linear-gradient(170deg,rgba(176,108,255,.12),transparent 60%);color:var(--ink);transition:background-color .9s ease,color .9s ease}
+.wxsite{position:absolute;inset:0;padding:4% 5.5% 5%;display:flex;flex-direction:column;gap:5%;background-color:#fff;background-image:linear-gradient(170deg,rgba(176,108,255,.12),transparent 60%);color:var(--ink)}
 .wxsite .tbar{padding-right:0;margin:0}
 .wxsite .tbar i{opacity:.14}
-.wxbtn{display:inline-flex;align-items:center;font:600 clamp(12.5px,1vw,14.5px)/1 var(--f-b);padding:12px 16px;border-radius:11px;background:var(--acc);color:#fff;white-space:nowrap;transition:background .9s ease,color .9s ease}
+.wxbtn{display:inline-flex;align-items:center;font:600 clamp(12.5px,1vw,14.5px)/1 var(--f-b);padding:12px 16px;border-radius:11px;background:var(--acc);color:#fff;white-space:nowrap}
 .tbar .wxbtn{padding:9px 13px;font-size:12.5px;margin-left:6px}
 .wxhero{flex:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:4%}
 .wxhero>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .wxhero strong{font:700 clamp(20px,2.3vw,36px)/1.08 var(--f-d);letter-spacing:-.035em;max-width:11em}
-.wxhero p{margin:0;color:var(--soft);font-size:clamp(13px,1.1vw,16px);transition:color .9s ease}
+.wxhero p{margin:0;color:var(--soft);font-size:clamp(13px,1.1vw,16px)}
 .wxmark{display:grid;place-items:center}
 .wxmark svg.mark{width:min(78%,210px);height:auto;filter:drop-shadow(0 22px 30px rgba(90,20,160,.28))}
 .wxcards{display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
-.wxcards b{display:flex;flex-direction:column;gap:5px;font:700 clamp(13px,1.15vw,17px)/1.1 var(--f-d);letter-spacing:-.02em;padding:6% 7%;border-radius:14px;background:#f6effd;box-shadow:inset 0 0 0 1px var(--line);transition:background .9s ease,box-shadow .9s ease}
-.wxcards small{font:500 clamp(11px,.9vw,13px)/1.2 var(--f-b);letter-spacing:0;color:var(--soft);transition:color .9s ease}
+.wxcards b{display:flex;flex-direction:column;gap:5px;font:700 clamp(13px,1.15vw,17px)/1.1 var(--f-d);letter-spacing:-.02em;padding:6% 7%;border-radius:14px;background:#f6effd;box-shadow:inset 0 0 0 1px var(--line)}
+.wxcards small{font:500 clamp(11px,.9vw,13px)/1.2 var(--f-b);letter-spacing:0;color:var(--soft)}
 .dmstage[data-sky="rain"] .wxsite{background-color:#ebe8f1}
 .dmstage[data-sky="petals"] .wxsite{background-color:#fdf3fb}
 .dmstage[data-sky="bubbles"] .wxsite{background-color:#eef2ff;background-image:linear-gradient(170deg,rgba(120,170,255,.16),transparent 60%)}

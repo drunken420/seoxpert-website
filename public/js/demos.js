@@ -263,28 +263,29 @@
   //
   // How the look stays readable (1 Dec 2026 redesign):
   //  - Depth: rain has a far, a middle and a near layer (size, speed and strength differ).
-  //  - Behind the content: after the far and middle layers are drawn, the canvas is wiped (with a soft edge) wherever
-  //    text, buttons and cards sit, so the weather seems to fall BEHIND them. Only a few faint near drops pass in front.
+  //  - Depth around content: most weather fades behind text and cards. Storm leaves content completely clear.
   //  - Storm sky: a smooth, light cloud band at the top and edges only, painted UNDER the rain. Never a wash over the page.
   //  - Lightning: one soft glow at the top with a short bolt, 5 to 10 seconds apart. No white screen, no flicker.
   //  - The whole-page canvas sits under the site menu (see canvas.wx.page in demos.css), so the menu is never covered.
   //  - Less motion (system setting or "Pause all motion"): one calm, still picture. No lightning, no splashes.
   (function () {
     var el = stage('weather'); if (!el) return;
-    var ctl = el.parentNode.querySelector('.dmctl'), cv = document.createElement('canvas'), cx = cv.getContext('2d'), head = document.querySelector('.site-head');
+    var grid = el.closest('.dmgrid'), ctl = el.parentNode.querySelector('.dmctl'), cv = document.createElement('canvas'), cx = cv.getContext('2d'), head = document.querySelector('.site-head');
     var kind = 'clear', page = false, near = false, mine = false, W = 0, H = 0, P = [], drops = [], pops = [], resting = [], raf = 0, nextAuto = 0, ai = 0, lastT = null, elapsed = 0;
     var S = [], SV = [], M = [], MV = []; // S: tops weather can land on. M: everything weather goes behind. SV and MV: the ones on screen this frame
-    var piles = new Map(), stale = true, measuredAt = 0, glow = null, sky = 0, boltAt = -9, nextBolt = 0, bolt = null;
+    var headBottom = 0, pageInset = 0, piles = new Map(), stale = true, measuredAt = 0, glow = null, sky = 0, boltAt = -9, nextBolt = 0, bolt = null;
     var PC = ['#7b18c1', '#9a35e8', '#b06cff', '#d9b8ff'], cycle = ['snow', 'petals', 'rain', 'bubbles', 'fireflies', 'storm'];
     var names = { rain: 'Rain', snow: 'Snow', petals: 'Petals', bubbles: 'Bubbles', fireflies: 'Fireflies', storm: 'Storm' };
     // --- the knobs a builder may tune ---
     var DEPTH = [0.6, 1, 1.7], LONG = [0.55, 1, 2.2]; // far, middle, near rain: speed and length
     var INK = { light: [0.22, 0.4, 0.15], dark: [0.24, 0.52, 0.2] }, WIDE = [1, 1.4, 2.2]; // strength and width of each rain layer
-    var HIDE = { rain: 0.85, storm: 0.9, snow: 0.55, petals: 0.7, bubbles: 0.6, fireflies: 0.6 }; // how much whole-page weather hides behind content (1 = all)
+    var HIDE = { rain: 0.85, snow: 0.55, petals: 0.7, bubbles: 0.6, fireflies: 0.6 }; // how much whole-page weather hides behind content (1 = all)
     var CLOUD = 0.10, BOLT_GAP = [5, 5]; // darkest point of the storm sky (0 to 1); seconds between flashes: at least, plus up to
     // rain splashes on buttons only; snow, petals and bubbles also use cards
     var LAND = { page: 'main .btn, main .dmstage, .wxland, .dmgood li, .dmctl > div', pageRain: 'main .btn, main .dmpause, main .dmnav a, main .dmctl button', box: '.wxland', boxRain: '.wxbtn' };
     var MASK = { page: 'main :is(h1,h2,h3,h4,p,li,a,button,figure,.eyebrow,.dmstage,.dmctl>div), footer :is(h2,h3,h4,p,li,a)', box: '.wxsite :is(.tbar,strong,p,.wxbtn,.xp,.wxcards b)' };
+    // Whole-page Storm uses stable layout areas, including the full travel of reveal animations.
+    var STORM_PAGE = 'main > :not(.solid:has(#weather),.phero), .phero > .wrap, main > .solid:has(#weather) > .wrap > :not(.dmgrid), .dmgrid > .dm, .foot';
     cv.className = 'wx'; cv.setAttribute('aria-hidden', 'true'); el.appendChild(cv);
     var chip = document.createElement('div'); chip.className = 'wxchip'; chip.hidden = true;
     chip.innerHTML = '<span><i>Weather: </i><b></b></span><button type="button" class="wxsnd" aria-pressed="false" hidden>Sound: off</button><button type="button" class="wxoff">Turn off</button>'; document.body.appendChild(chip);
@@ -301,7 +302,7 @@
       // Find the nearest free spot in each direction, keeping the controls and their instructions clear.
       for (var i = bounds.length - 1; i >= 0; i--) if (crosses(bounds[i], above)) above = Math.floor(bounds[i].top - gap - bottom);
       for (var j = 0; j < bounds.length; j++) if (crosses(bounds[j], below)) below = Math.ceil(bounds[j].bottom + gap - top);
-      var ceiling = head ? head.getBoundingClientRect().bottom + gap : gap;
+      var ceiling = headBottom + gap;
       var offset = top + above >= ceiling || bottom + below > innerHeight - gap ? above : below;
       if (offset !== chipOffset) { chipOffset = offset; chip.style.translate = '0 ' + offset + 'px'; }
     }
@@ -310,15 +311,18 @@
       var chipResize = new ResizeObserver(placeChip);
       chipResize.observe(chip); chipResize.observe(info); chipResize.observe(ctl);
     }
+    function measureHeader() { headBottom = head ? Math.max(0, head.getBoundingClientRect().bottom) : 0; }
+    function refreshHeader() { if (page && kind !== 'clear') measureHeader(); }
     function dark() { return !page && /snow|fireflies|storm/.test(kind); }
     function rainy() { return kind === 'rain' || kind === 'storm'; }
-    function run() { return !document.hidden && (page || near) && (kind !== 'clear' || piles.size > 0 || !mine); }
+    function run() { return !document.hidden && (page || near) && (kind !== 'clear' || (!mine && !still)); }
     function fit() { var d = Math.min(devicePixelRatio || 1, page ? 1.25 : 2), w = page ? innerWidth : el.clientWidth, h = page ? innerHeight : el.clientHeight; if (w === W && h === H) return; W = w; H = h; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); stale = true; }
     // Measure the page now and then (not every frame). Whole-page boxes are kept in page coordinates, so scrolling costs nothing.
     function measure(real) {
       if (!stale && real - measuredAt < 1.5) return; stale = false; measuredAt = real;
       var o = page ? { left: -scrollX, top: -scrollY } : el.getBoundingClientRect(), root = page ? document : el;
-      var landSel = LAND[(page ? 'page' : 'box') + (rainy() ? 'Rain' : '')], maskSel = MASK[page ? 'page' : 'box'];
+      var landSel = LAND[(page ? 'page' : 'box') + (rainy() ? 'Rain' : '')], maskSel = page && kind === 'storm' ? STORM_PAGE : MASK[page ? 'page' : 'box'];
+      if (page && kind === 'storm') pageInset = grid.getBoundingClientRect().left;
       S = []; M = [];
       [].forEach.call(root.querySelectorAll(landSel), function (n) { var r = n.getBoundingClientRect(); if (r.width < 24) return;
         var pile = piles.get(n), bins = Math.max(2, Math.round(r.width / 5)); if (pile && pile.length !== bins) pile = null;
@@ -329,13 +333,28 @@
     function place() { // where those boxes are on the canvas right now
       var oy = page ? scrollY : 0, i, s; SV.length = 0; MV.length = 0;
       for (i = 0; i < S.length; i++) { s = S[i]; s.T = s.y - oy; s.B = s.T + s.h; if (s.T > 4 && s.T < H + 40 && s.B > -40) SV.push(s); }
-      for (i = 0; i < M.length; i++) { s = M[i]; s.T = s.y - oy; if (s.T < H + 20 && s.T + s.h > -20) MV.push(s); }
+      for (i = 0; i < M.length; i++) { s = M[i]; s.T = s.y - oy; if (s.T < H + 32 && s.T + s.h > -32) MV.push(s); }
     }
     function box(x, y, w, h, r) { if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
     // Wipe the weather drawn so far from behind text, buttons and cards. Three growing boxes give a soft edge without a costly blur.
     function mask(k) {
       if (!(k > 0) || !MV.length) return; cx.save(); cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = '#000';
       for (var pass = 0; pass < 3; pass++) { var g = 2 + pass * 6; cx.globalAlpha = k * [0.6, 0.5, 0.4][pass]; cx.beginPath(); for (var i = 0; i < MV.length; i++) { var m = MV[i]; box(m.L - g, m.T - g, m.w + g * 2, m.h + g * 2, 10 + g); } cx.fill(); }
+      cx.restore();
+    }
+    function protectStorm() {
+      var x = 4, y = page ? 32 : 12;
+      // Clear the final composite, including the bolt, glow, sky, near rain and splashes.
+      cx.save();
+      cx.globalCompositeOperation = 'destination-out';
+      cx.fillStyle = '#000';
+      cx.beginPath();
+      if (page) cx.rect(0, 0, W, headBottom);
+      for (var i = 0; i < MV.length; i++) {
+        var m = MV[i];
+        cx.rect(m.L - x, m.T - y, m.w + x * 2, m.h + y * 2);
+      }
+      cx.fill();
       cx.restore();
     }
     function pileH(s, x) { if (!s.pile) return 0; var i = Math.floor((x - s.L) / (s.R - s.L) * s.pile.length); return s.pile[Math.max(0, Math.min(s.pile.length - 1, i))] || 0; }
@@ -371,10 +390,25 @@
       cx.fillStyle = g; cx.fillRect(0, y0, W, H * 0.34);
       [0, 1].forEach(function (r) { var s = cx.createLinearGradient(r ? W : 0, 0, r ? W - e : e, 0); s.addColorStop(0, 'rgba(40,22,70,' + (CLOUD * 0.45 * a).toFixed(3) + ')'); s.addColorStop(1, 'rgba(40,22,70,0)'); cx.fillStyle = s; cx.fillRect(r ? W - e : 0, y0, e, H - y0); });
     }
-    function strike(t, y0) { var x = W * (0.18 + Math.random() * 0.64), y = y0, end = y0 + H * (page ? 0.16 + Math.random() * 0.12 : 0.3 + Math.random() * 0.2), pts = [[x, y]]; while (y < end) { y += 12 + Math.random() * 22; x += (Math.random() - 0.5) * 46; pts.push([x, y]); } bolt = pts; boltAt = t; thunder(); }
+    function strike(t, y0) {
+      var gutter = Math.max(6, pageInset - 6), side = Math.random() < 0.5;
+      var min = 4, max = W - 4;
+      if (page) {
+        if (side) max = gutter;
+        else min = W - gutter;
+      }
+      var x = min + (max - min) * (0.18 + Math.random() * 0.64), y = y0;
+      var end = y0 + H * (page ? 0.16 + Math.random() * 0.12 : 0.3 + Math.random() * 0.2), pts = [[x, y]];
+      while (y < end) {
+        y += 12 + Math.random() * 22;
+        x = Math.max(min, Math.min(max, x + (Math.random() - 0.5) * 46));
+        pts.push([x, y]);
+      }
+      bolt = pts; boltAt = t; thunder();
+    }
     // one soft pulse: up in under a tenth of a second, then a slow fade (0 to 1)
     function pulse(t) { var age = t - boltAt, f = age < 0 || age > 1.4 || !bolt ? 0 : age < 0.09 ? age / 0.09 : Math.exp(-(age - 0.09) * 4.2); return f < 0.02 ? 0 : f; }
-    // the bolt is drawn before the wipe, so it stays behind the content; the glow is a soft light at the top, never a white screen
+    // The bolt and the soft glow share the same sky origin.
     function glowAt(y0, f) {
       var bx = bolt[0][0], r = Math.max(W, H) * (page ? 0.5 : 0.75), g = cx.createRadialGradient(bx, y0, 0, bx, y0, r);
       g.addColorStop(0, 'rgba(' + (page ? '176,108,255,' : '214,190,255,') + ((page ? 0.24 : 0.3) * f).toFixed(3) + ')'); g.addColorStop(1, 'rgba(176,108,255,0)'); cx.fillStyle = g; cx.fillRect(0, y0, W, Math.min(H - y0, r));
@@ -401,8 +435,8 @@
       var real = ts / 1000, dt = still || lastT === null ? 0 : Math.min(real - lastT, 0.05);
       lastT = still ? null : real; elapsed += dt;
       var t = still ? 2 : elapsed, step = dt * 60, n = count(); // movement is expressed in 60 Hz frame units
-      var wind = kind === 'storm' ? -3.4 : kind === 'rain' ? -1.4 : Math.sin(t * 0.3) * 0.6, y0 = page && head ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
       if (!mine && !page && !still) { if (!nextAuto) nextAuto = t + (kind === 'clear' ? 0.6 : 7); else if (t > nextAuto) { nextAuto = t + 7; set(cycle[ai++ % cycle.length], true); n = count(); } }
+      var wind = kind === 'storm' ? -3.4 : kind === 'rain' ? -1.4 : Math.sin(t * 0.3) * 0.6, y0 = page ? headBottom : 0;
       measure(real); place();
       while (P.length < n) P.push(spawn({}, false)); P.length = n; cx.clearRect(0, 0, W, H);
       if (still) { drops.length = 0; pops.length = 0; }
@@ -449,8 +483,8 @@
         cx.restore();
       }
 
-      // 3. clear it away behind text, buttons and cards (in the box: only rain and storm, the other weathers are the show there)
-      mask(page ? HIDE[kind] : rainy() ? HIDE[kind] : 0);
+      // 3. clear it away behind text, buttons and cards (in the box: only rain uses the soft mask)
+      if (page || kind === 'rain') mask(HIDE[kind]);
 
       // 4. the few things allowed in front: near rain (faint), splashes, pops, snow piles and resting petals
       if (rainy() && !still) streaks(2, wind);
@@ -470,15 +504,19 @@
 
       // 5. under all of it: the lightning glow, then the storm sky
       if (f || sky > 0.01) { cx.save(); cx.globalCompositeOperation = 'destination-over'; if (f) glowAt(y0, f); if (sky > 0.01) cloud(y0, f); cx.restore(); }
-      if (!still) raf = requestAnimationFrame(frame); // with less motion: this one still picture stays until something changes
+      if (kind === 'storm') protectStorm();
+      if (!still) queueWeather(); // with less motion: this one still picture stays until something changes
     }
     function sleepWeather() {
       if (raf) cancelAnimationFrame(raf);
       raf = 0; lastT = null;
     }
+    function queueWeather() {
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
     function wake() {
-      if (run()) { if (!raf) raf = requestAnimationFrame(frame); }
-      else { sleepWeather(); if (!document.hidden) cx.clearRect(0, 0, W, H); }
+      if (run()) queueWeather();
+      else sleepWeather();
     }
 
     // Storm sound, made in the browser (no audio file): a soft rain hiss, and a low rumble a moment after each flash.
@@ -515,11 +553,36 @@
     }
 
     function sync() { chip.hidden = !(page && kind !== 'clear'); chip.querySelector('b').textContent = names[kind] || ''; [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (o) { o.setAttribute('aria-pressed', String((o.dataset.whole === '1') === page)); }); syncSound(); placeChip(); }
-    function set(k, auto) { if (!auto) mine = true; kind = k; P = []; drops = []; pops = []; nextBolt = 0; boltAt = -9; stale = true; el.dataset.sky = k; [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (o) { o.setAttribute('aria-pressed', String(o.dataset.wx === k)); }); sync(); wake(); }
-    function setPage(on) { mine = true; page = on; sky = 0; cx.clearRect(0, 0, W, H); W = H = 0; P = []; drops = []; pops = []; piles.clear(); S = []; M = []; stale = true; if (on) { cv.classList.add('page'); document.body.appendChild(cv); if (kind === 'clear') set('snow'); } else { cv.classList.remove('page'); el.appendChild(cv); } sync(); wake(); }
+    function set(k, auto) {
+      if (!auto) mine = true;
+      kind = k; P = []; drops = []; pops = []; nextBolt = 0; boltAt = -9; stale = true;
+      el.dataset.sky = k;
+      cv.classList.toggle('storm', k === 'storm');
+      if (k === 'storm' || k === 'clear') cx.clearRect(0, 0, W, H);
+      if (k === 'clear') {
+        piles.clear(); S = []; SV = []; sky = 0;
+      }
+      refreshHeader();
+      [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (o) { o.setAttribute('aria-pressed', String(o.dataset.wx === k)); });
+      sync(); wake();
+    }
+    function setPage(on) {
+      mine = true; page = on; sky = 0; stale = true;
+      if (kind !== 'clear') cx.clearRect(0, 0, W, H);
+      W = H = 0; P = []; drops = []; pops = []; piles.clear(); S = []; M = [];
+      cv.classList.toggle('page', on);
+      (on ? document.body : el).appendChild(cv);
+      if (on && kind === 'clear') { set('snow'); return; }
+      refreshHeader();
+      sync(); wake();
+    }
     [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (b) { b.addEventListener('click', function () { set(b.dataset.wx); }); });
     [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (b) { b.addEventListener('click', function () { if ((b.dataset.whole === '1') !== page) setPage(!page); }); });
-    chip.querySelector('.wxoff').addEventListener('click', function () { setPage(false); set('clear'); });
+    chip.querySelector('.wxoff').addEventListener('click', function () {
+      set('clear');
+      setPage(false);
+      ctl.querySelector('[data-whole="1"]').focus();
+    });
     sndBtn.addEventListener('click', function () {
       if (snd.ac) stopSound();
       else if (soundAvailable()) { try { startSound(); } catch (_) { stopSound(); } }
@@ -531,7 +594,8 @@
     addEventListener('pageshow', function () { syncSound(); queueChip(); wake(); });
     // a still picture has to be drawn again when the page moves under it; moving weather redraws anyway
     addEventListener('scroll', function () { queueChip(); if (still) wake(); }, { passive: true });
-    addEventListener('resize', function () { stale = true; queueChip(); if (still) wake(); });
+    addEventListener('scrollend', function () { refreshHeader(); queueChip(); if (still) wake(); });
+    addEventListener('resize', function () { stale = true; refreshHeader(); queueChip(); if (still) wake(); });
     new IntersectionObserver(function (es) { near = es[0].isIntersecting; el.classList.toggle('vis', near); wake(); }).observe(el);
   })();
 
@@ -601,7 +665,7 @@
   // 08 Your website on a laptop and phone: the laptop opens when it comes into view, both screens scroll through a
   // drawn copy of the website, and visitors can turn them, look closer at one device, or switch the website to dark.
   demo('devices', function (el, kick) {
-    var ctl = el.parentNode.querySelector('.dmctl');
+    var grid = el.closest('.dmgrid'), ctl = el.parentNode.querySelector('.dmctl');
     return three().then(function (T) {
       var cv = el.querySelector('canvas'), r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       var sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1.6, 0.1, 60);
