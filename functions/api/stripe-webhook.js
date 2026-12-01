@@ -324,11 +324,12 @@ async function handle(ev, env, followUps, waitUntil) {
     m.next = `${retryNote('XpertForesight setup')} Open the XpertForesight team page to check the customer's plan.`;
   } else {
     const freeUpgrade = kind === 'upgrade' && m.free;
-    if (['trial', 'xpertrank', 'insight'].includes(kind) || freeUpgrade) {
+    // 2026-12-01 (agreed with the Dashboards manager): every dashboard upgrade, paid or free, goes to /hooks/paid so the
+    // dashboard finishes it on the server even when the buyer closes the tab (free ones also get their 14-day stop).
+    if (['trial', 'xpertrank', 'insight', 'upgrade'].includes(kind)) {
       hook = invite(env, o.id);
-      // A free upgrade uses the hook to stop the plan after 14 days. The dashboard already handles the upgrade itself.
-      m.next = freeUpgrade
-        ? `${m.next} ${retryNote('XpertInsight free-plan setup')}`
+      m.next = kind === 'upgrade'
+        ? `${m.next} ${retryNote(freeUpgrade ? 'XpertInsight free-plan setup' : 'XpertInsight plan change')}`
         : `${retryNote('automatic XpertInsight invite')} Check the customer's setup before sending an invite by hand.`;
       if (kind !== 'insight' && m.free && o.mode === 'subscription') {
         m.next += ' Free code: check in Stripe that this plan is set to cancel after 14 days.';

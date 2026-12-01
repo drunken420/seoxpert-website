@@ -172,9 +172,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     metadata: { kind: 'upgrade', item: 'basic', slug: 'example-bakery', plan: 'XpertRank Basic', bill: 'month', built: 'us' },
     mode: 'subscription',
   });
-  const paidUpgrade = await run(upgrade, () => { throw new Error('a paid upgrade should not call the hook'); });
-  want(paidUpgrade.status === 200 && !hooks(paidUpgrade, '/hooks/paid').length && !hooks(paidUpgrade, '/hooks/event').length
-    && mails(paidUpgrade).length === 2, 'a paid dashboard upgrade should send both emails without forwarding');
+  const paidUpgrade = await run(upgrade);
+  const paidUpgradeHook = hooks(paidUpgrade, '/hooks/paid');
+  want(paidUpgrade.status === 200 && paidUpgradeHook.length === 1 && paidUpgradeHook[0]?.payload === '{"session":"cs_test_1"}'
+    && !hooks(paidUpgrade, '/hooks/event').length && mails(paidUpgrade).length === 2,
+    'a paid dashboard upgrade should forward its session id (server-side finish) and send both emails');
   const freeUpgrade = { ...upgrade, data: { object: { ...upgrade.data.object, amount_total: 0, payment_status: 'no_payment_required' } } };
   const upgraded = await run(freeUpgrade);
   const upgradeHook = hooks(upgraded, '/hooks/paid');
@@ -229,6 +231,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     ['Trial invite', trialOrder, '/hooks/paid', 8000, 2],
     ['XpertRank invite', session('xpertrank', { metadata: { kind: 'xpertrank', item: 'basic' } }), '/hooks/paid', 8000, 2],
     ['free upgrade', freeUpgrade, '/hooks/paid', 8000, 2],
+    ['paid upgrade', upgrade, '/hooks/paid', 8000, 2],
     ['build follow-up', session('build'), '/hooks/paid', 4000, 2],
     ['failed payment follow-up', failed, '/hooks/event', 4000, 1],
     ['cancellation follow-up', ended, '/hooks/event', 4000, 1],
