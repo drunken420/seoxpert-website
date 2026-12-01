@@ -165,9 +165,9 @@ export const posts: Post[] = [
     // competitor research and analysis 590, competitor analysis example(s) 70 (25), competitor analysis template / format 50 (14),
     // seo competitor analysis / competitor analysis seo 40, seo tools for competitor analysis 30, what is competitor analysis 30,
     // how to do competitor analysis 20 (56), keyword competitor analysis 20 (66). No numbers are shown on the page.
-    // The worked example is a made-up bakery with no figures. The "set aside" list mirrors realRivals() in xpertinsight lib/foresight.js.
+    // The worked example is an example bakery with no figures. The "set aside" list mirrors realRivals() in xpertinsight lib/foresight.js.
     // XpertForesight has no backlink tool: never say it does. Competitor tracking in XpertRank is Plus and up (`locked` in packages.ts).
-    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'pick', date: '2026-11-19',
+    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'pick', date: '2026-11-19', updated: '2026-11-30',
     h1: 'SEO competitor analysis: a step by step guide (with a template)',
     title: 'SEO Competitor Analysis: Step-by-Step Guide and Template',
     description: 'How to do an SEO competitor analysis, step by step: find your real search competitors, compare keywords, pages, links, site health and AI answers. Free template inside.',
@@ -239,8 +239,8 @@ export const posts: Post[] = [
 <tr><th scope="row">Competitor 3</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
 <p><a class="btn" href="/templates/seo-competitor-analysis-template.csv" download data-track="competitor-template-csv">Download the template (CSV, opens in Excel or Google Sheets)</a></p>` },
-      { id: 'worked-example', h: 'What does an SEO competitor analysis example look like?', html: `<p>Here is how the template might look for a made-up bakery in Petaling Jaya that sells birthday and wedding cakes. The competitors and findings are examples only, not real websites or data.</p>
-<div class="btable wide" tabindex="0" role="region" aria-label="Example SEO competitor analysis for a made-up bakery"><table><thead><tr><th scope="col">Competitor</th><th scope="col">Keywords on page 1</th><th scope="col">Top pages</th><th scope="col">Content gaps</th><th scope="col">Backlinks</th><th scope="col">Site health</th><th scope="col">AI answers</th><th scope="col">What we do next</th></tr></thead><tbody>
+      { id: 'worked-example', h: 'What does an SEO competitor analysis example look like?', html: `<p>Here is how the template might look for an example bakery in Petaling Jaya that sells birthday and wedding cakes. The competitors and findings are examples only.</p>
+<div class="btable wide" tabindex="0" role="region" aria-label="Example SEO competitor analysis for a bakery"><table><thead><tr><th scope="col">Competitor</th><th scope="col">Keywords on page 1</th><th scope="col">Top pages</th><th scope="col">Content gaps</th><th scope="col">Backlinks</th><th scope="col">Site health</th><th scope="col">AI answers</th><th scope="col">What we do next</th></tr></thead><tbody>
 <tr><th scope="row">Another bakery's website</th><td>e.g. most of the birthday cake searches in its area</td><td>e.g. a cake menu with prices and real photos</td><td>e.g. no page about delivery areas or how early to order</td><td>e.g. mentioned by a few local food blogs</td><td>e.g. slow on phones because of large photos</td><td>e.g. named for one "where to buy" question</td><td>Write a delivery areas page, add order times to every cake page, keep photos light</td></tr>
 <tr><th scope="row">A recipe blog</th><td>e.g. "how to" cake questions</td><td>e.g. step by step recipes</td><td>e.g. no answer for people who want to buy instead of bake</td><td>e.g. many links from other food websites</td><td>e.g. fast, but full of ads</td><td>e.g. quoted for baking questions</td><td>A search competitor, not a business one: answer buyer questions instead of recipes</td></tr>
 <tr><th scope="row">A marketplace listing</th><td>e.g. many cake searches</td><td>e.g. product listings</td><td>Not useful to compare</td><td>Not useful to compare</td><td>Not useful to compare</td><td>Not useful to compare</td><td>Set aside: keep a listing if it sells, but do not plan the website around it</td></tr>
@@ -384,7 +384,7 @@ export const posts: Post[] = [
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
   },
   {
-    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'care', date: '2026-11-15', updated: '2026-11-26',
+    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'care', date: '2026-11-15', updated: '2026-11-30',
     h1: 'Cloud hosting in Malaysia: what it is, and when it is free',
     title: 'Cloud Hosting in Malaysia: What It Is and When It Is Free',
     description: 'Cloud hosting in Malaysia in plain words: what it is, how it differs from shared hosting, what to check before you pay, and when free cloud hosting is real.',
@@ -569,7 +569,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'stack', date: '2026-11-11', updated: '2026-11-21',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'stack', date: '2026-11-11', updated: '2026-11-30',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Web Design Packages Malaysia from ${fmt(starter)}: Which One Fits?`,
     description: `Web design packages in Malaysia from ${fmt(starter)}, paid once: up to 5, 10 or 20 pages plus a blog, with the writing, keyword research and SEO included.`,
@@ -590,7 +590,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>Contact:</b> every way to reach you, with your hours.</li>
 <li><b>Questions:</b> the answers customers ask for before they buy.</li></ul>
 <p>Blog posts are not counted as pages. Every package also comes with its own blog, with posts written at launch: 2 with Starter, 5 with Business and 10 with Growth.</p>` },
-      { id: 'count-your-pages', h: 'Which website design package do I need? Three examples', html: `<p>These are made up examples, to show how the counting works.</p>
+      { id: 'count-your-pages', h: 'Which website design package do I need? Three examples', html: `<p>These are examples, to show how the counting works.</p>
 <h3>A home tuition service: ${starter.name}</h3>
 <p>Home, About, Subjects, Fees and how it works, Contact. That is 5 pages, which fits ${starter.name}. The 2 blog posts at launch could answer questions parents ask, like how to choose a tutor.</p>
 <h3>An air conditioning company: ${business.name}</h3>
@@ -624,7 +624,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'cost', date: '2026-11-11', updated: '2026-11-26',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'cost', date: '2026-11-11', updated: '2026-11-30',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -725,7 +725,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'ai-seo-malaysia', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-11-19',
+    slug: 'ai-seo-malaysia', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-11-30',
     h1: 'AI SEO in Malaysia: what it is, and does it work?',
     title: 'AI SEO in Malaysia: What It Is, and Does It Work?',
     description: 'AI SEO means making your website easy for AI tools like ChatGPT and Gemini to read, trust and quote. How it works, how to write for it, and how to check it.',
@@ -744,7 +744,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>One topic per page.</b> A page about everything is hard to quote for anything.</li>
 <li><b>Structured data.</b> Labels in the code that state the facts, such as your business name, your services and your questions and answers.</li>
 <li><b>An AI ranking file.</b> A short, plain summary of your website for AI tools. It is a new idea and not every tool reads it yet, but it is quick to add.</li></ul>` },
-      { id: 'write-to-be-quoted', h: 'How to write pages AI tools can quote', html: `<p>AI tools reward clear writing over clever writing. Compare these two openings for a made up bakery:</p>
+      { id: 'write-to-be-quoted', h: 'How to write pages AI tools can quote', html: `<p>AI tools reward clear writing over clever writing. Compare these two openings for an example bakery:</p>
 <div class="btip"><b>Hard to quote</b>Welcome to our world of passion, where every creation tells a story crafted with love.</div>
 <div class="btip"><b>Easy to quote</b>We bake custom birthday and wedding cakes in Petaling Jaya. Orders need three days notice, and you can order by WhatsApp or through our website.</div>
 <p>The second one answers what, where and how in two sentences. A person or an AI can repeat it accurately. A few habits help every page:</p>

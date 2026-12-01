@@ -95,7 +95,7 @@
   var seg = document.querySelector('.xiseg'); if (!seg) return;
   var btns = [].slice.call(seg.querySelectorAll('button')), hold = [].slice.call(document.querySelectorAll('[data-xiph] .xiphn')),
     calm = matchMedia('(prefers-reduced-motion: reduce)').matches, mine = false, seen = false, tmr = 0, warm = false, n = 0;
-  function set(im, v, r) { im.sizes = hold[0].querySelector('img').sizes; im.srcset = '/img/xi-phone-' + v + '-' + r + '-360.webp 360w, /img/xi-phone-' + v + '-' + r + '.webp 640w'; im.src = '/img/xi-phone-' + v + '-' + r + '.webp'; }
+  function set(im, v, r) { im.sizes = hold[0].querySelector('img').sizes; im.srcset = '/img/xi-phone3-' + v + '-' + r + '-360.webp 360w, /img/xi-phone3-' + v + '-' + r + '.webp 640w'; im.src = '/img/xi-phone3-' + v + '-' + r + '.webp'; }
   function preload() { if (warm) return; warm = true; ['7', '90'].forEach(function (r) { hold.forEach(function (h) { set(new Image(), h.dataset.v, r); }); }); }
   function pick(r) {
     var id = ++n;

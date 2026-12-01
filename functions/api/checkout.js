@@ -133,6 +133,14 @@ export async function onRequestPost({ request, env }) {
     r = await send(session);
   }
   const s = await r.json().catch(() => ({}));
-  if (!r.ok || !s.url) return json({ ok: false, error: 'stripe', detail: s.error && s.error.message }, 502);
+  if (!r.ok || !s.url) {
+    const message = s.error?.message;
+    // Stripe can echo credentials in an error, including part of an invalid key.
+    const safeMessage = typeof message === 'string'
+      ? (keyOf(env) ? message.replaceAll(keyOf(env), '[redacted]') : message).replace(/\b(?:(?:sk|rk|pk)_(?:live|test)_|whsec_)[\w*-]+/g, '[redacted]')
+      : 'No Checkout URL';
+    console.log('Stripe checkout failed:', r.status, safeMessage);
+    return json({ ok: false, error: 'stripe' }, 502);
+  }
   return json({ ok: true, url: s.url });
 }

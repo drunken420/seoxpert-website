@@ -1,0 +1,146 @@
+---
+// Dasar privasi in Malay (W-88, Suhen 2026-11-30 "3a": a Malay version of the PRIVACY page only, because the PDPA
+// (Act 709, s.7(3)) asks for the notice "in the national and English languages"; the rest of the site stays English).
+// A faithful translation of src/pages/privacy.astro: same sections, same facts, same owner decisions (no provider names,
+// no transfer section, no cookie banner). When the English page changes, change this page the same day.
+// Not legal advice: a Malay speaker or a lawyer can check the translation. Live since 2026-11-30 (Suhen: "go live all five").
+// Sources: as listed at the top of src/pages/privacy.astro.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import '../styles/page.css';
+import { site } from '../config';
+import { updated, tarikh } from '../data/updated';
+import { foresight } from '../data/packages';
+
+// ONE place for the names a copy of this page must swap (same block as privacy.astro).
+const biz = site.name, web = new URL(site.url).host;
+const host = (u: string) => new URL(u).host;
+const insightUrl = 'https://insight.seoxpert.my/';
+const fsJoin = foresight.join;
+const insightJoin = insightUrl + 'join/insight/';
+
+const path = '/privasi/';
+const upd = updated[path];
+const mail = `mailto:${site.email}`;
+const toc = [
+  ['ringkasan', 'Jawapan ringkas'], ['siapa', 'Siapa yang menjaga data anda?'], ['apa', 'Apakah data peribadi yang kami kumpul?'],
+  ['mengapa', 'Mengapa kami menggunakannya?'], ['wajib', 'Adakah anda wajib memberikannya?'], ['kongsi', 'Dengan siapa kami berkongsi data anda?'],
+  ['kuki', 'Apakah kuki yang kami gunakan?'], ['klien', 'Apakah yang disimpan oleh XpertInsight dan XpertForesight?'],
+  ['simpan', 'Berapa lama kami menyimpannya?'], ['selamat', 'Bagaimana kami memastikan data anda selamat?'], ['hak', 'Apakah hak anda?'],
+  ['perubahan', 'Adakah dasar ini akan berubah?'], ['hubungi', 'Bagaimana cara menghubungi kami?'],
+];
+---
+<Base lang="ms" title={`Dasar Privasi: Cara ${biz} Menggunakan Data Anda`} description={`Data peribadi yang dikumpul oleh ${biz} di ${web} dan papan pemuka kami, sebabnya, dengan siapa ia dikongsi, kuki dan cara melihat atau membetulkan data anda.`} path={path} crumb="Dasar privasi" alternates={[{ lang: 'en', path: '/privacy/' }, { lang: 'ms', path: '/privasi/' }]}>
+<main id="main">
+<PageHero lang="ms" kicker="Dasar privasi" crumb="Dasar privasi" word="Privasi">
+  <Fragment slot="title">Cara kami menggunakan <em>data peribadi anda</em>.</Fragment>
+  <Fragment slot="lede">Apa yang kami kumpul apabila anda menulis kepada kami, berbual, membayar atau menggunakan papan pemuka kami, sebabnya, dan cara menghubungi kami mengenainya. Ini bukan nasihat undang-undang. Peguam boleh menyemaknya.</Fragment>
+  <Fragment slot="cta"><a class="btn" href={mail}>E-mel kami tentang data anda</a><a class="btn ghost" href="/privacy/" hreflang="en" lang="en">Read this privacy policy in English</a></Fragment>
+</PageHero>
+
+<section class="solid band"><div class="wrap">
+  <div class="prose">
+    <p lang="en"><a href="/privacy/" hreflang="en">Read this privacy policy in English</a></p>
+    <nav aria-label="Dalam halaman ini" style="margin-top:28px"><p><b>Dalam halaman ini</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
+
+    <h2 id="ringkasan">Jawapan ringkas</h2>
+    <p>Kami mengumpul apa yang anda berikan kepada kami, statistik lawatan asas dan, bagi klien papan pemuka, laporan daripada akaun yang anda sambungkan. Kami menggunakannya untuk membalas anda, melaksanakan kerja yang anda tempah dan mengendalikan laman web ini. Kami tidak sekali-kali menjual data anda. Butiran kad dan bank dimasukkan di halaman pembayaran selamat penyedia pembayaran kami dan tidak sampai kepada kami. E-mel <a href={mail}>{site.email}</a> untuk melihat, membetulkan atau memadam data anda. Salinan data anda adalah percuma.</p>
+
+    <h2 id="siapa">Siapa yang menjaga data anda?</h2>
+    <p>{biz}, sebuah pemilikan tunggal yang berdaftar dengan SSM di Malaysia, mengendalikan {web}, {host(insightUrl)} (XpertInsight) dan {host(fsJoin)} (XpertForesight) dan bertanggungjawab ke atas data peribadi anda di bawah Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia. Untuk apa-apa perkara mengenai data anda, e-mel <a href={mail}>{site.email}</a>.</p>
+
+    <h2 id="apa">Apakah data peribadi yang kami kumpul?</h2>
+    <p><b>Apabila anda menggunakan borang hubungan:</b> nama, alamat e-mel, nama syarikat atau perniagaan, laman web anda (jika diberikan), apa yang anda perlukan dan mesej anda. E-mel yang kami terima juga menunjukkan halaman tempat anda menghantarnya. Anda menerima salinan mesej anda melalui e-mel. Untuk mengelakkan mesej yang membanjiri, borang ini menggunakan alamat internet (IP) anda untuk membenarkan paling banyak 6 mesej sejam; kiraan itu disimpan hanya dalam memori pelayan, sehingga sejam, dan tidak disimpan di tempat lain.</p>
+    <p id="chat"><b>Apabila anda menggunakan sembang:</b> soalan yang anda taip, halaman yang sedang anda buka dan mata wang yang anda lihat (RM atau US$). Bagi setiap soalan, penyedia AI kami menerima perbualan terkini (sehingga 16 mesej terakhir), termasuk apa sahaja yang anda taip di dalamnya, seperti alamat e-mel, dan menulis jawapan berdasarkan fakta laman web kami sendiri. Jika anda menaip alamat e-mel anda dalam sembang, kami menerima perbualan itu melalui e-mel supaya seorang manusia boleh membalas. Untuk mengehadkan bilangan soalan bagi setiap pelawat, kami mengira soalan mengikut alamat internet (IP) selama kira-kira sejam. Sila jangan taip nombor kad atau kata laluan dalam sembang.</p>
+    <p id="pembayaran"><b>Apabila anda membayar:</b> setiap pembayaran berlaku di halaman pembayaran selamat penyedia pembayaran kami, iaitu halaman yang anda lihat semasa membayar. Halaman itu menyimpan butiran kad atau bank anda; kami tidak pernah melihatnya. Butiran yang diminta oleh setiap halaman pembayaran:</p>
+    <ul>
+      <li><b>Di {web}</b> (pembinaan laman web XpertForge, XpertRank untuk laman web yang dibina di tempat lain, Percubaan XpertRank): alamat e-mel, nama penuh, nama syarikat atau perniagaan, laman web (pilihan bagi pembinaan baharu), nombor telefon dan butiran pembayaran anda.</li>
+      <li><b>Di {host(fsJoin)}</b> (pendaftaran XpertForesight di <a href={fsJoin} rel="noopener">{host(fsJoin)}{new URL(fsJoin).pathname}</a>): alamat e-mel, nama perniagaan, laman web dan butiran pembayaran anda.</li>
+      <li><b>Di {host(insightUrl)}</b> (XpertInsight secara berasingan di <a href={insightJoin} rel="noopener">{host(insightJoin)}{new URL(insightJoin).pathname}</a>, naik taraf pelan dan pengebilan): alamat e-mel, nama perniagaan, laman web dan butiran pembayaran anda.</li>
+    </ul>
+    <p>Halaman pembayaran di {web} juga menerima mata wang yang anda pilih (RM atau US$). Apabila anda melengkapkan proses pembayaran, kami menerima butiran di atas (bukan butiran kad atau bank anda), nama yang diberikan bersama pembayaran, apa yang anda beli, jumlahnya dan rujukan pembayaran, walaupun pembayaran perbankan dalam talian masih belum selesai atau kemudiannya gagal (pasukan kami turut menerima e-mel mengenainya). Setelah pembayaran anda disahkan, kami menghantar e-mel kepada anda tentang pesanan anda. Halaman pengebilan papan pemuka membolehkan anda melihat invois, menukar kad, dan mengemas kini e-mel, alamat pengebilan dan nombor telefon anda, yang kemudiannya disimpan oleh penyedia pembayaran kami.</p>
+    <p><b>Apabila anda melawat:</b> perkhidmatan analitis kami merekodkan halaman yang anda lawati serta butang dan pautan yang anda tekan (beserta perkataannya, kedudukannya dan destinasinya), bersama butiran umum seperti peranti, pelayar dan anggaran lokasi anda. Penyedia pengehosan dan keselamatan kami mengendalikan setiap permintaan ke laman web ini, termasuk alamat IP anda, untuk memaparkan halaman dan menyekat serangan. Borang hubungan menggunakan semakan spam yang melihat alamat IP anda dan isyarat daripada pelayar anda untuk membezakan manusia daripada bot.</p>
+    <p><b>Apabila kita bekerjasama:</b> e-mel yang kita tukar dan butiran yang anda berikan untuk laman web atau pelan SEO anda.</p>
+    <p>Kami tidak meminta data peribadi sensitif (seperti kesihatan, agama atau data biometrik) dan kami meminta anda tidak menghantarnya.</p>
+
+    <h2 id="mengapa">Mengapa kami menggunakannya?</h2>
+    <ul>
+      <li>Untuk membalas mesej atau soalan sembang anda.</li>
+      <li>Untuk menerima bayaran anda, menghantar e-mel pesanan dan resit, dan memulakan kerja yang anda tempah (contohnya, menjemput anda ke papan pemuka XpertInsight anda).</li>
+      <li>Untuk melaksanakan kerja: membina laman web anda, menjalankan pelan XpertRank atau akaun XpertForesight anda, dan menghantar laporan serta peringatan mengenainya.</li>
+      <li>Untuk melihat cara laman web digunakan supaya kami boleh memperbaikinya.</li>
+      <li>Untuk melindungi laman web, borang dan sembang daripada spam dan penyalahgunaan.</li>
+      <li>Untuk menyimpan rekod perniagaan dan memenuhi kewajipan undang-undang kami.</li>
+    </ul>
+    <p>Kami menggunakan data anda dengan persetujuan anda, yang anda berikan apabila menghantarnya kepada kami, atau apabila PDPA membenarkannya tanpa persetujuan, contohnya untuk melaksanakan kontrak dengan anda atau memenuhi kewajipan undang-undang. Kami tidak menggunakannya untuk perkara yang tidak berkaitan.</p>
+
+    <h2 id="wajib">Adakah anda wajib memberikannya?</h2>
+    <p>Melawat laman web tidak memerlukan apa-apa daripada anda. Borang hubungan memerlukan nama, e-mel, nama perniagaan dan mesej anda; tanpanya kami tidak dapat membalas. Untuk membayar, halaman pembayaran memerlukan butiran yang dimintanya; tanpanya pembayaran tidak dapat diproses. Alamat laman web anda adalah pilihan dalam borang hubungan dan bagi pembinaan laman web baharu. Sembang berfungsi tanpa e-mel anda; jika anda tidak memberikannya, tiada sesiapa akan membalas melalui e-mel.</p>
+
+    <h2 id="kongsi">Dengan siapa kami berkongsi data anda?</h2>
+    <p>Hanya dengan jenis penyedia perkhidmatan yang membantu kami mengendalikan {biz}, dan hanya apa yang diperlukan oleh setiap satunya:</p>
+    <ul>
+      <li><b>Penyedia pembayaran kami</b> (halaman pembayaran selamat yang anda lihat semasa membayar), yang menerima bayaran, menghantar resit dan menyimpan butiran kad dan bank. Ia juga menggunakan data pembayaran untuk mencegah penipuan.</li>
+      <li><b>Penyedia penghantaran e-mel kami</b>, yang menghantar e-mel kami kepada anda dan ke peti masuk kami.</li>
+      <li><b>Penyedia peti masuk e-mel kami</b>, tempat mesej anda kepada kami disimpan.</li>
+      <li><b>Penyedia AI kami</b>, yang menerima perbualan sembang terkini untuk menulis jawapan, laman web dan kata kunci yang dikaji dalam XpertForesight, dan, bagi imbasan XpertBlueprint, laman web, hasil imbasannya serta nama dan pelan klien.</li>
+      <li><b>Penyedia pengehosan dan keselamatan kami</b>, yang mengendalikan laman web ini dan papan pemuka kami, melindunginya dan menghantar kod log masuk sekali guna untuk papan pemuka.</li>
+      <li><b>Google Analytics</b>, perkhidmatan analitis kami, yang mengira lawatan ke laman web ini. Google menerangkan cara ia menggunakan data ini dalam <a href="https://policies.google.com/technologies/partner-sites?hl=ms" rel="noopener">Cara Google menggunakan maklumat daripada laman atau aplikasi yang menggunakan perkhidmatannya</a>.</li>
+      <li><b>Penyedia storan peribadi kami yang aksesnya dikawal</b>, tempat rekod klien dan pesanan XpertInsight dan XpertForesight kami disimpan.</li>
+      <li><b>Penyedia data carian kami</b>, yang melihat alamat laman web dan kata kunci yang kami kaji atau pantau, serta soalan carian AI yang kami semak, bukan butiran hubungan anda.</li>
+      <li>Penasihat profesional, atau pihak berkuasa apabila dikehendaki oleh undang-undang.</li>
+    </ul>
+    <p>Kami tidak sekali-kali menjual data peribadi anda atau berkongsinya untuk pemasaran syarikat lain.</p>
+
+    <h2 id="kuki">Apakah kuki yang kami gunakan?</h2>
+    <p>Laman web ini menggunakan dua jenis kuki: <b>kuki analitis</b> daripada Google Analytics (_ga dan _ga_ yang diikuti dengan ID) yang membezakan lawatan, yang kekal sehingga 2 tahun, dan <b>kuki negara</b> (sx-cc) yang memaparkan harga dalam RM di Malaysia dan US$ di tempat lain, yang kekal selama 30 hari. Ia juga menyimpan dua nota kecil dalam pelayar anda: mata wang yang anda pilih (sx-cur, sehingga anda memadamnya) dan sama ada butang pembayaran dihidupkan (sx-payon, sehingga anda menutup tab). Nota itu sendiri kekal dalam pelayar anda, tetapi mata wang yang dipaparkan (RM atau US$) dihantar bersama soalan sembang anda dan apabila anda meminta harga atau membuat pembayaran, di laman web ini dan di papan pemuka.</p>
+    <p>Papan pemuka XpertInsight dan XpertForesight menetapkan kuki log masuk yang mengekalkan anda dalam keadaan log masuk selama kira-kira 2 minggu.</p>
+
+    <h2 id="klien">Apakah yang disimpan oleh XpertInsight dan XpertForesight?</h2>
+    <p><b>Wajib:</b> alamat e-mel yang anda gunakan untuk log masuk, dan semasa pembayaran, e-mel, nama perniagaan dan laman web anda. Tanpanya kami tidak dapat membuka akaun anda. <b>Pilihan:</b> nama yang diberikan bersama pembayaran anda, alamat pengebilan dan nombor telefon yang anda tambah di halaman pengebilan, e-mel log masuk tambahan untuk pasukan anda, mesej butang laporan, dan akses kepada akaun carian dan analitis anda sendiri (tanpanya, XpertInsight memaparkan lebih sedikit maklumat).</p>
+    <ul>
+      <li><b>Butiran akaun dan pengebilan:</b> nama perniagaan, laman web, alamat e-mel yang dibenarkan log masuk, pelan anda, tarikhnya (pembaharuan, percubaan atau bulan percuma) dan rujukan pembayaran pelan anda. Butiran kad kekal dengan penyedia pembayaran kami. Rekod ini disimpan dengan penyedia storan peribadi kami yang aksesnya dikawal.</li>
+      <li><b>Log masuk:</b> anda log masuk dengan kod sekali guna yang dihantar ke e-mel anda, jadi tiada kata laluan untuk disimpan.</li>
+      <li><b>Angka laman web anda (XpertInsight):</b> dengan kebenaran anda, kami membaca laporan prestasi carian dan analitis laman web daripada akaun anda sendiri, seperti klik dan carian, lawatan, paparan halaman, sumber trafik dan halaman teratas. Ini ialah jumlah keseluruhan bagi laman web anda, bukan data tentang pelawat individu. Kami juga menyimpan kedudukan kata kunci, semakan jawapan AI, semakan laman, kelajuan, masa aktif dan laman web yang memaut ke laman web anda.</li>
+      <li><b>Mesej butang laporan:</b> mesej, halaman dan tarikh, bersama alamat e-mel anda, yang tidak pernah dilihat oleh klien lain. Satu salinan dihantar ke peti masuk kami.</li>
+      <li><b>XpertForesight:</b> hasil carian disimpan selama 30 hari (hasil kosong selama 1 hari); imbasan XpertBlueprint terakhir anda dan pelan SEO-nya tamat tempoh selepas 30 hari; kiraan penggunaan anda disimpan selama 70 hari. Senarai carian terkini (80 yang terakhir, bersama e-mel log masuk orang yang membuat carian, yang tidak pernah dilihat oleh klien lain) dan senarai setiap e-mel log masuk XpertForesight, yang digunakan untuk mencari akaun anda, disimpan sehingga kami memadam data papan pemuka anda (lihat <a href="#simpan">Berapa lama kami menyimpannya?</a>).</li>
+      <li><b>Tetapan dalam pelayar anda:</b> perkara seperti kemas kini yang telah anda lihat, sepanduk yang anda tutup dan pilihan mata wang yang anda simpan kekal dalam pelayar anda. Mata wang yang anda pilih dihantar bersama soalan sembang anda dan apabila anda meminta harga atau membuat pembayaran.</li>
+    </ul>
+    <p>Papan pemuka tidak menjalankan sebarang analitis atau penjejakan iklan.</p>
+
+    <h2 id="simpan">Berapa lama kami menyimpannya?</h2>
+    <ul>
+      <li>Pertanyaan dan e-mel sembang: 2 tahun.</li>
+      <li>Fail klien: sepanjang anda menjadi klien, ditambah 2 tahun.</li>
+      <li>Data papan pemuka: apabila sesuatu pelan tamat, kami memadam data papan pemukanya dalam tempoh 90 hari, melainkan anda meminta kami melakukannya lebih awal. Jika anda meminta kami memadam data anda, kami memadam data papan pemuka anda dalam tempoh 30 hari.</li>
+      <li>Rekod pembayaran: disimpan oleh penyedia pembayaran kami dan dalam rekod kami sendiri selama yang dikehendaki oleh undang-undang (7 tahun untuk tujuan cukai).</li>
+      <li>Data analitis: sehingga 14 bulan.</li>
+      <li>Kiraan soalan sembang: kira-kira sejam. Kuki negara: 30 hari. Kuki analitis: sehingga 2 tahun.</li>
+    </ul>
+    <p>Salinan dalam sandaran dan sejarah versi kami dipadam dalam tempoh 90 hari selepas pemadaman.</p>
+
+    <h2 id="selamat">Bagaimana kami memastikan data anda selamat?</h2>
+    <p>Setiap halaman menggunakan HTTPS. Pembayaran berlaku di halaman selamat penyedia pembayaran kami. Papan pemuka kami memerlukan kod log masuk sekali guna, dan setiap klien hanya boleh membuka papan pemuka mereka sendiri. Tiada sistem yang selamat sepenuhnya. Jika kami mempunyai sebab untuk mempercayai bahawa pelanggaran data peribadi telah berlaku, kami memaklumkan Pesuruhjaya Perlindungan Data Peribadi dengan secepat yang dapat dilaksanakan, dan kami memaklumkan orang yang terjejas tanpa kelewatan yang tidak wajar sekiranya pelanggaran itu menyebabkan atau mungkin menyebabkan kemudaratan yang ketara kepada mereka, sebagaimana yang dikehendaki oleh PDPA dan peraturan Pesuruhjaya.</p>
+
+    <h2 id="hak">Apakah hak anda?</h2>
+    <ul>
+      <li><b>Melihat data anda:</b> minta salinan data peribadi yang kami simpan tentang anda. Ia percuma, dan kami membalas dalam tempoh 21 hari, sebagaimana yang dikehendaki oleh PDPA.</li>
+      <li><b>Membetulkannya:</b> minta kami membetulkan data yang salah, tidak lengkap, mengelirukan atau tidak terkini. Kami membalas dalam tempoh 21 hari.</li>
+      <li><b>Memadamnya:</b> minta kami memadam data anda, melainkan undang-undang menghendaki kami menyimpannya (seperti rekod pembayaran untuk tujuan cukai). Lihat <a href="#simpan">Berapa lama kami menyimpannya?</a></li>
+      <li><b>Menarik balik persetujuan anda</b> atau meminta kami berhenti atau mengehadkan penggunaan data anda. Jika kami memerlukannya untuk melaksanakan kerja yang anda tempah, kami akan menerangkan kesannya.</li>
+      <li><b>Menghentikan pemasaran langsung:</b> beritahu kami dan kami akan berhenti. Laman web ini tidak mempunyai pendaftaran surat berita.</li>
+      <li><b>Memindahkan data anda:</b> e-mel kami untuk meminta kami menghantar data peribadi anda terus kepada organisasi lain pilihan anda, setakat yang boleh dilaksanakan secara teknikal dan dalam format yang serasi.</li>
+    </ul>
+    <p>E-mel <a href={mail}>{site.email}</a> dengan permintaan anda. Kami mungkin meminta anda mengesahkan identiti anda terlebih dahulu. Jika anda tidak berpuas hati dengan jawapan kami, anda boleh membuat aduan kepada <a href="https://www.pdp.gov.my/" rel="noopener">Pesuruhjaya Perlindungan Data Peribadi</a>.</p>
+
+    <h2 id="perubahan">Adakah dasar ini akan berubah?</h2>
+    <p>Ya, apabila apa yang kami kumpul atau cara kami menggunakannya berubah. Tarikh di bahagian atas halaman ini menunjukkan perubahan terakhir{upd ? <>, {tarikh(upd)}</> : ''}.</p>
+
+    <h2 id="hubungi">Bagaimana cara menghubungi kami?</h2>
+    <p>E-mel <a href={mail}>{site.email}</a>, atau gunakan <a href="/contact/">halaman hubungan</a> kami. Seorang manusia membaca setiap mesej.</p>
+  </div>
+</div></section>
+<Cta title="Ada soalan tentang data anda? Hubungi kami." text="Melalui e-mel atau sembang. Seorang manusia membaca setiap mesej." email="E-mel kami" chat="Sembang sekarang" />
+</main>
+</Base>
