@@ -33,6 +33,22 @@
 .creed em{font-style:normal;color:#d9b8ff}
 .prose{max-width:40em;font-size:18px;color:var(--soft)}
 .prose p{margin:0 0 18px}
+.blog-intro .prose{max-width:800px}
+.legal-layout{display:grid;gap:30px;justify-content:center;grid-template-columns:minmax(0,740px)}
+.legal-copy{min-width:0;max-width:none;overflow-wrap:anywhere}
+.legal .legal-copy h2{max-width:none;margin:36px 0 14px;padding-inline-start:14px;border-inline-start:3px solid var(--acc);font-size:clamp(26px,2.4vw,34px);line-height:1.18;color:var(--ink)}
+.legal .legal-copy h2:first-child{margin-top:0}
+.legal-toc{min-width:0;padding:18px 22px;border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow-wrap:anywhere}
+.legal-toc p{margin:0 0 8px}
+.legal-toc ul{margin:0;padding-inline-start:18px}
+.legal-toc li::marker{color:var(--acc)}
+.legal-toc a{display:block;padding:3px 0;color:var(--acc);text-underline-offset:3px}
+.legal-toc a:hover{text-decoration-thickness:2px}
+@media (min-width:1100px){
+  .legal-layout{grid-template-columns:minmax(0,740px) minmax(260px,300px);gap:clamp(30px,4vw,64px);align-items:start}
+  .legal-toc{grid-column:2;grid-row:1;position:sticky;top:calc(var(--head-h) + 20px);max-height:calc(100dvh - var(--head-h) - 40px);overflow-y:auto}
+  .legal-copy{grid-column:1;grid-row:1}
+}
 .center{text-align:center;padding-block:110px}
 .center h1{margin-inline:auto}.center .lede{margin-inline:auto}.center .cta-row{justify-content:center}
 .big404{font:800 clamp(90px,18vw,220px)/.9 var(--f-d);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--acc2);margin:0}
@@ -83,7 +99,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .acc .ph,.plan .ph,.note .ph,.way .ph{color:var(--soft)}
 
 /* Packages: cards, RM or USD switch, launch offer, plan picker */
-.pkbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between;margin:26px 0 18px}
+.pkbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin:26px 0 18px}
 .pkseg{display:inline-flex;padding:5px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .pkseg[hidden],.pkcur[hidden]{display:none}
 .pkseg button{border:0;cursor:pointer;font:600 15px/1 var(--f-b);padding:12px 18px;border-radius:99px;background:transparent;color:var(--soft)}
@@ -435,7 +451,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .cneed span{display:inline-block;padding:10px 16px;border-radius:99px;font:600 14.5px/1 var(--f-b);color:var(--soft);background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);transition:all .15s ease}
 .cneed input:checked+span{background:var(--acc);color:#fff;box-shadow:none}
 .cneed input:focus-visible+span{outline:3px solid var(--acc2);outline-offset:2px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Turnstile shows only when a visitor must click something (interaction-only): no empty band above Send (2026-11-19) */
 .cform{position:relative}.cform .cf-turnstile:not(.on){position:absolute;left:0;right:0;height:0;overflow:hidden;pointer-events:none}
 .cfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}

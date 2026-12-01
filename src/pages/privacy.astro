@@ -33,6 +33,7 @@
 // the Google Analytics Terms (section 7) require it: https://marketingplatform.google.com/about/analytics/terms/us/ (W-45).
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/page.css';
 import { site } from '../config';
@@ -66,11 +67,8 @@ const toc = [
   <Fragment slot="cta"><a class="btn" href={mail}>Email us about your data</a><a class="btn ghost" href="/terms/">Read our terms</a></Fragment>
 </PageHero>
 
-<section class="solid band"><div class="wrap">
-  <div class="prose">
+<LegalBody toc={toc}>
     <p lang="ms"><a href="/privasi/" hreflang="ms">Baca dasar privasi ini dalam Bahasa Melayu</a></p>
-    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
-
     <h2 id="short-answer">The short answer</h2>
     <p>We collect what you give us, basic visit statistics and, for dashboard clients, reports from the accounts you connect. We use it to answer you, do the work you order and run this website. We never sell your data. Card and bank details are typed into our payment provider's secure payment page and never reach us. Email <a href={mail}>{site.email}</a> to see, correct or remove your data. A copy of your data is free.</p>
 
@@ -166,8 +164,7 @@ const toc = [
 
     <h2 id="contact-us">How do I contact you?</h2>
     <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
-  </div>
-</div></section>
+</LegalBody>
 <Cta />
 </main>
 </Base>

@@ -84,7 +84,7 @@ body{background:radial-gradient(50vw 62vh at 74% 40%,rgba(176,108,255,.26),trans
 .labgo{margin:34px 0 0}
 .lglobe{background:radial-gradient(60% 70% at 50% 50%,#fff,#efe2fc)}
 .lglobe canvas{position:absolute;inset:0;width:100%;height:100%}
-.lpin{position:absolute;left:-99px;top:0;translate:-50% calc(-100% - 10px);font:600 11px/1 var(--f-m);padding:6px 9px;border-radius:99px;background:#2a0d47;color:#fff;white-space:nowrap;transition:opacity .3s ease}
+.lpin{position:absolute;left:50%;top:50%;opacity:0;translate:-50% calc(-100% - 10px);font:600 11px/1 var(--f-m);padding:6px 9px;border-radius:99px;background:#2a0d47;color:#fff;white-space:nowrap;transition:opacity .3s ease}
 .ltilt{display:grid;place-items:center;perspective:700px}
 .lcard{position:relative;width:38%;aspect-ratio:3/4;border-radius:16px;padding:9%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;background:linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66);color:#fff;box-shadow:0 20px 34px rgba(60,10,110,.35);transform-style:preserve-3d;animation:ltilt 7s ease-in-out infinite}
 .lcard i{width:34%;aspect-ratio:1;margin-bottom:auto;border-radius:0 100% 0 0;background:linear-gradient(135deg,#d9b8ff,#b06cff);transform:translateZ(30px)}

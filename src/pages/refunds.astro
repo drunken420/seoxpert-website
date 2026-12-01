@@ -18,6 +18,7 @@
 // Wording rule (Suhen 2026-11-30, "4c"): name NO outside provider in the visible text; "our payment provider" only.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/page.css';
 import { site } from '../config';
@@ -46,17 +47,14 @@ const toc = [
   <Fragment slot="cta"><a class="btn" href={mail}>Email us about a payment</a><a class="btn ghost" href="/terms/">Read our terms</a></Fragment>
 </PageHero>
 
-<section class="solid band"><div class="wrap">
-  <div class="prose">
-    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
-
+<LegalBody toc={toc}>
     <h2 id="short-answer">The short answer</h2>
     <p>Paid XpertRank plans on websites we build have a money-back promise for the first month. Trials and website builds are one payment and are not refunded, except where the law requires it. Subscriptions are not refunded for time already paid: when you cancel, your plan stays on until the end of the time you paid for. These rules apply to everything {biz} sells, on {web}, {host(insightUrl)} (XpertInsight) and {host(fsJoin)} (XpertForesight). Our <a href="/terms/">terms</a> have the full details.</p>
 
     <h2 id="money-back">What is the money-back promise?</h2>
     <p><b>If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</b></p>
     <p>It covers every paid XpertRank plan ({names(care.tiers)}) on websites we build. Websites built elsewhere and the {trial.name} are not covered. Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p>
-    <p><b>How to claim it:</b> Email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks; GrabPay, usually within a few minutes.</p>
+    <p><b>How to claim it:</b> Email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks.</p>
 
     <h2 id="trials">Can I get a refund on a Trial?</h2>
     <p>No. The {trial.name} and the {foresight.trial.name} are each one payment that never renews, and they are not refunded.</p>
@@ -91,8 +89,7 @@ const toc = [
 
     <h2 id="contact-us">How do I ask about a payment?</h2>
     <p>Email <a href={mail}>{site.email}</a>. Think a payment is wrong? Email us before you contact your bank. We answer payment and refund questions within 7 working days.</p>
-  </div>
-</div></section>
+</LegalBody>
 <Cta />
 </main>
 </Base>

@@ -13,6 +13,7 @@
 // - Personal Data Protection Act 2010 [Act 709], for the link to the privacy policy: https://www.pdp.gov.my/en/akta709/
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/page.css';
 import { site } from '../config';
@@ -44,10 +45,7 @@ const toc = [
   <Fragment slot="cta"><a class="btn" href="/packages/">See packages and prices</a><a class="btn ghost" href="/privacy/">Read our privacy policy</a></Fragment>
 </PageHero>
 
-<section class="solid band"><div class="wrap">
-  <div class="prose">
-    <nav aria-label="On this page" style="margin-top:28px"><p><b>On this page</b></p><ul>{toc.map((t) => <li><a href={`#${t[0]}`}>{t[1]}</a></li>)}</ul></nav>
-
+<LegalBody toc={toc}>
     <h2 id="who">Who are we?</h2>
     <p>{biz} is a sole proprietorship registered with SSM in Malaysia. These terms apply when you order or use anything from {biz}, on {web}, {host(insightUrl)} (XpertInsight) or {host(fsJoin)} (XpertForesight). By paying or starting work with us, you agree to them. Our <a href="/privacy/">privacy policy</a> explains how we use your personal data.</p>
 
@@ -125,8 +123,7 @@ const toc = [
 
     <h2 id="contact-us">How do I contact you?</h2>
     <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
-  </div>
-</div></section>
+</LegalBody>
 <Cta />
 </main>
 </Base>

@@ -1,4 +1,5 @@
 # SEOXpert website (seoxpert.my)
+Every AI must also follow C:\Websites\hq\standards\WEBSITE-STANDARDS.md (section 0: pages fluid from 360 to 1920 px, checked with pictures at 360/768/1280/1920 before any preview or go-live).
 
 Read this file and [relevant history](docs/agents-history.md) before edits. Date new decisions here.
 
@@ -29,6 +30,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Debug only: `OBFUSCATE=off npm run build`.
 - Tests reject source maps, unobfuscated scripts, broken links, duplicate IDs and bad title or description lengths. Add a check for each new bug type in `scripts/check-site.mjs`.
 - `scripts/check-contrast.mjs` checks all pages in headless Chrome. Require WCAG AA on `.dark` and `.pshort` against the lightest colour (4.5:1, large text 3:1). Add surfaces to `SURFACES`. Find Chrome via `CHROME_PATH`, standard installs or Playwright cache. Fail CI and warn locally if absent.
+- `scripts/check-fluid.mjs` checks every built page at 360, 768, 1280 and 1920px for sideways scrolling, clipped text and unbalanced columns.
 - Before previews, check changed pages at 360, 390, 768 and ~1366px. Save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
 - After go-live, check live pages; tell Suhen what is live and what wasn't checked.
 
