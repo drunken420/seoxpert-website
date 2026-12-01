@@ -11,6 +11,6 @@ const { toc, label = 'On this page' } = Astro.props;
       <p><b>{label}</b></p>
       <ul>{toc.map(([id, title]) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
     </nav>
-    <div class="prose rv legal-copy"><slot /></div>
+    <div class="prose legal-copy"><slot /></div>
   </div>
 </section>

@@ -3,6 +3,8 @@
 Website building and monthly website care. Tagline: "Websites built to rank on Google and AI".
 Owner: Suhen (a beginner: explain in plain words, small steps, one question at a time).
 
+- 2026-12-01 fluid review: legal copy renders without reveal effects, legal headings use the sticky header height for their anchor offset, and the phone contents has a short scrollable list. The Chrome checker measures balance from 768px, checks document and stylesheet responses, and tests legal pages with normal motion and a failed UI script.
+
 ## Shared SEOXpert rules (the same in every SEOXpert repo)
 
 Copied from the workspace file `C:\Websites\seoxpert\business\AGENTS.md` (Suhen 2026-11-26), which also has the tech stack, secrets, code protection, SEO and design rules. If you change a shared rule, change it there and in every repo. When a rule for this repo (further down) disagrees with a shared rule, the repo rule wins.

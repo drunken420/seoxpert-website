@@ -2,7 +2,9 @@
 body{background:radial-gradient(50vw 62vh at 74% 40%,rgba(176,108,255,.26),transparent 70%),var(--bg)}
 .hero{position:relative;min-height:calc(100svh - var(--head-h));display:flex;align-items:center;padding-block:40px 60px;overflow:hidden}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
-.copy{position:relative;max-width:590px;z-index:2}
+.hero .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.copy{position:relative;width:48%;max-width:590px;z-index:2}
+@media (prefers-reduced-motion:reduce){.hero canvas,.badge3d{visibility:hidden}}
 .prompt{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 8px 8px 18px;box-shadow:0 0 0 1.5px var(--line),0 24px 50px rgba(80,20,140,.16);max-width:520px;transition:box-shadow .2s ease}
 .prompt:focus-within{box-shadow:0 0 0 2.5px var(--acc),0 24px 50px rgba(80,20,140,.22)}
 .prompt input{flex:1;min-width:0;border:0;outline:0;font:500 17px/1.2 var(--f-b);color:var(--ink);background:transparent;padding:10px 0}
@@ -22,7 +24,7 @@ body{background:radial-gradient(50vw 62vh at 74% 40%,rgba(176,108,255,.26),trans
 .no3d .hero{background:radial-gradient(30vw 40vh at 75% 50%,rgba(123,24,193,.22),transparent 70%)}
 @media (max-width:900px){
   .hero{align-items:flex-end;padding-block:0 34px}
-  .copy{padding-top:40svh}
+  .copy{width:100%;max-width:none;padding-top:40svh}
   h1{font-size:clamp(36px,10.4vw,56px);margin:14px 0 12px}
   .lede{font-size:17px;margin-bottom:20px}
   .badge3d{display:none}
@@ -53,15 +55,15 @@ body{background:radial-gradient(50vw 62vh at 74% 40%,rgba(176,108,255,.26),trans
 @media (max-width:900px){.bgrid{grid-template-columns:1fr;gap:28px}.bwin{min-height:360px;font-size:12.5px}.bbody{padding:16px}}
 
 /* still picture shown until the 3D scene starts (and instead of it when 3D is not available) */
-.poster{position:absolute;z-index:1;left:74%;top:50%;width:min(24vw,290px);aspect-ratio:1;translate:-50% -50%;transition:opacity .7s ease,scale .7s ease;pointer-events:none}
+.poster{position:relative;z-index:1;flex:none;width:36%;max-width:480px;margin-inline-end:5%;aspect-ratio:1;transition:opacity .7s ease,scale .7s ease;pointer-events:none}
 .poster svg{width:100%;height:100%;display:block;filter:drop-shadow(0 30px 40px rgba(90,20,160,.28));animation:bob 6s ease-in-out infinite}
 .poster i{position:absolute;width:var(--s,22px);height:var(--s,22px);left:var(--x);top:var(--y);background:var(--c,#b06cff);border-radius:0 100% 0 0;rotate:var(--r,0deg);opacity:.85;animation:bob var(--t,7s) ease-in-out infinite}
 .poster i:nth-of-type(1){--x:-22%;--y:8%;--s:26px;--r:20deg}.poster i:nth-of-type(2){--x:108%;--y:18%;--s:18px;--r:110deg;--c:#7b18c1;--t:8s}
 .poster i:nth-of-type(3){--x:-14%;--y:78%;--s:16px;--r:200deg;--c:#7b18c1;--t:9s}.poster i:nth-of-type(4){--x:112%;--y:70%;--s:30px;--r:290deg;--t:6s}
 .poster i:nth-of-type(5){--x:46%;--y:-20%;--s:14px;--r:60deg;--c:#d9b8ff;--t:10s}.poster i:nth-of-type(6){--x:52%;--y:112%;--s:20px;--r:150deg;--c:#d9b8ff}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.gl-on .poster{opacity:0;scale:.8}
-@media (max-width:900px){.poster{left:50%;top:23svh;width:min(40vw,170px)}}
+@media (prefers-reduced-motion:no-preference){.gl-on .poster{opacity:0;scale:.8}}
+@media (max-width:900px){.poster{position:absolute;left:50%;top:20svh;width:min(40vw,170px);translate:-50% -50%;margin:0}}
 @media (prefers-reduced-motion:reduce){.poster svg,.poster i{animation:none}}
 
 /* keep the words readable when purple petals drift behind them */

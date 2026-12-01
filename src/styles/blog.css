@@ -87,6 +87,7 @@
 .bbox ol.nonum{list-style:none;padding-left:0}.bbox ol{margin:0;padding-left:20px;display:grid;gap:9px;font-size:15.5px}.bbox ol a{color:var(--soft);text-decoration:none}.bbox ol a:hover{color:var(--acc)}
 .bbox.dk{background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);color:#fff;border:0}.bbox.dk h3{font-size:21px;line-height:1.2;color:#fff}.bbox.dk .btn{width:fit-content}
 @media (max-width:980px){.bmag,.bart{grid-template-columns:minmax(0,1fr)}.bart{gap:30px}.baside{position:static}.baside .toc{display:none}.bgrid{grid-template-columns:1fr 1fr}}
+@media (min-width:740px) and (max-width:980px){.brelated{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.bgrid{grid-template-columns:1fr}.bfeat h3{font-size:25px}.bpic.big{height:190px}.bpic.sm{width:92px;height:80px}.brow{padding:10px;gap:12px}.brow p{display:none}.bshort{padding:20px}.bshort p{font-size:17.5px}.bbody{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.bpic i{animation:none!important}}
 .bcard.cta .xp{align-self:flex-start}.bbox.dk .xp{justify-self:start}

@@ -270,6 +270,8 @@ canvas.wx.page{position:fixed;inset:0;width:100vw;height:100vh;z-index:35;pointe
 .dm.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr);grid-template-areas:"info stage" "ctl stage" "good stage";grid-template-rows:auto auto 1fr;column-gap:48px;align-items:start}
 .dm.wide.flip{grid-template-columns:minmax(0,9fr) minmax(0,5fr);grid-template-areas:"stage info" "stage ctl" "stage good"}
 .dm.wide .dminfo{grid-area:info;margin-top:6%}.dm.wide .dmstage{grid-area:stage}.dm.wide .dmctl{grid-area:ctl;margin-top:6px}.dm.wide .dmgood{grid-area:good}
+.dm.wide#devices{grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "stage" "ctl" "good";grid-template-rows:auto;row-gap:18px}
+.dm.wide#devices .dminfo{margin-top:0}
 .dm.wide .dmctl b{width:64px}
 .dmctl .dmtog{margin-left:auto;box-shadow:inset 0 0 0 1.5px var(--acc2);color:var(--acc)}
 .dmctl .dmtog[aria-pressed="true"]{box-shadow:none}

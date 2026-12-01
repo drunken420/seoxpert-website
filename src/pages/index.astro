@@ -13,7 +13,7 @@ import { fillPrices, build } from '../data/packages';
 import icon from '../fragments/icon.svg?raw';
 // The "Secure by design" layers sit between "What we do" and the XpertLab teaser (Suhen 2026-11-17).
 const cut = lower.indexOf('<section id="lab"');
-const fill = (h: string) => h.replace('<canvas id="gl" aria-hidden="true"></canvas>', '<canvas id="gl" aria-hidden="true"></canvas><div class="poster" aria-hidden="true">' + icon + '<i></i><i></i><i></i><i></i><i></i><i></i></div>').replace('<a href="#talk">WhatsApp us</a>, <a href="/contact/">email us</a>', site.whatsapp ? `<a href="${whatsappLink}">WhatsApp us</a>, <a href="/contact/">email us</a>` : '<a href="/contact/">Email us</a>');
+const fill = (h: string) => h.replace('<div class="poster" aria-hidden="true"></div>', '<div class="poster" aria-hidden="true">' + icon + '<i></i><i></i><i></i><i></i><i></i><i></i></div>').replace('<a href="#talk">WhatsApp us</a>, <a href="/contact/">email us</a>', site.whatsapp ? `<a href="${whatsappLink}">WhatsApp us</a>, <a href="/contact/">email us</a>` : '<a href="/contact/">Email us</a>');
 const extraLd = [homeFaqLd];
 // "Starter usually takes 1 to 2 weeks, Business 1 to 2 weeks and Growth 2 to 4 weeks" (times from packages.ts)
 const [t1, t2, t3] = build.tiers;

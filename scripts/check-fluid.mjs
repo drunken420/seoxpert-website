@@ -32,8 +32,25 @@ const types = {
   '.webp': 'image/webp', '.avif': 'image/avif', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2', '.json': 'application/json', '.mp4': 'video/mp4', '.webm': 'video/webm',
 };
+// These pages are served only by this local checker and never written into dist.
+const fixtures = new Map([
+  ['/__fluid-test__/tablet', { expected: 'lone text column' }],
+  ['/__fluid-test__/small-art', { art: '<canvas width="50" height="32"></canvas>', expected: 'lone text column' }],
+  ['/__fluid-test__/blank-art', { art: '<canvas width="480" height="240" style="width:40%;height:240px"></canvas>', expected: 'lone text column' }],
+  ['/__fluid-test__/real-art', { art: '<svg style="width:40%;height:240px"><rect width="100%" height="100%" /></svg>' }],
+  ['/__fluid-test__/stylesheet', { html: '<link rel="stylesheet" href="/__fluid-test__/missing.css">', expected: 'Stylesheet HTTP 404' }],
+  ['/__fluid-test__/document', { html: '<p>Missing page</p>', status: 404, expected: 'Document HTTP 404' }],
+]);
+
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  const fixture = fixtures.get(pathname);
+  if (fixture) {
+    const html = fixture.html ?? '<div class="wrap" style="display:flex;gap:16px;width:96%;max-width:1200px">' +
+      '<div style="width:32%;height:240px">A lone text column</div>' + (fixture.art ?? '') + '</div>';
+    res.writeHead(fixture.status ?? 200, { 'content-type': types['.html'] });
+    return res.end('<!doctype html><meta charset="utf-8">' + html);
+  }
   const file = path.resolve(dist, '.' + (pathname.endsWith('/') ? pathname + 'index.html' : pathname));
   if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     res.writeHead(404);
@@ -99,36 +116,71 @@ function probe() {
       (box.y && outside(r.top, r.bottom, box.top, box.bottom))))) {
       problems.add(`${selector(el)}: text is clipped`);
     }
-    rowContent.push({ el, rect: range.getBoundingClientRect(), text: true });
+    rowContent.push(el);
   }
 
-  if (viewport >= 1000) {
-    for (const el of document.querySelectorAll('img, svg, video, canvas, iframe')) {
-      if (!visible(el)) continue;
+  if (viewport >= 768) {
+    const artwork = [...document.querySelectorAll('img, svg, canvas')].filter(visible);
+    function realArtwork(el) {
+      if (el instanceof HTMLImageElement) return el.complete && el.naturalWidth > 0;
+      if (el instanceof SVGSVGElement) {
+        const box = el.getBBox();
+        return box.width > 0 && box.height > 0;
+      }
+      const sample = document.createElement('canvas');
+      sample.width = sample.height = 16;
+      const context = sample.getContext('2d');
+      try {
+        context.drawImage(el, 0, 0, 16, 16);
+        return context.getImageData(0, 0, 16, 16).data.some((value, i) => i % 4 === 3 && value > 0);
+      } catch {
+        return false;
+      }
+    }
+    function artBounds(el, bounds) {
       const rect = el.getBoundingClientRect();
-      if (rect.width >= 48 && rect.height >= 32) rowContent.push({ el, rect });
+      const shown = {
+        left: Math.max(0, bounds.left, rect.left), right: Math.min(viewport, bounds.right, rect.right),
+        top: rect.top, bottom: rect.bottom,
+      };
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        if (style.overflowX === 'visible' && style.overflowY === 'visible') continue;
+        const box = parent.getBoundingClientRect();
+        if (style.overflowX !== 'visible') {
+          shown.left = Math.max(shown.left, box.left);
+          shown.right = Math.min(shown.right, box.right);
+        }
+        if (style.overflowY !== 'visible') {
+          shown.top = Math.max(shown.top, box.top);
+          shown.bottom = Math.min(shown.bottom, box.bottom);
+        }
+      }
+      return shown;
     }
     const nonContent = 'header, footer, nav, [role="navigation"]';
     for (const wrap of document.querySelectorAll('.wrap')) {
       if (wrap.closest(nonContent)) continue;
       const bounds = wrap.getBoundingClientRect();
-      if (bounds.width < 1000) continue;
-      const contents = rowContent.filter(({ el, text }) => !el.closest('header, footer') &&
-        (wrap.contains(el) || (!text && wrap.parentElement.contains(el) && !el.contains(wrap))));
+      if (bounds.width < Math.min(1000, viewport * 0.85)) continue;
+      const contents = rowContent.filter((el) => wrap.contains(el) && !el.closest('header, footer'));
+      const media = artwork.filter((el) => !el.closest(nonContent) && wrap.parentElement.contains(el))
+        .map((el) => ({ el, rect: artBounds(el, bounds) }))
+        .filter(({ rect }) => rect.right - rect.left >= bounds.width * 0.3 && rect.bottom - rect.top >= 200);
       const columns = [];
       for (const el of wrap.querySelectorAll('div, section, article, aside, ul, ol, dl, form, blockquote, p')) {
-        if (el.closest(nonContent) || !visible(el) || columns.some((parent) => parent.contains(el))) continue;
+        if (el.closest(nonContent) || el.matches('[role="group"]') || !visible(el) || columns.some((parent) => parent.contains(el))) continue;
         const box = el.getBoundingClientRect();
         if (box.width <= 0 || box.width >= bounds.width * 0.62 || box.height <= 0) continue;
         const leftGap = box.left - bounds.left;
         const rightGap = bounds.right - box.right;
         if (Math.abs(leftGap - rightGap) <= 48) continue;
-        const text = contents.filter((item) => item.text && el.contains(item.el));
-        if (!text.length || el.closest('[aria-hidden="true"]')) continue;
+        const text = contents.some((item) => el.contains(item));
+        if (!text || el.closest('[aria-hidden="true"]')) continue;
         const beside = contents.some((item) => {
-          if (el.contains(item.el) || item.el.contains(el)) return false;
+          if (el.contains(item) || item.contains(el)) return false;
           // Compare neighbouring columns as a whole, even when their contents start at different heights.
-          let sibling = item.el;
+          let sibling = item;
           while (sibling.parentElement !== wrap && sibling.parentElement !== wrap.parentElement &&
             !sibling.parentElement.contains(el) && !sibling.parentElement.contains(wrap)) sibling = sibling.parentElement;
           const other = sibling.getBoundingClientRect();
@@ -137,18 +189,72 @@ function probe() {
           const elsewhere = rightGap > leftGap ? other.left >= box.right - 1 : other.right <= box.left + 1;
           return overlapsRow && elsewhere;
         });
-        if (beside) {
+        const artBeside = !beside && media.some(({ el: art, rect }) => {
+          if (el.contains(art)) return false;
+          const elsewhere = rightGap > leftGap ? rect.left >= box.right - 1 : rect.right <= box.left + 1;
+          const overlapsRow = Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) >= 4;
+          return elsewhere && overlapsRow && realArtwork(art);
+        });
+        if (beside || artBeside) {
           columns.push(el);
           continue;
         }
         // A short heading or lead-in above wider content is part of that section, not a lone column.
-        if (el.matches('p') && contents.some((item) => !el.contains(item.el) && !item.el.contains(el))) continue;
+        if (el.matches('p') && contents.some((item) => !el.contains(item) && !item.contains(el))) continue;
         columns.push(el);
         problems.add(`${selector(el)}: lone text column uses ${Math.round(box.width / bounds.width * 100)}% of .wrap`);
       }
     }
   }
   return [...problems];
+}
+
+const legalAnchors = {
+  '/privacy/': ['short-answer', 'clients', 'contact-us'],
+  '/privasi/': ['ringkasan', 'klien', 'hubungi'],
+  '/refunds/': ['short-answer', 'subscriptions', 'contact-us'],
+  '/terms/': ['who', 'xpertinsight', 'refunds'],
+};
+
+function probeLegal(anchor, compact) {
+  const problems = [];
+  const copy = document.querySelector('.legal-copy');
+  if (!copy) return ['Legal copy is missing'];
+  const style = getComputedStyle(copy);
+  if (!copy.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || style.opacity !== '1' ||
+    style.transform !== 'none' || style.translate !== 'none' || style.animationName !== 'none') {
+    problems.push('Legal copy must be visible and stationary');
+  }
+  if (anchor) {
+    const heading = document.getElementById(anchor);
+    const header = document.querySelector('.site-head');
+    if (!heading || !header) return [...problems, 'Anchor heading or sticky header is missing'];
+    const box = heading.getBoundingClientRect();
+    const edge = header.getBoundingClientRect().bottom;
+    if (box.top < edge || box.bottom > innerHeight) {
+      problems.push('Heading outside visible area: top ' + Math.round(box.top) + 'px, header bottom ' + Math.round(edge) + 'px');
+    }
+    return problems;
+  }
+
+  const panel = document.querySelector('.legal-toc');
+  const link = panel?.querySelector('a');
+  if (!link) return [...problems, 'Contents links are missing'];
+  if (compact && panel.getBoundingClientRect().height > 200) {
+    problems.push('Phone contents panel is ' + Math.round(panel.getBoundingClientRect().height) + 'px tall (maximum 200px)');
+  }
+  link.focus({ preventScroll: true });
+  const ring = getComputedStyle(link);
+  const luminance = (color) => color.match(/[\d.]+/g).slice(0, 3).map((value) => {
+    const channel = Number(value) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+  const levels = [luminance(ring.outlineColor), luminance(getComputedStyle(panel).backgroundColor)].sort((a, b) => b - a);
+  const ratio = (levels[0] + 0.05) / (levels[1] + 0.05);
+  if (!link.matches(':focus-visible') || ring.outlineStyle === 'none' || parseFloat(ring.outlineWidth) === 0 || ratio < 3) {
+    problems.push('Contents link needs a visible focus ring with at least 3:1 contrast (measured ' + ratio.toFixed(2) + ':1)');
+  }
+  return problems;
 }
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sx-fluid-'));
@@ -179,12 +285,29 @@ try {
   let id = 0;
   const pending = new Map();
   let loaded;
+  let blockUi = false;
+  let resourceFailures = new Set();
+  const checkedRequests = new Map();
   ws.addEventListener('message', ({ data }) => {
     const message = JSON.parse(data);
     if (message.method === 'Page.loadEventFired') loaded?.();
+    const event = message.params;
+    if (message.method === 'Network.requestWillBeSent' && (event.type === 'Document' || event.type === 'Stylesheet')) {
+      checkedRequests.set(event.requestId, event.request.url);
+    }
+    if (message.method === 'Network.responseReceived' && (event.type === 'Document' || event.type === 'Stylesheet')) {
+      checkedRequests.set(event.requestId, event.response.url);
+      if (event.response.status < 200 || event.response.status >= 300) {
+        resourceFailures.add(event.type + ' HTTP ' + event.response.status + ' ' + event.response.url);
+        checkedRequests.delete(event.requestId);
+      }
+    }
+    if (message.method === 'Network.loadingFailed' && checkedRequests.has(event.requestId)) {
+      resourceFailures.add(checkedRequests.get(event.requestId) + ' ' + event.errorText);
+    }
     if (message.method === 'Fetch.requestPaused') {
       const { requestId, request } = message.params;
-      const local = request.url.startsWith(base + '/');
+      const local = request.url.startsWith(base + '/') && !(blockUi && new URL(request.url).pathname === '/js/ui.js');
       const method = local ? 'Fetch.continueRequest' : 'Fetch.failRequest';
       const params = local ? { requestId } : { requestId, errorReason: 'BlockedByClient' };
       send(method, params).catch((error) => console.error(error.message));
@@ -207,38 +330,69 @@ try {
   });
 
   await send('Page.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await send('Network.enable');
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
   // Run site scripts but keep analytics and third-party embeds off the network.
   await send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const motion = (value) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
 
   let errors = 0;
+  async function check(page, width, expression, { keyboard = false, expected } = {}) {
+    let timer;
+    try {
+      resourceFailures = new Set();
+      checkedRequests.clear();
+      const load = new Promise((resolve) => { loaded = resolve; });
+      const navigation = await send('Page.navigate', { url: base + page });
+      if (navigation.errorText) throw new Error(navigation.errorText);
+      await Promise.race([load, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Page did not load')), 10000);
+      })]);
+      if (keyboard) {
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+      }
+      const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      if (!Array.isArray(result.result?.value)) throw new Error(result.exceptionDetails?.exception?.description || 'Layout check did not run');
+      const problems = [...resourceFailures, ...result.result.value];
+      if (expected && !problems.some((problem) => problem.includes(expected))) {
+        throw new Error('Regression fixture did not report ' + expected);
+      }
+      for (const problem of problems) {
+        if (expected && problem.includes(expected)) continue;
+        errors++;
+        console.log('FAIL ' + page + ' ' + width + 'px ' + problem.replace(base, ''));
+      }
+    } catch (error) {
+      errors++;
+      console.log('FAIL ' + page + ' ' + width + 'px: ' + error.message);
+    } finally {
+      clearTimeout(timer);
+      loaded = undefined;
+    }
+  }
+
+  const layout = '(async () => { await document.fonts.ready; ' +
+    'await Promise.allSettled([...document.querySelectorAll("img[loading=lazy]")].map(img => { img.loading = "eager"; return img.decode(); })); ' +
+    'await new Promise(requestAnimationFrame); return (' + probe + ')(); })()';
+
   for (const width of widths) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
-    for (const page of pages) {
-      let timer;
-      try {
-        const load = new Promise((resolve) => { loaded = resolve; });
-        const navigation = await send('Page.navigate', { url: base + page });
-        if (navigation.errorText) throw new Error(navigation.errorText);
-        await Promise.race([load, new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error('Page did not load')), 10000);
-        })]);
-        const result = await send('Runtime.evaluate', {
-          expression: `(async () => { await document.fonts.ready; await new Promise(requestAnimationFrame); return (${probe})(); })()`,
-          awaitPromise: true,
-          returnByValue: true,
-        });
-        if (!Array.isArray(result.result?.value)) throw new Error(result.exceptionDetails?.exception?.description || 'Layout check did not run');
-        for (const problem of result.result.value) {
-          errors++;
-          console.log(`FAIL ${page} ${width}px ${problem}`);
-        }
-      } catch (error) {
-        errors++;
-        console.log(`FAIL ${page} ${width}px: ${error.message}`);
-      } finally {
-        clearTimeout(timer);
-        loaded = undefined;
+    await motion('reduce');
+    for (const page of pages) await check(page, width, layout);
+    if (width === 768 || width === 1280) {
+      for (const [page, { expected }] of fixtures) await check(page, width, layout, { expected });
+    }
+    await motion('no-preference');
+    for (const [page, anchors] of Object.entries(legalAnchors)) {
+      blockUi = true;
+      await check(page, width, '(' + probeLegal + ')(null, ' + (width === 360) + ')', { keyboard: true });
+      blockUi = false;
+      for (const anchor of anchors) {
+        // A distinct query forces a fresh navigation so Chrome resolves the fragment on load.
+        await check(page + '?fluid=' + anchor + '#' + anchor, width,
+          '(async () => { await document.fonts.ready; await new Promise(resolve => setTimeout(resolve, 700)); return (' + probeLegal + ')(' + JSON.stringify(anchor) + '); })()');
       }
     }
   }
