@@ -7,30 +7,27 @@ const STRIPE_TIMEOUT = 5000;
 const lookups = new Map();
 let currentHour;
 
+// Stripe's FPX bank display names (Bank reference table in Stripe's FPX guide, read 1 Dec 2026:
+// https://docs.stripe.com/payments/fpx/accept-a-payment?payment-ui=elements#bank-reference). The last four codes are on the
+// Charge object but have no Stripe display name, so they use the bank's own name. Unknown codes fall back to the raw code.
 const FPX_BANKS = {
-  affin_bank: 'Affin Bank',
-  agrobank: 'Agrobank',
-  alliance_bank: 'Alliance Bank',
-  ambank: 'AmBank',
-  bank_islam: 'Bank Islam',
-  bank_muamalat: 'Bank Muamalat',
-  bank_of_china: 'Bank of China',
-  bank_rakyat: 'Bank Rakyat',
-  bsn: 'Bank Simpanan Nasional',
-  cimb: 'CIMB Bank',
-  deutsche_bank: 'Deutsche Bank',
-  hong_leong_bank: 'Hong Leong Bank',
-  hsbc: 'HSBC',
-  kfh: 'Kuwait Finance House',
-  maybank2e: 'Maybank2E',
-  maybank2u: 'Maybank2u',
-  ocbc: 'OCBC Bank',
-  pb_enterprise: 'Public Bank (PB enterprise)',
-  public_bank: 'Public Bank',
-  rhb: 'RHB Bank',
-  standard_chartered: 'Standard Chartered',
-  uob: 'UOB',
+  affin_bank: 'Affin Bank', agrobank: 'AGRONet', alliance_bank: 'Alliance Bank (Personal)', ambank: 'AmBank',
+  bank_islam: 'Bank Islam', bank_muamalat: 'Bank Muamalat', bank_of_china: 'Bank of China', bank_rakyat: 'Bank Rakyat',
+  bsn: 'BSN', cimb: 'CIMB Clicks', hong_leong_bank: 'Hong Leong Bank', hsbc: 'HSBC Bank', kfh: 'KFH',
+  maybank2e: 'Maybank2E', maybank2u: 'Maybank2U', mbsb_bank: 'MBSB Bank', ocbc: 'OCBC Bank', public_bank: 'Public Bank',
+  rhb: 'RHB Bank', standard_chartered: 'Standard Chartered', uob: 'UOB Bank',
+  bnp_paribas: 'BNP Paribas', citibank: 'Citibank', deutsche_bank: 'Deutsche Bank', pb_enterprise: 'PB Enterprise',
 };
+
+// Seller Order No.: Stripe's FPX page says "If you don't provide a payment-level descriptor, Stripe uses the account-level
+// statement descriptor" (https://docs.stripe.com/payments/fpx#statement-descriptors). Our checkout sets none (setting one
+// would break card payments), and Charge.statement_descriptor can then be null, so show the account's descriptor.
+// SEOXPERT.MY was read from a live charge on 1 Dec 2026; STATEMENT_DESCRIPTOR in Cloudflare overrides it if it ever changes.
+const ACCOUNT_DESCRIPTOR = 'SEOXPERT.MY';
+
+// Amounts with cents keep two decimals (RM799.50, never RM799.5); whole amounts stay as money() writes them.
+const showAmount = (minor, cur) => (minor % 100 === 0 ? money(minor / 100, cur)
+  : (cur === 'RM' ? 'RM' : 'US$') + (minor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 const json = (body, status = 200) => Response.json(body, {
   status,
@@ -114,14 +111,14 @@ export async function onRequestGet({ request, env }) {
     const isFpx = method?.type === 'fpx';
     const details = {
       date: myt(new Date(created * 1000)),
-      amount: money(amount / 100, currency === 'myr' ? 'RM' : 'USD'),
+      amount: showAmount(amount, currency === 'myr' ? 'RM' : 'USD'),
       status: paymentStatus(session, charge, isFpx),
     };
     if (isFpx) {
       const bank = method.fpx?.bank;
-      details.sellerOrderNumber = textOrNull(charge.statement_descriptor);
+      details.sellerOrderNumber = textOrNull(charge.statement_descriptor) || textOrNull(env.STATEMENT_DESCRIPTOR) || ACCOUNT_DESCRIPTOR;
       details.fpxTransactionId = textOrNull(method.fpx?.transaction_id);
-      details.bank = Object.hasOwn(FPX_BANKS, bank) ? FPX_BANKS[bank] : null;
+      details.bank = Object.hasOwn(FPX_BANKS, bank) ? FPX_BANKS[bank] : textOrNull(bank);
     }
     return json(details);
   } catch {

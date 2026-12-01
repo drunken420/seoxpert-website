@@ -616,8 +616,8 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     want(calls.length === 0, 'invalid IDs and foreign origins must never reach Stripe');
 
     const fpx = await run(id, { origin: requestOrigin, 'sec-fetch-site': 'same-origin' });
-    const expected = { date: '1 Dec 2025, 12:15 AM (MYT)', amount: 'RM799.5', status: 'Payment confirmed' };
-    const fpxFields = { sellerOrderNumber: 'ORDER 123', fpxTransactionId: 'FPX123456', bank: 'Maybank2u' };
+    const expected = { date: '1 Dec 2025, 12:15 AM (MYT)', amount: 'RM799.50', status: 'Payment confirmed' };
+    const fpxFields = { sellerOrderNumber: 'ORDER 123', fpxTransactionId: 'FPX123456', bank: 'Maybank2U' };
     want(fpx.status === 200 && matches(fpx.body, { ...expected, ...fpxFields }), 'all six FPX fields must come from the Charge without exposing customer data or the session ID');
     const call = calls[0];
     want(call?.url.origin === 'https://api.stripe.com' && call.url.pathname === `/v1/checkout/sessions/${id}`
@@ -628,7 +628,13 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       ...session, payment_intent: { latest_charge: { ...charge, statement_descriptor: null, payment_method_details: { type: 'fpx', fpx: {} } }, payment_method: session.payment_intent.payment_method },
     });
     const missing = await run(id);
-    want(matches(missing.body, { ...expected, sellerOrderNumber: null, fpxTransactionId: null, bank: null }), 'missing FPX Charge fields must stay missing');
+    want(matches(missing.body, { ...expected, sellerOrderNumber: 'SEOXPERT.MY', fpxTransactionId: null, bank: null }), 'no payment-level descriptor: Seller Order No. falls back to the account descriptor (Stripe FPX docs); other missing fields stay missing');
+    stripeReply = () => Response.json({ ...session, payment_intent: { latest_charge: { ...charge, payment_method_details: { type: 'fpx', fpx: { bank: 'some_new_bank', transaction_id: 'FPX1' } } }, payment_method: session.payment_intent.payment_method } });
+    const newBank = await run(id);
+    want(newBank.body?.bank === 'some_new_bank', 'an unknown FPX bank code shows the raw code, never Not available');
+    stripeReply = () => Response.json({ ...session, payment_intent: { latest_charge: { ...charge, payment_method_details: { type: 'fpx', fpx: { bank: 'mbsb_bank', transaction_id: 'FPX1' } } }, payment_method: session.payment_intent.payment_method } });
+    const mbsb = await run(id);
+    want(mbsb.body?.bank === 'MBSB Bank', 'MBSB Bank (missing before) has its Stripe name');
 
     const cardCharge = { ...charge, currency: 'usd', amount: 123456, status: 'failed', payment_method_details: { type: 'card' } };
     stripeReply = () => Response.json({ ...session, payment_intent: { latest_charge: cardCharge } });
