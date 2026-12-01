@@ -105,14 +105,19 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const wh = await import('../functions/api/stripe-webhook.js');
   const { createHmac } = await import('node:crypto');
   const secret = 'whsec_check';
+  const insightUrl = 'https://insight.seoxpert.my';
+  const foresightHook = 'https://foresight.seoxpert.my/hooks/paid';
+  const foresightPreview = 'https://x.xpertforesight.pages.dev';
   let mailAnswer = null; // (request, n) => status for the n-th email, to test Resend answers
-  const run = async (ev, insight = 'ok', waitUntil, { env = {}, age = 0, tampered = false, twoSignatures = false } = {}) => {
+  const run = async (ev, hookState = 'ok', waitUntil, { env = {}, age = 0, tampered = false, twoSignatures = false } = {}) => {
     const calls = [], logs = [], realFetch = globalThis.fetch, realLog = console.log;
     globalThis.fetch = async (url, o = {}) => {
       calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, key: (o.headers || {})['Idempotency-Key'] });
-      if (String(url).includes('insight.')) {
-        if (insight === 'down') throw new Error('network down');
-        if (insight === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
+      if (String(url).startsWith(insightUrl + '/hooks/') || url === foresightHook || url === foresightPreview + '/hooks/paid') {
+        if (hookState === 'down') throw new Error('network down');
+        if (hookState === 'already') return Response.json({ already: true });
+        if (hookState === 'login') return new Response('', { status: 302, headers: { location: 'https://x.cloudflareaccess.com/' } });
+        if (hookState === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
       if (String(url).includes('resend.com') && mailAnswer) { const k = mailAnswer(o, calls.filter((c) => c.url.includes('resend.com')).length); if (k) return new Response(JSON.stringify({ name: k.name || '' }), { status: k.status || k }); }
@@ -138,7 +143,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 
   const b = await run(session('build'));
   want(b.status === 200, `build order answered ${b.status}`);
-  want(hooks(b, '/hooks/paid').length === 1 && hooks(b, '/hooks/paid')[0].body.session === 'cs_test_1' && Object.keys(hooks(b, '/hooks/paid')[0].body).length === 1, 'a build order should send only {session} to /hooks/paid once');
+  want(hooks(b, '/hooks/paid').length === 1 && hooks(b, '/hooks/paid')[0].url === insightUrl + '/hooks/paid' && hooks(b, '/hooks/paid')[0].body.session === 'cs_test_1' && Object.keys(hooks(b, '/hooks/paid')[0].body).length === 1, 'a build order should send only {session} to /hooks/paid once');
   want(mails(b).length === 2, `a build order should still send the team email and the order email (sent ${mails(b).length})`);
   const bMail = mails(b)[0] && mails(b)[0].body.text || '';
   want(bMail.includes('Next: email them to start planning their website. It is paid in full.'), 'the build team email "Next" line changed');
@@ -150,7 +155,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     const r = await run(ev);
     const h = hooks(r, '/hooks/event');
     want(r.status === 200, `${name} answered ${r.status}`);
-    want(h.length === 1 && h[0].body.id === ev.id && h[0].body.object === ev.data.object.id && Object.keys(h[0].body).length === 2, `a ${name} should send only {id, object} to /hooks/event once`);
+    want(h.length === 1 && h[0].url === insightUrl + '/hooks/event' && h[0].body.id === ev.id && h[0].body.object === ev.data.object.id && Object.keys(h[0].body).length === 2, `a ${name} should send only {id, object} to /hooks/event once`);
     want(mails(r).length === 1, `a ${name} should still send one team email (sent ${mails(r).length})`);
     want(!hooks(r, '/hooks/paid').length, `a ${name} must not call /hooks/paid`);
     const d = await run(ev, 'down');
@@ -162,7 +167,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   }
   // Other events keep their old behaviour: the Trial still invites through /hooks/paid, nothing goes to /hooks/event
   const tr = await run(session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial:trial' } }));
-  want(hooks(tr, '/hooks/paid').length === 1 && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');
+  want(hooks(tr, '/hooks/paid').length === 1 && hooks(tr, '/hooks/paid')[0].url === insightUrl + '/hooks/paid' && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');
   const unused = { id: 'evt_o', type: 'invoice.paid', livemode: false, data: { object: { id: 'in_2' } } };
   const other = await run(unused);
   want(other.status === 200 && !other.calls.length, 'an event we do not use should call nothing');
@@ -186,6 +191,31 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const noKeyUnused = await run(unused, 'ok', undefined, noMailKey);
   want(noKeyUnused.status === 200 && !noKeyUnused.calls.length, 'an unused event without a Resend key should answer 200');
   want(wh.tasksFor(session('xpertrank')).length === 0, 'tasksFor should ignore checkouts that are not builds');
+
+  // XpertForesight forwards confirmed orders to its own project, which sends the buyer and team emails.
+  const fsSession = session('foresight', { mode: 'subscription', amount_total: 7900, amount_subtotal: 7900, metadata: { kind: 'foresight', plan: 'XpertForesight Basic' } });
+  const fo = await run(fsSession);
+  want(fo.status === 200 && fo.calls.length === 1 && fo.calls[0].url === foresightHook &&
+    fo.calls[0].body.session === 'cs_test_1' && Object.keys(fo.calls[0].body).length === 1,
+    'a confirmed XpertForesight order should send only {session} to its own hook once');
+  const fa = await run(fsSession, 'already');
+  want(fa.status === 200 && fa.calls.length === 1 && fa.calls[0].url === foresightHook,
+    'an XpertForesight order already made should return 200 without sending another email');
+  const override = await run(fsSession, 'ok', undefined, { env: { FORESIGHT_URL: ' ' + foresightPreview + '/ ' } });
+  want(override.status === 200 && override.calls.length === 1 && override.calls[0].url === foresightPreview + '/hooks/paid',
+    'FORESIGHT_URL should route the order to the override after trimming spaces and a trailing slash');
+  for (const [state, reason] of [
+    ['down', 'network down'],
+    ['login', 'the dashboard asked for a login: the /hooks Bypass is not set up yet'],
+  ]) {
+    const r = await run(fsSession, state);
+    const warning = `XpertForesight did not confirm this order (${reason}). Open the XpertForesight team page and check the customer's plan.`;
+    const emails = mails(r);
+    want(r.status === 200 && r.calls.length === 2 && r.calls[0].url === foresightHook &&
+      emails.length === 1 && emails[0].body.text.split('\n').includes(warning),
+      `an XpertForesight hook failure (${state}) should send one team email with the exact warning`);
+  }
+
   // An unpaid, missing or unexpected payment status gets only a "Payment pending" team email (2026-12-01).
   // async_payment_succeeded with "paid" works like a paid checkout;
   // async_payment_failed = one team email and nothing else. Free test codes ("no_payment_required") work as before.
@@ -200,6 +230,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     }
     const s = await run(late(kind, 'checkout.session.async_payment_succeeded', { metadata: { kind, item: 'starter' } }));
     want(s.status === 200 && hooks(s, '/hooks/paid').length === 1, `a late-confirmed ${kind} payment should reach /hooks/paid once like a paid checkout`);
+    if (kind === 'foresight') want(s.calls.length === 1 && s.calls[0].url === foresightHook, 'a late-confirmed XpertForesight payment should go only to its own hook');
     if (kind !== 'foresight') want(mails(s).length === 2 && /^New payment/.test(mails(s)[0].body.subject), `a late-confirmed ${kind} payment should send the team email and the buyer email (sent ${mails(s).length})`);
     const f = await run(late(kind, 'checkout.session.async_payment_failed', { metadata: { kind, item: 'starter' } }));
     want(f.status === 200 && mails(f).length === 1 && /^Bank payment failed/.test(mails(f)[0].body.subject) && !hooks(f, '/hooks/paid').length, `a failed bank payment for ${kind} should send one "Bank payment failed" team email and nothing else`);
@@ -257,7 +288,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
   mailAnswer = null;
   const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'care:basic' } }));
-  want(hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
+  want(hooks(freeSub, '/hooks/paid').length === 1 && hooks(freeSub, '/hooks/paid')[0].url === insightUrl + '/hooks/paid' && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
 }
 // Checkout errors (2026-12-01): Stripe's message stays on the server, with credentials removed.
 {
