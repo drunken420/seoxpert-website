@@ -3,20 +3,36 @@
   const id = new URLSearchParams(location.search).get('session_id');
   if (!box || !id) return;
 
-  try {
-    const response = await fetch('/api/paid-details?session_id=' + encodeURIComponent(id), { mode: 'same-origin' });
-    if (!response.ok) return;
-    const details = await response.json();
-    if (!details?.orderNumber) return;
-    for (const field of box.querySelectorAll('[data-detail]')) {
-      const key = field.dataset.detail;
-      if (!Object.hasOwn(details, key)) continue;
-      const value = details[key];
-      field.textContent = key === 'status' && value === 'Paid' ? 'Payment confirmed' : value || 'Not available';
-      field.parentElement.hidden = false;
+  const url = '/api/paid-details?session_id=' + encodeURIComponent(id);
+  const fields = box.querySelectorAll('[data-detail]');
+
+  async function update(rechecksLeft, pending = false) {
+    try {
+      const response = await fetch(url, { mode: 'same-origin' });
+      if (response.ok) {
+        const details = await response.json();
+        if (!details?.status) return;
+        box.hidden = false;
+        for (const field of fields) {
+          const key = field.dataset.detail;
+          const visible = Object.hasOwn(details, key);
+          field.parentElement.hidden = !visible;
+          if (visible) {
+            const value = details[key] || 'Not available';
+            if (field.textContent !== value) field.textContent = value;
+          }
+        }
+        pending = details.status === 'Waiting for your bank';
+      } else if (response.status < 500) {
+        return;
+      }
+    } catch {
+      // Keep the last status on a temporary lookup failure.
     }
-    box.hidden = false;
-  } catch {
-    // The static thank-you still works if the lookup fails.
+    if (pending && rechecksLeft > 0) {
+      setTimeout(() => update(rechecksLeft - 1, pending), 10000);
+    }
   }
+
+  await update(6);
 })();

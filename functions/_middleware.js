@@ -14,6 +14,8 @@ export async function onRequest({ request, next }) {
     const out = new Response(res.body, res);
     // the safety headers from public/_headers, in case Cloudflare leaves them off pages that pass through here
     for (const [k, v] of Object.entries(SAFE)) if (!out.headers.has(k)) out.headers.set(k, v);
+    const { pathname } = new URL(request.url);
+    if (pathname === '/paid/' || pathname === '/paid') out.headers.set('Referrer-Policy', 'no-referrer');
     if (/^[A-Z0-9]{2}$/.test(cc) && !(had && had[1] === cc)) out.headers.append('Set-Cookie', `sx-cc=${cc}; Path=/; Max-Age=2592000; SameSite=Lax; Secure`);
     return out;
   } catch {

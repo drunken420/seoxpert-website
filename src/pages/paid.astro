@@ -20,14 +20,15 @@ const paidTerms = { trial: terms.trial, xpertrank: `Your plan is a subscription:
   <section class="paydetails" id="payment-details" aria-labelledby="payment-details-title" hidden>
     <h2 id="payment-details-title">Payment details</h2>
     <dl>
-      <div><dt>Transaction date</dt><dd data-detail="date"></dd></div>
+      <div><dt>Transaction Date &amp; Time</dt><dd data-detail="date"></dd></div>
       <div><dt>Amount</dt><dd data-detail="amount"></dd></div>
-      <div><dt>Order number</dt><dd data-detail="orderNumber"></dd></div>
-      <div><dt>Status</dt><dd data-detail="status"></dd></div>
-      <div hidden><dt>Bank</dt><dd data-detail="bank"></dd></div>
-      <div hidden><dt>FPX transaction ID</dt><dd data-detail="fpxTransactionId"></dd></div>
+      <div hidden><dt>Seller Order No.</dt><dd data-detail="sellerOrderNumber"></dd></div>
+      <div hidden><dt>FPX Transaction ID</dt><dd data-detail="fpxTransactionId"></dd></div>
+      <div hidden><dt>Buyer Bank Name</dt><dd data-detail="bank"></dd></div>
+      <div><dt>Transaction Status</dt><dd data-detail="status" aria-live="polite"></dd></div>
     </dl>
   </section>
+  <noscript><p class="sub">Your payment details are in Stripe's email receipt, sent once your payment is confirmed.</p></noscript>
   <p class="sub">Questions? Write to <Fragment set:html="<!--email_off-->" /><a href={`mailto:${site.email}`}>{site.email}</a><Fragment set:html="<!--/email_off-->" />.</p>
   <div class="cta-row"><a class="btn" href="/">Back to the homepage</a><a class="btn ghost" href="/blog/">Read our guides</a></div>
   {/* For a website build only (?kind=build), the script below shows what happens next (Suhen 2026-11-19, `buyer` in packages.ts). */}
@@ -53,13 +54,14 @@ const paidTerms = { trial: terms.trial, xpertrank: `Your plan is a subscription:
 </Base>
 
 <style>
-  .paydetails { max-width: 480px; margin: 24px auto; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); text-align: left; }
+  .phero .sub { margin-inline: auto; }
+  .paydetails { max-width: 620px; margin: 24px auto; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); text-align: left; }
   .paydetails h2 { margin: 0 0 12px; font-size: 20px; }
   .paydetails dl, .paydetails dd { margin: 0; }
   .paydetails dl > div { padding: 6px 0; }
   .paydetails dt { color: var(--soft); font-weight: 600; }
   .paydetails dd { overflow-wrap: anywhere; }
   @media (min-width: 480px) {
-    .paydetails dl > div:not([hidden]) { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; }
+    .paydetails dl > div:not([hidden]) { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; }
   }
 </style>
