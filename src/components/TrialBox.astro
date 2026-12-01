@@ -14,7 +14,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
     {site.payments && <a class="btn payon-only" href="/contact/?need=trial" data-pay="trial" data-track="pay-trial"><span>Pay <span {...price(trial)}>{fmt(trial)}</span> and start</span></a>}
     <a class:list={['btn', site.payments && 'payoff-only']} href="/contact/?need=trial" data-track="start-trial">Start your trial</a>
     {/* A quiet trust line (Suhen 2026-11-16: "remove it unless it's a good thing, then enhance it"): lock, Stripe, the ways to pay. */}
-    {site.payments && <p class="pktpay payon-only"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>Secure checkout by Stripe</span><span class="pkways"><i>Card</i><i>FPX</i><i>GrabPay</i></span></p>}
+    {site.payments && <p class="pktpay payon-only"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>Secure checkout by Stripe</span><span class="pkways"><i>Card</i><i>FPX</i></span></p>}
     {site.payments && <p class="pktlegal payon-only">See our <a href="/terms/">terms</a>, <a href="/refunds/">refunds</a> and <a href="/privacy/">privacy policy</a>.</p>}
   </div>
 </div>

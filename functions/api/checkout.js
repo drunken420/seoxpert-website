@@ -1,7 +1,7 @@
 // Online payments (Cloudflare Pages Function, runs at /api/checkout). Suhen asked 2026-11-15; Stripe picked 2026-11-16.
 // The browser says WHAT to buy (an id, RM or USD, monthly or yearly); the price always comes from src/data/packages.ts
 // here on the server, so nobody can change it in their browser. We open a Stripe Checkout page and send the visitor there.
-// Stripe shows the card, FPX online banking and GrabPay choices, takes the payment and emails the receipt.
+// Stripe shows the card and FPX online banking choices (GrabPay is off in Stripe, Suhen 1 Dec 2026 "Not now"), takes the payment and emails the receipt.
 //
 // Settings live in the Cloudflare Pages project (Settings > Variables and Secrets), never in this repo:
 //   STRIPE_SECRET_KEY      required, from dashboard.stripe.com (sk_test_... while testing, sk_live_... when live)
