@@ -144,7 +144,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   want(hooks(b, '/hooks/paid').length === 1 && hooks(b, '/hooks/paid')[0].body.session === 'cs_test_1' && Object.keys(hooks(b, '/hooks/paid')[0].body).length === 1, 'a build order should send only {session} to /hooks/paid once');
   want(mails(b).length === 2, `a build order should still send the team email and the order email (sent ${mails(b).length})`);
   const bMail = mails(b)[0] && mails(b)[0].body.text || '';
-  want(bMail.includes('Next: email them to start planning their website. It is paid in full.'), 'the build team email "Next" line changed');
+  want(bMail.includes('Paid: RM799\nFor:') && bMail.includes('\n\nNext: email them to start planning their website. It is paid in full.'), 'the build team email "Next" line changed');
   for (const [ev, name] of [[failed, 'failed payment'], [ended, 'cancellation']]) {
     const r = await run(ev);
     const h = hooks(r, '/hooks/event');
@@ -154,7 +154,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     want(!hooks(r, '/hooks/paid').length, `a ${name} must not call /hooks/paid`);
   }
 
-  const trialOrder = session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial:trial' } });
+  const trialOrder = session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial', cur: 'RM', bill: 'once' } });
   const tr = await run(trialOrder);
   want(hooks(tr, '/hooks/paid').length === 1 && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');
 
@@ -164,15 +164,21 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   want(xi.status === 200 && insightHooks.length === 1 && insightHooks[0]?.url === 'https://insight.seoxpert.my/hooks/paid'
     && JSON.stringify(insightHooks[0].body) === '{"session":"cs_test_1"}', 'a stand-alone XpertInsight order must post only its session id to XpertInsight /hooks/paid');
   want(mails(xi).length === 1 && mails(xi)[0]?.body.subject.startsWith('New payment: A payment'), 'a stand-alone XpertInsight order must keep its existing team payment alert and send no website buyer email');
-  for (const free of [false, true]) {
-    const up = await run(session('upgrade', {
-      metadata: { kind: 'upgrade', item: 'basic' }, mode: 'subscription',
-      ...(free ? { amount_total: 0, payment_status: 'no_payment_required' } : {}),
-    }));
-    want(up.status === 200 && hooks(up, '/hooks/paid').length === 0 && hooks(up, '/hooks/event').length === 0,
-      `a ${free ? 'free' : 'paid'} upgrade must never be forwarded to the dashboard`);
-    want(mails(up).length === 2, 'an upgrade should still send the team and buyer emails');
-  }
+  const upgrade = session('upgrade', {
+    metadata: { kind: 'upgrade', item: 'basic', slug: 'example-bakery', plan: 'XpertRank Basic', bill: 'month', built: 'us' },
+    mode: 'subscription',
+  });
+  const paidUpgrade = await run(upgrade, () => { throw new Error('a paid upgrade should not call the hook'); });
+  want(paidUpgrade.status === 200 && !hooks(paidUpgrade, '/hooks/paid').length && !hooks(paidUpgrade, '/hooks/event').length
+    && mails(paidUpgrade).length === 2, 'a paid dashboard upgrade should send both emails without forwarding');
+  const freeUpgrade = { ...upgrade, data: { object: { ...upgrade.data.object, amount_total: 0, payment_status: 'no_payment_required' } } };
+  const upgraded = await run(freeUpgrade);
+  const upgradeHook = hooks(upgraded, '/hooks/paid');
+  want(upgraded.status === 200 && upgradeHook.length === 1 && upgradeHook[0]?.payload === '{"session":"cs_test_1"}'
+    && !hooks(upgraded, '/hooks/event').length && mails(upgraded).length === 2,
+    'a free dashboard upgrade should forward its session id and send both emails');
+  want(mails(upgraded)[0]?.body.text.includes('check in Stripe that this plan is set to cancel after 14 days'),
+    'the free upgrade team alert should include the 14-day cancellation check');
 
   // Exercise real aborts quickly, with a fallback if the signal is missing.
   let aborted = false;
@@ -186,6 +192,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   });
   const realTimeout = AbortSignal.timeout;
   const later = [];
+  let clientErrorBodyReads = 0;
   const cases = [
     ['503', () => Response.json({ ok: true }, { status: 503 }), 500],
     ['502', () => new Response('Bad gateway', { status: 502 }), 500],
@@ -196,7 +203,12 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     ['204', () => new Response(null, { status: 204 }), 200],
     ['404', () => Response.json({ error: 'private-dashboard-detail' }, { status: 404 }), 200, 404],
     ['400', () => Response.json({ error: 'private-dashboard-detail' }, { status: 400 }), 200, 400],
-    ['400 pending', () => Response.json({ pending: true }, { status: 400 }), 500, 400],
+    ['400 pending', () => {
+      const response = Response.json({ pending: true }, { status: 400 });
+      const read = response.text.bind(response);
+      response.text = () => { clientErrorBodyReads++; return read(); };
+      return response;
+    }, 200, 400],
     ['network error', () => { throw new Error('private-dashboard-detail'); }, 500],
     ['response body network error', () => new Response(new ReadableStream({ start(controller) {
       controller.error(new Error('private-dashboard-detail'));
@@ -206,11 +218,12 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   for (const [label, ev, hook, budget, emailCount] of [
     ['Trial invite', trialOrder, '/hooks/paid', 8000, 2],
     ['XpertRank invite', session('xpertrank', { metadata: { kind: 'xpertrank', item: 'basic' } }), '/hooks/paid', 8000, 2],
+    ['free upgrade', freeUpgrade, '/hooks/paid', 8000, 2],
     ['build follow-up', session('build'), '/hooks/paid', 4000, 2],
     ['failed payment follow-up', failed, '/hooks/event', 4000, 1],
     ['cancellation follow-up', ended, '/hooks/event', 4000, 1],
     ['XpertInsight invite', insightOrder, '/hooks/paid', 8000, 1],
-    ['XpertForesight setup', session('foresight'), '/hooks/paid', 8000, 1],
+    ['XpertForesight setup', session('foresight'), '/hooks/paid', 5000, 1],
   ]) {
     const final = label === 'XpertForesight setup' ? await run(ev, () => new Response(null, { status: 404 })) : await run(ev);
     for (const [name, answer, expected, logStatus] of cases) {
@@ -253,6 +266,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
         && !sent.some((mail) => mail.payload.includes('private-dashboard-detail')), `${context} must keep upstream error details out of logs and emails`);
     }
   }
+  want(clientErrorBodyReads === 0, 'a 4xx dashboard response is final without reading its body');
   want(later.length === 0, 'the webhook must await dashboard hooks before answering, without waitUntil');
   await Promise.all(later);
 
@@ -281,6 +295,19 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const unused = { id: 'evt_o', type: 'invoice.paid', livemode: false, data: { object: { id: 'in_2' } } };
   const other = await run(unused);
   want(other.status === 200 && !other.calls.length, 'an event we do not use should call nothing');
+  for (const [label, ev] of [
+    ['missing data.object', { ...trialOrder, data: {} }],
+    ['missing metadata', session('trial', { metadata: undefined })],
+    ['wrong field types', session('trial', { custom_fields: [null] })],
+  ]) {
+    try {
+      const r = await run(ev);
+      want(r.status === 200 && !r.calls.length && r.logs.length === 1 && /malformed/i.test(r.logs[0]),
+        `a signed event with ${label} should answer 200, log once and call nothing (got ${r.status}, ${r.calls.length} calls, ${r.logs.length} logs)`);
+    } catch (error) {
+      want(false, `a signed event with ${label} escaped the handler (${error.name})`);
+    }
+  }
 
   // Signature and email settings (2026-12-01): reject bad signatures before doing any work.
   const badSignatures = [
@@ -333,39 +360,60 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   }
 
   // Stripe retries the same event with a new signature and a later wall clock.
-  const purchase = session('build', { created: Date.parse('2026-12-01T15:00:00Z') / 1000 });
-  purchase.created = Date.parse('2026-12-01T17:15:00Z') / 1000; // 2 Dec, 1:15 AM in Malaysia
+  // A checkout started before the cutoff keeps its launch terms when Stripe retries after midnight MYT.
+  const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
+  const purchase = session('build', { created: cutoff / 1000 - 60 });
+  purchase.created = cutoff / 1000 - 30;
+  const laterPurchase = session('build', { id: 'cs_test_after_offer', created: cutoff / 1000 + 60 });
+  laterPurchase.created = cutoff / 1000 + 15 * 60;
   const RealDate = globalThis.Date;
   const deliveries = [];
+  let afterCutoff;
   try {
     let clock;
     globalThis.Date = class extends RealDate {
       constructor(...args) { super(...(args.length ? args : [clock])); }
       static now() { return clock; }
     };
-    for (const time of ['2026-12-01T18:00:00Z', '2026-12-02T06:00:00Z']) {
-      clock = RealDate.parse(time);
-      deliveries.push(await run(purchase));
-    }
+    clock = cutoff - 1000;
+    deliveries.push(await run(purchase, () => new Response(null, { status: 503 })));
+    clock = cutoff + 60 * 60 * 1000;
+    deliveries.push(await run(purchase));
+    afterCutoff = mails(await run(laterPurchase));
   } finally {
     globalThis.Date = RealDate;
   }
   const [first, retry] = deliveries.map(mails);
-  want(first.length === 2 && retry.length === 2
+  want(deliveries[0].status === 500 && deliveries[1].status === 200 && first.length === 2 && retry.length === 2
     && first.every((mail, i) => mail.key === retry[i].key && mail.payload === retry[i].payload),
-    'a retry of the same Stripe event must send byte-identical email payloads with the same keys');
-  want(first[0]?.body.html.includes('2 Dec 2026, 1:15 AM (MYT)'),
+    'a retry across midnight MYT on 1 February must send byte-identical email payloads with the same keys');
+  want(retry[0]?.body.html.includes('31 Jan 2027, 11:59 PM (MYT)'),
     'the team email should show the Stripe event creation time in Malaysia time');
+  const offerCopy = 'Launch offer included:', hostingCopy = 'the launch offer includes 6 months of free high speed cloud hosting';
+  for (const format of ['html', 'text']) {
+    want(retry[1]?.body[format].includes(offerCopy) && retry[1]?.body[format].includes(hostingCopy)
+      && afterCutoff[1]?.body[format].includes('free high speed cloud hosting comes with every paid XpertRank plan')
+      && !afterCutoff[1]?.body[format].includes(offerCopy) && !afterCutoff[1]?.body[format].includes(hostingCopy),
+      `the buyer email (${format}) should use launch and hosting wording for the checkout creation date`);
+  }
+  const eventDated = await run({ ...laterPurchase, data: { object: { ...laterPurchase.data.object, created: undefined } } });
+  want(mails(eventDated)[1]?.body.text.includes('Date: 1 February 2027') && !mails(eventDated)[1]?.body.text.includes(offerCopy),
+    'the buyer email should use the Stripe event date when the checkout has no creation date');
   const kp = await run(pend('trial', { metadata: { kind: 'trial', item: 'trial:trial' } }));
   want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
-  // Resend errors (2026-12-01): temporary failures ask Stripe to retry. A permanent team failure still lets the buyer email go out.
+  // Resend errors (2026-12-01): temporary failures ask Stripe to retry. A team failure still lets the buyer email go out.
   const done409 = { status: 409, name: 'invalid_idempotent_request' }, busy409 = { status: 409, name: 'concurrent_idempotent_requests' };
   mailAnswer = (o, n) => (n === 1 ? done409 : 0);
   const r409 = await run(session('build', { payment_status: 'paid' }));
   want(r409.status === 200 && mails(r409).length === 2, `an "already sent" 409 on the team email should still send the buyer email (status ${r409.status}, ${mails(r409).length} emails)`);
   mailAnswer = (o, n) => (n === 1 ? busy409 : 0);
-  const rBusyT = await run(session('build', { payment_status: 'paid' }));
-  want(rBusyT.status === 500, `a "still sending" 409 on the team email must answer 500 so Stripe retries (got ${rBusyT.status})`);
+  const rBusyT = await run(trialOrder, () => new Response(null, { status: 502 }));
+  want(rBusyT.status === 500 && mails(rBusyT).length === 2,
+    `a retryable hook and team 409 must still try the buyer email before answering 500 (got ${rBusyT.status}, ${mails(rBusyT).length} emails)`);
+  mailAnswer = (o, n) => (n === 1 ? 503 : 0);
+  const rTeam503 = await run(trialOrder, () => new Response(null, { status: 502 }));
+  want(rTeam503.status === 500 && mails(rTeam503).length === 2,
+    'a retryable hook and team 503 must still try the buyer email before answering 500');
   mailAnswer = (o, n) => (n === 2 ? busy409 : 0);
   const rBusyB = await run(session('build', { payment_status: 'paid' }));
   want(rBusyB.status === 500, `a "still sending" 409 on the buyer email must answer 500 (got ${rBusyB.status})`);
@@ -381,14 +429,14 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   for (const [number, who] of [[1, 'team'], [2, 'buyer']]) {
     mailAnswer = (o, n) => (n === number ? 408 : 0);
     const timeout = await run(session('build'));
-    want(timeout.status === 500 && mails(timeout).length === number, `a 408 on the ${who} email should answer 500 so Stripe retries`);
+    want(timeout.status === 500 && mails(timeout).length === 2, `a 408 on the ${who} email should answer 500 so Stripe retries`);
   }
 
   for (const status of [401, 403]) {
     for (const [number, who] of [[1, 'team'], [2, 'buyer']]) {
       mailAnswer = (o, n) => (n === number ? status : 0);
       const denied = await run(session('build'));
-      want(denied.status === 500 && mails(denied).length === number,
+      want(denied.status === 500 && mails(denied).length === 2,
         `a Resend ${status} on the ${who} email should answer 500 so Stripe retries (got ${denied.status})`);
     }
   }
@@ -401,7 +449,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   for (const [number, who] of [[1, 'team'], [2, 'buyer']]) {
     mailAnswer = (o, n) => { if (n === number) throw new Error('network down'); return 0; };
     const rThrow = await run(session('build'));
-    want(rThrow.status === 500 && mails(rThrow).length === number, `a network error on the ${who} email should answer 500`);
+    want(rThrow.status === 500 && mails(rThrow).length === 2, `a network error on the ${who} email should answer 500`);
   }
   const mailLimits = [];
   try {
@@ -409,11 +457,26 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       mailLimits.push(ms);
       return realTimeout(20);
     };
-    mailAnswer = (o, n) => n === 2 ? stalled(o) : 0;
+    let emailsAtHookTimeout;
+    let emailStarts = 0;
+    mailAnswer = (o, n) => { emailStarts++; return n === 1 ? stalled(o) : 0; };
     aborted = false;
-    const slowMail = await run(trialOrder);
-    want(slowMail.status === 500 && mails(slowMail).length === 2 && aborted && String(mailLimits) === '8000,4000,4000',
-      'a stalled Resend request should abort and leave at most 16 seconds for an invite and both emails');
+    const slowMail = await run(trialOrder, async (o) => {
+      try { return await stalled(o); } finally { emailsAtHookTimeout = emailStarts; }
+    });
+    want(slowMail.status === 500 && mails(slowMail).length === 2 && aborted && emailsAtHookTimeout === 2,
+      'both emails must start before a stalled invite settles, even when the team email also times out');
+    want(String(mailLimits) === '8000,4000,4000', 'an ordinary invite and emails should have independent 8s and 4s limits');
+    mailLimits.length = 0;
+    let startedAtHookTimeout;
+    emailStarts = 0;
+    mailAnswer = (o) => { emailStarts++; return stalled(o); };
+    const slowForesight = await run(session('foresight'), async (o) => {
+      try { return await stalled(o); } finally { startedAtHookTimeout = emailStarts; }
+    });
+    want(slowForesight.status === 500 && mails(slowForesight).length === 1 && startedAtHookTimeout === 0
+      && mailLimits.length === 2 && mailLimits[0] === 5000 && mailLimits[1] <= 4000,
+      'a stalled Foresight setup and fallback should use at most 5s for the hook and 4s for the email');
   } finally {
     AbortSignal.timeout = realTimeout;
   }
@@ -421,8 +484,12 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const r503 = await run(session('build', { payment_status: 'paid' }));
   want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
   mailAnswer = null;
-  const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'care:basic' } }));
-  want(hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 1 && /^Free test order/.test(mails(freeSub)[0].body.subject), 'a free test code (no_payment_required) should still invite and send the "Free test order" team email, as before');
+  const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'basic', cur: 'RM', bill: 'month' } }));
+  const [freeTeam, freeBuyer] = mails(freeSub);
+  want(freeSub.status === 200 && hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 2
+    && /^Free test order/.test(freeTeam?.body.subject) && freeBuyer?.body.to[0] === 'buyer@example.com'
+    && freeBuyer.body.subject.includes('XpertRank Basic') && freeBuyer.body.text.includes('free for 14 days'),
+    'a free XpertRank Basic checkout should forward the session and send both the team alert and the buyer invite');
 }
 // Checkout errors (2026-12-01): Stripe's message stays on the server, with credentials removed.
 {

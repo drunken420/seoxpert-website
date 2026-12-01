@@ -27,7 +27,7 @@ export const offer = { ends: '2027-01-31', endsText: '31 January 2027', title: '
   remind: 'We remind you 14 days and 3 days before your free months end, and on the day they end.',
   /** the XpertRank launch price limit (Suhen 2026-11-15, 2026-11-20) */
   rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the later price applies, even before 1 February 2027.` };
-export const offerOn = () => new Date() < new Date('2027-02-01T00:00:00+08:00');
+export const offerOn = (at = new Date()) => at < new Date('2027-02-01T00:00:00+08:00');
 /** XpertRank launch prices still on: the offer runs AND fewer than 20 XpertRank clients have joined (`rankFull`). Use this, never
     offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
 export const rankLaunch = () => offerOn() && !rankFull;
@@ -72,6 +72,11 @@ export const build = {
 const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
 const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
+// Suhen 2026-11-20: six months with the launch offer, then free while a paid XpertRank plan runs, for websites we build.
+export const buyerHosting = (at?: Date) => offerOn(at)
+  ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
+  : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.';
+
 export const buyer = {
   /** "Starter usually takes 1 to 2 weeks, Business 1 to 2 weeks and Growth 2 to 4 weeks" (Suhen 2026-11-30) */
   times: `${shortName(bStarter)} usually takes ${bStarter.time}, ${shortName(bBusiness)} ${bBusiness.time} and ${shortName(bGrowth)} ${bGrowth.time}`,
@@ -80,10 +85,7 @@ export const buyer = {
   rounds: `${roundsOf(bStarter)} with ${shortName(bStarter)}, ${roundsOf(bBusiness)} with ${shortName(bBusiness)} and Growth`,
   bigger: 'For bigger websites, online shops, bookings and web apps, we agree the plan and the dates with you before we start.',
   domain: 'The domain name (your website address) is not included: you pay for it and you own it. Prices differ by name and ending, so we guide you to buy it in your own name, or we can buy it for you and transfer it to you.',
-  // Suhen 2026-11-20: 6 months with the launch offer (was 1 year), then free only while a paid XpertRank plan runs; only websites we build.
-  hosting: offerOn()
-    ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
-    : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.',
+  hosting: buyerHosting(),
   // Suhen 2026-11-30 (GPT-6.2 review): the hand-over comes AFTER any free hosting included with the website ends, never the day XpertRank stops.
   handover: 'Without a paid XpertRank plan, we hand your website over when any free hosting included with it ends, and guide you through the move to the hosting of your choice. The new hosting is at your own cost.',
   /** For places that show the hand-over without buyer.hosting before it. Empty once the launch offer has ended. */
