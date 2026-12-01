@@ -1,5 +1,5 @@
 /* inner pages */
-.phero{position:relative;padding-block:40px 72px;overflow:hidden;background:radial-gradient(32vw 40vh at 4% 100%,rgba(123,24,193,.14),transparent 70%),linear-gradient(180deg,#fcfaff,#f0e4fc)}
+.phero{position:relative;padding-block:40px 72px;overflow:hidden;background:var(--wx-light,linear-gradient(transparent,transparent)),radial-gradient(32vw 40vh at 4% 100%,rgba(123,24,193,.14),transparent 70%),linear-gradient(180deg,#fcfaff,#f0e4fc)}
 .phero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(123,24,193,.24) 1.2px,transparent 1.5px);background-size:26px 26px;-webkit-mask-image:radial-gradient(58% 80% at 80% 40%,#000,transparent 76%);mask-image:radial-gradient(58% 80% at 80% 40%,#000,transparent 76%);pointer-events:none}
 .phero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc2),var(--acc),transparent);opacity:.5}
 .phero .wrap>*{position:relative;z-index:1}

@@ -261,31 +261,23 @@
   // or over the whole page. Snow piles up on buttons and cards, rain splashes off buttons, petals rest on them and bubbles pop against them.
   // It changes by itself until a visitor picks one. A small chip turns whole-page weather off from anywhere.
   //
-  // How the look stays readable (1 Dec 2026 redesign):
-  //  - Depth: rain has a far, a middle and a near layer (size, speed and strength differ).
-  //  - Depth around content: most weather fades behind text and cards. Storm leaves content completely clear.
-  //  - Storm sky: a smooth, light cloud band at the top and edges only, painted UNDER the rain. Never a wash over the page.
-  //  - Lightning: one soft glow at the top with a short bolt, 5 to 10 seconds apart. No white screen, no flicker.
-  //  - The whole-page canvas sits under the site menu (see canvas.wx.page in demos.css), so the menu is never covered.
-  //  - Less motion (system setting or "Pause all motion"): one calm, still picture. No lightning, no splashes.
+  // Storm uses three thin rain layers and a two-pulse strike. Its glow changes the backgrounds beneath the content.
   (function () {
     var el = stage('weather'); if (!el) return;
-    var grid = el.closest('.dmgrid'), ctl = el.parentNode.querySelector('.dmctl'), cv = document.createElement('canvas'), cx = cv.getContext('2d'), head = document.querySelector('.site-head');
+    var site = el.querySelector('.wxsite'), ctl = el.parentNode.querySelector('.dmctl'), cv = document.createElement('canvas'), cx = cv.getContext('2d'), head = document.querySelector('.site-head');
     var kind = 'clear', page = false, near = false, mine = false, W = 0, H = 0, P = [], drops = [], pops = [], resting = [], raf = 0, nextAuto = 0, ai = 0, lastT = null, elapsed = 0;
     var S = [], SV = [], M = [], MV = []; // S: tops weather can land on. M: everything weather goes behind. SV and MV: the ones on screen this frame
-    var headBottom = 0, pageInset = 0, piles = new Map(), stale = true, measuredAt = 0, glow = null, sky = 0, boltAt = -9, nextBolt = 0, bolt = null;
+    var headBottom = 0, piles = new Map(), stale = true, measuredAt = 0, flash = 0, boltAt = 0, nextBolt = 0, bolt = null;
     var PC = ['#7b18c1', '#9a35e8', '#b06cff', '#d9b8ff'], cycle = ['snow', 'petals', 'rain', 'bubbles', 'fireflies', 'storm'];
     var names = { rain: 'Rain', snow: 'Snow', petals: 'Petals', bubbles: 'Bubbles', fireflies: 'Fireflies', storm: 'Storm' };
     // --- the knobs a builder may tune ---
     var DEPTH = [0.6, 1, 1.7], LONG = [0.55, 1, 2.2]; // far, middle, near rain: speed and length
     var INK = { light: [0.22, 0.4, 0.15], dark: [0.24, 0.52, 0.2] }, WIDE = [1, 1.4, 2.2]; // strength and width of each rain layer
     var HIDE = { rain: 0.85, snow: 0.55, petals: 0.7, bubbles: 0.6, fireflies: 0.6 }; // how much whole-page weather hides behind content (1 = all)
-    var CLOUD = 0.10, BOLT_GAP = [5, 5]; // darkest point of the storm sky (0 to 1); seconds between flashes: at least, plus up to
+    var STORM_INK = [0.60, 0.83, 1], STORM_WIDTH = [0.65, 0.9, 1.2], STORM_OPACITY = 0.16;
     // rain splashes on buttons only; snow, petals and bubbles also use cards
     var LAND = { page: 'main .btn, main .dmstage, .wxland, .dmgood li, .dmctl > div', pageRain: 'main .btn, main .dmpause, main .dmnav a, main .dmctl button', box: '.wxland', boxRain: '.wxbtn' };
     var MASK = { page: 'main :is(h1,h2,h3,h4,p,li,a,button,figure,.eyebrow,.dmstage,.dmctl>div), footer :is(h2,h3,h4,p,li,a)', box: '.wxsite :is(.tbar,strong,p,.wxbtn,.xp,.wxcards b)' };
-    // Whole-page Storm uses stable layout areas, including the full travel of reveal animations.
-    var STORM_PAGE = 'main > :not(.solid:has(#weather),.phero), .phero > .wrap, main > .solid:has(#weather) > .wrap > :not(.dmgrid), .dmgrid > .dm, .foot';
     cv.className = 'wx'; cv.setAttribute('aria-hidden', 'true'); el.appendChild(cv);
     var chip = document.createElement('div'); chip.className = 'wxchip'; chip.hidden = true;
     chip.innerHTML = '<span><i>Weather: </i><b></b></span><button type="button" class="wxsnd" aria-pressed="false" hidden>Sound: off</button><button type="button" class="wxoff">Turn off</button>'; document.body.appendChild(chip);
@@ -313,7 +305,7 @@
     }
     function measureHeader() { headBottom = head ? Math.max(0, head.getBoundingClientRect().bottom) : 0; }
     function refreshHeader() { if (page && kind !== 'clear') measureHeader(); }
-    function dark() { return !page && /snow|fireflies|storm/.test(kind); }
+    function dark() { return !page && /snow|fireflies/.test(kind); }
     function rainy() { return kind === 'rain' || kind === 'storm'; }
     function run() { return !document.hidden && (page || near) && (kind !== 'clear' || (!mine && !still)); }
     function fit() { var d = Math.min(devicePixelRatio || 1, page ? 1.25 : 2), w = page ? innerWidth : el.clientWidth, h = page ? innerHeight : el.clientHeight; if (w === W && h === H) return; W = w; H = h; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); stale = true; }
@@ -321,12 +313,12 @@
     function measure(real) {
       if (!stale && real - measuredAt < 1.5) return; stale = false; measuredAt = real;
       var o = page ? { left: -scrollX, top: -scrollY } : el.getBoundingClientRect(), root = page ? document : el;
-      var landSel = LAND[(page ? 'page' : 'box') + (rainy() ? 'Rain' : '')], maskSel = page && kind === 'storm' ? STORM_PAGE : MASK[page ? 'page' : 'box'];
-      if (page && kind === 'storm') pageInset = grid.getBoundingClientRect().left;
+      var landSel = LAND[(page ? 'page' : 'box') + (rainy() ? 'Rain' : '')], maskSel = MASK[page ? 'page' : 'box'];
       S = []; M = [];
       [].forEach.call(root.querySelectorAll(landSel), function (n) { var r = n.getBoundingClientRect(); if (r.width < 24) return;
         var pile = piles.get(n), bins = Math.max(2, Math.round(r.width / 5)); if (pile && pile.length !== bins) pile = null;
         S.push({ n: n, L: r.left - o.left, R: r.right - o.left, y: r.top - o.top, h: r.height, T: 0, B: 0, pile: pile }); });
+      if (kind === 'storm') return;
       [].forEach.call(root.querySelectorAll(maskSel), function (n) { if (n.parentElement.closest(maskSel)) return; var r = n.getBoundingClientRect(); if (r.width < 8 || r.height < 4) return;
         M.push({ L: r.left - o.left, w: r.width, y: r.top - o.top, h: r.height, T: 0 }); });
     }
@@ -340,21 +332,6 @@
     function mask(k) {
       if (!(k > 0) || !MV.length) return; cx.save(); cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = '#000';
       for (var pass = 0; pass < 3; pass++) { var g = 2 + pass * 6; cx.globalAlpha = k * [0.6, 0.5, 0.4][pass]; cx.beginPath(); for (var i = 0; i < MV.length; i++) { var m = MV[i]; box(m.L - g, m.T - g, m.w + g * 2, m.h + g * 2, 10 + g); } cx.fill(); }
-      cx.restore();
-    }
-    function protectStorm() {
-      var x = 4, y = page ? 32 : 12;
-      // Clear the final composite, including the bolt, glow, sky, near rain and splashes.
-      cx.save();
-      cx.globalCompositeOperation = 'destination-out';
-      cx.fillStyle = '#000';
-      cx.beginPath();
-      if (page) cx.rect(0, 0, W, headBottom);
-      for (var i = 0; i < MV.length; i++) {
-        var m = MV[i];
-        cx.rect(m.L - x, m.T - y, m.w + x * 2, m.h + y * 2);
-      }
-      cx.fill();
       cx.restore();
     }
     function pileH(s, x) { if (!s.pile) return 0; var i = Math.floor((x - s.L) / (s.R - s.L) * s.pile.length); return s.pile[Math.max(0, Math.min(s.pile.length - 1, i))] || 0; }
@@ -371,51 +348,59 @@
       else if (kind === 'bubbles') { p.r = 5 + Math.random() * 13; p.y = top ? H + 20 + Math.random() * 60 : Math.random() * H; p.vy = -(0.55 + Math.random() * 0.9) * (1.2 - p.r / 40); p.ph = Math.random() * 6.3; }
       else if (kind === 'fireflies') { p.x = Math.random() * W; p.y = H * (0.15 + Math.random() * 0.8); p.ph = Math.random() * 6.3; p.sp = 0.6 + Math.random() * 1.2; p.vx = 0; p.vy = 0; }
       else { // rain and storm: about half the drops are far, most of the rest in the middle, a few near
-        var q = Math.random(); p.z = q < 0.48 ? 0 : q < 0.94 ? 1 : 2; p.x = Math.random() * (W + H * 0.3) - 20;
-        p.l = (10 + Math.random() * 12) * LONG[p.z] * (kind === 'storm' ? 1.3 : 1); p.vy = ((kind === 'storm' ? 14 : 9) + Math.random() * 4) * DEPTH[p.z]; }
+        var q = Math.random(); p.z = q < 0.48 ? 0 : q < (kind === 'storm' ? 0.82 : 0.94) ? 1 : 2; p.x = Math.random() * (W + H * (kind === 'storm' ? 0.46 : 0.3)) - 20;
+        p.l = (10 + Math.random() * 12) * LONG[p.z] * (kind === 'storm' ? 1.3 : 1); p.vy = ((kind === 'storm' ? 18 : 9) + Math.random() * 4) * DEPTH[p.z]; }
       return p;
     }
     // how many pieces: [most, one per this many pixels]. Small screens get fewer, and the whole page is sparser than the box.
-    function count() { var a = W * H, k = (page ? { rain: [150, 4200], storm: [300, 2600], snow: [170, 3400], petals: [60, 9500], bubbles: [52, 9000], fireflies: [42, 9000] } : { rain: [130, 2200], storm: [170, 1500], snow: [170, 3400], petals: [60, 9500], bubbles: [52, 9000], fireflies: [42, 9000] })[kind]; return k ? Math.round(Math.min(k[0], a / k[1])) : 0; }
+    function count() {
+      var a = W * H;
+      if (kind === 'storm') {
+        var compact = innerWidth <= 560 || navigator.connection?.saveData;
+        return Math.round(Math.min(compact ? 250 : 1200, a / (compact ? 1320 : 960)));
+      }
+      var k = (page ? { rain: [150, 4200], snow: [170, 3400], petals: [60, 9500], bubbles: [52, 9000], fireflies: [42, 9000] } : { rain: [130, 2200], snow: [170, 3400], petals: [60, 9500], bubbles: [52, 9000], fireflies: [42, 9000] })[kind];
+      return k ? Math.round(Math.min(k[0], a / k[1])) : 0;
+    }
     function splash(x, y) { for (var k = 0; k < 3; k++) drops.push({ x: x, y: y, vx: (Math.random() - 0.5) * 3.4, vy: -1.4 - Math.random() * 2, life: 1 }); if (drops.length > 120) drops.splice(0, drops.length - 120); }
     function streaks(z, wind) { // one rain layer in one stroke
-      var dk = dark(), i, p; cx.strokeStyle = 'rgba(' + (dk ? '226,208,255' : kind === 'storm' ? '84,48,128' : '123,24,193') + ',' + INK[dk ? 'dark' : 'light'][z] + ')'; cx.lineWidth = WIDE[z]; cx.lineCap = 'round'; cx.beginPath();
+      var dk = dark(), storm = kind === 'storm', i, p;
+      cx.strokeStyle = 'rgba(' + (storm ? '108,93,157' : dk ? '226,208,255' : '123,24,193') + ',' + (storm ? STORM_INK : INK[dk ? 'dark' : 'light'])[z] + ')';
+      cx.lineWidth = (storm ? STORM_WIDTH : WIDE)[z]; cx.lineCap = 'round'; cx.beginPath();
       for (i = 0; i < P.length; i++) { p = P[i]; if (p.z !== z) continue; cx.moveTo(p.x, p.y); cx.lineTo(p.x - wind * DEPTH[z] * p.l / p.vy, p.y - p.l); } cx.stroke();
     }
-    // the storm sky: darkest right under the menu, gone by a third of the screen, plus a little at the left and right edges.
-    // It is painted last but UNDER everything (destination-over), so it stays one smooth gradient with no holes.
-    function cloud(y0, f) {
-      var a = sky * (1 - 0.45 * f), g = cx.createLinearGradient(0, y0, 0, y0 + H * 0.34), e = Math.min(170, W * 0.14);
-      g.addColorStop(0, 'rgba(30,16,54,' + (CLOUD * a).toFixed(3) + ')'); g.addColorStop(0.35, 'rgba(52,30,88,' + (CLOUD * 0.45 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(70,40,110,0)');
-      cx.fillStyle = g; cx.fillRect(0, y0, W, H * 0.34);
-      [0, 1].forEach(function (r) { var s = cx.createLinearGradient(r ? W : 0, 0, r ? W - e : e, 0); s.addColorStop(0, 'rgba(40,22,70,' + (CLOUD * 0.45 * a).toFixed(3) + ')'); s.addColorStop(1, 'rgba(40,22,70,0)'); cx.fillStyle = s; cx.fillRect(r ? W - e : 0, y0, e, H - y0); });
+    function setFlash(level) {
+      if (level === flash) return;
+      flash = level;
+      (page ? document.body : site).style.setProperty('--wx-flash', level.toFixed(3));
     }
-    function strike(t, y0) {
-      var gutter = Math.max(6, pageInset - 6), side = Math.random() < 0.5;
-      var min = 4, max = W - 4;
-      if (page) {
-        if (side) max = gutter;
-        else min = W - gutter;
-      }
-      var x = min + (max - min) * (0.18 + Math.random() * 0.64), y = y0;
-      var end = y0 + H * (page ? 0.16 + Math.random() * 0.12 : 0.3 + Math.random() * 0.2), pts = [[x, y]];
+    function strike(t) {
+      var room = page ? Math.max(16, (W - 1240) / 2) : W * 0.055;
+      var span = Math.max(4, Math.min(room - 4, 100)), side = Math.random() < 0.5;
+      var x = span * 0.5, y = 0, direction = 1, points = [[x, y]], end = Math.min(190, H * (page ? 0.26 : 0.5));
       while (y < end) {
-        y += 12 + Math.random() * 22;
-        x = Math.max(min, Math.min(max, x + (Math.random() - 0.5) * 46));
-        pts.push([x, y]);
+        y += 9 + Math.random() * 16;
+        x = Math.max(1, Math.min(span, x + direction * (0.35 + Math.random() * 0.65) * Math.min(35, span)));
+        if (Math.random() < 0.85) direction *= -1;
+        points.push([x, y]);
       }
-      bolt = pts; boltAt = t; thunder();
+      bolt = points.map(function (p) { return [side ? 2 + p[0] : W - 2 - p[0], p[1]]; });
+      boltAt = t;
+      (page ? document.body : site).style.setProperty('--wx-origin', side ? '8%' : '92%');
+      thunder();
     }
-    // one soft pulse: up in under a tenth of a second, then a slow fade (0 to 1)
-    function pulse(t) { var age = t - boltAt, f = age < 0 || age > 1.4 || !bolt ? 0 : age < 0.09 ? age / 0.09 : Math.exp(-(age - 0.09) * 4.2); return f < 0.02 ? 0 : f; }
-    // The bolt and the soft glow share the same sky origin.
-    function glowAt(y0, f) {
-      var bx = bolt[0][0], r = Math.max(W, H) * (page ? 0.5 : 0.75), g = cx.createRadialGradient(bx, y0, 0, bx, y0, r);
-      g.addColorStop(0, 'rgba(' + (page ? '176,108,255,' : '214,190,255,') + ((page ? 0.24 : 0.3) * f).toFixed(3) + ')'); g.addColorStop(1, 'rgba(176,108,255,0)'); cx.fillStyle = g; cx.fillRect(0, y0, W, Math.min(H - y0, r));
+    // Two pulses in 480 ms: peak at 25 ms, dip at 105 ms, smaller peak at 155 ms.
+    function pulse(age) {
+      if (age < 0.025) return age / 0.025;
+      if (age < 0.105) return 1 - 0.94 * (age - 0.025) / 0.08;
+      if (age < 0.155) return 0.06 + 0.49 * (age - 0.105) / 0.05;
+      return 0.55 * Math.pow(Math.max(0, (0.48 - age) / 0.325), 2);
     }
-    function boltLine(t, f) {
-      if (t - boltAt < 0.32) { cx.save(); cx.lineJoin = cx.lineCap = 'round'; cx.beginPath(); bolt.forEach(function (q, k) { if (k) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); });
-        cx.strokeStyle = 'rgba(176,108,255,' + (0.4 * f).toFixed(3) + ')'; cx.lineWidth = 6; cx.stroke(); cx.strokeStyle = 'rgba(255,255,255,' + (0.9 * f).toFixed(3) + ')'; cx.lineWidth = 1.6; cx.stroke(); cx.restore(); }
+    function boltLine(y0, level) {
+      cx.save(); cx.lineJoin = cx.lineCap = 'round'; cx.beginPath();
+      bolt.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1] + y0); else cx.moveTo(p[0], p[1] + y0); });
+      cx.globalAlpha = level; cx.strokeStyle = '#a187ee'; cx.lineWidth = 4; cx.stroke();
+      cx.strokeStyle = '#fbfbff'; cx.lineWidth = 1.35; cx.stroke(); cx.restore();
     }
     function leaf(p, flat) { // a petal is a quarter circle that tumbles as it falls
       cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, flat ? 0.4 : Math.cos(p.a * 1.6 + p.ph)); cx.globalAlpha = p.fade == null ? 0.88 : p.fade; cx.fillStyle = p.c; cx.beginPath();
@@ -435,16 +420,21 @@
       var real = ts / 1000, dt = still || lastT === null ? 0 : Math.min(real - lastT, 0.05);
       lastT = still ? null : real; elapsed += dt;
       var t = still ? 2 : elapsed, step = dt * 60, n = count(); // movement is expressed in 60 Hz frame units
-      if (!mine && !page && !still) { if (!nextAuto) nextAuto = t + (kind === 'clear' ? 0.6 : 7); else if (t > nextAuto) { nextAuto = t + 7; set(cycle[ai++ % cycle.length], true); n = count(); } }
-      var wind = kind === 'storm' ? -3.4 : kind === 'rain' ? -1.4 : Math.sin(t * 0.3) * 0.6, y0 = page ? headBottom : 0;
+      if (!mine && !page && !still) { if (!nextAuto) nextAuto = t + (kind === 'clear' ? 0.6 : 7); else if (t > nextAuto) { set(cycle[ai++ % cycle.length], true); nextAuto = t + (kind === 'storm' ? 13 : 7); n = count(); } }
+      var wind = kind === 'storm' ? -6.5 : kind === 'rain' ? -1.4 : Math.sin(t * 0.3) * 0.6, y0 = page ? headBottom : 0;
       measure(real); place();
       while (P.length < n) P.push(spawn({}, false)); P.length = n; cx.clearRect(0, 0, W, H);
       if (still) { drops.length = 0; pops.length = 0; }
 
-      // 1. lightning: at most one soft flash every 5 to 10 seconds (the sky itself is painted in step 5)
-      var f = 0;
-      if (kind === 'storm' && !still) { if (!nextBolt) nextBolt = t + 2; else if (t > nextBolt) { nextBolt = t + BOLT_GAP[0] + Math.random() * BOLT_GAP[1]; strike(t, y0); } f = pulse(t); if (f) boltLine(t, f); }
-      sky += ((page && kind === 'storm' ? 1 : 0) - sky) * (still ? 1 : 1 - Math.pow(0.95, step));
+      // Schedule each strike from the actual start, so dropped frames never shorten the gap.
+      if (kind === 'storm' && !still) {
+        if (!nextBolt || t >= nextBolt) {
+          if (nextBolt) strike(t);
+          nextBolt = t + 6 + Math.random() * 6;
+        }
+        var level = bolt ? pulse(t - boltAt) : 0;
+        setFlash(level);
+      }
 
       // 2. everything that falls behind the content
       if (rainy()) {
@@ -491,7 +481,7 @@
       if (pops.length) { cx.strokeStyle = dark() ? 'rgba(233,216,255,.8)' : 'rgba(123,24,193,.5)'; pops = pops.filter(function (q) { q.life -= 0.07 * step; if (q.life <= 0) return false; var rr = q.r * (1.6 - q.life * 0.6);
         cx.globalAlpha = q.life; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(q.x, q.y + q.r * 0.3, rr, 0, 6.283); cx.stroke();
         for (var k = 0; k < 6; k++) { var an = k * 1.047 + q.r; cx.beginPath(); cx.arc(q.x + Math.cos(an) * rr * 1.35, q.y + q.r * 0.3 + Math.sin(an) * rr * 1.35, 1.3, 0, 6.283); cx.stroke(); } return true; }); cx.globalAlpha = 1; }
-      if (drops.length) { cx.fillStyle = dark() ? 'rgba(226,208,255,.8)' : kind === 'storm' ? 'rgba(84,48,128,.5)' : 'rgba(123,24,193,.42)'; cx.beginPath(); drops = drops.filter(function (d) { d.x += d.vx * step; d.y += (d.vy + 0.11 * (step + 1)) * step; d.vy += 0.22 * step; d.life -= 0.045 * step; if (d.life <= 0) return false; cx.moveTo(d.x + 1.4, d.y); cx.arc(d.x, d.y, 1.4, 0, 6.283); return true; }); cx.fill(); }
+      if (drops.length) { cx.fillStyle = dark() ? 'rgba(226,208,255,.8)' : kind === 'storm' ? 'rgba(108,93,157,.75)' : 'rgba(123,24,193,.42)'; cx.beginPath(); drops = drops.filter(function (d) { d.x += d.vx * step; d.y += (d.vy + 0.11 * (step + 1)) * step; d.vy += 0.22 * step; d.life -= 0.045 * step; if (d.life <= 0) return false; cx.moveTo(d.x + 1.4, d.y); cx.arc(d.x, d.y, 1.4, 0, 6.283); return true; }); cx.fill(); }
       var gone = [], melt = Math.pow(0.985, step); // snow piles melt away once the snow stops
       SV.forEach(function (s) { var b = s.pile; if (!b) return; var any = false, i, bw = (s.R - s.L) / b.length;
         if (kind !== 'snow' && !still) for (i = 0; i < b.length; i++) b[i] = Math.max(0, (b[i] + 1) * melt - 1);
@@ -502,14 +492,20 @@
       gone.forEach(function (n) { piles.delete(n); });
       resting.forEach(function (p) { leaf(p, true); }); resting.length = 0;
 
-      // 5. under all of it: the lightning glow, then the storm sky
-      if (f || sky > 0.01) { cx.save(); cx.globalCompositeOperation = 'destination-over'; if (f) glowAt(y0, f); if (sky > 0.01) cloud(y0, f); cx.restore(); }
-      if (kind === 'storm') protectStorm();
+      if (kind === 'storm') {
+        // Cap the combined rain and splash opacity even when several strokes cross a letter.
+        cx.save();
+        cx.globalCompositeOperation = 'destination-in';
+        cx.fillStyle = '#fff'; cx.globalAlpha = STORM_OPACITY;
+        cx.fillRect(0, 0, W, H);
+        cx.restore();
+        if (level) boltLine(y0, level);
+      }
       if (!still) queueWeather(); // with less motion: this one still picture stays until something changes
     }
     function sleepWeather() {
       if (raf) cancelAnimationFrame(raf);
-      raf = 0; lastT = null;
+      raf = 0; lastT = null; bolt = null; setFlash(0);
     }
     function queueWeather() {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -555,19 +551,21 @@
     function sync() { chip.hidden = !(page && kind !== 'clear'); chip.querySelector('b').textContent = names[kind] || ''; [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (o) { o.setAttribute('aria-pressed', String((o.dataset.whole === '1') === page)); }); syncSound(); placeChip(); }
     function set(k, auto) {
       if (!auto) mine = true;
-      kind = k; P = []; drops = []; pops = []; nextBolt = 0; boltAt = -9; stale = true;
+      if (kind === 'storm' && k === kind) return;
+      setFlash(0); bolt = null;
+      kind = k; P = []; drops = []; pops = []; nextBolt = 0; stale = true;
       el.dataset.sky = k;
       cv.classList.toggle('storm', k === 'storm');
       if (k === 'storm' || k === 'clear') cx.clearRect(0, 0, W, H);
       if (k === 'clear') {
-        piles.clear(); S = []; SV = []; sky = 0;
+        piles.clear(); S = []; SV = [];
       }
       refreshHeader();
       [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (o) { o.setAttribute('aria-pressed', String(o.dataset.wx === k)); });
       sync(); wake();
     }
     function setPage(on) {
-      mine = true; page = on; sky = 0; stale = true;
+      mine = true; setFlash(0); bolt = null; page = on; stale = true;
       if (kind !== 'clear') cx.clearRect(0, 0, W, H);
       W = H = 0; P = []; drops = []; pops = []; piles.clear(); S = []; M = [];
       cv.classList.toggle('page', on);
