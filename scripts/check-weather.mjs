@@ -129,7 +129,9 @@ const open = async (w, h, reduce) => {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] });
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
   events.length = 0; await send('Page.navigate', { url: base + '/demos/' });
-  for (let i = 0; i < 200 && !events.includes('Page.loadEventFired'); i++) await sleep(50);
+  for (let i = 0; i < 600 && !events.includes('Page.loadEventFired'); i++) await sleep(50);
+  // CI machines are slow (1 Dec 2026: the GitHub run once missed the buttons after 300 ms): wait up to 10 s for the demo controls.
+  for (let i = 0; i < 100 && !(await ev(`!!document.querySelector('.dmctl button[data-wx="storm"]')`)); i++) await sleep(100);
   await sleep(300);
   const ok = await ev(`(() => { const s = document.querySelector('.dmstage[data-demo="weather"]'), a = document.querySelector('.dmctl button[data-wx="storm"]'), b = document.querySelector('.dmctl button[data-whole="1"]'); if (!s || !a || !b) return false; const sec = s.closest('.dm') || s; window.__demoY = sec.getBoundingClientRect().top + scrollY - 84; scrollTo({ top: __demoY, behavior: 'instant' }); return true; })()`);
   if (!ok) { fail('the weather demo or its Storm / Whole page buttons are missing'); return false; }
