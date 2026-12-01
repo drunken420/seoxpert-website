@@ -106,7 +106,7 @@ export async function onRequestPost({ request, env }) {
   const session = {
     mode: it.mode,
     line_items: { 0: { quantity: 1, price_data: { currency: cur === 'USD' ? 'usd' : 'myr', unit_amount: it.amount, product: it.pid, ...(it.interval ? { recurring: { interval: it.interval } } : {}) } } },
-    success_url: `${origin}/paid/?item=${encodeURIComponent(meta.item)}&kind=${it.kind}`,
+    success_url: `${origin}/paid/?item=${encodeURIComponent(meta.item)}&kind=${it.kind}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: origin + back,
     // Stripe always asks for the email. We also ask for the name, the company and the website (Suhen 2026-11-16);
     // a new build may not have a website yet, so there it is optional. Stripe allows 3 custom fields, labels up to 50 letters.

@@ -101,7 +101,8 @@ const ld = {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {site.googleVerify && <meta name="google-site-verification" content={site.googleVerify} />}
-{site.ga4 && <script is:inline define:vars={{ ga: site.ga4 }}>
+{/* The Checkout Session ID in /paid/'s URL grants access to the transaction details. */}
+{site.ga4 && path !== '/paid/' && <script is:inline define:vars={{ ga: site.ga4 }}>
 // Google Analytics, fetched only after the page has shown, so it never slows the first view.
 window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); var gtm = ga.indexOf('GTM-') === 0; if (gtm) dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); else gtag('config', ga);
 (function () { var go = function () { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/' + (gtm ? 'gtm.js' : 'gtag/js') + '?id=' + ga; document.head.appendChild(s); };

@@ -39,7 +39,7 @@ export const rankNote = (many = false) => (rankLaunch() ?` (launch ${many ? 'pri
 /** Prices: today's launch prices until the offer ends, then the new prices (both from Suhen; never change without asking).
     The site is built before it goes up, so the new prices appear at the first site update from 1 February 2027. */
 const now = (t: Tier) => (launchOn(t) ?{ rm: t.rm, usd: t.usd } : { rm: t.rmNew, usd: t.usdNew });
-const money = (n: number, cur: 'RM' | 'USD') => (cur === 'RM' ? 'RM' : 'US$') + n.toLocaleString('en-US'); // US$, never a bare $ (2026-11-19 review)
+export const money = (n: number, cur: 'RM' | 'USD') => (cur === 'RM' ? 'RM' : 'US$') + n.toLocaleString('en-US'); // US$, never a bare $ (2026-11-19 review)
 export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? now(t).rm : now(t).usd, cur);
 /** The price after the launch offer, shown crossed out while the offer runs. */
 export const fmtNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? t.rmNew : t.usdNew, cur);
