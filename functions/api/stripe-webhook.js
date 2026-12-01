@@ -28,7 +28,7 @@ export function paymentMail(ev, m) {
   const name = (m.rows.find((r) => r[0] === 'Name') || [])[1];
   const email = m.reply || (m.rows.find((r) => r[0] === 'Email') || [])[1];
   return teamMail({
-    tone, test: !ev.livemode,
+    tone, test: !ev.livemode, date: Number.isFinite(ev.created) ? new Date(ev.created * 1000) : undefined,
     kicker: failed ? 'Payment failed' : ended ? 'Plan cancelled' : pending ? 'Payment pending' : m.free ? 'Free test order' : 'New payment',
     title: what || m.subject, big: !ended && money && !m.free ? money[1] : '', sub: name ? `From ${name}` : '',
     chip: type === 'checkout.session.async_payment_failed' ? 'Not paid' : failed ? 'Stripe will retry' : ended ? 'Cancelled' : pending ? 'Waiting for the bank' : m.free ? 'Nothing charged' : 'Paid',
@@ -93,23 +93,46 @@ export function mail(ev) {
   return null;
 }
 
+const DEFAULT_INSIGHT_URL = 'https://insight.seoxpert.my';
+
+function dashboardUrl(env, setting = 'INSIGHT_URL') {
+  const value = String(env[setting] ?? '').trim();
+  if (!value) return DEFAULT_INSIGHT_URL;
+  if (/^https:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      const allowedHost = /^(?:[a-z0-9-]+\.)*(?:seoxpert\.my|[a-z0-9-]+\.pages\.dev)$/.test(url.hostname);
+      if (allowedHost && !url.username && !url.password && !url.search && !url.hash) {
+        return url.origin + url.pathname.replace(/\/+$/, '');
+      }
+    } catch { /* invalid URL */ }
+  }
+  console.log(`Stripe webhook: invalid ${setting}, using the default XpertInsight URL`);
+  return DEFAULT_INSIGHT_URL;
+}
+
 /** Asks XpertInsight to invite the payer (insight.seoxpert.my/hooks/paid). Never throws: the payment email still goes out. */
-export async function invite(env, session, f = fetch) {
+export async function invite(env, session, f = fetch, ms = 8000) {
+  let signal;
   try {
-    const r = await f(`${env.INSIGHT_URL || 'https://insight.seoxpert.my'}/hooks/paid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session }), redirect: 'manual' });
+    signal = AbortSignal.timeout(ms);
+    const r = await f(`${dashboardUrl(env)}/hooks/paid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session }), redirect: 'manual', signal });
     const j = await r.json().catch(() => ({}));
+    if (signal.aborted) throw signal.reason;
     const t = { test: !!j.test, testError: j.testError || '' };
     if (r.ok && j.ok) return { ok: true, invited: j.invited, plan: j.plan, ...t };
     if (j.already) return { already: true, ...t };
     return { ...t, why: j.skip || j.error || (j.notes && j.notes[0]) || (r.status >= 300 && r.status < 400 ? 'the dashboard asked for a login: the /hooks Bypass is not set up yet' : `error ${r.status}`), plan: j.plan };
-  } catch (e) { return { why: e.message }; }
+  } catch (e) {
+    return signal?.aborted ? { timedOut: true, why: 'the dashboard did not answer in time' } : { why: e.message };
+  }
 }
 
 /** A short note to XpertInsight for its team Tasks board (Suhen 2026-11-21): only Stripe ids, the dashboard reads the rest
  *  from Stripe with its own key. Short timeout, never throws: a dashboard that is down never breaks this webhook. */
 export async function notify(env, path, payload, f = fetch, ms = 4000) {
   try {
-    const r = await f(`${env.INSIGHT_URL || 'https://insight.seoxpert.my'}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), redirect: 'manual', signal: AbortSignal.timeout(ms) });
+    const r = await f(`${dashboardUrl(env)}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), redirect: 'manual', signal: AbortSignal.timeout(ms) });
     if (!r.ok) console.log(`XpertInsight ${path} answered ${r.status}`);
     return r.ok;
   } catch (e) { console.log(`XpertInsight ${path} failed: ${e.message}`); return false; }
@@ -144,7 +167,11 @@ export async function alreadySent(res) {
   return sent;
 }
 
-const retryableMailStatus = (status) => status === 408 || status === 409 || status === 429 || status >= 500;
+function retryableMailStatus(status) {
+  const authFailed = status === 401 || status === 403;
+  if (authFailed) console.log(`Stripe webhook: Resend rejected the API key (${status})`);
+  return authFailed || status === 408 || status === 409 || status === 429 || status >= 500;
+}
 
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.text();
@@ -169,15 +196,25 @@ async function handle(ev, env) {
   if (['trial', 'xpertrank'].includes(kind) || (kind === 'upgrade' && m.free)) {
     const r = await invite(env, ev.data.object.id);
     invited = !!(r.ok || r.already);
-    m.next = kind === 'upgrade' ? m.next : r.ok ? `Done for you: ${r.invited} got their XpertInsight invite (${r.plan}). They set up their dashboard at /start/ and you get an email when it is ready. Next: choose their target keywords on the setup page.`
-      : r.already ? 'Their XpertInsight invite was already sent.'
-      : `The automatic XpertInsight invite did not go out (${r.why}). Send it on the setup page: "Let the client set it up" with ${r.plan || 'their plan'}.`;
+    if (r.timedOut) {
+      const action = kind === 'upgrade' ? 'plan update' : 'invite';
+      m.next = `The automatic XpertInsight ${action} could not be confirmed (${r.why}). Check the customer's setup before taking action.`;
+    } else if (kind !== 'upgrade') {
+      m.next = r.ok ? `Done for you: ${r.invited} got their XpertInsight invite (${r.plan}). They set up their dashboard at /start/ and you get an email when it is ready. Next: choose their target keywords on the setup page.`
+        : r.already ? 'Their XpertInsight invite was already sent.'
+        : `The automatic XpertInsight invite did not go out (${r.why}). Send it on the setup page: "Let the client set it up" with ${r.plan || 'their plan'}.`;
+    }
     if (m.free && ev.data.object.mode === 'subscription') m.next = (m.next ? m.next + ' ' : '') + (r.test ? 'Free code (founder\'s invite): this plan stops by itself after 14 days, so they are never charged.' : `Free code: please check in Stripe that this plan is set to cancel after 14 days${r.testError ? ` (${r.testError})` : ''}.`);
   }
   // XpertForesight (Suhen 2026-11-17, ready to sell): XpertInsight makes the account, sends the welcome email and emails
   // our team itself (finish() in its lib/fscheckout.js). We only pass the session on, in case the buyer closed the page
   // before it came back from Stripe, and send no second email.
-  if (kind === 'foresight') { const r = await invite(env, ev.data.object.id); if (r.ok || r.already) return new Response('ok'); m.next = `XpertForesight did not confirm this order (${r.why || 'no answer'}). Open the XpertForesight team page and check the customer's plan.`; }
+  if (kind === 'foresight') {
+    const r = await invite(env, ev.data.object.id);
+    if (r.ok || r.already) return new Response('ok');
+    const note = r.timedOut ? 'The XpertForesight setup could not be confirmed' : 'XpertForesight did not confirm this order';
+    m.next = `${note} (${r.why || 'no answer'}). Open the XpertForesight team page and check the customer's plan.`;
+  }
   if (!m) return new Response('ok');
   if (!env.RESEND_API_KEY) {
     console.log('Stripe webhook: RESEND_API_KEY is missing');

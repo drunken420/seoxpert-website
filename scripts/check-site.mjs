@@ -109,8 +109,9 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const run = async (ev, insight = 'ok', waitUntil, { env = {}, age = 0, tampered = false, twoSignatures = false } = {}) => {
     const calls = [], logs = [], realFetch = globalThis.fetch, realLog = console.log;
     globalThis.fetch = async (url, o = {}) => {
-      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, key: (o.headers || {})['Idempotency-Key'] });
-      if (String(url).includes('insight.')) {
+      calls.push({ url: String(url), body: o.body ? JSON.parse(o.body) : null, payload: o.body, key: (o.headers || {})['Idempotency-Key'] });
+      if (String(url).endsWith('/hooks/paid') || String(url).endsWith('/hooks/event')) {
+        if (typeof insight === 'function') return insight(o);
         if (insight === 'down') throw new Error('network down');
         if (insight === 'slow') return new Promise((_, no) => { const keep = setTimeout(() => {}, 10000); o.signal.addEventListener('abort', () => { clearTimeout(keep); no(new Error('timed out')); }); });
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
@@ -163,6 +164,59 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   // Other events keep their old behaviour: the Trial still invites through /hooks/paid, nothing goes to /hooks/event
   const tr = await run(session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial:trial' } }));
   want(hooks(tr, '/hooks/paid').length === 1 && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');
+
+  // The mock stalls until aborted, with a fallback response to keep this test bounded if the signal is missing.
+  let aborted = false;
+  const stalled = ({ signal }) => new Promise((resolve, reject) => {
+    const fallback = setTimeout(() => resolve(Response.json({ ok: false }, { status: 503 })), 250);
+    signal?.addEventListener('abort', () => {
+      clearTimeout(fallback);
+      aborted = true;
+      reject(signal.reason);
+    }, { once: true });
+  });
+  await wh.invite({}, 'cs_test_1', (_, options) => stalled(options), 20);
+  want(aborted, 'invite should abort a stalled fetch at the supplied timeout');
+
+  const realTimeout = AbortSignal.timeout;
+  let inviteTimeout;
+  aborted = false;
+  try {
+    AbortSignal.timeout = (ms) => {
+      inviteTimeout = ms;
+      return realTimeout(20); // exercise the real abort without waiting eight seconds
+    };
+    const slow = await run(session('trial'), stalled);
+    const team = mails(slow)[0]?.body;
+    want(inviteTimeout === 8000 && aborted, 'the webhook should abort a stalled invite using the default 8000ms timeout');
+    want(slow.status === 200 && [team?.text, team?.html].every((body) => body?.includes('invite could not be confirmed') && !body.includes('invite did not go out')),
+      'the team email should say that the invite could not be confirmed after timing out');
+  } finally {
+    AbortSignal.timeout = realTimeout;
+  }
+
+  const defaultInsight = 'https://insight.seoxpert.my';
+  for (const [value, base, name] of [
+    [undefined, defaultInsight, 'unset'],
+    ['https://seoxpert.my', 'https://seoxpert.my', 'root domain'],
+    ['https://preview.insight.seoxpert.my', 'https://preview.insight.seoxpert.my', 'SEOXpert subdomain'],
+    ['  https://branch.insight.pages.dev///  ', 'https://branch.insight.pages.dev', 'Pages preview with spaces and slashes'],
+    ['http://seoxpert.my', null, 'HTTP'],
+    ['https://seoxpert.my.example.com', null, 'lookalike domain'],
+    ['https://notseoxpert.my', null, 'domain without a dot boundary'],
+    ['https://pages.dev', null, 'bare pages.dev'],
+    ['https://seoxpert.my:dummy-credential@example.com', null, 'userinfo hiding a different host'],
+    ['invalid url', null, 'malformed URL'],
+  ]) {
+    const checkout = await run(session('trial'), 'ok', undefined, { env: { INSIGHT_URL: value } });
+    want(checkout.calls[0]?.url === `${base || defaultInsight}/hooks/paid`
+      && checkout.logs.length === (base ? 0 : 1)
+      && (base || (checkout.logs[0]?.includes('INSIGHT_URL') && !checkout.logs[0].includes(value))),
+      `INSIGHT_URL (${name}) should use the expected dashboard URL and log only a redacted warning for invalid values`);
+  }
+  const fallbackNote = await run(failed, 'ok', undefined, { env: { INSIGHT_URL: 'http://insight.seoxpert.my' } });
+  want(fallbackNote.calls[0]?.url === `${defaultInsight}/hooks/event` && fallbackNote.logs.length === 1,
+    'the Tasks board notification should use the default dashboard when INSIGHT_URL is invalid');
   const unused = { id: 'evt_o', type: 'invoice.paid', livemode: false, data: { object: { id: 'in_2' } } };
   const other = await run(unused);
   want(other.status === 200 && !other.calls.length, 'an event we do not use should call nothing');
@@ -214,6 +268,31 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   for (const repeat of [k2, k3]) {
     want(JSON.stringify(keys(k1)) === JSON.stringify(keys(repeat)), 'the same checkout with a new event id must reuse both email keys');
   }
+
+  // Stripe retries the same event with a new signature and a later wall clock.
+  const purchase = session('build', { created: Date.parse('2026-12-01T15:00:00Z') / 1000 });
+  purchase.created = Date.parse('2026-12-01T17:15:00Z') / 1000; // 2 Dec, 1:15 AM in Malaysia
+  const RealDate = globalThis.Date;
+  const deliveries = [];
+  try {
+    let clock;
+    globalThis.Date = class extends RealDate {
+      constructor(...args) { super(...(args.length ? args : [clock])); }
+      static now() { return clock; }
+    };
+    for (const time of ['2026-12-01T18:00:00Z', '2026-12-02T06:00:00Z']) {
+      clock = RealDate.parse(time);
+      deliveries.push(await run(purchase));
+    }
+  } finally {
+    globalThis.Date = RealDate;
+  }
+  const [first, retry] = deliveries.map(mails);
+  want(first.length === 2 && retry.length === 2
+    && first.every((mail, i) => mail.key === retry[i].key && mail.payload === retry[i].payload),
+    'a retry of the same Stripe event must send byte-identical email payloads with the same keys');
+  want(first[0]?.body.html.includes('2 Dec 2026, 1:15 AM (MYT)'),
+    'the team email should show the Stripe event creation time in Malaysia time');
   const kp = await run(pend('trial', { metadata: { kind: 'trial', item: 'trial:trial' } }));
   want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
   // Resend errors (2026-12-01): temporary failures ask Stripe to retry. A permanent team failure still lets the buyer email go out.
@@ -240,6 +319,15 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     mailAnswer = (o, n) => (n === number ? 408 : 0);
     const timeout = await run(session('build'));
     want(timeout.status === 500 && mails(timeout).length === number, `a 408 on the ${who} email should answer 500 so Stripe retries`);
+  }
+
+  for (const status of [401, 403]) {
+    for (const [number, who] of [[1, 'team'], [2, 'buyer']]) {
+      mailAnswer = (o, n) => (n === number ? status : 0);
+      const denied = await run(session('build'));
+      want(denied.status === 500 && mails(denied).length === number,
+        `a Resend ${status} on the ${who} email should answer 500 so Stripe retries (got ${denied.status})`);
+    }
   }
   mailAnswer = (o, n) => (n === 2 ? 422 : 0);
   const r422 = await run(session('build', { payment_status: 'paid' }));
