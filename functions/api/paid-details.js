@@ -34,7 +34,8 @@ const json = (body, status = 200) => Response.json(body, {
   headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
 });
 const notFound = () => json({ error: 'Not found' }, 404);
-const unavailable = () => json({ error: 'Payment details unavailable' }, 502);
+// 503, not 502: Cloudflare swaps a function's 502 for its own "error code: 502" page (seen live 3 Dec 2026).
+const unavailable = () => json({ error: 'Payment details unavailable' }, 503);
 
 async function allowLookup(request, kv) {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
@@ -96,7 +97,12 @@ export async function onRequestGet({ request, env }) {
       signal: AbortSignal.timeout(STRIPE_TIMEOUT),
     });
     if (response.status === 404) return notFound();
-    if (!response.ok) return unavailable();
+    if (!response.ok) {
+      // One line for the logs (no key, no body text): Stripe's status and error type/code, e.g. a key missing a read permission.
+      const err = (await response.json().catch(() => ({}))).error || {};
+      console.log(`paid-details: Stripe answered ${response.status} ${String(err.type || '').slice(0, 40)} ${String(err.code || '').slice(0, 60)}`.trim());
+      return unavailable();
+    }
     const session = await response.json();
     if (session.status === 'open' && session.payment_status === 'unpaid') return notFound();
     if (session.id !== id) return unavailable();
@@ -121,7 +127,8 @@ export async function onRequestGet({ request, env }) {
       details.bank = Object.hasOwn(FPX_BANKS, bank) ? FPX_BANKS[bank] : textOrNull(bank);
     }
     return json(details);
-  } catch {
+  } catch (e) {
+    console.log(`paid-details: lookup failed (${String(e && e.name || 'error').slice(0, 40)})`);
     return unavailable();
   }
 }

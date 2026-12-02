@@ -671,10 +671,10 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     want(free.status === 200 && matches(free.body, { ...noCharge, amount: 'RM0', status: 'No payment required' }), 'a free checkout must show zero and say no payment was required');
     stripeReply = () => Response.json({ error: { message: `Private Stripe message ${key}` } }, { status: 500 });
     const error = await run(id);
-    want(error.status === 502 && matches(error.body, { error: 'Payment details unavailable' }), 'Stripe errors must return only generic JSON');
+    want(error.status === 503 && matches(error.body, { error: 'Payment details unavailable' }), 'Stripe errors must return only generic JSON');
     stripeReply = () => { throw new Error('Private network error'); };
     const offline = await run(id);
-    want(offline.status === 502 && matches(offline.body, error.body), 'network errors must return the same generic JSON');
+    want(offline.status === 503 && matches(offline.body, error.body), 'network errors must return the same generic JSON');
 
     const realTimeout = AbortSignal.timeout;
     let timeoutMs;
@@ -689,7 +689,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
         return Response.json(session);
       };
       const timeout = await run(id);
-      want(timeoutMs === 5000 && timeout.status === 502 && matches(timeout.body, error.body), 'Stripe fetch must abort after five seconds and return generic JSON');
+      want(timeoutMs === 5000 && timeout.status === 503 && matches(timeout.body, error.body), 'Stripe fetch must abort after five seconds and return generic JSON');
     } finally { AbortSignal.timeout = realTimeout; }
 
     const kv = new Map();
