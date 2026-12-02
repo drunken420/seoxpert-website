@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 
 const dist = 'dist';
 const SIZES = [[360, 740], [1280, 800]];
-const AA = 4.5, AA_LARGE = 3, FLASH_MIN = 3, HEAVY = 0.015;
+const AA = 4.5, AA_LARGE = 3, FLASH_MIN = 3, HEAVY = 0.015, FINE = 0.2;
 const SHOTS = process.env.WX_SHOTS;
 const PHOTO_SIZES = [[360, 740], [768, 960], [1280, 800], [1920, 1080]];
 const SEED = 20261201;
@@ -128,12 +128,26 @@ const inPage = (seed) => {
   const small = document.createElement('canvas'); small.width = 32; small.height = 18; const sg = small.getContext('2d', { willReadFrequently: true });
   // how bright the weather picture is right now, 0 to 1 (a flash makes it jump); and how much of it is drawn at all
   const look = () => { const c = document.querySelector('canvas.wx'); if (!c || !c.width) return [0, 0]; sg.clearRect(0, 0, 32, 18); sg.drawImage(c, 0, 0, 32, 18); const d = sg.getImageData(0, 0, 32, 18).data; let b = 0, a = 0; for (let i = 0; i < d.length; i += 4) { b += (d[i] + d[i + 1] + d[i + 2]) / 765 * d[i + 3] / 255; a += d[i + 3] / 255; } return [b / 576, a / 576]; };
+  // How much of the rain is drawn with thick strokes. Below the cloud deck, every run of rain pixels along a row is measured: a streak up to
+  // 1.5 px wide covers one or two pixels, a thick one three or more. Longer runs are splash ripples along a box edge, not streaks.
+  const full = document.createElement('canvas'), fg = full.getContext('2d', { willReadFrequently: true });
+  const thick = () => {
+    const c = wx(); if (!c || !c.width) return null;
+    const w = full.width = c.width, top = Math.round(c.height * 0.2), h = full.height = c.height - top;
+    fg.drawImage(c, 0, -top);
+    const d = fg.getImageData(0, 0, w, h).data; let fine = 0, wide = 0;
+    for (let y = 0; y < h; y += 2) for (let x = 0, run = 0; x <= w; x++) {
+      if (x < w && d[(y * w + x) * 4 + 3] > 64) run++;
+      else { if (run && run <= 8) { if (run >= 3) wide += run; else fine += run; } run = 0; }
+    }
+    return fine + wide ? wide / (fine + wide) : null;
+  };
   const rgba = (str) => { const m = str.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] ?? 1]; };
   const lum = (c) => { const k = Array.from(c, (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   window.__wx = {
     step: (ms, k = 1) => { for (let i = 0; i < k; i++) step(ms); },
-    look, sound,
+    look, sound, thick,
     frames: () => frames.splice(0),
     mediaChanges: () => mediaChanges,
     visibility: (value) => { hidden = value; document.dispatchEvent(new Event('visibilitychange')); },
@@ -309,6 +323,7 @@ const timing = async (w, h, whole) => {
   await open(w, h, { whole, top: whole });
   await advance(20);
   const rain = (await ev('__wx.look()'))[1];
+  const thick = whole ? await ev('__wx.thick()') : null;
   await ev('__wx.frames()');
   const brightness = [];
   for (let i = 0; i < 8; i++) brightness.push(...await ev(`__wx.series(${FT}, 300)`));
@@ -330,12 +345,14 @@ const timing = async (w, h, whole) => {
   const lift = sorted.at(-1) - sorted[sorted.length >> 1];
   const label = `${w}px ${whole ? 'whole page' : 'boxed'}`;
   if (rain < HEAVY) fail(`${label}: rain coverage ${r2(rain * 100)}% (want at least ${HEAVY * 100}%)`);
+  // Suhen, 2 Dec 2026: "its too thick now". The storm stays heavy with many fine streaks, not a few thick ones.
+  if (whole && (thick === null || thick > FINE)) fail(`${label}: ${thick === null ? 'no rain to measure' : r2(thick * 100) + '% of the rain is drawn 3 px wide or more'} (want at most ${FINE * 100}%)`);
   if (lift < 0.08) fail(`${label}: lightning brightness only rises by ${r2(lift)}`);
   if (worst < 1 || worst > 3) fail(`${label}: ${worst} flashes per second (expected 1 to 3)`);
   if (strikes.length < 3 || strikes.slice(1).some((t, i) => t - strikes[i] < 4.95 || t - strikes[i] > 12.05)) fail(`${label}: unexpected strike times ${strikes.map(r2).join(', ')}`);
   if (!whole && frames.some((f) => f.reads)) fail(`${label}: layout reads during boxed rendering (up to ${Math.max(...frames.map((f) => f.reads))} per frame)`);
   if (whole && bolts.some((f) => f.reads)) fail(`${label}: layout reads during a lightning flash`);
-  console.log(`weather ${label}: ${strikes.length} strikes in 40 s, ${worst} flashes/s, rain ${r2(rain * 100)}%, flash lifts brightness by ${r2(lift)}`);
+  console.log(`weather ${label}: ${strikes.length} strikes in 40 s, ${worst} flashes/s, rain ${r2(rain * 100)}%${whole ? `, ${r2(thick * 100)}% of it thick` : ''}, flash lifts brightness by ${r2(lift)}`);
   return strikes;
 };
 const motionCheck = async (w, h, whole) => {

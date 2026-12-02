@@ -264,7 +264,7 @@
     var el = stage('weather'); if (!el) return;
     var ctl = el.parentNode.querySelector('.dmctl'), cv = document.createElement('canvas'), cx = cv.getContext('2d');
     var kind = 'clear', page = false, near = false, mine = false, away = false;
-    var W = 0, H = 0, dpr = 0, P = [], S = [], drops = [], raf = 0, nextAuto = 0, ai = 0;
+    var W = 0, H = 0, dpr = 0, P = [], S = [], cols = [], drops = [], raf = 0, nextAuto = 0, ai = 0;
     var piles = new Map(), glow = null, painted = false, stillFrame = false;
     var PC = ['#7b18c1', '#9a35e8', '#b06cff', '#d9b8ff'], cycle = ['snow', 'petals', 'rain', 'bubbles', 'fireflies', 'storm'], pops = [];
     var names = { rain: 'Rain', snow: 'Snow', petals: 'Petals', bubbles: 'Bubbles', fireflies: 'Fireflies', storm: 'Storm' };
@@ -275,7 +275,9 @@
     function run() { return !still && active() && (kind !== 'clear' || (!mine && !page)); }
     function frozen() { return still && kind === 'storm' && active(); }
     function fit() {
-      var d = Math.min(devicePixelRatio || 1, page ? 1.25 : 2), w = page ? innerWidth : el.clientWidth, h = page ? innerHeight : el.clientHeight;
+      var w = page ? innerWidth : el.clientWidth, h = page ? innerHeight : el.clientHeight;
+      // the storm's streaks are about a pixel wide, so on desktop screens it draws sharper, but never with more pixels than a 1920 px page already used
+      var d = Math.min(devicePixelRatio || 1, page ? (kind === 'storm' && w >= 700 && w * h * 2.25 <= 3.3e6 ? 1.5 : 1.25) : 2);
       if (w === W && h === H && d === dpr) return false;
       W = w; H = h; dpr = d; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
       painted = false;
@@ -284,10 +286,14 @@
     // the tops of buttons and cards that weather can land on, in canvas pixels
     function surfaces() {
       var o = page ? { left: 0, top: 0 } : el.getBoundingClientRect(), list = page ? document.querySelectorAll('main .btn, main .dmstage, .wxland, .dmgood li, .dmctl > div, .related .rcard, .talk .frame') : el.querySelectorAll('.wxland');
+      // a box whose top edge is tucked under the sticky menu bar is not a place to land
+      var head = page && document.querySelector('.site-head'), lim = head ? Math.max(4, head.getBoundingClientRect().bottom) : 4;
       S = [];
-      [].forEach.call(list, function (n) { var r = n.getBoundingClientRect(), L = r.left - o.left, T = r.top - o.top; if (r.width < 24 || T < 4 || T > H + 40 || L > W || L + r.width < 0) return;
+      [].forEach.call(list, function (n) { var r = n.getBoundingClientRect(), L = r.left - o.left, T = r.top - o.top; if (r.width < 24 || T < lim || T > H + 40 || L > W || L + r.width < 0) return;
         var pile = piles.get(n), bins = Math.max(2, Math.round(r.width / 5)); if (pile && pile.length !== bins) pile = null;
-        S.push({ n: n, L: L, R: L + r.width, T: T, B: T + r.height, pile: pile }); });
+        S.push({ n: n, L: L, R: L + r.width, T: T, B: T + r.height, pile: pile, rad: Math.min(parseFloat(getComputedStyle(n).borderTopLeftRadius) || 0, r.width / 2, r.height / 2), night: !page || (n !== el && el.contains(n)) }); });
+      // which boxes sit under each 32 px column of the picture, so a storm drop only tests the few below it
+      cols = []; S.forEach(function (s) { for (var c = Math.max(0, s.L) >> 5, to = Math.min(W, s.R) >> 5; c <= to; c++) (cols[c] || (cols[c] = [])).push(s); });
     }
     function pileH(s, x) { if (!s.pile) return 0; var i = Math.floor((x - s.L) / (s.R - s.L) * s.pile.length); return s.pile[Math.max(0, Math.min(s.pile.length - 1, i))] || 0; }
     function hit(p, py) { for (var k = 0; k < S.length; k++) { var s = S[k]; if (s.n === p.skip || p.x < s.L + 2 || p.x > s.R - 2) continue; var top = s.T - pileH(s, p.x); if (py < top && p.y >= top) return s; } return null; }
@@ -368,14 +374,16 @@
       src.start(t0, Math.random()); src.stop(t0 + 3.3);
     }
 
-    // The storm. Heavy rain in three depths (far drops fine and slow, near drops long and fast), a cloud deck over the top of the page, and
-    // lightning that lights the page from behind: flash, dip, second flash, fade. The page keeps its light colours between strikes.
+    // The storm. Heavy, fine rain in four depths (far drops hair-thin, short and slow; near drops longer and fast, never wider than 1.5 px),
+    // each streak bright at its head and fading up its tail. Drops that land on buttons, cards and boxes throw up a small crown, a few
+    // droplets and a ripple along the top edge. A cloud deck sits over the top of the page, and lightning lights the page from behind:
+    // flash, dip, second flash, fade. The page keeps its light colours between strikes.
     var storm = (function () {
-      var D = [], spl = [], rip = [], deck = null, bcv = document.createElement('canvas'), bg = bcv.getContext('2d');
-      var core = [], mood = 0, tp = 0, hitAt = -9, nextHit = 0, softAt = 0, softT = -9, softX = 0, bx = 0, by = 0, lastX = -1, guard = null, cloudClip = null, sc = 1;
+      var D = [], spl = [], deck = null, bcv = document.createElement('canvas'), bg = bcv.getContext('2d');
+      var core = [], mood = 0, tp = 0, hitAt = -9, nextHit = 0, softAt = 0, softT = -9, softX = 0, bx = 0, by = 0, lastX = -1, guard = null, cloudClip = null, sc = 1, landY = 0, slant = 0.3;
       // buttons and dark panels with light text: the flash glows behind them, so they stay readable at the peak
       var GUARD = '.btn, .dmstage, .dmctl button[aria-pressed="true"], .dmpause[aria-pressed="true"], .dmnew, .dmnav em, .xp';
-      function pause() { spl = []; rip = []; core = []; tp = 0; hitAt = softT = -9; nextHit = softAt = 0; }
+      function pause() { spl = []; core = []; tp = 0; hitAt = softT = -9; nextHit = softAt = 0; }
       function reset() { pause(); D = []; mood = 0; }
       function protect() {
         var origin = page ? { left: 0, top: 0 } : cv.getBoundingClientRect();
@@ -402,10 +410,16 @@
         return 0.88 * Math.pow(1 - (s - 0.21) / 0.45, 2);
       }
       function drop(p, top) {
-        var r = Math.random(); p.z = Math.pow(r, 1.6); p.b = p.z < 0.3 ? 0 : p.z < 0.64 ? 1 : 2; p.l = (9 + p.z * p.z * 46) * (0.8 + Math.random() * 0.4); p.v = 640 + p.z * 1250;
-        p.x = Math.random() * (W + H * 0.4 + 80) - 40; p.y = top ? -p.l - Math.random() * H * 0.25 : Math.random() * (H + p.l) - p.l;
-        p.land = p.z > 0.4 && Math.random() < 0.5; p.skip = null; p.ink = page && Math.random() < 0.58;
-        if (Math.random() < 0.13) { p.b = 3; p.z = 1; p.l = 64 + Math.random() * 70; p.v = 2050 + Math.random() * 500; p.land = false; } // sheets of driven rain: long, fine, very fast
+        var z = p.z = Math.pow(Math.random(), 1.7); p.k = 0.85 + 0.3 * z; p.b = z < 0.22 ? 0 : z < 0.48 ? 1 : z < 0.76 ? 2 : 3; p.v = 520 + z * 1400;
+        p.l = p.v * (0.018 + Math.random() * 0.018); // a streak is its speed times a short exposure: far 9 to 19 px, near 30 to 69 px
+        p.m = 0.4 + Math.random() * 0.22; p.h = 0.13 + Math.random() * 0.14; // how far up the streak the brighter middle and the bright head reach
+        p.land = z > 0.4 && Math.random() < 0.5; p.ink = page && Math.random() < 0.55;
+        if (Math.random() < 0.09) { p.b = 4; p.z = 1; p.k = 1.15; p.l = 60 + Math.random() * 65; p.v = 2100 + Math.random() * 500; p.land = false; } // sheets of driven rain: long, hair-thin, very fast
+        // a new drop falls in over the top edge or blows in over the right edge: the harder the wind leans the rain, the more come in from the side
+        var side = H * slant * p.k;
+        if (!top) { p.x = Math.random() * W; p.y = Math.random() * H; }
+        else if (Math.random() * (W + side) < side) { p.x = W + Math.random() * 3; p.y = Math.random() * H; }
+        else { p.x = Math.random() * W; p.y = -Math.random() * 30; }
         return p;
       }
       function clouds() { // one soft strip of cloud that repeats sideways
@@ -442,7 +456,16 @@
         });
         hitAt = t; thunder(0.3 + Math.random() * 0.7, 0.9);
       }
-      function splash(x, y, z) { var m = 2 + Math.round(z * 2.5); while (m--) spl.push({ x: x, y: y, vx: (Math.random() - 0.62) * 260 * sc, vy: -(90 + Math.random() * 200) * sc, a: 1, r: 1 + z * 0.9 }); rip.push({ x: x, y: y, a: 1, r: 3 + z * 4 }); if (spl.length > 260) spl.splice(0, spl.length - 260); if (rip.length > 90) rip.splice(0, rip.length - 90); }
+      // the top edge of a box at x: flat in the middle, curving down into its rounded corners
+      function topAt(s, x) { var r = s.rad, d = x < s.L + r ? s.L + r - x : x > s.R - r ? x - s.R + r : 0; return d ? s.T + r - Math.sqrt(Math.max(0, r * r - d * d)) : s.T; }
+      function land(p, py) { var list = cols[p.x >> 5]; if (!list) return null; for (var k = 0; k < list.length; k++) { var s = list[k]; if (p.x < s.L + 2 || p.x > s.R - 2) continue; var y = topAt(s, p.x); if (py < y && p.y >= y && y - s.T <= s.rad * 0.45) { landY = y; return s; } } return null; }
+      // one landing: a crown that opens and falls back, two or three droplets thrown downwind, and a ripple that runs along the edge
+      function splash(x, y, z, s) {
+        if (spl.length >= (page ? 220 : 70)) return;
+        var q = { x: x, y: y, z: z, a: 0, night: s.night, L: y > s.T + 0.5 ? x : s.L + s.rad, R: y > s.T + 0.5 ? x : s.R - s.rad, big: z > 0.76, d: [] }, m = z > 0.76 ? 3 : 1;
+        while (m--) q.d.push((Math.random() - 0.62) * 170 * sc, -(70 + Math.random() * 120) * (0.75 + 0.45 * z) * sc);
+        spl.push(q);
+      }
       function draw(t, freeze) {
         var box = !page, dt = freeze || !tp ? 0 : Math.min(0.05, t - tp), i, p, b, g; tp = t;
         sc = Math.max(0.55, Math.min(1.3, H / 800)); mood = freeze ? 1 : mood + (1 - mood) * Math.min(1, dt * 2.4);
@@ -474,26 +497,48 @@
         cx.globalAlpha = mood * (box ? 1 : 0.3) * (1 - 0.72 * Math.max(e, es));
         for (b = 0; b < 2; b++) { var hh = Math.round(deckH * (b ? 1 : 0.7)), ww = hh * 4, x = -Math.round((t * (b ? 7 : 13) + b * 311) % ww); for (; x < W; x += ww) cx.drawImage(deck, x, 0, ww, hh); }
         cx.restore();
-        // 3. the rain. The wind gusts, so the slant keeps changing. About half of the nearer drops land on buttons and cards and splash.
-        var n = Math.round(Math.max(box ? 60 : 110, Math.min(box ? 320 : 2300, W * H / (box ? 950 : W < 700 ? 600 : 650))) * (freeze ? 0.45 : 1)), calm = freeze ? 0.55 : 1; // a still picture gets fewer, fainter drops: they stay on top of the words
-        while (D.length < n) D.push(drop({}, false)); D.length = n;
+        // 3. the rain. The wind gusts, so the slant keeps changing. About half of the nearer drops land on buttons, cards and boxes and splash.
+        // Every drop is on the picture (none wait off its edge), so finer rain needs hardly more of them. Phones get the fewest.
+        var n = Math.round(Math.max(box ? 60 : 110, Math.min(box ? 360 : 2700, W * H / (box ? 1000 : W < 700 ? 600 : 560))) * (freeze ? 0.45 : 1)), calm = freeze ? 0.55 : 1; // a still picture gets fewer, fainter drops: they stay on top of the words
         var sl = -(0.29 + 0.1 * Math.sin(t * 0.43) + 0.06 * Math.sin(t * 1.31 + 2)), gust = 0.5 + 0.5 * Math.sin(t * 0.7 + Math.sin(t * 0.23) * 2), lite = Math.max(e, es * 0.6);
-        if (dt) for (i = 0; i < n; i++) { p = D[i]; var py = p.y, v = p.v * sc * dt; p.y += v; p.x += sl * (0.85 + 0.3 * p.z) * v;
-          if (p.land) { var s = hit(p, py); if (s) { splash(p.x, s.T, p.z); drop(p, true); continue; } }
-          if (p.y - p.l * sc > H || p.x < -60) drop(p, true); }
-        // on the light page a drop is either deep violet ink (it shows on the page) or white (it shows on dark panels and buttons); in the dark box all are white
-        for (b = 0; b < 4; b++) {
-          var ink = new Path2D(), inkHead = new Path2D(), wet = new Path2D(), wetHead = new Path2D(), two = b === 1 || b === 2, wd = [1, 1.4, 2.2, 0.75][b] * (box ? 0.8 : 1), wa;
-          for (i = 0; i < n; i++) { p = D[i]; if (p.b !== b) continue; var L = p.l * sc, kx = sl * (0.85 + 0.3 * p.z), f = p.ink ? ink : wet, h = p.ink ? inkHead : wetHead; f.moveTo(p.x, p.y); f.lineTo(p.x - kx * L, p.y - L); if (two) { h.moveTo(p.x, p.y); h.lineTo(p.x - kx * L * 0.42, p.y - L * 0.42); } }
-          cx.lineWidth = wd;
-          if (!box) { cx.strokeStyle = 'rgba(46,24,122,' + ([0.3 + 0.1 * gust, 0.44, 0.56, 0.1 + 0.12 * gust][b] * calm).toFixed(3) + ')'; cx.stroke(ink); if (two) cx.stroke(inkHead); }
-          wa = [0.3, 0.46, 0.66, 0.2][b]; cx.strokeStyle = 'rgba(236,226,255,' + Math.min(1, wa * calm + lite * 0.4).toFixed(3) + ')'; cx.stroke(wet); if (two) cx.stroke(wetHead);
-          if (!box && lite > 0.02) { cx.strokeStyle = 'rgba(255,255,255,' + (lite * 0.7).toFixed(3) + ')'; cx.stroke(ink); } // lightning catches every drop
+        slant = -sl; while (D.length < n) D.push(drop({}, false)); D.length = n;
+        // A streak is laid down up to three times (all of it, its lower part, its head), so it is bright where it leads and fades up its tail;
+        // the far drops are too short to need it. On the light page a drop is either deep violet ink (it shows on the page) or white (it shows
+        // on dark panels and buttons); in the dark box all are white. Per depth: width, then how strong the tail, the middle and the head are.
+        // The last row is the sheets of driven rain.
+        var LOOK = [[0.75, 0.31, 0, 0], [0.95, 0.19, 0, 0.36], [1.2, 0.17, 0, 0.5], [1.5, 0.14, 0.3, 0.58], [0.6, 0.11 + 0.09 * gust, 0, 0]], R = [], k, o, f, s;
+        for (i = 0; i < 30; i++) R.push(new Path2D());
+        for (i = 0; i < n; i++) { p = D[i]; var x = p.x, y = p.y, L = p.l * sc, ex = -sl * p.k, m;
+          if (dt) { var py = y, v = p.v * sc * dt; p.y = y += v; p.x = x -= ex * v;
+            if (p.land && (s = land(p, py))) { splash(x, landY, p.z, s); drop(p, true); continue; }
+            if (y - L > H || x < -60) { drop(p, true); continue; } }
+          if (y < 0 || x > W) continue; // not on the picture yet
+          ex *= L; k = LOOK[p.b]; o = p.b * 6 + (p.ink ? 0 : 3);
+          f = R[o]; f.moveTo(x, y); f.lineTo(x + ex, y - L);
+          if (k[2]) { m = p.m; f = R[o + 1]; f.moveTo(x, y); f.lineTo(x + ex * m, y - L * m); }
+          if (k[3]) { m = k[2] ? p.h : p.m * 0.8; f = R[o + 2]; f.moveTo(x, y); f.lineTo(x + ex * m, y - L * m); } }
+        for (b = 0; b < 5; b++) { k = LOOK[b]; o = b * 6; cx.lineWidth = k[0] * (box ? 0.9 : 1);
+          for (i = 1; i < 4; i++) { if (!k[i]) continue;
+            if (!box) { cx.strokeStyle = 'rgba(46,24,122,' + (k[i] * calm).toFixed(3) + ')'; cx.stroke(R[o + i - 1]); }
+            cx.strokeStyle = 'rgba(236,226,255,' + Math.min(1, k[i] * 1.25 * calm + (i === 1 ? lite * 0.4 : 0)).toFixed(3) + ')'; cx.stroke(R[o + i + 2]); }
+          if (!box && lite > 0.02) { cx.strokeStyle = 'rgba(255,255,255,' + (lite * 0.7).toFixed(3) + ')'; cx.stroke(R[o]); } // lightning catches every drop
         }
-        if (spl.length) { cx.lineCap = 'round'; cx.lineWidth = 1.5; cx.strokeStyle = box ? 'rgba(236,226,255,.85)' : 'rgba(58,30,140,.6)'; cx.beginPath();
-          spl = spl.filter(function (q) { q.vy += 900 * sc * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a -= dt * 2.6; if (q.a <= 0) return false; cx.moveTo(q.x, q.y); cx.lineTo(q.x - q.vx * 0.022 * q.r, q.y - q.vy * 0.022 * q.r); return true; });
-          cx.stroke(); cx.lineCap = 'butt'; }
-        if (rip.length) { cx.lineWidth = 1.2; rip = rip.filter(function (q) { q.a -= dt * 4; if (q.a <= 0) return false; var rr = q.r * (1 + (1 - q.a) * 2.6); cx.strokeStyle = (box ? 'rgba(236,226,255,' : 'rgba(58,30,140,') + (q.a * 0.5).toFixed(2) + ')'; cx.beginPath(); cx.ellipse(q.x, q.y, rr, rr * 0.22, 0, 0, 6.283); cx.stroke(); return true; }); }
+        // the landings: droplets as round beads, a two-stroke crown for the first moments, and a ripple along the edge. Ink shows over the page, white on dark boxes.
+        if (spl.length) { var G = 1050 * sc, Q = []; for (i = 0; i < 14; i++) Q.push(new Path2D());
+          spl = spl.filter(function (q) { q.a += dt / 0.36; if (q.a >= 1) return false;
+            var a = q.a, tt = a * 0.36, band = a < 0.34 ? 0 : a < 0.67 ? 1 : 2, c = q.night ? 1 : 0, j, path = Q[c * 3 + band];
+            for (j = 0; j < q.d.length; j += 2) { var vy = q.d[j + 1] + G * tt, dy = q.d[j + 1] * tt + G * tt * tt / 2; if (dy >= 0) continue; var dx = q.d[j] * tt; path.moveTo(q.x + dx, q.y + dy); path.lineTo(q.x + dx - q.d[j] * 0.008, q.y + dy - vy * 0.008); }
+            if (q.big && a < 0.42) { var u = a / 0.42, hh = (3.2 + 3.6 * q.z) * Math.sin(u * 3.1416) * Math.min(1, sc + 0.2), a0 = 0.6 + 2 * u, a1 = 1.6 + (2.4 + 2.4 * q.z) * u; path = Q[6 + c];
+              path.moveTo(q.x - a0, q.y); path.lineTo(q.x - a1, q.y - hh); path.moveTo(q.x + a0, q.y); path.lineTo(q.x + a1, q.y - hh); }
+            var rr = (1.5 + 2.5 * q.z) * (0.6 + 2.4 * (1 - (1 - a) * (1 - a))), x0 = Math.max(q.L, q.x - rr), x1 = Math.min(q.R, q.x + rr);
+            if (x1 - x0 > 1.5) { if (!q.night) { path = Q[8 + band]; path.moveTo(x0, q.y - 0.5); path.lineTo(x1, q.y - 0.5); } path = Q[11 + band]; path.moveTo(x0, q.y + 0.5); path.lineTo(x1, q.y + 0.5); }
+            return true; });
+          var INK = 'rgba(52,26,132,', WET = 'rgba(240,232,255,', fade = [1, 0.62, 0.3];
+          cx.lineCap = 'round'; cx.lineWidth = box ? 1.1 : 1.3;
+          for (i = 0; i < 3; i++) { cx.strokeStyle = INK + (0.66 * fade[i]).toFixed(2) + ')'; cx.stroke(Q[i]); cx.strokeStyle = WET + (0.9 * fade[i]).toFixed(2) + ')'; cx.stroke(Q[3 + i]); }
+          cx.lineWidth = 1; cx.strokeStyle = INK + '.5)'; cx.stroke(Q[6]); cx.strokeStyle = WET + '.72)'; cx.stroke(Q[7]);
+          cx.lineCap = 'butt';
+          for (i = 0; i < 3; i++) { cx.strokeStyle = INK + (0.3 * fade[i]).toFixed(2) + ')'; cx.stroke(Q[8 + i]); cx.strokeStyle = WET + (0.66 * fade[i]).toFixed(2) + ')'; cx.stroke(Q[11 + i]); } }
         // 4. the white-hot core of the bolt, in front of everything
         if (e > 0.01) { cx.save(); cx.globalAlpha = Math.min(1, e * 1.25); cx.strokeStyle = '#fff'; cx.lineJoin = cx.lineCap = 'round'; core.forEach(function (q) { cx.lineWidth = q[1]; cx.stroke(q[0]); }); cx.restore(); }
       }
@@ -609,7 +654,7 @@
     }
     function setPage(on) {
       mine = true; page = on; storm.reset(); clear(); stillFrame = false;
-      W = H = 0; P = []; drops = []; piles.clear(); S = [];
+      W = H = 0; P = []; drops = []; piles.clear(); S = []; cols = [];
       cv.classList.toggle('page', page);
       (page ? document.body : el).appendChild(cv);
       if (page && kind === 'clear') set('snow');
