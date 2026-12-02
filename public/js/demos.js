@@ -283,7 +283,7 @@
     }
     // the tops of buttons and cards that weather can land on, in canvas pixels
     function surfaces() {
-      var o = page ? { left: 0, top: 0 } : el.getBoundingClientRect(), list = page ? document.querySelectorAll('main .btn, main .dmstage, .wxland, .dmgood li, .dmctl > div') : el.querySelectorAll('.wxland');
+      var o = page ? { left: 0, top: 0 } : el.getBoundingClientRect(), list = page ? document.querySelectorAll('main .btn, main .dmstage, .wxland, .dmgood li, .dmctl > div, .related .rcard, .talk .frame') : el.querySelectorAll('.wxland');
       S = [];
       [].forEach.call(list, function (n) { var r = n.getBoundingClientRect(), L = r.left - o.left, T = r.top - o.top; if (r.width < 24 || T < 4 || T > H + 40 || L > W || L + r.width < 0) return;
         var pile = piles.get(n), bins = Math.max(2, Math.round(r.width / 5)); if (pile && pile.length !== bins) pile = null;
