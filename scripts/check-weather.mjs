@@ -1,16 +1,5 @@
-// The whole-page storm on /demos/ (added 2026-12-01 after Suhen: "i want the heavy rain and lightining effect i dont want the page
-// to be so grey"). A heavy storm sits on top of the page, so this makes sure the page under it stays readable. Run by `npm test`.
-//
-// It opens /demos/ in headless Chrome (DevTools protocol, no npm package), turns on Storm + Whole page and checks, at 360 and 1280px:
-//   1. At rest: no text is pushed below WCAG AA by the storm (4.5:1, large text 3:1). Text is measured as the eye sees it:
-//      its colour and the page behind it, both under the weather picture.
-//   2. Lightning: never more than 3 flashes in any one second (WCAG 2.3.1), and strikes are at least 5 s apart.
-//   3. At the brightest point of a flash: light text on buttons and dark panels still reads (3:1 or more).
-//   4. Reduced motion: the storm is one still picture with no flashes, and it is readable too.
-//   5. It is still a heavy storm: the rain covers enough of the screen and the flash clearly lights the page (so nobody "fixes"
-//      readability by quietly turning the storm down: Suhen rejected a faint version as "so low quality").
-// The page's clock is replaced by one this script steps by hand, and Math.random is seeded, so every run sees the same storm.
-// WX_BASE=http://127.0.0.1:4321 checks a running preview instead of dist/. Chrome is found the same way as check-contrast.mjs.
+// Verify the rendered Storm in both modes on a seeded, manually stepped frame clock.
+// WX_BASE checks a running preview instead of dist/. WX_SHOTS writes before/after QA pictures at four widths.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -19,9 +8,11 @@ import { spawn } from 'node:child_process';
 
 const dist = 'dist';
 const SIZES = [[360, 740], [1280, 800]];
-const AA = 4.5, AA_LARGE = 3, FLASH_MIN = 3, HEAVY = 0.015;
-const DEBUG = process.env.WX_DEBUG; // a folder: saves the lightning-peak pictures and prints the faintest texts
-if (DEBUG) fs.mkdirSync(DEBUG, { recursive: true });
+const AA = 4.5, AA_LARGE = 3, FLASH_MIN = 3, HEAVY = 0.015, FINE = 0.2;
+const SHOTS = process.env.WX_SHOTS;
+const PHOTO_SIZES = [[360, 740], [768, 960], [1280, 800], [1920, 1080]];
+const SEED = 20261201;
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
 function findChrome() {
   const list = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -49,7 +40,7 @@ if (!base) {
 }
 
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'sx-weather-'));
-const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const wsUrl = await new Promise((resolve, reject) => {
   let buf = ''; const t = setTimeout(() => reject(new Error('Chrome did not start')), 20000);
   proc.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); resolve(m[1]); } });
@@ -57,30 +48,114 @@ const wsUrl = await new Promise((resolve, reject) => {
 const target = (await (await fetch(`http://127.0.0.1:${new URL(wsUrl).port}/json/list`)).json()).find((t) => t.type === 'page');
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r));
-let id = 0; const wait = new Map(); const events = [];
-ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } else if (m.method) events.push(m.method); });
+let id = 0; const wait = new Map();
+ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } });
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const ev = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text); return r.result?.result?.value; };
+const ev = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text); return r.result?.result?.value; };
 await send('Page.enable');
 
 // Runs in the page before its own scripts: a clock we step by hand, a seeded Math.random, and the measuring helpers.
-const inPage = () => {
-  let s = 20261201; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const cbs = new Map(); let n = 0, vt = 1000;
+const inPage = (seed) => {
+  const random = Math.random;
+  const cbs = new Map(), frames = [], audio = { sources: [], context: null };
+  let n = 0, tick = 0, vt = 1000, reads = 0, draws = 0, bolts = 0, hidden = false, mediaChanges = 0;
+  const wx = () => document.querySelector('canvas.wx');
   window.requestAnimationFrame = (cb) => { cbs.set(++n, cb); return n; };
   window.cancelAnimationFrame = (i) => { cbs.delete(i); };
   performance.now = () => vt;
-  const step = (ms) => { vt += ms; const run = [...cbs.values()]; cbs.clear(); for (const cb of run) { try { cb(vt); } catch (e) { console.error(e); } } };
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => mediaChanges++);
+  Object.defineProperty(document, 'hidden', { get: () => hidden });
+  const step = (ms) => {
+    vt += ms;
+    tick++;
+    const run = [...cbs.values()];
+    cbs.clear();
+    for (const cb of run) {
+      // Each callback gets its own copy. Loading other demos cannot advance the weather's random sequence.
+      let s = seed + tick;
+      Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const before = draws, layout = reads, lightning = bolts;
+      try { cb(vt); } finally { Math.random = random; }
+      if (draws > before) frames.push({ tick, reads: reads - layout, bolt: bolts > lightning });
+    }
+  };
+  const wrap = (obj, name, inspect) => {
+    const original = obj[name];
+    obj[name] = function (...args) { inspect(this, args); return original.apply(this, args); };
+  };
+  wrap(Element.prototype, 'getBoundingClientRect', () => reads++);
+  wrap(window, 'getComputedStyle', () => reads++);
+  for (const key of ['clientWidth', 'clientHeight']) {
+    const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, key);
+    Object.defineProperty(Element.prototype, key, { ...descriptor, get() { reads++; return descriptor.get.call(this); } });
+  }
+  wrap(CanvasRenderingContext2D.prototype, 'clearRect', (ctx, args) => {
+    if (ctx.canvas === wx() && args[0] === 0 && args[1] === 0) draws++;
+  });
+  wrap(CanvasRenderingContext2D.prototype, 'drawImage', (ctx, [from]) => {
+    if (ctx.canvas === wx() && from.width === ctx.canvas.width && from.height === ctx.canvas.height) bolts++;
+  });
+  const createSource = AudioContext.prototype.createBufferSource;
+  AudioContext.prototype.createBufferSource = function () {
+    audio.context = this;
+    const node = createSource.call(this);
+    const record = { node, immediateStop: false };
+    audio.sources.push(record);
+    wrap(node, 'start', (_, [at]) => { record.start = at ?? 0; });
+    wrap(node, 'stop', (_, [at]) => { if ((at ?? 0) <= this.currentTime) record.immediateStop = true; });
+    return node;
+  };
+  const outputs = new Map();
+  wrap(AudioNode.prototype, 'connect', (node, [target]) => outputs.set(node, target));
+  wrap(AudioNode.prototype, 'disconnect', (node) => outputs.delete(node));
+  const route = (node) => {
+    const path = [];
+    for (let p = node; p && !path.includes(p); p = outputs.get(p)) path.push(p);
+    return path;
+  };
+  const sound = () => {
+    const rain = audio.sources.find((s) => s.node.loop);
+    const thunder = audio.sources.filter((s) => !s.node.loop && s.start > 0);
+    const rainPath = route(rain?.node), destination = audio.context?.destination, master = rainPath.at(-2);
+    return {
+      running: audio.context?.state === 'running', scheduled: thunder.length,
+      cancelled: thunder.every((s) => s.immediateStop && !route(s.node).includes(destination)),
+      shared: thunder.some((s) => route(s.node).includes(master) && route(s.node).includes(destination)) && rainPath.at(-1) === destination,
+      gain: master?.gain?.value,
+    };
+  };
   const small = document.createElement('canvas'); small.width = 32; small.height = 18; const sg = small.getContext('2d', { willReadFrequently: true });
   // how bright the weather picture is right now, 0 to 1 (a flash makes it jump); and how much of it is drawn at all
   const look = () => { const c = document.querySelector('canvas.wx'); if (!c || !c.width) return [0, 0]; sg.clearRect(0, 0, 32, 18); sg.drawImage(c, 0, 0, 32, 18); const d = sg.getImageData(0, 0, 32, 18).data; let b = 0, a = 0; for (let i = 0; i < d.length; i += 4) { b += (d[i] + d[i + 1] + d[i + 2]) / 765 * d[i + 3] / 255; a += d[i + 3] / 255; } return [b / 576, a / 576]; };
+  // How much of the rain is drawn with thick strokes. Below the cloud deck, every run of rain pixels along a row is measured: a streak up to
+  // 1.5 px wide covers one or two pixels, a thick one three or more. Longer runs are splash ripples along a box edge, not streaks.
+  const full = document.createElement('canvas'), fg = full.getContext('2d', { willReadFrequently: true });
+  const thick = () => {
+    const c = wx(); if (!c || !c.width) return null;
+    const w = full.width = c.width, top = Math.round(c.height * 0.2), h = full.height = c.height - top;
+    fg.drawImage(c, 0, -top);
+    const d = fg.getImageData(0, 0, w, h).data; let fine = 0, wide = 0;
+    for (let y = 0; y < h; y += 2) for (let x = 0, run = 0; x <= w; x++) {
+      if (x < w && d[(y * w + x) * 4 + 3] > 64) run++;
+      else { if (run && run <= 8) { if (run >= 3) wide += run; else fine += run; } run = 0; }
+    }
+    return fine + wide ? wide / (fine + wide) : null;
+  };
   const rgba = (str) => { const m = str.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] ?? 1]; };
-  const lum = (c) => { const k = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]; };
+  const lum = (c) => { const k = Array.from(c, (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   window.__wx = {
     step: (ms, k = 1) => { for (let i = 0; i < k; i++) step(ms); },
-    look,
+    look, sound, thick,
+    frames: () => frames.splice(0),
+    mediaChanges: () => mediaChanges,
+    visibility: (value) => { hidden = value; document.dispatchEvent(new Event('visibilitychange')); },
+    nextBolt: () => {
+      const before = bolts;
+      for (let i = 0; i < 780 && bolts === before; i++) step(1000 / 60);
+      return bolts > before;
+    },
     series: (ms, k) => { const out = []; for (let i = 0; i < k; i++) { step(ms); out.push(look()[0]); } return out; },
     // every piece of text on screen that a visitor can see, with its colour
     texts: () => {
@@ -99,12 +174,34 @@ const inPage = () => {
       }
       return out;
     },
+    flashArea: async (rest, peak) => {
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 108;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      const pixels = async (shot) => {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + shot;
+        await img.decode();
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        return ctx.getImageData(0, 0, c.width, c.height).data;
+      };
+      const [a, b] = await Promise.all([pixels(rest), pixels(peak)]);
+      let changed = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        if (lum(b.subarray(i, i + 3)) - lum(a.subarray(i, i + 3)) >= 0.1) changed++;
+      }
+      return changed / (c.width * c.height);
+    },
     hide: (on) => { let st = document.getElementById('__wxhide'); if (on && !st) { st = document.createElement('style'); st.id = '__wxhide'; st.textContent = '*,*::before,*::after{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important}canvas.wx{visibility:hidden!important}'; document.head.appendChild(st); } else if (!on && st) st.remove(); },
     // contrast of every text, without the weather and with it. `shot` is a picture of the page with the text and the weather hidden.
     measure: async (shot, items, peak) => {
       const W = innerWidth, H = innerHeight, img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = 'data:image/png;base64,' + shot; });
       const a = document.createElement('canvas'); a.width = W; a.height = H; const ag = a.getContext('2d', { willReadFrequently: true }); ag.drawImage(img, 0, 0, W, H); const A = ag.getImageData(0, 0, W, H).data;
-      const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d', { willReadFrequently: true }); const c = document.querySelector('canvas.wx'); if (c && c.width && c.classList.contains('page')) og.drawImage(c, 0, 0, W, H); const O = og.getImageData(0, 0, W, H).data;
+      const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d', { willReadFrequently: true }); const c = wx();
+      if (c && c.width) {
+        const r = c.getBoundingClientRect();
+        og.drawImage(c, r.left, r.top, r.width, r.height);
+      } const O = og.getImageData(0, 0, W, H).data;
       return items.map((it) => {
         const base = [], seenAs = [];
         for (let ry = 0.2; ry <= 0.81; ry += 0.15) for (let k = 0; k < 24; k++) {
@@ -121,95 +218,244 @@ const inPage = () => {
     },
   };
 };
-await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${inPage})();` });
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${inPage})(${SEED});` });
 
-let errors = 0; const notes = [];
+let errors = 0;
 const fail = (m) => { errors++; console.log('FAIL /demos/ weather: ' + m); };
-const open = async (w, h, reduce) => {
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] });
-  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
-  events.length = 0; await send('Page.navigate', { url: base + '/demos/' });
-  for (let i = 0; i < 600 && !events.includes('Page.loadEventFired'); i++) await sleep(50);
-  // CI machines are slow (1 Dec 2026: the GitHub run once missed the buttons after 300 ms): wait up to 10 s for the demo controls.
-  for (let i = 0; i < 100 && !(await ev(`!!document.querySelector('.dmctl button[data-wx="storm"]')`)); i++) await sleep(100);
-  await sleep(300);
-  const ok = await ev(`(() => { const s = document.querySelector('.dmstage[data-demo="weather"]'), a = document.querySelector('.dmctl button[data-wx="storm"]'), b = document.querySelector('.dmctl button[data-whole="1"]'); if (!s || !a || !b) return false; const sec = s.closest('.dm') || s; window.__demoY = sec.getBoundingClientRect().top + scrollY - 84; scrollTo({ top: __demoY, behavior: 'instant' }); return true; })()`);
-  if (!ok) { fail('the weather demo or its Storm / Whole page buttons are missing'); return false; }
-  // no colour fades during the test: a link fading back in after a measurement would be read at half its colour
-  await ev(`(() => { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{transition:none!important}'; document.head.appendChild(st); })()`);
-  await sleep(250); await ev(`__wx.step(16.67, 10); document.querySelector('.dmctl button[data-wx="storm"]').click(); document.querySelector('.dmctl button[data-whole="1"]').click(); __wx.step(16.67, 6)`);
-  return true;
+const eventually = async (what, expression, limit = 15000) => {
+  const until = Date.now() + limit;
+  do {
+    if (await ev(expression)) return;
+    await sleep(50);
+  } while (Date.now() < until);
+  throw new Error('Timed out waiting for ' + what);
 };
-const measure = async (peak) => {
-  const items = await ev(`__wx.texts()`);
-  await ev(`__wx.hide(true)`); await sleep(120);
-  // take the picture until two in a row match, so it is never a frame that still shows the weather or the text
-  let shot = '', last = null;
-  for (let k = 0; k < 4 && shot !== last; k++) { last = shot; await sleep(80); shot = (await send('Page.captureScreenshot', { format: 'png' })).result.data; }
-  await ev(`__wx.hide(false)`);
-  return ev(`__wx.measure(${JSON.stringify(shot)}, ${JSON.stringify(items)}, ${!!peak})`);
+const button = (selector) => `document.querySelector(${JSON.stringify(selector)})`;
+const click = (selector) => ev(button(selector) + '.click()');
+const weather = (kind) => click(`#weather button[data-wx="${kind}"]`);
+const placement = (whole) => click(`#weather button[data-whole="${+whole}"]`);
+const stage = '.dmstage[data-demo="weather"]';
+const motion = (reduce) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] });
+const FT = 1000 / 60;
+const advance = (frames) => ev(`__wx.step(${FT}, ${frames})`);
+const screenshot = async () => (await send('Page.captureScreenshot', { format: 'png' })).result.data;
+const open = async (w, h, { whole = false, top = false, reduce = false, pick = true } = {}) => {
+  await motion(reduce);
+  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
+  await send('Page.navigate', { url: base + '/demos/' });
+  await eventually('weather canvas, controls and fonts', `document.readyState === 'complete' && document.fonts.status === 'loaded' && !!document.querySelector('canvas.wx') && !!document.querySelector('#weather button[data-wx="storm"]')`);
+  await ev(`(() => {
+    const st = document.createElement('style');
+    st.textContent = '*,*::before,*::after{transition:none!important}';
+    document.head.appendChild(st);
+    const stage = ${button(stage)};
+    scrollTo({ top: stage.getBoundingClientRect().top + scrollY - 105, behavior: 'instant' });
+  })()`);
+  await eventually('the weather stage to be visible', button(stage) + '.classList.contains("vis")');
+  if (!pick) return;
+  await weather('storm');
+  if (whole) await placement(true);
+  if (top) {
+    await ev(`scrollTo({ top: 0, behavior: 'instant' })`);
+    await eventually('the page to scroll above the weather box', 'scrollY === 0 && !' + button(stage) + '.classList.contains("vis")');
+  }
+};
+const measure = async (peak = false) => {
+  const items = await ev('__wx.texts()');
+  await ev('__wx.hide(true)');
+  let shot;
+  try { shot = await screenshot(); }
+  finally { await ev('__wx.hide(false)'); }
+  return ev(`__wx.measure(${JSON.stringify(shot)}, ${JSON.stringify(items)}, ${peak})`);
 };
 const r2 = (v) => Math.round(v * 100) / 100;
-// the rest rule: text that passes AA without the storm must pass with it, and text that was already faint must not get fainter. Returns the lowest contrast seen.
 const readable = (items, label) => {
-  let min = Infinity;
   for (const it of items) {
-    const need = it.large ? AA_LARGE : AA; min = Math.min(min, it.seen);
-    if (it.base >= need && it.seen < need) fail(`${label}: the storm pushes text below AA ${r2(it.seen)}:1 (was ${r2(it.base)}:1, want ${need}:1) ${it.el} "${it.text}"`);
-    else if (it.base < need && it.seen < it.base - 0.25) fail(`${label}: the storm makes already-faint text fainter ${r2(it.seen)}:1 (was ${r2(it.base)}:1) ${it.el} "${it.text}"`);
+    const need = it.large ? AA_LARGE : AA;
+    if (it.base >= need && it.seen < need) fail(`${label}: ${it.el} "${it.text}" falls to ${r2(it.seen)}:1 (was ${r2(it.base)}:1, want ${need}:1)`);
+    else if (it.base < need && it.seen < it.base - 0.25) fail(`${label}: ${it.el} "${it.text}" falls to ${r2(it.seen)}:1 (was ${r2(it.base)}:1)`);
   }
-  return min;
 };
-
-for (const [w, h] of SIZES) {
-  let restMin = Infinity, flashMin = Infinity, flashLightMin = Infinity;
-  for (const where of ['top', 'demo']) {
-    if (!(await open(w, h, false))) continue;
-    if (where === 'top') { await ev(`scrollTo({ top: 0, behavior: 'instant' })`); await sleep(200); }
-    // step to the first strike and stop at its brightest frame
-    let before = 0; for (let k = 0; k < 12; k++) { await ev(`__wx.step(16.67)`); before = Math.max(before, (await ev(`__wx.look()`))[0]); }
-    let peak = 0, peakItems = null, since = -1, steps = 0;
-    while (steps++ < 1200) {
-      await ev(`__wx.step(16.67)`); const b = (await ev(`__wx.look()`))[0];
-      if (since < 0 && b > before * 1.35 + 0.02) since = 0;
-      if (since >= 0) { if (b > peak) { peak = b; peakItems = await measure(true); if (DEBUG) fs.writeFileSync(path.join(DEBUG, `peak-${w}-${where}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')); } if (++since > 8) break; }
+const contrast = (items, label) => {
+  const required = ['Contact us', 'See packages', 'Weather', 'Where'];
+  const values = [];
+  for (const word of required) {
+    const it = items.find((item) => item.text === word && item.el === (word.includes(' ') ? 'span.wxbtn' : 'b'));
+    if (!it) fail(`${label}: "${word}" was missing from the contrast sample`);
+    else {
+      values.push(`${word} ${r2(it.seen)}:1`);
+      if (it.seen < AA) fail(`${label}: "${word}" ${r2(it.seen)}:1 (want ${AA}:1)`);
     }
-    if (!peakItems) { fail(`${w}px: no lightning seen in 20 s of storm`); continue; }
-    if (DEBUG) console.log(w, where, 'peak', [...peakItems].sort((p, q) => p.seen - q.seen).slice(0, 6).map((it) => `${r2(it.seen)} (${r2(it.base)}) ${it.el} "${it.text}"`).join(' | '));
-    for (const it of peakItems) { flashMin = Math.min(flashMin, it.seen); if (it.light) { flashLightMin = Math.min(flashLightMin, it.seen); if (it.seen < FLASH_MIN) fail(`${w}px ${where}: light text unreadable at the lightning peak ${r2(it.seen)}:1 (want ${FLASH_MIN}:1) ${it.el} "${it.text}"`); } }
-    // rest: well after the flash has gone
-    await ev(`__wx.step(16.67, 90)`);
-    const restItems = await measure();
-    if (DEBUG) console.log(w, where, 'rest', [...restItems].sort((p, q) => (p.seen - p.base) - (q.seen - q.base)).slice(0, 6).map((it) => `${r2(it.seen)} (${r2(it.base)}) ${it.el} "${it.text}"`).join(' | '));
-    restMin = Math.min(restMin, readable(restItems, `${w}px ${where}`));
   }
-  // flashes: 40 s of storm, frame by frame
-  if (await open(w, h, false)) {
-    await ev(`__wx.step(16.67, 20)`); const rain = (await ev(`__wx.look()`))[1];
-    if (rain < HEAVY) fail(`${w}px: the rain is too thin to read as a storm (covers ${r2(rain * 100)}% of the picture, want ${HEAVY * 100}% or more)`);
-    const b = await ev(`__wx.series(16.67, 2400)`), sorted = [...b].sort((p, q) => p - q), floor = sorted[b.length >> 1], top = sorted[b.length - 1], tall = floor + (top - floor) * 0.5;
-    const peaks = []; // a flash: brightness climbs at least 0.02 above the calm level and comes back down by at least that much
-    let up = false, lo = b[0], hi = 0, hiAt = 0;
-    b.forEach((v, i) => { if (!up) { if (v < lo) lo = v; else if (v > lo + 0.02) { up = true; hi = v; hiAt = i; } } else if (v > hi) { hi = v; hiAt = i; } else if (v < hi - 0.02) { peaks.push([hiAt * 16.67 / 1000, hi]); up = false; lo = v; } });
-    let worst = 0; peaks.forEach((p, i) => { let k = 0; for (let j = i; j < peaks.length && peaks[j][0] - p[0] < 1; j++) k++; worst = Math.max(worst, k); });
-    const strikes = []; peaks.filter((p) => p[1] >= tall).forEach((p) => { if (!strikes.length || p[0] - strikes[strikes.length - 1] > 1) strikes.push(p[0]); });
-    const gaps = strikes.slice(1).map((t, i) => t - strikes[i]);
-    if (top - floor < 0.08) fail(`${w}px: the lightning does not light the page (brightness only moves ${r2(top - floor)})`);
-    if (worst > 3) fail(`${w}px: ${worst} flashes inside one second (WCAG 2.3.1 allows 3)`);
-    if (strikes.length < 3) fail(`${w}px: only ${strikes.length} lightning strike(s) in 40 s`);
-    if (gaps.some((g) => g < 4.9 || g > 12.5)) fail(`${w}px: strikes should be 5 to 12 s apart, saw ${gaps.map(r2).join(', ')}`);
-    notes.push(`${w}px: lowest contrast at rest ${r2(restMin)}:1, at a lightning peak ${r2(flashMin)}:1 (light text on buttons and dark panels ${r2(flashLightMin)}:1); ${strikes.length} strikes in 40 s, at most ${worst} flashes in a second; rain covers ${r2(rain * 100)}%, the flash lifts brightness by ${r2(top - floor)}`);
+  console.log(`weather ${label}: ${values.join(', ')}`);
+};
+const peakCheck = async (w, label, limit = FLASH_MIN) => {
+  const light = (await measure(true)).filter((it) => it.light);
+  for (const it of light) if (it.seen < limit) fail(`${w}px ${label}: light text "${it.text}" ${r2(it.seen)}:1 at peak (want ${limit}:1)`);
+};
+const visual = async (w, h, whole, top, verify) => {
+  const label = top ? 'page-top' : whole ? 'page-demo' : 'box';
+  await open(w, h, { whole, top });
+  const checkArea = verify && w === 360 && label !== 'page-demo';
+  await advance(40);
+  const before = checkArea ? await screenshot() : null;
+  const bolt = await ev('__wx.nextBolt()');
+  if (!bolt) { fail(`${w}px ${label}: no lightning reached the canvas`); return; }
+  await advance(2);
+  const save = SHOTS && label !== 'page-demo';
+  const peak = save || checkArea ? await screenshot() : null;
+  if (save) fs.writeFileSync(path.join(SHOTS, `${w}-${label}-peak.png`), Buffer.from(peak, 'base64'));
+  if (checkArea) {
+    const area = await ev(`__wx.flashArea(${JSON.stringify(before)}, ${JSON.stringify(peak)})`);
+    if (area < 0.005) fail(`${w}px ${label}: lightning does not brighten the rendered scene`);
+    console.log(`weather ${w}px ${label}: ${r2(area * 100)}% of the viewport brightens by at least 0.10 luminance at peak`);
   }
-  // reduced motion: one still picture, no flashes
-  if (await open(w, h, true)) {
-    const b = await ev(`__wx.series(16.67, 900)`), drawn = (await ev(`__wx.look()`))[1];
-    if (drawn < 0.003) fail(`${w}px reduced motion: the storm should show as a still picture, but nothing is drawn`);
-    if (Math.max(...b) - Math.min(...b) > 0.004) fail(`${w}px reduced motion: the picture still changes (a flash or moving rain)`);
-    readable(await measure(), `${w}px reduced motion`); // the frozen drops stay on top of the words, so the still picture must be readable too
+  if (verify && whole) await peakCheck(w, label);
+  await advance(100);
+  if (SHOTS && label !== 'page-demo') fs.writeFileSync(path.join(SHOTS, `${w}-${label}-rest.png`), Buffer.from(await screenshot(), 'base64'));
+  if (verify) {
+    const items = await measure();
+    readable(items, `${w}px ${label} at rest`);
+    if (!whole && w === 768) contrast(items, '768px boxed at rest');
   }
+};
+const timing = async (w, h, whole) => {
+  await open(w, h, { whole, top: whole });
+  await advance(20);
+  const rain = (await ev('__wx.look()'))[1];
+  const thick = whole ? await ev('__wx.thick()') : null;
+  await ev('__wx.frames()');
+  const brightness = [];
+  for (let i = 0; i < 8; i++) brightness.push(...await ev(`__wx.series(${FT}, 300)`));
+  const frames = await ev('__wx.frames()');
+  const bolts = frames.filter((f) => f.bolt);
+  const strikes = bolts.filter((f, i) => !i || f.tick - bolts[i - 1].tick > 45).map((f) => f.tick * FT / 1000);
+  // Count every separate pulse that brightens the overlay and then recedes, including distant cloud flashes.
+  const peaks = [];
+  let up = false, lo = brightness[0], hi = 0, at = 0;
+  brightness.forEach((v, i) => {
+    if (!up) {
+      if (v < lo) lo = v;
+      else if (v > lo + 0.02) { up = true; hi = v; at = i; }
+    } else if (v > hi) { hi = v; at = i; }
+    else if (v < hi - 0.02) { peaks.push(at * FT / 1000); up = false; lo = v; }
+  });
+  const worst = Math.max(0, ...peaks.map((p) => peaks.filter((q) => q >= p && q - p < 1).length));
+  const sorted = [...brightness].sort((p, q) => p - q);
+  const lift = sorted.at(-1) - sorted[sorted.length >> 1];
+  const label = `${w}px ${whole ? 'whole page' : 'boxed'}`;
+  if (rain < HEAVY) fail(`${label}: rain coverage ${r2(rain * 100)}% (want at least ${HEAVY * 100}%)`);
+  // Suhen, 2 Dec 2026: "its too thick now". The storm stays heavy with many fine streaks, not a few thick ones.
+  if (whole && (thick === null || thick > FINE)) fail(`${label}: ${thick === null ? 'no rain to measure' : r2(thick * 100) + '% of the rain is drawn 3 px wide or more'} (want at most ${FINE * 100}%)`);
+  if (lift < 0.08) fail(`${label}: lightning brightness only rises by ${r2(lift)}`);
+  if (worst < 1 || worst > 3) fail(`${label}: ${worst} flashes per second (expected 1 to 3)`);
+  if (strikes.length < 3 || strikes.slice(1).some((t, i) => t - strikes[i] < 4.95 || t - strikes[i] > 12.05)) fail(`${label}: unexpected strike times ${strikes.map(r2).join(', ')}`);
+  if (!whole && frames.some((f) => f.reads)) fail(`${label}: layout reads during boxed rendering (up to ${Math.max(...frames.map((f) => f.reads))} per frame)`);
+  if (whole && bolts.some((f) => f.reads)) fail(`${label}: layout reads during a lightning flash`);
+  console.log(`weather ${label}: ${strikes.length} strikes in 40 s, ${worst} flashes/s, rain ${r2(rain * 100)}%${whole ? `, ${r2(thick * 100)}% of it thick` : ''}, flash lifts brightness by ${r2(lift)}`);
+  return strikes;
+};
+const motionCheck = async (w, h, whole) => {
+  const label = `${w}px ${whole ? 'whole page' : 'boxed'}`;
+  await open(w, h, { whole, reduce: true });
+  await advance(3);
+  if ((await ev('__wx.look()'))[1] < 0.003) fail(`${label}: reduced motion has no still picture`);
+  readable(await measure(), `${label} still scene`);
+
+  const change = async (enabled) => {
+    const count = await ev('__wx.mediaChanges()');
+    await motion(enabled);
+    await eventually('the live reduced-motion event', `__wx.mediaChanges() > ${count}`);
+  };
+  const checkStill = async (reason) => {
+    await advance(1);
+    const still = await ev('__wx.look()');
+    await ev('__wx.frames()');
+    await advance(180);
+    if ((await ev('__wx.frames()')).length || JSON.stringify(still) !== JSON.stringify(await ev('__wx.look()')) || still[1] < 0.003) fail(`${label}: ${reason} does not immediately switch to one still scene`);
+  };
+  await change(false);
+  if (!(await ev('__wx.nextBolt()'))) fail(`${label}: lightning did not resume after the OS preference was cleared`);
+  await open(w, h, { whole });
+  if (!(await ev('__wx.nextBolt()'))) fail(`${label}: could not start lightning before changing the OS preference`);
+  await change(true);
+  await checkStill('live reduced motion');
+  await change(false);
+  if (!(await ev('__wx.nextBolt()'))) fail(`${label}: lightning did not resume after live reduced motion`);
+  await click('.dmpause');
+  await checkStill('Pause all motion');
+  await click('.dmpause');
+  if (!(await ev('__wx.nextBolt()'))) fail(`${label}: lightning did not resume after Play motion`);
+};
+const loopCheck = async () => {
+  await open(768, 960, { pick: false });
+  await advance(1000);
+  const auto = await ev('__wx.frames()');
+  if (new Set(auto.map((f) => f.tick)).size !== auto.length) fail('auto-cycle starts multiple weather draws in one frame');
+  if (!(await ev(button(stage) + '.dataset.sky !== "clear"'))) fail('auto-cycle did not start');
+  for (const whole of [false, true]) {
+    if (whole) await placement(true);
+    await weather('snow');
+    await advance(90);
+    await weather('storm');
+    await advance(60);
+    const active = await ev('__wx.frames()');
+    if (new Set(active.map((f) => f.tick)).size !== active.length) fail(`${whole ? 'whole page' : 'boxed'}: mode changes leave multiple weather draws in one frame`);
+    await weather('snow');
+    await advance(90);
+    await weather('clear');
+    await ev('__wx.frames()');
+    await advance(120);
+    if ((await ev('__wx.frames()')).length || (await ev('__wx.look()'))[1]) fail(`${whole ? 'whole page' : 'boxed'}: Clear keeps drawing or leaves weather on the canvas`);
+  }
+};
+const audioCheck = async () => {
+  const cases = [
+    ['Sound off', () => click('.wxsnd'), () => click('.wxsnd')],
+    ['Turn off', () => click('.wxoff'), async () => { await weather('storm'); await placement(true); }],
+    ['Clear', () => weather('clear'), () => weather('storm')],
+    ['tab hide', () => ev('__wx.visibility(true)'), () => ev('__wx.visibility(false)')],
+    ['page leave', () => ev("dispatchEvent(new PageTransitionEvent('pagehide'))"), () => ev("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")],
+  ];
+  for (const [name, stop, resume] of cases) {
+    await open(360, 740, { whole: true });
+    await click('.wxsnd');
+    await eventually('opted-in audio', '__wx.sound().running');
+    if (!(await ev('__wx.nextBolt()'))) { fail(`${name}: could not schedule a strike`); continue; }
+    const before = await ev('__wx.sound()');
+    if (!before.scheduled || !before.shared) fail(`${name}: rain and delayed thunder lack a shared master gain`);
+    await stop();
+    const muted = await ev('__wx.sound()');
+    if (!muted.cancelled || muted.gain !== 0) fail(`${name}: scheduled thunder survives or master gain is not zero after stopping`);
+    await resume();
+    const resumed = await ev('__wx.sound()');
+    if (!resumed.cancelled || resumed.scheduled !== before.scheduled) fail(`${name}: resuming can replay old thunder`);
+    if (name === 'Sound off' && resumed.gain !== 1) fail('Sound on does not restore rain volume');
+  }
+};
+try {
+  for (const [w, h] of (SHOTS ? PHOTO_SIZES : [...SIZES, [768, 960]])) {
+    await visual(w, h, false, false, true);
+    if (SHOTS || w !== 768) await visual(w, h, true, true, true);
+    if (w !== 768 && w !== 1920) await visual(w, h, true, false, true);
+  }
+  for (const [w, h] of SIZES) {
+    for (const whole of [false, true]) {
+      await motionCheck(w, h, whole);
+      const strikes = await timing(w, h, whole);
+      if (w === 1280) {
+        const again = await timing(w, h, whole);
+        if (JSON.stringify(strikes) !== JSON.stringify(again)) fail(`${w}px ${whole ? 'whole page' : 'boxed'}: the same seed gives different strike timing`);
+      }
+    }
+  }
+  await loopCheck();
+  await audioCheck();
+} catch (e) {
+  fail(e.stack || String(e));
+} finally {
+  ws.close(); proc.kill(); if (server) server.close();
+  try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}
 }
-ws.close(); proc.kill(); if (server) server.close();
-try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}
-for (const n of notes) console.log('weather ' + n);
-console.log(`Whole-page storm checked at ${SIZES.map((s) => s[0]).join(' and ')}px, ${errors} problem(s).`);
+console.log(`Whole-page and boxed Storm checked at ${SIZES.map((s) => s[0]).join(' and ')}px, ${errors} problem(s).`);
 process.exit(errors ? 1 : 0);
