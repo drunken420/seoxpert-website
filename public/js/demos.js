@@ -263,14 +263,15 @@
   (function () {
     var el = stage('weather'); if (!el) return;
     var ctl = el.parentNode.querySelector('.dmctl'), cv = document.createElement('canvas'), cx = cv.getContext('2d');
-    var kind = 'clear', page = false, near = false, mine = false, W = 0, H = 0, P = [], S = [], drops = [], raf = 0, flash = 0, dim = 0, nextBolt = 0, bolt = null, nextAuto = 0, ai = 0, lastT = 0;
+    var kind = 'clear', page = false, near = false, mine = false, W = 0, H = 0, P = [], S = [], drops = [], raf = 0, nextAuto = 0, ai = 0, lastT = 0;
     var piles = new Map(), dirtyRects = true, rectAt = 0, glow = null;
     var PC = ['#7b18c1', '#9a35e8', '#b06cff', '#d9b8ff'], cycle = ['snow', 'petals', 'rain', 'bubbles', 'fireflies', 'storm'], pops = [];
     var names = { rain: 'Rain', snow: 'Snow', petals: 'Petals', bubbles: 'Bubbles', fireflies: 'Fireflies', storm: 'Storm' };
     cv.className = 'wx'; cv.setAttribute('aria-hidden', 'true'); el.appendChild(cv);
-    var chip = document.createElement('div'); chip.className = 'wxchip'; chip.hidden = true; chip.innerHTML = '<span></span><button type="button">Turn off</button>'; document.body.appendChild(chip);
+    var chip = document.createElement('div'); chip.className = 'wxchip'; chip.hidden = true; chip.innerHTML = '<span><i>Weather: </i><b></b></span><button type="button" class="wxsnd" aria-pressed="false" hidden>Sound off</button><button type="button" class="wxoff">Turn off</button>'; document.body.appendChild(chip);
     function dark() { return !page && /snow|fireflies|storm/.test(kind); }
     function run() { return !still && !document.hidden && (page || near) && (kind !== 'clear' || piles.size > 0 || !mine); }
+    function frozen() { return still && kind === 'storm' && (page || near); } // less motion: the storm is one still picture, with no flashes
     function fit() { var d = Math.min(devicePixelRatio || 1, page ? 1.25 : 2), w = page ? innerWidth : el.clientWidth, h = page ? innerHeight : el.clientHeight; if (w === W && h === H) return; W = w; H = h; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); dirtyRects = true; }
     // the tops of buttons and cards that weather can land on, in canvas pixels
     function surfaces(t) {
@@ -294,11 +295,10 @@
       else if (kind === 'petals') { p.r = 6 + Math.random() * 8; p.vy = 0.7 + Math.random() * 1.1; p.ph = Math.random() * 6.3; p.a = Math.random() * 6.3; p.c = PC[Math.floor(Math.random() * 4)]; }
       else if (kind === 'bubbles') { p.r = 5 + Math.random() * 13; p.y = top ? H + 20 + Math.random() * 60 : Math.random() * H; p.vy = -(0.55 + Math.random() * 0.9) * (1.2 - p.r / 40); p.ph = Math.random() * 6.3; }
       else if (kind === 'fireflies') { p.x = Math.random() * W; p.y = H * (0.15 + Math.random() * 0.8); p.ph = Math.random() * 6.3; p.sp = 0.6 + Math.random() * 1.2; p.vx = 0; p.vy = 0; }
-      else { p.l = 10 + Math.random() * 16; p.vy = (kind === 'storm' ? 14 : 9) + Math.random() * 5; }
+      else { p.l = 10 + Math.random() * 16; p.vy = 9 + Math.random() * 5; }
       return p;
     }
-    function count() { var a = W * H, k = { rain: [240, 1900], storm: [340, 1300], snow: [170, 3400], petals: [60, 9500], bubbles: [52, 9000], fireflies: [42, 9000] }[kind]; return k ? Math.round(Math.min(k[0], a / k[1])) : 0; }
-    function strike() { var x = W * (0.2 + Math.random() * 0.6), y = 0, pts = [[x, 0]]; while (y < H * 0.7) { y += 16 + Math.random() * 30; x += (Math.random() - 0.5) * 60; pts.push([x, y]); } bolt = pts; flash = 1; setTimeout(function () { flash = 0.75; }, 150); }
+    function count() { var a = W * H, k = { rain: [240, 1900], snow: [170, 3400], petals: [60, 9500], bubbles: [52, 9000], fireflies: [42, 9000] }[kind]; return k ? Math.round(Math.min(k[0], a / k[1])) : 0; }
     function splash(x, y) { for (var k = 0; k < 3; k++) drops.push({ x: x, y: y, vx: (Math.random() - 0.5) * 3.4, vy: -1.4 - Math.random() * 2, life: 1 }); if (drops.length > 160) drops.splice(0, drops.length - 160); }
     function leaf(p, flat) { // a petal is a quarter circle that tumbles as it falls
       cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, flat ? 0.4 : Math.cos(p.a * 1.6 + p.ph)); cx.globalAlpha = p.fade == null ? 0.88 : p.fade; cx.fillStyle = p.c; cx.beginPath();
@@ -311,15 +311,151 @@
       cx.save(); cx.translate(p.x, p.y); cx.scale(1 + wob, 1 - wob); cx.translate(-p.x, -p.y); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
       cx.strokeStyle = dk ? 'rgba(233,216,255,.55)' : 'rgba(123,24,193,.4)'; cx.lineWidth = 1.1; cx.stroke();
       cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.lineWidth = Math.max(1.2, p.r * 0.14); cx.lineCap = 'round'; cx.beginPath(); cx.arc(p.x, p.y, p.r * 0.68, 3.6, 4.3); cx.stroke(); cx.restore(); }
+    // Optional sound, silent until a visitor turns it on: soft rain, and thunder that rolls in after each strike. Made in the browser, no audio files.
+    var sndB = chip.querySelector('.wxsnd'), snd = false, AC = null, hiss = null, nbuf = null, quiet = 0;
+    function sound(on) {
+      snd = on;
+      if (on && !AC) {
+        try {
+          AC = new (window.AudioContext || window.webkitAudioContext)(); var n = AC.sampleRate * 3, i, d; nbuf = AC.createBuffer(1, n, AC.sampleRate); d = nbuf.getChannelData(0); for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+          var src = AC.createBufferSource(), f = AC.createBiquadFilter(); src.buffer = nbuf; src.loop = true; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.4; hiss = AC.createGain(); hiss.gain.value = 0; src.connect(f); f.connect(hiss); hiss.connect(AC.destination); src.start();
+        } catch (e) { AC = null; snd = false; }
+      }
+      sndB.setAttribute('aria-pressed', String(snd)); sndB.textContent = snd ? 'Sound on' : 'Sound off'; tune();
+    }
+    function tune() { // the sound follows the picture: it stops when the storm is off, paused, off-screen or in a hidden tab
+      if (!AC) return; var on = snd && kind === 'storm' && run(); hiss.gain.setTargetAtTime(on ? 0.045 : 0, AC.currentTime, 0.2); clearTimeout(quiet);
+      if (on) { if (AC.state === 'suspended') AC.resume(); } else quiet = setTimeout(function () { if (AC && AC.state === 'running' && !(snd && kind === 'storm' && run())) AC.suspend(); }, 1200);
+    }
+    function thunder(wait, power) {
+      if (!AC || !snd || AC.state !== 'running') return;
+      var t0 = AC.currentTime + wait, src = AC.createBufferSource(), f = AC.createBiquadFilter(), f2 = AC.createBiquadFilter(), g = AC.createGain();
+      src.buffer = nbuf; src.playbackRate.value = 0.45 + Math.random() * 0.25; f.type = f2.type = 'lowpass'; f2.frequency.value = 700; f.frequency.setValueAtTime(900, t0); f.frequency.exponentialRampToValueAtTime(80, t0 + 2.6);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(power, t0 + 0.05); g.gain.exponentialRampToValueAtTime(power * 0.4, t0 + 0.6); g.gain.exponentialRampToValueAtTime(power * 0.22, t0 + 1.5); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.2);
+      src.connect(f); f.connect(f2); f2.connect(g); g.connect(AC.destination); src.start(t0, Math.random()); src.stop(t0 + 3.3);
+    }
+
+    // The storm. Heavy rain in three depths (far drops fine and slow, near drops long and fast), a cloud deck over the top of the page, and
+    // lightning that lights the page from behind: flash, dip, second flash, fade. The page keeps its light colours between strikes.
+    var storm = (function () {
+      var D = [], spl = [], rip = [], deck = null, bcv = document.createElement('canvas'), bg = bcv.getContext('2d');
+      var core = [], mood = 0, tp = 0, hitAt = -9, nextHit = 0, softAt = 0, softT = -9, softX = 0, bx = 0, by = 0, lastX = -1, guard = [], sc = 1;
+      // buttons and dark panels with light text: the flash glows behind them, so they stay readable at the peak
+      var GUARD = '.btn, .dmstage, .dmctl button[aria-pressed="true"], .dmpause[aria-pressed="true"], .dmnew, .dmnav em, .xp';
+      function reset() { D = []; spl = []; rip = []; core = []; mood = 0; tp = 0; hitAt = softT = -9; nextHit = softAt = 0; guard = []; }
+      // seconds since the strike → brightness 0 to 1. Two flashes inside 0.66 s, then at least 5 s of calm (WCAG 2.3.1 allows 3 a second).
+      function env(s) {
+        if (s < 0 || s > 0.66) return 0;
+        if (s < 0.045) return s / 0.045;
+        if (s < 0.11) return 1 - (s - 0.045) / 0.065 * 0.86;
+        if (s < 0.17) return 0.14;
+        if (s < 0.21) return 0.14 + (s - 0.17) / 0.04 * 0.74;
+        return 0.88 * Math.pow(1 - (s - 0.21) / 0.45, 2);
+      }
+      function drop(p, top) {
+        var r = Math.random(); p.z = Math.pow(r, 1.6); p.b = p.z < 0.3 ? 0 : p.z < 0.64 ? 1 : 2; p.l = (9 + p.z * p.z * 46) * (0.8 + Math.random() * 0.4); p.v = 640 + p.z * 1250;
+        p.x = Math.random() * (W + H * 0.4 + 80) - 40; p.y = top ? -p.l - Math.random() * H * 0.25 : Math.random() * (H + p.l) - p.l;
+        p.land = p.z > 0.4 && Math.random() < 0.5; p.skip = null; p.ink = page && Math.random() < 0.58;
+        if (Math.random() < 0.13) { p.b = 3; p.z = 1; p.l = 64 + Math.random() * 70; p.v = 2050 + Math.random() * 500; p.land = false; } // sheets of driven rain: long, fine, very fast
+        return p;
+      }
+      function clouds() { // one soft strip of cloud that repeats sideways
+        var c = document.createElement('canvas'), g = c.getContext('2d'), w = c.width = 1024, h = c.height = 256, i, k, x, y, r, gr;
+        for (i = 0; i < 54; i++) { x = Math.random() * w; y = -36 + Math.random() * Math.random() * 200; r = 56 + Math.random() * 110;
+          for (k = -1; k <= 1; k++) { gr = g.createRadialGradient(x + k * w, y, 0, x + k * w, y, r); gr.addColorStop(0, 'rgba(50,22,118,.5)'); gr.addColorStop(1, 'rgba(50,22,118,0)'); g.fillStyle = gr; g.fillRect(x + k * w - r, y - r, 2 * r, 2 * r); } }
+        g.globalCompositeOperation = 'destination-in'; gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.1, 'rgba(0,0,0,.9)'); gr.addColorStop(0.17, 'rgba(0,0,0,.42)'); gr.addColorStop(0.6, 'rgba(0,0,0,.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        return c;
+      }
+      function jag(x1, y1, x2, y2, wob) { // a jagged line: push the middle of every piece sideways, six times over
+        var pts = [[x1, y1], [x2, y2]], d = Math.hypot(x2 - x1, y2 - y1) * wob, i, j, n, a, b, nx, ny, nl, o;
+        for (i = 0; i < 6 && d > 1.2; i++, d *= 0.52) { n = []; for (j = 0; j < pts.length - 1; j++) { a = pts[j]; b = pts[j + 1]; nx = a[1] - b[1]; ny = b[0] - a[0]; nl = Math.hypot(nx, ny) || 1; o = (Math.random() - 0.5) * d; n.push(a, [(a[0] + b[0]) / 2 + nx / nl * o, (a[1] + b[1]) / 2 + ny / nl * o]); } n.push(pts[pts.length - 1]); pts = n; }
+        return pts;
+      }
+      function strike(t) { // draw one branching bolt on its own small canvas; the frames after it only fade it in and out
+        var d = cv.width / W, s = page ? Math.max(0.72, Math.min(1.35, W / 1280)) : 0.6, x0, x1, y1, main, lines, ang, nb, i;
+        do { x0 = W * (0.2 + Math.random() * 0.6); } while (lastX >= 0 && Math.abs(x0 - lastX) < W * 0.16); lastX = x0;
+        x1 = x0 + (Math.random() - 0.5) * W * 0.24; y1 = H * (0.56 + Math.random() * 0.22); main = jag(x0, -14, x1, y1, 0.2); lines = [[main, 1]];
+        ang = Math.atan2(y1 + 14, x1 - x0); nb = 3 + Math.floor(Math.random() * 3);
+        for (i = 0; i < nb; i++) {
+          var a = main[Math.floor(main.length * (0.1 + 0.62 * Math.random()))], dir = ang + (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.55), len = H * (0.13 + Math.random() * 0.2), br = jag(a[0], a[1], a[0] + Math.cos(dir) * len, a[1] + Math.sin(dir) * len, 0.24);
+          lines.push([br, 0.56]);
+          if (Math.random() < 0.6) { var m = br[Math.floor(br.length * (0.35 + Math.random() * 0.3))], d2 = dir + (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.4); lines.push([jag(m[0], m[1], m[0] + Math.cos(d2) * len * 0.45, m[1] + Math.sin(d2) * len * 0.45, 0.26), 0.28]); }
+        }
+        var c = main[Math.floor(main.length * 0.35)]; bx = c[0]; by = c[1];
+        bcv.width = cv.width; bcv.height = cv.height; bg.setTransform(d, 0, 0, d, 0, 0); bg.lineJoin = bg.lineCap = 'round';
+        // a wide violet glow and a lavender glow on the small canvas; the white-hot core is kept as lines. Every line thins towards its tip.
+        function line(pts, from, to, w, path) { var k, q = path || bg; if (!path) { bg.lineWidth = w; bg.beginPath(); } for (k = from; k <= to; k++) { if (k === from) q.moveTo(pts[k][0], pts[k][1]); else q.lineTo(pts[k][0], pts[k][1]); } if (!path) bg.stroke(); }
+        core = [];
+        [['rgba(120,70,248,.42)', 17, 30, 'rgba(128,80,255,.95)'], ['rgba(206,184,255,.9)', 6, 12, 'rgba(170,130,255,.9)'], ['#fff', 3.1, 0, '']].forEach(function (ps, k) {
+          bg.strokeStyle = ps[0]; bg.shadowBlur = ps[2] * s * d; bg.shadowColor = ps[3];
+          lines.forEach(function (ln) { var pts = ln[0], cut = Math.floor(pts.length * 0.62), w = Math.pow(ln[1], k === 2 ? 1 : 0.75) * s * ps[1], a, b;
+            if (k < 2) { line(pts, 0, cut, w); line(pts, cut, pts.length - 1, w * 0.62); } else { a = new Path2D(); b = new Path2D(); line(pts, 0, cut, w, a); line(pts, cut, pts.length - 1, w, b); core.push([a, w], [b, w * 0.62]); } });
+        });
+        guard = []; if (page) [].forEach.call(document.querySelectorAll(GUARD), function (n) { var r = n.getBoundingClientRect(); if (r.width < 2 || r.bottom < -H || r.top > 2 * H) return; guard.push({ n: n, r: parseFloat(getComputedStyle(n).borderTopLeftRadius) || 0 }); });
+        hitAt = t; thunder(0.3 + Math.random() * 0.7, 0.9);
+      }
+      function splash(x, y, z) { var m = 2 + Math.round(z * 2.5); while (m--) spl.push({ x: x, y: y, vx: (Math.random() - 0.62) * 260 * sc, vy: -(90 + Math.random() * 200) * sc, a: 1, r: 1 + z * 0.9 }); rip.push({ x: x, y: y, a: 1, r: 3 + z * 4 }); if (spl.length > 260) spl.splice(0, spl.length - 260); if (rip.length > 90) rip.splice(0, rip.length - 90); }
+      function draw(t, freeze) {
+        var box = !page, dt = freeze || !tp ? 0 : Math.min(0.05, t - tp), i, p, b, g; tp = t;
+        sc = Math.max(0.55, Math.min(1.3, H / 800)); mood = freeze ? 1 : mood + (1 - mood) * Math.min(1, dt * 2.4);
+        if (!freeze) {
+          if (!nextHit) nextHit = t + 0.9;
+          if (t >= nextHit) { strike(t); var gap = 5 + Math.random() * 7; nextHit = t + gap; softAt = gap > 6.5 && Math.random() < 0.7 ? t + gap * (0.42 + Math.random() * 0.2) : 0; }
+          if (softAt && t >= softAt) { softAt = 0; softT = t; softX = W * (0.1 + Math.random() * 0.8); thunder(1.4 + Math.random(), 0.25); } // far-off lightning: one soft glow inside the clouds
+        }
+        var e = freeze ? 0 : env(t - hitAt), ss = t - softT, es = freeze || ss < 0 || ss > 0.4 ? 0 : (ss < 0.07 ? ss / 0.07 : 1 - (ss - 0.07) / 0.33) * 0.55;
+        var deckH = box ? H * 0.34 : Math.max(84, Math.min(112, H * 0.12));
+        // 1. the flash: a white-lavender glow that spreads from the bolt across the whole page
+        if (e > 0.01) {
+          var a = e * (box ? 0.62 : 1); g = cx.createRadialGradient(bx, by, 0, bx, by, Math.hypot(W, H) * 0.8);
+          g.addColorStop(0, 'rgba(255,255,255,' + (0.7 * a).toFixed(3) + ')'); g.addColorStop(0.14, 'rgba(238,230,255,' + (0.58 * a).toFixed(3) + ')'); g.addColorStop(0.45, 'rgba(204,186,255,' + (0.4 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(170,146,255,' + (0.24 * a).toFixed(3) + ')');
+          cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+          // the light is behind the buttons and dark panels: most of the glow is taken back out over them, so their text keeps its contrast
+          var keep = new Path2D(); guard.forEach(function (q) { var r = q.n.getBoundingClientRect(), rad; if (r.bottom < 0 || r.top > H || r.width < 2) return; rad = Math.min(q.r, r.height / 2, r.width / 2); if (keep.roundRect) keep.roundRect(r.left, r.top, r.width, r.height, rad); else keep.rect(r.left, r.top, r.width, r.height); });
+          cx.save(); cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.72)'; cx.fill(keep); cx.restore();
+          cx.globalAlpha = Math.min(1, e * 1.25); cx.drawImage(bcv, 0, 0, W, H); cx.globalAlpha = 1;
+          if (guard.length) { cx.save(); cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fill(keep); cx.restore(); }
+        }
+        if (es > 0.01) { var sr = deckH * 3.2; g = cx.createRadialGradient(softX, 0, 0, softX, 0, sr); g.addColorStop(0, 'rgba(232,220,255,' + es.toFixed(3) + ')'); g.addColorStop(1, 'rgba(170,134,255,0)'); cx.fillStyle = g; cx.fillRect(softX - sr, 0, sr * 2, sr); }
+        // 2. the cloud deck drifts along the top in two layers, and goes thin and bright when lightning is behind it
+        if (!deck) deck = clouds();
+        cx.save(); if (box) cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = mood * (box ? 1 : 0.3) * (1 - 0.72 * Math.max(e, es));
+        for (b = 0; b < 2; b++) { var hh = Math.round(deckH * (b ? 1 : 0.7)), ww = hh * 4, x = -Math.round((t * (b ? 7 : 13) + b * 311) % ww); for (; x < W; x += ww) cx.drawImage(deck, x, 0, ww, hh); }
+        cx.restore();
+        // 3. the rain. The wind gusts, so the slant keeps changing. About half of the nearer drops land on buttons and cards and splash.
+        var n = Math.round(Math.max(box ? 60 : 110, Math.min(box ? 320 : 2300, W * H / (box ? 950 : W < 700 ? 600 : 650))) * (freeze ? 0.45 : 1)), calm = freeze ? 0.55 : 1; // a still picture gets fewer, fainter drops: they stay on top of the words
+        while (D.length < n) D.push(drop({}, false)); D.length = n;
+        var sl = -(0.29 + 0.1 * Math.sin(t * 0.43) + 0.06 * Math.sin(t * 1.31 + 2)), gust = 0.5 + 0.5 * Math.sin(t * 0.7 + Math.sin(t * 0.23) * 2), lite = Math.max(e, es * 0.6);
+        if (dt) for (i = 0; i < n; i++) { p = D[i]; var py = p.y, v = p.v * sc * dt; p.y += v; p.x += sl * (0.85 + 0.3 * p.z) * v;
+          if (p.land) { var s = hit(p, py); if (s) { splash(p.x, s.T, p.z); drop(p, true); continue; } }
+          if (p.y - p.l * sc > H || p.x < -60) drop(p, true); }
+        // on the light page a drop is either deep violet ink (it shows on the page) or white (it shows on dark panels and buttons); in the dark box all are white
+        for (b = 0; b < 4; b++) {
+          var ink = new Path2D(), inkHead = new Path2D(), wet = new Path2D(), wetHead = new Path2D(), two = b === 1 || b === 2, wd = [1, 1.4, 2.2, 0.75][b] * (box ? 0.8 : 1), wa;
+          for (i = 0; i < n; i++) { p = D[i]; if (p.b !== b) continue; var L = p.l * sc, kx = sl * (0.85 + 0.3 * p.z), f = p.ink ? ink : wet, h = p.ink ? inkHead : wetHead; f.moveTo(p.x, p.y); f.lineTo(p.x - kx * L, p.y - L); if (two) { h.moveTo(p.x, p.y); h.lineTo(p.x - kx * L * 0.42, p.y - L * 0.42); } }
+          cx.lineWidth = wd;
+          if (!box) { cx.strokeStyle = 'rgba(46,24,122,' + ([0.3 + 0.1 * gust, 0.44, 0.56, 0.1 + 0.12 * gust][b] * calm).toFixed(3) + ')'; cx.stroke(ink); if (two) cx.stroke(inkHead); }
+          wa = [0.3, 0.46, 0.66, 0.2][b]; cx.strokeStyle = 'rgba(236,226,255,' + Math.min(1, wa * calm + lite * 0.4).toFixed(3) + ')'; cx.stroke(wet); if (two) cx.stroke(wetHead);
+          if (!box && lite > 0.02) { cx.strokeStyle = 'rgba(255,255,255,' + (lite * 0.7).toFixed(3) + ')'; cx.stroke(ink); } // lightning catches every drop
+        }
+        if (spl.length) { cx.lineCap = 'round'; cx.lineWidth = 1.5; cx.strokeStyle = box ? 'rgba(236,226,255,.85)' : 'rgba(58,30,140,.6)'; cx.beginPath();
+          spl = spl.filter(function (q) { q.vy += 900 * sc * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a -= dt * 2.6; if (q.a <= 0) return false; cx.moveTo(q.x, q.y); cx.lineTo(q.x - q.vx * 0.022 * q.r, q.y - q.vy * 0.022 * q.r); return true; });
+          cx.stroke(); cx.lineCap = 'butt'; }
+        if (rip.length) { cx.lineWidth = 1.2; rip = rip.filter(function (q) { q.a -= dt * 4; if (q.a <= 0) return false; var rr = q.r * (1 + (1 - q.a) * 2.6); cx.strokeStyle = (box ? 'rgba(236,226,255,' : 'rgba(58,30,140,') + (q.a * 0.5).toFixed(2) + ')'; cx.beginPath(); cx.ellipse(q.x, q.y, rr, rr * 0.22, 0, 0, 6.283); cx.stroke(); return true; }); }
+        // 4. the white-hot core of the bolt, in front of everything
+        if (e > 0.01) { cx.save(); cx.globalAlpha = Math.min(1, e * 1.25); cx.strokeStyle = '#fff'; cx.lineJoin = cx.lineCap = 'round'; core.forEach(function (q) { cx.lineWidth = q[1]; cx.stroke(q[0]); }); cx.restore(); }
+      }
+      return { draw: draw, reset: reset };
+    })();
     function frame(ts) {
-      raf = 0; if (!run()) { cx.clearRect(0, 0, W, H); return; }
-      fit(); var t = ts / 1000, n = count(), wind = kind === 'storm' ? -3.4 : kind === 'rain' ? -1.4 : Math.sin(t * 0.3) * 0.6;
+      raf = 0; if (!run()) { if (frozen()) { fit(); cx.clearRect(0, 0, W, H); storm.draw(ts / 1000, true); } else cx.clearRect(0, 0, W, H); tune(); return; }
+      fit(); var t = ts / 1000, n = count(), wind = kind === 'rain' ? -1.4 : Math.sin(t * 0.3) * 0.6;
       if (!mine && !page) { if (!nextAuto) nextAuto = t + (kind === 'clear' ? 0.6 : 7); else if (t > nextAuto) { nextAuto = t + 7; set(cycle[ai++ % cycle.length], true); n = count(); } }
       surfaces(t); lastT = t;
       while (P.length < n) P.push(spawn({}, false)); P.length = n; cx.clearRect(0, 0, W, H);
-      dim += ((page && kind === 'storm' ? 0.42 : 0) - dim) * 0.04; if (dim > 0.005) { cx.fillStyle = 'rgba(16,8,28,' + dim.toFixed(3) + ')'; cx.fillRect(0, 0, W, H); } // a whole-page storm darkens the sky first
-      if (kind === 'rain' || kind === 'storm') {
-        cx.strokeStyle = dark() || kind === 'storm' ? 'rgba(233,216,255,.72)' : 'rgba(123,24,193,.42)'; cx.lineWidth = kind === 'storm' ? 1.5 : 1.3; cx.beginPath();
+      if (kind === 'storm') storm.draw(t, false);
+      if (kind === 'rain') {
+        cx.strokeStyle = dark() ? 'rgba(233,216,255,.72)' : 'rgba(123,24,193,.42)'; cx.lineWidth = 1.3; cx.beginPath();
         P.forEach(function (p) { var py = p.y; p.y += p.vy; p.x += wind; var s = hit(p, py); if (s) { splash(p.x, s.T); spawn(p, true); } else if (p.y > H + 20 || p.x < -60) spawn(p, true); cx.moveTo(p.x, p.y); cx.lineTo(p.x - wind * p.l / p.vy, p.y - p.l); }); cx.stroke();
       } else if (kind === 'snow') {
         cx.fillStyle = 'rgba(255,255,255,.95)'; cx.beginPath();
@@ -352,7 +488,7 @@
         cx.globalAlpha = q.life; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(q.x, q.y + q.r * 0.3, rr, 0, 6.283); cx.stroke();
         for (var k = 0; k < 6; k++) { var an = k * 1.047 + q.r; cx.beginPath(); cx.arc(q.x + Math.cos(an) * rr * 1.35, q.y + q.r * 0.3 + Math.sin(an) * rr * 1.35, 1.3, 0, 6.283); cx.stroke(); } return true; }); cx.globalAlpha = 1; }
       // splashes, then the snow piles (they melt away once the snow stops)
-      if (drops.length) { cx.fillStyle = dark() || kind === 'storm' ? 'rgba(217,184,255,.75)' : 'rgba(123,24,193,.4)'; cx.beginPath(); drops = drops.filter(function (d) { d.vy += 0.22; d.x += d.vx; d.y += d.vy; d.life -= 0.045; if (d.life <= 0) return false; cx.moveTo(d.x + 1.4, d.y); cx.arc(d.x, d.y, 1.4, 0, 6.283); return true; }); cx.fill(); }
+      if (drops.length) { cx.fillStyle = dark() ? 'rgba(217,184,255,.75)' : 'rgba(123,24,193,.4)'; cx.beginPath(); drops = drops.filter(function (d) { d.vy += 0.22; d.x += d.vx; d.y += d.vy; d.life -= 0.045; if (d.life <= 0) return false; cx.moveTo(d.x + 1.4, d.y); cx.arc(d.x, d.y, 1.4, 0, 6.283); return true; }); cx.fill(); }
       var gone = [];
       S.forEach(function (s) { var b = s.pile; if (!b) return; var any = false, i, bw = (s.R - s.L) / b.length;
         if (kind !== 'snow') for (i = 0; i < b.length; i++) b[i] = Math.max(0, b[i] * 0.985 - 0.015);
@@ -361,25 +497,18 @@
         cx.beginPath(); cx.moveTo(s.L, s.T + 1); for (i = 0; i < b.length; i++) cx.lineTo(s.L + (i + 0.5) * bw, s.T - b[i]); cx.lineTo(s.R, s.T + 1); cx.closePath();
         cx.fillStyle = 'rgba(255,255,255,.96)'; cx.fill(); if (!dark()) { cx.strokeStyle = 'rgba(123,24,193,.22)'; cx.lineWidth = 1; cx.stroke(); } });
       gone.forEach(function (n) { piles.delete(n); });
-      if (kind === 'storm') {
-        if (!nextBolt) nextBolt = t + 1.5; else if (t > nextBolt) { nextBolt = t + 3.5 + Math.random() * 4; strike(); }
-        if (flash > 0.02) {
-          cx.fillStyle = 'rgba(255,255,255,' + (flash * (page ? 0.32 : 0.38)).toFixed(3) + ')'; cx.fillRect(0, 0, W, H);
-          if (bolt) { cx.save(); cx.strokeStyle = 'rgba(255,255,255,' + flash.toFixed(3) + ')'; cx.shadowColor = '#d9b8ff'; cx.shadowBlur = 18; cx.lineWidth = 2.6; cx.beginPath(); bolt.forEach(function (q, k) { if (k) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); }); cx.stroke(); cx.restore(); }
-          flash *= 0.88;
-        }
-      }
       raf = requestAnimationFrame(frame);
     }
-    function wake() { if (!raf && run()) raf = requestAnimationFrame(frame); }
-    function sync() { chip.hidden = !(page && kind !== 'clear'); chip.firstChild.textContent = 'Weather: ' + (names[kind] || ''); [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (o) { o.setAttribute('aria-pressed', String((o.dataset.whole === '1') === page)); }); }
-    function set(k, auto) { if (!auto) mine = true; kind = k; P = []; drops = []; pops = []; nextBolt = 0; flash = 0; el.dataset.sky = k; [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (o) { o.setAttribute('aria-pressed', String(o.dataset.wx === k)); }); sync(); if (!run()) cx.clearRect(0, 0, W, H); wake(); }
-    function setPage(on) { mine = true; page = on; dim = 0; cx.clearRect(0, 0, W, H); W = H = 0; P = []; drops = []; piles.clear(); S = []; if (on) { cv.classList.add('page'); document.body.appendChild(cv); if (kind === 'clear') set('snow'); } else { cv.classList.remove('page'); el.appendChild(cv); } sync(); wake(); }
+    function wake() { if (!raf && (run() || frozen())) raf = requestAnimationFrame(frame); tune(); }
+    function sync() { chip.hidden = !(page && kind !== 'clear'); chip.querySelector('b').textContent = names[kind] || ''; sndB.hidden = kind !== 'storm'; [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (o) { o.setAttribute('aria-pressed', String((o.dataset.whole === '1') === page)); }); }
+    function set(k, auto) { if (!auto) mine = true; kind = k; P = []; drops = []; pops = []; storm.reset(); el.dataset.sky = k; [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (o) { o.setAttribute('aria-pressed', String(o.dataset.wx === k)); }); sync(); if (!run()) cx.clearRect(0, 0, W, H); wake(); }
+    function setPage(on) { mine = true; page = on; storm.reset(); cx.clearRect(0, 0, W, H); W = H = 0; P = []; drops = []; piles.clear(); S = []; if (on) { cv.classList.add('page'); document.body.appendChild(cv); if (kind === 'clear') set('snow'); } else { cv.classList.remove('page'); el.appendChild(cv); } sync(); wake(); }
     [].forEach.call(ctl.querySelectorAll('button[data-wx]'), function (b) { b.addEventListener('click', function () { set(b.dataset.wx); }); });
     [].forEach.call(ctl.querySelectorAll('button[data-whole]'), function (b) { b.addEventListener('click', function () { if ((b.dataset.whole === '1') !== page) setPage(!page); }); });
-    chip.querySelector('button').addEventListener('click', function () { setPage(false); set('clear'); });
+    chip.querySelector('.wxoff').addEventListener('click', function () { setPage(false); set('clear'); });
+    sndB.addEventListener('click', function () { sound(!snd); });
     document.addEventListener('visibilitychange', wake); document.addEventListener('dmmotion', wake);
-    addEventListener('scroll', function () { dirtyRects = true; }, { passive: true }); addEventListener('resize', function () { dirtyRects = true; });
+    addEventListener('scroll', function () { dirtyRects = true; }, { passive: true }); addEventListener('resize', function () { dirtyRects = true; wake(); });
     new IntersectionObserver(function (es) { near = es[0].isIntersecting; el.classList.toggle('vis', near); wake(); }).observe(el);
   })();
 
