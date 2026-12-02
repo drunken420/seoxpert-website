@@ -33,6 +33,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - `scripts/check-fluid.mjs` checks every built page at 360, 768, 1280 and 1920px for sideways scrolling, clipped text and unbalanced columns.
 - 2026-12-01: The fluid check requires substantial artwork beside narrow columns and checks Home's centered lead and visible prompt at 768 × 800px.
 - 2026-12-01: `scripts/check-weather.mjs` checks the whole-page Storm on `/demos/` at 360 and 1280px. Text stays AA at rest and in the still picture for reduced motion. Lightning gives at most 3 flashes a second, 5–12 s apart, and light text on buttons and dark panels stays readable at the peak. The storm must stay heavy and the page light (Suhen: "i dont want the page to be so grey"); never turn the storm down to pass it.
+- 2026-12-02: The seeded check covers both Storm views, including live reduced motion and Pause all motion, immediate audio cutoff, a single animation loop, and boxed button and control label contrast. Keep the heavy rain, bright page, bolt and glow approved on 1 Dec.
 - Before previews, check changed pages at 360, 390, 768 and ~1366px. Save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
 - After go-live, check live pages; tell Suhen what is live and what wasn't checked.
 
