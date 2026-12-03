@@ -559,9 +559,10 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   mailAnswer = (o, n) => (n === 1 ? 422 : 0);
   const rTeam422 = await run(session('build'));
   want(rTeam422.status === 200 && mails(rTeam422).length === 2 && mails(rTeam422)[1].body.to.includes('buyer@example.com'), 'a permanent team-email error (422) should still try the buyer email and answer 200');
-  want(rTeam422.logs.includes('Team email not sent (422) for cs_test_1: check Stripe'), 'a permanent team email error should log the checkout session id');
+  { const rr = await run(trialOrder); want(mails(rr).length > 0 && mails(rr).every((c) => c.redirect === 'error'), 'Resend calls must never follow a redirect (only Resend itself may mark an email sent)'); }
+  want(rTeam422.logs.includes('Team email not sent (422) for event evt_s: check Stripe') && !rTeam422.logs.some((l) => l.includes('cs_test_1')), 'a permanent team email error logs the Stripe event id, never the checkout session id');
   const failed422 = await run(failed);
-  want(failed422.logs.includes('Team email not sent (422) for evt_f: check Stripe'), 'a permanent team email error for a failed renewal should log the Stripe event id');
+  want(failed422.logs.includes('Team email not sent (422) for event evt_f: check Stripe'), 'a permanent team email error for a failed renewal should log the Stripe event id');
   for (const [number, who] of [[1, 'team'], [2, 'buyer']]) {
     mailAnswer = (o, n) => (n === number ? 408 : 0);
     const timeout = await run(session('build'));

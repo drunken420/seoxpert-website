@@ -264,6 +264,8 @@ async function sendMail(env, key, body, ms) {
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': key },
     body: JSON.stringify({ from: FROM, ...body }),
     signal,
+    // Never follow a redirect: only Resend's own answer may mark an email as sent (GPT review, 3 Dec 2026).
+    redirect: 'error',
   });
   const sent = res.ok || await alreadySent(res, signal);
   if (signal.aborted) throw signal.reason;
@@ -291,10 +293,10 @@ async function attemptMail(ev, env, m, who, body, ms, state) {
   const { status } = result;
   if (retryableMailStatus(status) || (who === 'team' && status < 400)) return false;
   if (who === 'team') {
-    const checkout = ev.type === 'checkout.session.completed' || ev.type === ASYNC_FAILED;
-    console.log(`Team email not sent (${status}) for ${checkout ? ev.data.object.id : ev.id}: check Stripe`);
+    // The Stripe event id only: a Checkout Session id could open /paid/ details, so it never goes in the logs.
+    console.log(`Team email not sent (${status}) for event ${ev.id}: check Stripe`);
   } else {
-    console.log(`Buyer email not sent (${status}) for ${ev.data.object.id}: send it by hand`);
+    console.log(`Buyer email not sent (${status}) for event ${ev.id}: send it by hand`);
   }
   state.permanentFailure = true;
   return true;
