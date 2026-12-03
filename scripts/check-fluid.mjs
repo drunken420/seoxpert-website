@@ -23,6 +23,9 @@ if (!chrome) {
 }
 
 const dist = path.resolve('dist');
+// Optional path to a built origin/main checkout for the PR desktop comparison.
+const baselineDist = process.env.MAINTENANCE_BASELINE_DIST;
+let servingDist = dist;
 const pages = fs.readdirSync(dist, { recursive: true }).filter((file) => file.endsWith('.html'))
   .map((file) => '/' + file.split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1')).sort();
 if (!pages.length) throw new Error('No HTML pages found in dist/.');
@@ -64,8 +67,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(fixture.status ?? 200, { 'content-type': types['.html'] });
     return res.end('<!doctype html><meta charset="utf-8">' + html);
   }
-  const file = path.resolve(dist, '.' + (pathname.endsWith('/') ? pathname + 'index.html' : pathname));
-  if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+  const file = path.resolve(servingDist, '.' + (pathname.endsWith('/') ? pathname + 'index.html' : pathname));
+  if (!file.startsWith(servingDist + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     res.writeHead(404);
     return res.end();
   }
@@ -397,6 +400,18 @@ try {
   await send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
   const motion = (value) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
 
+  const viewport = (width) => send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+  const key = async (name, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode });
+    }
+  };
+  async function evaluate(expression) {
+    const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'Layout check did not run');
+    return result.result?.value;
+  }
+
   let errors = 0;
   async function check(page, width, expression, { keyboard = false, expected } = {}) {
     let timer;
@@ -409,13 +424,9 @@ try {
       await Promise.race([load, new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('Page did not load')), 10000);
       })]);
-      if (keyboard) {
-        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-      }
-      const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-      if (!Array.isArray(result.result?.value)) throw new Error(result.exceptionDetails?.exception?.description || 'Layout check did not run');
-      const problems = [...resourceFailures, ...result.result.value];
+      if (keyboard) await key('Tab', 9);
+      const result = typeof expression === 'function' ? await expression() : await evaluate(expression);
+      const problems = [...resourceFailures, ...result];
       if (expected && !problems.some((problem) => problem.includes(expected))) {
         throw new Error('Regression fixture did not report ' + expected);
       }
@@ -436,6 +447,150 @@ try {
   const layout = '(async () => { await document.fonts.ready; ' +
     'await Promise.allSettled([...document.querySelectorAll("img[loading=lazy]")].map(img => { img.loading = "eager"; return img.decode(); })); ' +
     'await new Promise(requestAnimationFrame); return (' + probe + ')(); })()';
+
+  const maintenance = '/website-maintenance/';
+  const state = `(() => {
+    const row = document.querySelector('.pkdeck .pkcards');
+    const cards = [...row.children];
+    const tabs = [...document.querySelectorAll('.pktabs button')];
+    const center = (el) => { const r = el.getBoundingClientRect(); return (r.left + r.right) / 2; };
+    const visible = cards.reduce((best, card, i) =>
+      Math.abs(center(card) - center(row)) < Math.abs(center(cards[best]) - center(row)) ? i : best, 0);
+    return { pressed: tabs.flatMap((tab, i) => tab.getAttribute('aria-pressed') === 'true' ? [i] : []),
+      visible, focused: cards.indexOf(document.activeElement.closest('.pkcard')), left: row.scrollLeft };
+  })()`;
+  const settled = (ms = 500) => evaluate('new Promise(resolve => setTimeout(resolve, ' + ms + '))');
+
+  await viewport(390);
+  await motion('reduce');
+  await check(maintenance + '?fluid=keyboard', 390, async () => {
+    await evaluate("document.querySelector('.pktabs [aria-pressed=true]').focus()");
+    await key('ArrowRight', 39);
+    await key('ArrowRight', 39);
+    const selected = await evaluate(state);
+    await key('Tab', 9);
+    const afterTab = await evaluate(state);
+    const problems = [];
+    if (String(selected.pressed) !== '3' || selected.visible !== 3 || afterTab.focused !== 3 ||
+        Math.abs(afterTab.left - selected.left) > 1) problems.push('Tab must enter Elite without scrolling back after ArrowRight');
+    await viewport(768);
+    await settled(100);
+    if (await evaluate("document.querySelector('.pkcards .pkcard a').tabIndex") !== 0) {
+      problems.push('Desktop must restore Basic card links to the tab order');
+    }
+    await viewport(390);
+    await settled();
+    const resized = await evaluate(state);
+    if (resized.pressed.length !== 1 || resized.pressed[0] !== resized.visible) {
+      problems.push('The pressed plan must match the visible card after crossing 700px');
+    }
+    return problems;
+  });
+  await viewport(768);
+  await check(maintenance + '?fluid=resize', 768, async () => {
+    await viewport(390);
+    await settled();
+    const resized = await evaluate(state);
+    return String(resized.pressed) === '1' && resized.visible === 1 ? [] : ['Entering the phone layout must reveal and select Plus'];
+  });
+  await check(maintenance + '?fluid=fallback', 390, async () => evaluate(`(() => {
+    // Disable the enhancement as an engine without selector() or overflow: clip would.
+    function removeStickyEnhancement(rules) {
+      for (let i = rules.cssRules.length - 1; i >= 0; i--) {
+        const rule = rules.cssRules[i];
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes('overflow:') &&
+            rule.conditionText.includes('selector(')) rules.deleteRule(i);
+        else if (rule.cssRules) removeStickyEnhancement(rule);
+      }
+    }
+    for (const sheet of document.styleSheets) removeStickyEnhancement(sheet);
+    const bar = document.querySelector('.pktabs');
+    const row = document.querySelector('.pkdeck .pkcards');
+    bar.querySelector('button:last-child').click();
+    const position = getComputedStyle(bar).position;
+    const pageWidth = document.documentElement.scrollWidth;
+    return position === 'static' && row.scrollWidth > row.clientWidth && pageWidth <= innerWidth &&
+      bar.querySelector('button:last-child').getAttribute('aria-pressed') === 'true' ? [] :
+      ['Unsupported sticky features must leave an in-flow, usable plan bar (position ' + position + ', page ' + pageWidth + 'px)'];
+  })()`));
+  await motion('no-preference');
+  for (const fallback of [false, true]) {
+    await check(maintenance + '?fluid=snap-' + fallback, 390, async () => {
+      if (fallback) await evaluate("window.addEventListener('scrollend', e => e.stopImmediatePropagation(), true)");
+      await evaluate("document.querySelector('.pktabs button:last-child').click()");
+      await settled();
+      const tapped = await evaluate(state);
+      // Move the real horizontal scrollport and let the browser snap to a card.
+      await evaluate("document.querySelector('.pkdeck .pkcards').scrollTo({left: 100, behavior: 'smooth'})");
+      await settled();
+      const snapped = await evaluate(state);
+      const problems = [];
+      if (String(tapped.pressed) !== '3' || tapped.visible !== 3) problems.push('Tapping Elite must select and reveal Elite');
+      if (String(snapped.pressed) !== '0' || snapped.visible !== 0) problems.push('Pressed plan must settle with scroll snap');
+      return problems;
+    });
+  }
+
+  await motion('reduce');
+  for (const width of [360, 390]) {
+    await viewport(width);
+    for (const noScript of [false, true]) {
+      if (noScript) await send('Emulation.setScriptExecutionDisabled', { value: true });
+      await check(maintenance + '?fluid=sticky-' + noScript, width, async () => {
+        await evaluate(`(async () => {
+          await document.fonts.ready;
+          const link = document.querySelector('.cmpduo a');
+          window.scrollBy(0, link.getBoundingClientRect().top - 90);
+          const before = document.querySelector('#built-elsewhere h2');
+          before.tabIndex = -1;
+          before.focus({ preventScroll: true });
+        })()`);
+        await key('Tab', 9);
+        return evaluate(`(() => {
+          const header = document.querySelector('.site-head').getBoundingClientRect();
+          const tableHead = document.querySelector('.cmpduo thead').getBoundingClientRect();
+          const link = document.querySelector('.cmpduo a');
+          const problems = [];
+          if (Math.abs(tableHead.top - header.bottom) > 0.5) problems.push('Sticky comparison head must meet the site header');
+          if (document.activeElement !== link || link.getBoundingClientRect().top < Math.max(tableHead.bottom, header.bottom)) {
+            problems.push('Focused comparison link is hidden under the sticky headers');
+          }
+          return problems;
+        })()`);
+      });
+      if (noScript) await send('Emulation.setScriptExecutionDisabled', { value: false });
+    }
+  }
+
+  const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
+    '/seo-packages-malaysia/', '/seo-services-malaysia/'];
+  const desktopGeometry = `(async () => {
+    await document.fonts.ready;
+    const rect = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+    return [...document.querySelectorAll('.pkcards, .pkcard, .cmpsay th, .cmpsay td')].map(rect);
+  })()`;
+  for (const width of [701, 768, 1280, 1920]) {
+    await viewport(width);
+    await check(maintenance + '?fluid=desktop', width, `(() => {
+      const answer = document.querySelector('.cmpsay td.hot.y b');
+      return getComputedStyle(answer, '::before').content === 'none' && getComputedStyle(answer).paddingLeft === '0px' &&
+        getComputedStyle(document.querySelector('.pktabs')).display === 'none' ? [] : ['Phone plan and comparison styling leaked into desktop'];
+    })()`);
+    if (!baselineDist) continue;
+    for (const page of desktopPages) {
+      let reference;
+      servingDist = path.resolve(baselineDist);
+      await check(page + '?fluid=baseline', width, async () => {
+        reference = await evaluate(desktopGeometry);
+        return [];
+      });
+      servingDist = dist;
+      await check(page + '?fluid=desktop-compare', width, async () => {
+        const actual = await evaluate(desktopGeometry);
+        return JSON.stringify(actual) === JSON.stringify(reference) ? [] : ['Desktop card or comparison table geometry differs from the baseline build'];
+      });
+    }
+  }
 
   for (const width of widths) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });

@@ -1003,8 +1003,12 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
    clips instead of hiding its overflow, or the bar could not stay in place. */
 .pktabs{display:none}
 @media (max-width:700px){
-  section:is(.solid,.dark):has(.pktabs){overflow:clip}
-  .pktabs:not([hidden]){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;position:sticky;top:calc(var(--head-h,70px) + env(safe-area-inset-top,0px) + 8px);z-index:3;padding:4px;border-radius:99px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--line),0 14px 28px -16px rgba(60,10,110,.5)}
+  .pktabs:not([hidden]){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--line),0 14px 28px -16px rgba(60,10,110,.5)}
+  /* Keep the bar in flow when either feature is unavailable. */
+  @supports (overflow:clip) and selector(:has(.pktabs)){
+    section:is(.solid,.dark):has(.pktabs:not([hidden])){overflow:clip}
+    .pktabs:not([hidden]){position:sticky;top:calc(var(--head-h) + env(safe-area-inset-top,0px) + 8px);z-index:3}
+  }
   .pktabs button{min-width:0;min-height:44px;padding:0 4px;border:0;border-radius:99px;background:transparent;color:var(--soft);font:600 15px/1 var(--f-b);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .25s ease,color .25s ease}
   .pktabs button[aria-pressed="true"]{background:var(--acc);color:#fff}
   .pktabs button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
@@ -1015,12 +1019,17 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
    Yes and No answers carry a tick or a cross beside the same words. On phones the long stack of boxes becomes a compact
    two-column table: the two column names stay under the menu bar while you scroll, each row name runs across as a thin
    band and the two answers sit side by side under it. It is still one real table (roles in the markup). */
-.cmpduo .cmptab td:is(.y,.n) b{display:inline-block;position:relative;padding-left:27px}
-.cmpduo .cmptab td:is(.y,.n) b::before{content:"";position:absolute;left:0;top:.14em;width:18px;height:18px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
-.cmpduo .cmptab td.n b::before{background:#e4d9f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4f6b' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E") center/10px no-repeat}
 @media (max-width:700px){
-  .cmpwrap.cmpduo{overflow:clip;border:1px solid var(--line);box-shadow:0 24px 50px -30px rgba(74,14,120,.3)}
-  .cmpduo .cmptab thead{display:block;position:sticky;top:calc(var(--head-h,70px) + env(safe-area-inset-top,0px));z-index:2;width:auto;height:auto;overflow:visible;clip-path:none;background:#fff;box-shadow:0 1px 0 var(--line),0 12px 18px -14px rgba(60,10,110,.45)}
+  .cmpduo .cmptab td:is(.y,.n) b{display:inline-block;position:relative;padding-left:25px}
+  .cmpduo .cmptab td:is(.y,.n) b::before{content:"";position:absolute;left:0;top:.14em;width:18px;height:18px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+  .cmpduo .cmptab td.n b::before{background:#e4d9f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4f6b' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E") center/10px no-repeat}
+  .cmpwrap.cmpduo{--cmp-head-h:84px;overflow:visible;overflow:clip;border:1px solid var(--line);box-shadow:0 24px 50px -30px rgba(74,14,120,.3)}
+  .cmpduo a{scroll-margin-top:calc(var(--head-h) + env(safe-area-inset-top,0px) + var(--cmp-head-h) + 8px)}
+  @supports selector(:has(.cmpduo)){
+    :root:has(.cmpduo a:focus){scroll-padding-top:calc(var(--head-h) + env(safe-area-inset-top,0px))}
+    .cmpduo a:focus{scroll-margin-top:calc(var(--cmp-head-h) + 8px)}
+  }
+  .cmpduo .cmptab thead{display:block;position:sticky;top:calc(var(--head-h) + env(safe-area-inset-top,0px));z-index:2;width:auto;height:auto;overflow:visible;clip-path:none;background:#fff;box-shadow:0 1px 0 var(--line),0 12px 18px -14px rgba(60,10,110,.45)}
   .cmpduo .cmptab tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0}
   .cmpduo .cmptab thead th{padding:13px 14px 12px;border:0;font:700 14.5px/1.2 var(--f-d);letter-spacing:-.01em;text-transform:none}
   .cmpduo .cmptab thead th small{margin-top:4px;font-size:11.5px;line-height:1.25}
@@ -1032,5 +1041,4 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
   .cmpduo .cmptab td.hot{background:none}
   .cmpduo .cmptab td::before{content:none}
   .cmpduo .cmptab td b{font:600 14.5px/1.42 var(--f-b);overflow-wrap:break-word}
-  .cmpduo .cmptab td:is(.y,.n) b{padding-left:25px}
 }

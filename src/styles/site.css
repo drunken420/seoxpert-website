@@ -47,7 +47,8 @@ h1 em{font-style:normal;color:var(--acc)}
 .sub{color:var(--soft);max-width:34em;margin:0 0 36px;font-size:18px}
 /* A closing line at the end of a section adds no space of its own, and phones get shorter section padding, so no big empty band sits between two sections (2026-11-19 review) */
 .wrap>.sub:last-child{margin-bottom:0}
-@media (max-width:700px){.solid{padding-block:64px 56px}}
+/* On phones the 44px menu button, 2 ? 12px padding and 1px border set the header height without JS. */
+@media (max-width:700px){:root{--head-h:69px}.solid{padding-block:64px 56px}}
 .ph{color:var(--mute);font-style:italic}
 .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0)*110ms)}
 .rv.in{opacity:1;transform:none}
