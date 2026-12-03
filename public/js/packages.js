@@ -163,15 +163,36 @@
   });
 })();
 
-// Phones: the swipe dots under the package cards follow the card in view, and the Recommended card is shown first (Suhen 2026-11-16).
+// Phones: the package cards sit in a row you swipe. The plan tabs above the row (or the dots under it, on the XpertForesight
+// plans) follow the card in view, a tab jumps to its card, and the Recommended card is shown first (Suhen 2026-11-16, 2026-12-03).
 (function () {
-  if (!window.matchMedia('(max-width:700px)').matches) return;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll('.pkcards').forEach(function (row) {
-    var dots = row.nextElementSibling; if (!dots || !dots.classList.contains('pkswipe')) return;
-    var cards = row.querySelectorAll('.pkcard'), hot = row.querySelector('.pkcard.hot');
-    function mark() { var x = row.scrollLeft, best = 0, d = 1e9; cards.forEach(function (c, i) { var e = Math.abs(c.offsetLeft - row.offsetLeft - x - parseFloat(getComputedStyle(row).paddingLeft) + 16); if (e < d) { d = e; best = i; } }); dots.querySelectorAll('i').forEach(function (n, i) { n.classList.toggle('on', i === best); }); }
-    row.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
-    if (hot) row.scrollLeft = hot.offsetLeft - row.offsetLeft - parseFloat(getComputedStyle(row).paddingLeft);
+    var cards = [].slice.call(row.querySelectorAll('.pkcard')), hot = row.querySelector('.pkcard.hot');
+    var prev = row.previousElementSibling, next = row.nextElementSibling;
+    var tabs = prev && prev.hasAttribute('data-pk-tabs') ? [].slice.call(prev.querySelectorAll('button')) : [];
+    var dots = next && next.classList.contains('pkswipe') ? [].slice.call(next.querySelectorAll('i')) : [];
+    if (!cards.length || (!tabs.length && !dots.length)) return;
+    function swipes() { return row.scrollWidth > row.clientWidth + 4; }
+    // where the row must be scrolled to for a card to sit at its left edge
+    function spot(c) { return c.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - parseFloat(getComputedStyle(row).paddingLeft); }
+    function mark() {
+      if (!swipes()) return;
+      var mid = row.getBoundingClientRect().left + row.clientWidth / 2, best = 0, d = 1e9;
+      cards.forEach(function (c, i) { var r = c.getBoundingClientRect(), e = Math.abs(r.left + r.width / 2 - mid); if (e < d) { d = e; best = i; } });
+      tabs.forEach(function (t, i) { t.setAttribute('aria-pressed', String(i === best)); });
+      dots.forEach(function (n, i) { n.classList.toggle('on', i === best); });
+    }
+    function go(i) { row.scrollTo({ left: spot(cards[i]), behavior: calm.matches ? 'auto' : 'smooth' }); }
+    var busy = false;
+    row.addEventListener('scroll', function () { if (busy) return; busy = true; window.requestAnimationFrame(function () { busy = false; mark(); }); }, { passive: true });
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { go(i); });
+      // Left and Right arrow keys move between the tabs
+      t.addEventListener('keydown', function (e) { var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (to < 0 || to >= tabs.length) return; e.preventDefault(); tabs[to].focus(); go(to); });
+    });
+    if (tabs.length) prev.hidden = false;
+    if (hot && swipes()) row.scrollLeft = spot(hot);
     mark();
   });
 })();

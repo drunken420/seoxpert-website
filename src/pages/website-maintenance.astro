@@ -16,7 +16,6 @@ import Packages from '../components/Packages.astro';
 // Link to the guide for those; never repeat its title start, H1, H2s or FAQ questions here. Every number comes from packages.ts.
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
 import { care, trial, offersLd, fmt, fmtOther, px, yearly, terms, rankFirst, rankNote, rankLaunch } from '../data/packages';
-import { posts } from '../data/blog';
 const [basic, , , elite] = care.tiers;
 const short = (n: string) => n.replace('XpertRank ', '');
 const num = (t: typeof basic, re: RegExp) => t.rows.join(' ').match(re)?.[1] ?? '';
@@ -41,6 +40,8 @@ const cmp: [string, string, string][] = [
   ['How we work on it', 'We look after the code, the speed and the hosting too, so we can change anything that holds it back', 'We check your website, suggest improvements and make the fixes'],
   ['How to start', 'Add XpertRank to your website package in the <a href="/packages/#plan">plan picker</a>. It starts after launch', `<a href="/packages/?plan=build:3#plan">See your price</a> and pay online, or try the ${trial.name} first`],
 ];
+// Yes and No answers get a tick or a cross beside the same words, so the table scans quickly (2026-12-03)
+const mark = (s: string) => (/^Yes(,|$)/.test(s) ? ' y' : /^(No$|Not included)/.test(s) ? ' n' : '');
 const extraLd = [{ '@type': 'Service', name: 'Website maintenance services', serviceType: 'Website maintenance service', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, areaServed: areaLd, description: 'XpertRank: website maintenance services with expert SEO for any website. Checks every few days with fixes, on-page SEO edits and new SEO blog posts every month, target keywords tracked every week, a weekly technical SEO audit, backups, uptime watch and security, and a live report dashboard. Websites built by SEOXpert also get free high speed cloud hosting.', offers: offersLd(care) }];
 const pf = pageFaq(['What do your website maintenance services include?', 'How much do your website maintenance plans cost?', 'What is the difference between the XpertRank plans?', 'Can you look after a website built by someone else?', 'Is hosting included?', 'How often do you check my website?', 'Is XpertRank a subscription? How do I cancel?', 'Is there a money-back promise?', 'Is XpertRank an SEO service?', 'Can I try XpertRank first?']);
 ---
@@ -77,10 +78,11 @@ const pf = pageFaq(['What do your website maintenance services include?', 'How m
   <span class="eyebrow rv">Built by us, or built elsewhere</span>
   <h2 class="rv">Can you maintain a website you did not build?</h2>
   <p class="sub rv">Yes. XpertRank works on any website. The monthly work is the same; the price, the hosting and the money-back promise are different. Here are the two side by side.</p>
-  <div class="cmpwrap cmpsay rv" role="region" aria-label="XpertRank for a website we build and for a website built elsewhere">
-    <table class="cmptab">
-      <thead><tr><th scope="col">XpertRank</th><th scope="col" class="hot">A website we build<small>with XpertForge</small></th><th scope="col">A website built elsewhere<small>your existing website</small></th></tr></thead>
-      <tbody>{cmp.map(([h, a, b]) => <tr><th scope="row">{h}</th><td class="hot" data-col="A website we build"><b set:html={a} /></td><td data-col="A website built elsewhere"><b set:html={b} /></td></tr>)}</tbody>
+  <div class="cmpwrap cmpsay cmpduo rv" role="region" aria-label="XpertRank for a website we build and for a website built elsewhere">
+    {/* The roles keep this a table for screen readers on phones, where the rows are laid out as a grid (2026-12-03). */}
+    <table class="cmptab" role="table">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">XpertRank</th><th scope="col" role="columnheader" class="hot">A website we build<small>with XpertForge</small></th><th scope="col" role="columnheader">A website built elsewhere<small>your existing website</small></th></tr></thead>
+      <tbody role="rowgroup">{cmp.map(([h, a, b]) => <tr role="row"><th scope="row" role="rowheader">{h}</th><td role="cell" class={'hot' + mark(a)}><b set:html={a} /></td><td role="cell" class={mark(b).trim() || undefined}><b set:html={b} /></td></tr>)}</tbody>
     </table>
   </div>
   <div class="note rv"><h3>What is not part of XpertRank</h3><p>Not included: your domain name (it stays yours), hosting for a website built elsewhere, and new websites or redesigns, which are <a href="/packages/">XpertForge packages</a>. See <a href="/blog/website-maintenance-malaysia/#what-it-costs">what the monthly fee covers</a>.</p></div>
@@ -108,7 +110,7 @@ const pf = pageFaq(['What do your website maintenance services include?', 'How m
     <h2 class="rv">Do we maintain our own website this way?</h2>
   </div>
   <div class="prose">
-    <p class="rv">Yes. Our first case study is our own website, seoxpert.my. We rebuilt it with XpertForge and XpertCore, the same way we build every client website, and it gets the same work that goes into every XpertRank plan: one clear topic per page, answer first writing, structured data and new guides on <a href="/blog/">XpertAdvice</a> ({posts.length} so far).</p>
+    <p class="rv">Yes. Our first case study is our own website, seoxpert.my. We rebuilt it with XpertForge and XpertCore, the same way we build every client website, and it gets the same work that goes into every XpertRank plan: one clear topic per page, answer first writing, structured data and new guides on <a href="/blog/">XpertAdvice</a>.</p>
     <p class="rv">We publish its real numbers straight from Google Search Console, with the dates they cover. Real numbers only. Client websites are added only with their permission. <a href="/case-studies/">See the SEO case study</a>.</p>
     <p class="rv">We never promise rankings. The one promise we make is the <a href="#money-back">money-back promise</a> under the packages above, for websites we build.</p>
   </div>

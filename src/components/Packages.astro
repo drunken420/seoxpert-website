@@ -56,6 +56,10 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
       {/* On the care-only pages the currency switch sits beside Pay monthly / Pay yearly (Suhen 2026-11-15). */}
       {S.key === 'care' && <div class="pkbillrow rv"><div class="pkseg pkbill" role="group" aria-label="How to pay" data-pk-bill hidden><button type="button" aria-pressed="true" data-b="month">Pay monthly</button><button type="button" aria-pressed="false" data-b="year">Pay yearly <em>{yearly.text}</em></button></div>
         {show === 'care' && <div class="pkcur" hidden data-pk-curbar><span>Show prices in</span><div class="pkseg sm" role="group" aria-label="Currency" data-pk-cur><button type="button" aria-pressed="true" data-c="RM">RM</button><button type="button" aria-pressed="false" data-c="USD">USD</button></div></div>}</div>}
+      {/* Phones (Suhen 2026-12-03 "Hard to navigate this layer on mobile"): one tab per plan above the swipe row. It stays under the
+          menu bar while the cards are on screen, so any plan is one tap away. packages.js shows it; without scripts the row still swipes. */}
+      <div class="pkdeck">
+      <div class="pktabs" role="group" aria-label={S.key === 'care' ? 'Jump to a plan' : 'Jump to a package'} data-pk-tabs hidden>{S.tiers.map((t, i) => <button type="button" aria-pressed={String(t.hot ? true : i === 0 && !S.tiers.some((x) => x.hot))} aria-label={t.name}>{t.name.replace(/^Xpert(Rank|Forge) /, '')}</button>)}</div>
       <div class={'pkcards' + (S.tiers.length === 4 ? ' n4' : '')}>
         {S.tiers.map((t, i) => (
           // Every card has the same rows (empty ones where a card has no "up" line or gift), so headings, prices, lists,
@@ -80,7 +84,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
           </article>
         ))}
       </div>
-      <div class="pkswipe" aria-hidden="true">{S.tiers.map((t, i) => <i class:list={[t.hot ? 'on' : i === 0 && !S.tiers.some((x) => x.hot) && 'on']} />)}</div>
+      </div>
       {/* The Trial sits under the care cards, and on /packages/ under the build cards too, so it is never missed
           (Suhen 2026-11-16: "no trial option on the packages page"). */}
       {(S.key === 'care' || show === 'both') && !noTrial && (
