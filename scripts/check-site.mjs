@@ -18,6 +18,11 @@ const pages = [];
 
 let errors = 0, placeholders = 0;
 const fail = (p, msg) => { errors++; console.log(`FAIL ${p}: ${msg}`); };
+// Cloudflare Workers support only redirect 'follow' or 'manual'; the 'error' mode throws a TypeError at runtime
+// (it broke /api/paid-details and would break order emails, 3 Dec 2026). Never use it in functions/.
+for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
+  if (/redirect:\s*['"]error['"]/.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, "uses redirect 'error', which Cloudflare Workers reject; use 'manual'");
+}
 for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
@@ -573,7 +578,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   mailAnswer = (o, n) => (n === 1 ? 422 : 0);
   const rTeam422 = await run(session('build'));
   want(rTeam422.status === 200 && mails(rTeam422).length === 2 && mails(rTeam422)[1].body.to.includes('buyer@example.com'), 'a permanent team-email error (422) should still try the buyer email and answer 200');
-  { const rr = await run(trialOrder); want(mails(rr).length > 0 && mails(rr).every((c) => c.redirect === 'error'), 'Resend calls must never follow a redirect (only Resend itself may mark an email sent)'); }
+  { const rr = await run(trialOrder); want(mails(rr).length > 0 && mails(rr).every((c) => c.redirect === 'manual'), 'Resend calls must not follow redirects (manual: a 3xx is not ok)'); }
   want(rTeam422.logs.includes('Team email not sent (422) for event evt_s: check Stripe') && !rTeam422.logs.some((l) => l.includes('cs_test_1')), 'a permanent team email error logs the Stripe event id, never the checkout session id');
   const failed422 = await run(failed);
   want(failed422.logs.includes('Team email not sent (422) for event evt_f: check Stripe'), 'a permanent team email error for a failed renewal should log the Stripe event id');

@@ -111,7 +111,7 @@ export async function onRequestGet({ request, env }) {
     const expand = new URLSearchParams({ 'expand[]': 'payment_intent.latest_charge' });
     const response = await fetch(`${stripe}/checkout/sessions/${id}?${expand}`, {
       headers: { Authorization: `Bearer ${key}` },
-      redirect: 'error',
+      redirect: 'manual', // Workers only allow follow or manual (the error mode threw a TypeError live, 3 Dec 2026); a 3xx simply isn't ok.
       signal: AbortSignal.timeout(STRIPE_TIMEOUT),
     });
     if (response.status === 404) return notFound();
