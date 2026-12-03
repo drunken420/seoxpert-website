@@ -163,15 +163,118 @@
   });
 })();
 
-// Phones: the swipe dots under the package cards follow the card in view, and the Recommended card is shown first (Suhen 2026-11-16).
+// On phones, the package tabs and the XpertForesight dots follow the card in view.
 (function () {
-  if (!window.matchMedia('(max-width:700px)').matches) return;
+  var phone = window.matchMedia('(max-width:700px)');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll('.pkcards').forEach(function (row) {
-    var dots = row.nextElementSibling; if (!dots || !dots.classList.contains('pkswipe')) return;
-    var cards = row.querySelectorAll('.pkcard'), hot = row.querySelector('.pkcard.hot');
-    function mark() { var x = row.scrollLeft, best = 0, d = 1e9; cards.forEach(function (c, i) { var e = Math.abs(c.offsetLeft - row.offsetLeft - x - parseFloat(getComputedStyle(row).paddingLeft) + 16); if (e < d) { d = e; best = i; } }); dots.querySelectorAll('i').forEach(function (n, i) { n.classList.toggle('on', i === best); }); }
-    row.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
-    if (hot) row.scrollLeft = hot.offsetLeft - row.offsetLeft - parseFloat(getComputedStyle(row).paddingLeft);
-    mark();
+    var cards = [].slice.call(row.querySelectorAll('.pkcard'));
+    var prev = row.previousElementSibling, next = row.nextElementSibling;
+    var tabs = prev && prev.hasAttribute('data-pk-tabs') ? [].slice.call(prev.querySelectorAll('button')) : [];
+    var dots = next && next.classList.contains('pkswipe') ? [].slice.call(next.querySelectorAll('i')) : [];
+    if (!cards.length || (!tabs.length && !dots.length)) return;
+    var links = tabs.length ? cards.map(function (card) { return card.querySelectorAll('a[href]'); }) : [];
+    var active = Math.max(0, cards.indexOf(row.querySelector('.pkcard.hot')));
+    var timer;
+
+    function select(index) {
+      active = index;
+      tabs.forEach(function (tab, i) {
+        tab.setAttribute('aria-pressed', String(i === active));
+        tab.tabIndex = i === active ? 0 : -1;
+      });
+      // Keep the other plans readable, while Tab and Shift+Tab stay with the selected plan.
+      links.forEach(function (items, i) {
+        items.forEach(function (link) {
+          if (!phone.matches || i === active) link.removeAttribute('tabindex');
+          else link.tabIndex = -1;
+        });
+      });
+      dots.forEach(function (dot, i) { dot.classList.toggle('on', i === active); });
+    }
+
+    function settle() {
+      clearTimeout(timer);
+      if (!phone.matches || row.scrollWidth <= row.clientWidth) return;
+      var center = row.getBoundingClientRect().left + row.clientWidth / 2;
+      var best = 0, distance = Infinity;
+      cards.forEach(function (card, i) {
+        var rect = card.getBoundingClientRect();
+        var delta = Math.abs(rect.left + rect.width / 2 - center);
+        if (delta < distance) { best = i; distance = delta; }
+      });
+      select(best);
+    }
+
+    function show(index, smooth) {
+      clearTimeout(timer);
+      select(index);
+      var inset = parseFloat(getComputedStyle(row).paddingLeft);
+      var left = cards[index].getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - inset;
+      row.scrollTo({ left: left, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
+    }
+
+    // Safari versions without scrollend get a fresh check after the last snap frame.
+    row.addEventListener('scrollend', settle);
+    row.addEventListener('scroll', function () {
+      clearTimeout(timer);
+      timer = setTimeout(settle, 160);
+    }, { passive: true });
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function (event) { show(i, event.detail > 0); });
+      tab.addEventListener('keydown', function (event) {
+        var firstLink = links[active][0];
+        if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey && firstLink) {
+          event.preventDefault();
+          show(active, false);
+          firstLink.focus();
+          return;
+        }
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        var index = i + (event.key === 'ArrowRight' ? 1 : -1);
+        if (index < 0 || index >= tabs.length) return;
+        event.preventDefault();
+        show(index, false);
+        tabs[index].focus({ preventScroll: true });
+      });
+    });
+
+    function syncLayout() {
+      clearTimeout(timer);
+      if (tabs.length) prev.hidden = !phone.matches;
+      if (!phone.matches) { select(active); return; }
+      var focused = cards.findIndex(function (card) { return card.contains(document.activeElement); });
+      show(focused < 0 ? active : focused, false);
+      settle();
+    }
+    if (phone.addEventListener) phone.addEventListener('change', syncLayout);
+    else phone.addListener(syncLayout);
+    syncLayout();
+  });
+})();
+
+// On phones, the comparison links need room below both sticky headers.
+(function () {
+  var table = document.querySelector('.cmpduo');
+  if (!table) return;
+  var head = table.querySelector('thead');
+  var siteHead = document.querySelector('.site-head');
+  var phone = window.matchMedia('(max-width:700px)');
+  function measure() {
+    if (phone.matches) table.style.setProperty('--cmp-head-h', head.getBoundingClientRect().height + 'px');
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(head);
+  measure();
+  table.addEventListener('focusin', function (event) {
+    var link = event.target.closest('a');
+    if (!link || !phone.matches) return;
+    // A link can already be inside the viewport but behind a sticky header.
+    requestAnimationFrame(function () {
+      if (document.activeElement !== link) return;
+      var edge = Math.max(siteHead.getBoundingClientRect().bottom, head.getBoundingClientRect().bottom);
+      if (link.getBoundingClientRect().top < edge) {
+        link.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+      }
+    });
   });
 })();

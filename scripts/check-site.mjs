@@ -38,6 +38,20 @@ for (const p of pages) {
   const n = (text.match(/\[(PLACEHOLDER|DRAFT)\]/g) || []).length; placeholders += n;
   if (n) console.log(`NOTE ${p}: ${n} placeholder(s) still to fill in`);
 }
+// Preserve the published maintenance date during the layout-only SEO pause (2026-12-03).
+{
+  const page = '/website-maintenance/';
+  const date = '2026-11-30';
+  const html = fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8');
+  if (!html.includes('<p class="phupd">Updated <time datetime="' + date + '">30 November 2026</time>')) {
+    fail(page, 'the visible Updated date must remain 30 November 2026 during the SEO pause');
+  }
+  if (!html.includes('"dateModified":"' + date + '"')) fail(page, 'dateModified must remain ' + date);
+  const entry = fs.readdirSync(dist).filter((file) => /^sitemap.*\.xml$/.test(file))
+    .flatMap((file) => fs.readFileSync(path.join(dist, file), 'utf8').match(/<url>[\s\S]*?<\/url>/g) ?? [])
+    .find((url) => url.includes('<loc>https://seoxpert.my' + page + '</loc>'));
+  if (!entry?.includes('<lastmod>' + date)) fail(page, 'sitemap lastmod must remain ' + date);
+}
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
