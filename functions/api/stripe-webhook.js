@@ -265,7 +265,7 @@ async function sendMail(env, key, body, ms) {
     body: JSON.stringify({ from: FROM, ...body }),
     signal,
     // Never follow a redirect: only Resend's own answer may mark an email as sent (GPT review, 3 Dec 2026).
-    redirect: 'error',
+    redirect: 'manual', // Workers only allow follow or manual (the error mode threw a TypeError live, 3 Dec 2026); a 3xx simply isn't ok.
   });
   const sent = res.ok || await alreadySent(res, signal);
   if (signal.aborted) throw signal.reason;
