@@ -183,7 +183,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     const busy = await run(again, () => new Response(JSON.stringify({ pending: true }), { status: 503 }));
     want(busy.status === 500 && !mails(busy).length, `${type} with a 503 hook should answer Stripe 500 and send no email`);
     const final = await run(again, () => new Response('{}', { status: 404 }));
-    want(final.status === 200, `${type} with a 4xx hook should be final (200)`);
+    want(final.status === 200, `${type} with a 404 hook should be final (200)`);
   }
   const paidUpgrade = await run(upgrade);
   const paidUpgradeHook = hooks(paidUpgrade, '/hooks/paid');
@@ -221,6 +221,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     ['503', () => Response.json({ ok: true }, { status: 503 }), 500, 503],
     ['502', () => new Response('Bad gateway', { status: 502 }), 500, 502],
     ['202', () => Response.json({ ok: true }, { status: 202 }), 500, 202],
+    ...[408, 425, 429].map((status) => [String(status), () => {
+      const response = new Response(null, { status });
+      response.text = () => { finalErrorBodyReads++; return Promise.resolve('{}'); };
+      return response;
+    }, 500, status]),
     ['200 pending', () => Response.json({ ok: true, pending: true }), 500, 200],
     ['200 ok false', () => Response.json({ ok: false, error: 'private-dashboard-detail' }), 200, 200],
     ['200 ok', () => Response.json({ ok: true }), 200],
@@ -339,11 +344,18 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     [undefined, defaultInsight, 'unset'],
     ['https://seoxpert.my', 'https://seoxpert.my', 'root domain'],
     ['https://preview.insight.seoxpert.my', 'https://preview.insight.seoxpert.my', 'SEOXpert subdomain'],
-    ['  https://branch.insight.pages.dev///  ', 'https://branch.insight.pages.dev', 'Pages preview with spaces and slashes'],
+    ['  https://branch.xpertinsight.pages.dev///  ', 'https://branch.xpertinsight.pages.dev', 'Pages preview with spaces and slashes'],
+    ...['xpertinsight', 'xpertforesight', 'seoxpert-site'].flatMap((project) => ['', 'branch.'].map((prefix) => {
+      const url = `https://${prefix}${project}.pages.dev`;
+      return [url, url, `${prefix}${project} Pages host`];
+    })),
     ['http://seoxpert.my', null, 'HTTP'],
     ['https://seoxpert.my.example.com', null, 'lookalike domain'],
     ['https://notseoxpert.my', null, 'domain without a dot boundary'],
     ['https://pages.dev', null, 'bare pages.dev'],
+    ['https://unrelated.pages.dev', null, 'unrelated Pages project'],
+    ['https://branch.notxpertinsight.pages.dev', null, 'lookalike Pages project'],
+    ['https://xpertinsight.pages.dev.unrelated.pages.dev', null, 'allowed Pages name inside an unrelated Pages project'],
     ['https://seoxpert.my:dummy-credential@example.com', null, 'userinfo hiding a different host'],
     ['invalid url', null, 'malformed URL'],
   ]) {
@@ -544,6 +556,37 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   } finally {
     AbortSignal.timeout = realTimeout;
   }
+  // Fetch returns headers immediately. Use a body stream that does not observe fetch's signal.
+  for (const [label, ev, mailBody] of [
+    ['Trial invite', trialOrder, false],
+    ['build follow-up', session('build'), false],
+    ['Foresight setup', session('foresight'), false],
+    ['team email', session('build'), true],
+    ['Foresight fallback email', session('foresight'), true],
+  ]) {
+    let bodyFinished = false, timer, finish;
+    const slowBody = () => new Response(new ReadableStream({ start(controller) {
+      finish = () => {
+        bodyFinished = true;
+        const payload = mailBody ? { name: 'invalid_idempotent_request' } : { ok: true };
+        controller.enqueue(new TextEncoder().encode(JSON.stringify(payload)));
+        controller.close();
+      };
+      timer = setTimeout(finish, 150);
+    } }), { status: mailBody ? 409 : 200 });
+    try {
+      AbortSignal.timeout = () => realTimeout(20);
+      mailAnswer = mailBody ? (o, n) => n === 1 ? slowBody() : 0 : null;
+      const result = await run(ev, mailBody ? () => new Response(null, { status: 404 }) : slowBody);
+      want(result.status === 500 && finish && !bodyFinished,
+        `${label} must answer Stripe 500 before the stalled response body finishes (got ${result.status}, body finished: ${bodyFinished})`);
+    } finally {
+      clearTimeout(timer);
+      if (!bodyFinished) finish?.();
+      AbortSignal.timeout = realTimeout;
+      mailAnswer = null;
+    }
+  }
   mailAnswer = (o, n) => (n === 2 ? 503 : 0);
   const r503 = await run(session('build', { payment_status: 'paid' }));
   want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
@@ -714,6 +757,21 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     const beforeIndependent = calls.length;
     const independent = await run(id, { 'CF-Connecting-IP': '192.0.2.4' }, { CHAT_KV });
     want(independent.status === 404 && calls.length === beforeIndependent + 1, 'a different IP should still reach Stripe');
+
+    for (const [prefix, sameSubnet, otherSubnet, env] of [
+      ['2001:db8:1234:5678:', '2001:db8:1234:5678::abcd', '2001:db8:1234:5679::1', {}],
+      ['2001:0DB8:0000:0001:', '2001:db8::1:0:0:0:abcd', '2001:db8:0:2::1', { CHAT_KV }],
+    ]) {
+      const before = calls.length;
+      for (let i = 1; i <= 30; i++) await run(id, { 'CF-Connecting-IP': `${prefix}:${i.toString(16)}` }, env);
+      const limited = await run(id, { 'CF-Connecting-IP': sameSubnet }, env);
+      want(limited.status === 429 && calls.length - before === 30 && matches(limited.body, error.body),
+        `IPv6 /64 ${prefix} must block lookup 31 across different addresses before Stripe (got ${limited.status})`);
+      const different = await run(id, { 'CF-Connecting-IP': otherSubnet }, env);
+      want(different.status === 404, 'a different IPv6 /64 should still reach Stripe');
+    }
+    const kvV6 = [...kv.entries()].filter(([k]) => k.includes('2001:'));
+    want(kvV6.length === 2 && kvV6.some(([, count]) => count === '30'), 'KV must use one key per IPv6 /64');
   } finally { globalThis.fetch = realFetch; }
 }
 // Run the payment script against simulated status responses and timers.

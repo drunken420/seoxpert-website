@@ -37,8 +37,22 @@ const notFound = () => json({ error: 'Not found' }, 404);
 // 503, not 502: Cloudflare swaps a function's 502 for its own "error code: 502" page (seen live 3 Dec 2026).
 const unavailable = () => json({ error: 'Payment details unavailable' }, 503);
 
+function lookupIp(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.toLowerCase().split('::');
+  const prefix = head ? head.split(':') : [];
+  if (tail !== undefined && prefix.length < 4) {
+    const suffix = tail ? tail.split(':') : [];
+    // A dotted IPv4 suffix takes up two hextets in an IPv6 address.
+    const suffixLength = suffix.length + (tail.includes('.') ? 1 : 0);
+    const zeros = Math.max(0, 8 - prefix.length - suffixLength);
+    prefix.push(...Array(zeros).fill('0'), ...suffix);
+  }
+  return prefix.slice(0, 4).map((hextet) => hextet.replace(/^0+(?=[0-9a-f])/, '')).join(':');
+}
+
 async function allowLookup(request, kv) {
-  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const ip = lookupIp(request.headers.get('CF-Connecting-IP') || 'local');
   const hour = Math.floor(Date.now() / 3600000);
   if (hour !== currentHour) {
     lookups.clear();

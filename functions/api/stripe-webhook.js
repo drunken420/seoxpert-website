@@ -129,7 +129,7 @@ function dashboardUrl(env, setting = 'INSIGHT_URL') {
   if (/^https:\/\//i.test(value)) {
     try {
       const url = new URL(value);
-      const allowedHost = /^(?:[a-z0-9-]+\.)*(?:seoxpert\.my|[a-z0-9-]+\.pages\.dev)$/.test(url.hostname);
+      const allowedHost = /^(?:[a-z0-9-]+\.)*(?:seoxpert\.my|(?:xpertinsight|xpertforesight|seoxpert-site)\.pages\.dev)$/.test(url.hostname);
       if (allowedHost && !url.username && !url.password && !url.search && !url.hash) {
         return url.origin + url.pathname.replace(/\/+$/, '');
       }
@@ -137,6 +137,21 @@ function dashboardUrl(env, setting = 'INSIGHT_URL') {
   }
   console.log(`Stripe webhook: invalid ${setting}, using the default XpertInsight URL`);
   return DEFAULT_INSIGHT_URL;
+}
+
+// Use the fetch deadline even when the response stream does not observe the fetch signal.
+async function readBeforeTimeout(signal, read) {
+  if (signal.aborted) throw signal.reason;
+  let onAbort;
+  const timeout = new Promise((_, reject) => {
+    onAbort = () => reject(signal.reason);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([timeout, read()]);
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
 }
 
 // Both dashboard hooks use the same retry contract. Keep upstream response details out of logs and emails.
@@ -149,18 +164,17 @@ async function dashboardHook(env, path, payload, f, ms) {
       console.log(`hook ${path} redirected (${r.status}): check the /hooks Access Bypass`);
       return { retry: true, confirmed: false };
     }
+    if ([202, 408, 425, 429].includes(r.status) || (r.status >= 500 && r.status < 600)) {
+      console.log(`hook ${path} answered ${r.status} (retry)`);
+      return { retry: true, confirmed: false };
+    }
     if (r.status >= 400 && r.status < 500) {
       console.log(`Dashboard ${path} answered ${r.status}`);
       return { retry: false, confirmed: false };
     }
-    if (r.status === 202 || (r.status >= 500 && r.status < 600)) {
-      console.log(`hook ${path} answered ${r.status} (retry)`);
-      return { retry: true, confirmed: false };
-    }
 
     // A non-JSON reply is valid. A read failure or a timeout is a network error and should retry.
-    const body = await r.text();
-    if (signal.aborted) throw signal.reason;
+    const body = await readBeforeTimeout(signal, () => r.text());
     let j;
     try { j = JSON.parse(body); } catch { /* no JSON */ }
     const retry = j?.pending === true;
@@ -207,9 +221,10 @@ export function mailKey(ev, who, m = {}) {
 /** Resend's 409 answers (https://resend.com/docs/dashboard/emails/idempotency-keys): only "invalid_idempotent_request" means an
  *  email with this key was already accepted. "concurrent_idempotent_requests" (the first one is still being sent) or any
  *  other 409 is NOT a success: answer 500 so Stripe tries again. */
-export async function alreadySent(res) {
+export async function alreadySent(res, signal) {
   if (!res || res.status !== 409) return false;
-  const j = await res.json().catch(() => ({}));
+  const read = () => res.json().catch(() => ({}));
+  const j = signal ? await readBeforeTimeout(signal, read) : await read();
   const sent = !!j && j.name === 'invalid_idempotent_request';
   if (sent) console.log('Resend 409: this email was already accepted earlier, counted as sent'); // a trail to check in Resend's logs
   return sent;
@@ -235,7 +250,7 @@ async function sendMail(env, key, body, ms) {
     body: JSON.stringify({ from: FROM, ...body }),
     signal,
   });
-  const sent = res.ok || await alreadySent(res);
+  const sent = res.ok || await alreadySent(res, signal);
   if (signal.aborted) throw signal.reason;
   return { sent, status: res.status };
 }
