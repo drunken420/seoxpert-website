@@ -241,6 +241,21 @@ const FORESIGHT_HOOK_TIMEOUT = 5000;
 const FORESIGHT_DEADLINE = FORESIGHT_HOOK_TIMEOUT + MAIL_TIMEOUT;
 const REPEAT_MAIL_AGE = 23 * 60 * 60 * 1000;
 const MAIL_RECORD_TTL = 4 * 24 * 60 * 60; // Covers Stripe's three-day automatic retry window.
+const MAIL_STATE_TIMEOUT = 250;
+
+async function withMailState(state, operation) {
+  let timer;
+  try {
+    const limit = new Promise((_, reject) => { timer = setTimeout(reject, MAIL_STATE_TIMEOUT); });
+    return await Promise.race([limit, operation(state.kv)]);
+  } catch {
+    state.warn();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const recordMailState = (state, key) => withMailState(state, (kv) => kv.put(key, '1', { expirationTtl: MAIL_RECORD_TTL }));
 
 async function sendMail(env, key, body, ms) {
   const signal = AbortSignal.timeout(ms);
@@ -255,12 +270,24 @@ async function sendMail(env, key, body, ms) {
   return { sent, status: res.status };
 }
 
-async function attemptMail(ev, env, m, who, body, ms) {
+async function attemptMail(ev, env, m, who, body, ms, state) {
+  const key = mailKey(ev, who, m);
+  const marker = `sx-webhook-sent:${key}`;
+  if (state.kv) {
+    const deadline = performance.now() + ms;
+    if (await withMailState(state, (kv) => kv.get(marker)) === '1') return true;
+    // Keep the lookup, send and marker write within the email budget.
+    ms = Math.floor(deadline - performance.now() - MAIL_STATE_TIMEOUT);
+  }
+  if (!env.RESEND_API_KEY || ms <= 0) return false;
   let result;
   try {
-    result = await sendMail(env, mailKey(ev, who, m), body, ms);
+    result = await sendMail(env, key, body, ms);
   } catch { return false; }
-  if (result.sent) return true;
+  if (result.sent) {
+    if (state.kv) await recordMailState(state, marker);
+    return true;
+  }
   const { status } = result;
   if (retryableMailStatus(status) || (who === 'team' && status < 400)) return false;
   if (who === 'team') {
@@ -269,26 +296,27 @@ async function attemptMail(ev, env, m, who, body, ms) {
   } else {
     console.log(`Buyer email not sent (${status}) for ${ev.data.object.id}: send it by hand`);
   }
+  state.permanentFailure = true;
   return true;
 }
 
-async function sendOrderMails(ev, env, m, timeout) {
-  if (!env.RESEND_API_KEY) {
-    console.log('Stripe webhook: RESEND_API_KEY is missing');
-    return new Response('mail not configured', { status: 500 });
-  }
+async function sendOrderMails(ev, env, m, timeout, state) {
+  if (!state.kv) state.warn();
   const to = env.CONTACT_TO || TO;
   const team = attemptMail(ev, env, m, 'team', {
     to: [to], ...alertCopy(env), ...(m.reply ? { reply_to: m.reply } : {}), subject: m.subject,
     text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html: paymentMail(ev, m),
-  }, timeout);
+  }, timeout, state);
   const o = ev.data.object;
   const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(o, new Date((o.created ?? ev.created) * 1000)) : null;
-  // Both emails can start immediately. Their separate keys let Resend deduplicate each retry.
   const buyer = !om || attemptMail(ev, env, m, 'buyer', {
     to: [om.to], reply_to: to, subject: om.subject, text: om.text, html: om.html,
-  }, timeout);
+  }, timeout, state);
   const [teamDone, buyerDone] = await Promise.all([team, buyer]);
+  if ((!teamDone || !buyerDone) && !env.RESEND_API_KEY) {
+    console.log('Stripe webhook: RESEND_API_KEY is missing');
+    return new Response('mail not configured', { status: 500 });
+  }
   if (!teamDone) return new Response('mail failed', { status: 500 });
   if (!buyerDone) return new Response('buyer mail failed', { status: 500 });
   return new Response('ok');
@@ -300,20 +328,6 @@ const malformedEvent = () => {
   console.log('Stripe webhook: ignored a malformed signed event');
   return new Response('ok');
 };
-
-// An absent record allows email retries. Bound the lookup so KV cannot use up the mail deadline.
-async function mailWasHandled(kv, key) {
-  let timer;
-  try {
-    const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('KV lookup timeout')), 250); });
-    return await Promise.race([kv.get(key), limit]) === '1';
-  } catch {
-    console.log('Stripe webhook: could not read email retry state');
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.text();
@@ -361,26 +375,35 @@ async function handle(ev, env, followUps, waitUntil) {
   }
   if (followUps) m.next += ` ${retryNote('XpertInsight follow-up')}`;
 
-  const kv = (hook || followUps) && env.CHAT_KV;
+  let warned = false;
+  const state = {
+    kv: env.CHAT_KV,
+    permanentFailure: false,
+    warn() {
+      if (warned) return;
+      warned = true;
+      console.log('Stripe webhook: email retry state unavailable; using Resend idempotency');
+    },
+  };
+  // Honor existing hook-only markers, including emails that permanently failed.
   const key = `sx-webhook-mail:${ev.livemode ? 'live' : 'test'}:${ev.id}`;
-  const skipMail = kv && Date.now() - ev.created * 1000 > REPEAT_MAIL_AGE && await mailWasHandled(kv, key);
+  const skipMail = state.kv && (hook || followUps) && Date.now() - ev.created * 1000 > REPEAT_MAIL_AGE
+    && await withMailState(state, (kv) => kv.get(key)) === '1';
   let emails;
   if (skipMail) {
     console.log('Stripe webhook: skipped repeat emails for a hook-only retry older than 23 hours');
     emails = new Response('ok');
   } else {
     const timeout = Math.min(MAIL_TIMEOUT, Math.floor(deadline - performance.now()));
-    emails = timeout > 0 ? sendOrderMails(ev, env, m, timeout) : new Response('mail failed', { status: 500 });
+    emails = timeout > 0 ? sendOrderMails(ev, env, m, timeout, state) : new Response('mail failed', { status: 500 });
   }
 
   const [res, inviteResult, followUpResults] = await Promise.all([emails, hook, followUps]);
   const retryHook = inviteResult?.retry || followUpResults?.some((result) => result.retry);
   if (!res.ok || !retryHook) return res;
-  if (kv && !skipMail) {
-    // Keep only a completion marker when every email has reached a final outcome and the hook alone needs a retry.
-    const record = kv.put(key, '1', { expirationTtl: MAIL_RECORD_TTL }).catch(() => {
-      console.log('Stripe webhook: could not write email retry state');
-    });
+  if (state.kv && state.permanentFailure) {
+    // Preserve the 23-hour rule for permanent failures when only the hook needs a retry.
+    const record = recordMailState(state, key);
     if (waitUntil) waitUntil(record);
     else await record;
   }

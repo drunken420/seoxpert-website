@@ -4,6 +4,10 @@ import { myt } from '../../src/lib/team-mail.js';
 const SESSION_ID = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/;
 const PER_HOUR = 30;
 const STRIPE_TIMEOUT = 5000;
+const STRIPE_ERROR_TYPES = ['api_error', 'card_error', 'idempotency_error', 'invalid_request_error'];
+const STRIPE_ERROR_CODES = ['resource_missing', 'permission_denied', 'secret_key_required', 'api_key_expired', 'rate_limit'];
+const LOOKUP_ERROR_NAMES = ['AbortError', 'TimeoutError', 'TypeError'];
+const errorLabel = (labels, value) => labels.find((label) => label === value) ?? 'other';
 const lookups = new Map();
 let currentHour;
 
@@ -112,9 +116,10 @@ export async function onRequestGet({ request, env }) {
     });
     if (response.status === 404) return notFound();
     if (!response.ok) {
-      // One line for the logs (no key, no body text): Stripe's status and error type/code, e.g. a key missing a read permission.
-      const err = (await response.json().catch(() => ({}))).error || {};
-      console.log(`paid-details: Stripe answered ${response.status} ${String(err.type || '').slice(0, 40)} ${String(err.code || '').slice(0, 60)}`.trim());
+      const err = (await response.json().catch(() => null))?.error;
+      const type = errorLabel(STRIPE_ERROR_TYPES, err?.type);
+      const code = errorLabel(STRIPE_ERROR_CODES, err?.code);
+      console.log(`paid-details: Stripe answered ${response.status} ${type} ${code}`);
       return unavailable();
     }
     const session = await response.json();
@@ -142,7 +147,7 @@ export async function onRequestGet({ request, env }) {
     }
     return json(details);
   } catch (e) {
-    console.log(`paid-details: lookup failed (${String(e && e.name || 'error').slice(0, 40)})`);
+    console.log(`paid-details: lookup failed (${errorLabel(LOOKUP_ERROR_NAMES, e?.name)})`);
     return unavailable();
   }
 }

@@ -106,6 +106,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const { createHmac } = await import('node:crypto');
   const secret = 'whsec_check';
   let mailAnswer = null; // (request, n) => status for the n-th email, to test Resend answers
+  const unusedKV = { get: async () => null, put: async () => {} };
   const run = async (ev, insight = 'ok', waitUntil, { env = {}, age = 0, tampered = false, twoSignatures = false, now } = {}) => {
     const calls = [], logs = [], realFetch = globalThis.fetch, realLog = console.log, realNow = Date.now;
     globalThis.fetch = async (url, o = {}) => {
@@ -129,7 +130,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       const wrong = (sig[0] === '0' ? '1' : '0') + sig.slice(1);
       const header = twoSignatures ? `t=${t},v1=${wrong},v1=${sig}` : `t=${t},v1=${sig}`;
       const request = new Request('https://seoxpert.my/api/stripe-webhook', { method: 'POST', body: tampered ? body + ' ' : body, headers: { 'stripe-signature': header } });
-      const res = await wh.onRequestPost({ request, env: { STRIPE_WEBHOOK_SECRET: secret, RESEND_API_KEY: 're_check', ...env }, waitUntil });
+      const res = await wh.onRequestPost({ request, env: { STRIPE_WEBHOOK_SECRET: secret, RESEND_API_KEY: 're_check', CHAT_KV: unusedKV, ...env }, waitUntil });
       return { status: res.status, calls, logs };
     } finally { globalThis.fetch = realFetch; console.log = realLog; Date.now = realNow; }
   };
@@ -310,19 +311,25 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const atHour = (hours) => (created + hours * 3600) * 1000;
   const retryStore = () => {
     const values = new Map();
-    return { get: async (key) => values.get(key), put: async (key, value) => { values.set(key, value); } };
+    const writes = [];
+    return {
+      writes,
+      get: async (key) => values.get(key),
+      put: async (key, value, options) => { writes.push({ key, options }); values.set(key, value); },
+    };
   };
-  const skipped = (r) => r.logs.filter((line) => line.includes('skipped repeat emails')).length;
   for (const [ev, path, count] of [[trialOrder, '/hooks/paid', 2], [session('build'), '/hooks/paid', 2],
     [failed, '/hooks/event', 1], [session('foresight'), '/hooks/paid', 1]]) {
     const env = { CHAT_KV: retryStore() };
     const fresh = await run(ev, unavailable, undefined, { env, now: atHour(1) });
     want(fresh.status === 500 && mails(fresh).length === count && hooks(fresh, path).length === 1,
       `${ev.data.object.metadata?.kind || ev.type}: a fresh event with hook 503 must send its emails and answer 500`);
-    const old = await run(ev, unavailable, undefined, { env, now: atHour(24) });
-    want(old.status === 500 && !mails(old).length && hooks(old, path).length === 1 && skipped(old) === 1,
-      `${ev.data.object.metadata?.kind || ev.type}: a 24-hour-old hook-only retry must skip and log repeat emails, call the hook and answer 500 (sent ${mails(old).length})`);
-    const recovered = await run(ev, 'ok', undefined, { env, now: atHour(24) });
+    for (const hour of [2, 26]) {
+      const retry = await run(ev, unavailable, undefined, { env, now: atHour(hour) });
+      want(retry.status === 500 && !mails(retry).length && hooks(retry, path).length === 1,
+        `${ev.data.object.metadata?.kind || ev.type}: a hook-only retry at hour ${hour} must skip accepted emails and answer 500`);
+    }
+    const recovered = await run(ev, 'ok', undefined, { env, now: atHour(26) });
     want(recovered.status === 200 && !mails(recovered).length && hooks(recovered, path).length === 1,
       `${ev.data.object.metadata?.kind || ev.type}: an old hook-only retry must skip repeat emails when the hook recovers too`);
   }
@@ -331,13 +338,66 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     mailAnswer = (o, n) => n === 1 && typeof status === 'number' ? status : 0;
     const first = await run(trialOrder, unavailable, undefined, { env: { ...env, ...(status === 'missing key' ? { RESEND_API_KEY: undefined } : {}) }, now: atHour(1) });
     mailAnswer = null;
-    const retry = await run(trialOrder, unavailable, undefined, { env, now: atHour(24) });
-    want(first.status === 500 && retry.status === 500 && mails(retry).length === 2 && hooks(retry, '/hooks/paid').length === 1 && skipped(retry) === 0,
-      `a 24-hour-old event must still attempt its emails after an earlier Resend ${status}`);
+    const retry = await run(trialOrder, unavailable, undefined, { env, now: atHour(26) });
+    const attempted = mails(retry);
+    const missingKey = status === 'missing key';
+    want(first.status === 500 && retry.status === 500 && hooks(retry, '/hooks/paid').length === 1
+      && attempted.length === (missingKey ? 2 : 1) && (missingKey || attempted[0]?.key === mails(first)[0]?.key),
+      `a late retry must attempt exactly the emails that Resend did not accept after ${status}`);
   }
   const delayed = await run(trialOrder, unavailable, undefined, { env: { CHAT_KV: retryStore() }, now: atHour(24) });
-  want(delayed.status === 500 && mails(delayed).length === 2 && !skipped(delayed),
+  want(delayed.status === 500 && mails(delayed).length === 2,
     'a first delivery more than 23 hours after event creation must still send its emails');
+
+  for (const [failedIndex, recipient] of [[0, 'team'], [1, 'buyer']]) {
+    const env = { CHAT_KV: retryStore() };
+    const acceptedReply = recipient === 'buyer' ? { status: 409, name: 'invalid_idempotent_request' } : 0;
+    mailAnswer = (_, n) => n === failedIndex + 1 ? 503 : acceptedReply;
+    const first = await run(trialOrder, unavailable, undefined, { env, now: atHour(1) });
+    mailAnswer = null;
+    const [write] = env.CHAT_KV.writes;
+    const accepted = mails(first)[1 - failedIndex];
+    want(env.CHAT_KV.writes.length === 1 && write?.key === `sx-webhook-sent:${accepted?.key}`
+      && write.options?.expirationTtl >= 4 * 86400, `store only the accepted email when the ${recipient} email fails`);
+    const retry = await run(trialOrder, unavailable, undefined, { env, now: atHour(26) });
+    const pending = mails(first)[failedIndex];
+    want(first.status === 500 && mails(first).length === 2 && retry.status === 500
+      && hooks(retry, '/hooks/paid').length === 1 && mails(retry).length === 1
+      && mails(retry)[0].key === pending?.key && mails(retry)[0].payload === pending?.payload,
+      `after Resend's 24-hour window, retry only the failed ${recipient} email with its original key and payload (attempted ${mails(retry).length} emails)`);
+    const bankConfirmation = { ...trialOrder, id: 'evt_bank', type: wh.SUCCEEDED };
+    const recovered = await run(bankConfirmation, 'ok', undefined, { env, now: atHour(50) });
+    want(recovered.status === 200 && hooks(recovered, '/hooks/paid').length === 1 && !mails(recovered).length,
+      `once the ${recipient} email is accepted, a later delivery should only retry the hook`);
+  }
+
+  const legacyKV = retryStore();
+  await legacyKV.put(`sx-webhook-mail:test:${trialOrder.id}`, '1');
+  const legacy = await run(trialOrder, 'ok', undefined, { env: { CHAT_KV: legacyKV }, now: atHour(26) });
+  want(legacy.status === 200 && !mails(legacy).length && hooks(legacy, '/hooks/paid').length === 1,
+    'an existing hook-only marker must still prevent repeat emails');
+
+  const permanentEnv = { CHAT_KV: retryStore() };
+  mailAnswer = (_, n) => n === 1 ? 422 : 0;
+  const permanent = await run(trialOrder, unavailable, undefined, { env: permanentEnv, now: atHour(1) });
+  mailAnswer = null;
+  const permanentRetry = await run(trialOrder, unavailable, undefined, { env: permanentEnv, now: atHour(26) });
+  want(permanent.status === 500 && permanentRetry.status === 500 && !mails(permanentRetry).length
+    && hooks(permanentRetry, '/hooks/paid').length === 1,
+    'a permanent email failure must keep the existing 23-hour rule for hook-only retries');
+
+  const failKV = () => { throw new Error('test KV failure'); };
+  for (const [label, CHAT_KV] of [
+    ['missing KV', undefined],
+    ['unreadable KV', { get: failKV, put: async () => {} }],
+    ['unwritable KV', { get: async () => null, put: async () => failKV() }],
+  ]) {
+    const fallback = await run(trialOrder, unavailable, undefined, { env: { CHAT_KV }, now: atHour(26) });
+    want(fallback.status === 500 && hooks(fallback, '/hooks/paid').length === 1
+      && mails(fallback).length === 2 && mails(fallback).every((email) => email.key)
+      && fallback.logs.filter((line) => line.includes('email retry state unavailable')).length === 1,
+      `${label} must fall back to Resend idempotency and log once`);
+  }
 
   const defaultInsight = 'https://insight.seoxpert.my';
   for (const [value, base, name] of [
@@ -539,7 +599,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     aborted = false;
     const slowMail = await run(trialOrder, async (o) => {
       try { return await stalled(o); } finally { emailsAtHookTimeout = emailStarts; }
-    });
+    }, undefined, { env: { CHAT_KV: undefined } });
     want(slowMail.status === 500 && mails(slowMail).length === 2 && aborted && emailsAtHookTimeout === 2,
       'both emails must start before a stalled invite settles, even when the team email also times out');
     want(String(mailLimits) === '8000,4000,4000', 'an ordinary invite and emails should have independent 8s and 4s limits');
@@ -712,12 +772,27 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     stripeReply = () => Response.json({ ...session, payment_status: 'no_payment_required', amount_total: 0, payment_intent: null });
     const free = await run(id);
     want(free.status === 200 && matches(free.body, { ...noCharge, amount: 'RM0', status: 'No payment required' }), 'a free checkout must show zero and say no payment was required');
-    stripeReply = () => Response.json({ error: { message: `Private Stripe message ${key}` } }, { status: 500 });
-    const error = await run(id);
-    want(error.status === 503 && matches(error.body, { error: 'Payment details unavailable' }), 'Stripe errors must return only generic JSON');
-    stripeReply = () => { throw new Error('Private network error'); };
-    const offline = await run(id);
-    want(offline.status === 503 && matches(offline.body, error.body), 'network errors must return the same generic JSON');
+    const error = { body: { error: 'Payment details unavailable' } };
+    const realLog = console.log;
+    const privateText = 'private test text\nsecond line';
+    const diagnosticCases = [
+      [() => Response.json({ error: { type: 'invalid_request_error', code: 'permission_denied', message: privateText } }, { status: 403 }),
+        'paid-details: Stripe answered 403 invalid_request_error permission_denied'],
+      [() => Response.json({ error: { type: privateText, code: privateText } }, { status: 401 }),
+        'paid-details: Stripe answered 401 other other'],
+      [() => { throw Object.assign(new Error(privateText), { name: privateText }); },
+        'paid-details: lookup failed (other)'],
+      [() => { throw new TypeError(privateText); }, 'paid-details: lookup failed (TypeError)'],
+    ];
+    for (const [reply, expectedLog] of diagnosticCases) {
+      const logs = [];
+      stripeReply = reply;
+      console.log = (line) => logs.push(line);
+      let result;
+      try { result = await run(id); } finally { console.log = realLog; }
+      want(result.status === 503 && matches(result.body, error.body), 'Stripe failures must return only generic 503 JSON');
+      want(logs.length === 1 && logs[0] === expectedLog, `expected one fixed diagnostic: ${expectedLog}`);
+    }
 
     const realTimeout = AbortSignal.timeout;
     let timeoutMs;
@@ -788,7 +863,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
       URLSearchParams,
       fetch: async () => {
         const current = statuses[Math.min(requests++, statuses.length - 1)];
-        return current === 'unavailable' ? new Response(null, { status: 502 }) : Response.json({ status: current });
+        return current === 'unavailable' ? new Response(null, { status: 503 }) : Response.json({ status: current });
       },
       setTimeout(fn, ms) { timers.push(fn); delays.push(ms); },
     });
