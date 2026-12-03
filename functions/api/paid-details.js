@@ -4,6 +4,10 @@ import { myt } from '../../src/lib/team-mail.js';
 const SESSION_ID = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/;
 const PER_HOUR = 30;
 const STRIPE_TIMEOUT = 5000;
+const STRIPE_ERROR_TYPES = ['api_error', 'card_error', 'idempotency_error', 'invalid_request_error'];
+const STRIPE_ERROR_CODES = ['resource_missing', 'permission_denied', 'secret_key_required', 'api_key_expired', 'rate_limit'];
+const LOOKUP_ERROR_NAMES = ['AbortError', 'TimeoutError', 'TypeError'];
+const errorLabel = (labels, value) => labels.find((label) => label === value) ?? 'other';
 const lookups = new Map();
 let currentHour;
 
@@ -34,10 +38,25 @@ const json = (body, status = 200) => Response.json(body, {
   headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
 });
 const notFound = () => json({ error: 'Not found' }, 404);
-const unavailable = () => json({ error: 'Payment details unavailable' }, 502);
+// 503, not 502: Cloudflare swaps a function's 502 for its own "error code: 502" page (seen live 3 Dec 2026).
+const unavailable = () => json({ error: 'Payment details unavailable' }, 503);
+
+function lookupIp(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.toLowerCase().split('::');
+  const prefix = head ? head.split(':') : [];
+  if (tail !== undefined && prefix.length < 4) {
+    const suffix = tail ? tail.split(':') : [];
+    // A dotted IPv4 suffix takes up two hextets in an IPv6 address.
+    const suffixLength = suffix.length + (tail.includes('.') ? 1 : 0);
+    const zeros = Math.max(0, 8 - prefix.length - suffixLength);
+    prefix.push(...Array(zeros).fill('0'), ...suffix);
+  }
+  return prefix.slice(0, 4).map((hextet) => hextet.replace(/^0+(?=[0-9a-f])/, '')).join(':');
+}
 
 async function allowLookup(request, kv) {
-  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const ip = lookupIp(request.headers.get('CF-Connecting-IP') || 'local');
   const hour = Math.floor(Date.now() / 3600000);
   if (hour !== currentHour) {
     lookups.clear();
@@ -96,7 +115,13 @@ export async function onRequestGet({ request, env }) {
       signal: AbortSignal.timeout(STRIPE_TIMEOUT),
     });
     if (response.status === 404) return notFound();
-    if (!response.ok) return unavailable();
+    if (!response.ok) {
+      const err = (await response.json().catch(() => null))?.error;
+      const type = errorLabel(STRIPE_ERROR_TYPES, err?.type);
+      const code = errorLabel(STRIPE_ERROR_CODES, err?.code);
+      console.log(`paid-details: Stripe answered ${response.status} ${type} ${code}`);
+      return unavailable();
+    }
     const session = await response.json();
     if (session.status === 'open' && session.payment_status === 'unpaid') return notFound();
     if (session.id !== id) return unavailable();
@@ -121,7 +146,8 @@ export async function onRequestGet({ request, env }) {
       details.bank = Object.hasOwn(FPX_BANKS, bank) ? FPX_BANKS[bank] : textOrNull(bank);
     }
     return json(details);
-  } catch {
+  } catch (e) {
+    console.log(`paid-details: lookup failed (${errorLabel(LOOKUP_ERROR_NAMES, e?.name)})`);
     return unavailable();
   }
 }
