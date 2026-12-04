@@ -120,7 +120,7 @@ for (const [code, normal, pkg, coupon] of [
 }
 
 for (const [pkg, input, item, cur, bill] of [
-  ['basic', { item: 'elite', cur: 'USD', bill: 'year' }, 'basic', 'USD', 'year'],
+  ['basic', { item: 'elite', cur: 'USD', bill: 'year' }, 'basic', 'USD', 'month'], // a free code never starts a yearly plan (Mythos L2)
   ['trial', { item: 'plus' }, 'trial', 'RM', 'once'],
   ['plus', {}, 'plus', 'RM', 'month'],
   ['pro', {}, 'pro', 'RM', 'month'],
@@ -542,4 +542,31 @@ test('package code fragments open, scroll and clear at load and hashchange witho
   box.form.emit('submit');
   await b.flush();
   assert.equal(b.calls[0].body.code, 'EXAMPLE-NEXT');
+});
+
+test('IPv6 addresses in one /64 share one attempt budget (Mythos M1)', async (t) => {
+  const f = fixture(t);
+  for (let n = 1; n <= 10; n++) {
+    assert.deepEqual(await f.redeem({ code: '' }, { 'CF-Connecting-IP': '2001:db8:1:2::' + n.toString(16) }), { status: 200, body: unavailable });
+  }
+  assert.deepEqual(await f.redeem({ code: '' }, { 'CF-Connecting-IP': '2001:db8:1:2:ffff::1' }), { status: 429, body: unavailable });
+  assert.deepEqual(await f.redeem({ code: '' }, { 'CF-Connecting-IP': '2001:db8:1:3::1' }), { status: 200, body: unavailable });
+});
+
+test('a code checkout is monthly and closes after 31 minutes (Mythos L1, L2)', async (t) => {
+  const f = fixture(t, () => Response.json({ data: [promo('basic')] }));
+  const before = Math.floor(Date.now() / 1000);
+  assert.deepEqual(await f.redeem({ code: 'AHSAN14', bill: 'year' }), { status: 200, body: { ok: true, go: checkoutUrl } });
+  const body = f.calls[1].body;
+  assert.equal(body.get('line_items[0][price_data][recurring][interval]'), 'month');
+  assert.equal(body.get('metadata[bill]'), 'month');
+  const expires = Number(body.get('expires_at'));
+  assert.ok(expires >= before + 31 * 60 && expires <= before + 31 * 60 + 5, 'expires_at about 31 minutes ahead');
+});
+
+test('paid checkout has no expiry and keeps yearly billing', async (t) => {
+  const f = fixture(t);
+  const body = await f.checkout({ item: 'basic', bill: 'year' });
+  assert.equal(body.has('expires_at'), false);
+  assert.equal(body.get('line_items[0][price_data][recurring][interval]'), 'year');
 });

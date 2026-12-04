@@ -125,7 +125,8 @@ function codeCheckoutUrl(raw) {
 export async function createCheckout(env, origin, selection, { promotion } = {}) {
   const id = String(selection.item || '');
   const cur = selection.cur === 'USD' ? 'USD' : 'RM';
-  const it = item(id, cur, selection.bill === 'year' ? 'year' : 'month');
+  // A free code always starts a monthly plan: never a free yearly one (Mythos L2, 5 Dec 2026).
+  const it = item(id, cur, !promotion && selection.bill === 'year' ? 'year' : 'month');
   if (!it || (promotion && it.kind === 'build')) return { ok: false, error: 'unknown_item' };
 
   const back = it.kind === 'build' ? '/packages/#plan' : '/packages/#xpertrank';
@@ -141,7 +142,8 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
     // Said above Stripe's pay button (Suhen 2026-11-20: "its a subscription not a one time payment").
     custom_text: { submit: { message: submitText(it) } },
     phone_number_collection: { enabled: 'true' },
-    ...(promotion ? { discounts: [{ promotion_code: promotion.id }] } : {}),
+    // A code checkout closes after 31 minutes (Stripe's minimum is 30), so one code can't sit in several open sessions for a day (Mythos L1).
+    ...(promotion ? { discounts: [{ promotion_code: promotion.id }], expires_at: Math.floor(Date.now() / 1000) + 31 * 60 } : {}),
     metadata: meta,
     // A free test code (made on the XpertInsight team home) takes 100% off the first payment: then Stripe asks for no card,
     // and XpertInsight stops that plan after its first month, so nobody is charged later.
@@ -150,7 +152,8 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   // Each package is a fixed Stripe product (it.pid), so a free test code made for one package (XpertInsight team home)
   // only works on that package. The XpertInsight dashboard makes these products, with the same name, when the first
   // code for a package is made. Until then (or if this key may not use them) we send the name and text ourselves.
-  const signal = AbortSignal.timeout(STRIPE_TIMEOUT);
+  // Paid checkouts get 10 seconds for both tries, so a slow Stripe doesn't turn a paying buyer away (Mythos L3); code checkouts keep 5.
+  const signal = AbortSignal.timeout(promotion ? STRIPE_TIMEOUT : 10000);
   const send = (body) => stripeFetch(env, '/checkout/sessions', {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form(body),
   }, signal);

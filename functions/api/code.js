@@ -1,5 +1,6 @@
 import { createCheckout, ready } from './checkout.js';
 import { allowAttempt, findPromotion, normaliseCode, pickItem } from './_code.js';
+import { lookupIp } from './paid-details.js';
 
 const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
 const pickPackage = { ok: true, pick: true };
@@ -18,7 +19,8 @@ export async function onRequest({ request, env }) {
   if (!ip) return json(unavailable);
 
   try {
-    if (!(await allowAttempt(ip, env.CHAT_KV))) return json(unavailable, 429);
+    // IPv6 is counted per /64, so rotating addresses can't dodge the limit (Mythos M1, 5 Dec 2026).
+    if (!(await allowAttempt(lookupIp(ip), env.CHAT_KV))) return json(unavailable, 429);
   } catch {
     console.log('code: rejected: rate limit unavailable');
     return json(unavailable);
