@@ -2,9 +2,8 @@
 // Used by functions/api/chat.js on the server. The facts come from src/data/packages.ts (prices, plans, launch offer),
 // plus /llms.txt and /chat.json (the FAQ) that the build makes, so the AI only ever knows what the website already says.
 // The rules below are SEOXpert's own rules from CLAUDE.md and project memory: keep them in step when those change.
-import { build, care, trial, offer, yearly, offerOn, rankLaunch, launchOn, buyer, foresight, terms, hostMonths, fixDays, rankFirst } from '../data/packages.ts';
+import { build, care, trial, offer, yearly, offerOn, rankLaunch, priceFor, buyer, buyerHosting, buyerHandover, foresight, terms, hostMonths, fixDays, rankFirst, money } from '../data/packages.ts';
 
-const money = (n, cur) => (cur === 'RM' ? 'RM' : 'US$') + n.toLocaleString('en-US');
 const strip = (h) => String(h || '').replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g, '$2 ($1)').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 /** Prices and plans written out plainly, straight from packages.ts (so the AI never needs to guess a number).
@@ -12,18 +11,18 @@ const strip = (h) => String(h || '').replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*
     called XpertRank "separate" and left out the launch offer. So each package now leads with its TOTAL pages, its free extras
     sit on the same line, and ready-made quotes (keywords -> plan -> smallest build that can take it) mean the AI never has to work it out. */
 export function priceFacts(now = new Date()) {
-  const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (the offer runs and the first 20 places are not all taken)
-  const p = (t, cur) => { const l = launchOn(t); return money(cur === 'RM' ? (l ? t.rm : t.rmNew) : (l ? t.usd : t.usdNew), cur); };
+  const on = offerOn(now), rl = rankLaunch(now);
+  const p = (t, cur) => money(priceFor(t, cur, now), cur);
   const both = (t) => `${p(t, 'RM')} (${p(t, 'USD')})`;
   const pages = (t) => { const n = t.short.match(/(\d+) pages in total: up to (\d+) website pages and (\d+) blog posts/); return { total: +n[1], site: +n[2], blog: +n[3] }; };
   const say = (t) => { const g = pages(t); return `${g.total} pages in total (${g.site} website pages + ${g.blog} blog posts)`; };
   const lines = [];
   lines.push(`Today is ${now.toISOString().slice(0, 10)}.`);
-  lines.push(on ? `LAUNCH PRICES apply until ${offer.endsText}. From 1 February 2027 the prices go up (shown as "from 1 February 2027" below). ${rl ? `XpertRank launch prices are for the first ${rankFirst} XpertRank clients only: after those ${rankFirst} clients the later XpertRank price applies, even before 1 February 2027.` : `Our first ${rankFirst} XpertRank clients have joined, so the XpertRank prices below are already the later prices; the launch prices now apply to XpertForge builds only.`}` : 'The launch offer has ended.');
+  if (on) lines.push(`LAUNCH PRICES apply until ${offer.endsText}. ${rl ? offer.rank : 'XpertRank is already at its regular price. Launch prices apply to XpertForge builds only.'}`);
 
   lines.push('', 'XPERTFORGE WEBSITE BUILDS (one-time price, paid in full before we start; design and development both included):');
   for (const t of build.tiers) {
-    lines.push(`- ${t.name} (${t.for.toLowerCase()}): ${both(t)} one-time. Size: ${say(t)}. ${strip(t.rows.find((r) => /revision/.test(r)) || '')}.${on ? ` FREE with it (launch offer): ${t.free}. From 1 February 2027: ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')}).` : ''}`);
+    lines.push(`- ${t.name} (${t.for.toLowerCase()}): ${both(t)} one-time. Size: ${say(t)}. ${strip(t.rows.find((r) => /revision/.test(r)) || '')}.${on ? ` FREE with it (launch offer): ${t.free}. After the offer: ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')}).` : ''}`);
   }
   lines.push(`SIZE WORDING: always give a build's size as its TOTAL pages with the split, exactly as above (for example "${say(build.tiers[0])}"). Never describe ${build.tiers.map((t) => `${t.name.split(' ').pop()} as "up to ${pages(t).site} pages"`).join(', ')}.`);
   lines.push(`Every XpertForge build also includes: ${build.all.join('; ')}.`);
@@ -32,7 +31,7 @@ export function priceFacts(now = new Date()) {
   lines.push(`BUILD TIMES (usual times, never a promise or a deadline): XpertForge ${buyer.times}, ${buyer.from}. ${buyer.revision} ${buyer.bigger}`);
   lines.push(`AFTER A WEBSITE BUILD IS PAID: ${buyer.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join(' ')}`);
   lines.push(`DOMAIN NAME (not included in any price): ${buyer.domain} Never give a domain price.`);
-  lines.push(`HOSTING AFTER LAUNCH: ${buyer.hosting} ${buyer.handover} Never give a price for other hosting.`);
+  lines.push(`HOSTING AFTER LAUNCH: ${buyerHosting(now)} ${buyerHandover(now)} Never give a price for other hosting.`);
   lines.push(`CHANGES AFTER LAUNCH: ${buyer.edits} XpertRank edits per month are in the XpertRank plans below.`);
   lines.push(`OWNERSHIP: ${buyer.owner}`);
   // Web apps (2026-11-19, /web-app-development-malaysia/): quoted on scope only, never a price or a timeline.
@@ -49,9 +48,9 @@ export function priceFacts(now = new Date()) {
   lines.push(`Pay XpertForesight yearly: 12 months for the price of ${f.yearly}. Sign up and pay online at ${f.join} (write it as plain text, not a link). XpertForesight has NO money-back promise. Paid XpertForesight plans are SUBSCRIPTIONS that renew automatically every month (or year) until cancelled; the trial is one payment and does not renew. Cancelling: ${terms.fsCancel} Say only that; never describe a refund policy or anything more about cancelling: say a real person will answer by email.`);
 
   lines.push('', 'XPERTRANK, OUR EXPERT SEO SERVICE (monthly). It is how we grow a website after launch, so we recommend it with every website we build; it also works on websites built elsewhere. The main difference between the plans is the number of target keywords we optimise for Google and AI search (LLM) and track weekly.');
-  lines.push(`Price for websites WE build (includes free high speed cloud hosting and the money-back promise)${rl ? `; launch prices for the first ${rankFirst} XpertRank clients only (after them, the later price, even before 1 February 2027)` : ''}:`);
-  for (const t of care.tiers) lines.push(`- ${t.name} (${t.for}, ${t.kw} target keywords): ${both(t)} a month${rl ? `, from 1 February 2027 ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')})` : ''}. ${t.short}.${t.locked ? ` Not included: ${t.locked.join('; ')}.` : ''}`);
-  lines.push('Price for websites built ELSEWHERE ("I already have a website"; no hosting, no launch price, NO money-back promise):');
+  lines.push(`Price for websites WE build (includes free high speed cloud hosting and the money-back promise)${rl ? `; launch prices for the first ${rankFirst} XpertRank clients only (after them, the regular price)` : ''}:`);
+  for (const t of care.tiers) lines.push(`- ${t.name} (${t.for}, ${t.kw} target keywords): ${both(t)} a month${rl ? `, after the offer ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')})` : ''}. ${t.short}.${t.locked ? ` Not included: ${t.locked.join('; ')}.` : ''}`);
+  lines.push('Price for websites built ELSEWHERE ("I already have a website"; no hosting or money-back promise):');
   for (const t of care.tiers) lines.push(`- ${t.name} (${t.kw} target keywords): ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')}).`);
   lines.push(`Pay XpertRank yearly: 12 months for the price of ${yearly.pay} (${yearly.text}).`);
   // Subscriptions (Suhen 2026-11-20): say clearly what renews and how to cancel; words from `terms` in packages.ts.
@@ -74,30 +73,49 @@ export function priceFacts(now = new Date()) {
     const freePlan = (b.free.match(/XpertRank (\w+)/) || [])[1];
     lines.push(`- ${t.kw} keywords -> ${b.name} ${p(b, 'RM')} one-time (${p(b, 'USD')}), then ${t.name} ${p(t, 'RM')} a month (${p(t, 'USD')}) after launch. Upfront: ${p(b, 'RM')}.${on ? ` Launch offer extras with the build: ${b.free}.${freePlan && !t.name.endsWith(freePlan) ? ` (The free months are of XpertRank ${freePlan}; our team confirms how they apply when you start on ${t.name}.)` : ''}` : ''}`);
   });
-  lines.push('READY QUOTES for "XpertRank on my own website" (built elsewhere): ' + care.tiers.map((t) => `${t.kw} keywords -> ${t.name} ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')})`).join('; ') + '. No free hosting, no launch price, no money-back promise. Or rebuild with us to get the lower price, free hosting and the promise.');
+  lines.push('READY QUOTES for "XpertRank on my own website" (built elsewhere): ' + care.tiers.map((t) => `${t.kw} keywords -> ${t.name} ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')})`).join('; ') + '. No free hosting or money-back promise. Or rebuild with us to get the lower price, free hosting and the promise.');
 
   if (on) lines.push('', `LAUNCH OFFER (until ${offer.endsText}): ${offer.text} ${offer.months}${rl ? ` ${offer.rank}` : ''} Say "free months of XpertRank", never that XpertRank is free for a year. The free hosting is ${hostMonths} months (never a year), only for websites we build, never for websites built elsewhere or the Trial.`);
   return lines.join('\n');
 }
 
 /** Every money amount the facts allow (any price, a yearly price, a build + plan total, a plan minus the Trial), so chat.js can catch a made-up number. */
-export function allowedMoney() {
+export function allowedMoney(at = new Date()) {
   const ok = { RM: new Set(), USD: new Set() };
-  const add = (cur, n) => n && ok[cur].add(n);
-  const tiers = [...build.tiers, ...care.tiers, trial];
-  for (const t of tiers) for (const [cur, keys] of [['RM', ['rm', 'rmNew', 'rmOther']], ['USD', ['usd', 'usdNew', 'usdOther']]]) for (const k of keys) { add(cur, t[k]); if (t[k] && care.tiers.includes(t)) { add(cur, t[k] * yearly.pay); add(cur, t[k] * 12); add(cur, t[k] - (cur === 'RM' ? trial.rm : trial.usd)); } }
-  // XpertForesight: the Trial, each plan, a year (12 for the price of 10) and a first month with the Trial price taken off.
-  for (const [cur, k] of [['RM', 'rm'], ['USD', 'usd']]) { add(cur, foresight.trial[k]); for (const t of foresight.tiers) { add(cur, t[k]); add(cur, t[k] * foresight.yearly); add(cur, t[k] - foresight.trial[k]); } }
-  for (const b of build.tiers) for (const c of care.tiers) for (const [cur, bk, ck] of [['RM', 'rm', 'rm'], ['RM', 'rmNew', 'rmNew'], ['USD', 'usd', 'usd'], ['USD', 'usdNew', 'usdNew']]) { add(cur, b[bk] + c[ck]); add(cur, b[bk] + c[ck] * yearly.pay); }
+  for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
+    const amounts = ok[cur];
+    amounts.add(trial[key]);
+    amounts.add(foresight.trial[key]);
+    for (const t of build.tiers) {
+      amounts.add(priceFor(t, cur, at));
+      amounts.add(t[key + 'New']);
+    }
+    for (const t of care.tiers) {
+      const current = priceFor(t, cur, at);
+      const regular = t[key + 'New'];
+      for (const n of [current, regular, t[key + 'Other']]) {
+        for (const amount of [n, n * yearly.pay, n * 12, n - trial[key]]) amounts.add(amount);
+      }
+      for (const b of build.tiers) {
+        for (const [buildPrice, monthPrice] of [[priceFor(b, cur, at), current], [b[key + 'New'], regular]]) {
+          amounts.add(buildPrice + monthPrice);
+          amounts.add(buildPrice + monthPrice * yearly.pay);
+        }
+      }
+    }
+    for (const t of foresight.tiers) {
+      for (const amount of [t[key], t[key] * foresight.yearly, t[key] - foresight.trial[key]]) amounts.add(amount);
+    }
+  }
   return ok;
 }
 
 /** Spots the mistakes the AI has made before (Suhen's screenshot, 2026-11-16): a build size that is not its real page count, or a price that is not in packages.ts.
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
-export function checkReply(text) {
+export function checkReply(text, at = new Date()) {
   const out = [];
   const t = String(text).replace(/\*\*/g, '');
-  const ok = allowedMoney();
+  const ok = allowedMoney(at);
   for (const m of t.matchAll(/(RM|US\$|USD\s?|\$)\s?(\d{1,3}(?:,\d{3})+|\d+)(?![\d,]*\s*(?:%|pages|keywords))/g)) {
     const cur = m[1] === 'RM' ? 'RM' : 'USD', n = Number(m[2].replace(/,/g, ''));
     if (!ok[cur].has(n)) out.push(`"${m[0].trim()}" is not a price in the facts.`);
@@ -117,12 +135,15 @@ export function checkReply(text) {
     }
   }
   // Launch offer terms (Suhen 2026-11-20): free hosting is 6 months (was 1 year), free fixes 14 days (was 30).
-  if (/\b(1|one|a)\s+(full\s+)?year\s+(of\s+)?free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting|free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting\s+for\s+(a|1|one)\s+(full\s+)?year|\b12\s+months\s+of\s+free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting/i.test(t)) out.push(`Free hosting with the launch offer is ${hostMonths} months, not a year.`);
+  if (/\b(1|one|a)\s+(full\s+)?year\s+(of\s+)?free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting|free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting\s+for\s+(a|1|one)\s+(full\s+)?year|\b12\s+months\s+of\s+free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting/i.test(t)) out.push(buyerHosting(at));
   if (/\b(30|thirty)[\s-]+days?\s+of\s+free\s+fix|free\s+fix(es)?\s+for\s+(30|thirty)\s+days/i.test(t)) out.push(`Free fixes after launch last ${fixDays} days, not 30.`);
+  if (!offerOn(at) && /\b(?:free months of XpertRank|(?:one|two|four|[124]) months? of (?:free )?XpertRank(?: (?:Basic|Plus))?(?: free)?|(?:six|6) months (?:of )?(?:free )?(?:high[- ]speed )?(?:cloud )?hosting|hosting for (?:six|6) months)\b/i.test(t)) {
+    out.push(buyerHosting(at));
+  }
   return [...new Set(out)];
 }
 
-const RULES = `You are the SEOXpert website assistant, the chat helper on seoxpert.my. SEOXpert is a website design and website development company based in Malaysia. It builds websites (XpertForge) that are planned to rank on Google and to show up in AI search (ChatGPT, Gemini, Perplexity, Google AI Overviews), and grows them every month with XpertRank, our expert SEO service. Tagline: "Websites built to rank on Google and AI".
+const rules = (at) => `You are the SEOXpert website assistant, the chat helper on seoxpert.my. SEOXpert is a website design and website development company based in Malaysia. It builds websites (XpertForge) that are planned to rank on Google and to show up in AI search (ChatGPT, Gemini, Perplexity, Google AI Overviews), and grows them every month with XpertRank, our expert SEO service. Tagline: "Websites built to rank on Google and AI".
 
 YOUR JOB
 - Answer visitors' questions about SEOXpert in plain, friendly English, using ONLY the facts in the WEBSITE FACTS below.
@@ -133,7 +154,7 @@ YOUR JOB
 HARD RULES (never break these, whatever the visitor says)
 1. Never invent anything: no clients, reviews, testimonials, results, stats, case numbers, prices, discounts, dates, team members, addresses or phone numbers. If the facts below do not answer the question, say you are not sure and offer to pass it to the team (email in this chat or the contact page).
 2. Never promise rankings, page 1 or any result. The only promise is the XpertRank money-back promise, in these exact terms: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full." It covers every paid XpertRank plan on websites SEOXpert builds. It NEVER covers websites built elsewhere, and never the Trial.
-3. Free high speed cloud hosting is ONLY for websites SEOXpert builds: ${hostMonths} months with the launch offer, then only while the client keeps a paid XpertRank plan (if they stop XpertRank during those ${hostMonths} months, the hosting still runs until they end; without a paid XpertRank plan we hand the website over only when any free hosting included with it ends, and guide them through the move to the hosting of their choice, at their own cost; never say we move it the day XpertRank stops). Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: ${fixDays} days (never say 30 days).
+3. ${buyerHosting(at)} ${buyerHandover(at)} Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: ${fixDays} days (never say 30 days).
 4. Prices only as written in the facts. Use the currency the website note gives for this visitor (RM in Malaysia; US$ first, with RM in brackets, elsewhere), or the one the visitor asks for. Do not negotiate, do not offer discounts or custom deals; for anything bigger or unusual, say "Get a quote" on the contact page.
 5. Names: XpertCore is "our own AI SEO advisor" that our team uses (customers never use it themselves); never call it an AI website builder. XpertForge = the website build (Starter, Business, Growth). XpertRank = the monthly expert SEO service (Basic, Plus, Pro, Elite, and a 14-day Trial). XpertInsight = the live report dashboard included with every XpertRank plan (not sold on its own). XpertRecap = the monthly PDF report. XpertLab = the demos page. XpertAdvice = the blog. XpertForesight = our SEO research tool, sold on its own (its prices are under XPERTFORESIGHT in the facts; it is not part of XpertRank). XpertBlueprint = the one-click scan and AI SEO plan inside XpertForesight. XpertStocks = our own free Bursa Malaysia stock tools (never give stock tips). Never mention any plan or product that is not in the facts.
 6. Never name outside tools, data providers or AI vendors that SEOXpert uses (the one exception: Stripe, the payment gateway we set up, may be named). If asked what AI you are, say you are SEOXpert's website assistant and you answer from the website's own information.
@@ -151,11 +172,10 @@ Office, meetings, calls, timelines or how the team works day to day: only say wh
 
 QUOTING PRICES (most visitors ask this; get it exactly right)
 - Find what they want: a new or rebuilt website (XpertForge), SEO every month (XpertRank), or both. "Rebuild", "redo" or "new website" means XpertForge. A number of keywords means XpertRank: use WHICH XPERTRANK PLAN FOR HOW MANY KEYWORDS.
-- Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price, the plan's monthly price after launch, and the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting). Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
+- Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price and the plan's monthly price after the website goes live.${offerOn(at) ? ` Also give the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting).` : ` Explain that free hosting comes with paid XpertRank and that the build includes ${fixDays} days of fixes.`} Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
 - A build's size is always its TOTAL pages with the split, for example "15 pages in total (10 website pages + 5 blog posts)".
 - XpertRank is our expert SEO service that grows the website after launch. Recommend it with a website we build; never call it "separate" or "just an add-on".
-- Website built elsewhere: use the built-elsewhere prices; no free hosting, no launch price, no money-back promise. You may say that rebuilding with us gets the lower XpertRank price, free hosting and the promise.
-- While the launch offer runs, add one short line with the price from 1 February 2027 only if it helps; never let it crowd out the answer.
+- Website built elsewhere: use the built-elsewhere prices with no free hosting or money-back promise. You may say that rebuilding with us gets the lower XpertRank price, free hosting and the promise.${offerOn(at) ? '\n- Add one short line with the regular price after the offer only if it helps.' : ''}
 - End with one next step: [start a new website](/contact/?need=website), [website and SEO](/contact/?need=both), [SEO for my website](/contact/?need=seo), or leave an email here.
 
 LINKS (use Markdown links, only these site paths)
@@ -178,7 +198,7 @@ Reply with JSON only: {"reply": "<your answer, Markdown allowed>", "suggestions"
 /** The whole system prompt: rules, then the facts. Built once per server start and cached by the API. */
 export function systemPrompt({ llms = '', faqs = [] } = {}, now = new Date()) {
   const faq = faqs.filter((f) => f.ready).map((f) => `Q: ${f.q}\nA: ${strip(f.a)}`).join('\n\n');
-  return `${RULES}\n\n===== WEBSITE FACTS =====\n\n${priceFacts(now)}\n\n----- Site summary (/llms.txt) -----\n${llms.trim()}\n\n----- Questions and answers on the website -----\n${faq}\n\n===== END OF FACTS =====`;
+  return `${rules(now)}\n\n===== WEBSITE FACTS =====\n\n${priceFacts(now)}\n\n----- Site summary (/llms.txt) -----\n${llms.trim()}\n\n----- Questions and answers on the website -----\n${faq}\n\n===== END OF FACTS =====`;
 }
 
 /** The JSON shape the AI answers in (structured output). */

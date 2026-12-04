@@ -71,13 +71,13 @@ const toc = [
       <li><b>Revision rounds:</b> {buyer.rounds}. {buyer.revision}</li>
       <li><b>After launch:</b> if anything needs fixing in the first {fixDays} days, we fix it for free.</li>
       <li><b>Domain:</b> {buyer.domain}</li>
-      <li><b>Hosting:</b> {buyer.hosting} Without a paid XpertRank plan, after any included hosting ends, we hand over your website and guide you through the move to the hosting of your choice, at your own cost.</li>
+      <li><b>Hosting:</b> {buyer.hosting} {buyer.handover}</li>
       <li><b>Changes:</b> With XpertRank, our team makes the changes for you. Without XpertRank, changes are made by you or by a developer you choose.</li>
       <li><b>Ownership:</b> {buyer.owner}</li>
     </ul>
 
     <h2 id="xpertrank">How does XpertRank work?</h2>
-    <p>Every XpertRank plan is a subscription. It renews automatically every month, or every year if you pay yearly (12 months for the price of {yearly.pay}), until you cancel. Websites built elsewhere pay their own price, with no free hosting, no launch price and no money-back promise.</p>
+    <p>Every XpertRank plan is a subscription. It renews automatically every month, or every year if you pay yearly (12 months for the price of {yearly.pay}), until you cancel. Websites built elsewhere pay their own price, with no free hosting or money-back promise.</p>
     <p>The {trial.name} is different: {terms.trial} Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard after your trial, and the trial price comes off your first subscription payment, monthly or yearly.</p>
 
     <h2 id="xpertforesight">How does XpertForesight work?</h2>
@@ -104,7 +104,7 @@ const toc = [
     <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank. We answer payment and refund questions within 7 working days.</p>
 
     {on && <h2 id="offer">What are the launch offer terms?</h2>}
-    {on && <p>For websites ordered by {offer.endsText}: {offer.text} The offer is only for websites we build, never websites built elsewhere and never the Trial. {offer.months}{rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.</p>}
+    {on && <p>For websites ordered before {offer.endsText}: {offer.text} The offer is only for websites we build, never websites built elsewhere and never the Trial. {offer.months}{rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.</p>}
 
     <h2 id="rankings">Do you guarantee rankings?</h2>
     <p>No. Nobody controls Google or AI search, so we never promise rankings, page 1 or that an AI tool will name your business. The only promise is the money-back promise above, in those exact words.</p>
@@ -119,7 +119,7 @@ const toc = [
     <p>The laws of Malaysia. Any dispute goes to the courts of Malaysia.</p>
 
     <h2 id="changes">Will these terms change?</h2>
-    <p>Yes, when our packages or the way we work change. The date at the top of this page shows the last change. We email existing clients 14 days before a change. Time you have already paid for keeps the terms you bought it under.</p>
+    <p>Yes, when our packages or the way we work change. The date at the top of this page shows the last change. We email existing clients 14 days before a change. Time you have already paid for keeps the terms you bought it under. Any included services confirmed in your order still apply for the agreed period.</p>
 
     <h2 id="contact-us">How do I contact you?</h2>
     <p>Email <a href={mail}>{site.email}</a>, or use our <a href="/contact/">contact page</a>. A real person reads every message.</p>
