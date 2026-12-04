@@ -15,10 +15,7 @@ const home: Faq[] = qs.map((q, i) => {
   const html = as[i] ? as[i][2] : '';
   return { q, html, text: strip(html), ready: !!as[i] && !as[i][1] && isReady(html), topic: homeTopics[i] || 'Your website', home: true };
 });
-const today = new Date();
-const extra: Faq[] = more
-  .filter((m) => !m.until || today < new Date(m.until + 'T23:59:59+08:00'))
-  .map((m) => ({ q: m.q, html: m.a, text: strip(m.a), ready: isReady(m.a), topic: m.topic, home: false }));
+const extra: Faq[] = more.map((m) => ({ q: m.q, html: m.a, text: strip(m.a), ready: isReady(m.a), topic: m.topic, home: false }));
 
 /** Every question: the homepage ten first, then the rest. */
 export const faqs: Faq[] = [...home, ...extra];

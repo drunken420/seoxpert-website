@@ -69,7 +69,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
             <h3>{t.name}</h3>
             <p class="pkfor">{t.for}</p>
             <p class="pkprice"><span {...price(t)} {...(S.key === 'care' ? { 'data-rm-y': fmtYear(t, 'RM'), 'data-usd-y': fmtYear(t, 'USD') } : {})}>{fmt(t)}</span>{S.unit && <small data-unit={S.key === 'care' ? '' : undefined}>{S.unit}</small>}</p>
-            {onFor(S) && <p class="pkwas" data-pk-offer={offer.ends}>{S.key === 'care' ? `Launch price for our first ${rankFirst} XpertRank clients. After them, or from 1 February 2027: ` : 'Launch price. From 1 February 2027: '}<span data-rm={fmtNew(t, 'RM')} data-usd={fmtNew(t, 'USD')} {...(S.key === 'care' ? { 'data-rm-y': fmtYearNew(t, 'RM'), 'data-usd-y': fmtYearNew(t, 'USD') } : {})}>{fmtNew(t)}</span></p>}
+            {onFor(S) && <p class="pkwas" data-pk-offer={offer.ends}>{S.key === 'care' ? `Launch price for our first ${rankFirst} XpertRank clients. After the offer or when those places fill: ` : 'Launch price. After the offer: '}<span data-rm={fmtNew(t, 'RM')} data-usd={fmtNew(t, 'USD')} {...(S.key === 'care' ? { 'data-rm-y': fmtYearNew(t, 'RM'), 'data-usd-y': fmtYearNew(t, 'USD') } : {})}>{fmtNew(t)}</span></p>}
             {S.key === 'care' && <p class="pkyear"><span class="m">or <span data-rm={fmtYear(t, 'RM')} data-usd={fmtYear(t, 'USD')}>{fmtYear(t)}</span> a year, {yearly.text}</span><span class="y">12 months for the price of {yearly.pay}</span></p>}
             {/* How it is paid (Suhen 2026-11-20: "mention ... its a subscription not a one time payment"): `terms` in packages.ts. */}
             {S.key === 'care' ? <p class="pkterm sub"><span class="m">{terms.sub.month}</span><span class="y">{terms.sub.year}</span></p> : <p class="pkterm">{terms.build}</p>}
@@ -114,7 +114,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
         </div>
       )}
       {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel. {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
-      {S.key === 'care' && <p class="pknote rv">Prices are for websites we build with <span class="xp sm">XpertForge</span>, with free high speed cloud hosting. Already have a website? <span class="xp sm">XpertRank</span> works on it too, from <Fragment set:html={px(care.tiers[0], 'other')} /> a month, without hosting. <a href={pickHref === '#plan' ? '#plan' : '/packages/?plan=build:3#plan'} data-pick="build:3">See your price</a></p>}
+      {S.key === 'care' && <p class="pknote rv">Prices are for websites we build with <span class="xp sm">XpertForge</span>. Paid XpertRank includes high speed cloud hosting on those sites. Already have a website? <span class="xp sm">XpertRank</span> works on it too, from <Fragment set:html={px(care.tiers[0], 'other')} /> a month, without hosting. <a href={pickHref === '#plan' ? '#plan' : '/packages/?plan=build:3#plan'} data-pick="build:3">See your price</a></p>}
       <div class="pkall rv"><h3>{S.allTitle}</h3><ul>{S.all.map((a) => <li>{a}</li>)}</ul></div>
       {'ours' in S && <div class="pkall pkours rv"><h3>{S.oursTitle}</h3><ul>{S.ours.map((a) => <li>{a}</li>)}</ul></div>}
       {/* Buyer answers under the build cards (Suhen 2026-11-19, after the customer review): time, domain, hosting after launch, changes. */}
