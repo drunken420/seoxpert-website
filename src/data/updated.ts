@@ -10,7 +10,7 @@ export const updated: Record<string, string> = {
   '/case-studies/': '2026-11-30',
   '/contact/': '2026-11-30',
   '/demos/': '2026-12-01',
-  '/faq/': '2026-12-01',
+  '/faq/': '2026-12-04',
   '/packages/': '2026-11-30',
   '/privacy/': '2026-12-01',
   '/privasi/': '2026-12-01',
