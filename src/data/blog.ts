@@ -279,7 +279,7 @@ export const posts: Post[] = [
     // malaysia payment gateway 1,300, stripe payment gateway malaysia 90, online payment gateway malaysia 70, cheapest payment gateway malaysia 50,
     // best payment gateway malaysia 40. Every fee below is copied from the provider's own pricing page on 19 Nov 2026 (links in the Sources section).
     // We only set up Stripe: never say we have used the other gateways. A provider with no published fees says "fees on request".
-    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'cost', date: '2026-11-19',
+    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'cost', date: '2026-11-19', updated: '2026-12-04',
     h1: 'Payment gateways in Malaysia: fees, methods and how to choose',
     title: 'Payment Gateway in Malaysia: Fees, Methods and How to Choose',
     description: 'Payment gateways in Malaysia compared: Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu and eGHL, with published fees for cards, FPX and e-wallets.',
@@ -352,8 +352,8 @@ export const posts: Post[] = [
 <li><b>Check every webhook.</b> Confirm it really came from the gateway before you mark an order as paid.</li>
 <li><b>Keep your own records small.</b> Store the order and the gateway's payment reference, never full card numbers.</li></ul>
 <p>Read how we build websites in layers in <a href="/website-development/#secure">website development</a>.</p>` },
-      { id: 'how-we-set-up-stripe', h: 'How we set up Stripe payments', html: `<p>For the websites and web apps we build, we set up Stripe. It is the same set up seoxpert.my uses to take payments. Your customers pay on Stripe's own secure payment page, and your website never sees their card details.</p>
-<ul class="bcheck"><li><b>Card, FPX and GrabPay</b> on one payment page</li>
+      { id: 'how-we-set-up-stripe', h: 'How we set up Stripe payments', html: `<p>For the websites and web apps we build, we set up Stripe. seoxpert.my uses Stripe to take card and FPX payments only. Your customers pay on Stripe's own secure payment page, and your website never sees their card details.</p>
+<ul class="bcheck"><li><b>Card and FPX</b> on one payment page, with GrabPay on request</li>
 <li><b>One-time payments</b> for a product, a service or a booking</li>
 <li><b>Subscriptions</b> that renew monthly or yearly by card (FPX and GrabPay are for single payments)</li>
 <li><b>Payment links</b> you can send in a message</li>
@@ -379,7 +379,7 @@ export const posts: Post[] = [
       { q: 'Do I need SSM registration to use a payment gateway?', a: 'Usually, yes. Most gateways ask for your SSM registration, a bank account in the business name (or the owner\'s name for a sole proprietor) and the owner\'s IC. Check each gateway\'s own list of documents before you apply.' },
       { q: 'Can customers pay a subscription with FPX?', a: 'Not with Stripe: FPX and GrabPay are for single payments, so subscriptions renew by card. Other gateways have their own rules, so ask before you choose.' },
       { q: 'Will my website see my customers\' card details?', a: 'Not if you use a hosted payment page. The customer types their card details on the gateway\'s own page, and your website only receives the result.' },
-      { q: 'Which payment gateway does SEOXpert set up?', a: 'Stripe, with card, FPX and GrabPay, one-time payments, subscriptions, payment links, receipts and a billing portal. It is the same set up seoxpert.my uses.' },
+      { q: 'Which payment gateway does SEOXpert set up?', a: 'Stripe, with card and FPX (GrabPay on request), one-time payments, subscriptions, payment links, receipts and a billing portal. seoxpert.my itself takes card and FPX only.' },
     ],
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
   },
