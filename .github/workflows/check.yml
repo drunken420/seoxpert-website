@@ -1,16 +1,35 @@
 name: Check site
 on:
   pull_request:
+    paths-ignore: &non-build-paths
+      - AGENTS.md # Repository instructions for coding agents.
+      - CLAUDE.md # Repository instructions for Claude.
+      - README.md # Repository overview and setup notes.
+      - 'docs/**/*.md' # Project notes outside Astro's content and public directories.
+      - .gitignore # Local Git ignore rules.
+      - '.github/ISSUE_TEMPLATE/*.md' # GitHub Markdown issue templates.
+      - '.github/ISSUE_TEMPLATE/*.yml' # GitHub issue forms and template settings.
   push:
     branches: [main]
+    paths-ignore: *non-build-paths
+
+permissions:
+  contents: read
+
+concurrency:
+  # Each push gets its own group so GitHub cannot replace a pending main run.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || format('{0}-{1}', github.ref, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-fund
       - run: npm test
