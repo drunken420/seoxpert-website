@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { onRequestPost as checkout } from '../functions/api/checkout.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
 const checkoutUrl = 'https://checkout.stripe.com/c/pay/cs_test_example';
 const unavailable = { ok: false, message: 'This code is unavailable. Ask SEOXpert for a new code.' };
+const pick = { status: 200, body: { ok: true, pick: true } };
+const rejected = { status: 200, body: unavailable };
+const freeSession = { url: checkoutUrl, amount_total: 0, total_details: { amount_discount: 2500 } };
 const pkgCoupon = (pkg) => 'seoxpert-free-test' + (pkg === 'any' ? '' : '-' + pkg);
 const promo = (pkg, extra = {}) => ({
   id: 'promo_example', active: true, max_redemptions: 1, times_redeemed: 0, expires_at: null,
@@ -18,7 +23,7 @@ const codeModule = await import('../functions/api/code.js').catch((error) => {
   throw error;
 });
 
-function fixture(t, reply = () => Response.json({ data: [promo('vip')] })) {
+function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), session = () => Response.json(freeSession)) {
   const calls = [], logs = [], values = new Map();
   const env = {
     STRIPE_API: stripe, STRIPE_SECRET_KEY: 'sk_test_example',
@@ -35,17 +40,21 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] })) {
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     const call = { url: new URL(url), ...options };
     calls.push(call);
-    return call.url.pathname.endsWith('/promotion_codes') ? reply(call) : Response.json({ url: checkoutUrl });
+    return call.url.pathname.endsWith('/promotion_codes') ? reply(call) : session(call);
   });
-  const request = (path, body, headers, method = 'POST') => new Request(origin + path, {
-    method, headers: { origin, 'CF-Connecting-IP': ip, ...headers },
-    body: method === 'POST' ? JSON.stringify(body) : undefined,
-  });
+  const request = (path, body, overrides, method = 'POST', host = origin) => {
+    const headers = new Headers({ origin: host, 'CF-Connecting-IP': ip, 'content-type': 'application/json' });
+    for (const [key, value] of Object.entries(overrides || {})) {
+      if (value === null) headers.delete(key);
+      else headers.set(key, value);
+    }
+    return new Request(host + path, { method, headers, body: method === 'POST' ? new TextEncoder().encode(JSON.stringify(body)) : undefined });
+  };
   return {
     calls, logs, env,
-    async redeem(body, headers, method) {
+    async redeem(body, headers, method, host) {
       assert.equal(typeof codeModule.onRequest, 'function', 'the code endpoint must exist');
-      const response = await codeModule.onRequest({ request: request('/api/code', body, headers, method), env });
+      const response = await codeModule.onRequest({ request: request('/api/code', body, headers, method, host), env });
       assert.equal(response.headers.get('cache-control'), 'no-store');
       assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
       assert.match(response.headers.get('content-type'), /^application\/json/);
@@ -81,16 +90,18 @@ for (const [why, data] of [
 ]) {
   test('Stripe lookup rejects ' + why, async (t) => {
     const f = fixture(t, () => Response.json({ data }));
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), { status: 200, body: unavailable });
-    assert.equal(f.calls.length, 1);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), pick);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'basic' }), rejected);
+    assert.equal(f.calls.length, 2);
   });
 }
 
 for (const [code, normal, pkg, coupon] of [
   [' free-rzf8nl ', 'FREE-RZF8NL', 'vip', { coupon: { id: pkgCoupon('vip') }, promotion: null }],
-  ['AHSAN14', 'AHSAN14', 'owners_vip', { source: { coupon: pkgCoupon('owners_vip') }, promotion: null }],
+  ['AHSAN14', 'AHSAN14', 'owners_vip', { promotion: { coupon: { id: pkgCoupon('owners_vip') } } }],
   ['A-B1', 'A-B1', 'fs_plus', {}],
-  ...['fs_trial', 'fs_basic', 'fs_pro', 'fs_elite'].map((pkg) => ['A-B1', 'A-B1', pkg, {}]),
+  ['A-B1', 'A-B1', 'fs_trial', { coupon: pkgCoupon('fs_trial'), promotion: undefined }],
+  ...['fs_basic', 'fs_pro', 'fs_elite'].map((pkg) => ['A-B1', 'A-B1', pkg, {}]),
 ]) {
   test('Stripe lookup and fragment route for ' + pkg + ' with ' + code, async (t) => {
     const f = fixture(t, () => Response.json({ data: [promo(pkg, { expires_at: Math.floor(Date.now() / 1000) + 3600, ...coupon })] }));
@@ -191,10 +202,11 @@ for (const [name, reply] of [
   ['timeout', () => { throw new DOMException('AHSAN14', 'TimeoutError'); }],
   ['malformed JSON', () => new Response('AHSAN14')],
 ]) {
-  test('Stripe lookup ' + name + ' returns generic copy and never logs code text', async (t) => {
+  test('Stripe lookup ' + name + ' matches the selection-dependent reply and never logs code text', async (t) => {
     const f = fixture(t, reply);
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), { status: 200, body: unavailable });
-    assert.equal(f.calls.length, 1);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), pick);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'basic' }), rejected);
+    assert.equal(f.calls.length, 2);
     assert.ok(f.logs.every((line) => !line.includes('AHSAN14')));
   });
 }
@@ -209,8 +221,9 @@ for (const [name, reply] of [
       f.calls.push({ url, ...options });
       return url.endsWith('/checkout/sessions') ? reply() : Response.json({ data: [promo('trial')] });
     });
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), { status: 200, body: unavailable });
-    assert.equal(f.calls.length, 2);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), pick);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'trial' }), rejected);
+    assert.equal(f.calls.length, 4);
     assert.ok(f.logs.every((line) => !line.includes('AHSAN14')));
   });
 }
@@ -236,9 +249,9 @@ for (const item of ['trial', 'basic', 'plus', 'pro', 'elite', 'starter', 'busine
 }
 
 
-test('FREE-ABC passes the agreed format but an absent promotion is unavailable', async (t) => {
+test('FREE-ABC passes the agreed format and an absent promotion asks for a package', async (t) => {
   const f = fixture(t, () => Response.json({ data: [] }));
-  assert.deepEqual(await f.redeem({ code: 'free-abc' }), { status: 200, body: unavailable });
+  assert.deepEqual(await f.redeem({ code: 'free-abc' }), pick);
   assert.equal(f.calls.length, 1);
   assert.equal(f.calls[0].url.searchParams.get('code'), 'FREE-ABC');
 });
@@ -264,4 +277,269 @@ test('uses five-second Stripe deadlines for lookup and discounted checkout', asy
   });
   assert.equal((await f.redeem({ code: 'AHSAN14' })).body.ok, true);
   assert.deepEqual(timeouts, [5000, 5000]);
+});
+
+
+test('exact coupon field ignores metadata, unknown shapes and conflicting legacy fields', async (t) => {
+  const promotions = [
+    promo('basic', { promotion: { coupon: 'other' }, metadata: { pkg: 'basic', note: pkgCoupon('basic') } }),
+    promo('basic', { promotion: { coupon: 'other' }, coupon: pkgCoupon('basic') }),
+    promo('basic', { promotion: { coupon: { other: pkgCoupon('basic') } } }),
+    promo('basic', { promotion: { source: { coupon: pkgCoupon('basic') } } }),
+  ];
+  const f = fixture(t, () => Response.json({ data: [promotions.shift()] }));
+  for (let n = 0; n < 4; n++) {
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'basic' }), rejected);
+  }
+  assert.equal(f.calls.length, 4);
+});
+
+test('successful Checkout must show a zero total and a positive numeric discount', async (t) => {
+  const sessions = [
+    { url: checkoutUrl },
+    { ...freeSession, total_details: { amount_discount: 0 } },
+    { ...freeSession, total_details: { amount_discount: '2500' } },
+    { ...freeSession, amount_total: 1 },
+  ];
+  const f = fixture(t, () => Response.json({ data: [promo('basic')] }), () => Response.json(sessions.shift()));
+  for (let n = 0; n < 4; n++) {
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'basic' }), rejected);
+  }
+  assert.equal(f.calls.length, 8);
+  assert.equal(f.calls.filter(({ url }) => url.pathname.endsWith('/checkout/sessions')).length, 4);
+  assert.deepEqual(f.logs, Array(4).fill('code: rejected: not free promo_example'));
+});
+
+for (const [name, headers, host] of [
+  ['missing Origin', { origin: null }],
+  ['Origin with a path', { origin: origin + '/packages/' }],
+  ['missing Content-Type', { 'content-type': null }],
+  ['form Content-Type', { 'content-type': 'application/x-www-form-urlencoded' }],
+  ['similar Content-Type', { 'content-type': 'application/json-seq' }],
+  ['missing Cloudflare IP on a preview', { 'CF-Connecting-IP': null }],
+  ['missing Cloudflare IP on production', { 'CF-Connecting-IP': null }, 'https://seoxpert.my'],
+]) {
+  test('rejects ' + name + ' before KV and Stripe', async (t) => {
+    const f = fixture(t);
+    f.env.STRIPE_SECRET_KEY = 'sk_live_example';
+    const list = t.mock.method(f.env.CHAT_KV, 'list');
+    const put = t.mock.method(f.env.CHAT_KV, 'put');
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }, headers, 'POST', host), rejected);
+    assert.equal(list.mock.callCount(), 0);
+    assert.equal(put.mock.callCount(), 0);
+    assert.equal(f.calls.length, 0);
+  });
+}
+
+test('only loopback can use the local IP fallback and JSON can include a charset', async (t) => {
+  const f = fixture(t);
+  const headers = { 'CF-Connecting-IP': null, 'content-type': 'Application/JSON; charset=UTF-8' };
+  assert.deepEqual(await f.redeem({ code: 'AHSAN14' }, headers, 'POST', 'https://example.pages.dev'), rejected);
+  assert.equal((await f.redeem({ code: 'AHSAN14' }, headers, 'POST', 'http://127.0.0.1:8788')).body.ok, true);
+  assert.equal(f.calls.length, 1);
+});
+
+test('Checkout URL must be absolute HTTPS on the exact Stripe host', async (t) => {
+  const urls = ['/c/pay/example', checkoutUrl.replace('https:', 'http:'), checkoutUrl.replace('.com', '.com.example'),
+    checkoutUrl.replace('.com', '.com:8443'), checkoutUrl.replace('checkout.stripe.com', 'user@checkout.stripe.com'),
+    'https://pay.stripe.com/c/pay/example', 'blob:' + checkoutUrl];
+  const f = fixture(t, () => Response.json({ data: [promo('basic')] }), () => Response.json({ ...freeSession, url: urls.shift() }));
+  for (let n = 0; n < 7; n++) {
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'basic' }), rejected);
+  }
+  assert.equal(f.calls.length, 14);
+});
+
+test('any coupon must match exactly and applies only to the Trial and four XpertRank tiers', async (t) => {
+  let actualCoupon = pkgCoupon('basic');
+  const f = fixture(t, () => Response.json({ data: [promo('any', {
+    promotion: { coupon: actualCoupon }, metadata: { pkg: 'any', note: pkgCoupon('any') },
+  })] }));
+  assert.deepEqual(await f.redeem({ code: 'ANYONE', item: 'basic' }), rejected);
+  assert.equal(f.calls.length, 1);
+  actualCoupon = pkgCoupon('any');
+  for (const item of ['trial', 'basic', 'plus', 'pro', 'elite']) {
+    assert.equal((await f.redeem({ code: 'ANYONE', item })).body.go, checkoutUrl);
+    assert.equal(f.calls.at(-1).body.get('metadata[item]'), item);
+  }
+  for (const item of ['growth', 'fs_plus', 'vip', 1]) {
+    assert.deepEqual(await f.redeem({ code: 'ANYONE', item }), rejected);
+  }
+  assert.equal(f.calls.length, 15);
+});
+
+test('unrouted codes ask for a package alike and all post-selection failures get the same reply', async (t) => {
+  const f = fixture(t, ({ url }) => {
+    const code = url.searchParams.get('code');
+    if (code === 'ANYONE') return Response.json({ data: [promo('any')] });
+    if (code === 'CLOSED') return Response.json({ data: [promo('basic', { active: false })] });
+    if (code === 'CANNOT') return Response.json({ data: [promo('basic')] });
+    return Response.json({ data: [] });
+  }, () => Response.json({ url: checkoutUrl, amount_total: 2500, total_details: { amount_discount: 0 } }));
+  for (const code of ['ANYONE', 'ABSENT', 'CLOSED', 'CANNOT']) {
+    assert.deepEqual(await f.redeem({ code }), pick);
+  }
+  const failures = [];
+  for (const code of ['ABSENT', 'CLOSED', 'CANNOT']) failures.push(await f.redeem({ code, item: 'basic' }));
+  assert.deepEqual(failures, [rejected, rejected, rejected]);
+  assert.equal(f.calls.filter(({ url }) => url.pathname.endsWith('/promotion_codes')).length, 7);
+});
+
+const payScript = readFileSync(new URL('../public/js/pay.js', import.meta.url), 'utf8');
+const pickMessage = 'Now pick a package below. Your code will be used.';
+
+function browser({ hash = '', oldCode = '', respond = () => pick.body } = {}) {
+  function element() {
+    const listeners = new Map();
+    const attrs = new Map();
+    const children = new Map();
+    return {
+      dataset: {}, classList: { add() {}, remove() {} }, hidden: true, value: '', textContent: '',
+      addEventListener(name, fn) { listeners.set(name, fn); },
+      emit(name, detail = {}) { return listeners.get(name)?.({ preventDefault() {}, ...detail }); },
+      querySelector(name) { if (!children.has(name)) children.set(name, element()); return children.get(name); },
+      getAttribute(name) { return attrs.get(name); },
+      setAttribute(name, value) { attrs.set(name, value); },
+      removeAttribute(name) { attrs.delete(name); },
+      focus() {},
+      scrollIntoView() { this.scrolled = true; },
+    };
+  }
+  const page = element(), events = element(), anchor = element(), trial = element(), picker = element();
+  const calls = [], visits = [], storage = [];
+  const location = { pathname: '/packages/', search: '?keep=1', hash, assign: (url) => visits.push(url) };
+  const history = {
+    state: { keep: true },
+    replaceState(state, title, url) {
+      this.replaced = { state, url };
+      location.hash = '';
+    },
+  };
+  function mount(marker, root, previous = marker) {
+    marker.root = root;
+    root.previousElementSibling = previous;
+    root.firstElementChild ||= element();
+    root.lastElementChild ||= element();
+  }
+  anchor.before = (root) => mount(anchor, root, null);
+  trial.after = (root) => mount(trial, root);
+  picker.after = (root) => mount(picker, root);
+  const set = { hidden: false };
+  trial.closest = (selector) => selector === '[data-pay]' ? trial : set;
+  picker.closest = () => picker;
+  trial.dataset.pay = 'trial';
+  picker.dataset.pay = 'plus';
+  picker.dataset.bill = 'year';
+  page.documentElement = element();
+  page.createElement = element;
+  page.querySelectorAll = () => [trial];
+  page.querySelector = (selector) => ({
+    '.payon-only': trial, '#prices [data-pk]': anchor, '#planpicker [data-sum="pay"]': picker,
+  })[selector] || null;
+  const window = { __sxCur: 'RM' };
+  const sessionStorage = {
+    getItem(key) { storage.push(key); return key === 'sx-payon' ? '1' : oldCode; },
+    setItem(key) { storage.push(key); },
+    removeItem(key) { storage.push(key); },
+  };
+  runInNewContext(payScript, {
+    document: page, window, sessionStorage, location, history, URLSearchParams, AbortController,
+    MutationObserver: class { observe() {} },
+    addEventListener: events.addEventListener, requestAnimationFrame: (fn) => fn(),
+    fetch: async (path, options) => {
+      calls.push({ path, body: JSON.parse(options.body), signal: options.signal });
+      const result = path === '/api/code' ? await respond() : { ok: true, url: checkoutUrl };
+      return { json: async () => result };
+    },
+  });
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  function box(marker) {
+    const form = marker.root?.lastElementChild;
+    assert.ok(form, 'code box is mounted');
+    return { form, input: form.querySelector('input'), message: form.querySelector('p'), toggle: marker.root.firstElementChild };
+  }
+  return { calls, visits, storage, location, history, events, trial, picker, flush, anchor,
+    box,
+    pay: (target) => page.emit('click', { target }),
+  };
+}
+
+test('pending codes stay in memory, clear on pagehide and clear again on persisted pageshow', async () => {
+  const b = browser({ oldCode: 'OLD-CODE', respond: () => pick.body });
+  const trial = b.box(b.trial);
+  trial.toggle.emit('click');
+  assert.equal(trial.input.value, '');
+  trial.input.value = 'ORIGINAL';
+  trial.form.emit('submit');
+  await b.flush();
+  b.events.emit('pagehide');
+  assert.equal(trial.input.value, '');
+  trial.input.value = 'RESTORED';
+  b.events.emit('pageshow', { persisted: true });
+  assert.equal(trial.input.value, '');
+  assert.equal(trial.message.textContent, '');
+  b.pay(b.trial);
+  await b.flush();
+  assert.equal(b.calls.at(-1).path, '/api/checkout');
+  assert.deepEqual(b.storage, ['sx-payon']);
+});
+
+test('a response arriving after pagehide cannot restore the pending code or navigate', async () => {
+  let resolveResponse;
+  const b = browser({ respond: () => new Promise((resolve) => { resolveResponse = resolve; }) });
+  const trial = b.box(b.trial);
+  trial.input.value = 'EXAMPLE-ABC';
+  trial.form.emit('submit');
+  b.events.emit('pagehide');
+  b.events.emit('pageshow', { persisted: true });
+  resolveResponse({ ok: true, go: checkoutUrl });
+  await b.flush();
+  assert.equal(b.calls[0].signal?.aborted, true);
+  assert.deepEqual(b.visits, []);
+  assert.equal(trial.message.textContent, '');
+});
+
+test('page entry omits item, Trial picks trial, and the picker submits its current tier', async () => {
+  const b = browser({ respond: () => b.calls.length === 1 ? pick.body : unavailable });
+  const general = b.box(b.anchor);
+  general.input.value = 'EXAMPLE-ABC';
+  general.form.emit('submit');
+  await b.flush();
+  assert.deepEqual(b.calls[0].body, { code: 'EXAMPLE-ABC', bill: 'month', cur: 'RM' });
+  assert.equal(general.message.textContent, pickMessage);
+  b.pay(b.trial);
+  await b.flush();
+  assert.deepEqual(b.calls[1].body, { code: 'EXAMPLE-ABC', item: 'trial', bill: 'month', cur: 'RM' });
+  assert.equal(b.box(b.trial).message.textContent, unavailable.message);
+  const picker = b.box(b.picker);
+  b.picker.dataset.pay = 'elite';
+  picker.input.value = 'EXAMPLE-ABC';
+  picker.form.emit('submit');
+  await b.flush();
+  assert.deepEqual(b.calls[2].body, { code: 'EXAMPLE-ABC', item: 'elite', bill: 'year', cur: 'RM' });
+  const trial = b.box(b.trial);
+  trial.input.value = 'EXAMPLE-NEW';
+  trial.form.emit('submit');
+  await b.flush();
+  assert.equal(b.calls[3].body.item, 'trial');
+});
+
+test('package code fragments open, scroll and clear at load and hashchange without submitting', async () => {
+  const b = browser({ hash: '#code=EXAMPLE%2DABC' });
+  const box = b.box(b.anchor);
+  assert.equal(box.form.hidden, false);
+  assert.equal(box.input.value, 'EXAMPLE-ABC');
+  assert.ok(b.anchor.root.scrolled);
+  assert.deepEqual(b.history.replaced, { state: { keep: true }, url: '/packages/?keep=1' });
+  b.location.hash = '#xpertrank';
+  b.events.emit('hashchange');
+  assert.equal(b.location.hash, '#xpertrank');
+  b.location.hash = '#code=EXAMPLE-NEXT';
+  b.events.emit('hashchange');
+  assert.equal(b.location.hash, '');
+  assert.equal(box.input.value, 'EXAMPLE-NEXT');
+  assert.equal(b.calls.length, 0);
+  box.form.emit('submit');
+  await b.flush();
+  assert.equal(b.calls[0].body.code, 'EXAMPLE-NEXT');
 });

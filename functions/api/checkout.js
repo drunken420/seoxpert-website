@@ -110,6 +110,17 @@ export function stripeFetch(env, path, options, signal = AbortSignal.timeout(STR
   });
 }
 
+function codeCheckoutUrl(raw) {
+  if (typeof raw !== 'string') return '';
+  try {
+    const url = new URL(raw);
+    if (url.protocol === 'https:' && url.host === 'checkout.stripe.com' && !url.username && !url.password) return url.href;
+  } catch {
+    // Malformed or relative URLs cannot be used for Checkout.
+  }
+  return '';
+}
+
 /** Only trusted server code may supply a validated promotion. */
 export async function createCheckout(env, origin, selection, { promotion } = {}) {
   const id = String(selection.item || '');
@@ -155,9 +166,20 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
       return { ok: false, error: 'stripe' };
     }
     const s = await r.json().catch(() => ({}));
-    if (r.ok && s?.url) return { ok: true, url: s.url };
-    if (promotion) console.log('code: rejected: Stripe checkout');
-    else {
+    if (promotion) {
+      // Stripe returns these amounts on creation without expansion.
+      const discount = s?.total_details?.amount_discount;
+      const url = codeCheckoutUrl(s?.url);
+      if (s?.amount_total !== 0 || !Number.isSafeInteger(discount) || discount <= 0) {
+        console.log('code: rejected: not free', promotion.id);
+      } else if (!url) {
+        console.log('code: rejected: Stripe checkout URL', promotion.id);
+      } else {
+        return { ok: true, url };
+      }
+    } else if (r.ok && s?.url) {
+      return { ok: true, url: s.url };
+    } else {
       const message = s?.error?.message;
       // Stripe can echo credentials in an error, including part of an invalid key.
       const safeMessage = typeof message === 'string'

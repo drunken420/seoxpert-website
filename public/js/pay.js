@@ -11,11 +11,10 @@
   }
 
   var unavailable = 'This code is unavailable. Ask SEOXpert for a new code.';
-  var savedMessage = 'Code saved. Choose the Trial or an XpertRank plan below to use it.';
-  var storageKey = 'sx-checkout-code';
+  var savedMessage = 'Now pick a package below. Your code will be used.';
   var disclosures = new Map();
   var savedCode = '';
-  var codeBusy = false;
+  var codeRequest;
   var checkoutBusy = false;
 
   function eligible(item) { return /^(trial|basic|plus|pro|elite)$/.test(item); }
@@ -25,51 +24,57 @@
     return { item: el.dataset.pay, bill: el.dataset.bill || 'month', cur: cur === 'USD' ? 'USD' : 'RM' };
   }
 
-  function post(path, body) {
+  function post(path, body, signal) {
     return fetch(path, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: signal,
     }).then(function (r) { return r.json(); });
   }
 
-  function saveCode(code) {
-    savedCode = code;
-    try {
-      if (code) sessionStorage.setItem(storageKey, code);
-      else sessionStorage.removeItem(storageKey);
-    } catch (x) {}
+  function clearCode() {
+    savedCode = '';
+    if (codeRequest) codeRequest.abort();
+    codeRequest = null;
+    disclosures.forEach(function (box) {
+      box.input.value = '';
+      box.message.textContent = '';
+      box.submit.removeAttribute('aria-disabled');
+      box.show(false);
+    });
   }
 
   async function redeem(box, code, selection) {
-    if (codeBusy || checkoutBusy) return;
-    codeBusy = true;
+    if (codeRequest || checkoutBusy) return;
+    var request = new AbortController();
+    codeRequest = request;
     box.submit.setAttribute('aria-disabled', 'true');
     disclosures.forEach(function (other) { other.message.textContent = ''; });
-    // Keep the verified code in memory too, so it still works when storage is blocked.
-    saveCode('');
+    savedCode = '';
     var leaving = false;
     try {
-      var result = await post('/api/code', Object.assign({ code: code }, selection));
+      var result = await post('/api/code', Object.assign({ code: code }, selection), request.signal);
+      if (codeRequest !== request) return;
       if (result && result.ok && result.go) {
         box.message.textContent = 'Code accepted. Taking you there…';
         location.assign(result.go);
         leaving = true;
       } else if (result && result.ok && result.pick) {
-        saveCode(code.trim().toUpperCase());
+        savedCode = code.trim().toUpperCase();
         box.message.textContent = savedMessage;
       } else {
         box.message.textContent = unavailable;
       }
     } catch (x) {
-      box.message.textContent = unavailable;
+      if (codeRequest === request) box.message.textContent = unavailable;
     } finally {
-      if (!leaving) {
-        codeBusy = false;
+      if (!leaving && codeRequest === request) {
+        codeRequest = null;
         box.submit.removeAttribute('aria-disabled');
       }
     }
   }
 
-  function addCodeBox(pay, placement) {
+  function addCodeBox(anchor, placement) {
+    var general = placement === 'page';
     var id = 'pkcode-' + placement;
     var root = document.createElement('div');
     root.className = 'pkcode payon-only';
@@ -79,7 +84,8 @@
       '<div class="pkcode-row"><input id="' + id + '-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="' + id + '-message">' +
       '<button class="pkcode-submit" type="submit">Use code</button></div>' +
       '<p class="pkcode-message" id="' + id + '-message" aria-live="polite"></p></form>';
-    pay.after(root);
+    if (general) anchor.before(root);
+    else anchor.after(root);
 
     var toggle = root.firstElementChild, form = root.lastElementChild;
     var input = form.querySelector('input'), submit = form.querySelector('button'), message = form.querySelector('p');
@@ -88,7 +94,7 @@
       toggle.setAttribute('aria-expanded', String(open));
     }
     var box = { root: root, input: input, submit: submit, message: message, show: show };
-    disclosures.set(pay, box);
+    disclosures.set(anchor, box);
 
     toggle.addEventListener('click', function () {
       var open = form.hidden;
@@ -110,20 +116,34 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var currentPay = root.previousElementSibling;
-      if (!eligible(currentPay.dataset.pay)) return;
-      var selection = payment(currentPay);
-      // The Trial box can start redemption before the buyer has chosen an item.
-      if (selection.item === 'trial') {
+      if (!general && !eligible(currentPay.dataset.pay)) return;
+      var selection = payment(general ? anchor : currentPay);
+      if (general) {
         var bill = document.querySelector('[data-pk-bill] [aria-pressed="true"]');
         selection.bill = bill ? bill.dataset.b : selection.bill;
-        delete selection.item;
       }
       redeem(box, input.value, selection);
     });
+    return box;
   }
 
   if (/^\/packages\/?$/.test(location.pathname)) {
-    try { savedCode = sessionStorage.getItem(storageKey) || ''; } catch (x) {}
+    var packages = document.querySelector('#prices [data-pk]');
+    if (packages) {
+      var entry = addCodeBox(packages, 'page');
+      function readCodeFragment() {
+        var code = new URLSearchParams(location.hash.slice(1)).get('code');
+        if (code === null) return;
+        history.replaceState(history.state, '', location.pathname + location.search);
+        clearCode();
+        entry.input.value = code;
+        entry.root.classList.remove('payon-only');
+        entry.show(true);
+        requestAnimationFrame(function () { entry.root.scrollIntoView({ block: 'center' }); });
+      }
+      readCodeFragment();
+      addEventListener('hashchange', readCodeFragment);
+    }
     var pickerPay = document.querySelector('#planpicker [data-sum="pay"]');
     if (pickerPay) addCodeBox(pickerPay, 'picker');
     var trialButtons = Array.from(document.querySelectorAll('.pkset .pktrial [data-pay="trial"]'));
@@ -153,7 +173,7 @@
     var el = e.target.closest && e.target.closest('[data-pay]');
     if (!el || !el.dataset.pay) return;
     e.preventDefault();
-    if (codeBusy || checkoutBusy || el.getAttribute('aria-busy') === 'true') return;
+    if (codeRequest || checkoutBusy || el.getAttribute('aria-busy') === 'true') return;
     var selection = payment(el);
     var box = disclosures.get(el);
     if (savedCode && box && eligible(selection.item)) {
@@ -173,15 +193,10 @@
   });
 
   // Back from Checkout can restore the page as it was. Leave a fresh code box and usable pay buttons.
+  addEventListener('pagehide', clearCode);
   addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
-    codeBusy = false;
-    disclosures.forEach(function (box) {
-      box.input.value = savedCode;
-      box.message.textContent = '';
-      box.submit.removeAttribute('aria-disabled');
-      box.show(false);
-    });
+    clearCode();
     if (checkoutBusy) location.reload();
   });
 })();

@@ -13,9 +13,9 @@ export function normaliseCode(raw) {
   return codeFormat.test(code) ? code : '';
 }
 
-function hasCoupon(value, id, depth = 0) {
-  if (value === id) return true;
-  return !!value && typeof value === 'object' && depth < 9 && Object.values(value).some(v => hasCoupon(v, id, depth + 1));
+function couponId(promo) {
+  const coupon = promo.promotion == null ? promo.coupon : promo.promotion?.coupon;
+  return typeof coupon === 'string' ? coupon : coupon?.id;
 }
 
 export async function findPromotion(env, code) {
@@ -34,7 +34,7 @@ export async function findPromotion(env, code) {
     || promo.active !== true || promo.max_redemptions !== 1 || promo.times_redeemed !== 0
     || !(promo.expires_at == null || (Number.isSafeInteger(promo.expires_at) && promo.expires_at > Date.now() / 1000))
     || !/^promo_[A-Za-z0-9_]+$/.test(promo.id)
-    || !hasCoupon(promo, coupon)) {
+    || couponId(promo) !== coupon) {
     console.log('code: rejected: promotion rules');
     return null;
   }
@@ -45,14 +45,11 @@ export function pickItem(pkg, selection) {
   if (vip.has(pkg)) return { fragment: 'vip-code' };
   if (foresight.has(pkg)) return { fragment: 'code' };
   if (rank.has(pkg)) return { id: pkg };
-  if (pkg !== 'any') return null;
-  if (selection == null || selection === '') return { pick: true };
-  return rank.has(selection) ? { id: selection } : null;
+  return pkg === 'any' && rank.has(selection) ? { id: selection } : null;
 }
 
-export async function allowAttempt(request, kv) {
+export async function allowAttempt(ip, kv) {
   if (!kv) throw new Error('CHAT_KV missing');
-  const ip = request.headers.get('CF-Connecting-IP') || 'local';
   const hour = Math.floor(Date.now() / 3600000);
   if (hour !== currentHour) {
     attempts.clear();
