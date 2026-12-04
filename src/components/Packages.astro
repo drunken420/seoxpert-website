@@ -114,7 +114,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
         </div>
       )}
       {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel. {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
-      {S.key === 'care' && <p class="pknote rv">Prices are for websites we build with <span class="xp sm">XpertForge</span>, with free high speed cloud hosting. Already have a website? <span class="xp sm">XpertRank</span> works on it too, from <Fragment set:html={px(care.tiers[0], 'other')} /> a month, without hosting. <a href={pickHref === '#plan' ? '#plan' : '/packages/?plan=build:3#plan'} data-pick="build:3">See your price</a></p>}
+      {S.key === 'care' && <p class="pknote rv">Prices are for websites we build with <span class="xp sm">XpertForge</span>. Paid XpertRank includes high speed cloud hosting on those sites. Already have a website? <span class="xp sm">XpertRank</span> works on it too, from <Fragment set:html={px(care.tiers[0], 'other')} /> a month, without hosting. <a href={pickHref === '#plan' ? '#plan' : '/packages/?plan=build:3#plan'} data-pick="build:3">See your price</a></p>}
       <div class="pkall rv"><h3>{S.allTitle}</h3><ul>{S.all.map((a) => <li>{a}</li>)}</ul></div>
       {'ours' in S && <div class="pkall pkours rv"><h3>{S.oursTitle}</h3><ul>{S.ours.map((a) => <li>{a}</li>)}</ul></div>}
       {/* Buyer answers under the build cards (Suhen 2026-11-19, after the customer review): time, domain, hosting after launch, changes. */}
