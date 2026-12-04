@@ -14,6 +14,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { systemPrompt, replySchema, cleanHistory, findEmail, checkReply } from '../../src/lib/chat-ai.js';
 import { teamMail } from '../../src/lib/team-mail.js';
+import { pricingState } from '../../src/data/packages.ts';
 
 const TO = 'contact@seoxpert.my';
 const FROM = 'SEOXpert <hello@seoxpert.my>';
@@ -21,18 +22,23 @@ const PER_HOUR = 30; // AI answers per visitor (IP) per hour
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let brief = null, briefAt = 0; // the system prompt, kept for an hour per server
-async function getBrief(env, request) {
-  if (brief && Date.now() - briefAt < 3600e3) return brief;
+let cachedBrief; // kept for up to an hour, within the same pricing state
+async function getBrief(env, request, now) {
+  const state = pricingState(now);
+  if (cachedBrief?.state === state && now.getTime() - cachedBrief.at < 3600e3) return cachedBrief.text;
   const get = async (path) => {
-    const u = new URL(path, request.url);
-    const r = env.ASSETS ? await env.ASSETS.fetch(new Request(u)) : await fetch(u);
+    const r = await env.ASSETS.fetch(new Request(new URL(path, request.url)));
     if (!r.ok) throw new Error('asset ' + path);
     return r;
   };
+  // Use the deployed FAQ and summary together. If a warm deployment crosses the cutoff before a rebuild,
+  // its launch-era assets would contradict the current prices. Keep the generated facts in that case.
   const [llms, chat] = await Promise.all([get('/llms.txt').then((r) => r.text()), get('/chat.json').then((r) => r.json())]);
-  brief = systemPrompt({ llms, faqs: chat.faqs }); briefAt = Date.now();
-  return brief;
+  const marker = '<!-- pricing-state: ' + state + ' -->';
+  const facts = llms.includes(marker) ? { llms: llms.replace(marker, ''), faqs: chat.faqs } : {};
+  const text = systemPrompt(facts, now);
+  cachedBrief = { state, at: now.getTime(), text };
+  return text;
 }
 
 // Limits. With the CHAT_KV binding they hold across Cloudflare's servers; without it, per server (rougher, still useful).
@@ -85,15 +91,16 @@ export async function onRequestPost({ request, env }) {
   const country = String((request.cf && request.cf.country) || request.headers.get('CF-IPCountry') || '').toUpperCase();
   const usd = body.cur ? body.cur === 'USD' : !!country && !['MY', 'XX', 'T1'].includes(country);
   const notes = [usd
-    ? 'Website note: this visitor sees prices in USD (outside Malaysia, or they chose USD). Write EVERY price with US$ first and RM after it in brackets, for example "US$349 (RM1,499)".'
+    ? 'Website note: this visitor sees prices in USD (outside Malaysia, or they chose USD). Write EVERY price with US$ first and RM after it in brackets, in the format "US$[amount] (RM[amount])".'
     : 'Website note: show prices in RM (add US$ only if the visitor asks).'];
   if (email) notes.push(lead
     ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email.'
     : 'Website note: the visitor typed an email address, but it could not be passed on automatically. Ask them to use the contact page (/contact/) so a real person can reply.');
   const extra = [{ role: 'system', content: notes.join('\n') }];
 
+  const now = new Date();
   let brief;
-  try { brief = await getBrief(env, request); } catch { return json({ ok: false, error: 'brief' }, 503); }
+  try { brief = await getBrief(env, request, now); } catch { return json({ ok: false, error: 'brief' }, 503); }
 
   const model = env.CHAT_MODEL || 'claude-haiku-5-5'; // Suhen picked Haiku 5.5 (cheapest) on 2026-11-16
   const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), baseURL: env.CHAT_API || 'https://api.anthropic.com', maxRetries: 1, timeout: 25000 }) // CHAT_API: a stand-in for local tests only;
@@ -117,14 +124,14 @@ export async function onRequestPost({ request, env }) {
   try {
     out = await ask(params);
     // Fact check (2026-11-16): a price that is not in packages.ts, or a build described with the wrong page count, gets one more try with the problems named.
-    const problems = out ? checkReply(out.reply) : [];
+    const problems = out ? checkReply(out.reply, now) : [];
     if (problems.length) {
       console.log('chat fact check', problems.join(' | '));
       const fix = `Website note: a draft of this answer had mistakes: ${problems.join(' ')} Avoid them, and copy every number exactly from the WEBSITE FACTS.`;
       const again = await ask({ ...params, messages: [...messages, { role: 'system', content: `${extra[0].content}\n${fix}` }] });
-      if (again && checkReply(again.reply).length) {
+      if (again && checkReply(again.reply, now).length) {
         // Still wrong: better the instant FAQ answers (the browser falls back to them) than a wrong price.
-        console.log('chat fact check failed twice', checkReply(again.reply).join(' | '));
+        console.log('chat fact check failed twice', checkReply(again.reply, now).join(' | '));
         return json({ ok: false, error: 'facts', lead }, 502);
       }
       out = again;

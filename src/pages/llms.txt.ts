@@ -1,14 +1,17 @@
 import { site } from '../config';
-import { build, care, trial, fmt, fmtNew, fmtOther, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, fsFmt, terms } from '../data/packages';
+import { build, care, trial, fmt, fmtNew, fmtOther, offer, offerOn, rankLaunch, pricingState, rankFirst, yearly, buyer, foresight, fsFmt, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 // XpertForesight prices: `foresight` in packages.ts, the site's one copy of xpertinsight lib/fsplans.js (2026-11-19)
 const fsTrial = foresight.trial, fsFrom = foresight.tiers[0];
 const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short}.`;
 // The conditions on the prices travel with them (2026-11-19 review: AI tools quote this file on its own).
 const list = (ts: any[], f: (t: any, cur?: 'RM' | 'USD') => string) => ts.map((t) => `${t.name} ${f(t)} (${f(t, 'USD')})`).join(', ');
-const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (rankFull in packages.ts)
+const now = new Date();
+const on = offerOn(now), rl = rankLaunch(now); // rl: XpertRank launch prices still on (rankFull in packages.ts)
 // A short, plain summary of the site for AI tools (see llmstxt.org).
 const body = `# ${site.name}
+
+<!-- pricing-state: ${pricingState(now)} -->
 
 > ${site.tagline}. ${site.description}
 
@@ -38,7 +41,7 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 - [Website design](${site.url}/website-design/): New websites planned for Google and AI search before they are designed, built as an XpertForge package guided by XpertCore, our own AI SEO advisor, and finished by hand.
 - [Website development](${site.url}/website-development/): How every XpertForge website is coded for Google and AI search from the ground up: clean structure, fast pages, structured data and an AI ranking file, and secured in layers (no database or admin login while SEOXpert manages it with XpertRank, HTTPS, safety headers, DDoS protection). Design and development are one price in every XpertForge package, from ${fmt(build.tiers[0])}, paid once.
 - [Web app development](${site.url}/web-app-development-malaysia/): Web apps, dashboards and payment gateway integration: client dashboards, online tools, one-time-code logins and Stripe payments (card and FPX, with GrabPay on request; one-time payments, subscriptions, payment links, receipts and a billing portal). Web apps work in the browser on any phone; SEOXpert does not build App Store or Play Store apps. Built the same way as SEOXpert's own web apps: XpertInsight (insight.seoxpert.my, the live client dashboard), XpertForesight (foresight.seoxpert.my, an SEO research tool sold on its own) and XpertStocks (xpertstocks.com, free Bursa Malaysia stock tools, tools and education only). Every web app is quoted on its scope.
-- [Website maintenance services](${site.url}/website-maintenance/): XpertRank, website maintenance services with expert SEO for any website: checks every few days with fixes, on-page SEO edits and new SEO blog posts every month, weekly keyword tracking and a weekly technical SEO audit, backups, uptime watch and security, and the XpertInsight dashboard. Free high speed cloud hosting for websites built by SEOXpert.
+- [Website maintenance services](${site.url}/website-maintenance/): XpertRank, website maintenance services with expert SEO for any website: checks every few days with fixes, on-page SEO edits and new SEO blog posts every month, weekly keyword tracking and a weekly technical SEO audit, backups, uptime watch and security, and the XpertInsight dashboard. Paid XpertRank includes high speed cloud hosting on websites SEOXpert builds.
 - [SEO services in Malaysia](${site.url}/seo-services-malaysia/): XpertRank as our expert SEO service: keyword research and weekly tracking, on page and technical SEO, new blog posts every month, AI search (LLM) optimisation and active checks every few days, for any website, done by founder-led SEO experts in house, with a money-back promise on websites built by SEOXpert.
 - [AI SEO services in Malaysia](${site.url}/ai-seo-services-malaysia/): AI SEO (generative engine optimisation) as part of every XpertRank plan: answer first content, structured data, an AI ranking file, and monthly checks of what ChatGPT, Gemini, Perplexity and Google AI Overviews say about a business. No promise that an AI tool will name it.
 - [SEO packages in Malaysia](${site.url}/seo-packages-malaysia/): How much an SEO package costs in Malaysia: the four XpertRank SEO packages with their published monthly and yearly prices, the target keywords in each, a comparison of what each includes, the prices for websites built elsewhere, and what a good SEO package should include.

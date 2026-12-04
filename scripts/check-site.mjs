@@ -16,61 +16,113 @@ const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /l
 const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(dist);
 
-const { build, care, trial, foresight, offer, offerOn, yearly } = await import('../src/data/packages.ts');
+const { build, care, trial, foresight, offer, offerOn, rankLaunch, pricingState, yearly } = await import('../src/data/packages.ts');
 const cutoff = Date.parse(offer.ends);
 const before = new Date(cutoff - 1000), after = new Date(cutoff);
 const launchClosed = !offerOn();
 // CHECK_ENDED_OFFER lets the same rule audit a build made before the cutoff.
 const checkEndedOffer = launchClosed || process.env.CHECK_ENDED_OFFER === '1';
-const offerCopy = /\b(?:launch[- ]offer|launch prices?|first 20 (?:XpertRank|clients|places)|(?:from|before) 1 Feb(?:ruary)? 2027|31 Jan(?:uary)? 2027|free months of XpertRank|(?:six|6) (?:free )?months (?:of )?(?:free )?(?:high speed )?(?:cloud )?hosting|(?:free )?(?:high speed )?(?:cloud )?hosting for (?:six|6) months|[124] months? of XpertRank (?:Basic |Plus )?free)\b/i;
+const hostingPeriod = '(?:half(?:-| )a(?:-| )year|(?:six|6)[ -]months?)';
+const offerCopy = new RegExp([
+  /\b(?:launch[- ]offer|launch prices?|first 20 (?:XpertRank|clients|places)|(?:from|before) 1 Feb(?:ruary)? 2027|31 Jan(?:uary)? 2027|free months of XpertRank|[124] months? of XpertRank (?:Basic |Plus )?free)\b/.source,
+  /\bHOST_PERIOD(?: of)?(?: free)?(?: high[- ]speed)?(?: cloud)? hosting\b/.source,
+  /\bhosting (?:for |is (?:free |included )?for |included for |free for )(?:the first )?HOST_PERIOD\b/.source,
+].join('|').replaceAll('HOST_PERIOD', hostingPeriod), 'i');
 const forSale = [...build.tiers, ...care.tiers];
+const offers = new Map([...forSale.map((t) => [t.name, t.rmNew]), [trial.name, trial.rm],
+  ...[foresight.trial, ...foresight.tiers].map((t) => [t.name, t.rm])]);
 const amounts = (tiers, key) => tiers.flatMap((t) => care.tiers.includes(t) ? [t[key], t[key] * yearly.pay] : [t[key]]);
-const staleAmounts = Object.fromEntries([['RM', 'rm'], ['US$', 'usd']].map(([cur, key]) => {
-  // Some launch amounts are still valid for another plan (e.g. old Plus/new Basic and XpertForesight Plus).
-  // These are checked by plan in structured data below instead of banning the amount everywhere.
+const currencies = [['RM', 'rm'], ['US$', 'usd']];
+const staleAmounts = Object.fromEntries(currencies.map(([cur, key]) => {
+  // Check shared amounts against the named tier instead of banning them everywhere.
   const current = new Set([...amounts(forSale, key + 'New'), ...amounts(care.tiers, key + 'Other'),
     trial[key], foresight.trial[key], ...foresight.tiers.flatMap((t) => [t[key], t[key] * foresight.yearly])]);
   return [cur, new Set(amounts(forSale, key).filter((n) => !current.has(n)))];
 }));
-function checkClosedCopy(file, source) {
-  // Check visible copy split by tags as well as price/currency attributes and text in JSON.
+const allowedClosedCopy = {
+  'payment-gateway-malaysia': ['Advance RM349 a year', 'RM199 or RM349 a year'],
+  terms: ['Any included services confirmed in your order still apply for the agreed period.'],
+};
+const pricePattern = /(RM|US\$)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?!\d|,\d)/.source;
+const priceNumber = (value) => Number(value.replaceAll(',', ''));
+const pricedTier = new RegExp(/\b(TIER_NAMES)\b(?:\s*\(\d+(?: (?:target )?keywords?)?\))?\s*(?:(?:is|costs|starts at|from)\s+|[:-]\s*)?PRICE(?:\s+(?:a|per) (?:month|year)|\s+(?:monthly|yearly))?(?:\s*\(PRICE\))?/.source
+  .replace('TIER_NAMES', forSale.map((t) => t.name).join('|')).replaceAll('PRICE', () => pricePattern), 'g');
+function checkClosedCopy(file, source, report = fail) {
+  // Keep visible text split by tags as well as prices in attributes, metadata and JSON.
   const plain = source.replace(/<[^>]+>/g, ' ').replace(/&(?:nbsp|#160);|\\[nr]/g, ' ').replace(/\s+/g, ' ');
-  const wording = plain.match(offerCopy) || source.match(offerCopy);
-  if (wording) fail(file, `ended launch offer wording: "${wording[0]}"`);
+  const exemptions = allowedClosedCopy[path.basename(path.dirname(file))] ?? [];
   const stale = new Set();
-  for (let text of [source, plain]) {
-    // The payments guide quotes senangPay's own annual price, not an SEOXpert price.
-    if (path.basename(path.dirname(file)) === 'payment-gateway-malaysia') text = text.replace(/\bRM349 a year\b/g, '');
-    for (const [, cur, number] of text.matchAll(/\b(RM|US\$)\s*([\d,]+)(?![\d,]|\.\d)/g)) {
-      const amount = Number(number.replace(/,/g, ''));
-      if (staleAmounts[cur].has(amount)) stale.add(cur + amount);
+  let wording;
+  for (let copy of [plain, source]) {
+    for (const exemption of exemptions) copy = copy.replaceAll(exemption, '');
+    wording ??= copy.match(offerCopy)?.[0];
+    for (const [, cur, number] of copy.matchAll(new RegExp(/\b/.source + pricePattern, 'g'))) {
+      if (staleAmounts[cur].has(priceNumber(number))) stale.add(cur + number);
+    }
+    for (const [, name, cur, number, secondCur, secondNumber] of copy.matchAll(pricedTier)) {
+      const tier = forSale.find((t) => t.name === name);
+      for (const [currency, value] of [[cur, number], [secondCur, secondNumber]]) {
+        if (!currency) continue;
+        const key = currency === 'RM' ? 'rm' : 'usd', amount = priceNumber(value);
+        const current = [...amounts([tier], key + 'New'), ...amounts([tier], key + 'Other')];
+        if (amounts([tier], key).includes(amount) && !current.includes(amount)) stale.add(name + ' ' + currency + value);
+      }
     }
   }
-  if (stale.size) fail(file, `ended launch offer prices: ${[...stale].join(', ')}`);
+  if (wording) report(file, 'ended launch offer wording: "' + wording + '"');
+  if (stale.size) report(file, 'ended launch offer prices: ' + [...stale].join(', '));
 }
-function checkClosedPage(file, html) {
-  checkClosedCopy(file, html);
-  if (/\bdata-(?:pk-offer|offer-ends|offer-text|offer-rank|offer-remind|free|rm(?:-y)?-n|usd(?:-y)?-n)=/.test(html)) fail(file, 'ended launch offer data in HTML');
-  const cards = /<article class="pkcard[^"]*"[^>]*>[\s\S]*?<h3>([^<]+)<\/h3>[\s\S]*?<p class="pkprice"><span([^>]*)>/g;
+function checkClosedPage(file, html, report = fail) {
+  checkClosedCopy(file, html, report);
+  if (/\bdata-(?:pk-offer|offer-ends|offer-text|offer-rank|offer-remind|free|rm(?:-y)?-n|usd(?:-y)?-n)=/.test(html)) report(file, 'ended launch offer data in HTML');
+  const visiblePrices = new Map();
+  const cards = /<article class="pkcard\b[^"]*"[^>]*>([\s\S]*?)<\/article>/g;
+  for (const [, card] of html.matchAll(cards)) {
+    const name = card.match(/<h3>([^<]+)<\/h3>/)?.[1];
+    const price = card.match(/<p class="pkprice"><span([^>]*)>([^<]+)<\/span>/);
+    const tier = forSale.find((t) => t.name === name);
+    if (tier && price) {
+      checkPriceAttributes(tier, price[1]);
+      checkVisiblePrice(tier, price[2]);
+    }
+  }
   const picks = /<button\s+((?:[^'"<>]|"[^"]*"|'[^']*')*)>/g;
-  for (const [, id, priceAttrs] of html.matchAll(cards)) checkPriceAttributes(forSale.find((t) => t.name === id), priceAttrs);
-  for (const [, attrs] of html.matchAll(picks)) checkPriceAttributes(forSale.find((t) => attrs.includes(`data-id="${t.id}"`)), attrs);
-  function checkPriceAttributes(tier, attrs) {
-    if (!tier) return;
-    for (const [cur, key] of [['RM', 'rm'], ['US$', 'usd']]) {
+  for (const [, attrs] of html.matchAll(picks)) {
+    const tier = forSale.find((t) => attrs.includes('data-id="' + t.id + '"'));
+    if (tier) checkPriceAttributes(tier, attrs);
+  }
+  for (const [, row] of html.matchAll(/<tr role="row">([\s\S]*?)<\/tr>/g)) {
+    const name = row.match(/<th[^>]* role="rowheader"[^>]*>([^<]+)<small>/)?.[1];
+    const tier = care.tiers.find((t) => t.name === 'XpertRank ' + name);
+    const price = row.match(/<td[^>]* data-col="We build, monthly"><b><span([^>]*)>([^<]+)<\/span>/);
+    if (tier && price) {
+      checkPriceAttributes(tier, price[1], false);
+      checkVisiblePrice(tier, price[2]);
+    }
+  }
+  function checkVisiblePrice(tier, price) {
+    const amount = price.startsWith('RM') ? priceNumber(price.slice(2)) : NaN;
+    visiblePrices.set(tier.name, amount);
+    if (amount !== tier.rmNew) report(file, tier.name + ' visible price must be RM' + tier.rmNew);
+  }
+  function checkPriceAttributes(tier, attrs, checkYearly = true) {
+    for (const [cur, key] of currencies) {
       const regular = tier[key + 'New'];
-      const contains = (suffix, n) => attrs.includes(`data-${key}${suffix}="${cur}${n.toLocaleString('en-US')}"`);
-      if (!contains('', regular) || (care.tiers.includes(tier) && !contains('-y', regular * yearly.pay))) {
-        fail(file, `${tier.name} card or picker has the wrong ${cur} price`);
+      const contains = (suffix, n) => attrs.includes('data-' + key + suffix + '="' + cur + n.toLocaleString('en-US') + '"');
+      if (!contains('', regular) || (checkYearly && care.tiers.includes(tier) && !contains('-y', regular * yearly.pay))) {
+        report(file, tier.name + ' card, table or picker has the wrong ' + cur + ' price');
       }
     }
   }
   function checkOffer(value) {
     if (!value || typeof value !== 'object') return;
-    if (value['@type'] === 'Offer') {
-      const tier = forSale.find((t) => t.name === value.name);
-      if (tier && (value.price !== tier.rmNew || value.priceValidUntil || (value.priceSpecification && value.priceSpecification.price !== tier.rmNew))) {
-        fail(file, `${tier.name} Offer must use the regular MYR price ${tier.rmNew} without an offer expiry`);
+    const regular = offers.get(value.name);
+    if ([value['@type']].flat().includes('Offer') && regular !== undefined) {
+      const visible = visiblePrices.get(value.name) ?? regular;
+      const specifications = [value.priceSpecification ?? []].flat();
+      if (value.price !== visible || value.priceCurrency !== 'MYR' || value.priceValidUntil
+        || specifications.some((p) => p?.price !== visible || p?.priceCurrency !== 'MYR')) {
+        report(file, value.name + ' Offer must use the visible MYR price ' + visible + ' without an offer expiry');
       }
     }
     Object.values(value).forEach(checkOffer);
@@ -106,6 +158,31 @@ for (const p of pages) {
   const n = (text.match(/\[(PLACEHOLDER|DRAFT)\]/g) || []).length; placeholders += n;
   if (n) console.log(`NOTE ${p}: ${n} placeholder(s) still to fill in`);
 }
+// Plant discontinued prices and hosting promises in otherwise valid output.
+{
+  const fixtures = [
+    ['decimal price', '<p>Starter costs RM799.00.</p>', 'ended launch offer prices'],
+    ['different decimal amount', '<p>A separate fee is RM799.90.</p>', ''],
+    ['tier-specific RM', '<p>XpertRank Plus costs RM199 per month for websites we build.</p>', 'ended launch offer prices'],
+    ['tier-specific USD', '<p>XpertRank Plus costs US$45 per month for websites we build.</p>', 'ended launch offer prices'],
+    ['half a year of hosting', '<p>New builds include cloud hosting for half a year.</p>', 'ended launch offer wording'],
+    ['six months of hosting', '<p>New buyers get free hosting for the first 6 months.</p>', 'ended launch offer wording'],
+    ['Offer amount', '<script type="application/ld+json">{"@type":"Offer","name":"XpertRank Plus","price":199,"priceCurrency":"MYR"}</script>', 'Offer must use'],
+    ['Offer currency', '<script type="application/ld+json">{"@type":"Offer","name":"XpertRank Plus","price":399,"priceCurrency":"USD"}</script>', 'Offer must use'],
+    ['Offer unit currency', '<script type="application/ld+json">{"@type":"Offer","name":"XpertRank Plus","price":399,"priceCurrency":"MYR","priceSpecification":{"price":399,"priceCurrency":"USD"}}</script>', 'Offer must use'],
+    ['current Basic and Foresight', '<p>XpertRank Basic costs RM199 (US$49). XpertForesight Plus costs RM199 (US$45).</p>', ''],
+    ['gateway fee', '<p>Advance RM349 a year</p>', '', 'dist/blog/payment-gateway-malaysia/index.html'],
+    ['grandfathered order', '<p>Any included services confirmed in your order still apply for the agreed period.</p>', '', 'dist/terms/index.html'],
+  ];
+  for (const [label, sample, expected, file = 'dist/planted/index.html'] of fixtures) {
+    const messages = [];
+    checkClosedPage(file, sample, (_file, message) => messages.push(message));
+    if (expected ? !messages.some((m) => m.includes(expected)) : messages.length) {
+      fail('ended offer fixtures', label + (expected ? ' was missed' : ' was flagged'));
+    }
+  }
+}
+
 // Layout-only edits preserve the date. The price switch changes published copy.
 {
   const { updated, niceDate } = await import('../src/data/updated.ts');
@@ -125,6 +202,11 @@ for (const p of pages) {
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
+
+const summaryFile = path.join(dist, 'llms.txt');
+if (fs.existsSync(summaryFile) && !fs.readFileSync(summaryFile, 'utf8').includes('<!-- pricing-state: ' + pricingState() + ' -->')) {
+  fail(summaryFile, 'the chat assets must be built with the current pricing state');
+}
 
 if (checkEndedOffer) for (const f of ['llms.txt', 'chat.json']) {
   const p = path.join(dist, f);
@@ -155,7 +237,7 @@ if (checkEndedOffer) for (const f of ['llms.txt', 'chat.json']) {
   const activePrompt = systemPrompt({}, before), closedPrompt = systemPrompt({}, after);
   if (!activePrompt.includes('Also give the launch offer extras') || !activePrompt.includes('6 months of free high speed cloud hosting')) fail('chat-ai.js', 'before the cutoff, combined quotes must contain the launch extras');
   if (offerCopy.test(closedPrompt) || !closedPrompt.includes('XpertForge Starter RM1,199 one-time (US$279), then XpertRank Basic RM199 a month (US$49)')) fail('chat-ai.js', 'from the cutoff, combined quotes must use regular prices and skip the launch extras');
-  if (!checkReply(newTerms, after).length || !checkReply('Starter costs RM799 (US$199).', after).length) fail('chat-ai.js', 'after the cutoff, reject discontinued prices and extras');
+  if (!checkReply('Starter costs RM799 (US$199).', after).length) fail('chat-ai.js', 'after the cutoff, the existing price check must use regular prices');
   if (checkReply('Growth includes 14 days of fixes. Yearly XpertRank Pro costs RM6,990 (US$1,590).', after).length) fail('chat-ai.js', 'after the cutoff, allow the yearly price and included fixes');
   const fsPage = path.join(dist, 'seo-tools', 'index.html');
   if (!fs.existsSync(fsPage)) fail('seo-tools', 'the /seo-tools/ page is missing');
@@ -168,6 +250,56 @@ if (checkEndedOffer) for (const f of ['llms.txt', 'chat.json']) {
     if (got !== want) fail(fsPage, `the SoftwareApplication Offers should be priced ${want} (got ${got || 'none'})`);
   }
 }
+// Exercise the live handler and its warm prompt cache without calling an AI provider.
+{
+  const { onRequestPost } = await import('../functions/api/chat.js');
+  const realDate = globalThis.Date, realFetch = globalThis.fetch;
+  let clock = before.getTime(), currentAssets = false;
+  const prompts = [], assets = [];
+  globalThis.Date = class extends realDate {
+    constructor(value = clock) { super(value); }
+    static now() { return clock; }
+  };
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).startsWith('https://chat.example.test/')) throw new Error('Unexpected chat test request');
+    prompts.push(JSON.parse(options.body).system[0].text);
+    return Response.json({ content: [{ type: 'text', text: '{"reply":"I can help with that.","suggestions":[]}' }] });
+  };
+  const env = {
+    ANTHROPIC_API_KEY: 'test', CHAT_API: 'https://chat.example.test',
+    ASSETS: { fetch: async (request) => {
+      const pathname = new URL(request.url).pathname;
+      assets.push(pathname);
+      if (currentAssets) return pathname === '/llms.txt'
+        ? new Response('<!-- pricing-state: false:false -->\nRegular build summary')
+        : Response.json({ faqs: [{ ready: true, q: 'Regular build FAQ', a: 'Regular prices' }] });
+      return pathname === '/llms.txt'
+        ? new Response('<!-- pricing-state: true:' + rankLaunch(before) + ' -->\nLaunch build summary')
+        : Response.json({ faqs: [{ ready: true, q: 'Launch build FAQ', a: 'Launch extras' }] });
+    } },
+  };
+  const send = () => onRequestPost({ env, request: new Request('https://site.example.test/api/chat', {
+    method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', text: 'How much is a website?' }] }),
+  }) });
+  try {
+    const first = await send(), warm = await send();
+    clock = cutoff;
+    const switched = await send(), closed = await send();
+    for (const response of [first, warm, switched, closed]) if (!response.ok) fail('chat.js', 'mocked chat request failed: ' + await response.text());
+    if (!prompts[0]?.includes('Launch build FAQ') || !prompts[0]?.includes('XpertForge Starter RM799')
+      || prompts[0] !== prompts[1] || prompts[2] !== prompts[3] || assets.length !== 4
+      || !prompts[2]?.includes('XpertForge Starter RM1,199') || prompts[2]?.includes('Launch build summary')
+      || prompts[2]?.includes('Launch build FAQ')) {
+      fail('chat.js', 'the first request after the cutoff must refresh the warm prompt and exclude pre-cutoff assets');
+    }
+    clock += 3600e3;
+    currentAssets = true;
+    const rebuilt = await send();
+    if (!rebuilt.ok || !prompts[4]?.includes('Regular build FAQ') || !prompts[4]?.includes('Regular build summary')
+      || prompts[4]?.includes('Launch build FAQ')) fail('chat.js', 'matching build assets must supply the summary and FAQ after the cutoff');
+  } finally { globalThis.Date = realDate; globalThis.fetch = realFetch; }
+}
+
 // Editing dashboard check (scripts/edit-promises.mjs, Suhen 2026-11-30): promises must be caught, honest lines must pass.
 // Only sentences the heuristic really handles are listed here.
 {

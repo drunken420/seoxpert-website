@@ -48,7 +48,7 @@ export function priceFacts(now = new Date()) {
   lines.push(`Pay XpertForesight yearly: 12 months for the price of ${f.yearly}. Sign up and pay online at ${f.join} (write it as plain text, not a link). XpertForesight has NO money-back promise. Paid XpertForesight plans are SUBSCRIPTIONS that renew automatically every month (or year) until cancelled; the trial is one payment and does not renew. Cancelling: ${terms.fsCancel} Say only that; never describe a refund policy or anything more about cancelling: say a real person will answer by email.`);
 
   lines.push('', 'XPERTRANK, OUR EXPERT SEO SERVICE (monthly). It is how we grow a website after launch, so we recommend it with every website we build; it also works on websites built elsewhere. The main difference between the plans is the number of target keywords we optimise for Google and AI search (LLM) and track weekly.');
-  lines.push(`Price for websites WE build (includes free high speed cloud hosting and the money-back promise)${rl ? `; launch prices for the first ${rankFirst} XpertRank clients only (after them, the regular price)` : ''}:`);
+  lines.push(`Price for websites WE build (these paid XpertRank plans include high speed cloud hosting and the money-back promise)${rl ? `; launch prices for the first ${rankFirst} XpertRank clients only (after them, the regular price)` : ''}:`);
   for (const t of care.tiers) lines.push(`- ${t.name} (${t.for}, ${t.kw} target keywords): ${both(t)} a month${rl ? `, after the offer ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')})` : ''}. ${t.short}.${t.locked ? ` Not included: ${t.locked.join('; ')}.` : ''}`);
   lines.push('Price for websites built ELSEWHERE ("I already have a website"; no hosting or money-back promise):');
   for (const t of care.tiers) lines.push(`- ${t.name} (${t.kw} target keywords): ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')}).`);
@@ -73,7 +73,7 @@ export function priceFacts(now = new Date()) {
     const freePlan = (b.free.match(/XpertRank (\w+)/) || [])[1];
     lines.push(`- ${t.kw} keywords -> ${b.name} ${p(b, 'RM')} one-time (${p(b, 'USD')}), then ${t.name} ${p(t, 'RM')} a month (${p(t, 'USD')}) after launch. Upfront: ${p(b, 'RM')}.${on ? ` Launch offer extras with the build: ${b.free}.${freePlan && !t.name.endsWith(freePlan) ? ` (The free months are of XpertRank ${freePlan}; our team confirms how they apply when you start on ${t.name}.)` : ''}` : ''}`);
   });
-  lines.push('READY QUOTES for "XpertRank on my own website" (built elsewhere): ' + care.tiers.map((t) => `${t.kw} keywords -> ${t.name} ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')})`).join('; ') + '. No free hosting or money-back promise. Or rebuild with us to get the lower price, free hosting and the promise.');
+  lines.push('READY QUOTES for "XpertRank on my own website" (built elsewhere): ' + care.tiers.map((t) => `${t.kw} keywords -> ${t.name} ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')})`).join('; ') + '. No free hosting or money-back promise. On websites we build, paid XpertRank comes with the lower price, high speed cloud hosting and the promise.');
 
   if (on) lines.push('', `LAUNCH OFFER (until ${offer.endsText}): ${offer.text} ${offer.months}${rl ? ` ${offer.rank}` : ''} Say "free months of XpertRank", never that XpertRank is free for a year. The free hosting is ${hostMonths} months (never a year), only for websites we build, never for websites built elsewhere or the Trial.`);
   return lines.join('\n');
@@ -137,9 +137,6 @@ export function checkReply(text, at = new Date()) {
   // Launch offer terms (Suhen 2026-11-20): free hosting is 6 months (was 1 year), free fixes 14 days (was 30).
   if (/\b(1|one|a)\s+(full\s+)?year\s+(of\s+)?free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting|free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting\s+for\s+(a|1|one)\s+(full\s+)?year|\b12\s+months\s+of\s+free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting/i.test(t)) out.push(buyerHosting(at));
   if (/\b(30|thirty)[\s-]+days?\s+of\s+free\s+fix|free\s+fix(es)?\s+for\s+(30|thirty)\s+days/i.test(t)) out.push(`Free fixes after launch last ${fixDays} days, not 30.`);
-  if (!offerOn(at) && /\b(?:free months of XpertRank|(?:one|two|four|[124]) months? of (?:free )?XpertRank(?: (?:Basic|Plus))?(?: free)?|(?:six|6) months (?:of )?(?:free )?(?:high[- ]speed )?(?:cloud )?hosting|hosting for (?:six|6) months)\b/i.test(t)) {
-    out.push(buyerHosting(at));
-  }
   return [...new Set(out)];
 }
 
@@ -172,10 +169,10 @@ Office, meetings, calls, timelines or how the team works day to day: only say wh
 
 QUOTING PRICES (most visitors ask this; get it exactly right)
 - Find what they want: a new or rebuilt website (XpertForge), SEO every month (XpertRank), or both. "Rebuild", "redo" or "new website" means XpertForge. A number of keywords means XpertRank: use WHICH XPERTRANK PLAN FOR HOW MANY KEYWORDS.
-- Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price and the plan's monthly price after the website goes live.${offerOn(at) ? ` Also give the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting).` : ` Explain that free hosting comes with paid XpertRank and that the build includes ${fixDays} days of fixes.`} Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
+- Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price and the plan's monthly price after the website goes live.${offerOn(at) ? ` Also give the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting).` : ` Explain that paid XpertRank includes high speed cloud hosting on websites we build and that the build includes ${fixDays} days of fixes.`} Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
 - A build's size is always its TOTAL pages with the split, for example "15 pages in total (10 website pages + 5 blog posts)".
 - XpertRank is our expert SEO service that grows the website after launch. Recommend it with a website we build; never call it "separate" or "just an add-on".
-- Website built elsewhere: use the built-elsewhere prices with no free hosting or money-back promise. You may say that rebuilding with us gets the lower XpertRank price, free hosting and the promise.${offerOn(at) ? '\n- Add one short line with the regular price after the offer only if it helps.' : ''}
+- Website built elsewhere: use the built-elsewhere prices with no free hosting or money-back promise. You may say that paid XpertRank on a website we build includes the lower price, high speed cloud hosting and the promise.${offerOn(at) ? '\n- Add one short line with the regular price after the offer only if it helps.' : ''}
 - End with one next step: [start a new website](/contact/?need=website), [website and SEO](/contact/?need=both), [SEO for my website](/contact/?need=seo), or leave an email here.
 
 LINKS (use Markdown links, only these site paths)

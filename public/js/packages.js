@@ -8,20 +8,35 @@
   var key = function () { return cur === 'USD' ? 'usd' : 'rm'; };
   var bill = 'month'; // XpertRank: pay monthly, or yearly with 2 months free
 
-  // Let a cached page catch up to the server's cutoff before the next rebuild.
-  // After the offer, the new price (kept under the launch price) takes its place, until the site is next rebuilt.
-  all('.pkwas[data-pk-offer]').forEach(function (el) { var end = Date.parse(el.getAttribute('data-pk-offer')); if (Date.now() < end) return;
-    var n = el.querySelector('span[data-rm]'), p = el.parentNode.querySelector('.pkprice span[data-rm]'); if (!n || !p) return;
-    ['data-rm', 'data-usd', 'data-rm-y', 'data-usd-y'].forEach(function (a) { if (n.hasAttribute(a)) p.setAttribute(a, n.getAttribute(a)); }); p.textContent = n.textContent;
-    var y = el.parentNode.querySelector('.pkyear .m span[data-rm]');
-    if (y && n.hasAttribute('data-rm-y')) {
-      y.setAttribute('data-rm', n.getAttribute('data-rm-y'));
-      y.setAttribute('data-usd', n.getAttribute('data-usd-y'));
-    }
-    n.removeAttribute('data-rm');
-  });
-  all('[data-pk-offer]').forEach(function (el) { var end = Date.parse(el.getAttribute('data-pk-offer')), left = Math.ceil((end - Date.now()) / 864e5); if (left <= 0) { el.hidden = true; return; }
-    var tag = el.querySelector('[data-pk-left]'); if (tag) { tag.textContent = left === 1 ? 'Last day' : left + ' days left'; tag.hidden = false; } });
+  // Only launch-era markup has offer rows. Once hidden, they cannot be reopened by a clock rollback.
+  var offerRows = all('[data-pk-offer]');
+  function refreshOfferRows() {
+    var now = Date.now();
+    offerRows.forEach(function (el) {
+      var end = Date.parse(el.getAttribute('data-pk-offer'));
+      if (el.hidden || !Number.isFinite(end)) return;
+      if (now < end) {
+        var tag = el.querySelector('[data-pk-left]'), left = Math.ceil((end - now) / 864e5);
+        if (tag) { tag.textContent = left === 1 ? 'Last day' : left + ' days left'; tag.hidden = false; }
+        return;
+      }
+      var n = el.classList.contains('pkwas') && el.querySelector('span[data-rm]');
+      var p = n && el.parentNode.querySelector('.pkprice span[data-rm]');
+      if (p) {
+        ['data-rm', 'data-usd', 'data-rm-y', 'data-usd-y'].forEach(function (a) {
+          if (n.hasAttribute(a)) p.setAttribute(a, n.getAttribute(a));
+        });
+        p.textContent = p.getAttribute('data-' + key() + (bill === 'year' && p.hasAttribute('data-rm-y') ? '-y' : ''));
+        var y = el.parentNode.querySelector('.pkyear .m span[data-rm]');
+        if (y && n.hasAttribute('data-rm-y')) {
+          y.setAttribute('data-rm', n.getAttribute('data-rm-y'));
+          y.setAttribute('data-usd', n.getAttribute('data-usd-y'));
+          y.textContent = y.getAttribute('data-' + key());
+        }
+      }
+      el.hidden = true;
+    });
+  }
 
   // Build / XpertRank switch (cards)
   all('[data-pk]').forEach(function (pk) {
@@ -36,9 +51,22 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
+  // The build only emits a deadline on launch-era markup. Once closed, the picker stays closed.
   var offerEnd = box && Date.parse(box.dataset.offerEnds);
-  if (offerEnd && Date.now() >= offerEnd) {
-    all('.pkpick button[data-rm-n]', box).forEach(function (b) { ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (a) { var v = b.getAttribute('data-' + a + '-n'); if (!v) return; b.setAttribute('data-' + a, v); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.setAttribute('data-' + a, v); }); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.textContent = sp.getAttribute('data-rm'); });
+  var live = Number.isFinite(offerEnd);
+  function closeExpiredOffer() {
+    if (!live || Date.now() < offerEnd) return;
+    live = false;
+    all('.pkpick button[data-rm-n]', box).forEach(function (b) {
+      var sp = b.querySelector(':scope > span[data-rm]');
+      ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (a) {
+        var v = b.getAttribute('data-' + a + '-n');
+        if (!v) return;
+        b.setAttribute('data-' + a, v);
+        if (sp) sp.setAttribute('data-' + a, v);
+      });
+      if (sp) sp.textContent = sp.getAttribute('data-' + key());
+    });
     all('.pkn', box).forEach(function (el) { el.remove(); });
     all('.pkpick button[data-free]', box).forEach(function (b) { b.removeAttribute('data-free'); }); // the summary's "Launch offer" row ends with the offer
   }
@@ -50,7 +78,9 @@
   function chosen(set) { return box.querySelector('[data-pick-set="' + set + '"] button[data-i="' + sel[set] + '"]'); }
   function plain(h) { return h.replace(/<[^>]+>/g, ''); }
   function draw() {
+    refreshOfferRows();
     if (!box) return;
+    closeExpiredOffer();
     /* a care plan can be as big as the website, not bigger: Starter takes Basic, Business takes Basic or Plus, Growth takes any (Pro or Elite too) */
     var own = isOwn(), cap = capFor(sel.build);
     if (sel.care > cap) sel.care = cap;
@@ -63,10 +93,10 @@
     var yr = bill === 'year', per = yr ? 'a year' : 'a month';
     var bp = b.dataset[k], cp = c ? c.dataset[(yr ? k + 'Y' : k) + (own ? 'O' : '')] : '';
     sum('bn').textContent = own ? 'Your own website' : b.dataset.name + ' website'; sum('bp').innerHTML = own ? '' : bp;
-    var live = Date.now() < offerEnd, lt = sum('later');
+    var lt = sum('later');
     if (lt) { lt.hidden = !live || own; if (live && !own) lt.innerHTML = 'Launch prices until ' + box.dataset.offerText + '.' + (c && box.dataset.offerRank ? ' ' + box.dataset.offerRank : '') + ' After the offer: ' + b.dataset[k + 'N'] + (c && c.dataset[(yr ? k + 'YN' : k + 'N')] ? ' and ' + c.dataset[(yr ? k + 'YN' : k + 'N')] + ' ' + per : '') + '.'; }
     sum('cn').innerHTML = c ? c.dataset.name + (c.dataset.kw ? '<em class="pksumkw">' + c.dataset.kw + ' target keywords</em>' : '') : 'No SEO plan'; /* keywords = the main difference (Suhen 2026-11-16) */ sum('cp').innerHTML = c ? cp + ' <small>' + per + '</small>' : (cur === 'USD' ? '$0' : 'RM0');
-    var rows = (live && b.dataset.free ? ['<b>Launch offer:</b> ' + b.dataset.free] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(own ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && !own && !live ? [box.dataset.hosting + ' with your paid XpertRank plan'] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
+    var rows = (live && b.dataset.free ? ['<b>Launch offer:</b> ' + b.dataset.free] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(own ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && !own && !live ? [box.dataset.hosting] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
     // How it is paid (Suhen 2026-11-20: "its a subscription not a one time payment"): the website once, XpertRank renews until cancelled.
     var tm = sum('terms');
     if (tm) {

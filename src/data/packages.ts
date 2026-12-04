@@ -39,6 +39,8 @@ export const offerOn = (at = new Date()) => at.getTime() < cutoff;
 /** XpertRank launch prices still on: the offer runs AND fewer than 20 XpertRank clients have joined (`rankFull`). Use this, never
     offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
 export const rankLaunch = (at?: Date) => offerOn(at) && !rankFull;
+/** Shared by the build assets and the chat prompt cache. */
+export const pricingState = (at = new Date()) => `${offerOn(at)}:${rankLaunch(at)}`;
 /** Is the launch price on for this tier? XpertRank tiers (the ones with a built-elsewhere price) follow rankLaunch(), the rest offerOn(). */
 export const launchOn = (t: { rmOther?: number }, at?: Date) => (t.rmOther != null ? rankLaunch(at) : offerOn(at));
 /** " (launch price for our first 20 XpertRank clients)" after an XpertRank price for websites we build, while those launch prices run (Suhen 2026-11-20). */
