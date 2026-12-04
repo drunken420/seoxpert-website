@@ -1,15 +1,15 @@
 // Packages and prices, in one place. Every page that shows a price reads it from here.
 // Prices come from Suhen (2026-11). Never change a number here without asking.
-export interface Tier { id: string; name: string; rm: number; usd: number; /** price from 1 February 2027 (Suhen picked the moderate rise, 2026-11-12) */ rmNew: number; usdNew: number; for: string; rows: string[]; short: string; free?: string; /** why this one is worth it over the package below */ up?: string; /** what only bigger plans have, shown greyed with a lock (Suhen 2026-11-15) */ locked?: string[]; /** the smallest care plan says what every plan starts with, in the same slot (2026-11-16) */ start?: string; hot?: boolean; /** XpertRank target keywords, the main difference between the plans (Suhen 2026-11-16); keep matching lib/plans.js in xpertinsight */ kw?: number; /** XpertRank for a website built elsewhere: monthly price, no launch price (Suhen 2026-11-15) */ rmOther?: number; usdOther?: number; /** how long a build usually takes (Suhen 2026-11-19, usual times, not a promise) */ time?: string }
+export interface Tier { id: string; name: string; rm: number; usd: number; /** regular price after the launch offer (Suhen picked the moderate rise, 2026-11-12) */ rmNew: number; usdNew: number; for: string; rows: string[]; short: string; free?: string; /** why this one is worth it over the package below */ up?: string; /** what only bigger plans have, shown greyed with a lock (Suhen 2026-11-15) */ locked?: string[]; /** the smallest care plan says what every plan starts with, in the same slot (2026-11-16) */ start?: string; hot?: boolean; /** XpertRank target keywords, the main difference between the plans (Suhen 2026-11-16); keep matching lib/plans.js in xpertinsight */ kw?: number; /** XpertRank for a website built elsewhere: monthly price, no launch price (Suhen 2026-11-15) */ rmOther?: number; usdOther?: number; /** how long a build usually takes (Suhen 2026-11-19, usual times, not a promise) */ time?: string }
 
 
-/** Launch offer terms (Suhen 2026-11-20; prices unchanged):
+/** Historical launch offer terms (Suhen 2026-11-20; apply to eligible orders created before the cutoff):
     - free high speed cloud hosting for 6 MONTHS (was 1 year), ONLY for websites we build (never websites built elsewhere, never the Trial);
     - after those months, hosting stays free only while the client keeps a paid XpertRank plan; without one we hand the website over to the
       hosting of their choice (at their own cost) and guide them; stopping XpertRank DURING the 6 months keeps the hosting until they end;
     - free fixes after launch: 14 DAYS (was 30);
     - the XpertRank launch price is for our FIRST 20 XpertRank clients only (and only until the offer ends); after 20 clients the later
-      price (rmNew/usdNew) applies, even before 1 February 2027;
+      price (rmNew/usdNew) applies even while the build offer runs;
     - the free XpertRank months with each build are unchanged, billed "option A": the free months come first, then the client chooses to
       continue (nothing is charged unless they do); we remind them 14 days and 3 days before, and on the day the free months end. */
 export const hostMonths = 6;
@@ -17,33 +17,43 @@ export const fixDays = 14;
 export const rankFirst = 20;
 /** Set to true on the day our 20th XpertRank client (on a website we build) joins (Suhen 2026-11-20). From the next build, every
     XpertRank price on the website, the plan picker, the FAQ, llms.txt, the chat facts and the Offer structured data is the later
-    price (rmNew/usdNew), even before 1 February 2027. Build prices keep their launch price until the offer ends. No price changes here. */
+    price (rmNew/usdNew). Build prices keep their launch price until the offer ends. No price changes here. */
 export const rankFull = false;
-/** Launch offer: free months of XpertRank (Starter 1, Business 2, Growth 4; Suhen 2026-11-15) and 6 months of free hosting with every website we build, until this date (inclusive). */
-export const offer = { ends: '2027-01-31', endsText: '31 January 2027', title: 'Free months of XpertRank with every website we build.', text: `Every website we build gets ${hostMonths} months of free high speed cloud hosting from launch. Starter also gets 1 month of XpertRank Basic free, Business 2 months of XpertRank Basic and Growth 4 months of XpertRank Plus.`,
+// Suhen, 2026-12-04: end the offer after JK Malatang signs up. The manager sets the exact MYT minute before merging.
+export const launchEndsAt = '2026-12-04T00:00:00+08:00';
+const scheduledEnd = Date.parse('2027-02-01T00:00:00+08:00');
+const cutoff = Math.min(Date.parse(launchEndsAt), scheduledEnd);
+const endsText = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Kuala_Lumpur',
+}).format(cutoff) + ' MYT';
+const lastOfferDate = new Date(cutoff - 1 + 8 * 3600000).toISOString().slice(0, 10);
+/** The moment the offer ends, exclusive, and the copy used while it is available. */
+export const offer = { ends: new Date(cutoff).toISOString(), endsText, title: 'Free months of XpertRank with every website we build.', text: `Every website we build gets ${hostMonths} months of free high speed cloud hosting from launch. Starter also gets 1 month of XpertRank Basic free, Business 2 months of XpertRank Basic and Growth 4 months of XpertRank Plus.`,
   /** how the free months are billed (option A, Suhen 2026-11-20) */
   months: 'Your free months of XpertRank come first. When they end, you choose whether to continue: nothing is charged unless you do. We remind you 14 days and 3 days before they end, and on the day they end.',
   /** the reminder sentence on its own (the plan picker summary) */
   remind: 'We remind you 14 days and 3 days before your free months end, and on the day they end.',
   /** the XpertRank launch price limit (Suhen 2026-11-15, 2026-11-20) */
-  rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the later price applies, even before 1 February 2027.` };
-export const offerOn = (at = new Date()) => at < new Date('2027-02-01T00:00:00+08:00');
+  rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the regular price applies.` };
+export const offerOn = (at = new Date()) => at.getTime() < cutoff;
 /** XpertRank launch prices still on: the offer runs AND fewer than 20 XpertRank clients have joined (`rankFull`). Use this, never
     offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
-export const rankLaunch = () => offerOn() && !rankFull;
+export const rankLaunch = (at?: Date) => offerOn(at) && !rankFull;
 /** Is the launch price on for this tier? XpertRank tiers (the ones with a built-elsewhere price) follow rankLaunch(), the rest offerOn(). */
-export const launchOn = (t: { rmOther?: number }) => (t.rmOther != null ? rankLaunch() : offerOn());
+export const launchOn = (t: { rmOther?: number }, at?: Date) => (t.rmOther != null ? rankLaunch(at) : offerOn(at));
 /** " (launch price for our first 20 XpertRank clients)" after an XpertRank price for websites we build, while those launch prices run (Suhen 2026-11-20). */
 export const rankNote = (many = false) => (rankLaunch() ?` (launch ${many ? 'prices' : 'price'} for our first ${rankFirst} XpertRank clients)` : '');
 
 /** Prices: today's launch prices until the offer ends, then the new prices (both from Suhen; never change without asking).
-    The site is built before it goes up, so the new prices appear at the first site update from 1 February 2027. */
-const now = (t: Tier) => (launchOn(t) ?{ rm: t.rm, usd: t.usd } : { rm: t.rmNew, usd: t.usdNew });
+    Rebuild from the cutoff so static HTML, the browser and checkout show the same prices. */
+export const priceFor = (t: Tier, cur: 'RM' | 'USD', at?: Date) => launchOn(t, at)
+  ? (cur === 'RM' ? t.rm : t.usd)
+  : (cur === 'RM' ? t.rmNew : t.usdNew);
 export const money = (n: number, cur: 'RM' | 'USD') => (cur === 'RM' ? 'RM' : 'US$') + n.toLocaleString('en-US'); // US$, never a bare $ (2026-11-19 review)
-export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? now(t).rm : now(t).usd, cur);
-/** The price after the launch offer, shown crossed out while the offer runs. */
+export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(priceFor(t, cur), cur);
+/** The price after the launch offer, shown as a separate line while the offer runs. */
 export const fmtNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? t.rmNew : t.usdNew, cur);
-export const rmNow = (t: Tier) => now(t).rm;
+export const rmNow = (t: Tier) => priceFor(t, 'RM');
 /** XpertRank for a website built elsewhere (Suhen 2026-11-15: one standard XpertRank, a higher price, no free hosting, no launch price).
     The money-back promise covers every paid XpertRank plan on websites we build; never websites built elsewhere, never the Trial (Suhen 2026-11-15). */
 export const fmtOther = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? t.rmOther ?? 0 : t.usdOther ?? 0, cur);
@@ -72,10 +82,14 @@ export const build = {
 const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
 const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
-// Suhen 2026-11-20: six months with the launch offer, then free while a paid XpertRank plan runs, for websites we build.
+// Date the hosting and handover terms from the checkout for order email. Public copy uses today's terms.
 export const buyerHosting = (at?: Date) => offerOn(at)
   ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
   : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.';
+
+export const buyerHandover = (at?: Date) => offerOn(at)
+  ? 'Without a paid XpertRank plan, we hand your website over when any free hosting included with it ends, and guide you through the move to the hosting of your choice. The new hosting is at your own cost.'
+  : 'Without a paid XpertRank plan, we hand over your website and guide you through the move to the hosting of your choice, at your own cost.';
 
 export const buyer = {
   /** "Starter usually takes 1 to 2 weeks, Business 1 to 2 weeks and Growth 2 to 4 weeks" (Suhen 2026-11-30) */
@@ -86,8 +100,7 @@ export const buyer = {
   bigger: 'For bigger websites, online shops, bookings and web apps, we agree the plan and the dates with you before we start.',
   domain: 'The domain name (your website address) is not included: you pay for it and you own it. Prices differ by name and ending, so we guide you to buy it in your own name, or we can buy it for you and transfer it to you.',
   hosting: buyerHosting(),
-  // Suhen 2026-11-30 (GPT-6.2 review): the hand-over comes AFTER any free hosting included with the website ends, never the day XpertRank stops.
-  handover: 'Without a paid XpertRank plan, we hand your website over when any free hosting included with it ends, and guide you through the move to the hosting of your choice. The new hosting is at your own cost.',
+  handover: buyerHandover(),
   /** For places that show the hand-over without buyer.hosting before it. Empty once the launch offer has ended. */
   stopNote: offerOn() ? `If you stop XpertRank during the ${hostMonths} free hosting months of the launch offer, your hosting still runs until they end.` : '',
   /** "14 days of free fixes after launch" (Suhen 2026-11-20, was 30 days) */
@@ -108,7 +121,7 @@ buyer.steps = [
 
 /** XpertRank paid yearly: 12 months for the price of 10 (Suhen, 2026-11-11). */
 export const yearly = { pay: 10, free: 2, text: '2 months free' };
-export const fmtYear = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money((cur === 'RM' ? now(t).rm : now(t).usd) * yearly.pay, cur);
+export const fmtYear = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(priceFor(t, cur) * yearly.pay, cur);
 export const fmtYearNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money((cur === 'RM' ? t.rmNew : t.usdNew) * yearly.pay, cur);
 
 export const care = {
@@ -127,17 +140,16 @@ export const care = {
   ] as Tier[],
 };
 
-/** XpertRank Trial: try XpertRank for 14 days (Suhen 2026-11-13: RM25 or US$5). The price after the launch offer is not decided; it stays RM25 until Suhen says otherwise. */
+/** XpertRank Trial: try XpertRank for 14 days (Suhen 2026-11-13: RM25 or US$5). The Trial price is the same before and after the launch offer. */
 export const trial: Tier & { days: number } = { id: 'trial', kw: 5, name: 'XpertRank Trial', rm: 25, usd: 5, rmNew: 25, usdNew: 5, days: 14, for: 'Try XpertRank first', short: 'XpertRank for 14 days, with your own XpertInsight dashboard, 5 keywords tracked, a technical SEO audit of up to 20 pages and 1 dashboard refresh. Your XpertRecap PDF carries a light watermark during the trial. AI answer checks and backlink checks come with the paid plans, and so does the money-back promise on websites we build. Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard, and the price of your paid Trial comes off your first subscription payment, monthly or yearly', rows: ['<b>14 days</b> of XpertRank', 'Your own <b>XpertInsight</b> dashboard', '<b>5</b> keywords tracked', 'Technical SEO audit of up to <b>20</b> pages', '<b>1</b> dashboard refresh', 'XpertRecap PDF with a light watermark', 'No AI answer checks or backlink checks'] };
 
 /** A monthly billing period for an Offer in structured data (P1M, UN/CEFACT unit MON). Never on a one-off price (Trials, builds). */
 const monthlyLd = (rm: number) => ({ priceSpecification: { '@type': 'UnitPriceSpecification', price: rm, priceCurrency: 'MYR', billingDuration: 'P1M', unitCode: 'MON' } });
 /** Structured data: the same names and RM prices people see on the page. XpertRank plans are monthly; the Trial and builds are paid once. */
 export const offersLd = (set: typeof build | typeof care) =>
-  (set.key === 'care' ? [trial, ...set.tiers] : set.tiers).map((t) => ({ '@type': 'Offer', name: t.name, price: now(t).rm, priceCurrency: 'MYR', description: t.short,
-    ...(set.key === 'care' && t !== trial ? monthlyLd(now(t).rm) : {}),
-    // a launch price (it changes on 1 February 2027, as every card says) is valid until the last day of the offer (2026-11-19)
-    ...(launchOn(t) && t.rmNew !== t.rm ?{ priceValidUntil: offer.ends } : {}) }));
+  (set.key === 'care' ? [trial, ...set.tiers] : set.tiers).map((t) => ({ '@type': 'Offer', name: t.name, price: rmNow(t), priceCurrency: 'MYR', description: t.short,
+    ...(set.key === 'care' && t !== trial ? monthlyLd(rmNow(t)) : {}),
+    ...(launchOn(t) && t.rmNew !== t.rm ? { priceValidUntil: lastOfferDate } : {}) }));
 
 /** A price people SEE on a page (Suhen 2026-11-16: prices by the visitor's country). The HTML always says RM; the browser
     swaps it to USD for visitors outside Malaysia (the inline script at the end of Base.astro, country from functions/_middleware.js).
@@ -151,7 +163,7 @@ export const fillPrices = (html: string, show = false) =>
   html.replace(/\{\{price:(\w+)\}\}/g, (all, id) => { const t = [...build.tiers, ...care.tiers, trial].find((x) => x.id === id); if (!t) throw new Error('Unknown price ' + all); return show ? px(t) : fmt(t); })
     // {{kw:<care tier id>}} = that plan's target keywords (Suhen 2026-11-16)
     .replace(/\{\{kw:(\w+)\}\}/g, (all, id) => { const t = [...care.tiers, trial].find((x) => x.id === id); if (!t || !t.kw) throw new Error('Unknown keywords ' + all); return String(t.kw); })
-    // {{launch:rank}} = " (launch prices for our first 20 XpertRank clients, until 31 January 2027)" while those launch prices run (rankLaunch), nothing after (Suhen 2026-11-20)
+    // {{launch:rank}} adds the seat limit and cutoff while the XpertRank launch price runs.
     .replace(/\{\{launch:rank\}\}/g, () => (rankLaunch() ? ` (launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText})` : ''))
     // {{launch:seo}} = " for websites we build (launch price for our first 20 XpertRank clients)", the short form for the homepage lede.
     // "for websites we build" stays after the offer too: the lower XpertRank price is only ever for websites we build.

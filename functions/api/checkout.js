@@ -13,7 +13,7 @@
 //   basic/plus/pro/elite  XpertRank for a website built elsewhere ("I already have a website"), every month or year.
 //                         Websites we build start XpertRank after launch, through a payment link our team sends.
 //   starter/business/growth  XpertForge builds, the full price before we start (Suhen 2026-11-16)
-import { build, care, trial, yearly, offerOn, terms } from '../../src/data/packages.ts';
+import { build, care, trial, yearly, priceFor, terms } from '../../src/data/packages.ts';
 
 const STRIPE = 'https://api.stripe.com/v1';
 const STRIPE_TIMEOUT = 5000;
@@ -34,9 +34,8 @@ export function form(obj, pre = '', out = new URLSearchParams()) {
 
 /** The thing being bought, with its price in sen or cents, worked out on the server only. */
 export function item(id, cur, bill) {
-  const usd = cur === 'USD', live = offerOn();
-  const now = (t) => (usd ? (live ? t.usd : t.usdNew) : (live ? t.rm : t.rmNew));
-  if (id === 'trial') return { kind: 'trial', pid: 'seoxpert-trial', name: trial.name, text: `${trial.days} days of XpertRank with your own XpertInsight dashboard. ${terms.trial}`, amount: now(trial) * 100, mode: 'payment' };
+  const usd = cur === 'USD', currency = usd ? 'USD' : 'RM';
+  if (id === 'trial') return { kind: 'trial', pid: 'seoxpert-trial', name: trial.name, text: `${trial.days} days of XpertRank with your own XpertInsight dashboard. ${terms.trial}`, amount: priceFor(trial, currency) * 100, mode: 'payment' };
   const c = care.tiers.find((t) => t.id === id);
   if (c) {
     const month = usd ? c.usdOther : c.rmOther; // online = a website built elsewhere (no launch price, no hosting, no money-back promise)
@@ -44,7 +43,7 @@ export function item(id, cur, bill) {
     return { kind: 'xpertrank', pid: `seoxpert-xpertrank-${c.id}`, name: `${c.name} (${c.for})`, text: `For a website built elsewhere, paid ${yr ? `yearly (12 months for the price of ${yearly.pay})` : 'monthly'}. No free hosting or money-back promise. A subscription: it renews automatically until you cancel.`, amount: month * (yr ? yearly.pay : 1) * 100, mode: 'subscription', interval: yr ? 'year' : 'month' };
   }
   const b = build.tiers.find((t) => t.id === id);
-  if (b && BUILD_PAY === 'full') return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, amount: now(b) * 100, mode: 'payment' };
+  if (b && BUILD_PAY === 'full') return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, amount: priceFor(b, currency) * 100, mode: 'payment' };
   return null;
 }
 

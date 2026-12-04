@@ -17,7 +17,7 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 
 ## Key facts
 - SEOXpert is a website design and website development company in ${site.country}. It builds websites (XpertForge) and looks after them every month (XpertRank).
-- XpertRank is an expert SEO service and monthly website maintenance in one. It works on any website. Websites built by SEOXpert get the lower price, free high speed cloud hosting and the money-back promise; websites built elsewhere pay their own price and get no hosting and no money-back promise. Hosting is not sold on its own.
+- XpertRank is an expert SEO service and monthly website maintenance in one. It works on any website. Paid XpertRank plans on websites built by SEOXpert get the lower price, free high speed cloud hosting and the money-back promise; websites built elsewhere pay their own price and get no hosting and no money-back promise. Hosting is not sold on its own.
 - Money-back promise (every paid XpertRank plan on a website built by SEOXpert, not the Trial and not websites built elsewhere): If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. SEOXpert does not promise page 1 or any ranking beyond this.
 - Every XpertRank plan includes XpertInsight, a live website report dashboard (visitors, leads, keyword positions, AI answers, site health and backlinks), and XpertRecap, a monthly PDF report.
 - Every website SEOXpert builds is SEO and LLM (AI search) optimised from day one, and every page is custom engineered and designed.
@@ -32,7 +32,7 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 - Changes after launch: ${buyer.edits}
 - Ownership: ${buyer.owner}
 - Prices are in Malaysian ringgit (RM), with US dollar prices for businesses outside ${site.country}.${on ? `
-- Launch offer (websites ordered by ${offer.endsText}): ${offer.text} These are free months of XpertRank, not a free year of XpertRank. ${offer.months}${rl ? ` ${offer.rank}` : ''}` : ''}
+- Launch offer (websites ordered before ${offer.endsText}): ${offer.text} These are free months of XpertRank, not a free year of XpertRank. ${offer.months}${rl ? ` ${offer.rank}` : ''}` : ''}
 
 ## Services
 - [Website design](${site.url}/website-design/): New websites planned for Google and AI search before they are designed, built as an XpertForge package guided by XpertCore, our own AI SEO advisor, and finished by hand.
@@ -52,14 +52,14 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 
 ## Website design packages (one-time price${on ? `, launch prices until ${offer.endsText}` : ''})
 ${build.tiers.map((t) => line(t, 'once')).join('\n')}${on ? `
-From 1 February 2027: ${list(build.tiers, fmtNew)}.` : ''}
+After the offer: ${list(build.tiers, fmtNew)}.` : ''}
 Every build includes: ${build.all.join(', ')}.
 
 ## XpertRank website maintenance and SEO plans (monthly)
-Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the later price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
+Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the regular price applies)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
 ${care.tiers.map((t) => line(t, 'a month')).join('\n')}${rl ? `
-From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month.` : ''}
-For websites built elsewhere (no launch price, no free hosting, no money-back promise): ${list(care.tiers, fmtOther)} a month.
+After the offer, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month.` : ''}
+For websites built elsewhere (no free hosting or money-back promise): ${list(care.tiers, fmtOther)} a month.
 ${line(trial, `for ${trial.days} days`)}
 Every XpertRank plan includes: ${care.all.join(', ')}.
 ${care.oursTitle} (not websites built elsewhere; the money-back promise never covers the Trial): ${care.ours.join(', ').toLowerCase()}.
@@ -74,6 +74,6 @@ ${posts.map((p) => `- [${p.h1}](${site.url}${postUrl(p)}): ${p.card.replace(/<[^
 - [Privacy policy](${site.url}/privacy/): What personal data SEOXpert collects (contact form, chat, payments, analytics, the XpertInsight and XpertForesight dashboards), why, how long it is kept, who it is shared with, the cookies used and how to see, correct or stop the use of your data, under Malaysia's Personal Data Protection Act 2010.
 - [Dasar privasi (Bahasa Melayu)](${site.url}/privasi/): The same privacy policy in Malay, as Malaysia's Personal Data Protection Act asks for the notice in Malay and English. The rest of the site is in English.
 - [Refund policy](${site.url}/refunds/): When money comes back: the XpertRank money-back promise in its exact words, Trials and website builds (not refunded, except where the law requires), subscriptions (no refund for time already paid, the plan stays on until the end of the paid time), how to cancel, the XpertForesight discount for XpertInsight clients, and how long a refund takes by card or online banking (FPX).
-- [Terms of service](${site.url}/terms/): How payments, subscriptions, cancelling, the money-back promise, the launch offer and website ownership work.
+- [Terms of service](${site.url}/terms/): How payments, subscriptions, cancelling, the money-back promise, hosting and website ownership work.
 `;
 export const GET = () => new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
