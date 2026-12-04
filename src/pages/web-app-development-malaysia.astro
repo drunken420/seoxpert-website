@@ -5,7 +5,7 @@
 // online payment gateway malaysia 70, payment gateway integration 30, dashboard development 20. "payment gateway malaysia" (1,600) is mostly
 // people looking for a provider, so it is only mentioned naturally. We build WEB apps (any phone, can be added to the home screen), never
 // App Store or Play Store apps. Proof is only what we really built and run: XpertInsight, XpertForesight, XpertStocks, and Stripe on seoxpert.my.
-// Stripe is the only gateway we claim (card, FPX, GrabPay). No prices and no timelines: every web app is quoted on its scope ("Get a quote").
+// Stripe is the only gateway we claim (card and FPX; GrabPay only on request for client builds, our own checkout is card and FPX). No prices and no timelines: every web app is quoted on its scope ("Get a quote").
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
@@ -18,14 +18,14 @@ import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import { site, areaText, areaLd, ways } from '../config';
 // Screenshots use the same browser-framed "pshot" figure as the AI SEO services and SEO audit pages (desktop shots 1200 x 750).
-const extraLd = [{ '@type': 'Service', name: 'Web app, dashboard and payment gateway development', serviceType: 'Web application development', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/web-app-development-malaysia/`, areaServed: areaLd, description: 'Web app development in Malaysia: client dashboards, online tools, one-time-code logins and Stripe payment gateway integration (cards, FPX and GrabPay, subscriptions, receipts and a billing portal), from the team that built and runs XpertInsight, XpertForesight and XpertStocks. Every project is quoted on its scope.' }];
+const extraLd = [{ '@type': 'Service', name: 'Web app, dashboard and payment gateway development', serviceType: 'Web application development', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/web-app-development-malaysia/`, areaServed: areaLd, description: 'Web app development in Malaysia: client dashboards, online tools, one-time-code logins and Stripe payment gateway integration (cards and FPX with GrabPay on request, subscriptions, receipts and a billing portal), from the team that built and runs XpertInsight, XpertForesight and XpertStocks. Every project is quoted on its scope.' }];
 const pf = pageFaq(['What is the difference between a website and a web app?', 'How much does a web app or dashboard cost?', 'How long does it take to build a web app?', 'Do you build App Store or Play Store apps?', 'Can you build a dashboard for my business?', 'Which payment gateway do you use?', 'Can you add online payments to my existing website?', 'How do logins work in the web apps you build?', 'Who owns the code and the data of my web app?']);
 ---
-<Base title="Web App and Dashboard Development in Malaysia | SEOXpert" image={`/img/${pictures["web-app-development-malaysia"].file}.jpg`} description="Web app development in Malaysia: dashboards, logins and Stripe payment gateway set up with card, FPX and GrabPay, from the team that built XpertInsight." path="/web-app-development-malaysia/" crumb="Web app development" extraLd={[...extraLd, pf.ld]}>
+<Base title="Web App and Dashboard Development in Malaysia | SEOXpert" image={`/img/${pictures["web-app-development-malaysia"].file}.jpg`} description="Web app development in Malaysia: dashboards, logins and Stripe payment gateway set up with card and FPX, from the team that built XpertInsight." path="/web-app-development-malaysia/" crumb="Web app development" extraLd={[...extraLd, pf.ld]}>
 <main id="main">
 <PageHero kicker="Web app development" art="apps" crumb="Web app development" word="Apps">
   <Fragment slot="title">Web app and <em>dashboard</em> development in Malaysia.</Fragment>
-  <Fragment slot="lede">We build web apps for businesses: client dashboards, online tools, secure logins and Stripe payments by card, FPX or GrabPay. We already build and run our own, XpertInsight, XpertForesight and XpertStocks, and every project gets its own quote.</Fragment>
+  <Fragment slot="lede">We build web apps for businesses: client dashboards, online tools, secure logins and Stripe payments by card or FPX, with GrabPay on request. We already build and run our own, XpertInsight, XpertForesight and XpertStocks, and every project gets its own quote.</Fragment>
   <Fragment slot="cta"><a class="btn" href="/contact/" data-track="get-a-quote">Get a quote</a><a class="btn ghost" href="#work">See what we have built</a></Fragment>
 </PageHero>
 
@@ -37,7 +37,7 @@ const pf = pageFaq(['What is the difference between a website and a web app?', '
     <div class="fcard rv" style="--d:0"><div class="pet" style="--r:0deg"></div><h3>Client dashboards</h3><p>Your numbers in plain words, with charts, a date range to pick and PDF reports, like <a href="/website-report-dashboard/">XpertInsight</a>, the live dashboard our clients log in to.</p></div>
     <div class="fcard rv" style="--d:1"><div class="pet" style="--r:90deg"></div><h3>Online tools and calculators</h3><p>Free or paid tools for your customers, like the calculators on XpertStocks and the research tools in XpertForesight.</p></div>
     <div class="fcard rv" style="--d:2"><div class="pet" style="--r:180deg"></div><h3>Logins with one-time codes</h3><p>Members and clients log in with a fresh code sent to their email. There is no password to remember, reuse or leak.</p></div>
-    <div class="fcard rv" style="--d:0"><div class="pet" style="--r:270deg"></div><h3>Payments and subscriptions</h3><p>Stripe payment gateway integration: one-time payments and payment links paid by card, FPX or GrabPay, and monthly or yearly plans that renew by card.</p></div>
+    <div class="fcard rv" style="--d:0"><div class="pet" style="--r:270deg"></div><h3>Payments and subscriptions</h3><p>Stripe payment gateway integration: one-time payments and payment links paid by card or FPX (GrabPay on request), and monthly or yearly plans that renew by card.</p></div>
     <div class="fcard rv" style="--d:1"><div class="pet" style="--r:45deg"></div><h3>Team and admin pages</h3><p>The side only your team sees: add and edit customers, send invites, read messages and change plans.</p></div>
     <div class="fcard rv" style="--d:2"><div class="pet" style="--r:135deg"></div><h3>Public pages that can be found</h3><p>The parts anyone can see are fast, static pages written for Google and AI search, built the way our <a href="/website-development/">website development</a> works.</p></div>
   </div>
@@ -94,7 +94,7 @@ const pf = pageFaq(['What is the difference between a website and a web app?', '
   <div>
     <span class="eyebrow rv">Payment gateway integration</span>
     <h2 class="rv">Which payment gateway do we set up?</h2>
-    <p class="sub rv">Stripe. When people look for a payment gateway in Malaysia, they need two things: a provider, and someone to connect it properly to their website. Stripe is the provider; we do the payment gateway integration. Your customers pay on Stripe's own secure payment page by card, FPX online banking or GrabPay, and it is the same set up seoxpert.my uses to take payments. Ask us about other gateways.</p>
+    <p class="sub rv">Stripe. When people look for a payment gateway in Malaysia, they need two things: a provider, and someone to connect it properly to their website. Stripe is the provider; we do the payment gateway integration. Your customers pay on Stripe's own secure payment page by card or FPX online banking, with GrabPay on request. seoxpert.my uses Stripe for its own card and FPX payments. Ask us about other gateways.</p>
     <p class="sub rv">Comparing providers first? Read our <a href="/blog/payment-gateway-malaysia/">guide to payment gateways in Malaysia</a>, with the published fees for cards, FPX and e-wallets.</p>
     <p class="rv"><a class="btn" href="/contact/" data-track="get-a-quote">Get a quote</a></p>
   </div>
@@ -102,7 +102,7 @@ const pf = pageFaq(['What is the difference between a website and a web app?', '
     <li class="rv"><b>One-time payments</b>A fixed price for a product, a service or a booking.</li>
     <li class="rv" style="--d:1"><b>Subscriptions</b>Monthly or yearly plans that renew by themselves.</li>
     <li class="rv" style="--d:2"><b>Payment links</b>A link you can send in a message, with no page to build.</li>
-    <li class="rv" style="--d:3"><b>Card, FPX and GrabPay</b>The ways people in Malaysia like to pay, on one page.</li>
+    <li class="rv" style="--d:3"><b>Card and FPX</b>The ways people in Malaysia like to pay, on one page, with GrabPay on request.</li>
     <li class="rv"><b>Access after payment</b>Stripe tells your web app the moment a payment goes through, and access unlocks.</li>
     <li class="rv" style="--d:1"><b>Receipts by email</b>Stripe emails every customer a receipt.</li>
     <li class="rv" style="--d:2"><b>Billing portal</b>Customers change their card or plan, or cancel, by themselves.</li>
