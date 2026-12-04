@@ -16,6 +16,7 @@
 import { build, care, trial, yearly, offerOn, terms } from '../../src/data/packages.ts';
 
 const STRIPE = 'https://api.stripe.com/v1';
+const STRIPE_TIMEOUT = 5000;
 /** How builds are paid online: 'off' (contact form only) or 'full' (the whole price before we start). */
 export const BUILD_PAY = 'full'; // Suhen 2026-11-16: "make it 100% pay before we start"
 
@@ -86,23 +87,38 @@ export function onRequestGet({ request, env }) {
 /** Same website only (Suhen 2026-11-17, like the contact form and the chat): the pay buttons on our own pages, never
     another website starting checkouts in our Stripe account. A request with no Origin (not from a browser page) is
     still answered, because the prices are always worked out here and nothing is charged until Stripe's page is paid. */
-function sameSite(request) {
+export function sameSite(request) {
   const o = request.headers.get('origin');
   if (!o) return true;
-  try { return new URL(o).host === new URL(request.url).host; } catch { return false; }
+  try { return new URL(o).origin === new URL(request.url).origin; } catch { return false; }
 }
 
 export async function onRequestPost({ request, env }) {
   if (!sameSite(request)) return json({ ok: false, error: 'origin' }, 403);
   if (!ready(env, request.url)) return json({ ok: false, error: 'not_set_up' }, 503);
-  let body = {};
+  let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
-  const cur = body.cur === 'USD' ? 'USD' : 'RM', it = item(String(body.item || ''), cur, body.bill === 'year' ? 'year' : 'month');
-  if (!it) return json({ ok: false, error: 'unknown_item' }, 400);
+  const { item, cur, bill } = body ?? {};
+  const result = await createCheckout(env, new URL(request.url).origin, { item, cur, bill });
+  return json(result, result.ok ? 200 : result.error === 'unknown_item' ? 400 : 502);
+}
 
-  const origin = new URL(request.url).origin; // previews send people back to the preview, the live site to seoxpert.my
+/** Shared Stripe transport. Keep credentials and upstream errors out of redemption responses. */
+export function stripeFetch(env, path, options, signal = AbortSignal.timeout(STRIPE_TIMEOUT)) {
+  return fetch((env.STRIPE_API || STRIPE) + path, {
+    ...options, headers: { ...options.headers, Authorization: `Bearer ${keyOf(env)}` }, redirect: 'manual', signal,
+  });
+}
+
+/** Only trusted server code may supply a validated promotion. */
+export async function createCheckout(env, origin, selection, { promotion } = {}) {
+  const id = String(selection.item || '');
+  const cur = selection.cur === 'USD' ? 'USD' : 'RM';
+  const it = item(id, cur, selection.bill === 'year' ? 'year' : 'month');
+  if (!it || (promotion && it.kind === 'build')) return { ok: false, error: 'unknown_item' };
+
   const back = it.kind === 'build' ? '/packages/#plan' : '/packages/#xpertrank';
-  const meta = { item: String(body.item), kind: it.kind, cur, bill: it.interval || 'once' };
+  const meta = { item: id, kind: it.kind, cur, bill: it.interval || 'once', ...(promotion ? { code_pkg: promotion.pkg } : {}) };
   const session = {
     mode: it.mode,
     line_items: { 0: { quantity: 1, price_data: { currency: cur === 'USD' ? 'usd' : 'myr', unit_amount: it.amount, product: it.pid, ...(it.interval ? { recurring: { interval: it.interval } } : {}) } } },
@@ -114,9 +130,7 @@ export async function onRequestPost({ request, env }) {
     // Said above Stripe's pay button (Suhen 2026-11-20: "its a subscription not a one time payment").
     custom_text: { submit: { message: submitText(it) } },
     phone_number_collection: { enabled: 'true' },
-    // codes (e.g. the Trial price off a first month, or a free test code) only for XpertRank and the Trial: website builds
-    // are always paid in full, so Stripe shows no code box for them (Suhen 2026-11-17: "no trial for website builds")
-    ...(it.kind === 'build' ? {} : { allow_promotion_codes: 'true' }),
+    ...(promotion ? { discounts: [{ promotion_code: promotion.id }] } : {}),
     metadata: meta,
     // A free test code (made on the XpertInsight team home) takes 100% off the first payment: then Stripe asks for no card,
     // and XpertInsight stops that plan after its first month, so nobody is charged later.
@@ -125,22 +139,34 @@ export async function onRequestPost({ request, env }) {
   // Each package is a fixed Stripe product (it.pid), so a free test code made for one package (XpertInsight team home)
   // only works on that package. The XpertInsight dashboard makes these products, with the same name, when the first
   // code for a package is made. Until then (or if this key may not use them) we send the name and text ourselves.
-  const send = (body) => fetch(`${env.STRIPE_API || STRIPE}/checkout/sessions`, { method: 'POST', headers: { Authorization: `Bearer ${keyOf(env)}`, 'content-type': 'application/x-www-form-urlencoded' }, body: form(body) });
-  let r = await send(session);
-  if (!r.ok && r.status < 500) {
-    const pd = session.line_items[0].price_data;
-    delete pd.product; pd.product_data = { name: it.name, description: it.text };
-    r = await send(session);
+  const signal = AbortSignal.timeout(STRIPE_TIMEOUT);
+  const send = (body) => stripeFetch(env, '/checkout/sessions', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form(body),
+  }, signal);
+  try {
+    let r = await send(session);
+    if (!promotion && r.status >= 400 && r.status < 500) {
+      const pd = session.line_items[0].price_data;
+      delete pd.product; pd.product_data = { name: it.name, description: it.text };
+      r = await send(session);
+    }
+    if (promotion && !r.ok) {
+      console.log('code: rejected: Stripe checkout');
+      return { ok: false, error: 'stripe' };
+    }
+    const s = await r.json().catch(() => ({}));
+    if (r.ok && s?.url) return { ok: true, url: s.url };
+    if (promotion) console.log('code: rejected: Stripe checkout');
+    else {
+      const message = s?.error?.message;
+      // Stripe can echo credentials in an error, including part of an invalid key.
+      const safeMessage = typeof message === 'string'
+        ? (keyOf(env) ? message.replaceAll(keyOf(env), '[redacted]') : message).replace(/\b(?:(?:sk|rk|pk)_(?:live|test)_|whsec_)[\w*-]+/g, '[redacted]')
+        : 'No Checkout URL';
+      console.log('Stripe checkout failed:', r.status, safeMessage);
+    }
+  } catch {
+    console.log(promotion ? 'code: rejected: Stripe checkout unavailable' : 'Stripe checkout unavailable');
   }
-  const s = await r.json().catch(() => ({}));
-  if (!r.ok || !s.url) {
-    const message = s.error?.message;
-    // Stripe can echo credentials in an error, including part of an invalid key.
-    const safeMessage = typeof message === 'string'
-      ? (keyOf(env) ? message.replaceAll(keyOf(env), '[redacted]') : message).replace(/\b(?:(?:sk|rk|pk)_(?:live|test)_|whsec_)[\w*-]+/g, '[redacted]')
-      : 'No Checkout URL';
-    console.log('Stripe checkout failed:', r.status, safeMessage);
-    return json({ ok: false, error: 'stripe' }, 502);
-  }
-  return json({ ok: true, url: s.url });
+  return { ok: false, error: 'stripe' };
 }
