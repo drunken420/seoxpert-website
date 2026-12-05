@@ -917,7 +917,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const r503 = await run(session('build', { payment_status: 'paid' }));
   want(r503.status === 500, `a 503 on the buyer email should answer 500 so Stripe retries (got ${r503.status})`);
   mailAnswer = null;
-  const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'basic', cur: 'RM', bill: 'month' } }));
+  const freeSub = await run(session('xpertrank', { mode: 'subscription', amount_total: 0, amount_subtotal: 26900, payment_status: 'no_payment_required', metadata: { kind: 'xpertrank', item: 'basic', cur: 'RM', bill: 'month', code_pkg: 'basic' } }));
   const [freeTeam, freeBuyer] = mails(freeSub);
   want(freeSub.status === 200 && hooks(freeSub, '/hooks/paid').length === 1 && mails(freeSub).length === 2
     && /^Free test order/.test(freeTeam?.body.subject) && freeBuyer?.body.to[0] === 'buyer@example.com'

@@ -41,7 +41,8 @@ const notFound = () => json({ error: 'Not found' }, 404);
 // 503, not 502: Cloudflare swaps a function's 502 for its own "error code: 502" page (seen live 3 Dec 2026).
 const unavailable = () => json({ error: 'Payment details unavailable' }, 503);
 
-function lookupIp(ip) {
+/** One rate-limit key per IPv4 address, or per IPv6 /64 (one home or phone network), so rotating IPv6 addresses can't dodge a limit. */
+export function lookupIp(ip) {
   if (!ip.includes(':')) return ip;
   const [head, tail] = ip.toLowerCase().split('::');
   const prefix = head ? head.split(':') : [];

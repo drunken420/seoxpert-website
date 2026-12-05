@@ -703,6 +703,24 @@ a.pkmbadge:hover,a.pkmbadge:focus-visible{transform:translateY(-1px);box-shadow:
 .paidtick svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 html:not(.payon) .payon-only,html.payon .payoff-only{display:none!important}
 html.payon .pksum [data-sum=send]{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+/* Inline redemption under the Trial and XpertRank pay buttons. */
+.pkcode{width:100%;min-width:0;color:var(--ink);font:600 14px/1.45 var(--f-b)}
+.pktside .pkcode{text-align:center}
+.pksum .pkcode{margin-top:4px}
+.pksum [data-sum=pay]:not([data-bill])+.pkcode{display:none}
+.pkcode-link{min-height:34px;padding:4px 2px;border:0;background:none;color:var(--acc);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pksum .pkcode-link{color:#f3dfff}
+.pkcode-form{margin:4px 0 8px;padding:12px;border:1px solid #dcc6f3;border-radius:12px;background:#fff;text-align:left}
+.pkcode-form label{display:block;margin-bottom:6px}
+.pkcode-row{display:flex;flex-wrap:wrap;gap:8px}
+.pkcode-row input,.pkcode-submit{min-height:40px;border-radius:8px;font:inherit}
+.pkcode-row input{width:0;min-width:0;flex:1 1 185px;padding:7px 10px;border:1px solid #82699b;background:#fff;color:var(--ink);font-size:16px}
+.pkcode-submit{margin-left:auto;padding:7px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.pkcode-submit[aria-disabled=true]{cursor:wait}
+.pkcode :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pksum .pkcode-link:focus-visible{outline-color:#f3dfff}
+.pkcode .pkcode-message{margin:8px 0 0;color:#49305f;font:500 14px/1.4 var(--f-b);overflow-wrap:anywhere}
+.pkcode-message:empty{margin:0}
 /* Target keywords lead every XpertRank plan (Suhen 2026-11-16: "the important main part differencing all the packages").
    Cards: a big number with a meter against Elite. Plan picker: a pill. Summary: a chip under the plan name. */
 .pkkw{padding:14px 16px 16px;border-radius:18px;background:#f6effd;box-shadow:inset 0 0 0 1px #e6d6f7}
