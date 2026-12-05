@@ -628,9 +628,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .cpact{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .cplink{font-weight:600;color:var(--acc);font-size:15px}
 .chint{width:100%;margin:6px 0 0;padding:10px 14px;border-radius:12px;background:rgba(123,24,193,.06);color:var(--soft);font-size:14.5px;line-height:1.45}
-.cside{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.cside>.way:last-child{grid-column:1/-1}
-@media (min-width:808px){.cside:has(>.way:nth-child(3):last-child)>.way:last-child{grid-column:auto}}
+@media (min-width:1088px){.cside{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:900px){.cpicks{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cpick{transition:none}}
 /* The "Money-back promise included" chip is a link to the promise under the cards (Suhen 2026-11-15) */

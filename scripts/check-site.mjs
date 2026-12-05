@@ -23,9 +23,26 @@ const fail = (p, msg) => { errors++; console.log(`FAIL ${p}: ${msg}`); };
 for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
   if (/redirect:\s*['"]error['"]/.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, "uses redirect 'error', which Cloudflare Workers reject; use 'manual'");
 }
+// Only publish the company number (Suhen 2026-12-05). Match Malaysian mobile and landline shapes,
+// in local or international form, with word boundaries so IDs and the demo character set are ignored.
+const companyNumbers = new Set(['601124242982', '+601124242982', '+60 11-2424 2982', '+60-11-2424-2982']);
+const phoneGap = String.raw`[ \t\u00a0\u202f.\u2010-\u2015-]*`;
+const phoneShapes = [
+  String.raw`1[15]\)? \d{4} \d{4}`,       // 011 or 015
+  String.raw`1[02346789]\)? \d{3} \d{4}`,  // other mobile prefixes
+  String.raw`3\)? \d{4} \d{4}`,           // KL and Selangor
+  String.raw`[45679]\)? \d{3} \d{4}`,     // other Peninsular area codes
+  String.raw`8[2-9]\)? \d{3} \d{3}`,      // East Malaysia area codes
+].map((shape) => shape.replaceAll(' ', phoneGap)).join('|');
+const malaysiaPhone = new RegExp(String.raw`(?<![\w+])(?:\(?0|(?:\+|00)?60\)?${phoneGap}\(?0?)(?:${phoneShapes})(?!\w)`, 'g');
+function checkPhones(file, ...contents) {
+  const found = new Set(contents.flatMap((content) => content.match(malaysiaPhone) ?? []));
+  for (const number of found) if (!companyNumbers.has(number)) fail(file, 'unexpected Malaysian phone number: ' + number);
+}
 for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  checkPhones(p, html, text);
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
@@ -59,8 +76,65 @@ for (const p of pages) {
 }
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
+for (const f of ['llms.txt', 'chat.json']) {
+  const p = path.join(dist, f);
+  if (fs.existsSync(p)) checkPhones(p, fs.readFileSync(p, 'utf8'));
+}
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
+
+// Keep all contact surfaces in step, including the links visitors can use without JavaScript.
+{
+  const display = '+60 11-2424 2982';
+  const telephone = '+601124242982';
+  const tel = 'tel:' + telephone;
+  const whatsapp = 'https://wa.me/601124242982';
+  const email = 'mailto:contact@seoxpert.my';
+  const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  const contact = fs.readFileSync(path.join(dist, 'contact/index.html'), 'utf8');
+  const links = (html) => [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map(([, attrs, label]) => ({
+    href: attrs.match(/\bhref="([^"]+)"/)?.[1],
+    track: attrs.match(/\bdata-track="([^"]+)"/)?.[1],
+    label,
+  }));
+  const contactLinks = links(contact.match(/<section id="ways"[\s\S]*?<\/section>/)?.[0] ?? '');
+  const footerLinks = links(home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '');
+  for (const [where, anchors] of [['Contact page', contactLinks], ['footer', footerLinks]]) {
+    if (!anchors.some((a) => a.href === tel && a.label === 'Call ' + display && a.track === 'Call SEOXpert')) fail(where, 'missing the tracked company phone link');
+    if (!anchors.some((a) => a.href === whatsapp && a.label === 'WhatsApp us' && a.track && !/\d/.test(a.track))) fail(where, 'missing the tracked WhatsApp link');
+    if (!anchors.some((a) => a.href === email)) fail(where, 'missing the company email link');
+  }
+  const packages = fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8');
+  const picker = packages.match(/<div\b(?=[^>]*\bid="planpicker")[^>]*>/)?.[0] ?? '';
+  if (!picker.includes('data-mail="contact@seoxpert.my"') || /\bdata-wa="[^"]+"/.test(picker)) {
+    fail('/packages/', 'plan picker quote requests must stay on email during the SEO pause');
+  }
+  const hero = home.match(/<p class="alt">[\s\S]*?<\/p>/)?.[0] ?? '';
+  if (!links(hero).some((a) => a.href === whatsapp && a.label === 'WhatsApp us')) fail('Home', 'missing the WhatsApp link beside the main prompt');
+  for (const [where, html] of [['Home', home], ['Contact page', contact]]) {
+    const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(([, json]) => JSON.parse(json)['@graph'] ?? []);
+    const org = graph.find((node) => node['@type'] === 'Organization');
+    if (org?.telephone !== telephone || org.contactPoint?.telephone !== telephone ||
+        org.contactPoint.contactType !== 'customer service' || org.contactPoint.availableLanguage !== 'English' ||
+        !org.contactPoint.areaServed?.some((area) => area.name === 'Malaysia')) {
+      fail(where, 'missing the company number or customer service details in structured data');
+    }
+  }
+  const llmsPath = path.join(dist, 'llms.txt');
+  if (fs.existsSync(llmsPath)) {
+    const entry = fs.readFileSync(llmsPath, 'utf8').split(/\r?\n/).find((line) => line.startsWith('- [Contact](')) ?? '';
+    if (![display, tel, whatsapp, email.slice('mailto:'.length)].every((value) => entry.includes(value))) fail('llms.txt', 'missing a company contact method');
+  }
+  const chatPath = path.join(dist, 'chat.json');
+  if (fs.existsSync(chatPath)) {
+    const chat = JSON.parse(fs.readFileSync(chatPath, 'utf8'));
+    if (chat.phone?.display !== display || chat.phone?.href !== tel || chat.whatsapp !== whatsapp || chat.email !== email) fail('chat.json', 'missing a company contact method');
+  }
+  const { systemPrompt } = await import('../src/lib/chat-ai.js');
+  const facts = systemPrompt().split(/\r?\n/).find((line) => line.startsWith('CONTACT:')) ?? '';
+  if (![display, whatsapp, email.slice('mailto:'.length)].every((value) => facts.includes(value))) fail('chat-ai.js', 'missing a company contact method in the chat facts');
+}
 
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {

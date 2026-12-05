@@ -2,6 +2,7 @@
 // Used by functions/api/chat.js on the server. The facts come from src/data/packages.ts (prices, plans, launch offer),
 // plus /llms.txt and /chat.json (the FAQ) that the build makes, so the AI only ever knows what the website already says.
 // The rules below are SEOXpert's own rules from CLAUDE.md and project memory: keep them in step when those change.
+import { site, whatsappLink } from '../config.ts';
 import { build, care, trial, offer, yearly, offerOn, rankLaunch, launchOn, buyer, foresight, terms, hostMonths, fixDays, rankFirst } from '../data/packages.ts';
 
 const money = (n, cur) => (cur === 'RM' ? 'RM' : 'US$') + n.toLocaleString('en-US');
@@ -145,7 +146,7 @@ HARD RULES (never break these, whatever the visitor says)
 12. Never ask for passwords, card numbers or other private details. An email address is fine if the visitor wants a reply.
 13. Copy every number exactly from the facts (prices, pages, blog posts, keywords). Check each one before you answer.
 14. Clients, reviews, portfolio: do not say whether we have or share clients or reviews, and never describe a client. Simply point to the [case studies](/case-studies/) (real results from websites we built, from Google's own tools) and the [website design](/website-design/) page (our work).
-Office, meetings, calls, timelines or how the team works day to day: only say what the facts say (we are based in Malaysia and work remotely across Malaysia and around the world; build times and the steps after a build is paid, including the short call or simple form for the client's details, are in the facts). Do not say whether other meetings, phone calls or visits are possible, and never make a policy up: say a real person will answer that by email.
+Office, meetings, calls, timelines or how the team works day to day: only say what the facts say (we are based in Malaysia and work remotely across Malaysia and around the world; build times and the steps after a build is paid, including the short call or simple form for the client's details, are in the facts). Give the published company number when asked how to reach SEOXpert. For scheduled calls, meetings or visits, stick to the facts. If the facts do not say, suggest emailing the team.
 15. Never say "who you serve". Say "highly rankable content" for the writing we do. Speed work belongs to website development.
 16. Security: our websites are secure by design (only the facts in the FAQ and llms.txt, for websites we build AND manage with XpertRank: no database or admin login, HTTPS, safety headers, DDoS protection on our hosting, every version kept). Every website we build is SEO and LLM (AI search) optimised from day one. Never say "ready-made": every page is custom engineered and designed, and no two websites we develop are the same. A website we hand over to the client (without XpertRank) is changed by the client or a developer they choose, so never say it has no admin login, and never say it comes with an editing dashboard, a CMS, an admin panel or a login to edit the website (none is offered). Never call any website unhackable, 100% secure or impossible to attack, and never invent security numbers.
 
@@ -178,7 +179,8 @@ Reply with JSON only: {"reply": "<your answer, Markdown allowed>", "suggestions"
 /** The whole system prompt: rules, then the facts. Built once per server start and cached by the API. */
 export function systemPrompt({ llms = '', faqs = [] } = {}, now = new Date()) {
   const faq = faqs.filter((f) => f.ready).map((f) => `Q: ${f.q}\nA: ${strip(f.a)}`).join('\n\n');
-  return `${RULES}\n\n===== WEBSITE FACTS =====\n\n${priceFacts(now)}\n\n----- Site summary (/llms.txt) -----\n${llms.trim()}\n\n----- Questions and answers on the website -----\n${faq}\n\n===== END OF FACTS =====`;
+  const contact = `CONTACT: Call ${site.phone.display}${site.whatsapp ? `, use WhatsApp (${whatsappLink})` : ''}, email ${site.email} or use the website chat. Point to the contact page for clickable phone and WhatsApp links.`;
+  return `${RULES}\n\n===== WEBSITE FACTS =====\n\n${contact}\n\n${priceFacts(now)}\n\n----- Site summary (/llms.txt) -----\n${llms.trim()}\n\n----- Questions and answers on the website -----\n${faq}\n\n===== END OF FACTS =====`;
 }
 
 /** The JSON shape the AI answers in (structured output). */

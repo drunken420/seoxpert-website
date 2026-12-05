@@ -12,7 +12,8 @@ const data = (t: Tier) => ({ 'data-id': t.id, 'data-kw': t.kw, 'data-name': t.na
 /** The picker shows the target keywords on their own line (Suhen 2026-11-16: the main difference between plans), so the small text leaves them out. */
 const noKw = (t: string) => t.replace(/, \d+ target keywords optimised for Google and AI search \(LLM\) and tracked weekly/, '');
 ---
-<div class="pkbuilder" id="planpicker" hidden data-offer-ends={on ? offer.ends : undefined} data-offer-text={on ? offer.endsText : undefined} data-offer-rank={rankLaunch() ? offer.rank : undefined} data-offer-remind={on ? offer.remind : undefined} data-wa={site.whatsapp} data-mail={site.email} data-all={JSON.stringify(build.all.slice(0, 3))}>
+{/* Keep quote requests on email during the Packages SEO pause. */}
+<div class="pkbuilder" id="planpicker" hidden data-offer-ends={on ? offer.ends : undefined} data-offer-text={on ? offer.endsText : undefined} data-offer-rank={rankLaunch() ? offer.rank : undefined} data-offer-remind={on ? offer.remind : undefined} data-wa="" data-mail={site.email} data-all={JSON.stringify(build.all.slice(0, 3))}>
   <div>
     <div class="pkstep rv"><h3>1. Choose your website</h3><p>A one-time payment to plan, write, design and launch. No monthly fee for the website.</p>
       <div class="pkpick" data-pick-set="build">

@@ -8,9 +8,9 @@ export const site = {
   // Where we work, shown in the footer, the Questions page and the structured data (Suhen, 2026-11-11).
   country: 'Malaysia',
   areas: ['Kuala Lumpur', 'Selangor', 'Petaling Jaya'],
-  // WhatsApp number in international format, digits only (for example 60123456789). While it is empty the site
-  // hides WhatsApp and its buttons say "Contact us"; add the number and WhatsApp comes back everywhere.
-  whatsapp: '',
+  // Company WhatsApp and phone (Suhen, 2026-12-05). WhatsApp uses digits only; an empty value hides its links.
+  whatsapp: '601124242982',
+  phone: { display: '+60 11-2424 2982', tel: '+601124242982' },
   // Contact email address (forwarded to Suhen's inbox with Cloudflare Email Routing).
   email: 'contact@seoxpert.my',
   // Google tag ID from Google Analytics (G-XXXXXXXXXX or GTM-XXXXXXXX). Empty = no analytics is loaded at all.
@@ -32,4 +32,5 @@ export const whatsappLink = site.whatsapp ? `https://wa.me/${site.whatsapp}` : '
 /** Words for the main contact button and for lists of ways to reach us. */
 export const talkLabel = site.whatsapp ? 'WhatsApp us' : 'Contact us';
 export const ways = site.whatsapp ? 'WhatsApp, email or chat' : 'Email or chat';
+export const phoneLink = `tel:${site.phone.tel}`;
 export const emailLink = site.email ? `mailto:${site.email}` : '';

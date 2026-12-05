@@ -1,12 +1,13 @@
 // The chat helper's questions and answers, fetched by public/js/ui.js only when someone opens the chat,
 // so pages stay light. Same source as the Questions page: src/lib/faq.ts.
 import { faqs, topics } from '../lib/faq';
-import { site, whatsappLink } from '../config';
+import { site, whatsappLink, phoneLink, emailLink } from '../config';
 
 export function GET() {
   const data = {
     whatsapp: site.whatsapp ? whatsappLink : '',
-    email: site.email ? `mailto:${site.email}` : '',
+    email: emailLink,
+    phone: { display: site.phone.display, href: phoneLink },
     topics,
     faqs: faqs.map((f) => ({ q: f.q, a: f.html, t: f.text, ready: f.ready, topic: f.topic, home: f.home })),
   };

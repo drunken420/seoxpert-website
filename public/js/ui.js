@@ -64,10 +64,13 @@
   function words(t) { return t.toLowerCase().replace(/how much/g, 'cost').replace(/who (are|is) (you|seoxpert|behind)/g, 'founder').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && STOP.indexOf(w) < 0; }).map(function (w) { var b = w.length > 3 ? w.replace(/s$/, '') : w; return SAME[w] || SAME[b] || b; }); }
   function contact() {
     var parts = [];
-    if (data && data.whatsapp) parts.push('<a href="' + data.whatsapp + '">WhatsApp</a>');
-    if (data && data.email) parts.push('<a href="' + data.email + '">email</a>');
-    parts.push('<a href="/contact/">the contact page</a>');
-    return parts.join(parts.length > 2 ? ', ' : ' or ').replace(/, ([^,]*)$/, ' or $1');
+    if (data && data.whatsapp) parts.push('on <a href="' + data.whatsapp + '">WhatsApp</a>');
+    if (data && data.phone && /^tel:\+\d+$/.test(data.phone.href)) {
+      parts.push('by phone at <a href="' + data.phone.href + '" data-track="Call SEOXpert">' + esc(data.phone.display) + '</a>');
+    }
+    if (data && data.email) parts.push('by <a href="' + data.email + '">email</a>');
+    var page = '<a href="/contact/">the contact page</a>';
+    return parts.length ? parts.join(', ') + ' or through ' + page : 'through ' + page;
   }
   function bubble(cls, html) { var d = document.createElement('div'); d.className = 'bub ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
@@ -131,9 +134,9 @@
     if (!pick) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
     if (!best) index.forEach(function (it) { var s = 0; uniq(w).forEach(function (x) { if (it.q.indexOf(x) >= 0) s += 2 / Math.sqrt(dq[x]); else if (it.a.indexOf(x) >= 0) s += 1 / Math.sqrt(da[x]); }); if (s > score) { score = s; best = it.f; } });
     if (!pick && /^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
-    if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return ['You can reach us on ' + contact() + '. A real person reads every message.', null];
-    if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? best.a : 'We are still finalising this answer. Message us on ' + contact() + ' and we will tell you directly.', best]; }
-    return ['I do not have a ready answer for that yet. Message us on ' + contact() + ' and a real person will reply, or tap Topics below.', null];
+    if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return ['You can reach us ' + contact() + '. A real person reads every message.', null];
+    if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? best.a : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
+    return ['I do not have a ready answer for that yet. Reach us ' + contact() + ' and a real person will reply, or tap Topics below.', null];
   }
   function track(name) { try { if (window.gtag) window.gtag('event', name, { place: 'chat' }); } catch (e) {} }
   // Ask the AI. Resolves with its answer, or rejects (then the instant answers take over).
@@ -170,7 +173,7 @@
         // still a helpful answer, from our own questions and answers
         setTimeout(function () { instant(e && e.lead ? 'We passed your email to our team, and a real person will reply.' : ''); }, Math.max(0, 380 - (Date.now() - t0)));
       });
-    }).catch(function () { ai.innerHTML = 'The answers did not load. Message us on ' + contact() + ' and a real person will reply.'; hist.pop(); done(); });
+    }).catch(function () { ai.innerHTML = 'The answers did not load. Reach us ' + contact() + ' and a real person will reply.'; hist.pop(); done(); });
   }
   function open() {
     panel.hidden = false; if (fab) fab.setAttribute('aria-expanded', 'true');
@@ -181,7 +184,7 @@
         hist.push({ role: 'assistant', text: plain(hi.innerHTML) });
         var pop = ['How much does a website cost?', 'Can you look after a website built by someone else?', 'Is hosting included?', 'Can you guarantee first page on Google?'];
         show(pop.map(function (q) { return data.faqs.filter(function (f) { return f.q === q; })[0]; }).filter(Boolean));
-      }).catch(function () { hi.innerHTML = 'Hello. The quick answers did not load. Message us on ' + contact() + ' and a real person will reply.'; });
+      }).catch(function () { hi.innerHTML = 'Hello. The quick answers did not load. Reach us ' + contact() + ' and a real person will reply.'; });
     }
     if (window.matchMedia('(min-width: 901px)').matches) input.focus();
   }

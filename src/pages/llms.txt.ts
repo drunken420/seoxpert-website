@@ -1,4 +1,4 @@
-import { site } from '../config';
+import { site, phoneLink, whatsappLink } from '../config';
 import { build, care, trial, fmt, fmtNew, fmtOther, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, fsFmt, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 // XpertForesight prices: `foresight` in packages.ts, the site's one copy of xpertinsight lib/fsplans.js (2026-11-19)
@@ -69,7 +69,7 @@ ${posts.map((p) => `- [${p.h1}](${site.url}${postUrl(p)}): ${p.card.replace(/<[^
 
 ## Company
 - [About](${site.url}/about/): Founder led, selective, white hat only. Clarity over complexity, transparency over buzzwords, strategy over shortcuts.
-- [Contact](${site.url}/contact/): ${site.whatsapp ? 'WhatsApp, email or chat' : 'Email or chat'}.
+- [Contact](${site.url}/contact/): Call [${site.phone.display}](${phoneLink})${site.whatsapp ? `, [WhatsApp](${whatsappLink})` : ''}, email ${site.email}, or use the website chat.
 - [Questions](${site.url}/faq/): Short, plain answers about prices, websites, website maintenance, Google and AI search, grouped by topic.
 - [Privacy policy](${site.url}/privacy/): What personal data SEOXpert collects (contact form, chat, payments, analytics, the XpertInsight and XpertForesight dashboards), why, how long it is kept, who it is shared with, the cookies used and how to see, correct or stop the use of your data, under Malaysia's Personal Data Protection Act 2010.
 - [Dasar privasi (Bahasa Melayu)](${site.url}/privasi/): The same privacy policy in Malay, as Malaysia's Personal Data Protection Act asks for the notice in Malay and English. The rest of the site is in English.

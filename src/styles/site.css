@@ -219,6 +219,8 @@ html.menu-open .chatfab{opacity:0;pointer-events:none}
 .foot{background:var(--bg2);border-top:1px solid var(--line);padding-block:54px 0;color:var(--soft);position:relative;z-index:2}
 .foot>.wrap:first-child{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:36px 48px;padding-bottom:44px}
 .fbrand p{margin:14px 0 18px;max-width:300px;font-size:16px}
+.fcontact{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:12px}
+.fcontact a{color:var(--acc);text-underline-offset:3px}
 .foot nav{display:grid;gap:10px;align-content:start;font-size:15.5px}
 .foot nav b{font:700 13px/1 var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .foot nav a{color:var(--ink);text-decoration:none;width:fit-content}
