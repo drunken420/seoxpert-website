@@ -8,7 +8,7 @@ import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.
 import '../styles/site.css';
 import logo from '../fragments/logo.svg?raw';
 import { updated, pageType } from '../data/updated';
-import { site, whatsappLink, talkLabel, emailLink, areaText, areaLd } from '../config';
+import { site, whatsappLink, talkLabel, phoneLink, emailLink, areaText, areaLd } from '../config';
 
 // lang: the page's language (W-88, 2026-11-30: only /privasi/ is Malay, "ms"); alternates: the same page in other languages, as hreflang links.
 interface Props { title: string; description?: string; path?: string; crumb?: string; extraLd?: object[]; noindex?: boolean; image?: string; article?: { published: string; modified: string }; lang?: 'en' | 'ms'; alternates?: { lang: string; path: string }[] }
@@ -74,10 +74,10 @@ const canonical = new URL(path, site.url).href;
 const ld = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': `${site.url}/#org`, name: site.name, url: site.url, logo: `${site.url}/logo.svg`, slogan: site.tagline, description: site.description, areaServed: areaLd,
+    { '@type': 'Organization', '@id': `${site.url}/#org`, name: site.name, url: site.url, logo: `${site.url}/logo.svg`, slogan: site.tagline, description: site.description, areaServed: areaLd, telephone: site.phone.tel,
       // What we know about, and where to reach us: helps Google and AI tools place the business (SEO check, 2026-11-15).
       knowsAbout: ['Website design', 'Website development', 'Search engine optimisation (SEO)', 'AI search optimisation', 'Website maintenance'],
-      contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', url: `${site.url}/contact/`, availableLanguage: 'English' } },
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', url: `${site.url}/contact/`, telephone: site.phone.tel, areaServed: areaLd, availableLanguage: 'English' } },
     { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.name, publisher: { '@id': `${site.url}/#org` }, inLanguage: 'en' },
     // The page itself, with its true "last updated" date (src/data/updated.ts). Guides describe themselves as BlogPosting instead.
     ...(!noindex && !article && updated[path] ? [{ '@type': pageType[path] || 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: lang, isPartOf: { '@id': `${site.url}/#website` }, about: { '@id': `${site.url}/#org` }, dateModified: updated[path] }] : []),
@@ -133,7 +133,14 @@ window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(argu
 <nav class="mmenu" id="mmenu" aria-label="Main, phone" hidden><div class="mm-in">{mgroups.map((g) => <div class="mm-g"><b class="mm-h">{g[0]}</b>{g[1].map((l) => <a href={l[0]} class="mm-a" aria-current={isCur(l[0]) ? 'page' : undefined}><span class="mm-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={icons[l[3]]}/></svg></span><span class="mm-t"><strong>{l[1]}</strong><small>{l[2]}</small></span></a>)}</div>)}<div class="mm-g"><b class="mm-h">Company</b><div class="mm-help"><a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a><a href="/faq/" aria-current={path === '/faq/' ? 'page' : undefined}>FAQ</a></div></div><div class="mm-foot"><a class="btn mm-cta" href="/contact/">Contact us<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div></nav></header>
 <slot />
 <footer class="foot band" lang={en}><div class="wrap">
-  <div class="fbrand"><a class="brand" href="/" aria-label="SEOXpert home" set:html={logoFoot}></a><p>{site.tagline}.</p><a class="btn sm" href={whatsappLink}>{talkLabel}</a></div>
+  <div class="fbrand">
+    <a class="brand" href="/" aria-label="SEOXpert home" set:html={logoFoot}></a><p>{site.tagline}.</p>
+    <a class="btn sm" href={whatsappLink} data-track={talkLabel}>{talkLabel}</a>
+    <div class="fcontact">
+      <a href={phoneLink} data-track="Call SEOXpert">Call {site.phone.display}</a>
+      {emailLink && <a href={emailLink} data-track="Email SEOXpert">{site.email}</a>}
+    </div>
+  </div>
   <nav aria-label="Services"><b>What we do</b><a href="/website-design/" aria-current={path === '/website-design/' ? 'page' : undefined}>Website design</a><a href="/website-development/" aria-current={path === '/website-development/' ? 'page' : undefined}>Website development</a><a href="/web-app-development-malaysia/" aria-current={path === '/web-app-development-malaysia/' ? 'page' : undefined}>Web app development</a><a href="/website-maintenance/" aria-current={path === '/website-maintenance/' ? 'page' : undefined}>Website maintenance services</a><a href="/seo-services-malaysia/" aria-current={path === '/seo-services-malaysia/' ? 'page' : undefined}>SEO services Malaysia</a><a href="/ai-seo-services-malaysia/" aria-current={path === '/ai-seo-services-malaysia/' ? 'page' : undefined}>AI SEO services Malaysia</a><a href="/seo-packages-malaysia/" aria-current={path === '/seo-packages-malaysia/' ? 'page' : undefined}>SEO packages Malaysia</a><a href="/seo-audit-malaysia/" aria-current={path === '/seo-audit-malaysia/' ? 'page' : undefined}>SEO audit Malaysia</a><a href="/website-report-dashboard/" aria-current={path === '/website-report-dashboard/' ? 'page' : undefined}>Website report dashboard</a><a href="/seo-tools/" aria-current={path === '/seo-tools/' ? 'page' : undefined}>SEO tools</a><a href="/ai-seo-advisor/" aria-current={path === '/ai-seo-advisor/' ? 'page' : undefined}>AI SEO advisor</a><a href="/packages/" aria-current={path === '/packages/' ? 'page' : undefined}>Web design and SEO packages</a><a href="/demos/" aria-current={path === '/demos/' ? 'page' : undefined}>Interactive website demos</a></nav>
   <nav aria-label="Company"><b>SEOXpert</b><a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About our web design company</a><a href="/case-studies/" aria-current={path === '/case-studies/' ? 'page' : undefined}>SEO case studies</a><a href="/blog/" aria-current={path.startsWith('/blog/') ? 'page' : undefined}>Website design and SEO guides</a><a href="/faq/" aria-current={path === '/faq/' ? 'page' : undefined}>Website design questions</a><a href="/contact/" aria-current={path === '/contact/' ? 'page' : undefined}>Contact</a><a href="/privacy/" aria-current={path === '/privacy/' ? 'page' : undefined}>Privacy policy</a><a href="/privasi/" lang="ms" hreflang="ms" aria-current={path === '/privasi/' ? 'page' : undefined}>Dasar privasi (Bahasa Melayu)</a><a href="/terms/" aria-current={path === '/terms/' ? 'page' : undefined}>Terms of service</a><a href="/refunds/" aria-current={path === '/refunds/' ? 'page' : undefined}>Refund policy</a></nav>
 </div><div class="wrap fbar"><span lang={en ? lang : undefined}>&copy; {new Date().getFullYear()} SEOXpert. {footLine}</span><span class="fend"><span class="fcur" role="group" aria-label="Show prices in" data-cur-switch hidden>Prices in <button type="button" data-c="RM" aria-pressed="true">RM</button><button type="button" data-c="USD" aria-pressed="false">USD</button></span><a href="#">Back to top</a></span></div></footer>

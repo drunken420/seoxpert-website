@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Related from '../components/Related.astro';
 import '../styles/page.css';
-import { site, whatsappLink, emailLink, ways } from '../config';
+import { site, whatsappLink, phoneLink, emailLink, ways } from '../config';
 import { build, care, trial, fmt, fmtOther, px, offerOn, rankLaunch, hostMonths, rankFirst } from '../data/packages';
 // Contact page redone for the current offer (Suhen 2026-11-15): three ways we can help, with real prices from
 // packages.ts, and form choices that match them. Each choice shows a short line of what it is.
@@ -25,7 +25,7 @@ const needsIn = (cur: 'RM' | 'USD') => [
 ];
 const needs = needsIn('RM'), needsUsd = needsIn('USD');
 ---
-<Base title="Contact SEOXpert: Website Design and SEO in Malaysia" description={`Talk to SEOXpert about a new website or XpertRank, our expert SEO service. Reach us by ${ways.toLowerCase().replace("whatsapp", "WhatsApp")}. No pressure, just honest insight, always.`} path="/contact/" crumb="Contact">
+<Base title="Contact SEOXpert: Website Design and SEO in Malaysia" description={`Talk to SEOXpert about a new website or XpertRank, our expert SEO service. Call us, or reach us by ${ways.toLowerCase().replace('whatsapp', 'WhatsApp')}.`} path="/contact/" crumb="Contact">
 <main id="main">
 <PageHero kicker="Contact" art="contact" crumb="Contact" word="Hello">
   <Fragment slot="title">Start with a <em>conversation</em>.</Fragment>
@@ -83,7 +83,7 @@ const needs = needsIn('RM'), needsUsd = needsIn('USD');
     </div>
     <div class="cside">
       <div class="way rv" style="--d:1"><h3>Email</h3><p>Prefer your own email app? Write to us directly.</p>{emailLink ? <><Fragment set:html="<!--email_off-->" /><a class="cmail" href={emailLink}>{site.email}</a><Fragment set:html="<!--/email_off-->" /></> : <p class="ph">[PLACEHOLDER] Your email address goes here.</p>}</div>
-      {site.whatsapp && <div class="way rv"><h3>WhatsApp</h3><p>The quickest way to start a conversation with a real person.</p><a class="btn" href={whatsappLink}>WhatsApp us</a></div>}
+      <div class="way rv"><h3>Phone and WhatsApp</h3><p><a class="cmail" href={phoneLink} data-track="Call SEOXpert">Call {site.phone.display}</a></p>{site.whatsapp && <a class="btn" href={whatsappLink} data-track="WhatsApp SEOXpert">WhatsApp us</a>}</div>
       <div class="way rv" style="--d:3"><h3>See your total first</h3><p>Pick a website and an SEO plan, and see the price before you write to us.</p><a class="btn ghost" href="/packages/#planpicker">Build your plan</a></div>
       <div class="way rv" style="--d:2"><h3>Chat</h3><p>Instant answers to common questions about website design, SEO and XpertRank.</p><button class="btn ghost" type="button" data-chat-open>Open the chat</button></div>
     </div>
