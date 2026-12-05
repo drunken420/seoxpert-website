@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { decodeHTML, decodeHTMLAttribute } from 'entities';
 
 const dist = 'dist';
 // Old launch offer terms (Suhen 2026-11-20): hosting is 6 months (was 1 year), free fixes 14 days (was 30).
@@ -23,26 +24,194 @@ const fail = (p, msg) => { errors++; console.log(`FAIL ${p}: ${msg}`); };
 for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
   if (/redirect:\s*['"]error['"]/.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, "uses redirect 'error', which Cloudflare Workers reject; use 'manual'");
 }
-// Only publish the company number (Suhen 2026-12-05). Match Malaysian mobile and landline shapes,
-// in local or international form, with word boundaries so IDs and the demo character set are ignored.
-const companyNumbers = new Set(['601124242982', '+601124242982', '+60 11-2424 2982', '+60-11-2424-2982']);
-const phoneGap = String.raw`[ \t\u00a0\u202f.\u2010-\u2015-]*`;
+// Only publish the company number (Suhen 2026-12-05). Compare national digits so
+// the local trunk prefix, country code and display punctuation do not affect the match.
+const companyTelephone = '+601124242982';
+const companyTel = 'tel:' + companyTelephone;
+const companyWhatsApp = 'https://wa.me/' + companyTelephone.slice(1);
+const companyNational = companyTelephone.slice(3);
+const phoneGap = '[\\p{Zs}\\t().\\[\\]\\p{Pd}]*';
 const phoneShapes = [
-  String.raw`1[15]\)? \d{4} \d{4}`,       // 011 or 015
-  String.raw`1[02346789]\)? \d{3} \d{4}`,  // other mobile prefixes
-  String.raw`3\)? \d{4} \d{4}`,           // KL and Selangor
-  String.raw`[45679]\)? \d{3} \d{4}`,     // other Peninsular area codes
-  String.raw`8[2-9]\)? \d{3} \d{3}`,      // East Malaysia area codes
-].map((shape) => shape.replaceAll(' ', phoneGap)).join('|');
-const malaysiaPhone = new RegExp(String.raw`(?<![\w+])(?:\(?0|(?:\+|00)?60\)?${phoneGap}\(?0?)(?:${phoneShapes})(?!\w)`, 'g');
-function checkPhones(file, ...contents) {
-  const found = new Set(contents.flatMap((content) => content.match(malaysiaPhone) ?? []));
-  for (const number of found) if (!companyNumbers.has(number)) fail(file, 'unexpected Malaysian phone number: ' + number);
+  '1' + (phoneGap + '\\d').repeat(8) + '(?:' + phoneGap + '\\d)?',
+  '3' + (phoneGap + '\\d').repeat(8),
+  '[4-79]' + (phoneGap + '\\d').repeat(7),
+  '8' + phoneGap + '[2-9]' + (phoneGap + '\\d').repeat(6),
+].join('|');
+const malaysiaPhone = new RegExp(
+  '(?<![\\w+])(?<!\\d[.\\p{Pd}])(?:(?:\\+|00)?60' + phoneGap + '(?:0' + phoneGap + ')?|0' + phoneGap + ')' +
+  '(' + phoneShapes + ')(?!\\w|[.\\p{Pd}]\\d)', 'gu',
+);
+const phoneLookalikes = [
+  /(?:\b(?:RM|MYR|USD|US\$)|[$\u20ac\u00a3])\s*\d+(?:[,.]\d+)*/gi,
+  /(?<!\d[-./])\b(?:(?:19|20)\d{2}([-./])\d{1,2}\1\d{1,2}|\d{1,2}([-./])\d{1,2}\2(?:19|20)\d{2})\b(?![-./]\d)/g,
+  /\b(?:order|quote|invoice)[_-][a-z0-9]+(?:[._-][a-z0-9]+)*/gi,
+  /\border\s*(?:[:#]\s*|(?:no\.?|number|id|ref(?:erence)?)\s*[:#]?\s*)[a-z0-9]+(?:[._-][a-z0-9]+)*/gi,
+];
+
+function scanPhoneNumbers(contents) {
+  const problems = new Set();
+  for (let content of contents) {
+    // A newline keeps digits on either side of an excluded value from forming a number.
+    for (const lookalike of phoneLookalikes) content = content.replace(lookalike, '\n');
+    for (const [number, national] of content.matchAll(malaysiaPhone)) {
+      if (national.replace(/\D/g, '') !== companyNational) problems.add('unexpected Malaysian phone number: ' + number);
+    }
+  }
+  return [...problems];
+}
+
+function jsonPhoneValues(json) {
+  const values = [];
+  JSON.parse(json, (_, value) => {
+    if (typeof value === 'string' || typeof value === 'number') values.push(decodeHTML(String(value)));
+    return value;
+  });
+  return values;
+}
+
+function decodeHref(href) {
+  try {
+    return decodeURIComponent(href);
+  } catch {
+    return href;
+  }
+}
+
+function isPrefilledWhatsApp(href) {
+  // packages.js uses a single ?text= parameter with encodeURIComponent(message).
+  const query = companyWhatsApp + '?text=';
+  if (!href.startsWith(query)) return false;
+  const text = href.slice(query.length);
+  try {
+    return text !== '' && encodeURIComponent(decodeURIComponent(text)) === text;
+  } catch {
+    return false;
+  }
+}
+
+function checkPhoneLink(attrs, text, problems) {
+  const { href } = attrs;
+  const url = URL.parse(href, 'https://seoxpert.my');
+  const tel = url?.protocol === 'tel:';
+  const whatsapp = url?.hostname.replace(/\.$/, '') === 'wa.me' ||
+    /^(?:[a-z][a-z\d+.-]*:)?[/\\]{2}wa\.me\.?(?=[:/\\?#]|$)/i.test(href.trim());
+  if (!tel && !whatsapp) return;
+  if (tel ? href !== companyTel : href !== companyWhatsApp && !isPrefilledWhatsApp(href)) {
+    problems.push('unexpected ' + (tel ? 'phone' : 'WhatsApp') + ' link target: ' + href);
+  }
+  if (text === undefined) return; // Other href-bearing elements do not send a link label.
+  // Match the explicit label or the fallback used by the click handler in ui.js.
+  const label = (attrs['data-track'] || attrs['aria-label'] || text).replace(/\s+/g, ' ').trim();
+  const allowed = tel ? ['Call SEOXpert'] : ['WhatsApp SEOXpert', 'WhatsApp us', 'WhatsApp', 'Talk to us'];
+  if (!allowed.includes(label)) problems.push('unexpected ' + (tel ? 'phone' : 'WhatsApp') + ' analytics label: ' + label);
+}
+
+const htmlAttrs = "(?:[^\"'<>]|\"[^\"]*\"|'[^']*')*";
+const htmlTags = new RegExp(
+  '<!--[\\s\\S]*?-->|<![^>]*>|<(script|style)(?=[\\s>/])(' + htmlAttrs + ')>([\\s\\S]*?)<\\/\\1\\s*>|<(\\/?)([a-z][\\w:-]*)\\b(' + htmlAttrs + ')>', 'gi',
+);
+const attribute = /([^\s=/'"<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+)))?/g;
+const textBreak = /^(?:address|article|aside|blockquote|br|dd|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|td|th|tr|ul)$/;
+
+function htmlPhoneProblems(html) {
+  const problems = [];
+  const values = [];
+  const visible = [];
+  let end = 0;
+  let anchor;
+  const appendText = (raw) => {
+    const text = decodeHTML(raw.replace(/\s+/g, ' '));
+    visible.push(text);
+    if (anchor) anchor.text += text;
+  };
+  for (const tag of html.matchAll(htmlTags)) {
+    appendText(html.slice(end, tag.index));
+    end = tag.index + tag[0].length;
+    const [, rawTag, rawAttrs, body, closing, name, tagAttrs] = tag;
+    const tagName = (rawTag || name)?.toLowerCase();
+    if (!tagName) continue;
+    if (textBreak.test(tagName)) visible.push('\n');
+    if (closing) {
+      if (tagName === 'a' && anchor) {
+        checkPhoneLink(anchor.attrs, anchor.text, problems);
+        anchor = undefined;
+      }
+      continue;
+    }
+    const attrs = Object.create(null);
+    for (const [, key, doubleQuoted, singleQuoted, unquoted] of (rawAttrs ?? tagAttrs).matchAll(attribute)) {
+      attrs[key.toLowerCase()] ??= decodeHTMLAttribute(doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+    }
+    if (attrs.content) values.push(attrs.content);
+    if (attrs.href) values.push(decodeHref(attrs.href));
+    if (tagName === 'script' && attrs.type?.toLowerCase() === 'application/ld+json') values.push(...jsonPhoneValues(body));
+    if (!attrs.href) continue;
+    if (tagName === 'a') anchor = { attrs, text: '' };
+    else checkPhoneLink(attrs, undefined, problems);
+  }
+  appendText(html.slice(end));
+  if (anchor) checkPhoneLink(anchor.attrs, anchor.text, problems);
+  return [...problems, ...scanPhoneNumbers([visible.join(''), ...values])];
+}
+
+// Representative rendered fragments exercise the same paths as the built pages.
+{
+  const cases = [
+    ['NBSP entities', '012&nbsp;345&nbsp;6789', true],
+    ['regrouped mobile', '012 3456 789', true],
+    ['international mobile', '+60123456789', true],
+    ['03 landline', '03-1234 5678', true],
+    ['long mobile', '016.1234.5678', true],
+    ['other landline', '(04) 123 4567', true],
+    ['East Malaysia landline', '6088-123-456', true],
+    ['after a hyphenated label', 'Call-0123456789', true],
+    ['inline tags', '012<span>345</span>6789', true],
+    ['href value', '<a href=/contact/0123456789>Contact</a>', true],
+    ['content attribute', '<meta content="012&#160;345&#160;6789">', true],
+    ['JSON-LD value', '<script type="application/ld+json">{"telephone":"\\u0030123456789"}</script>', true],
+    ['non-content attributes', '<p id="quote-03-2026-1234" class="0123456789" title="0123456789">Quote</p>', false],
+    ['prices and dates', 'RM1,299.00, US$50, RM 03.12345678, 2026-12-05, 03-12-2026 12:00, 5 Dec 2026', false],
+    ['order numbers', 'Order #03-2026-1234; Order No. 0123456789; quote-03-2026-1234', false],
+    ['separate elements', '<p>03</p><p>1234 5678</p>', false],
+    ['comments and scripts', '<!-- 0123456789 --><script>const x = "0123456789"</script>', false],
+    ...[
+      '+60 11-2424 2982', '+601124242982', '601124242982', '+60-11-2424-2982',
+      '01124242982', '011-2424 2982', '(011) 2424.2982', '+60 (0)11 2424 2982',
+      '0060 11 2424 2982', '011&nbsp;2424&nbsp;2982', '011\u202f2424\u20132982',
+    ].map((number) => ['company number ' + number, number, false]),
+    ['exact tel target', '<a href="tel:+601124242982" data-track="Call SEOXpert">Call +60 11-2424 2982</a>', false],
+    ['tel missing plus', '<a href=tel:601124242982 data-track="Call SEOXpert">Call</a>', true],
+    ['tel with query', '<a href="tel:+601124242982?x=1" data-track="Call SEOXpert">Call</a>', true],
+    ['exact WhatsApp target', '<a href="https://wa.me/601124242982">WhatsApp us</a>', false],
+    ['prefilled WhatsApp target', '<a href="https://wa.me/601124242982?text=Hello%20SEOXpert%2C%20can%20we%20talk%3F">Talk to us</a>', false],
+    ['WhatsApp over HTTP', '<a href="http://wa.me/601124242982">WhatsApp us</a>', true],
+    ['WhatsApp with another number', '<a href="https://wa.me/60123456789">WhatsApp us</a>', true],
+    ['WhatsApp with extra query parameter', '<a href="https://wa.me/601124242982?text=Hi&amp;to=SEOXpert">WhatsApp us</a>', true],
+    ['WhatsApp with an invalid port', '<a href="https://wa.me:invalid/601124242982">WhatsApp us</a>', true],
+    ['prefilled text with an old phone', '<a href="https://wa.me/601124242982?text=Call%20012%203456%20789">Talk to us</a>', true],
+    ['WhatsApp with a fragment', '<a href="https://wa.me/601124242982?text=Hi#there">WhatsApp us</a>', true],
+    ['WhatsApp with bad encoding', '<a href="https://wa.me/601124242982?text=%ZZ">WhatsApp us</a>', true],
+    ['tracking label with phone digits', '<a href="tel:+601124242982" data-track="Call &#49;12424">Call</a>', true],
+    ['ARIA analytics fallback with phone digits', '<a href="https://wa.me/601124242982" aria-label="WhatsApp 2982">WhatsApp us</a>', true],
+    ['text analytics fallback with phone digits', '<a href="tel:+601124242982">Call +60 11-2424 2982</a>', true],
+  ];
+  for (const [label, html, rejected] of cases) {
+    const problems = htmlPhoneProblems(html);
+    if (Boolean(problems.length) !== rejected) fail('phone guard fixtures', label + ' should ' + (rejected ? 'fail' : 'pass') + ': ' + problems.join(', '));
+  }
+  const feeds = [
+    ['llms.txt', [decodeHTML('Phone: 012&nbsp;345&nbsp;6789')], true],
+    ['chat.json phone value', jsonPhoneValues('{"phone":"\\u0030123456789"}'), true],
+    ['chat.json company number', jsonPhoneValues('{"phone":"011-2424 2982"}'), false],
+  ];
+  for (const [label, values, rejected] of feeds) {
+    if (Boolean(scanPhoneNumbers(values).length) !== rejected) fail('phone guard fixtures', label + ' should ' + (rejected ? 'fail' : 'pass'));
+  }
 }
 for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
-  checkPhones(p, html, text);
+  for (const problem of htmlPhoneProblems(html)) fail(p, problem);
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
@@ -78,7 +247,10 @@ for (const p of pages) {
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
 for (const f of ['llms.txt', 'chat.json']) {
   const p = path.join(dist, f);
-  if (fs.existsSync(p)) checkPhones(p, fs.readFileSync(p, 'utf8'));
+  if (!fs.existsSync(p)) continue;
+  const contents = fs.readFileSync(p, 'utf8');
+  const values = f === 'chat.json' ? jsonPhoneValues(contents) : [decodeHTML(contents)];
+  for (const problem of scanPhoneNumbers(values)) fail(f, problem);
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
@@ -86,9 +258,9 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 // Keep all contact surfaces in step, including the links visitors can use without JavaScript.
 {
   const display = '+60 11-2424 2982';
-  const telephone = '+601124242982';
-  const tel = 'tel:' + telephone;
-  const whatsapp = 'https://wa.me/601124242982';
+  const telephone = companyTelephone;
+  const tel = companyTel;
+  const whatsapp = companyWhatsApp;
   const email = 'mailto:contact@seoxpert.my';
   const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   const contact = fs.readFileSync(path.join(dist, 'contact/index.html'), 'utf8');
@@ -101,7 +273,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const footerLinks = links(home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '');
   for (const [where, anchors] of [['Contact page', contactLinks], ['footer', footerLinks]]) {
     if (!anchors.some((a) => a.href === tel && a.label === 'Call ' + display && a.track === 'Call SEOXpert')) fail(where, 'missing the tracked company phone link');
-    if (!anchors.some((a) => a.href === whatsapp && a.label === 'WhatsApp us' && a.track && !/\d/.test(a.track))) fail(where, 'missing the tracked WhatsApp link');
+    if (!anchors.some((a) => a.href === whatsapp && a.label === 'WhatsApp us' && ['WhatsApp SEOXpert', 'WhatsApp us'].includes(a.track))) fail(where, 'missing the tracked WhatsApp link');
     if (!anchors.some((a) => a.href === email)) fail(where, 'missing the company email link');
   }
   const packages = fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8');
