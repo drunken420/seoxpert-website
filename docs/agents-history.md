@@ -4,6 +4,7 @@ Website building and monthly website care. Tagline: "Websites built to rank on G
 Owner: Suhen (a beginner: explain in plain words, small steps, one question at a time).
 
 - 2026-12-01 fluid review: legal copy renders without reveal effects, legal headings use the sticky header height for their anchor offset, and the phone contents has a short scrollable list. The Chrome checker measures balance from 768px, checks document and stylesheet responses, and tests legal pages with normal motion and a failed UI script.
+- 2026-12-07 speed: the hero banner, .prose and legal styles moved from page.css into `src/styles/hero.css`; page.css `@import`s it where those rules sat, so every other page keeps the same cascade. The four legal pages import hero.css directly instead of page.css, dropping about 90 KB of unused render-blocking CSS (packages, banner art, contact, FAQ, Foresight) from their HTML for mobile Lighthouse 95+ (Week-50 contest; same rules, verified by computed-style dumps before/after). New hero/.prose/.legal rules go in hero.css.
 
 ## Shared SEOXpert rules (the same in every SEOXpert repo)
 
