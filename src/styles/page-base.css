@@ -1,0 +1,39 @@
+/* Shared banner and prose styles for inner pages. */
+.phero{position:relative;padding-block:40px 72px;overflow:hidden;background:radial-gradient(32vw 40vh at 4% 100%,rgba(123,24,193,.14),transparent 70%),linear-gradient(180deg,#fcfaff,#f0e4fc)}
+.phero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(123,24,193,.24) 1.2px,transparent 1.5px);background-size:26px 26px;-webkit-mask-image:radial-gradient(58% 80% at 80% 40%,#000,transparent 76%);mask-image:radial-gradient(58% 80% at 80% 40%,#000,transparent 76%);pointer-events:none}
+.phero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc2),var(--acc),transparent);opacity:.5}
+.phero .wrap>*{position:relative;z-index:1}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:52px;align-items:center}
+/* a banner with no picture (the legal pages): the text column takes the full width (W-88, 2026-11-30) */
+.pgrid.solo{grid-template-columns:minmax(0,1fr)}
+.phero h1{font-size:clamp(38px,4.6vw,66px);max-width:13em}
+.phero .lede{max-width:32em}
+.krow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
+.crumbs{display:flex;gap:8px;font-size:14px;color:var(--mute);margin-bottom:26px}
+.crumbs{align-items:center}.crumbs a{color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}.crumbs a:hover{color:var(--acc)}
+.prose{max-width:40em;font-size:18px;color:var(--soft)}
+.prose p{margin:0 0 18px}
+.center{text-align:center;padding-block:110px}
+.center h1{margin-inline:auto}.center .lede{margin-inline:auto}.center .cta-row{justify-content:center}
+@media (max-width:900px){.phero{padding-block:36px 60px}}
+.prose a{color:var(--acc);font-weight:600;text-underline-offset:3px}
+@media (max-width:1080px){.pgrid{grid-template-columns:1fr;gap:26px}}
+@media (max-width:560px){.phero{padding-block:26px 48px}}
+
+/* Banner motion shared by inner pages, including banners without artwork. */
+.phfx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.phfx>*{position:absolute}
+.phaur{right:-8%;top:-30%;width:52vw;height:52vw;max-width:900px;max-height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(176,108,255,.42),transparent);animation:phaur 14s ease-in-out infinite alternate}
+.phaur.b{right:auto;left:-14%;top:auto;bottom:-46%;width:40vw;height:40vw;background:radial-gradient(closest-side,rgba(255,122,217,.2),transparent);animation-duration:18s;animation-direction:alternate-reverse}
+@keyframes phaur{from{transform:translate(0,0) scale(1)}to{transform:translate(-9%,12%) scale(1.18)}}
+.phspot{left:0;top:0;width:520px;height:520px;margin:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(123,24,193,.2),transparent);transform:translate(var(--mx,-999px),var(--my,-999px));transition:opacity .4s ease;opacity:var(--on,0)}
+.phword{left:-1%;bottom:-.2em;font:800 clamp(120px,21vw,330px)/1 var(--f-d);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(123,24,193,.13);white-space:nowrap;animation:phword 26s ease-in-out infinite alternate;user-select:none}
+@keyframes phword{from{transform:translateX(0)}to{transform:translateX(-7%)}}
+.phpet{bottom:-40px;left:calc(6% + var(--i)*14%);width:calc(14px + var(--i)*3px);aspect-ratio:1;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));opacity:0;animation:phpet calc(11s + var(--i)*1.7s) linear calc(var(--i)*-2.3s) infinite}
+@keyframes phpet{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:.5}80%{opacity:.35}100%{transform:translate(70px,-560px) rotate(300deg);opacity:0}}
+.phero h1 em{background:linear-gradient(100deg,var(--acc) 0 38%,#c98bff 50%,var(--acc) 62% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:phshine 6s ease-in-out infinite}
+@keyframes phshine{0%,30%{background-position:100% 0}70%,100%{background-position:0 0}}
+@media (max-width:1080px){.phword{font-size:clamp(90px,26vw,220px)}}
+@media (prefers-reduced-motion:reduce){.phpet{display:none}}
+/* "Updated <date>" under the breadcrumbs (PageHero.astro, dates in src/data/updated.ts) */
+.phupd{margin:-20px 0 22px;font-size:13px;color:var(--mute)}
