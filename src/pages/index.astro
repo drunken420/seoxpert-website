@@ -19,7 +19,8 @@ const extraLd = [homeFaqLd];
 const [t1, t2, t3] = build.tiers;
 const buildTimes = `${t1.name.replace(/^XpertForge /, '')} usually takes ${t1.time}, ${t2.name.replace(/^XpertForge /, '')} ${t2.time} and ${t3.name.replace(/^XpertForge /, '')} ${t3.time}`;
 ---
-<Base title="SEOXpert: Website Design and SEO Company in Malaysia" extraLd={extraLd}>
+<!-- Home's meta description stays exactly as it was: site.description changed for the company line (Suhen, 2026-12-08) and now feeds only the Organization JSON-LD and llms.txt. -->
+<Base title="SEOXpert: Website Design and SEO Company in Malaysia" description="SEOXpert is a website development company in Malaysia with web design built in. Websites guided by our own AI SEO advisor, optimised for Google and AI search." extraLd={extraLd}>
   <main id="main">
   <Fragment set:html={fillPrices(fill(top), true)} />
   <Trio />

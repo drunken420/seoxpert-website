@@ -17,6 +17,7 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 
 ## Key facts
 - SEOXpert is a website design and website development company in ${site.country}. It builds websites (XpertForge) and looks after them every month (XpertRank).
+- SEOXpert grows based on current data, constantly adapting to a fast-changing industry and using cutting-edge technology to build and grow.
 - XpertRank is an expert SEO service and monthly website maintenance in one. It works on any website. Websites built by SEOXpert get the lower price, free high speed cloud hosting and the money-back promise; websites built elsewhere pay their own price and get no hosting and no money-back promise. Hosting is not sold on its own.
 - Money-back promise (every paid XpertRank plan on a website built by SEOXpert, not the Trial and not websites built elsewhere): If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. SEOXpert does not promise page 1 or any ranking beyond this.
 - Every XpertRank plan includes XpertInsight, a live website report dashboard (visitors, leads, keyword positions, AI answers, site health and backlinks), and XpertRecap, a monthly PDF report.

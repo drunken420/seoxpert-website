@@ -3,8 +3,9 @@ export const site = {
   name: 'SEOXpert',
   url: 'https://seoxpert.my',
   tagline: 'Websites built to rank on Google and AI',
+  // Company line (Suhen, 2026-12-08): we grow from current data, adapt to a fast-changing industry, use cutting-edge technology. Kept under the old length.
   description:
-    'SEOXpert is a website development company in Malaysia with web design built in. Websites guided by our own AI SEO advisor, optimised for Google and AI search.',
+    'SEOXpert builds websites in Malaysia with web design built in. We grow from current data, adapting to a fast-changing industry with cutting-edge technology.',
   // Where we work, shown in the footer, the Questions page and the structured data (Suhen, 2026-11-11).
   country: 'Malaysia',
   areas: ['Kuala Lumpur', 'Selangor', 'Petaling Jaya'],
