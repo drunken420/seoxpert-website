@@ -38,7 +38,7 @@ export function paymentMail(ev, m) {
     foot: 'Sent by Stripe through seoxpert.my. Stripe emails the client their own receipt.',
   });
 }
-const FROM = 'SEOXpert <hello@seoxpert.my>';
+const FROM = 'SEOXpert <orders@seoxpert.my>'; // Suhen 2026-12-08: never hello@ ("i dont really like the email hello"); he picked orders@
 const TO = 'contact@seoxpert.my';
 // Suhen 2026-11-17: a copy of every purchase and free-code alert to his personal email as well. The address lives only in
 // the Cloudflare Pages variable ALERT_TO (comma list allowed), never in this repo. Sent as a hidden copy (Bcc).
