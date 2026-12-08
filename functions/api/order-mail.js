@@ -12,7 +12,7 @@
 // Rules (CLAUDE.md): free high speed cloud hosting only for websites we build (6 months with the launch offer, then while a paid
 // XpertRank plan runs; Suhen 2026-11-20); 14 days of free fixes after launch; no money-back promise in these emails
 // (it covers only a first paid month on websites we build, which is never bought here); never promise rankings.
-import { build, care, trial, yearly, offer, offerOn, terms, fixDays, buyer, buyerHosting } from '../../src/data/packages.ts';
+import { build, care, trial, yearly, offer, offerOn, terms, fixDays, buyer, buyerHosting, buyerHandover } from '../../src/data/packages.ts';
 import { clientMail } from '../../src/lib/client-mail.js';
 
 /** A founder's invite (free code) and the Trial both run this long. Keep matching GUEST_DAYS in xpertinsight lib/stripe.js. */
@@ -71,7 +71,7 @@ export function content(d) {
     // Suhen 2026-11-20: say plainly that a build is paid once (XpertRank is the subscription).
     billing: free ? '' : `You paid ${d.paid} once. No monthly fee for the website.`, manage: '',
     // the hosting terms in writing (Suhen 2026-11-20): 6 months from launch with the offer, then only while a paid XpertRank plan runs
-    hosting: free ? '' : `${buyerHosting(d.at)} ${buyer.handover}`,
+    hosting: free ? '' : `${buyerHosting(d.at)} ${buyerHandover(d.at)}`,
     incTitle: `Your ${t.name} includes`, inc: [...t.rows, ...build.all], cta: free ? null : ['See what we build', `${SITE}/website-design/`],
   };
   const yr = d.bill === 'year';

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { onRequestPost as checkout } from '../functions/api/checkout.js';
+import { build, offer } from '../src/data/packages.ts';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
@@ -41,6 +42,12 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
     const call = { url: new URL(url), ...options };
     calls.push(call);
     return call.url.pathname.endsWith('/promotion_codes') ? reply(call) : session(call);
+  });
+  t.after(() => {
+    for (const call of calls.filter(({ url }) => new URL(url).pathname.endsWith('/checkout/sessions'))) {
+      assert.ok([...call.body.keys()].every((key) => key.split('[')[0] !== 'payment_method_types'),
+        'Stripe must select the eligible payment methods');
+    }
   });
   const request = (path, body, overrides, method = 'POST', host = origin) => {
     const headers = new Headers({ origin: host, 'CF-Connecting-IP': ip, 'content-type': 'application/json' });
@@ -562,6 +569,23 @@ test('a code checkout is monthly and closes after 31 minutes (Mythos L1, L2)', a
   assert.equal(body.get('metadata[bill]'), 'month');
   const expires = Number(body.get('expires_at'));
   assert.ok(expires >= before + 31 * 60 && expires <= before + 31 * 60 + 5, 'expires_at about 31 minutes ahead');
+});
+
+test('paid build Checkout uses the catalog price on both sides of the cutoff', async (t) => {
+  const cutoff = Date.parse(offer.ends);
+  t.mock.timers.enable({ apis: ['Date'], now: cutoff - 1 });
+  const f = fixture(t);
+  for (const offset of [-1, 0]) {
+    t.mock.timers.setTime(cutoff + offset);
+    for (const tier of build.tiers) {
+      for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
+        const body = await f.checkout({ item: tier.id, cur, amount: 1 });
+        const expected = tier[offset < 0 ? key : key + 'New'];
+        assert.equal(body.get('line_items[0][price_data][unit_amount]'), String(expected * 100));
+        assert.equal(body.get('line_items[0][price_data][currency]'), cur === 'USD' ? 'usd' : 'myr');
+      }
+    }
+  }
 });
 
 test('paid checkout has no expiry and keeps yearly billing', async (t) => {

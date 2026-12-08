@@ -22,7 +22,7 @@ const extraLd = [
   { '@type': 'Service', name: 'XpertForge website builds', serviceType: 'Website design', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/packages/`, offers: offersLd(build) },
   { '@type': 'Service', name: 'XpertRank monthly website maintenance', serviceType: 'Website maintenance', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, offers: offersLd(care) },
 ];
-const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web design and SEO cost together?', 'What is the difference between Starter, Business and Growth?', 'Is the website price paid once or every month?', 'Is there a launch offer?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Can I try XpertRank first?', 'How long does a website take?', 'Is the domain name included?', 'What does my website cost after the first year?', 'Can I change text or photos after launch?']);
+const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web design and SEO cost together?', 'What is the difference between Starter, Business and Growth?', 'Is the website price paid once or every month?', 'Is there a launch offer?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Can I try XpertRank first?', 'How long does a website take?', 'Is the domain name included?', 'What ongoing costs does my website have?', 'Can I change text or photos after launch?']);
 ---
 <Base title="Web Design and SEO Packages in Malaysia, With Prices" image={`/img/${pictures["packages"].file}.jpg`} description={`Web design and SEO packages in Malaysia: a website from ${fmt(build.tiers[0])}, paid once, plus XpertRank SEO from ${fmt(care.tiers[0])} a month for websites we build. See your total.`} path="/packages/" crumb="Packages" extraLd={[...extraLd, pf.ld]}>
 <main id="main">
@@ -35,7 +35,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
 <section id="prices" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Packages and prices</span>
   <h2 class="rv">Choose the size that fits your business.</h2>
-  <p class="sub rv">XpertForge is our website build: one price, paid once. XpertRank is the optional subscription to grow it every month (it renews until you cancel, and you can cancel any time from your dashboard), with free high speed cloud hosting for websites we build. Already have a website? XpertRank works on it too, at its own price. Every blog post and all SEO content is made with <span class="pkcore">XpertCore</span>, our AI core, and checked by experts.</p>
+  <p class="sub rv">XpertForge is our website build: one price, paid once. XpertRank is the optional subscription to grow it every month (it renews until you cancel, and you can cancel any time from your dashboard). Paid XpertRank includes high speed cloud hosting on websites we build. Already have a website? XpertRank works on it too, at its own price. Every blog post and all SEO content is made with <span class="pkcore">XpertCore</span>, our AI core, and checked by experts.</p>
   <Packages pickHref="#plan" />
   <h3 class="rv" style="margin-top:34px">XpertForge packages compared</h3>
   <div class="cmpwrap rv" tabindex="0" role="region" aria-label="XpertForge packages compared">

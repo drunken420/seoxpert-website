@@ -17,6 +17,120 @@ const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /l
 const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(dist);
 
+const { build, care, trial, foresight, offer, offerOn, rankLaunch, pricingState, yearly } = await import('../src/data/packages.ts');
+const cutoff = Date.parse(offer.ends);
+const before = new Date(cutoff - 1000), after = new Date(cutoff);
+const launchClosed = !offerOn();
+// CHECK_ENDED_OFFER lets the same rule audit a build made before the cutoff.
+const checkEndedOffer = launchClosed || process.env.CHECK_ENDED_OFFER === '1';
+const hostingPeriod = '(?:half(?:-| )a(?:-| )year|(?:six|6)[ -]months?)';
+const offerCopy = new RegExp([
+  /\b(?:launch[- ]offer|launch prices?|first 20 (?:XpertRank|clients|places)|(?:from|before) 1 Feb(?:ruary)? 2027|31 Jan(?:uary)? 2027|free months of XpertRank|[124] months? of XpertRank (?:Basic |Plus )?free)\b/.source,
+  /\bHOST_PERIOD(?: of)?(?: free)?(?: high[- ]speed)?(?: cloud)? hosting\b/.source,
+  /\bhosting (?:for |is (?:free |included )?for |included for |free for )(?:the first )?HOST_PERIOD\b/.source,
+].join('|').replaceAll('HOST_PERIOD', hostingPeriod), 'i');
+const forSale = [...build.tiers, ...care.tiers];
+const offers = new Map([...forSale.map((t) => [t.name, t.rmNew]), [trial.name, trial.rm],
+  ...[foresight.trial, ...foresight.tiers].map((t) => [t.name, t.rm])]);
+const amounts = (tiers, key) => tiers.flatMap((t) => care.tiers.includes(t) ? [t[key], t[key] * yearly.pay] : [t[key]]);
+const currencies = [['RM', 'rm'], ['US$', 'usd']];
+const staleAmounts = Object.fromEntries(currencies.map(([cur, key]) => {
+  // Check shared amounts against the named tier instead of banning them everywhere.
+  const current = new Set([...amounts(forSale, key + 'New'), ...amounts(care.tiers, key + 'Other'),
+    trial[key], foresight.trial[key], ...foresight.tiers.flatMap((t) => [t[key], t[key] * foresight.yearly])]);
+  return [cur, new Set(amounts(forSale, key).filter((n) => !current.has(n)))];
+}));
+const allowedClosedCopy = {
+  'payment-gateway-malaysia': ['Advance RM349 a year', 'RM199 or RM349 a year'],
+  terms: ['Any included services confirmed in your order still apply for the agreed period.'],
+};
+const pricePattern = /(RM|US\$)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?!\d|,\d)/.source;
+const priceNumber = (value) => Number(value.replaceAll(',', ''));
+const pricedTier = new RegExp(/\b(TIER_NAMES)\b(?:\s*\(\d+(?: (?:target )?keywords?)?\))?\s*(?:(?:is|costs|starts at|from)\s+|[:-]\s*)?PRICE(?:\s+(?:a|per) (?:month|year)|\s+(?:monthly|yearly))?(?:\s*\(PRICE\))?/.source
+  .replace('TIER_NAMES', forSale.map((t) => t.name).join('|')).replaceAll('PRICE', () => pricePattern), 'g');
+function checkClosedCopy(file, source, report = fail) {
+  // Keep visible text split by tags as well as prices in attributes, metadata and JSON.
+  const plain = source.replace(/<[^>]+>/g, ' ').replace(/&(?:nbsp|#160);|\\[nr]/g, ' ').replace(/\s+/g, ' ');
+  const exemptions = allowedClosedCopy[path.basename(path.dirname(file))] ?? [];
+  const stale = new Set();
+  let wording;
+  for (let copy of [plain, source]) {
+    for (const exemption of exemptions) copy = copy.replaceAll(exemption, '');
+    wording ??= copy.match(offerCopy)?.[0];
+    for (const [, cur, number] of copy.matchAll(new RegExp(/\b/.source + pricePattern, 'g'))) {
+      if (staleAmounts[cur].has(priceNumber(number))) stale.add(cur + number);
+    }
+    for (const [, name, cur, number, secondCur, secondNumber] of copy.matchAll(pricedTier)) {
+      const tier = forSale.find((t) => t.name === name);
+      for (const [currency, value] of [[cur, number], [secondCur, secondNumber]]) {
+        if (!currency) continue;
+        const key = currency === 'RM' ? 'rm' : 'usd', amount = priceNumber(value);
+        const current = [...amounts([tier], key + 'New'), ...amounts([tier], key + 'Other')];
+        if (amounts([tier], key).includes(amount) && !current.includes(amount)) stale.add(name + ' ' + currency + value);
+      }
+    }
+  }
+  if (wording) report(file, 'ended launch offer wording: "' + wording + '"');
+  if (stale.size) report(file, 'ended launch offer prices: ' + [...stale].join(', '));
+}
+function checkClosedPage(file, html, report = fail) {
+  checkClosedCopy(file, html, report);
+  if (/\bdata-(?:pk-offer|offer-ends|offer-text|offer-rank|offer-remind|free|rm(?:-y)?-n|usd(?:-y)?-n)=/.test(html)) report(file, 'ended launch offer data in HTML');
+  const visiblePrices = new Map();
+  const cards = /<article class="pkcard\b[^"]*"[^>]*>([\s\S]*?)<\/article>/g;
+  for (const [, card] of html.matchAll(cards)) {
+    const name = card.match(/<h3>([^<]+)<\/h3>/)?.[1];
+    const price = card.match(/<p class="pkprice"><span([^>]*)>([^<]+)<\/span>/);
+    const tier = forSale.find((t) => t.name === name);
+    if (tier && price) {
+      checkPriceAttributes(tier, price[1]);
+      checkVisiblePrice(tier, price[2]);
+    }
+  }
+  const picks = /<button\s+((?:[^'"<>]|"[^"]*"|'[^']*')*)>/g;
+  for (const [, attrs] of html.matchAll(picks)) {
+    const tier = forSale.find((t) => attrs.includes('data-id="' + t.id + '"'));
+    if (tier) checkPriceAttributes(tier, attrs);
+  }
+  for (const [, row] of html.matchAll(/<tr role="row">([\s\S]*?)<\/tr>/g)) {
+    const name = row.match(/<th[^>]* role="rowheader"[^>]*>([^<]+)<small>/)?.[1];
+    const tier = care.tiers.find((t) => t.name === 'XpertRank ' + name);
+    const price = row.match(/<td[^>]* data-col="We build, monthly"><b><span([^>]*)>([^<]+)<\/span>/);
+    if (tier && price) {
+      checkPriceAttributes(tier, price[1], false);
+      checkVisiblePrice(tier, price[2]);
+    }
+  }
+  function checkVisiblePrice(tier, price) {
+    const amount = price.startsWith('RM') ? priceNumber(price.slice(2)) : NaN;
+    visiblePrices.set(tier.name, amount);
+    if (amount !== tier.rmNew) report(file, tier.name + ' visible price must be RM' + tier.rmNew);
+  }
+  function checkPriceAttributes(tier, attrs, checkYearly = true) {
+    for (const [cur, key] of currencies) {
+      const regular = tier[key + 'New'];
+      const contains = (suffix, n) => attrs.includes('data-' + key + suffix + '="' + cur + n.toLocaleString('en-US') + '"');
+      if (!contains('', regular) || (checkYearly && care.tiers.includes(tier) && !contains('-y', regular * yearly.pay))) {
+        report(file, tier.name + ' card, table or picker has the wrong ' + cur + ' price');
+      }
+    }
+  }
+  function checkOffer(value) {
+    if (!value || typeof value !== 'object') return;
+    const regular = offers.get(value.name);
+    if ([value['@type']].flat().includes('Offer') && regular !== undefined) {
+      const visible = visiblePrices.get(value.name) ?? regular;
+      const specifications = [value.priceSpecification ?? []].flat();
+      if (value.price !== visible || value.priceCurrency !== 'MYR' || value.priceValidUntil
+        || specifications.some((p) => p?.price !== visible || p?.priceCurrency !== 'MYR')) {
+        report(file, value.name + ' Offer must use the visible MYR price ' + visible + ' without an offer expiry');
+      }
+    }
+    Object.values(value).forEach(checkOffer);
+  }
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) checkOffer(JSON.parse(json));
+}
+
 let errors = 0, placeholders = 0;
 const fail = (p, msg) => { errors++; console.log(`FAIL ${p}: ${msg}`); };
 // Cloudflare Workers support only redirect 'follow' or 'manual'; the 'error' mode throws a TypeError at runtime
@@ -212,6 +326,7 @@ for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
   for (const problem of htmlPhoneProblems(html)) fail(p, problem);
+  if (checkEndedOffer) checkClosedPage(p, html);
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
@@ -229,19 +344,45 @@ for (const p of pages) {
   const n = (text.match(/\[(PLACEHOLDER|DRAFT)\]/g) || []).length; placeholders += n;
   if (n) console.log(`NOTE ${p}: ${n} placeholder(s) still to fill in`);
 }
-// Preserve the published maintenance date during the layout-only SEO pause (2026-12-03).
+// Plant discontinued prices and hosting promises in otherwise valid output.
 {
-  const page = '/website-maintenance/';
-  const date = '2026-11-30';
-  const html = fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8');
-  if (!html.includes('<p class="phupd">Updated <time datetime="' + date + '">30 November 2026</time>')) {
-    fail(page, 'the visible Updated date must remain 30 November 2026 during the SEO pause');
+  const fixtures = [
+    ['decimal price', '<p>Starter costs RM799.00.</p>', 'ended launch offer prices'],
+    ['different decimal amount', '<p>A separate fee is RM799.90.</p>', ''],
+    ['tier-specific RM', '<p>XpertRank Plus costs RM199 per month for websites we build.</p>', 'ended launch offer prices'],
+    ['tier-specific USD', '<p>XpertRank Plus costs US$45 per month for websites we build.</p>', 'ended launch offer prices'],
+    ['half a year of hosting', '<p>New builds include cloud hosting for half a year.</p>', 'ended launch offer wording'],
+    ['six months of hosting', '<p>New buyers get free hosting for the first 6 months.</p>', 'ended launch offer wording'],
+    ['Offer amount', '<script type="application/ld+json">{"@type":"Offer","name":"XpertRank Plus","price":199,"priceCurrency":"MYR"}</script>', 'Offer must use'],
+    ['Offer currency', '<script type="application/ld+json">{"@type":"Offer","name":"XpertRank Plus","price":399,"priceCurrency":"USD"}</script>', 'Offer must use'],
+    ['Offer unit currency', '<script type="application/ld+json">{"@type":"Offer","name":"XpertRank Plus","price":399,"priceCurrency":"MYR","priceSpecification":{"price":399,"priceCurrency":"USD"}}</script>', 'Offer must use'],
+    ['current Basic and Foresight', '<p>XpertRank Basic costs RM199 (US$49). XpertForesight Plus costs RM199 (US$45).</p>', ''],
+    ['gateway fee', '<p>Advance RM349 a year</p>', '', 'dist/blog/payment-gateway-malaysia/index.html'],
+    ['grandfathered order', '<p>Any included services confirmed in your order still apply for the agreed period.</p>', '', 'dist/terms/index.html'],
+  ];
+  for (const [label, sample, expected, file = 'dist/planted/index.html'] of fixtures) {
+    const messages = [];
+    checkClosedPage(file, sample, (_file, message) => messages.push(message));
+    if (expected ? !messages.some((m) => m.includes(expected)) : messages.length) {
+      fail('ended offer fixtures', label + (expected ? ' was missed' : ' was flagged'));
+    }
   }
-  if (!html.includes('"dateModified":"' + date + '"')) fail(page, 'dateModified must remain ' + date);
+}
+
+// Layout-only edits preserve the date. The price switch changes published copy.
+{
+  const { updated, niceDate } = await import('../src/data/updated.ts');
+  const page = '/website-maintenance/';
+  const date = updated[page];
+  const html = fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8');
+  if (!html.includes('<p class="phupd">Updated <time datetime="' + date + '">' + niceDate(date) + '</time>')) {
+    fail(page, 'the visible Updated date must be ' + niceDate(date));
+  }
+  if (!html.includes('"dateModified":"' + date + '"')) fail(page, 'dateModified must match ' + date);
   const entry = fs.readdirSync(dist).filter((file) => /^sitemap.*\.xml$/.test(file))
     .flatMap((file) => fs.readFileSync(path.join(dist, file), 'utf8').match(/<url>[\s\S]*?<\/url>/g) ?? [])
     .find((url) => url.includes('<loc>https://seoxpert.my' + page + '</loc>'));
-  if (!entry?.includes('<lastmod>' + date)) fail(page, 'sitemap lastmod must remain ' + date);
+  if (!entry?.includes('<lastmod>' + date)) fail(page, 'sitemap lastmod must match ' + date);
 }
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
@@ -308,16 +449,25 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (![display, whatsapp, email.slice('mailto:'.length)].every((value) => facts.includes(value))) fail('chat-ai.js', 'missing a company contact method in the chat facts');
 }
 
+const summaryFile = path.join(dist, 'llms.txt');
+if (fs.existsSync(summaryFile) && !fs.readFileSync(summaryFile, 'utf8').includes('<!-- pricing-state: ' + pricingState() + ' -->')) {
+  fail(summaryFile, 'the chat assets must be built with the current pricing state');
+}
+
+if (checkEndedOffer) for (const f of ['llms.txt', 'chat.json']) {
+  const p = path.join(dist, f);
+  if (fs.existsSync(p)) checkClosedCopy(f, fs.readFileSync(p, 'utf8'));
+}
+
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
-  const { priceFacts, checkReply } = await import('../src/lib/chat-ai.js');
-  const { build, care } = await import('../src/data/packages.ts');
+  const { priceFacts, checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
   const facts = priceFacts();
   for (const t of build.tiers) { const n = t.short.match(/(\d+) pages in total/)[1]; if (!facts.includes(`${n} pages in total`)) fail('chat-ai.js', `${t.name}: total pages missing from the chat facts`); }
   for (const t of care.tiers) if (!facts.includes(`${t.kw} target keywords`)) fail('chat-ai.js', `${t.name}: keywords missing from the chat facts`);
-  const bad = 'For the rebuild: RM799 (Starter, up to 5 pages), RM1,499 (Business, up to 10 pages) or RM2,499 (Growth, up to 20 pages). Pro is RM350 a month.';
+  const bad = 'For the rebuild: RM1,199 (Starter, up to 5 pages), RM1,999 (Business, up to 10 pages) or RM2,999 (Growth, up to 20 pages). Pro is RM350 a month.';
   if (checkReply(bad).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad)));
-  const good = 'XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **RM349** a month (US$79). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.';
+  const good = 'XpertForge Growth is **RM2,999** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **RM699** a month (US$159). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.';
   if (checkReply(good).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good)));
   // XpertForesight (2026-11-19): every price in the chat facts, a correct answer passes the fact check, and /seo-tools/ has one Offer per plan.
   const { foresight } = await import('../src/data/packages.ts');
@@ -327,10 +477,14 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (checkReply(fsGood).length) fail('chat-ai.js', 'the fact check flagged a correct XpertForesight answer: ' + JSON.stringify(checkReply(fsGood)));
   // Launch offer terms (Suhen 2026-11-20): the fact check catches the old 1 year of hosting and 30 days of fixes, and lets the new ones through.
   const oldTerms = 'Growth comes with 4 months of XpertRank Plus free and 1 year of free high speed cloud hosting, plus 30 days of free fixes.';
-  if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
+  if (checkReply(oldTerms, before).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
   const newTerms = 'Growth comes with 4 months of XpertRank Plus free and 6 months of free high speed cloud hosting, plus 14 days of free fixes.';
-  if (checkReply(newTerms).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms)));
-  if (!facts.includes('6 months of free high speed cloud hosting') || !facts.includes('first 20 XpertRank clients')) fail('chat-ai.js', 'the chat facts miss the 6 months of hosting or the first 20 clients limit');
+  if (checkReply(newTerms, before).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms)));
+  const activePrompt = systemPrompt({}, before), closedPrompt = systemPrompt({}, after);
+  if (!activePrompt.includes('Also give the launch offer extras') || !activePrompt.includes('6 months of free high speed cloud hosting')) fail('chat-ai.js', 'before the cutoff, combined quotes must contain the launch extras');
+  if (offerCopy.test(closedPrompt) || !closedPrompt.includes('XpertForge Starter RM1,199 one-time (US$279), then XpertRank Basic RM199 a month (US$49)')) fail('chat-ai.js', 'from the cutoff, combined quotes must use regular prices and skip the launch extras');
+  if (!checkReply('Starter costs RM799 (US$199).', after).length) fail('chat-ai.js', 'after the cutoff, the existing price check must use regular prices');
+  if (checkReply('Growth includes 14 days of fixes. Yearly XpertRank Pro costs RM6,990 (US$1,590).', after).length) fail('chat-ai.js', 'after the cutoff, allow the yearly price and included fixes');
   const fsPage = path.join(dist, 'seo-tools', 'index.html');
   if (!fs.existsSync(fsPage)) fail('seo-tools', 'the /seo-tools/ page is missing');
   else {
@@ -342,6 +496,56 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     if (got !== want) fail(fsPage, `the SoftwareApplication Offers should be priced ${want} (got ${got || 'none'})`);
   }
 }
+// Exercise the live handler and its warm prompt cache without calling an AI provider.
+{
+  const { onRequestPost } = await import('../functions/api/chat.js');
+  const realDate = globalThis.Date, realFetch = globalThis.fetch;
+  let clock = before.getTime(), currentAssets = false;
+  const prompts = [], assets = [];
+  globalThis.Date = class extends realDate {
+    constructor(value = clock) { super(value); }
+    static now() { return clock; }
+  };
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).startsWith('https://chat.example.test/')) throw new Error('Unexpected chat test request');
+    prompts.push(JSON.parse(options.body).system[0].text);
+    return Response.json({ content: [{ type: 'text', text: '{"reply":"I can help with that.","suggestions":[]}' }] });
+  };
+  const env = {
+    ANTHROPIC_API_KEY: 'test', CHAT_API: 'https://chat.example.test',
+    ASSETS: { fetch: async (request) => {
+      const pathname = new URL(request.url).pathname;
+      assets.push(pathname);
+      if (currentAssets) return pathname === '/llms.txt'
+        ? new Response('<!-- pricing-state: false:false -->\nRegular build summary')
+        : Response.json({ faqs: [{ ready: true, q: 'Regular build FAQ', a: 'Regular prices' }] });
+      return pathname === '/llms.txt'
+        ? new Response('<!-- pricing-state: true:' + rankLaunch(before) + ' -->\nLaunch build summary')
+        : Response.json({ faqs: [{ ready: true, q: 'Launch build FAQ', a: 'Launch extras' }] });
+    } },
+  };
+  const send = () => onRequestPost({ env, request: new Request('https://site.example.test/api/chat', {
+    method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', text: 'How much is a website?' }] }),
+  }) });
+  try {
+    const first = await send(), warm = await send();
+    clock = cutoff;
+    const switched = await send(), closed = await send();
+    for (const response of [first, warm, switched, closed]) if (!response.ok) fail('chat.js', 'mocked chat request failed: ' + await response.text());
+    if (!prompts[0]?.includes('Launch build FAQ') || !prompts[0]?.includes('XpertForge Starter RM799')
+      || prompts[0] !== prompts[1] || prompts[2] !== prompts[3] || assets.length !== 4
+      || !prompts[2]?.includes('XpertForge Starter RM1,199') || prompts[2]?.includes('Launch build summary')
+      || prompts[2]?.includes('Launch build FAQ')) {
+      fail('chat.js', 'the first request after the cutoff must refresh the warm prompt and exclude pre-cutoff assets');
+    }
+    clock += 3600e3;
+    currentAssets = true;
+    const rebuilt = await send();
+    if (!rebuilt.ok || !prompts[4]?.includes('Regular build FAQ') || !prompts[4]?.includes('Regular build summary')
+      || prompts[4]?.includes('Launch build FAQ')) fail('chat.js', 'matching build assets must supply the summary and FAQ after the cutoff');
+  } finally { globalThis.Date = realDate; globalThis.fetch = realFetch; }
+}
+
 // Editing dashboard check (scripts/edit-promises.mjs, Suhen 2026-11-30): promises must be caught, honest lines must pass.
 // Only sentences the heuristic really handles are listed here.
 {
@@ -355,11 +559,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 // promises an editing dashboard or CMS.
 {
   const { orderMail } = await import('../functions/api/order-mail.js');
-  const { build, buyer } = await import('../src/data/packages.ts');
-  const m = orderMail({ id: 'cs_test_handover', created: 1764460800, metadata: { kind: 'build', item: build.tiers[0].id }, customer_details: { email: 'buyer@example.com', name: 'Test Buyer' }, amount_total: build.tiers[0].rm * 100, amount_subtotal: build.tiers[0].rm * 100, currency: 'myr' });
+  const { buyerHandover } = await import('../src/data/packages.ts');
+  const m = orderMail({ id: 'cs_test_handover', created: cutoff / 1000, metadata: { kind: 'build', item: build.tiers[0].id }, customer_details: { email: 'buyer@example.com', name: 'Test Buyer' }, amount_total: build.tiers[0].rmNew * 100, amount_subtotal: build.tiers[0].rmNew * 100, currency: 'myr' });
   if (!m) fail('order-mail.js', 'a paid Starter build email did not render');
   else {
-    if (!m.text.includes(buyer.handover)) fail('order-mail.js', 'the build email does not carry the hand-over words from packages.ts');
+    if (!m.text.includes(buyerHandover(after))) fail('order-mail.js', 'the build email does not carry the hand-over words from packages.ts');
     for (const x of editPromises(m.html.replace(/<style[\s\S]*?<\/style>/g, ' ') + ' ' + m.text)) fail('order-mail.js', `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   }
 }
@@ -761,8 +965,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   }
 
   // Stripe retries the same event with a new signature and a later wall clock.
-  // A checkout started before the cutoff keeps its launch terms when Stripe retries after midnight MYT.
-  const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
+  // A checkout started before the cutoff keeps its launch terms when Stripe retries after it.
   const purchase = session('build', { created: cutoff / 1000 - 60 });
   purchase.created = cutoff / 1000 - 30;
   const laterPurchase = session('build', { id: 'cs_test_after_offer', created: cutoff / 1000 + 60 });
@@ -787,18 +990,22 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const [first, retry] = deliveries.map(mails);
   want(deliveries[0].status === 500 && deliveries[1].status === 200 && first.length === 2 && retry.length === 2
     && first.every((mail, i) => mail.key === retry[i].key && mail.payload === retry[i].payload),
-    'a retry across midnight MYT on 1 February must send byte-identical email payloads with the same keys');
-  want(retry[0]?.body.html.includes('31 Jan 2027, 11:59 PM (MYT)'),
+    'a retry across the offer cutoff must send byte-identical email payloads with the same keys');
+  const dateLabel = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }).format(purchase.created * 1000);
+  want(retry[0]?.body.html.includes(dateLabel) && retry[0]?.body.html.includes('(MYT)'),
     'the team email should show the Stripe event creation time in Malaysia time');
   const offerCopy = 'Launch offer included:', hostingCopy = 'the launch offer includes 6 months of free high speed cloud hosting';
   for (const format of ['html', 'text']) {
     want(retry[1]?.body[format].includes(offerCopy) && retry[1]?.body[format].includes(hostingCopy)
       && afterCutoff[1]?.body[format].includes('free high speed cloud hosting comes with every paid XpertRank plan')
+      && retry[1]?.body[format].includes('when any free hosting included with it ends')
+      && afterCutoff[1]?.body[format].includes('14 days of free fixes')
       && !afterCutoff[1]?.body[format].includes(offerCopy) && !afterCutoff[1]?.body[format].includes(hostingCopy),
       `the buyer email (${format}) should use launch and hosting wording for the checkout creation date`);
   }
   const eventDated = await run({ ...laterPurchase, data: { object: { ...laterPurchase.data.object, created: undefined } } });
-  want(mails(eventDated)[1]?.body.text.includes('Date: 1 February 2027') && !mails(eventDated)[1]?.body.text.includes(offerCopy),
+  const eventDateLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'Asia/Kuala_Lumpur' }).format(laterPurchase.created * 1000);
+  want(mails(eventDated)[1]?.body.text.includes('Date: ' + eventDateLabel) && !mails(eventDated)[1]?.body.text.includes(offerCopy),
     'the buyer email should use the Stripe event date when the checkout has no creation date');
   const kp = await run(pend('trial', { metadata: { kind: 'trial', item: 'trial:trial' } }));
   want(mails(kp)[0] && mails(kp)[0].key !== mails(k1)[0].key, 'the pending email must not block the later paid email');
@@ -923,6 +1130,34 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     && /^Free test order/.test(freeTeam?.body.subject) && freeBuyer?.body.to[0] === 'buyer@example.com'
     && freeBuyer.body.subject.includes('XpertRank Basic') && freeBuyer.body.text.includes('free for 14 days'),
     'a free XpertRank Basic checkout should forward the session and send both the team alert and the buyer invite');
+}
+// The server chooses new prices at the cutoff regardless of the browser or its currency display.
+{
+  const { item } = await import('../functions/api/checkout.js');
+  const RealDate = Date;
+  if (!offerOn(new Date(cutoff - 1)) || offerOn(after) || offerOn(new Date('2027-02-01T00:00:00+08:00'))) {
+    fail('packages.ts', 'the cutoff must be exclusive and no later than the original deadline');
+  }
+  try {
+    for (const time of [before, after]) {
+      globalThis.Date = class extends RealDate {
+        constructor(...args) { super(...(args.length ? args : [time.getTime()])); }
+        static now() { return time.getTime(); }
+      };
+      const active = time === before;
+      for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
+        for (const tier of build.tiers) {
+          if (item(tier.id, cur)?.amount !== tier[key + (active ? '' : 'New')] * 100) fail('checkout.js', `${tier.id} ${cur} has the wrong amount for the cutoff`);
+        }
+        for (const tier of care.tiers) for (const bill of ['month', 'year']) {
+          const months = bill === 'year' ? yearly.pay : 1;
+          const checkout = item(tier.id, cur, bill);
+          if (checkout?.amount !== tier[key + 'Other'] * months * 100 || checkout?.interval !== bill) fail('checkout.js', `${tier.id} built-elsewhere ${cur} ${bill} price changed`);
+        }
+        if (item('trial', cur)?.amount !== trial[key] * 100) fail('checkout.js', `the Trial ${cur} price changed`);
+      }
+    }
+  } finally { globalThis.Date = RealDate; }
 }
 // Checkout errors (2026-12-01): Stripe's message stays on the server, with credentials removed.
 {
