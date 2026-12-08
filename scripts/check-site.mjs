@@ -14,6 +14,20 @@ const { editPromises } = await import('./edit-promises.mjs');
 // Suhen 2026-11-30: "dont say made up business or not real anywhere ... just say example": examples are "example", never made up / fictional / not a real business.
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords];
+const productClaims = [
+  /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
+  /\bXpertForesight is a subscription\b/i,
+  /\bevery plan has every tool[^.!?]{0,80}\bCSV downloads\b/i,
+  /\bhow strong each (?:back)?link is\b/i,
+  /\bXpertInsight (?:has no|does not (?:have|offer) a) (?:standalone |stand-alone )?trial\b/i,
+];
+function checkProductClaims(file, copy) {
+  const words = decodeHTML(copy.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  for (const rule of productClaims) {
+    const match = words.match(rule);
+    if (match) fail(file, 'overstated product claim: ' + match[0]);
+  }
+}
 const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(dist);
 
@@ -213,6 +227,10 @@ function htmlPhoneProblems(html) {
 for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  checkProductClaims(p, text);
+  for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    checkProductClaims(p, data);
+  }
   for (const problem of htmlPhoneProblems(html)) fail(p, problem);
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
@@ -252,6 +270,7 @@ for (const f of ['llms.txt', 'chat.json']) {
   if (!fs.existsSync(p)) continue;
   const contents = fs.readFileSync(p, 'utf8');
   const values = f === 'chat.json' ? jsonPhoneValues(contents) : [decodeHTML(contents)];
+  checkProductClaims(f, values.join("\n"));
   for (const problem of scanPhoneNumbers(values)) fail(f, problem);
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }

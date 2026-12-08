@@ -23,7 +23,7 @@ const free = `${12 - foresight.yearly} months free`;
   <div class="pkoffer fsband rv">
     <i class="pkoshine" aria-hidden="true"></i><i class="pkopet" aria-hidden="true" style="--x:72%;--y:14%;--s:34px;--t:7s"></i><i class="pkopet" aria-hidden="true" style="--x:93%;--y:62%;--s:54px;--t:9s"></i><i class="pkopet" aria-hidden="true" style="--x:58%;--y:78%;--s:22px;--t:6s"></i>
     <div class="pkotop"><span class="pkotag">Early access</span><span class="pkoleft">{foresight.days}-day trial for <Fragment set:html={fsPx(trial)} /></span><span class="pkoleft">Cancel any time</span></div>
-    <p class="pkotitle">Every plan has every tool, with branded PDF reports and CSV downloads.</p>
+    <p class="pkotitle">The Trial includes every research tool and watermarked PDFs. Subscriptions include branded PDFs and CSV downloads.</p>
     <p class="pkoend">Bigger plans give you more searches, more XpertBlueprint scans and more websites, so it works as SEO software for agencies and freelancers with several clients.</p>
   </div>
   {bar && <div class="pkbillrow rv">
@@ -46,7 +46,7 @@ const free = `${12 - foresight.yearly} months free`;
           <li><b>{t.fs.pages}</b><span>pages per weekly audit</span></li>
         </ul>
         {i === 0 ? <p class="pkup pkstart">Every tool, for {plural(t.fs.sites, 'website').replace(/^1 /, 'one ')}</p> : <p class="pkup">{fsUp(t, tiers[i - 1])}</p>}
-        {/* The meter and the stats already show searches, scans, websites and audit pages, and the band above says every plan has PDF
+        {/* The meter and the stats already show searches, scans, websites and audit pages, and the band above covers PDF
             reports and CSV downloads, so the ticks show the three saved limits that differ from plan to plan. The full fsLines sentences
             are in the comparison table below, so nothing is said twice on one card. */}
         <ul class="pktick"><li>{t.fs.keywords.toLocaleString('en-US')} saved keywords per website</li><li>{t.fs.questions.toLocaleString('en-US')} saved AI questions per website</li><li>{plural(t.fs.competitors, 'competitor')} per website</li></ul>
@@ -77,6 +77,6 @@ const free = `${12 - foresight.yearly} months free`;
       </table>
     </div>
   </details>
-  <p class="pknote pksubnote rv"><b>XpertForesight is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel. {terms.fsCancel}</p>
+  <p class="pknote pksubnote rv"><b>The XpertForesight Trial is a one-time payment.</b> Monthly and yearly plans renew until you cancel. {terms.fsCancel}</p>
   <p class="pknote rv">XpertForesight is sold on its own and is not part of XpertRank. It is new and in early access, so it keeps getting better.</p>
 </div>
