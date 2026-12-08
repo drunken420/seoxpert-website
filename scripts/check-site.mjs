@@ -24,7 +24,7 @@ const fail = (p, msg) => { errors++; console.log(`FAIL ${p}: ${msg}`); };
 for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
   if (/redirect:\s*['"]error['"]/.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, "uses redirect 'error', which Cloudflare Workers reject; use 'manual'");
   // Suhen 2026-12-08: "i dont really like the email hello": never send from or show a hello@ address.
-  if (/\bhello@[a-z0-9.-]+\.[a-z]{2,}/i.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, 'uses a hello@ address; Suhen picked orders@seoxpert.my for automatic emails');
+  if (/(^|[^a-z0-9._%+-])hello@[a-z0-9.-]+\.[a-z]{2,}/i.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, 'uses a hello@ address; Suhen picked orders@seoxpert.my for automatic emails');
 }
 // Only publish the company number (Suhen 2026-12-05). Compare national digits so
 // the local trunk prefix, country code and display punctuation do not affect the match.
