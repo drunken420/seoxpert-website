@@ -19,7 +19,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Use product names often in copy, kickers and visuals. Never say "XpertCare" or call XpertCore an "AI website builder".
 - Never say "ready-made", "unhackable" or "100% secure". Use "no admin login" only for sites we build and manage.
 - Sign customer emails "The Founder, SEOXpert". Don't name outside tools to customers.
-- Use English except on the approved Malay privacy page. Ban the old phone number and Ara Damansara address.
+- Use English except on the approved Malay privacy page. Ban the old phone number and Ara Damansara address. Never use hello@ (Suhen 2026-12-08); automatic emails send from orders@seoxpert.my.
 - Use `[PLACEHOLDER]` and ask for missing clients, reviews, results, stats or prices. Mark drafts `[DRAFT]`.
 - Call demos "example". Never invent demo numbers. Never say "made up", "made-up", "fictional" or "not a real business" anywhere (tests enforce). Say "Real numbers only" for our figures.
 - Never promise rankings or page 1. Use the exact refund promise. "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."

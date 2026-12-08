@@ -16,7 +16,7 @@ import { systemPrompt, replySchema, cleanHistory, findEmail, checkReply } from '
 import { teamMail } from '../../src/lib/team-mail.js';
 
 const TO = 'contact@seoxpert.my';
-const FROM = 'SEOXpert <hello@seoxpert.my>';
+const FROM = 'SEOXpert <orders@seoxpert.my>'; // Suhen 2026-12-08: never hello@ ("i dont really like the email hello"); he picked orders@
 const PER_HOUR = 30; // AI answers per visitor (IP) per hour
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

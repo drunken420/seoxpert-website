@@ -4,7 +4,7 @@
 //   RESEND_API_KEY        required, from resend.com (the seoxpert.my domain must be verified there)
 //   TURNSTILE_SECRET_KEY  optional, turns on the Cloudflare spam check when set
 //   CONTACT_TO            optional, where messages go (default contact@seoxpert.my, forwarded to Suhen)
-const FROM = 'SEOXpert <hello@seoxpert.my>';
+const FROM = 'SEOXpert <orders@seoxpert.my>'; // Suhen 2026-12-08: never hello@ ("i dont really like the email hello"); he picked orders@
 const TO = 'contact@seoxpert.my';
 const SITE = 'https://seoxpert.my';
 import { teamMail } from '../../src/lib/team-mail.js';
