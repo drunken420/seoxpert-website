@@ -3,8 +3,10 @@ export const site = {
   name: 'SEOXpert',
   url: 'https://seoxpert.my',
   tagline: 'Websites built to rank on Google and AI',
+  // Organization JSON-LD and llms.txt intro. The company line was added on 2026-12-08 (Suhen: we grow from current data, adapt to a
+  // fast-changing industry, use cutting-edge technology). Home's meta description is pinned in index.astro, so this may be longer than 170.
   description:
-    'SEOXpert is a website development company in Malaysia with web design built in. Websites guided by our own AI SEO advisor, optimised for Google and AI search.',
+    'SEOXpert is a website development company in Malaysia with web design built in. Websites guided by our own AI SEO advisor, optimised for Google and AI search. We grow based on current data, constantly adapting to a fast-changing industry and using cutting-edge technology.',
   // Where we work, shown in the footer, the Questions page and the structured data (Suhen, 2026-11-11).
   country: 'Malaysia',
   areas: ['Kuala Lumpur', 'Selangor', 'Petaling Jaya'],

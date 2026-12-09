@@ -4,7 +4,7 @@
 // Guides keep their own dates in src/data/blog.ts. First filled from the Git history on 2026-11-17.
 export const updated: Record<string, string> = {
   '/': '2026-11-30',
-  '/about/': '2026-11-30',
+  '/about/': '2026-12-08',
   '/ai-seo-advisor/': '2026-11-26',
   '/ai-seo-services-malaysia/': '2026-11-30',
   '/case-studies/': '2026-11-30',
