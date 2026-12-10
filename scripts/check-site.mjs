@@ -15,6 +15,12 @@ const { editPromises } = await import('./edit-promises.mjs');
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords];
 const productClaims = [
+  /I already have a website/i,
+  /\b(?:XpertInsight[^.!?]{0,100}?\b(?:is not|isn['’]t)|It (?:is not|isn['’]t)) sold on its own/i,
+  /\bXpertRank (?:works on|is for) (?:any website|websites built elsewhere)/i,
+  /\bundefined pages\b/i,
+  /(?:websites?|sites?) built elsewhere.{0,60}(?:pay their own price|RM269|own price)/i,
+  /\b(?:RM(?:269|549|949|1,?599)|US\$(?:69|119|219|359))(?![\d,])/i,
   /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
   /\bXpertForesight is a subscription\b/i,
   /\bevery plan has every tool[^.!?]{0,80}\bCSV downloads\b/i,
@@ -33,6 +39,21 @@ const pages = [];
 
 let errors = 0, placeholders = 0;
 const fail = (p, msg) => { errors++; console.log(`FAIL ${p}: ${msg}`); };
+// Compare the landing-page card to its Offer on the same built page.
+const packageHtml = fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8');
+const landingCard = [...packageHtml.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/gi)]
+  .map(match => match[1]).find(card => card.includes('XpertForge Landing page'));
+const cardPrice = landingCard?.match(/class="pkprice"[^>]*>\s*<span[^>]*>\s*RM([\d,]+)/i)?.[1];
+const packageSchemas = [...packageHtml.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
+  .map(match => JSON.parse(match[1]));
+function containsLandingOffer(value) {
+  if (!value || typeof value !== 'object') return false;
+  if (value['@type'] === 'Offer' && value.name === 'XpertForge Landing page') {
+    return value.priceCurrency === 'MYR' && Number(value.price) === Number(cardPrice?.replaceAll(',', ''));
+  }
+  return Object.values(value).some(containsLandingOffer);
+}
+if (!cardPrice || !packageSchemas.some(containsLandingOffer)) fail('packages', 'landing page Offer must match the visible MYR card price');
 // Cloudflare Workers support only redirect 'follow' or 'manual'; the 'error' mode throws a TypeError at runtime
 // (it broke /api/paid-details and would break order emails, 3 Dec 2026). Never use it in functions/.
 for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
@@ -228,6 +249,7 @@ for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
   checkProductClaims(p, text);
+  for (const [, price] of html.matchAll(/\bdata-(?:rm|usd)(?:-[\w-]+)?="([^"]+)"/g)) checkProductClaims(p, price);
   for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     checkProductClaims(p, data);
   }
@@ -249,13 +271,14 @@ for (const p of pages) {
   const n = (text.match(/\[(PLACEHOLDER|DRAFT)\]/g) || []).length; placeholders += n;
   if (n) console.log(`NOTE ${p}: ${n} placeholder(s) still to fill in`);
 }
-// Preserve the published maintenance date during the layout-only SEO pause (2026-12-03).
+// Visible date, schema and sitemap must match the page revision.
 {
   const page = '/website-maintenance/';
-  const date = '2026-11-30';
+  const { updated, niceDate } = await import('../src/data/updated.ts');
+  const date = updated[page];
   const html = fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8');
-  if (!html.includes('<p class="phupd">Updated <time datetime="' + date + '">30 November 2026</time>')) {
-    fail(page, 'the visible Updated date must remain 30 November 2026 during the SEO pause');
+  if (!html.includes('<p class="phupd">Updated <time datetime="' + date + '">' + niceDate(date) + '</time>')) {
+    fail(page, 'the visible Updated date must match updated.ts');
   }
   if (!html.includes('"dateModified":"' + date + '"')) fail(page, 'dateModified must remain ' + date);
   const entry = fs.readdirSync(dist).filter((file) => /^sitemap.*\.xml$/.test(file))
@@ -334,18 +357,15 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const { priceFacts, checkReply } = await import('../src/lib/chat-ai.js');
   const { build, care } = await import('../src/data/packages.ts');
   const facts = priceFacts();
-  for (const t of build.tiers) { const n = t.short.match(/(\d+) pages in total/)[1]; if (!facts.includes(`${n} pages in total`)) fail('chat-ai.js', `${t.name}: total pages missing from the chat facts`); }
+  for (const t of build.tiers) {
+    if (!facts.includes(t.id === 'landing' ? t.short : parseInt(t.short, 10) + ' pages in total')) fail('chat-ai.js', t.name + ': build size missing');
+  }
   for (const t of care.tiers) if (!facts.includes(`${t.kw} target keywords`)) fail('chat-ai.js', `${t.name}: keywords missing from the chat facts`);
   const bad = 'For the rebuild: RM799 (Starter, up to 5 pages), RM1,499 (Business, up to 10 pages) or RM2,499 (Growth, up to 20 pages). Pro is RM350 a month.';
   if (checkReply(bad).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad)));
   const good = 'XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **RM349** a month (US$79). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.';
   if (checkReply(good).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good)));
-  // XpertForesight (2026-11-19): every price in the chat facts, a correct answer passes the fact check, and /seo-tools/ has one Offer per plan.
-  const { foresight } = await import('../src/data/packages.ts');
-  const fsAll = [foresight.trial, ...foresight.tiers];
-  for (const t of fsAll) if (!facts.includes('RM' + t.rm.toLocaleString('en-US'))) fail('chat-ai.js', `${t.name}: price missing from the chat facts`);
-  const fsGood = 'XpertForesight Basic is RM79 a month (US$19), Elite RM999, yearly RM790. The Trial is RM25 for 14 days, then your first Basic month is RM54.';
-  if (checkReply(fsGood).length) fail('chat-ai.js', 'the fact check flagged a correct XpertForesight answer: ' + JSON.stringify(checkReply(fsGood)));
+  if (!facts.includes('buyserp.com') || !facts.includes('XpertInsight 14-day pass')) fail('chat-ai.js', 'missing standalone tools or dashboard pass');
   // Launch offer terms (Suhen 2026-11-20): the fact check catches the old 1 year of hosting and 30 days of fixes, and lets the new ones through.
   const oldTerms = 'Growth comes with 4 months of XpertRank Plus free and 1 year of free high speed cloud hosting, plus 30 days of free fixes.';
   if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
@@ -359,8 +379,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     const walkLd = (x) => { if (Array.isArray(x)) x.forEach(walkLd); else if (x && typeof x === 'object') { nodes.push(x); Object.values(x).forEach(walkLd); } };
     for (const m of fs.readFileSync(fsPage, 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) walkLd(JSON.parse(m[1]));
     const app = nodes.find((x) => x['@type'] === 'SoftwareApplication');
-    const want = fsAll.map((t) => t.rm).join(','), got = app ? [].concat(app.offers || []).map((o) => o.price).join(',') : '';
-    if (got !== want) fail(fsPage, `the SoftwareApplication Offers should be priced ${want} (got ${got || 'none'})`);
+    if (!app || app.offers) fail(fsPage, 'standalone tool prices belong on BuySERP');
   }
 }
 // Editing dashboard check (scripts/edit-promises.mjs, Suhen 2026-11-30): promises must be caught, honest lines must pass.
@@ -444,6 +463,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   }
 
   const trialOrder = session('trial', { amount_total: 2500, amount_subtotal: 2500, metadata: { kind: 'trial', item: 'trial', cur: 'RM', bill: 'once' } });
+  const passOrder = session('trial', { amount_total: 2500, amount_subtotal: 2500,
+    metadata: { kind: 'trial', item: 'trial', product: 'seoxpert-insight-trial', cur: 'RM', bill: 'once' } });
+  const passResult = await run(passOrder);
+  want(hooks(passResult, '/hooks/paid').length === 1 && mails(passResult).some(c => c.body.subject.includes('XpertInsight 14-day pass')
+    && c.body.html.includes('paid XpertInsight plan') && c.body.text.includes('No SEO work is included')), 'paid pass must forward once and send dashboard-access wording');
   const tr = await run(trialOrder);
   want(hooks(tr, '/hooks/paid').length === 1 && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');
 

@@ -15,14 +15,14 @@ import pictures from '../data/pictures.json';
 import Packages from '../components/Packages.astro';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, fmt, fmtOther, offersLd } from '../data/packages';
+import { care, fmt, offersLd } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 const [basic, , , elite] = care.tiers;
 const q = (t: typeof basic) => t.rows.join(' ').match(/<b>(\d+)<\/b> AI search questions/)?.[1];
 const pf = pageFaq(['How do you make my website ready for AI search?', 'How do I know if AI tools mention my business?', 'What is an AI ranking file?', 'What is structured data?', 'What is answer first writing?', 'Can you guarantee first page on Google?']);
 const extraLd = [{ '@type': 'Service', name: 'AI SEO services in Malaysia: XpertRank', serviceType: 'AI search optimisation (AI SEO, generative engine optimisation)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/ai-seo-services-malaysia/`, areaServed: areaLd, description: 'XpertRank optimises your website for AI search (LLM) as well as Google: answer first content, structured data, an AI ranking file, and monthly checks of what ChatGPT, Gemini, Perplexity and Google AI Overviews say.', offers: offersLd(care) }, pf.ld];
 ---
-<Base image={`/img/${pictures["ai-seo-services-malaysia"].file}.jpg`} title="AI SEO Services Malaysia for ChatGPT and AI Overviews | SEOXpert" description={`AI SEO services in Malaysia: XpertRank from ${fmt(basic)} a month for websites we build, ${fmtOther(basic)} for existing ones. Optimised for ChatGPT, Gemini, Perplexity and Google AI.`} path="/ai-seo-services-malaysia/" crumb="AI SEO services" extraLd={extraLd}>
+<Base image={`/img/${pictures["ai-seo-services-malaysia"].file}.jpg`} title="AI SEO Services Malaysia for ChatGPT and AI Overviews | SEOXpert" description={`AI SEO services in Malaysia: XpertRank from ${fmt(basic)} a month for websites we build. Optimised for ChatGPT, Gemini, Perplexity and Google AI.`} path="/ai-seo-services-malaysia/" crumb="AI SEO services" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="AI SEO services" brand="XpertRank" art="aiseo" crumb="AI SEO services" word="AI">
   <Fragment slot="title">AI SEO services in Malaysia, <em>for Google and AI search</em>.</Fragment>

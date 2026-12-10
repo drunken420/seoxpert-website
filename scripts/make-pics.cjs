@@ -33,7 +33,9 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   .p{position:absolute;border-radius:0 100% 0 0;background:#b06cff;opacity:.8}
   </style>`;
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-  for (const it of list) {
+  const requested = process.argv.slice(2);
+  const selected = requested.length ? list.filter(it => requested.includes(it.file)) : list;
+  for (const it of selected) {
     const few = it.items.length <= 4 && it.title.length <= 38;
     const html = css + `<body class="${few ? 'few' : ''}"><div class="top">${icon}<b>SEOXpert</b><span class="k">${esc(it.kicker)}</span></div><h1>${esc(it.title)}</h1>
     <div class="g ${few ? 'few' : ''}">${it.items.map((t, i) => `<div><i>${String(i + 1).padStart(2, '0')}</i>${esc(t)}</div>`).join('')}</div>
@@ -47,5 +49,5 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     await sharp(png).resize(900).webp({ quality: 80 }).toFile(`public/img/${it.file}-900.webp`);
     await sharp(png).jpeg({ quality: 84, mozjpeg: true }).toFile(`public/img/${it.file}.jpg`);
   }
-  await b.close(); console.log(list.length, 'pictures written to public/img');
+  await b.close(); console.log(selected.length, 'pictures written to public/img');
 })();

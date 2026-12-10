@@ -58,10 +58,10 @@ const pf = pageFaq(['How does a website project start?', 'How long does a websit
   <span class="eyebrow rv">Packages</span>
   <h2 class="rv">How much does website design cost in Malaysia?</h2>
   <p class="sub rv">Our website design packages start at <Fragment set:html={px(build.tiers[0])} />, one time, with copywriting and keyword research included. <a href="/blog/website-design-packages-malaysia/">Compare web design packages</a> to see which size fits, read our guide to <a href="/blog/website-design-price-malaysia/">website design prices in Malaysia and Kuala Lumpur</a>, or see every <a href="/packages/">web design and SEO package</a>.</p>
-  <div class="grid3">
-    {build.tiers.map((t, i) => <div class="fcard rv" style={`--d:${i}`}><h3>{t.name}</h3><p><b set:html={px(t)} />. {t.short} at launch.</p></div>)}
+  <div class="grid3 two">
+    {build.tiers.map((t, i) => <div class="fcard rv" style={`--d:${i}`}><h3>{t.name}</h3><p><b set:html={px(t)} />. {t.short}.</p></div>)}
   </div>
-  <div class="pkall rv" style="margin-top:30px"><h3>Included with every website we build</h3><ul>{build.all.map((x) => <li>{x}</li>)}</ul></div>
+  <div class="pkall rv" style="margin-top:30px"><h3>{build.allTitle}</h3><ul>{build.all.map((x) => <li>{x}</li>)}</ul></div>
   <p class="sub rv" style="margin-top:28px"><a href="/packages/">Compare the packages and build your plan</a>. After launch, our <a href="/website-maintenance/">website maintenance service</a>, XpertRank, keeps your new website growing on Google and in <a href="/ai-seo-services-malaysia/">AI search</a>, and your <a href="/website-report-dashboard/">XpertInsight dashboard</a>, free with every XpertRank plan, shows the results live.</p>
 </div></section>
 

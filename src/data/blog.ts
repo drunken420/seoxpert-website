@@ -3,7 +3,7 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, care, fmt, fmtOther, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { build, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
 
 export interface Post {
   slug: string; tag: string; art: 'cost' | 'care' | 'ai' | 'seo' | 'pick' | 'map' | 'city' | 'stack';
@@ -37,8 +37,8 @@ const nEdits = (t: typeof basic) => rowNum(t, /<b>(\d+)<\/b> on-page SEO edit/);
 const nPosts = (t: typeof basic) => rowNum(t, /<b>(\d+)<\/b> new SEO blog post/);
 const byPlan = (f: (t: typeof basic) => string | number) => { const v = care.tiers.map((t) => String(f(t))); return `${v.slice(0, -1).join(', ')} or ${v[v.length - 1]}`; };
 const mEdits = byPlan(nEdits), mPosts = byPlan(nPosts), mKw = byPlan((t) => t.kw ?? ''), mAi = byPlan((t) => rowNum(t, /<b>(\d+)<\/b> AI search questions/)), mAudit = byPlan((t) => rowNum(t, /audit of up to <b>(\d+)<\/b>/));
-const maintTable = `<div class="btable" tabindex="0" role="region" aria-label="Website maintenance cost table"><table><thead><tr><th>Plan</th><th>Website we build, a month</th><th>Website built elsewhere, a month</th><th>Every month</th></tr></thead><tbody>
-${care.tiers.map((t) => `<tr><td>${t.name}</td><td>${px(t)}</td><td>${px(t, 'other')}</td><td>${nEdits(t)} on-page SEO edits, ${nPosts(t)} new SEO blog post${nPosts(t) === '1' ? '' : 's'}, ${t.kw} target keywords optimised and tracked weekly</td></tr>`).join('\n')}
+const maintTable = `<div class="btable" tabindex="0" role="region" aria-label="Website maintenance cost table"><table><thead><tr><th>Plan</th><th>Website we build, a month</th><th>Every month</th></tr></thead><tbody>
+${care.tiers.map((t) => `<tr><td>${t.name}</td><td>${px(t)}</td><td>${nEdits(t)} on-page SEO edits, ${nPosts(t)} new SEO blog post${nPosts(t) === '1' ? '' : 's'}, ${t.kw} target keywords optimised and tracked weekly</td></tr>`).join('\n')}
 </tbody></table></div>${rankLaunch() ? `<p>${offer.rank}</p>` : ''}`;
 const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first copy for every page, checked by our experts</li>
 <li>Full keyword research with XpertCore, before anything is designed</li>
@@ -624,7 +624,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'cost', date: '2026-11-11', updated: '2026-11-30',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'cost', date: '2026-11-11', updated: '2026-12-10',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -650,7 +650,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
 <p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerOn() ? ` (and for the first ${hostMonths} months after launch with the launch offer)` : ''}. Changes, new blog posts and active checks are part of that plan.</p>` },
       { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)} and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
-<p>If you pay yearly you get ${yearly.text}. These prices are for websites we build; a website built elsewhere has its own price. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
+<p>If you pay yearly you get ${yearly.text}. These prices are for websites we build. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
       { id: 'cheap-or-good-value', h: 'A cheap website or a good value one?', html: `<p>A very low price usually means something has been left out. It might be the writing, the search planning, the phone testing, or any help after launch. None of that shows on day one, but all of it shows over the following months, when the website brings few enquiries.</p>
 <p>A good value website is one that pays for itself: people can find it, understand it quickly and get in touch easily. When you compare two quotes, line them up against the same list of what is included, and ask about anything missing.</p>` },
       { id: 'which-package', h: 'Which website design package fits your business?', html: `<ul><li><b>${starter.name}</b> suits a first website: who you are, what you do and how to reach you, in up to 5 pages.</li>
@@ -776,12 +776,12 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-11-26',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-10',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
-    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build, or from ${fmtOther(basic)} for other websites. What it covers, plus a checklist.`,
+    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
     card: 'What website maintenance costs in Malaysia, what it covers, how often it is done, and a checklist of questions to ask before you pay.',
-    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting, and ${px(basic, 'other')} to ${px(elite, 'other')} a month for a website built elsewhere, which keeps its own hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
+    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
     sections: [
       { id: 'what-is-website-maintenance', h: 'What is website maintenance?', html: `<p>Website maintenance is the regular work that keeps a website working, safe, up to date and easy to find after it goes live. Some people call it web maintenance, website support or site maintenance. It covers the checks, fixes, backups, content changes and search improvements that stop a website from slowly going out of date.</p>
 <p>A website is not finished on launch day. Details change, links break, forms stop sending and competitors keep publishing. Maintenance is how those things get noticed and put right while they are still small.</p>` },
@@ -794,12 +794,12 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>New content.</b> ${mPosts} new SEO blog posts a month, by plan, that answer customer questions, so the website keeps growing.</li>
 <li><b>Search health.</b> ${mKw} target keywords, by plan, optimised for Google and AI search and tracked every week, and pages that are not ranking yet are improved.</li>
 <li><b>Reporting.</b> A website maintenance report you can read: your live <a href="/website-report-dashboard/">XpertInsight dashboard</a> and a monthly XpertRecap PDF show what was done and how your website is doing.</li></ul>` },
-      { id: 'what-it-costs', h: 'How much does website maintenance cost in Malaysia?', html: `<p><b>Our four plans cost between ${px(basic)} and ${px(elite)} a month for a website we build, and between ${px(basic, 'other')} and ${px(elite, 'other')} a month for a website built elsewhere.</b> Every plan includes expert SEO, not only upkeep. The table shows what each one does.</p>
+      { id: 'what-it-costs', h: 'How much does website maintenance cost in Malaysia?', html: `<p><b>Our four plans cost between ${px(basic)} and ${px(elite)} a month for a website we build.</b> Every plan includes expert SEO, not only upkeep. The table shows what each one does.</p>
 <h3>Website maintenance cost per month</h3>
 ${maintTable}
 <p>Websites we build also get free high speed cloud hosting; websites built elsewhere keep their own hosting, and have no launch price or money-back promise.</p>
 <h3>Website maintenance cost per year</h3>
-<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}, and ${px(basic, 'yearOther')} to ${px(elite, 'yearOther')} a year for a website built elsewhere.</p>
+<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}.</p>
 <h3>What is not in the monthly fee</h3>
 <ul><li>Your domain name. You pay for it and you own it.</li>
 <li>Hosting for a website built elsewhere. We do not sell hosting on its own.</li>
@@ -823,11 +823,11 @@ ${maintTable}
 <p>Each of these costs customers. Regular checks catch them while they are small.</p>` },
       { id: 'wordpress', h: 'Does a WordPress website need maintenance?', html: `<p><b>Yes. A WordPress website needs regular updates to WordPress itself, its theme and its plugins, plus backups and security checks.</b> WordPress runs on a database, a login page and add-on plugins, and each part gets new versions. WordPress says so in its own guide: "You should always update WordPress to the latest version" (<a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">WordPress documentation</a>). So if your website runs on WordPress, make sure someone owns those updates: you, your developer or your hosting company.</p>
 <p>Websites we build work differently. Every XpertForge website is built into secure static files, with no database and no admin login on the live website when we build and manage it with XpertRank, so there is no password to guess and no plugin to fall out of date. Our team makes changes in the code and publishes them. <a href="/website-development/#secure">See how our websites are secured</a>.</p>
-<p>Already have a WordPress website? XpertRank works on any website, at the price for websites built elsewhere. We check your website, suggest improvements and make the fixes, and it stays on its own hosting. <a href="/contact/">Tell us about your website</a> and we will tell you honestly what fits.</p>` },
+<p>Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>` },
       { id: 'hosting', h: 'Is website maintenance the same as hosting?', html: `<p><b>No. Hosting is the place your website lives; maintenance is the work done on it.</b> A hosting bill keeps the website online, but it does not check your forms, update your prices, write new content or improve your pages for search.</p>
 <p>We do not sell hosting on its own. ${buyer.hosting} Websites built elsewhere keep their own hosting. Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
       { id: 'seo', h: 'Does website maintenance include SEO?', html: `<p><b>Not always, so ask before you pay.</b> Keeping a website running and helping it get found are two different jobs, and a plan can do one without the other. XpertRank is our expert SEO service and monthly website maintenance in one: keyword research and an SEO plan, target keywords optimised for Google and AI search (LLM) and tracked every week, on-page SEO edits, new SEO blog posts and a weekly technical SEO audit. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
-<p>Nobody can promise rankings. For websites we build, every paid XpertRank plan has one promise in writing: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full." It does not cover websites built elsewhere or the Trial.</p>` },
+<p>Nobody can promise rankings. For websites we build, every paid XpertRank plan has one promise in writing: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."</p>` },
       { id: 'do-it-yourself', h: 'Can you maintain a website yourself?', html: `<p><b>Yes, if the website is small and you have the time each week.</b> A simple routine:</p>
 <ol><li>Send a test message through your contact form.</li>
 <li>Open your main pages on a phone and check that they load quickly.</li>
@@ -846,19 +846,19 @@ ${maintTable}
 <li><b>Is SEO included?</b> Yes. It is the main part of XpertRank.</li>
 <li><b>How will I see what was done?</b> In your live XpertInsight dashboard, and in a monthly XpertRecap PDF.</li>
 <li><b>Is there a contract, and how do I cancel?</b> XpertRank is a subscription. ${terms.cancel}</li>
-<li><b>Do you look after websites you did not build?</b> Yes. XpertRank works on any website, at the price for websites built elsewhere, and your website stays on its own hosting.</li>
+<li><b>Do you look after websites you did not build?</b> Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</li>
 <li><b>Who owns the website, the content and the domain?</b> ${buyer.owner}</li></ol>` },
       { id: 'choosing-a-plan', h: 'How do you choose a plan size?', html: `<p>Choose by how often your website needs to change and how fast you want it to grow:</p>
 <ul><li><b>${basic.name}</b> keeps the website healthy, with a few changes and a new blog post each month. It fits any XpertForge website.</li>
 <li><b>${plus.name}</b> keeps it growing, with more changes, more posts and more target keywords optimised and tracked. It needs a Business or Growth website.</li>
 <li><b>${pro.name}</b> grows it faster, with more changes, posts and keywords. It needs a Growth website.</li>
 <li><b>${elite.name}</b> is our biggest plan, with the most changes, posts and keywords. It needs a Growth website.</li></ul>
-<p>A plan can be as big as your website, not bigger, because a small website does not need the biggest plan. A website built elsewhere can take any plan.</p>
+<p>A plan can be as big as your website, not bigger, because a small website does not need the biggest plan.</p>
 <p>XpertRank is optional. If you want it, <a href="/website-maintenance/#xpertrank">compare our website maintenance packages</a>, or look at the live numbers from our own website in our <a href="/case-studies/">SEO case study</a>.</p>` },
     ],
     faqs: [
-      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build${rankNote(true)}, and ${px(basic, 'other')} to ${px(elite, 'other')} a month for a website built elsewhere. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard. Other companies set their own prices, so compare what is included.` },
-      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}, and ${px(basic, 'yearOther')} to ${px(elite, 'yearOther')} a year for a website built elsewhere. That is 12 months for the price of ${yearly.pay}.` },
+      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build${rankNote(true)}. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard. Other companies set their own prices, so compare what is included.` },
+      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}. That is 12 months for the price of ${yearly.pay}.` },
       { q: 'Do I need website maintenance if my website is already live?', a: 'It is your choice, but a live website still needs someone to look after it. Forms stop sending, details go out of date and search visibility slips while competitors keep publishing. Maintenance is how those problems are caught while they are small.' },
       { q: 'What do you call someone who maintains websites?', a: 'Usually a webmaster or a web developer. Many small businesses use a <a href="/website-maintenance/">website maintenance company</a> instead, so one team handles the checks, the fixes and the new content. That is what our website maintenance services do.' },
       { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel. ${terms.cancel}` },

@@ -11,13 +11,11 @@
   }
 
   var unavailable = 'This code is unavailable. Ask SEOXpert for a new code.';
-  var savedMessage = 'Now pick a package below. Your code will be used.';
   var disclosures = new Map();
-  var savedCode = '';
   var codeRequest;
   var checkoutBusy = false;
 
-  function eligible(item) { return /^(trial|basic|plus|pro|elite)$/.test(item); }
+  function eligible(item) { return item === 'trial'; }
 
   function payment(el) {
     var cur = window.__sxCur; if (!cur) try { cur = localStorage.getItem('sx-cur'); } catch (x) {}
@@ -31,7 +29,6 @@
   }
 
   function clearCode() {
-    savedCode = '';
     if (codeRequest) codeRequest.abort();
     codeRequest = null;
     disclosures.forEach(function (box) {
@@ -48,7 +45,6 @@
     codeRequest = request;
     box.submit.setAttribute('aria-disabled', 'true');
     disclosures.forEach(function (other) { other.message.textContent = ''; });
-    savedCode = '';
     var leaving = false;
     try {
       var result = await post('/api/code', Object.assign({ code: code }, selection), request.signal);
@@ -57,9 +53,6 @@
         box.message.textContent = 'Code accepted. Taking you there…';
         location.assign(result.go);
         leaving = true;
-      } else if (result && result.ok && result.pick) {
-        savedCode = code.trim().toUpperCase();
-        box.message.textContent = savedMessage;
       } else {
         box.message.textContent = unavailable;
       }
@@ -100,10 +93,6 @@
       var open = form.hidden;
       show(open);
       if (open) {
-        if (savedCode) {
-          input.value = savedCode;
-          message.textContent = savedMessage;
-        }
         input.focus();
       }
     });
@@ -144,8 +133,6 @@
       readCodeFragment();
       addEventListener('hashchange', readCodeFragment);
     }
-    var pickerPay = document.querySelector('#planpicker [data-sum="pay"]');
-    if (pickerPay) addCodeBox(pickerPay, 'picker');
     var trialButtons = Array.from(document.querySelectorAll('.pkset .pktrial [data-pay="trial"]'));
     var mountedTrial;
     function mountTrial() {
@@ -175,14 +162,6 @@
     e.preventDefault();
     if (codeRequest || checkoutBusy || el.getAttribute('aria-busy') === 'true') return;
     var selection = payment(el);
-    var box = disclosures.get(el);
-    if (savedCode && box && eligible(selection.item)) {
-      box.input.value = savedCode;
-      box.show(true);
-      redeem(box, savedCode, selection);
-      return;
-    }
-
     checkoutBusy = true;
     var label = el.innerHTML;
     el.setAttribute('aria-busy', 'true'); el.classList.add('busy'); el.textContent = 'Opening secure payment…';

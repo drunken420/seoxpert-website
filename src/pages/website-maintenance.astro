@@ -15,7 +15,7 @@ import Packages from '../components/Packages.astro';
 // "website maintenance malaysia", "website maintenance", cost, what-is, how often, the checklist and the one WordPress section.
 // Link to the guide for those; never repeat its title start, H1, H2s or FAQ questions here. Every number comes from packages.ts.
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, trial, offersLd, fmt, fmtOther, px, yearly, terms, rankFirst, rankNote, rankLaunch } from '../data/packages';
+import { care, trial, offersLd, fmt, px, yearly, terms, rankFirst, rankNote, rankLaunch } from '../data/packages';
 const [basic, , , elite] = care.tiers;
 const short = (n: string) => n.replace('XpertRank ', '');
 const num = (t: typeof basic, re: RegExp) => t.rows.join(' ').match(re)?.[1] ?? '';
@@ -26,30 +26,23 @@ const blogs = each((t) => num(t, /<b>(\d+)<\/b> new SEO blog post/));
 const kws = each((t) => t.kw ?? '');
 const aiq = each((t) => num(t, /<b>(\d+)<\/b> AI search questions/));
 const auditMin = num(basic, /audit of up to <b>(\d+)<\/b>/), auditMax = num(elite, /audit of up to <b>(\d+)<\/b>/);
-const priceList = (kind: 'now' | 'other') => care.tiers.map((t) => `${short(t.name)} ${px(t, kind)}`).join(', ');
-// A website we build next to a website built elsewhere: [row, ours, elsewhere]. Only facts the site already states.
 const cmp: [string, string, string][] = [
-  ['Price a month', priceList('now') + rankNote(true), priceList('other')],
-  ['Paid yearly', `12 months for the price of ${yearly.pay}`, `12 months for the price of ${yearly.pay}`],
-  ['Checks every few days with fixes, on-page SEO edits, new SEO blog posts, weekly keyword tracking and a weekly technical SEO audit', 'Yes', 'Yes'],
-  ['XpertInsight dashboard and monthly XpertRecap PDF', 'Yes', 'Yes'],
-  ['Hosting', 'Free high speed cloud hosting with every paid plan', 'Not included. You keep your own hosting'],
-  ...(rankLaunch() ? [['Launch price', `Yes, for our first ${rankFirst} XpertRank clients`, 'No'] as [string, string, string]] : []),
-  ['Money-back promise', 'Yes, on every paid plan', 'No'],
-  ['Plan sizes', 'Basic fits any website we build, Plus needs Business or Growth, Pro and Elite need Growth', 'Any plan'],
-  ['How we work on it', 'We look after the code, the speed and the hosting too, so we can change anything that holds it back', 'We check your website, suggest improvements and make the fixes'],
-  ['How to start', 'Add XpertRank to your website package in the <a href="/packages/#plan">plan picker</a>. It starts after launch', `<a href="/packages/?plan=build:3#plan">See your price</a> and pay online, or try the ${trial.name} first`],
+  ['Monthly SEO work by our team', 'Yes', 'No'],
+  ['XpertInsight', 'Included with XpertRank', '<a href="https://buyserp.com">Available separately on BuySERP</a>'],
+  ['XpertForesight', 'Optional subscription at a discount', 'Available separately on BuySERP'],
+  ['Hosting with paid XpertRank', 'Yes', 'No'],
+  ['How to start', '<a href="/packages/#plan">Choose a build</a>', '<a href="https://buyserp.com">Explore the tools</a>'],
 ];
 // Yes and No answers get a tick or a cross beside the same words, so the table scans quickly (2026-12-03)
 const mark = (s: string) => (/^Yes(,|$)/.test(s) ? ' y' : /^(No$|Not included)/.test(s) ? ' n' : '');
-const extraLd = [{ '@type': 'Service', name: 'Website maintenance services', serviceType: 'Website maintenance service', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, areaServed: areaLd, description: 'XpertRank: website maintenance services with expert SEO for any website. Checks every few days with fixes, on-page SEO edits and new SEO blog posts every month, target keywords tracked every week, a weekly technical SEO audit, backups, uptime watch and security, and a live report dashboard. Websites built by SEOXpert also get free high speed cloud hosting.', offers: offersLd(care) }];
-const pf = pageFaq(['What do your website maintenance services include?', 'How much do your website maintenance plans cost?', 'What is the difference between the XpertRank plans?', 'Can you look after a website built by someone else?', 'Is hosting included?', 'How often do you check my website?', 'Is XpertRank a subscription? How do I cancel?', 'Is there a money-back promise?', 'Is XpertRank an SEO service?', 'Can I try XpertRank first?']);
+const extraLd = [{ '@type': 'Service', name: 'Website maintenance services', serviceType: 'Website maintenance service', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, areaServed: areaLd, description: 'XpertRank: website maintenance services with expert SEO for websites and landing pages we build. Checks every few days with fixes, on-page SEO edits and new SEO blog posts every month, target keywords tracked every week, a weekly technical SEO audit, backups, uptime watch and security, and a live report dashboard. Websites built by SEOXpert also get free high speed cloud hosting.', offers: offersLd(care) }];
+const pf = pageFaq(['What do your website maintenance services include?', 'How much do your website maintenance plans cost?', 'What is the difference between the XpertRank plans?', 'Can you look after a website built by someone else?', 'Is hosting included?', 'How often do you check my website?', 'Is XpertRank a subscription? How do I cancel?', 'Is there a money-back promise?', 'Is XpertRank an SEO service?', 'Can I try XpertInsight first?']);
 ---
-<Base title="Website Maintenance Services Malaysia: Monthly Plans | SEOXpert" image={`/img/${pictures["website-maintenance"].file}.jpg`} description={`Website maintenance services in Malaysia with expert SEO: XpertRank plans from ${fmt(basic)} a month for websites we build, or ${fmtOther(basic)} for a website built elsewhere.`} path="/website-maintenance/" crumb="Website maintenance services" extraLd={[...extraLd, pf.ld]}>
+<Base title="Website Maintenance Services Malaysia: Monthly Plans | SEOXpert" image={`/img/${pictures["website-maintenance"].file}.jpg`} description={`Website maintenance services in Malaysia with expert SEO: XpertRank plans from ${fmt(basic)} a month for websites we build.`} path="/website-maintenance/" crumb="Website maintenance services" extraLd={[...extraLd, pf.ld]}>
 <main id="main">
 <PageHero kicker="Website maintenance and expert SEO" brand="XpertRank" art="care" crumb="Website maintenance services" word="Care">
   <Fragment slot="title">Website maintenance services in Malaysia, <em>with expert SEO built in</em>.</Fragment>
-  <Fragment slot="lede">Our website maintenance services keep your website safe, up to date and growing after launch, with expert SEO in the same monthly plan. The plan is called XpertRank: our own team checks your website every few days, fixes what we find, makes your changes and adds new SEO content every month. Plans start at <Fragment set:html={px(basic)} /> a month for websites we build{rankNote()}, with free high speed cloud hosting, and at <Fragment set:html={px(basic, 'other')} /> a month for a website built elsewhere. It is a subscription that you can cancel any time.</Fragment>
+  <Fragment slot="lede">Our website maintenance services keep your website safe, up to date and growing after launch, with expert SEO in the same monthly plan. The plan is called XpertRank: our own team checks your website every few days, fixes what we find, makes your changes and adds new SEO content every month. Plans start at <Fragment set:html={px(basic)} /> a month for websites we build{rankNote()}, with free high speed cloud hosting. It is a subscription that you can cancel any time.</Fragment>
   <Fragment slot="cta"><a class="btn" href={whatsappLink}>{talkLabel}</a><a class="btn ghost" href="#xpertrank">See plans and prices</a></Fragment>
 </PageHero>
 
@@ -70,14 +63,13 @@ const pf = pageFaq(['What do your website maintenance services include?', 'How m
 <section id="xpertrank" class="solid tint band"><div class="wrap">
   <span class="eyebrow rv">Plans and prices</span>
   <h2 class="rv">Which website maintenance package fits your website?</h2>
-  <p class="sub rv">Four plans, each with its monthly price on the card. Prices shown are for websites we build with XpertForge{rankLaunch() ? `, at the launch price for our first ${rankFirst} XpertRank clients` : ''}, with free high speed cloud hosting. Already have a website? <a href="#built-elsewhere">See the price for a website built elsewhere</a>. Add a plan to any of our <a href="/packages/">website design packages</a>, or read <a href="/blog/website-maintenance-malaysia/#what-it-costs">what the monthly fee covers</a>.</p>
+  <p class="sub rv">Four plans, each with its monthly price on the card. Prices shown are for websites we build with XpertForge{rankLaunch() ? `, at the launch price for our first ${rankFirst} XpertRank clients` : ''}, with free high speed cloud hosting. Already have a website? <a href="#built-elsewhere">Compare a rebuild and do-it-yourself tools</a>. Add a plan to any of our <a href="/packages/">website design packages</a>, or read <a href="/blog/website-maintenance-malaysia/#what-it-costs">what the monthly fee covers</a>.</p>
   <Packages show="care" pickHref="/packages/#plan" />
 </div></section>
 
 <section id="built-elsewhere" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Built by us, or built elsewhere</span>
   <h2 class="rv">Can you maintain a website you did not build?</h2>
-  <p class="sub rv">Yes. XpertRank works on any website. The monthly work is the same; the price, the hosting and the money-back promise are different. Here are the two side by side.</p>
   <div class="cmpwrap cmpsay cmpduo rv" role="region" aria-label="XpertRank for a website we build and for a website built elsewhere">
     {/* The roles keep this a table for screen readers on phones, where the rows are laid out as a grid (2026-12-03). */}
     <table class="cmptab" role="table">
@@ -85,6 +77,7 @@ const pf = pageFaq(['What do your website maintenance services include?', 'How m
       <tbody role="rowgroup">{cmp.map(([h, a, b]) => <tr role="row"><th scope="row" role="rowheader">{h}</th><td role="cell" class={'hot' + mark(a)}><b set:html={a} /></td><td role="cell" class={mark(b).trim() || undefined}><b set:html={b} /></td></tr>)}</tbody>
     </table>
   </div>
+  <p class="sub rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
   <div class="note rv"><h3>What is not part of XpertRank</h3><p>Not included: your domain name (it stays yours), hosting for a website built elsewhere, and new websites or redesigns, which are <a href="/packages/">XpertForge packages</a>. See <a href="/blog/website-maintenance-malaysia/#what-it-costs">what the monthly fee covers</a>.</p></div>
   <p class="sub rv" style="margin-top:28px">Websites we build and manage with XpertRank are published as static files, with no database and no admin login, so there is no WordPress-style plugin to keep updated. Have a WordPress website built elsewhere? Our guide explains <a href="/blog/website-maintenance-malaysia/#wordpress">what a WordPress website needs</a>.</p>
 </div></section>
@@ -120,7 +113,7 @@ const pf = pageFaq(['What do your website maintenance services include?', 'How m
   <span class="eyebrow rv">Why it matters</span>
   <p class="creed rv">Search visibility <em>builds over time</em>. A website that is looked after keeps its gains instead of losing them.</p>
 </div></section>
-<Suite here="rank" tint title="How does XpertRank fit with our other services?" intro="XpertRank looks after any website, including the ones we build with XpertForge, and XpertInsight comes free with it. Would rather do the research yourself? That is XpertForesight." />
+<Suite here="rank" tint title="How does XpertRank fit with our other services?" intro="XpertRank looks after websites and landing pages we build with XpertForge, and XpertInsight comes free with it. Would rather do the research yourself? That is XpertForesight." />
 <Glance page="website-maintenance" guides={['website-maintenance-malaysia', 'cloud-hosting-malaysia']} />
 <PageFaq title="Website maintenance services: your questions, answered." items={pf.items} tint />
 <Related skip="/website-maintenance/" />

@@ -599,19 +599,14 @@ pre.codecard{margin:0;overflow-x:auto}
 /* Promise glow when the chip is pressed (Suhen 2026-11-15) */
 .pkmb.glow{animation:pkglow 1.6s ease}
 @keyframes pkglow{0%,100%{box-shadow:0 0 0 0 rgba(242,193,78,0)}30%{box-shadow:0 0 0 6px rgba(242,193,78,.55)}}
-/* Plan picker: "I already have a website" (Suhen 2026-11-15) and the quote link */
-.pkpick .pkown{grid-column:1/-1;border:1.5px dashed #cdb3ee;box-shadow:none}.pkpick .pkown[aria-pressed="true"]{border-color:transparent}
-.pkpick .pkown span{font-size:15px!important}
 .pkquote{margin:12px 0 0;font-size:14px;color:var(--soft,#5b5368)}
 .pkquote a{font-weight:600;color:var(--acc);text-underline-offset:3px}
-.pkbuilder.own [data-pick-set="care"] .pkn{display:none}
 
 /* "Backed by our money-back promise" badge on every XpertRank card (Suhen 2026-11-15: every paid plan, not the Trial) */
 .pkmbadge{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin:0;padding:6px 12px 6px 9px;border-radius:999px;font:700 13px/1.2 var(--f-b);color:#7a4f00;background:linear-gradient(135deg,#fff6db,#f6dfa0);box-shadow:inset 0 0 0 1px #e5c46a,0 6px 14px -10px rgba(140,95,0,.7)}
 .pkmbadge svg{width:16px;height:16px;flex:none;fill:none;stroke:#a87400;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pkcard:is(:hover,.hot:not(.pkcards:hover *)) .pkmbadge{color:#3b2600}
 .mbnote{margin:6px 0 0;font-size:12.5px;color:#d9c4f5}
-.pkbuilder.own .pkmb,.pkbuilder.own .pkmbchip{display:none}
 /* Package cards light up purple under the mouse (Suhen 2026-11-15); the Recommended card is purple while none is pointed at. */
 @media (hover:hover){.pkcard{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease,color .45s ease}.pkcard:hover{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.pkcard,.pkcard::before,.pkcard *{transition:none!important}}

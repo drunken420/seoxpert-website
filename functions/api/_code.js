@@ -1,6 +1,5 @@
 import { stripeFetch } from './checkout.js';
 
-const rank = new Set(['trial', 'basic', 'plus', 'pro', 'elite']);
 const vip = new Set(['vip', 'owners_vip']);
 const foresight = new Set(['fs_trial', 'fs_basic', 'fs_plus', 'fs_pro', 'fs_elite']);
 const codeFormat = /^[A-Z0-9][A-Z0-9-]{2,18}[A-Z0-9]$/;
@@ -30,7 +29,7 @@ export async function findPromotion(env, code) {
   }
   const pkg = promo.metadata?.pkg;
   const coupon = pkg === 'any' ? 'seoxpert-free-test' : 'seoxpert-free-test-' + pkg;
-  if (!(pkg === 'any' || rank.has(pkg) || vip.has(pkg) || foresight.has(pkg))
+  if (!(pkg === 'any' || pkg === 'trial' || vip.has(pkg) || foresight.has(pkg))
     || promo.active !== true || promo.max_redemptions !== 1 || promo.times_redeemed !== 0
     || !(promo.expires_at == null || (Number.isSafeInteger(promo.expires_at) && promo.expires_at > Date.now() / 1000))
     || !/^promo_[A-Za-z0-9_]+$/.test(promo.id)
@@ -44,8 +43,8 @@ export async function findPromotion(env, code) {
 export function pickItem(pkg, selection) {
   if (vip.has(pkg)) return { fragment: 'vip-code' };
   if (foresight.has(pkg)) return { fragment: 'code' };
-  if (rank.has(pkg)) return { id: pkg };
-  return pkg === 'any' && rank.has(selection) ? { id: selection } : null;
+  if (selection != null && selection !== '' && selection !== 'trial') return null;
+  return pkg === 'trial' || pkg === 'any' ? { id: 'trial' } : null;
 }
 
 export async function allowAttempt(ip, kv) {

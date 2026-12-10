@@ -33,10 +33,12 @@ export function orderOf(o, at = o.created == null ? new Date() : new Date(o.crea
   if (!email || !['trial', 'xpertrank', 'build', 'upgrade'].includes(kind)) return null;
   const free = (o.amount_total || 0) === 0 && (o.amount_subtotal || 0) > 0;
   const name = String(box.name || (o.customer_details && o.customer_details.name) || '').trim();
-  const t = kind === 'trial' ? trial : kind === 'build' ? build.tiers.find((x) => x.id === id) : care.tiers.find((x) => x.id === id);
+  const insightPass = kind === 'trial' && m.product === trial.product;
+  const oldTrial = { name: 'XpertRank Trial', kw: 5, rows: ['14 days of XpertRank', 'Your XpertInsight dashboard', '5 keywords tracked', 'Technical SEO audit of up to <b>20</b> pages', '1 dashboard refresh', 'XpertRecap PDF with a light watermark'] };
+  const t = kind === 'trial' ? (insightPass ? trial : oldTrial) : kind === 'build' ? build.tiers.find((x) => x.id === id) : care.tiers.find((x) => x.id === id);
   if (!t) return null;
   const day = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
-  return { at, date: day(at), ends: day(new Date(at.getTime() + GUEST_DAYS * 864e5)), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency) };
+  return { at, insightPass, date: day(at), ends: day(new Date(at.getTime() + GUEST_DAYS * 864e5)), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency) };
 }
 
 /** Subject, header picture, words and lists for one order. */
@@ -51,28 +53,36 @@ export function content(d) {
   const guest = (what) => `I am the founder of SEOXpert, and I am personally inviting you to ${what}, free for ${GUEST_DAYS} days, as my guest.`;
   const pass = `Nothing is charged and no card is needed. Your invite runs until ${d.ends} and then stops by itself.`;
   const careTiles = [[String(kw), 'target keywords'], [num(t.rows[1]), 'SEO blog posts a month'], [num(t.rows[3]), 'AI search questions']];
+  if (d.insightPass) return {
+    subject: free ? 'Your invitation to XpertInsight for 14 days' : 'Your XpertInsight 14-day pass',
+    head: 'your XpertInsight pass is ready', lead: 'Your pass gives you dashboard access to one website for 14 days. No SEO work is included.',
+    pass: free ? pass : '', reach: 'Reply to this email if you need help with your dashboard access.', tiles: [['14', 'days'], ['1', 'website']],
+    steps: [invite, 'Connect your website in XpertInsight.', 'Open your dashboard to see your website data.',
+      free ? 'Your free pass ends automatically.' : `The ${d.paid} you paid comes off your first paid XpertInsight plan. The credit is used once and cannot be combined with a discount code.`],
+    incTitle: 'Your dashboard pass', inc: trial.rows, cta: ['Open XpertInsight', INSIGHT],
+  };
   if (kind === 'trial') return {
     pic: 'trial', subject: free ? `A personal invite from our founder: try XpertRank, free for ${GUEST_DAYS} days` : 'Your XpertRank Trial has started',
     head: free ? 'you are personally invited' : 'your XpertRank Trial has started',
     lead: free ? guest(`try XpertRank${d.site ? ` on ${esc(d.site)}` : ''}`) + ' You get your own XpertInsight dashboard with real numbers from your website.' : `Thank you for trying XpertRank${d.site ? ` for ${esc(d.site)}` : ''}. For the next ${trial.days} days you have your own XpertInsight dashboard with real numbers from your website.`,
     pass: free ? pass : '', reach,
-    tiles: [[String(trial.days), 'days'], [String(kw), 'keywords tracked'], [num(trial.rows[3]), 'pages audited']],
-    steps: [invite, 'In the setup, add our robot email to your Google Search Console and Google Analytics, as the page shows you. Nothing else to install.', `Your dashboard fills in with your visitors, Google searches, site health, speed and your ${kw} keywords.`, free ? 'Like it? Choose a paid XpertRank plan on seoxpert.my at any time.' : `Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard, and the ${d.paid} you paid for your Trial comes off your first subscription payment, monthly or yearly.`],
-    incTitle: 'Your trial includes', inc: trial.rows.filter((r) => !/^No /i.test(plain(r))), cta: ['See XpertRank plans', `${SITE}/packages/#xpertrank`],
+    tiles: [[String(trial.days), 'days'], [String(kw), 'keywords tracked'], [num(t.rows[3]), 'pages audited']],
+    steps: [invite, 'In the setup, add our robot email to your Google Search Console and Google Analytics, as the page shows you. Nothing else to install.', `Your dashboard fills in with your visitors, Google searches, site health, speed and your ${kw} keywords.`, free ? 'Reply to us about the options for your website after the trial.' : `Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard, and the ${d.paid} you paid for your Trial comes off your first subscription payment, monthly or yearly.`],
+    incTitle: 'Your trial includes', inc: t.rows.filter((r) => !/^No /i.test(plain(r))), cta: ['See XpertRank plans', `${SITE}/packages/#xpertrank`],
   };
   if (kind === 'build') return {
     pic: t.id, subject: free ? `A personal invite from our founder: ${t.name}` : `Your ${t.name} website is booked`,
     head: free ? 'you are personally invited' : `your ${t.name} website is booked`,
     lead: free ? `I am the founder of SEOXpert. Thank you for trying our ${t.name} checkout as my guest.` : `Thank you${d.company ? `, ${esc(d.company)}` : ''}! Your ${t.name} website is paid in full, so we can start. We are glad to build it with you.`,
     pass: free ? 'Nothing is charged. This is an invite order, so I will contact you myself before any work starts.' : '', reach: free ? 'Found a bug while ordering, or have an idea to make it better? Feel free to reach out: just reply to this email. I read every message.' : 'As our customer you have a direct line to me. A question, a change of mind or an idea for your website? Feel free to reach out: just reply to this email. I read every message.',
-    tiles: [[(t.short.match(/^\d+/) || [''])[0], 'pages in total'], [num(t.rows[2]), 'revision rounds'], [String(fixDays), 'days of free fixes']],
-    steps: free ? ['I will email you to ask what you would like to do next.'] : ['Our team emails you shortly to plan your pages, words and pictures with you.', 'XpertCore, our own AI SEO advisor, guides our team on what to plan, write and mark up on every page, then our experts check it.', `You see your design and words before launch, with ${num(t.rows[2])} revision rounds.`, 'We launch your website, ready for Google and AI search, and set up the extras below.'],
+    tiles: t.id === 'landing' ? [['1', 'landing page'], ['7', 'days of fixes']] : [[(t.short.match(/^\d+/) || [''])[0], 'pages in total'], [num(t.rows[2]), 'revision rounds'], [String(fixDays), 'days of free fixes']],
+    steps: free ? ['I will email you to ask what you would like to do next.'] : t.id === 'landing' ? ['We email you within one working day to agree the setup and launch date.', 'We build your landing page, set up Google Ads and provide 7 days of fixes.'] : ['Our team emails you shortly to plan your pages, words and pictures with you.', 'XpertCore, our own AI SEO advisor, guides our team on what to plan, write and mark up on every page, then our experts check it.', `You see your design and words before launch, with ${num(t.rows[2])} revision rounds.`, 'We launch your website, ready for Google and AI search, and set up the extras below.'],
     offer: !free && offerOn(d.at) && t.free ? `Launch offer included: ${t.free}. ${offer.months}` : '',
     // Suhen 2026-11-20: say plainly that a build is paid once (XpertRank is the subscription).
     billing: free ? '' : `You paid ${d.paid} once. No monthly fee for the website.`, manage: '',
     // the hosting terms in writing (Suhen 2026-11-20): 6 months from launch with the offer, then only while a paid XpertRank plan runs
     hosting: free ? '' : `${buyerHosting(d.at)} ${buyer.handover}`,
-    incTitle: `Your ${t.name} includes`, inc: [...t.rows, ...build.all], cta: free ? null : ['See what we build', `${SITE}/website-design/`],
+    incTitle: `Your ${t.name} includes`, inc: t.id === 'landing' ? t.rows : [...t.rows, ...build.all], cta: free ? null : ['See what we build', `${SITE}/website-design/`],
   };
   const yr = d.bill === 'year';
   // Subscriptions (Suhen 2026-11-20, after his first test purchase): say it renews by itself, and where to cancel.
@@ -93,7 +103,7 @@ export function content(d) {
     head: free ? 'you are personally invited' : `welcome to ${t.name}`,
     lead: free ? guest(`use ${t.name}, our expert SEO service${d.site ? `, on ${esc(d.site)}` : ''}`) : `Thank you for choosing ${t.name}, our expert SEO service${d.site ? `, for ${esc(d.site)}` : ''}. You now have a team working on your website every month.`,
     pass: free ? pass : '', reach: free ? reach : member, tiles: careTiles,
-    steps: [invite, `We choose your ${kw} target keywords with you. We optimise them for Google and AI search (LLM) and track them weekly.`, work, free ? `Like it? Choose a paid XpertRank plan on seoxpert.my before ${d.ends} to keep going.` : 'Every month you get your XpertRecap, a short PDF report of what changed and what we did.'],
+    steps: [invite, `We choose your ${kw} target keywords with you. We optimise them for Google and AI search (LLM) and track them weekly.`, work, free ? `Your invite ends on ${d.ends}. Reply to us about your options.` : 'Every month you get your XpertRecap, a short PDF report of what changed and what we did.'],
     billing, manage, incTitle: `${t.name} includes`, inc: t.rows, cta: free ? ['See XpertRank plans', `${SITE}/packages/#xpertrank`] : null,
   };
 }
@@ -108,6 +118,6 @@ export function orderMail(o, at) {
     : [['Package', d.t.name], ['Paid', d.paid], ...(sub ? [['Billing', d.bill === 'year' ? 'Yearly subscription, renews until you cancel' : 'Monthly subscription, renews until you cancel']] : [['Payment', 'One-time, does not renew']]), ['Date', d.date], ...(d.site ? [['Website', d.site]] : [])];
   // the look depends on the kind of order (src/lib/client-mail.js): member, countdown (Trial), letter (free code), levelup (upgrade)
   const html = clientMail(d, c, pic);
-  const text = [`Hi ${d.first}, ${c.head}.`, '', plain(c.lead), '', ...summary.map((r) => `${r[0]}: ${r[1]}`), ...(c.pass ? [c.pass] : []), ...(c.billing ? [`${c.billing} ${c.manage || ''}`.trim()] : []), ...(c.offer ? ['', c.offer] : []), '', 'What happens next', ...c.steps.map((s, i) => `${i + 1}. ${plain(s)}`), ...(c.cta ? ['', `${c.cta[0]}: ${c.cta[1]}`] : []), '', c.incTitle, ...c.inc.map((r) => `- ${plain(r)}`), ...(c.hosting ? ['', c.hosting] : []), ...(c.reach ? ['', c.reach] : []), '', d.free ? 'Glad to have you as my guest,' : 'Thank you for your trust,', 'The Founder, SEOXpert', SITE].join('\n');
+  const text = [d.free && d.insightPass ? c.subject : `Hi ${d.first}, ${c.head}.`, '', plain(c.lead), '', ...summary.map((r) => `${r[0]}: ${r[1]}`), ...(c.pass ? [c.pass] : []), ...(c.billing ? [`${c.billing} ${c.manage || ''}`.trim()] : []), ...(c.offer ? ['', c.offer] : []), '', 'What happens next', ...c.steps.map((s, i) => `${i + 1}. ${plain(s)}`), ...(c.cta ? ['', `${c.cta[0]}: ${c.cta[1]}`] : []), '', c.incTitle, ...c.inc.map((r) => `- ${plain(r)}`), ...(c.hosting ? ['', c.hosting] : []), ...(c.reach ? ['', c.reach] : []), '', d.free ? 'Glad to have you as my guest,' : 'Thank you for your trust,', 'The Founder, SEOXpert', SITE].join('\n');
   return { to: d.email, subject: c.subject, html, text };
 }

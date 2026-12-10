@@ -81,6 +81,7 @@
     var h = esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (all, txt, url) {
       url = url.replace(/^https?:\/\/(www\.)?seoxpert\.my/, '') || '/';
       // only our own pages or an email address, and never a quote, bracket or backslash inside the address (2026-11-17)
+      if (url === 'https://buyserp.com' || url === 'https://buyserp.com/') return '<a href="https://buyserp.com">' + txt + '</a>';
       return /^(\/(?![\/\\])|mailto:)[^"'<>\\]*$/.test(url) ? '<a href="' + url + '">' + txt + '</a>' : txt;
     });
     var out = [], list = false;

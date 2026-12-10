@@ -3,7 +3,6 @@
 // Keywords (Ubersuggest, Malaysia, 2026-11-15): seo services 2,400 a month, seo agency malaysia 2,400,
 // seo malaysia 2,900, seo services malaysia 880, seo company malaysia 480.
 // Rules: never promise rankings or page 1; the money-back promise is the one exception, in its exact words.
-// XpertRank works on any website (Suhen 2026-11-15); websites we build (XpertForge) get the lower price and free high speed cloud hosting.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
@@ -15,18 +14,18 @@ import Packages from '../components/Packages.astro';
 import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, fmt, fmtOther, px, offersLd, offerOn, rankNote, rankLaunch } from '../data/packages';
+import { care, fmt, px, offersLd, offerOn, rankNote, rankLaunch } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 const [basic, , , elite] = care.tiers;
 const promise = "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.";
 const pf = pageFaq(['How much do SEO services cost in Malaysia?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Is XpertRank an SEO service?', 'How is XpertRank different from an SEO agency?', 'What does an SEO expert do?', 'Will a real SEO expert work on my website?', 'Is there a money-back promise?', 'Can you guarantee first page on Google?', 'How long before I see results?', 'Can you look after a website built by someone else?']);
-const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-services-malaysia/`, areaServed: areaLd, description: `XpertRank, our expert SEO service for any website: keyword tracking, on page and technical SEO, new blog posts every month, AI search (LLM) optimisation and a live XpertInsight dashboard. The listed monthly prices are for websites SEOXpert builds, which also get high speed cloud hosting and the money-back promise; for a website built elsewhere XpertRank costs ${fmtOther(basic)} to ${fmtOther(elite)} a month.`, offers: offersLd(care) }, pf.ld];
+const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-services-malaysia/`, areaServed: areaLd, description: `XpertRank, our expert SEO service for websites and landing pages we build: keyword tracking, on page and technical SEO, new blog posts every month, AI search (LLM) optimisation and a live XpertInsight dashboard. The listed monthly prices are for websites SEOXpert builds, which also get high speed cloud hosting and the money-back promise.`, offers: offersLd(care) }, pf.ld];
 ---
-<Base title="SEO Services Malaysia: SEO Agency for Google and AI | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia by SEO experts: XpertRank from ${fmt(basic)} a month for websites we build (${rankLaunch() ? 'launch price, ' : ''}money-back promise) or ${fmtOther(basic)} for existing websites.`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
+<Base title="SEO Services Malaysia: SEO Agency for Google and AI | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia by SEO experts: XpertRank from ${fmt(basic)} a month for websites we build (${rankLaunch() ? 'launch price, ' : ''}money-back promise).`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="SEO services" brand="XpertRank" art="seo" crumb="SEO services" word="SEO">
   <Fragment slot="title">SEO services in Malaysia, <em>built into your website</em>.</Fragment>
-  <Fragment slot="lede">XpertRank is our expert SEO service. We optimise your target keywords for Google and AI search (LLM), write new content every month and fix what holds you back. It starts from <Fragment set:html={px(basic)} /> a month for websites we build{rankNote()}, backed by our money-back promise, and from <Fragment set:html={px(basic, 'other')} /> a month for a website you already have. It is a subscription: cancel any time.</Fragment>
+  <Fragment slot="lede">XpertRank is our expert SEO service for websites and landing pages we build. We optimise your target keywords for Google and AI search (LLM), write new content every month and fix what holds you back. It starts from <Fragment set:html={px(basic)} /> a month for websites we build{rankNote()}, backed by our money-back promise. It is a subscription: cancel any time.</Fragment>
   <Fragment slot="cta"><a class="btn" href="#plans">See XpertRank plans</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
 </PageHero>
 
@@ -37,7 +36,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
   <div class="grid3">
     <div class="fcard rv" style="--d:0"><div class="pet" style="--r:0deg"></div><h3>Target keywords, optimised and tracked</h3><p>We find the words your customers type, optimise your website for them on Google and AI search (LLM), and check your Google position for each one every week. {basic.kw} target keywords with {basic.name.replace('XpertRank ', '')}, up to {elite.kw} with {elite.name.replace('XpertRank ', '')}.</p></div>
     <div class="fcard rv" style="--d:1"><div class="pet" style="--r:90deg"></div><h3>On page SEO</h3><p>Titles, descriptions, headings and answer first copy, tuned for what people search. Every page has one clear topic.</p></div>
-    <div class="fcard rv" style="--d:2"><div class="pet" style="--r:180deg"></div><h3>Technical SEO</h3><p>Fast pages, clean code and structured data: in place from day one on websites we build, and fixed from the weekly audit on websites built elsewhere. See our <a href="/website-development/">website development</a>.</p></div>
+    <div class="fcard rv" style="--d:2"><div class="pet" style="--r:180deg"></div><h3>Technical SEO</h3><p>Fast pages, clean code and structured data: in place from day one on websites we build. See our <a href="/website-development/">website development</a>.</p></div>
     <div class="fcard rv" style="--d:0"><div class="pet" style="--r:270deg"></div><h3>Highly rankable content</h3><p>New blog posts every month, from 1 on {basic.name.replace('XpertRank ', '')} to 8 on {elite.name.replace('XpertRank ', '')}, written with XpertCore and checked by our experts.</p></div>
     <div class="fcard rv" style="--d:1"><div class="pet" style="--r:45deg"></div><h3>AI search (LLM) optimisation</h3><p>Each month we ask ChatGPT, Gemini, Perplexity and Google's AI answers the questions your customers ask, and improve your pages so they can be quoted. Read about <a href="/blog/ai-seo-malaysia/">AI SEO in Malaysia</a>.</p></div>
     <div class="fcard rv" style="--d:2"><div class="pet" style="--r:135deg"></div><h3>Active checks and fixes</h3><p>We check your website every few days, fix what we find, and make SEO and AI search optimisations when they are needed.</p></div>
@@ -62,7 +61,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
   <div>
     <span class="eyebrow rv">Our money-back promise</span>
     <p class="creed rv">{promise.replace(", we refund that month of XpertRank in full.", ",")} <em>we refund that month of XpertRank in full</em>.</p>
-    <p class="pmwho rv">For every paid XpertRank plan on a website we build. Not for websites built elsewhere, and not the Trial.</p>
+    <p class="pmwho rv">For every paid XpertRank plan on a website we build.</p>
     <p class="pmhow rv"><b>How we check it:</b> every week XpertCore rank tracking looks up your tracked keywords on Google. The moving example shows one keyword climbing into the top 50 in its first month.</p>
   </div>
   <!-- "Rank Guard" (Suhen picked it 2026-11-16, in the site's own look): a purple force-field shield guarding a stack of
@@ -89,7 +88,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
   <div class="prose">
     <p class="rv">Many SEO agencies are handed a website someone else built, and then work around its limits. We do it the other way round. Every XpertForge website is planned for Google and AI search before it is designed, and XpertRank keeps that work going every month.</p>
     <p class="rv">When we built and host your website, we can change anything that holds it back: the words, the code, the speed or the structure. There is no waiting for another developer.</p>
-    <p class="rv">Already have a website? XpertRank works on it too, at its own price. Or start fresh with <a href="/website-design/">website design</a>{offerOn() ? ', and every new website gets free months of XpertRank during the launch offer' : ''}.</p>
+    <p class="rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
     <p class="rv">See real numbers in our <a href="/case-studies/">SEO case studies</a>, taken straight from Google.</p>
     <p class="rv">Want to learn the basics first? Read our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> and our guide to <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</p>
   </div>

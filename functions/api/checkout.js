@@ -1,5 +1,5 @@
 // Online payments (Cloudflare Pages Function, runs at /api/checkout). Suhen asked 2026-11-15; Stripe picked 2026-11-16.
-// The browser says WHAT to buy (an id, RM or USD, monthly or yearly); the price always comes from src/data/packages.ts
+// The browser says WHAT to buy (an id and RM or USD); the price always comes from src/data/packages.ts
 // here on the server, so nobody can change it in their browser. We open a Stripe Checkout page and send the visitor there.
 // Stripe shows the card and FPX online banking choices (GrabPay is off in Stripe, Suhen 1 Dec 2026 "Not now"), takes the payment and emails the receipt.
 //
@@ -8,12 +8,8 @@
 //   STRIPE_WEBHOOK_SECRET  required for the payment emails (functions/api/stripe-webhook.js)
 // While STRIPE_SECRET_KEY is missing this answers "not set up" and the pay buttons stay hidden (see ready() below).
 //
-// What can be paid online (Suhen 2026-11-16):
-//   trial                 XpertRank Trial, once
-//   basic/plus/pro/elite  XpertRank for a website built elsewhere ("I already have a website"), every month or year.
-//                         Websites we build start XpertRank after launch, through a payment link our team sends.
-//   starter/business/growth  XpertForge builds, the full price before we start (Suhen 2026-11-16)
-import { build, care, trial, yearly, offerOn, terms } from '../../src/data/packages.ts';
+// Public checkout sells XpertForge builds and the XpertInsight pass. The team starts XpertRank after launch.
+import { build, trial, offerOn, terms } from '../../src/data/packages.ts';
 
 const STRIPE = 'https://api.stripe.com/v1';
 const STRIPE_TIMEOUT = 5000;
@@ -33,25 +29,18 @@ export function form(obj, pre = '', out = new URLSearchParams()) {
 }
 
 /** The thing being bought, with its price in sen or cents, worked out on the server only. */
-export function item(id, cur, bill) {
+export function item(id, cur) {
   const usd = cur === 'USD', live = offerOn();
   const now = (t) => (usd ? (live ? t.usd : t.usdNew) : (live ? t.rm : t.rmNew));
-  if (id === 'trial') return { kind: 'trial', pid: 'seoxpert-trial', name: trial.name, text: `${trial.days} days of XpertRank with your own XpertInsight dashboard. ${terms.trial}`, amount: now(trial) * 100, mode: 'payment' };
-  const c = care.tiers.find((t) => t.id === id);
-  if (c) {
-    const month = usd ? c.usdOther : c.rmOther; // online = a website built elsewhere (no launch price, no hosting, no money-back promise)
-    const yr = bill === 'year';
-    return { kind: 'xpertrank', pid: `seoxpert-xpertrank-${c.id}`, name: `${c.name} (${c.for})`, text: `For a website built elsewhere, paid ${yr ? `yearly (12 months for the price of ${yearly.pay})` : 'monthly'}. No free hosting or money-back promise. A subscription: it renews automatically until you cancel.`, amount: month * (yr ? yearly.pay : 1) * 100, mode: 'subscription', interval: yr ? 'year' : 'month' };
-  }
+  if (id === 'trial') return { kind: 'trial', pid: trial.product, name: trial.name, text: trial.short, amount: now(trial) * 100, mode: 'payment' };
   const b = build.tiers.find((t) => t.id === id);
   if (b && BUILD_PAY === 'full') return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, amount: now(b) * 100, mode: 'payment' };
   return null;
 }
 
-/** The line Stripe shows above its pay button: a subscription renews until cancelled; a Trial or a build is paid once. */
+/** The line Stripe shows above its pay button for the pass or a prepaid build. */
 export function submitText(it) {
-  if (it.mode === 'subscription') return `This is a subscription. It renews automatically every ${it.interval} until you cancel. ${terms.cancel}`;
-  return it.kind === 'trial' ? terms.trial : terms.build;
+  return it.kind === 'trial' ? trial.short : terms.build;
 }
 
 /** The boxes Stripe Checkout shows under the email: name, company and website. Keys stay the same for the payment email. */
@@ -98,8 +87,8 @@ export async function onRequestPost({ request, env }) {
   if (!ready(env, request.url)) return json({ ok: false, error: 'not_set_up' }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
-  const { item, cur, bill } = body ?? {};
-  const result = await createCheckout(env, new URL(request.url).origin, { item, cur, bill });
+  const { item, cur } = body ?? {};
+  const result = await createCheckout(env, new URL(request.url).origin, { item, cur });
   return json(result, result.ok ? 200 : result.error === 'unknown_item' ? 400 : 502);
 }
 
@@ -123,31 +112,28 @@ function codeCheckoutUrl(raw) {
 
 /** Only trusted server code may supply a validated promotion. */
 export async function createCheckout(env, origin, selection, { promotion } = {}) {
-  const id = String(selection.item || '');
+  const id = selection.item;
   const cur = selection.cur === 'USD' ? 'USD' : 'RM';
-  // A free code always starts a monthly plan: never a free yearly one (Mythos L2, 5 Dec 2026).
-  const it = item(id, cur, !promotion && selection.bill === 'year' ? 'year' : 'month');
-  if (!it || (promotion && it.kind === 'build')) return { ok: false, error: 'unknown_item' };
+  const it = item(id, cur);
+  if (!it || (promotion && (it.kind !== 'trial' || !['trial', 'any'].includes(promotion.pkg)))) return { ok: false, error: 'unknown_item' };
 
-  const back = it.kind === 'build' ? '/packages/#plan' : '/packages/#xpertrank';
-  const meta = { item: id, kind: it.kind, cur, bill: it.interval || 'once', ...(promotion ? { code_pkg: promotion.pkg } : {}) };
+  const back = it.kind === 'build' ? '/packages/#plan' : '/packages/#prices';
+  const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}), ...(promotion ? { code_pkg: promotion.pkg } : {}) };
   const session = {
     mode: it.mode,
-    line_items: { 0: { quantity: 1, price_data: { currency: cur === 'USD' ? 'usd' : 'myr', unit_amount: it.amount, product: it.pid, ...(it.interval ? { recurring: { interval: it.interval } } : {}) } } },
+    line_items: { 0: { quantity: 1, price_data: { currency: cur === 'USD' ? 'usd' : 'myr', unit_amount: it.amount, product: it.pid } } },
     success_url: `${origin}/paid/?item=${encodeURIComponent(meta.item)}&kind=${it.kind}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: origin + back,
     // Stripe always asks for the email. We also ask for the name, the company and the website (Suhen 2026-11-16);
     // a new build may not have a website yet, so there it is optional. Stripe allows 3 custom fields, labels up to 50 letters.
     custom_fields: fields(it.kind),
-    // Said above Stripe's pay button (Suhen 2026-11-20: "its a subscription not a one time payment").
     custom_text: { submit: { message: submitText(it) } },
     phone_number_collection: { enabled: 'true' },
     // A code checkout closes after 31 minutes (Stripe's minimum is 30), so one code can't sit in several open sessions for a day (Mythos L1).
     ...(promotion ? { discounts: [{ promotion_code: promotion.id }], expires_at: Math.floor(Date.now() / 1000) + 31 * 60 } : {}),
     metadata: meta,
-    // A free test code (made on the XpertInsight team home) takes 100% off the first payment: then Stripe asks for no card,
-    // and XpertInsight stops that plan after its first month, so nobody is charged later.
-    ...(it.mode === 'payment' ? { customer_creation: 'always', payment_intent_data: { metadata: meta } } : { subscription_data: { metadata: meta }, payment_method_collection: 'if_required' }),
+    customer_creation: 'always',
+    payment_intent_data: { metadata: meta },
   };
   // Each package is a fixed Stripe product (it.pid), so a free test code made for one package (XpertInsight team home)
   // only works on that package. The XpertInsight dashboard makes these products, with the same name, when the first

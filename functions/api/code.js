@@ -3,7 +3,6 @@ import { allowAttempt, findPromotion, normaliseCode, pickItem } from './_code.js
 import { lookupIp } from './paid-details.js';
 
 const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
-const pickPackage = { ok: true, pick: true };
 const unavailable = { ok: false, message: 'This code is unavailable. Ask SEOXpert for a new code.' };
 const json = (body, status = 200) => Response.json(body, {
   status,
@@ -40,7 +39,7 @@ export async function onRequest({ request, env }) {
     const item = promotion && pickItem(promotion.pkg, body.item);
     if (item?.fragment) return json({ ok: true, go: 'https://foresight.seoxpert.my/join/#' + item.fragment + '=' + code });
     if (item?.id) {
-      const checkout = await createCheckout(env, origin, { item: item.id, cur: body.cur, bill: body.bill }, { promotion });
+      const checkout = await createCheckout(env, origin, { item: item.id, cur: body.cur }, { promotion });
       if (checkout.ok) return json({ ok: true, go: checkout.url });
     } else if (promotion && hasSelection) {
       console.log('code: rejected: item');
@@ -49,6 +48,5 @@ export async function onRequest({ request, env }) {
     // Stripe errors and fetch exceptions can include the query string.
     console.log('code: rejected: Stripe unavailable');
   }
-  // Before a selection, any code that did not route gets the same prompt.
-  return json(hasSelection ? unavailable : pickPackage);
+  return json(unavailable);
 }

@@ -450,9 +450,10 @@ try {
 
   const maintenance = '/website-maintenance/';
   const state = `(() => {
-    const row = document.querySelector('.pkdeck .pkcards');
+    const group = document.querySelector('.pkset:not([hidden])');
+    const row = group.querySelector('.pkdeck .pkcards');
     const cards = [...row.children];
-    const tabs = [...document.querySelectorAll('.pktabs button')];
+    const tabs = [...group.querySelectorAll('.pktabs button')];
     const center = (el) => { const r = el.getBoundingClientRect(); return (r.left + r.right) / 2; };
     const visible = cards.reduce((best, card, i) =>
       Math.abs(center(card) - center(row)) < Math.abs(center(cards[best]) - center(row)) ? i : best, 0);
@@ -463,6 +464,13 @@ try {
 
   await viewport(390);
   await motion('reduce');
+  await check('/packages/?fluid=switch', 390, async () => {
+    await evaluate("document.querySelector('button[data-k=care]').click()");
+    await settled();
+    const selected = await evaluate(state);
+    return selected.pressed.length === 1 && selected.pressed[0] === selected.visible
+      ? [] : ['Opening XpertRank must show the card selected by its phone tab'];
+  });
   await check(maintenance + '?fluid=keyboard', 390, async () => {
     await evaluate("document.querySelector('.pktabs [aria-pressed=true]').focus()");
     await key('ArrowRight', 39);
