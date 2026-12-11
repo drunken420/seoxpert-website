@@ -229,8 +229,11 @@ const bastionWording = [
   /\bunhackable\b/i, /\b100\s*%\s*secure\b/i,
   /\b(?:guaranteed(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+(?:security|secure|safety|safe|protection|protected)|(?:security|secure|safety|safe|protection|protected)(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+guaranteed)\b/i,
   /\bmilitary[-\u2010-\u2014\s]grade\b/i, /\bencrypted\b/i, /\bencryption\b/i,
-  /\bthe best\b/i, /\bno one else does this\b/i, /\bcloaking\b/i,
+  /\bno one else does this\b/i, /\bcloaking\b/i,
 ];
+// "the best" is banned for XpertBastion claims only (copy file), so it is checked on the XpertBastion page itself:
+// ordinary guide advice such as "The best websites have one main job" stays allowed elsewhere (manager, 2026-12-11).
+const bastionPageOnly = [/\bthe best\b/i];
 function checkBastion(file, html) {
   const visible = decodeHTML(html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
     .replace(/<\/?(?:div|p|li|h[1-6]|br|section|article)\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
@@ -250,7 +253,8 @@ function checkBastion(file, html) {
     }
   }
   const words = copy.filter(Boolean).join('\n').replace(/[^\S\n]+/g, ' ');
-  for (const rule of bastionWording) {
+  const onBastion = /[\\/]xpertbastion[\\/]/.test(String(file));
+  for (const rule of onBastion ? [...bastionWording, ...bastionPageOnly] : bastionWording) {
     const match = words.match(rule);
     if (match) fail(file, 'banned XpertBastion wording: ' + match[0]);
   }
