@@ -16,7 +16,7 @@ import { spawn } from 'node:child_process';
 
 const dist = 'dist';
 // The lightest point of each dark surface (site.css .dark: the radial glow rgba(176,108,255,.22) over #3d0a66; page.css .pshort ends at #3d0a66).
-const SURFACES = { '.dark': [86, 31, 136], '.pshort': [61, 10, 102] };
+const SURFACES = { '.dark': [86, 31, 136], '.pshort': [61, 10, 102], '.xb-pin .slist li.on': [143, 43, 217], '.xb-pin .clist li.on': [143, 43, 217] };
 
 function findChrome() {
   const list = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -104,6 +104,27 @@ for (const p of pages) {
   await send('Page.navigate', { url: base + p });
   for (let i = 0; i < 100 && !events.includes('Page.loadEventFired'); i++) await sleep(50);
   await sleep(150);
+  // Measure the actual foreground colours against the lightest active-card gradient
+  // with motion disabled, just as the main sweep measures each named dark surface.
+  if (p === '/xpertbastion/') {
+    const active = await send('Runtime.evaluate', { expression: `(() => {
+      const cards = [...document.querySelectorAll('.xb-story')].map(story => {
+        story.classList.add('xb-pin');
+        const steps = story.querySelector('.steps');
+        if (steps) { steps.style.visibility = 'visible'; steps.style.opacity = '1'; }
+        const card = story.querySelector('li');
+        card.classList.add('in', 'on');
+        return card;
+      });
+      return cards.length === 2 && cards.every(card =>
+        getComputedStyle(card.querySelector('h3')).color === 'rgb(255, 255, 255)' &&
+        ['h3', 'p'].every(selector => {
+          const label = card.querySelector(selector);
+          return getComputedStyle(label).visibility === 'visible' && label.getBoundingClientRect().height > 0;
+        }));
+    })()`, returnByValue: true });
+    if (!active.result?.result?.value) { errors++; console.log('FAIL XpertBastion: active card colours unavailable'); }
+  }
   const r = await send('Runtime.evaluate', { expression: `(${probe})(${JSON.stringify(SURFACES)})`, returnByValue: true });
   const bad = r.result?.result?.value;
   if (!Array.isArray(bad)) { errors++; console.log(`FAIL ${p}: contrast check could not run (${JSON.stringify(r.result?.exceptionDetails?.text || r.result)})`); continue; }

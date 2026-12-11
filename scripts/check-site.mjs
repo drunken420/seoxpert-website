@@ -224,9 +224,49 @@ function htmlPhoneProblems(html) {
     if (Boolean(scanPhoneNumbers(values).length) !== rejected) fail('phone guard fixtures', label + ' should ' + (rejected ? 'fail' : 'pass'));
   }
 }
+// Read the words a visitor sees, including phrases split across inline tags.
+const bastionWording = [
+  /\bunhackable\b/i, /\b100\s*%\s*secure\b/i,
+  /\b(?:guaranteed(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+(?:security|secure|safety|safe|protection|protected)|(?:security|secure|safety|safe|protection|protected)(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+guaranteed)\b/i,
+  /\bmilitary[-\u2010-\u2014\s]grade\b/i, /\bencrypted\b/i, /\bencryption\b/i,
+  /\bthe best\b/i, /\bno one else does this\b/i, /\bcloaking\b/i,
+];
+function checkBastion(file, html) {
+  const visible = decodeHTML(html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<\/?(?:div|p|li|h[1-6]|br|section|article)\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
+  const copy = [visible];
+  for (const tag of html.matchAll(htmlTags)) {
+    const [, rawTag, rawAttrs, body, closing, name, tagAttrs] = tag;
+    if (closing || (!rawTag && !name)) continue;
+    const attrs = Object.fromEntries([...((rawAttrs ?? tagAttrs).matchAll(attribute))].map(([, key, a, b, c]) =>
+      [key.toLowerCase(), decodeHTMLAttribute(a ?? b ?? c ?? '')]));
+    copy.push(attrs.alt, attrs.title, attrs['aria-label']);
+    if (name === 'meta') copy.push(attrs.content);
+    if (rawTag === 'script' && attrs.type === 'application/ld+json') {
+      JSON.parse(body, (key, value) => {
+        if (typeof value === 'string') copy.push(value);
+        return value;
+      });
+    }
+  }
+  const words = copy.filter(Boolean).join('\n').replace(/[^\S\n]+/g, ' ');
+  for (const rule of bastionWording) {
+    const match = words.match(rule);
+    if (match) fail(file, 'banned XpertBastion wording: ' + match[0]);
+  }
+  const menus = [
+    ['Services menu', html.match(/<div\b[^>]*id="mdrop"[^>]*>([\s\S]*?)<div class="mfoot"/)?.[1]],
+    ['phone menu', html.match(/<nav\b[^>]*id="mmenu"[^>]*>([\s\S]*?)<\/nav>/)?.[1]],
+    ['footer', html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]],
+  ];
+  for (const [name, markup] of menus) {
+    if (!/<a\b[^>]*\shref="\/xpertbastion\/"/.test(markup || '')) fail(file, 'missing XpertBastion link in ' + name);
+  }
+}
 for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  checkBastion(p, html);
   checkProductClaims(p, text);
   for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     checkProductClaims(p, data);

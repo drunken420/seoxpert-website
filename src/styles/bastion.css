@@ -1,0 +1,145 @@
+.kicker.plain{color:var(--soft)}.kicker.plain::before{display:none}
+.krow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* ---------- the story (banner + 3D) : shared parts ---------- */
+.story{position:relative;background:radial-gradient(32vw 40vh at 4% 100%,rgba(123,24,193,.12),transparent 70%),linear-gradient(180deg,#fcfaff,#f0e4fc)}
+.story::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc2),var(--acc),transparent);opacity:.5}
+.pin{position:relative;padding-block:28px 56px}
+.pin::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(123,24,193,.2) 1.2px,transparent 1.5px);background-size:26px 26px;-webkit-mask-image:radial-gradient(60% 75% at 72% 45%,#000,transparent 76%);mask-image:radial-gradient(60% 75% at 72% 45%,#000,transparent 76%);pointer-events:none}
+.scene{position:relative;width:100%;margin:0 auto;pointer-events:none}
+.scene .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .7s ease}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease}
+.xb-ready .scene canvas{opacity:1}
+/* in the boxed layout the picture fades out at its edges, so no hard box shows */
+.xb-story:not(.xb-pin) .scene{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)}
+.xb-ready .scene .poster{opacity:0}
+.scrollcue{display:inline-flex;align-items:center;gap:10px;font:600 .8125rem/1 var(--f-b);color:var(--soft);margin-top:26px}
+.scrollcue i{width:22px;height:34px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--acc2);position:relative}
+.scrollcue i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--acc);animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(0);opacity:1}70%,100%{transform:translateY(10px);opacity:0}}
+.xb-story:not(.xb-pin) .scrollcue{margin-top:16px}
+/* the pinned layout (desktop, motion allowed): the stage stays put while the page scrolls through the story */
+.xb-pin .story{height:calc(100vh + var(--steps,6)*64vh)}
+.xb-pin .pin{position:sticky;top:var(--head-h);height:calc(100vh - var(--head-h));padding-block:0;overflow:hidden}
+.xb-pin .scene{position:absolute;inset:0;max-width:none;aspect-ratio:auto}
+/* the stage runs edge to edge; the gutters sit on the words inside it */
+.story .pin>.wrap,.story .pin>.herocopy{padding-left:var(--gl);padding-right:var(--gr)}
+
+.xbmark{flex:none;width:1.5em;height:1.5em;display:block}
+.xbbadge{display:inline-flex;align-items:center;gap:8px;font:600 .8125rem/1 var(--f-b);color:#4d0d82;background:linear-gradient(135deg,#fff,#f3e8fd);border-radius:999px;padding:7px 13px 7px 8px;box-shadow:inset 0 0 0 1px #dcc6f5,0 6px 16px rgba(123,24,193,.12);white-space:nowrap}
+.xbbadge .xbmark{width:20px;height:20px}
+/* ================= Concept 1: the bastion tower ================= */
+/* Simple stacked layout first (phones, tablets, and "reduce motion"): words, then the tower, then the steps. */
+.xb-tower .pin .wrap{position:static}
+.xb-tower .sgrid{display:grid;gap:26px}
+.xb-tower .copycol{display:contents}
+.xb-tower .herocopy{order:1}
+.xb-tower .scenecol{order:2;min-width:0}
+.xb-tower .steps{order:3}
+.xb-tower .scene{aspect-ratio:1/1;max-width:600px}
+.xb-tower .herocopy h1{font-size:clamp(2.125rem,6.6vw,3.75rem);line-height:1.04;margin:18px 0 16px}
+.xb-tower .crumbs{margin-bottom:18px}
+.lede{font-size:1.125rem;color:var(--soft);max-width:31em;margin-bottom:24px}
+.lede b{color:var(--ink);font-family:var(--f-d);letter-spacing:-.02em}
+.steps h2{font-size:clamp(1.625rem,3.2vw,2.5rem);line-height:1.06;margin:12px 0 18px;max-width:14em}
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.slist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--line);transition:background .35s ease,box-shadow .35s ease,color .35s ease}
+.slist .pet{width:22px;height:22px;margin-top:3px}
+.slist h3{font-size:1.0625rem;letter-spacing:-.01em;line-height:1.3}
+.slist p{color:var(--soft);font-size:.9375rem;line-height:1.45;transition:color .35s ease}
+@media (min-width:601px) and (max-width:900px){
+  .xb-tower .herocopy{text-align:center;display:grid;justify-items:center}
+  .xb-tower .herocopy .cta-row{justify-content:center}
+  .xb-tower .steps{text-align:center}.xb-tower .steps h2{margin-inline:auto}
+  .slist{grid-template-columns:1fr 1fr;text-align:left}
+}
+@media (min-width:901px){
+  .xb-tower .sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+  .xb-tower .herocopy{grid-column:1;grid-row:1}
+  .xb-tower .herocopy h1{font-size:clamp(2.25rem,4vw,3.5rem)}
+  .xb-tower .steps{grid-column:1;grid-row:2}
+  .xb-tower .scenecol{grid-column:2;grid-row:1/3;position:sticky;top:calc(var(--head-h) + 20px)}
+}
+
+/* Pinned layout (desktop with motion): the tower fills the stage, the words sit on the left and swap to the steps. */
+.xb-tower.xb-pin .sgrid{height:100%;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0 24px;align-items:stretch}
+.xb-tower.xb-pin .copycol{display:block;position:relative;z-index:1;height:100%;grid-column:1;grid-row:1}
+.xb-tower.xb-pin .copycol::before{content:"";position:absolute;z-index:-1;inset:4% -16% 4% -40%;background:radial-gradient(closest-side,rgba(250,246,255,.95) 58%,rgba(250,246,255,.62) 80%,transparent);pointer-events:none}
+.xb-tower.xb-pin .scenecol{position:static;grid-column:2;grid-row:1}
+.xb-tower.xb-pin .scene{max-width:none;aspect-ratio:auto}
+.xb-tower.xb-pin .herocopy,.xb-tower.xb-pin .steps{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);will-change:opacity,transform}
+.xb-tower.xb-pin .steps{opacity:0;visibility:hidden}
+.xb-tower.xb-pin .herocopy h1{font-size:clamp(2rem,min(3.7vw,6.6vh),4rem);margin:clamp(12px,2.2vh,22px) 0 clamp(10px,2vh,18px)}
+.xb-tower.xb-pin .crumbs{margin-bottom:clamp(8px,2vh,22px)}
+.xb-tower.xb-pin .lede{font-size:clamp(1rem,min(1.25vw,2.4vh),1.25rem);margin-bottom:clamp(14px,2.6vh,26px)}
+.xb-tower.xb-pin .steps h2{font-size:clamp(1.5rem,min(2.6vw,4.6vh),2.75rem);margin:10px 0 clamp(10px,2.2vh,20px)}
+.xb-pin .slist{gap:clamp(5px,.9vh,9px);max-width:34rem}
+.xb-pin .slist li{padding:clamp(8px,1.5vh,14px) 16px;align-items:center}
+.xb-pin .slist .d{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.xb-pin .slist .d p{overflow:hidden}
+.xb-pin .slist li.on .d{grid-template-rows:1fr}
+.xb-pin .slist li h3{color:var(--soft);transition:color .35s ease}
+.xb-pin .slist li .pet{margin-top:0;opacity:.45;transition:rotate .5s cubic-bezier(.2,.9,.3,1.3),opacity .35s ease,background .35s ease}
+.xb-pin .slist li.done h3{color:var(--ink)}
+.xb-pin .slist li.done .pet{opacity:1;rotate:90deg}
+.xb-pin .slist li.on{background:linear-gradient(135deg,#6a12ad,#7b18c1 60%,#8f2bd9);box-shadow:0 14px 30px rgba(123,24,193,.3)}
+.xb-pin .slist li.on h3{color:#fff}
+.xb-pin .slist li.on p{color:#f3e8ff;padding-top:3px}
+.xb-pin .slist li.on .pet{opacity:1;background:#fff;rotate:45deg}
+.xb-armour .pin .wrap{position:static}
+.xb-armour .cgrid{display:grid;gap:18px;margin-top:22px}
+.xb-armour .scenecol{order:1;min-width:0}
+.xb-armour .scene{aspect-ratio:4/3.3;max-width:min(780px,68vh)}
+.storyline{order:2;text-align:center;font:700 clamp(1.5rem,3.2vw,2.375rem)/1.08 var(--f-d);letter-spacing:-.03em;text-wrap:balance;max-width:18em;margin:0 auto}
+.clist{order:3;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.clist li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--line),0 10px 26px rgba(123,24,193,.06)}
+.clist .n{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font:700 .8125rem/1 var(--f-d);padding:8px 8px 0 0;rotate:0deg}
+.clist li:nth-child(even) .n{border-radius:100% 0 0 0;padding:8px 0 0 8px}
+.clist h3{font-size:1.125rem;letter-spacing:-.015em;line-height:1.25}
+.clist p{color:var(--soft);font-size:.9375rem;line-height:1.45}
+.sealed{order:4;display:flex;justify-content:center}
+.sealed .xbbadge{font-size:.9375rem;padding:10px 18px 10px 11px}.sealed .xbmark{width:24px;height:24px}
+@media (min-width:601px){.clist{grid-template-columns:1fr 1fr}}
+@media (min-width:1001px){.clist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Pinned layout (desktop with motion): headline on top, the window in the middle, the layers call out left and right. */
+.xb-armour.xb-pin .cgrid{height:100%;margin:0;grid-template-columns:minmax(230px,1fr) minmax(0,1.7fr) minmax(230px,1fr);grid-template-rows:auto 1fr 1fr 1fr auto;gap:clamp(8px,1.6vh,16px) 24px;padding-block:clamp(14px,3.4vh,40px)}
+.xb-armour.xb-pin .scenecol{grid-column:2;grid-row:2/5;position:static}
+.xb-armour.xb-pin .scene{max-width:none;aspect-ratio:auto}
+.xb-pin .storyline{grid-column:1/-1;grid-row:1;position:relative;z-index:1;opacity:0;visibility:hidden;font-size:clamp(1.5rem,min(2.7vw,4.6vh),2.75rem);max-width:none;text-shadow:0 0 18px #fbf7ff,0 0 6px #fbf7ff}
+.xb-pin .clist{display:contents}
+.xb-pin .clist li{z-index:1;align-self:center;opacity:0;transform:translateX(-26px) scale(.97);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease;padding:clamp(10px,1.8vh,18px) 18px}
+.xb-pin .clist li:nth-child(odd){grid-column:1}
+.xb-pin .clist li:nth-child(even){grid-column:3;transform:translateX(26px) scale(.97)}
+.xb-pin .clist li:nth-child(-n+2){grid-row:2}.xb-pin .clist li:nth-child(n+3):nth-child(-n+4){grid-row:3}.xb-pin .clist li:nth-child(n+5){grid-row:4}
+.xb-pin .clist li.in{opacity:1;transform:none}
+.xb-pin .clist li.on{background:linear-gradient(135deg,#6a12ad,#7b18c1 60%,#8f2bd9);box-shadow:0 18px 38px rgba(123,24,193,.32)}
+.xb-pin .clist li.on h3{color:#fff}.xb-pin .clist li.on p{color:#f3e8ff}
+.xb-pin .clist li.on .n{background:#fff;color:#5b0f96}
+.xb-pin .clist p{font-size:clamp(.875rem,min(1.05vw,1.9vh),.9688rem)}
+.xb-pin .sealed{grid-column:1/-1;grid-row:5;position:relative;z-index:1;opacity:0;transform:translateY(14px) scale(.9);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1.4)}
+.xb-pin .sealed.in{opacity:1;transform:none}
+.xb-armour.xb-pin .pin::before{-webkit-mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%);mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%)}
+.xb-story .wide{max-width:min(1560px,100%)}
+.xb-story .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.xb-story .herocopy h1 em{color:var(--acc);font-style:normal}
+.xb-story .phupd{margin:0 0 12px}
+.xb-story .storyline{visibility:visible;opacity:1}
+.xb-armour.xb-pin .cgrid{margin-inline:auto}
+.xb-story .clist .n{background:linear-gradient(135deg,#8332bf,#66149a)}
+.xb-story .slist .pet{display:block;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+@media(prefers-reduced-motion:reduce){.xb-story *, .xb-story *::after{animation:none!important;transition:none!important}}
+
+
+/* Keep the still in its artwork column during the hand-off to the full-stage canvas. */
+.xb-tower.xb-pin .poster{left:48%;width:52%}
+.xb-armour.xb-pin .poster{left:28%;width:44%}
+
+.xb-stories{position:relative}
+.xb-controls{position:sticky;top:calc(var(--head-h) + 8px);z-index:3;height:0;display:flex;justify-content:flex-end;padding-inline:var(--gr);pointer-events:none}
+.xb-pause{width:40px;height:40px;display:grid;place-items:center;pointer-events:auto;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--acc);cursor:pointer}
+.xb-pause[hidden],.xb-pause .play,.xb-pause[aria-pressed=true] .pause{display:none}
+.xb-pause[aria-pressed=true] .play{display:block}
+.xb-pause svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.xb-paused *, .xb-paused *::after, .xb-paused *::before{animation-play-state:paused!important;transition:none!important}
+.xb-stories + .glance .pfig{grid-column:1/-1;width:min(100%,1200px);justify-self:center}
+.xb-stories + .glance .wrap>h2,.xb-stories + .glance .wrap>.eyebrow{margin-left:max(0px,calc((100% - 1200px) / 2))}
