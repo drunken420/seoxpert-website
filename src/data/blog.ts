@@ -49,6 +49,162 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 
 export const posts: Post[] = [
   {
+    // Keyword research (Google Malaysia, monthly searches / difficulty, 8 Dec 2026): google business profile create 880 / 53,
+    // create google business profile 50 / 8, google business profile verify 50 / 6, google business profile optimization 40 / 7,
+    // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
+    // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
+    // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'map', date: '2026-12-11',
+    h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
+    title: 'How to Create and Optimise a Google Business Profile in Malaysia',
+    description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
+    card: 'Find, claim or create your Google Business Profile, get it verified, then check what customers see on Search and Maps.',
+    short: `Search Google Maps for your business name and city first. If your business is there and unclaimed, claim it. If it is missing and you meet customers in person, add it at business.google.com/add. Then finish a verification method Google offers you. Once verified, check the phone number, location or service area, opening hours and photos that customers see. The profile is free, and nobody can promise where it shows on Google Maps.`,
+    sections: [
+      { id: 'qualify', h: 'Does your business qualify, and which address should it show?', html: `<p>As a general rule, Google gives a Business Profile to businesses that meet customers in person during their stated hours, with a few exceptions listed on its eligibility page. An online-only shop that never meets customers usually does not qualify (<a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Google's eligibility rules</a>).</p>
+<p>What you show depends on how you meet customers:</p>
+<div class="btable" tabindex="0" role="region" aria-label="Which address a Google Business Profile should show"><table><thead><tr><th scope="col">Type</th><th scope="col">Example</th><th scope="col">What to show</th></tr></thead><tbody>
+<tr><th scope="row">Storefront</th><td>A walk-in salon in Petaling Jaya</td><td>The address where customers arrive. You need a permanent sign there.</td></tr>
+<tr><th scope="row">Service area</th><td>An aircon service that visits homes in Selangor</td><td>Hide your address from customers. List the areas you really serve, up to 20, by city or postcode.</td></tr>
+<tr><th scope="row">Hybrid</th><td>A bakery with a shop that also delivers</td><td>The shop address and a service area.</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Good to know</b>If you visit or deliver directly to customers, you can list the areas you serve. If customers never visit your premises, hide the address (<a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>).</div>` },
+      { id: 'create-or-claim', h: 'Should you create a profile, claim it or request access?', html: `<p>Check for an existing profile for this location before creating one. A business with several eligible locations can have a profile for each. Then pick one of three paths (<a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Google's add or claim guide</a>):</p>
+<ol><li><b>Search Google Maps</b> for your business name and city.</li>
+<li><b>Found it, and it says "Claim this business":</b> on a computer, select <b>Claim this business</b>, then <b>Manage now</b>. In the Maps app, tap <b>About</b> first.</li>
+<li><b>Not there at all:</b> sign in with the Google Account the business will keep, go to business.google.com/add, select <b>Add your business to Google</b> and follow the steps.</li>
+<li><b>Found it, but someone else manages it:</b> open business.google.com/add, enter your business name and address, select the existing listing, choose <b>Request access</b> and submit the form. The owner has 3 days to reply. If nobody replies, Google may offer a claim option. For a service-area business with no shop or office, contact Google support instead (<a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">Google's ownership guide</a>).</li></ol>
+<h3>Name and category</h3>
+<p>Use the name customers see on your sign, shopfront or branding. Do not add extra keywords or place names to it. Pick the most specific main category that describes your business, and add other categories only where they are true (<a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>).</p>
+<div class="btip"><b>Tip</b>Use a Google Account the business owns, not a staff member's personal one. It does not have to be Gmail: a Google Account can use your company email address.</div>` },
+      { id: 'verify', h: 'How do you verify your business on Google?', html: `<p>Select <b>Get verified</b> and follow a method Google offers. Google picks the methods for each business, based on its type, public information, region and hours, and they cannot be changed. Some businesses need more than one step (<a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Google's verification guide</a>).</p>
+<h3>If Google asks for a video recording</h3>
+<p>Record one complete video, live, on your phone, through the profile. It must be unedited, with no breaks, and at least 30 seconds long (<a href="https://support.google.com/business/answer/14271705?hl=en" rel="noopener">Google's video verification guide</a>). Google may offer a live video call instead. Before recording, cover bank, tax and ID numbers and other private details, and keep other people's faces out of shot. If you show a bill, leave the business name visible. Show three things:</p>
+<div class="btable" tabindex="0" role="region" aria-label="What a verification video should show"><table><thead><tr><th scope="col">Show</th><th scope="col">A shop or office</th><th scope="col">A business that visits customers</th></tr></thead><tbody>
+<tr><th scope="row">Where you are</th><td>Street signs, building numbers or nearby businesses</td><td>Street signs or landmarks near your business address</td></tr>
+<tr><th scope="row">That you exist</th><td>Your permanent sign with the business name</td><td>The tools, equipment or branded clothing you work with</td></tr>
+<tr><th scope="row">That you run it</th><td>Something only staff can open, such as the till, kitchen or store room</td><td>You doing the work, or a business document such as a bill in the business name</td></tr>
+</tbody></table></div>
+<h3>How long it takes</h3>
+<ul><li>Reviews usually take up to 5 business days, and now and then longer.</li>
+<li>Postcards are not offered to every business. If Google offers mail verification, most codes arrive within 14 days, and the code expires after 30 days. While you wait, leave your business name, address and category unchanged, because editing them invalidates the code.</li>
+<li>If <b>Get verified</b> shows again later, follow the prompt and verify again.</li></ul>` },
+      { id: 'optimise', h: 'How do you optimise the profile after verification?', html: `<p>Open <b>Edit profile</b> and read it the way a customer would. Change what is wrong, save, then check the public listing on Google Search and Maps (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>).</p>
+<ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy.</li>
+<li><b>Location or service area.</b> The pin sits where customers arrive, or the areas you really serve.</li>
+<li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are.</li>
+<li><b>Photos.</b> Clear pictures of your shop entrance, or of the work you do at customers' premises, so customers know what to expect.</li>
+<li><b>Reviews.</b> Share your review link or QR code with customers and invite honest feedback. Give every customer the same invitation, whether their experience was good or bad. Never offer a gift or discount for a review (<a href="https://support.google.com/business/answer/3474122?hl=en" rel="noopener">Google's tips to get more reviews</a> and <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=en" rel="noopener">Google Maps review policy</a>).</li></ul>
+<div class="btip"><b>Good to know</b>Google ranks local results mainly by relevance, distance and prominence, and nobody can pay for a better place (<a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">how Google ranks local results</a>). A complete, correct profile helps, but nobody can promise where it shows on Maps.</div>` },
+      { id: 'performance', h: 'How do you know the profile is working?', html: `<p>Open <b>Performance</b> in your profile, choose a date range and select <b>Apply</b>. Compare the figures available for your profile month by month (<a href="https://support.google.com/business/answer/9918094?hl=en" rel="noopener">Google's Performance guide</a>):</p>
+<ul><li><b>Website clicks:</b> how many times someone clicked your website link on the profile.</li>
+<li><b>Directions:</b> people who asked for directions to you.</li>
+<li><b>Calls:</b> taps on the call button. A tap is not a finished call, so check your own call records too.</li></ul>
+<p>The simplest check still works best: ask each new customer how they found you, and keep a note.</p>` },
+      { id: 'checklist', h: 'What should you check before sharing your profile?', html: `<ul class="bcheck"><li>Your business meets customers in person during set hours</li>
+<li>You checked Maps for an existing profile for this location</li>
+<li>The profile sits on a Google Account the business owns</li>
+<li>Your name matches the name customers know you by, with the most specific main category</li>
+<li>Your address, or your service area, matches how you really meet customers</li>
+<li>Verification is finished</li>
+<li>Phone, website, hours and special hours are correct</li>
+<li>Real photos of your shop entrance or your work are up</li>
+<li>You have a review link ready to send to every customer, with no gifts or discounts attached</li></ul>
+<p>A profile is one part of being found nearby. Your website, your service areas and your other listings matter too: read our <a href="/blog/local-seo-malaysia/">guide to local SEO in Malaysia</a>.</p>
+<p>Every <a href="/website-design/">website we design and build</a> with an XpertForge <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
+<ul><li><a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Business Profile eligibility</a></li>
+<li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Service-area businesses</a> and <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">guidelines for representing your business</a></li>
+<li><a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Add or claim your Business Profile</a> and <a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">request ownership of a profile</a></li>
+<li><a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Verify your business</a> and <a href="https://support.google.com/business/answer/14271705?hl=en" rel="noopener">video verification</a></li>
+<li><a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Edit your Business Profile</a> and <a href="https://support.google.com/business/answer/3474122?hl=en" rel="noopener">tips to get more reviews</a>, plus the <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=en" rel="noopener">Google Maps review policy</a></li>
+<li><a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">How to improve your local ranking on Google</a> and <a href="https://support.google.com/business/answer/9918094?hl=en" rel="noopener">Performance metrics</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Can I use my company email instead of Gmail?', a: 'Yes. A Google Account can use any email address, including your company email, so you do not need a Gmail address to manage a Business Profile.' },
+      { q: 'What if a former employee owns our Google Business Profile?', a: 'Open business.google.com/add, enter your business name and address, select the existing listing, choose Request access and submit the form. The owner has 3 days to reply. If nobody replies, Google may offer a claim option. For a service-area business with no shop or office, contact Google support instead.' },
+      { q: 'Can I choose postcard verification?', a: 'Only if Google offers mail for your profile. Google picks the verification methods for each business, and they cannot be changed.' },
+      { q: 'Why did my verification video fail?', a: 'Open Review issues to see the reason Google gives. Then record a new video that shows everything from the first one, plus what was missing.' },
+      { q: 'How do I show a one-day holiday closure?', a: 'Set special hours for that date in your profile, and mark it closed. Your regular weekly hours stay the same.' },
+      { q: 'Does a call in Performance mean someone spoke to us?', a: 'No. Google counts taps on the call button in your profile. Check your own call records to see how many calls really happened.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'A website built for Google, with help setting up an eligible Business Profile', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['local-seo-malaysia', 'keyword-research-seo-malaysia', 'seo-malaysia-guide'],
+  },
+  {
+    // Keyword research (Google Malaysia, monthly searches / difficulty, 8 Dec 2026): ecommerce website design malaysia 90 / 9,
+    // ecommerce website malaysia 90 / 30, ecommerce website in malaysia 70 / 24, malaysia ecommerce website builder 70 / 20,
+    // ecommerce website price malaysia 40 / 31. No numbers are shown on the page. Plan: business/plans/blog/2026-12-ecommerce-website-malaysia-outline.md.
+    // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
+    // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
+    // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'cost', date: '2026-12-11',
+    h1: 'Ecommerce website design in Malaysia: options and costs',
+    title: 'Ecommerce Website Design in Malaysia: Options and Costs',
+    description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
+    card: 'Three ways to build an online shop in Malaysia, what the first year can cost, payment fees, and what to put in a quote.',
+    short: `There are three main ways to build an online shop in Malaysia: a hosted shop builder such as Shopify, WooCommerce on your own WordPress hosting, or a shop built for you. As a price example, Shopify Basic lists RM89 a month when billed yearly, or RM99 billed monthly (checked on 11 December 2026). WooCommerce itself is free, but you budget for hosting, any paid extensions and payment fees. For a shop built by SEOXpert, ask us for a quote and tell us your products, checkout and delivery needs.`,
+    sections: [
+      { id: 'options', h: 'Which ecommerce website builder or custom build suits your shop?', html: `<h3>A hosted shop builder</h3>
+<p>You pay the platform a monthly fee, and it runs the shop for you. Shopify Basic, for example, includes an online store, checkout and hosting (<a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify Malaysia pricing</a>). It suits an owner who wants to add products and manage orders in one place.</p>
+<h3>WooCommerce on WordPress</h3>
+<p>WooCommerce adds a shop to a WordPress website. The core is free, with no monthly subscription. You choose your own host, and paid extensions are optional (<a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>). It suits a business that already runs WordPress.</p>
+<h3>A shop built for you</h3>
+<p>Consider a custom build if your shop needs a workflow your chosen platform cannot handle, such as orders that need approval from two people. Ask the builder to show which of your needs the standard platform already covers. We quote work like this on its scope. See <a href="/web-app-development-malaysia/">custom checkout and customer dashboards</a>.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Three ways to build an online shop compared"><table><thead><tr><td></td><th scope="col">Hosted builder</th><th scope="col">WordPress shop</th><th scope="col">Built for you</th></tr></thead><tbody>
+<tr><th scope="row">Who hosts it</th><td>The platform</td><td>A host you choose</td><td>Agree in the quote</td></tr>
+<tr><th scope="row">Who sets up checkout</th><td>You, in the platform</td><td>You or your developer</td><td>The builder</td></tr>
+<tr><th scope="row">What you supply</th><td>Products, photos, prices, delivery rules</td><td>The same, plus updates to WordPress and its extensions</td><td>Products, photos, prices, delivery rules</td></tr>
+<tr><th scope="row">Monthly platform fee</th><td>Yes</td><td>No (hosting and extensions extra)</td><td>Agree in the quote</td></tr>
+</tbody></table></div>` },
+      { id: 'first-year', h: 'What would the first year cost?', html: `<p>Here is a simple example with one platform, using Shopify Basic's regular prices on its Malaysia page, checked on 11 December 2026. It is arithmetic, not a quote.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example: one year of Shopify Basic"><table><thead><tr><th scope="col">Billing</th><th scope="col">Price a month</th><th scope="col">12 months</th></tr></thead><tbody>
+<tr><th scope="row">Billed yearly</th><td>RM89</td><td>RM1,068</td></tr>
+<tr><th scope="row">Billed monthly</th><td>RM99</td><td>RM1,188</td></tr>
+</tbody></table></div>
+<p>Both totals are for the plan only. Payment fees, paid apps, design work and any tax come on top. Shopify also runs starting offers from time to time, so check its page on the day you sign up.</p>
+<h3>WooCommerce</h3>
+<p>Put hosting and paid extensions on separate lines in your budget. WooCommerce's own pricing page estimates US$25 to US$350 a month of hosting for most stores, and US$29 to US$299 a year for each paid extension. Your payment provider charges its own fees. For what hosting should include, read <a href="/blog/cloud-hosting-malaysia/">what cloud hosting covers in Malaysia</a>.</p>
+<h3>A shop built for you</h3>
+<p>Ask every company you talk to for the same three numbers, so the quotes are easy to compare:</p>
+<ul class="bcheck"><li><b>The one-off build</b>, paid once</li>
+<li><b>The recurring costs</b>, such as hosting, domain and any plan, a month or a year</li>
+<li><b>The costs that grow with orders</b>, such as payment fees</li></ul>` },
+      { id: 'payment-costs', h: 'What does it cost to take an order in Malaysia?', html: `<p>Ask which payment methods your customers use, and whether the checkout you are offered supports them. With FPX, buyers choose a participating bank and pay through online banking. PayNet lists RM1 to RM30,000 a payment from a personal account and RM2 to RM1,000,000 from a corporate account, and the bank may set a lower limit (<a href="https://paynet.my/personal-solutions/fpx.html" rel="noopener">PayNet FPX</a>).</p>
+<ul><li><b>The payment provider's fee.</b> Stripe Malaysia lists 3% + RM1 for a successful domestic card payment on standard pricing. On a RM100 sale, that fee alone is RM4 (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe Malaysia pricing</a>).</li>
+<li><b>The platform's own fee.</b> Check it as a separate line. Shopify Basic lists a 2% fee when you use a third-party payment provider, which adds RM2 on that same RM100 sale (manual payments, such as a bank transfer you confirm yourself, are excluded). The provider's rate alone can understate your cost.</li></ul>
+<p>Fees differ a lot between providers and payment methods. Our <a href="/blog/payment-gateway-malaysia/">guide to Malaysian payment gateway fees and methods</a> compares published rates.</p>
+<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>` },
+      { id: 'quote', h: 'What should you put in a shop build quote?', html: `<p>A clear brief gets you clear, comparable quotes. Include these four things:</p>
+<ol><li><b>Products and variations.</b> Give the number of products and the number of choices on each. A shirt in three sizes can need its own stock count, photo or price for each size (<a href="https://woocommerce.com/document/variable-product/" rel="noopener">WooCommerce variable products</a>).</li>
+<li><b>Delivery areas and rates.</b> Say where you deliver and what buyers should see at checkout. For example, if you charge one rate for Selangor and another for Sabah, ask for a checkout test with an address in each. Shipping zones decide which methods and rates a buyer sees, based on their address (<a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">WooCommerce shipping zones</a>).</li>
+<li><b>Customer details.</b> Say what happens to names, phone numbers and addresses after an order: who can see them and how long you keep them. Plan your privacy notice, access and storage with Malaysia's personal data protection principles in mind, including Notice and Choice, Security and Storage (<a href="https://www.pdp.gov.my/en/principles-of-personal-data-protection/" rel="noopener">Personal Data Protection Commissioner</a>). This is not legal advice.</li>
+<li><b>Who needs access after checkout.</b> List who needs to see or handle orders: customers, staff, delivery partners. Ask which of these the standard platform already covers, so the quote only includes custom work you really need.</li></ol>
+<p>Ready to ask? <a href="/contact/">Request a quote for an online shop</a>.</p>` },
+      { id: 'how-we-build', h: 'How does SEOXpert build online shops?', html: `<p>Our XpertForge packages (Starter, Business and Growth) are for business websites. Online shops and booking systems get their own quote, because their size and checkout work differ a lot from one business to the next. We agree the plan and the dates with you before we start.</p>
+<ul class="bcheck"><li>Full keyword research with XpertCore, before anything is designed</li>
+<li>Pages planned for Google and AI search from day one</li>
+<li>Stripe checkout by card or FPX, with GrabPay on request</li>
+<li>Customer logins, staff order screens and payment links when you need them</li></ul>
+<p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, and the <a href="/packages/">packages and prices</a> for business websites. For a shop, <a href="/contact/">get a quote</a>.</p>` },
+      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
+<ul><li><a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify pricing, Malaysia</a></li>
+<li><a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>, <a href="https://woocommerce.com/document/variable-product/" rel="noopener">variable products</a> and <a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">shipping zones</a></li>
+<li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a></li>
+<li><a href="https://paynet.my/personal-solutions/fpx.html" rel="noopener">PayNet: FPX</a></li>
+<li><a href="https://www.pdp.gov.my/en/principles-of-personal-data-protection/" rel="noopener">Personal Data Protection Commissioner: principles of personal data protection</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Does RM89 a month buy a finished online shop?', a: 'No. RM89 is the monthly price of Shopify Basic when billed yearly, checked on 11 December 2026. Design work, paid apps and payment fees are extra.' },
+      { q: 'Can I add a shop to my WordPress website?', a: 'Yes. WooCommerce adds a shop to WordPress, and its core is free. Budget for hosting, any paid extensions you choose and any fees your payment provider charges.' },
+      { q: 'Can customers pay from a Malaysian bank account?', a: 'Yes, if your checkout supports FPX. Buyers choose a participating bank and pay through its online banking.' },
+      { q: 'Can I charge different delivery rates for Sabah and Peninsular Malaysia?', a: 'Yes. In WooCommerce you set up shipping zones and give each zone its own delivery methods and rates. Buyers only see the options for their address.' },
+      { q: 'Does an XpertForge package include an online shop?', a: 'No. Starter, Business and Growth are business website packages. Online shops and booking systems get their own quote.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning an online shop? Tell us what you sell', href: '/contact/', label: 'Get a quote' },
+    related: ['payment-gateway-malaysia', 'cloud-hosting-malaysia', 'website-design-price-malaysia'],
+  },
+  {
     // Keyword research (XpertForesight live data, Google Malaysia, English, 12-month average, 19 Nov 2026):
     // seo keyword research / keyword research seo / keyword research and seo 320 (difficulty 79, last 3 months 437),
     // keyword research for seo / keyword research in seo 260 (79, last 3 months 160), keyword research 110 (91), keyword tool 260 (73),
