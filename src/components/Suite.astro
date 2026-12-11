@@ -1,11 +1,11 @@
 ---
 // How our products fit together (Suhen 2026-11-19: "include more layers of our services on other pages wherever relevant").
 // Two groups:
-//   Done for you (services): XpertForge (we design and build the website) and XpertRank (our expert SEO service, for any website),
-//     with XpertInsight, the live report dashboard, INCLUDED FREE with every XpertRank plan (always; never sold on its own here).
+//   Done for you (services): XpertForge (we design and build the website) and XpertRank (our expert SEO service, for our builds),
+//     with XpertInsight, the live report dashboard, INCLUDED FREE with every XpertRank plan (also sold separately on BuySERP).
 //   Do it yourself (software): XpertForesight, our SEO research tool, sold on its own.
 // XpertCore is only named as what guides our team (customers never use it). No stand-alone XpertInsight price, no other dashboard website.
-// Prices come from packages.ts (px / fsPx), so the browser can swap them to US$ like every other price.
+// Prices come from packages.ts (px), so the browser can swap them to US$ like every other price.
 // Props: here = the product of this page ("You are here"), title = a question-style H2 that is unique on the page,
 //   eyebrow / intro = the small line above and the line under the heading (intro '' hides it), tint = lavender band,
 //   compact = smaller cards without the descriptions (Home). Any slot content shows under the two groups.
@@ -13,7 +13,7 @@
 //   from-price (.stalt) so the block stays short.
 // Styles: "product suite" at the end of src/styles/site.css. The mouse light comes from ui.js (.stc).
 import icon from '../fragments/icon.svg?raw';
-import { build, care, foresight, offer, offerOn, rankNote, hostMonths, px, fsPx } from '../data/packages';
+import { build, landing, care, offer, offerOn, rankNote, hostMonths, px } from '../data/packages';
 type Product = 'forge' | 'rank' | 'insight' | 'foresight';
 interface Props { here?: Product; title?: string; eyebrow?: string; intro?: string; tint?: boolean; compact?: boolean }
 const {
@@ -30,18 +30,16 @@ const rising = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradi
 // Links: the first one that is not this page (so a card never links to the page it sits on).
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const link = (opts: [string, string][]) => opts.find(([h]) => h !== path) ?? opts[opts.length - 1];
-const fs0 = foresight.tiers[0];
 const basic = care.tiers[0];
 const cards = {
-  forge: { name: 'XpertForge', h: 'We design and build your website', p: 'A custom website, SEO and AI search optimised from day one. Pick Starter, Business or Growth.',
-    from: `From <b>${px(build.tiers[0])}</b>${offerOn() ? ' (launch price)' : ''}, a one-time payment`, go: link([['/website-design/', 'See website design'], ['/packages/', 'Compare website packages']]) },
-  rank: { name: 'XpertRank', h: 'We do your SEO, every month', p: 'Our expert SEO service for any website: target keywords optimised for Google and AI search, SEO blog posts and fixes.',
-    // The lower price is a launch price for the first 20 XpertRank clients (said wherever it shows); the other price is not.
-    from: `From <b>${px(basic)}</b> a month for websites we build${rankNote()}, or <b>${px(basic, 'other')}</b> a month for websites built elsewhere. A subscription: cancel any time`, go: link([['/seo-services-malaysia/', 'See our SEO services'], ['/seo-packages-malaysia/', 'Compare SEO packages']]) },
+  forge: { name: 'XpertForge', h: 'We design and build your website', p: 'A custom website, SEO and AI search optimised from day one. Choose a landing page, Starter, Business or Growth.',
+    from: `Landing page from <b>${px(landing)}</b>${offerOn() ? ' (launch price)' : ''}, a one-time payment`, go: link([['/website-design/', 'See website design'], ['/packages/', 'Compare website packages']]) },
+  rank: { name: 'XpertRank', h: 'We do your SEO, every month', p: 'Our expert SEO service for websites and landing pages we build: target keywords optimised for Google and AI search, SEO blog posts and fixes.',
+    from: `From <b>${px(basic)}</b> a month for websites we build${rankNote()}. A subscription: cancel any time`, go: link([['/seo-services-malaysia/', 'See our SEO services'], ['/seo-packages-malaysia/', 'Compare SEO packages']]) },
   insight: { name: 'XpertInsight', h: 'See your results, live', p: 'Your live report dashboard: visitors, keywords, AI answers and site health, plus a monthly XpertRecap PDF.',
     go: link([['/website-report-dashboard/', 'Look inside XpertInsight'], ['/website-maintenance/', 'What XpertRank covers']]) },
   foresight: { name: 'XpertForesight', h: 'Do your own SEO research', p: 'Our SEO tools for agencies, freelancers and business owners: keywords, competitors, AI questions, a weekly site audit and XpertBlueprint plans.',
-    from: `From <b>${fsPx(fs0)}</b> a month, a subscription you can cancel any time, or try ${foresight.days} days for <b>${fsPx(foresight.trial)}</b> once`, go: link([['/seo-tools/', 'See the SEO tools'], [foresight.join, `Start the ${foresight.days}-day trial`]]) },
+    from: 'If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment.', go: ['https://buyserp.com', 'See the tools on BuySERP'] },
 };
 const Here = (k: Product) => here === k;
 // The "You are here" card never repeats the price list its own page already shows: it gets the from-line instead.
@@ -49,10 +47,9 @@ const showList = (k: Product) => !compact && !Here(k);
 // The full block lists the real packages (names, size and price from packages.ts); the compact one shows only the from-price.
 const short = (n: string) => n.replace(/^Xpert\w+ /, '');
 const lists: Partial<Record<Product, { rows: [string, string, string][]; note: string }>> = {
-  forge: { rows: build.tiers.map((t): [string, string, string] => [short(t.name), (t.short.match(/^\d+ pages/) ?? [''])[0], px(t)]),
-    note: `A one-time payment each, no monthly fee for the website.${offerOn() ? ` Launch prices until ${offer.endsText}, plus free months of XpertRank and ${hostMonths} months of free high speed cloud hosting with every website we build.` : ''}` },
-  foresight: { rows: foresight.tiers.map((t): [string, string, string] => [short(t.name), t.for, fsPx(t)]),
-    note: `A month each, renewing until you cancel (cancel any time inside XpertForesight), or try ${foresight.days} days for <b>${fsPx(foresight.trial)}</b> first, paid once.` },
+  forge: { rows: build.tiers.map((t): [string, string, string] => [short(t.name), (t.short.match(/^\d+ pages?/) ?? [''])[0], px(t)]),
+    note: `A one-time payment each, no monthly fee for the website.${offerOn() ? ` Launch prices until ${offer.endsText}, with free months of XpertRank on Starter, Business and Growth and ${hostMonths} months of free high speed cloud hosting with every website we build.` : ''}` },
+
 };
 ---
 <section id="which-service" class:list={['solid band suite', { tint, compact }]}><div class="wrap">
@@ -98,14 +95,10 @@ const lists: Partial<Record<Product, { rows: [string, string, string][]; note: s
         <span class="xp">{cards.foresight.name}</span>
         <h3>{cards.foresight.h}</h3>
         <p class="stp">{cards.foresight.p}</p>
-        {showList('foresight') ? <Fragment>
-          <ul class="stl">{lists.foresight!.rows.map(([n, d, pr]) => <li><span><b>{n}</b>{d}</span><b set:html={pr}></b></li>)}</ul>
-          <p class="stnote" set:html={lists.foresight!.note}></p>
-          <p class="stfrom stalt" set:html={cards.foresight.from}></p>
-        </Fragment> : <p class="stfrom" set:html={cards.foresight.from}></p>}
+        <p class="stfrom">{cards.foresight.from}</p>
         <a class="more" href={cards.foresight.go[0]}>{cards.foresight.go[1]}</a>
       </div>
-      {!compact && <p class="stfoot">Sold on its own, not part of XpertRank. XpertRank clients can add it on top.</p>}
+      {!compact && <p class="stfoot">XpertInsight and XpertForesight are available separately on BuySERP.</p>}
     </div>
   </div>
   <slot />

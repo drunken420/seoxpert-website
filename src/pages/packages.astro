@@ -11,31 +11,31 @@ import '../styles/page.css';
 import Packages from '../components/Packages.astro';
 import PlanPicker from '../components/PlanPicker.astro';
 import AfterPay from '../components/AfterPay.astro';
-import FsPlans from '../components/FsPlans.astro';
 import { site } from '../config';
-import { build, care, offersLd, fmt, px, offerOn, foresight, fsPx, rankNote } from '../data/packages';
-// A real table of the three builds (2026-11-18 SEO review: the "at a glance" version was only a picture, which Google and AI tools cannot read)
+import { build, landing, care, trial, rmNow, offersLd, fmt, px, hostMonths, offerOn, rankNote } from '../data/packages';
+// A real table of the XpertForge builds (2026-11-18 SEO review: the "at a glance" version was only a picture, which Google and AI tools cannot read)
 const bshort = (n: string) => n.replace('XpertForge ', '');
 const num = (row: string) => (String(row || '').match(/[0-9]+/) || [''])[0];
-const brows: [string, (t: any) => string][] = [['Price', (t) => px(t)], ['Pages in total', (t) => num(t.rows[0])], ['At launch', (t) => t.rows[1].replace(/<[^>]+>/g, '').replace(/ at launch$/, '')], ['Revision rounds', (t) => num(t.rows[2])], ['Usually takes', (t) => t.time || ''], ...(offerOn() ? [['Launch offer', (t: any) => t.free || '']] as [string, (t: any) => string][] : [])];
+const brows: [string, (t: any) => string][] = [['Price', (t) => px(t)], ['Pages in total', (t) => num(t.rows[0])], ['At launch', (t) => t.rows[1].replace(/<[^>]+>/g, '').replace(/ at launch$/, '')], ['Revision rounds', (t) => t.id === 'landing' ? '—' : num(t.rows[2])], ['Fixes after launch', (t) => t.id === 'landing' ? '7 days' : '14 days'], ['Usually takes', (t) => t.time || ''], ...(offerOn() ? [['Launch offer', (t: any) => t.free || `${hostMonths} months of free high speed cloud hosting from launch`]] as [string, (t: any) => string][] : [])];
 const extraLd = [
+  { '@type': 'Product', name: trial.name, description: trial.short, offers: { '@type': 'Offer', name: trial.name, price: rmNow(trial), priceCurrency: 'MYR', url: `${site.url}/packages/#prices` } },
   { '@type': 'Service', name: 'XpertForge website builds', serviceType: 'Website design', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/packages/`, offers: offersLd(build) },
   { '@type': 'Service', name: 'XpertRank monthly website maintenance', serviceType: 'Website maintenance', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, offers: offersLd(care) },
 ];
-const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web design and SEO cost together?', 'What is the difference between Starter, Business and Growth?', 'Is the website price paid once or every month?', 'Is there a launch offer?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Can I try XpertRank first?', 'How long does a website take?', 'Is the domain name included?', 'What does my website cost after the first year?', 'Can I change text or photos after launch?']);
+const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web design and SEO cost together?', 'What is the difference between Starter, Business and Growth?', 'Is the website price paid once or every month?', 'Is there a launch offer?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Can I try XpertInsight first?', 'How long does a website take?', 'Is the domain name included?', 'What does my website cost after the first year?', 'Can I change text or photos after launch?']);
 ---
 <Base title="Web Design and SEO Packages in Malaysia, With Prices" image={`/img/${pictures["packages"].file}.jpg`} description={`Web design and SEO packages in Malaysia: a website from ${fmt(build.tiers[0])}, paid once, plus XpertRank SEO from ${fmt(care.tiers[0])} a month for websites we build. See your total.`} path="/packages/" crumb="Packages" extraLd={[...extraLd, pf.ld]}>
 <main id="main">
 <PageHero kicker="Packages" brand="XpertForge" art="packages" crumb="Packages" word="Packages">
   <Fragment slot="title">Web design and SEO packages in Malaysia, <em>in plain language</em>.</Fragment>
-  <Fragment slot="lede">Our web design and SEO packages pair an XpertForge website, from <span data-rm={fmt(build.tiers[0], 'RM')} data-usd={fmt(build.tiers[0], 'USD')}>{fmt(build.tiers[0])}</span> paid once with the writing included, with XpertRank, our optional monthly SEO service, from <span data-rm={fmt(care.tiers[0], 'RM')} data-usd={fmt(care.tiers[0], 'USD')}>{fmt(care.tiers[0])}</span> a month{rankNote()}, which you can cancel any time.</Fragment>
+  <Fragment slot="lede">Choose an XpertForge landing page from <Fragment set:html={px(landing)} /> or a website from <Fragment set:html={px(build.tiers[0])} />, paid once. Add XpertRank SEO for a website or landing page we build, from <Fragment set:html={px(care.tiers[0])} /> a month{rankNote()}. XpertInsight is included with every XpertRank plan.</Fragment>
   <Fragment slot="cta"><a class="btn" href="#prices">See the packages</a><a class="btn ghost" href="#plan" data-pk-planlink>Build your plan</a></Fragment>
 </PageHero>
 
 <section id="prices" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Packages and prices</span>
   <h2 class="rv">Choose the size that fits your business.</h2>
-  <p class="sub rv">XpertForge is our website build: one price, paid once. XpertRank is the optional subscription to grow it every month (it renews until you cancel, and you can cancel any time from your dashboard), with free high speed cloud hosting for websites we build. Already have a website? XpertRank works on it too, at its own price. Every blog post and all SEO content is made with <span class="pkcore">XpertCore</span>, our AI core, and checked by experts.</p>
+  <p class="sub rv">XpertForge is our website build: one price, paid once. XpertRank is the optional subscription to grow it every month (it renews until you cancel, and you can cancel any time from your dashboard), with free high speed cloud hosting for websites we build. Every blog post and all SEO content is made with <span class="pkcore">XpertCore</span>, our AI core, and checked by experts.</p>
   <Packages pickHref="#plan" />
   <h3 class="rv" style="margin-top:34px">XpertForge packages compared</h3>
   <div class="cmpwrap rv" tabindex="0" role="region" aria-label="XpertForge packages compared">
@@ -56,7 +56,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
 
 <section id="included" class="solid tint band"><div class="wrap">
   <span class="eyebrow rv">How it works</span>
-  <h2 class="rv">What do our web design and SEO packages include?</h2>
+  <h2 class="rv">What do Starter, Business and Growth include?</h2>
   <ul class="ticks rv">
     <li>Pages planned for search with <a href="/ai-seo-advisor/">XpertCore, our AI SEO advisor</a></li>
     <li>Highly rankable content included: answer first writing, checked by experts</li>
@@ -67,6 +67,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
     <li>A WhatsApp button and contact page, so customers can reach you</li>
     <li>Monthly <a href="/website-maintenance/">website maintenance services</a> with XpertRank, if you want them</li>
   </ul>
+  <p class="sub rv">The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
   <p class="sub rv" style="margin-top:28px">Built with XpertForge, guided by XpertCore, grown by XpertRank. See our <a href="/website-maintenance/">website maintenance packages</a>, read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>, compare our <a href="/seo-packages-malaysia/">SEO packages</a>, or read more about <a href="/website-design/">website design</a> and <a href="/website-development/">website development</a>. Need a bigger website, an online shop, bookings, a web app or a dashboard? Those are quoted on their scope: see <a href="/web-app-development-malaysia/">web app and dashboard development</a> or <a href="/contact/">get a quote</a>.</p>
 </div></section>
 <section id="after-pay" class="solid band"><div class="wrap split">
@@ -82,9 +83,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
 <section id="xpertforesight" class="solid tint band"><div class="wrap">
   <p class="krow rv"><span class="xp">XpertForesight</span><span class="eyebrow">SEO tools</span></p>
   <h2 class="rv">Doing your own SEO? Try our SEO tools.</h2>
-  <p class="sub rv">XpertForesight is our own SEO research tool for agencies, freelancers and business owners who do their own SEO: keyword research, competitors, AI questions, a weekly site audit and XpertBlueprint, a one-click scan with an AI SEO plan. It is a separate product, not part of XpertRank. Plans start at <Fragment set:html={fsPx(foresight.tiers[0])} /> a month. Or try every tool for {foresight.days} days for <Fragment set:html={fsPx(foresight.trial)} />, taken off your first subscription payment (monthly or yearly) when you upgrade from Your plan (this trial is separate from the XpertRank Trial above).</p>
-  <FsPlans bar={false} />
-  <p class="rv" style="margin-top:28px"><a class="btn ghost" href="/seo-tools/">See the SEO tools</a></p>
+  <p class="sub rv">If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment. For your own SEO, get XpertInsight or XpertForesight on <a href="https://buyserp.com">BuySERP</a>.</p>
 </div></section>
 <Glance page="packages" guides={['website-design-packages-malaysia', 'website-design-price-malaysia']} />
 <PageFaq title="Package and price questions, answered." items={pf.items} tint />

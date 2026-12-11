@@ -4,23 +4,23 @@ import PageHero from '../components/PageHero.astro';
 import Related from '../components/Related.astro';
 import '../styles/page.css';
 import { site, whatsappLink, phoneLink, emailLink, ways } from '../config';
-import { build, care, trial, fmt, fmtOther, px, offerOn, rankLaunch, hostMonths, rankFirst } from '../data/packages';
+import { build, landing, care, trial, fmt, px, offerOn, rankLaunch, hostMonths, rankFirst } from '../data/packages';
 // Contact page redone for the current offer (Suhen 2026-11-15): three ways we can help, with real prices from
 // packages.ts, and form choices that match them. Each choice shows a short line of what it is.
-const starter = build.tiers[0], growth = build.tiers[build.tiers.length - 1], basic = care.tiers[0];
+const starter = build.tiers[0], growth = build.tiers.find(t => t.id === 'growth')!, basic = care.tiers[0];
 const total = (t) => t.short.match(/^(\d+) pages/)?.[1];
 const on = offerOn();
 const picks = [
-  { need: 'Website design', tag: 'XpertForge', title: 'A new website', price: `From ${px(starter)}`, text: `Planned, written, designed and built to rank on Google and AI search. ${total(starter)} to ${total(growth)} pages in total.`, extra: on ? `Launch offer: free months of XpertRank and ${hostMonths} months of free high speed cloud hosting.` : '', link: ['/packages/', 'See website packages'] },
-  { need: 'XpertRank for my website', tag: 'XpertRank', title: 'SEO for my website', price: `From ${px(basic)} a month`, text: `Our expert SEO service: target keywords optimised for Google and AI search, new SEO blog posts, fixes and AI search optimisation. Already have a website built elsewhere? XpertRank works on it too, from ${px(basic, 'other')} a month.`, extra: `Money-back promise on websites we build.${rankLaunch() ? ` Launch price for our first ${rankFirst} XpertRank clients.` : ''}`, link: ['/seo-services-malaysia/', 'See the SEO service'] },
-  { need: 'XpertRank Trial', tag: `${trial.days}-day Trial`, title: 'Try XpertRank first', price: `${px(trial)} for ${trial.days} days`, text: 'Your own XpertInsight dashboard, 5 keywords tracked and a technical SEO audit of up to 20 pages.', extra: 'The trial price comes off your first subscription payment, monthly or yearly.', link: ['/website-maintenance/#xpertrank', 'See XpertRank plans'] },
+  { need: 'Website design', tag: 'XpertForge', title: 'A new website', price: `Landing page from ${px(landing)}`, text: `Choose one landing page with Google Ads setup, or a website with ${total(starter)} to ${total(growth)} pages in total.`, extra: on ? `Starter, Business and Growth include free months of XpertRank and ${hostMonths} months of free high speed cloud hosting.` : '', link: ['/packages/', 'See website packages'] },
+  { need: 'XpertRank for our XpertForge website', tag: 'XpertRank', title: 'SEO for my website', price: `From ${px(basic)} a month`, text: `Our expert SEO service: target keywords optimised for Google and AI search, new SEO blog posts, fixes and AI search optimisation. For websites and landing pages we build.`, extra: `Money-back promise on websites we build.${rankLaunch() ? ` Launch price for our first ${rankFirst} XpertRank clients.` : ''}`, link: ['/seo-services-malaysia/', 'See the SEO service'] },
+  { need: 'XpertInsight 14-day pass', tag: `${trial.days}-day pass`, title: 'Try the XpertInsight dashboard', price: `${px(trial)} for ${trial.days} days`, text: 'Dashboard access for one website. No SEO work is included.', extra: 'The pass price comes off your first paid XpertInsight plan.', link: ['/packages/#insight-pass', 'See the XpertInsight pass'] },
 ];
 /** The form choices and their hint lines; the hint is written for RM and USD (contact.js shows the visitor's one). */
 const needsIn = (cur: 'RM' | 'USD') => [
-  ['Website design', 'A new website', `XpertForge website, from ${fmt(starter, cur)}. Tell us what your business does and roughly how many pages you need.`],
+  ['Website design', 'A new website', `Landing page from ${fmt(landing, cur)}, or a website from ${fmt(starter, cur)}. Tell us what your business does and roughly how many pages you need.`],
   ['Website and XpertRank', 'A website and SEO', `An XpertForge website with XpertRank, our expert SEO service, from ${fmt(basic, cur)} a month.`],
-  ['XpertRank for my website', 'SEO for my website', `XpertRank on a website you already have, from ${fmtOther(basic, cur)} a month. Add your website address above.`],
-  ['XpertRank Trial', `${trial.days}-day Trial`, `${fmt(trial, cur)} for ${trial.days} days, taken off your first subscription payment, monthly or yearly. Add your website address above.`],
+  ['XpertRank for our XpertForge website', 'SEO for my website', `XpertRank for a website we built, from ${fmt(basic, cur)} a month. Add your website address above.`],
+  ['XpertInsight 14-day pass', `${trial.days}-day pass`, `${fmt(trial, cur)} for ${trial.days} days, credited to your first paid XpertInsight plan. Add your website address above.`],
   ['Not sure yet', 'Not sure yet', 'No problem. Tell us about your business and we will suggest what fits.'],
 ];
 const needs = needsIn('RM'), needsUsd = needsIn('USD');

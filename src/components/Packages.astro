@@ -1,7 +1,7 @@
 ---
 // Package cards (website build and XpertRank), the RM or USD switch and the launch offer.
 // show="both" adds the Build / XpertRank switch; show="care" shows the care plans only.
-import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, hostMonths, fmt, fmtYear, fmtNew, fmtYearNew, fmtOther, px, yearly, buyer, terms, type Tier } from '../data/packages';
+import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, hostMonths, fmt, fmtYear, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
 import { site } from '../config';
 import TrialBox from './TrialBox.astro';
 // noTrial: leave the Trial box out (a page that shows <TrialBox /> itself, like the SEO audit page).
@@ -34,7 +34,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
       <i class="pkoshine" aria-hidden="true"></i><i class="pkopet" aria-hidden="true" style="--x:72%;--y:14%;--s:34px;--t:7s"></i><i class="pkopet" aria-hidden="true" style="--x:93%;--y:62%;--s:54px;--t:9s"></i><i class="pkopet" aria-hidden="true" style="--x:58%;--y:78%;--s:22px;--t:6s"></i>
       <div class="pkotop"><span class="pkotag">Launch offer</span><span class="pkoleft" data-pk-left hidden></span></div>
       <p class="pkotitle">{offer.title}</p>
-      <p class="pkoend">Each package below shows how many free months of XpertRank it comes with, plus {hostMonths} months of free high speed cloud hosting. After the free months, you choose whether to continue. Order before {offer.endsText}.</p>
+      <p class="pkoend">Starter, Business and Growth include the free months of XpertRank shown below. All four builds include {hostMonths} months of free high speed cloud hosting. After the free months, you choose whether to continue. Order before {offer.endsText}.</p>
     </div>
   )}
   {sets.map((S) => (
@@ -78,9 +78,9 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
             {t.kw && <div class="pkkw"><p><b>{t.kw}</b><span>target keywords<small>optimised for Google and AI search (LLM), tracked weekly</small></span></p><i aria-hidden="true" style={`--w:${Math.round((t.kw / maxKw) * 100)}%`}></i></div>}
             {t.up ? <p class="pkup">{t.up}</p> : t.start ? <p class="pkup pkstart">{t.start}</p> : S.tiers.some((x) => x.up) && <p class="pkup0" aria-hidden="true"></p>}
             {/* Builds also say how long they usually take (Suhen 2026-11-19, `time` in packages.ts). */}
-            <ul class="pktick">{(t.kw ? t.rows.slice(1) : t.rows).map((r) => <li set:html={r} />)}{t.time && <li>Usually takes <b>{t.time}</b>, from the day we have your details</li>}{(t.locked || []).map((r) => <li class="lk"><span class="sro">Not in this plan: </span>{r}</li>)}</ul>
+            <ul class="pktick">{(t.kw ? t.rows.slice(1) : t.rows).map((r) => <li set:html={r} />)}{t.time && <li>{t.id === 'landing' ? 'We agree the launch date with you before we start.' : `Usually takes ${t.time}, from the day we have your details.`}</li>}{(t.locked || []).map((r) => <li class="lk"><span class="sro">Not in this plan: </span>{r}</li>)}</ul>
             {on && t.free ? <p class="pkgift" data-pk-offer={offer.ends}>Launch offer: {t.free}</p> : on && S.tiers.some((x) => x.free) && <p class="pkup0" aria-hidden="true"></p>}
-            <a class="btn" href={pickHref} data-pick={`${S.key}:${i}`}>Choose {t.name}</a>
+            <a class="btn" href={t.id === 'landing' ? '/packages/?plan=build:landing#plan' : pickHref} data-pick={t.id === 'landing' ? 'build:landing' : `${S.key}:${i}`}>Choose {t.name}</a>
           </article>
         ))}
       </div>
@@ -88,10 +88,10 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
       {/* The Trial sits under the care cards, and on /packages/ under the build cards too, so it is never missed
           (Suhen 2026-11-16: "no trial option on the packages page"). */}
       {(S.key === 'care' || show === 'both') && !noTrial && (
-        <TrialBox />
+        <TrialBox id={S.key === sets[0].key ? "insight-pass" : undefined} />
       )}
       {S.key === 'care' && (
-        <div class="pkpromise rv" id="money-back"><span class="pkptag">Money-back promise</span><p><b>If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</b> It covers every paid XpertRank plan, Basic, Plus, Pro and Elite, on websites we build. Websites built elsewhere and the 14-day Trial are not covered, because we need at least a month to work on your website and help it rank. Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p></div>
+        <div class="pkpromise rv" id="money-back"><span class="pkptag">Money-back promise</span><p><b>If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</b> It covers every paid XpertRank plan, Basic, Plus, Pro and Elite, on websites we build. Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p></div>
       )}
       {S.key === 'care' && (
         <div class="pkxi rv">
@@ -114,7 +114,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
         </div>
       )}
       {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel. {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
-      {S.key === 'care' && <p class="pknote rv">Prices are for websites we build with <span class="xp sm">XpertForge</span>, with free high speed cloud hosting. Already have a website? <span class="xp sm">XpertRank</span> works on it too, from <Fragment set:html={px(care.tiers[0], 'other')} /> a month, without hosting. <a href={pickHref === '#plan' ? '#plan' : '/packages/?plan=build:3#plan'} data-pick="build:3">See your price</a></p>}
+      {S.key === 'care' && <p id="rebuild-tools" class="pknote rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>}
       <div class="pkall rv"><h3>{S.allTitle}</h3><ul>{S.all.map((a) => <li>{a}</li>)}</ul></div>
       {'ours' in S && <div class="pkall pkours rv"><h3>{S.oursTitle}</h3><ul>{S.ours.map((a) => <li>{a}</li>)}</ul></div>}
       {/* Buyer answers under the build cards (Suhen 2026-11-19, after the customer review): time, domain, hosting after launch, changes. */}
@@ -125,7 +125,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
             <li><b>How long it takes</b>{buyer.times}, {buyer.from}. {buyer.revision} {buyer.bigger}</li>
             <li><b>Your domain name</b>{buyer.domain}</li>
             <li><b>Hosting after launch</b>{buyer.hosting} {buyer.handover}</li>
-            <li><b>Changes after launch</b>{buyer.edits} Every build also includes {buyer.fixes}.</li>
+            <li><b>Changes after launch</b>{buyer.edits} Landing pages include 7 days of fixes. Starter, Business and Growth include {buyer.fixes}.</li>
           </ul>
           <a class="more" href="/packages/#after-pay">What happens after you pay</a>
         </div>

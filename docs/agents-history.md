@@ -3,6 +3,7 @@
 Website building and monthly website care. Tagline: "Websites built to rank on Google and AI".
 Owner: Suhen (a beginner: explain in plain words, small steps, one question at a time).
 
+- 2026-12-11 XpertForesight 20% (Suhen card: "Any site we built, even without a plan"): only for websites and landing pages we built (builtBy us or an approved Owner site), from the second subscription payment, on the public sign-up and Your plan alike. Older entries about a paid XpertInsight or XpertRank plan on the same email are history; the current rule is in AGENTS.md (Terms).
 - 2026-12-01 fluid review: legal copy renders without reveal effects, legal headings use the sticky header height for their anchor offset, and the phone contents has a short scrollable list. The Chrome checker measures balance from 768px, checks document and stylesheet responses, and tests legal pages with normal motion and a failed UI script.
 
 ## Shared SEOXpert rules (the same in every SEOXpert repo)

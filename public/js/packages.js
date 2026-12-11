@@ -20,7 +20,13 @@
   all('[data-pk]').forEach(function (pk) {
     var kind = pk.querySelector('[data-pk-kind]'); if (!kind) return;
     var sets = all('.pkset', pk), btns = all('button', kind);
-    function show(k) { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); }); sets.forEach(function (s) { s.hidden = s.dataset.set !== k; }); }
+    function show(k) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
+      sets.forEach(function (s) {
+        s.hidden = s.dataset.set !== k;
+        if (!s.hidden) s.dispatchEvent(new Event('packagegroupopen'));
+      });
+    }
     kind.hidden = false; pk.classList.add('switched');
     btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.k); }); });
     show(location.hash === '#xpertrank' ? 'care' : 'build');
@@ -29,82 +35,129 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
-  if (box && box.dataset.offerEnds && Date.now() >= new Date(box.dataset.offerEnds + 'T00:00:00+08:00').getTime() + 864e5) {
-    all('.pkpick button[data-rm-n]', box).forEach(function (b) { ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (a) { var v = b.getAttribute('data-' + a + '-n'); if (!v) return; b.setAttribute('data-' + a, v); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.setAttribute('data-' + a, v); }); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.textContent = sp.getAttribute('data-rm'); });
-    all('.pkn', box).forEach(function (el) { el.remove(); });
-    all('.pkpick button[data-free]', box).forEach(function (b) { b.removeAttribute('data-free'); }); // the summary's "Launch offer" row ends with the offer
+  var quotedLaunch, renderedLaunch;
+  function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
+  function refreshPickerPrices() {
+    var live = quotedLaunch;
+    if (live === undefined) {
+      var ends = box.dataset.offerEnds;
+      live = !!ends && Date.now() < new Date(ends + 'T00:00:00+08:00').getTime() + 864e5;
+    }
+    if (live === renderedLaunch) return;
+    renderedLaunch = live;
+    all('.pkpick button[data-rm-n]', box).forEach(function (button) {
+      var launchPrice = live && (!button.dataset.kw || !!box.dataset.offerRank);
+      var label = pickerPrice(button);
+      ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (attr) {
+        var value = button.getAttribute('data-' + attr + (launchPrice ? '' : '-n'));
+        if (value) label.setAttribute('data-' + attr, value);
+      });
+      label.textContent = label.getAttribute('data-' + key() + (bill === 'year' && button.dataset.kw ? '-y' : ''));
+      button.querySelector('.pkn').hidden = !launchPrice;
+    });
   }
   // The biggest care plan a website size can take: the same position, and the biggest website (Growth) takes every plan.
-  // "I already have a website" is the last card in step 1: any XpertRank plan, at the price for websites built elsewhere.
-  function isOwn() { var b = box && box.querySelector('[data-pick-set="build"] button[data-i="' + sel.build + '"]'); return !!(b && b.dataset.own); }
-  function capFor(i) { var last = all('[data-pick-set="build"] button:not([data-own])', box).length - 1; return i >= last ? 99 : i; }
+  function capFor(i) {
+    var build = box.querySelector('[data-pick-set="build"] button[data-i="' + i + '"]');
+    return { starter: 0, landing: 0, business: 1, growth: 3 }[build && build.dataset.id];
+  }
   function sum(k) { return box.querySelector('[data-sum="' + k + '"]'); }
   function chosen(set) { return box.querySelector('[data-pick-set="' + set + '"] button[data-i="' + sel[set] + '"]'); }
   function plain(h) { return h.replace(/<[^>]+>/g, ''); }
   function draw() {
     if (!box) return;
+    refreshPickerPrices();
     /* a care plan can be as big as the website, not bigger: Starter takes Basic, Business takes Basic or Plus, Growth takes any (Pro or Elite too) */
-    var own = isOwn(), cap = capFor(sel.build);
+    var cap = capFor(sel.build);
     if (sel.care > cap) sel.care = cap;
-    if (own && sel.care < 0) sel.care = 0; // keeping your own website only makes sense with an XpertRank plan
-    box.classList.toggle('own', own);
-    all('[data-pick-set="care"] [data-rm-o]', box).forEach(function (el) { var a = 'data-' + key() + (bill === 'year' ? '-y' : '') + (own ? '-o' : ''); if (el.tagName === 'SPAN') el.textContent = el.getAttribute(a); });
-    all('[data-pick-set="care"] button', box).forEach(function (b) { var off = +b.dataset.i > cap || (own && b.dataset.i === '-1'); b.classList.toggle('off', off); b.setAttribute('aria-disabled', String(off)); if (off) b.setAttribute('tabindex', '-1'); else b.removeAttribute('tabindex'); var n = b.querySelector('em'); if (n) n.hidden = !off; });
+    all('[data-pick-set="care"] button', box).forEach(function (b) { var off = +b.dataset.i > cap; b.classList.toggle('off', off); b.setAttribute('aria-disabled', String(off)); if (off) b.setAttribute('tabindex', '-1'); else b.removeAttribute('tabindex'); var n = b.querySelector('em'); if (n) n.hidden = !off; });
     ['build', 'care'].forEach(function (set) { all('[data-pick-set="' + set + '"] button', box).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.i === sel[set])); }); });
     var b = chosen('build'), c = sel.care < 0 ? null : chosen('care'), k = key();
     var yr = bill === 'year', per = yr ? 'a year' : 'a month';
-    var bp = b.dataset[k], cp = c ? c.dataset[(yr ? k + 'Y' : k) + (own ? 'O' : '')] : '';
-    sum('bn').textContent = own ? 'Your own website' : b.dataset.name + ' website'; sum('bp').innerHTML = own ? '' : bp;
-    var ends = box.dataset.offerEnds, live = ends && Date.now() < new Date(ends + 'T00:00:00+08:00').getTime() + 864e5, lt = sum('later');
-    if (lt) { lt.hidden = !live || own; if (live && !own) lt.innerHTML = 'Launch prices until ' + box.dataset.offerText + '.' + (c && box.dataset.offerRank ? ' ' + box.dataset.offerRank : '') + ' From 1 February 2027: ' + b.dataset[k + 'N'] + (c && c.dataset[(yr ? k + 'YN' : k + 'N')] ? ' and ' + c.dataset[(yr ? k + 'YN' : k + 'N')] + ' ' + per : '') + '.'; }
+    var bp = pickerPrice(b).dataset[k], cp = c ? pickerPrice(c).dataset[yr ? k + 'Y' : k] : '';
+    sum('bn').textContent = b.dataset.name; sum('bp').innerHTML = bp;
+    var live = renderedLaunch, lt = sum('later');
+    if (lt) { lt.hidden = !live; if (live) lt.innerHTML = 'Launch prices until ' + box.dataset.offerText + '.' + (c && box.dataset.offerRank ? ' ' + box.dataset.offerRank : '') + ' From 1 February 2027: ' + b.dataset[k + 'N'] + (c && box.dataset.offerRank && c.dataset[(yr ? k + 'YN' : k + 'N')] ? ' and ' + c.dataset[(yr ? k + 'YN' : k + 'N')] + ' ' + per : '') + '.'; }
     sum('cn').innerHTML = c ? c.dataset.name + (c.dataset.kw ? '<em class="pksumkw">' + c.dataset.kw + ' target keywords</em>' : '') : 'No SEO plan'; /* keywords = the main difference (Suhen 2026-11-16) */ sum('cp').innerHTML = c ? cp + ' <small>' + per + '</small>' : (cur === 'USD' ? '$0' : 'RM0');
-    var rows = (b.dataset.free ? ['<b>Launch offer:</b> ' + b.dataset.free] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(own ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
+    var rows = (live ? ['<b>Launch offer:</b> ' + (b.dataset.free || box.dataset.hosting)] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(b.dataset.id === 'landing' ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
     // How it is paid (Suhen 2026-11-20: "its a subscription not a one time payment"): the website once, XpertRank renews until cancelled.
     var tm = sum('terms');
     if (tm) {
       // A build with free launch-offer months ("option A", Suhen 2026-11-20): the free months come first, and the subscription only
       // starts if the client chooses to continue, so say that plainly instead of "a subscription that starts after launch".
-      var optIn = c && !own && b.dataset.free;
+      var optIn = c && live && b.dataset.free;
       var subLine = !c ? '' : optIn
         ? '<b>' + c.dataset.name + '</b>: your free launch-offer months of XpertRank come first. If you choose to continue, it is ' + cp + ' ' + per + ' and renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
-        : '<b>' + c.dataset.name + ' is a subscription</b>' + (own ? '' : ' that starts after launch') + ': ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
-      tm.innerHTML = own ? subLine : '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
+        : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
+      tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
     }
     sum('list').innerHTML = rows.map(function (r) { return '<li>' + r + '</li>'; }).join('');
-    var msg = own ? 'Hello SEOXpert, I already have a website and would like ' + c.dataset.name + ' (' + cp + ' ' + per + (yr ? ', paid yearly' : '') + ').'
-      : 'Hello SEOXpert, I would like this plan: ' + b.dataset.name + ' website (' + bp + ')' + (c ? ' with ' + c.dataset.name + ' (' + cp + ' ' + per + (yr ? ', paid yearly' : '') + ').' : ', no SEO plan.');
+    var msg = 'Hello SEOXpert, I would like this plan: ' + b.dataset.name + ' website (' + bp + ')' + (c ? ' with ' + c.dataset.name + ' (' + cp + ' ' + per + (yr ? ', paid yearly' : '') + ').' : ', no SEO plan.');
     // Pay and start (only when online payments are switched on, site.payments in src/config.ts; Suhen 2026-11-16).
     // A new website is paid in full before we start; its XpertRank plan starts after launch, through a link we send.
-    // Keeping your own website starts XpertRank at once, charged every month or year.
     var pay = sum('pay');
     if (pay) {
-      if (own) { pay.dataset.pay = c.dataset.id; pay.dataset.bill = bill; pay.innerHTML = 'Subscribe for ' + cp + ' ' + per; }
-      else { pay.dataset.pay = b.dataset.id; delete pay.dataset.bill; pay.innerHTML = 'Pay ' + bp + ' and start'; }
+      pay.dataset.pay = b.dataset.id;
+      pay.dataset.launch = String(live);
+      delete pay.dataset.bill;
+      pay.previousElementSibling.textContent = '';
+      pay.innerHTML = 'Pay <span data-pay-price>' + bp + '</span> and start';
     }
     var a = sum('send');
     if (box.dataset.wa) { a.href = 'https://wa.me/' + box.dataset.wa + '?text=' + encodeURIComponent(msg); a.textContent = 'Talk to us'; }
     else if (box.dataset.mail) { a.href = 'mailto:' + box.dataset.mail + '?subject=' + encodeURIComponent('My SEOXpert plan') + '&body=' + encodeURIComponent(msg); a.textContent = 'Talk to us'; }
   }
   if (box) {
+    box.addEventListener('checkoutpricechange', function (event) {
+      var quote = event.detail;
+      quotedLaunch = quote.launch;
+      refreshPickerPrices();
+      var label = pickerPrice(chosen('build'));
+      label.dataset.rm = quote.MYR;
+      label.dataset.usd = quote.USD;
+      label.textContent = label.dataset[key()];
+      draw();
+    });
     box.hidden = false;
     var sec = box.closest('section'); if (sec) sec.hidden = false;
     box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; sel[b.parentNode.getAttribute('data-pick-set')] = +b.dataset.i; draw(); });
   }
   // "Choose ..." buttons on the cards fill in the picker
-  function pick(v) { var p = (v || '').split(':'); if (!box || !(p[0] in sel) || isNaN(+p[1])) return false; sel[p[0]] = +p[1]; if (p[0] === 'care' && sel.care > capFor(sel.build)) sel.build = Math.min(sel.care, all('[data-pick-set="build"] button', box).length - 1); draw(); return true; }
+  function pick(value) {
+    if (!box) return false;
+    if (value === 'build:landing') {
+      sel.build = Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i);
+      draw();
+      return true;
+    }
+    var choice = /^(build:[0-2]|care:[0-3])$/.test(value) && value.split(':');
+    if (!choice) return false;
+    var set = choice[0], index = Number(choice[1]);
+    sel[set] = index;
+    if (set === 'care' && index > capFor(sel.build)) sel.build = Math.min(index, 2);
+    draw();
+    return true;
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-pick]'); if (!a || !box) return;
     if (pick(a.dataset.pick)) { e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   });
   // Arriving from another page: /packages/?plan=care:2#plan
-  var m = /[?&]plan=(build|care):(\d)/.exec(location.search); if (m) pick(m[1] + ':' + m[2]);
+  var requestedPlan = new URLSearchParams(location.search).get('plan');
+  if (requestedPlan === 'build:3') {
+    var explanation = document.getElementById('rebuild-tools');
+    if (explanation) {
+      explanation.closest('[data-pk]').showKind('care');
+      location.replace('#rebuild-tools');
+    }
+  } else if (requestedPlan) pick(requestedPlan);
 
   // Currency
   var curBtns = all('[data-pk-cur] button');
   function setCur(c, save) {
     cur = c; window.__sxCur = c; // pay.js pays in the currency on screen
     curBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); });
-    all('span[data-rm][data-usd]').forEach(function (el) { if (el.hasAttribute('data-rm-o')) return; el.textContent = el.getAttribute('data-' + key() + (bill === 'year' && el.hasAttribute('data-rm-y') ? '-y' : '')); });
+    all('span[data-rm][data-usd]').forEach(function (el) { el.textContent = el.getAttribute('data-' + key() + (bill === 'year' && el.hasAttribute('data-rm-y') ? '-y' : '')); });
     all('[data-unit]').forEach(function (el) { el.textContent = bill === 'year' ? 'a year' : 'a month'; });
     draw();
     if (save && window.sxCur) window.sxCur.set(c, true); // remembered, and the footer switch and other prices follow
@@ -247,6 +300,8 @@
       show(focused < 0 ? active : focused, false);
       settle();
     }
+    var group = row.closest('.pkset');
+    if (group) group.addEventListener('packagegroupopen', syncLayout);
     if (phone.addEventListener) phone.addEventListener('change', syncLayout);
     else phone.addListener(syncLayout);
     syncLayout();

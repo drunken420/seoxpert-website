@@ -170,8 +170,8 @@ window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(argu
   }
   function paint() {
     d.documentElement.setAttribute('data-cur', c);
-    // packages.js draws the price cards and plan picker itself (yearly prices, websites built elsewhere)
-    [].forEach.call(d.querySelectorAll('span[data-rm][data-usd]'), function (el) { if (el.hasAttribute('data-rm-y') || el.hasAttribute('data-rm-o') || el.closest('[data-pk],#planpicker')) return; el.textContent = el.getAttribute(c === 'USD' ? 'data-usd' : 'data-rm'); });
+    // packages.js draws the price cards and plan picker itself (monthly and yearly prices)
+    [].forEach.call(d.querySelectorAll('span[data-rm][data-usd]'), function (el) { if (el.hasAttribute('data-rm-y') || el.closest('[data-pk],#planpicker')) return; el.textContent = el.getAttribute(c === 'USD' ? 'data-usd' : 'data-rm'); });
     [].forEach.call(d.querySelectorAll('[data-cur-switch] button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-c') === c)); });
   }
   window.__sxCur = c;

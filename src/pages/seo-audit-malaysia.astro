@@ -17,22 +17,22 @@ import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
 import { care, trial, fmt, offersLd } from '../data/packages';
 import { pageFaq } from '../lib/faq';
-const pages = (t: typeof trial) => t.rows.join(' ').match(/audit of up to <b>(\d+)<\/b>/)?.[1];
+const pages = (t: typeof care.tiers[number]) => t.rows.join(' ').match(/audit of up to <b>(\d+)<\/b>/)?.[1];
 const [basic, , , elite] = care.tiers;
 const checks: [string, string, string[]][] = [
   ['Errors', 'Fix first', ['Pages that don\'t open (404)', 'Pages with server errors', 'Broken links', 'Broken images or files', 'Pages with no title', 'Pages pointing Google to a broken page']],
   ['Warnings', 'Hold you back', ['Pages sharing the same title', 'Missing meta descriptions', 'Missing main heading (H1)', 'Titles too long for Google', 'Images without alt text', 'Slow or heavy pages', 'Pages with almost the same content', 'Redirect chains', 'Links to insecure (http) pages']],
   ['Notices', 'Good to tidy', ['Very short titles', 'Links that go through a redirect', 'Thin pages', 'Pages nothing links to', 'Files that hold up the first paint', 'Pages hidden from Google', 'Missing browser tab icon']],
 ];
-const pf = pageFaq(['Can I try XpertRank first?', 'How often do you check my website?', 'Can you look after a website built by someone else?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?']);
-const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore site audit', serviceType: 'Technical SEO audit', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-audit-malaysia/`, areaServed: areaLd, description: 'A technical SEO audit of your website every week with XpertRank, checking for errors, warnings and notices, with fixes by our team. Try it with the 14-day XpertRank Trial.', offers: offersLd(care) }, pf.ld];
+const pf = pageFaq(['Can I try XpertInsight first?', 'How often do you check my website?', 'Can you look after a website built by someone else?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?']);
+const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore site audit', serviceType: 'Technical SEO audit', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-audit-malaysia/`, areaServed: areaLd, description: 'A technical SEO audit of your website every week with XpertRank, checking for errors, warnings and notices, with fixes by our team. Available for websites and landing pages we build.', offers: offersLd(care) }, pf.ld];
 ---
-<Base image={`/img/${pictures["seo-audit-malaysia"].file}.jpg`} title="SEO Audit Malaysia: Weekly Technical SEO Check | SEOXpert" description={`An SEO audit in Malaysia that runs every week. Try it with the ${trial.name}: ${fmt(trial)} for ${trial.days} days, a technical SEO audit of up to ${pages(trial)} pages and your own dashboard.`} path="/seo-audit-malaysia/" crumb="SEO audit" extraLd={extraLd}>
+<Base image={`/img/${pictures["seo-audit-malaysia"].file}.jpg`} title="SEO Audit Malaysia: Weekly Technical SEO Check | SEOXpert" description={`A weekly technical SEO audit in Malaysia for websites and landing pages we build. See what XpertRank checks and follow the results in XpertInsight.`} path="/seo-audit-malaysia/" crumb="SEO audit" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="SEO audit" brand="XpertRank" art="audit" crumb="SEO audit" word="Audit">
   <Fragment slot="title">An SEO audit in Malaysia <em>every week</em>, not once a year.</Fragment>
-  <Fragment slot="lede">An SEO audit finds what stops Google and AI tools from reading your website: broken pages, missing titles, slow pages and more. With XpertRank, the XpertCore site audit checks your pages every week and our team fixes what it finds.</Fragment>
-  <Fragment slot="cta"><a class="btn" href="#trial">Try it for {fmt(trial)}</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
+  <Fragment slot="lede">An SEO audit finds what stops Google and AI tools from reading your website: broken pages, missing titles, slow pages and more. For websites and landing pages we build, the XpertCore site audit checks your pages every week and our team fixes what it finds.</Fragment>
+  <Fragment slot="cta"><a class="btn" href="#trial">Try the dashboard for {fmt(trial)}</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
 </PageHero>
 
 <section class="solid band"><div class="wrap">
@@ -67,7 +67,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore s
 <section id="trial" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Start small</span>
   <h2 class="rv">How much does an SEO audit cost in Malaysia?</h2>
-  <p class="sub rv">The {trial.name} is {fmt(trial)} for {trial.days} days, with a technical SEO audit of up to {pages(trial)} pages and your own XpertInsight dashboard. Choose a paid XpertRank plan from Your plan after your trial, and its price comes off your first subscription payment, monthly or yearly. See also our <a href="/seo-services-malaysia/">SEO services</a> and <a href="/seo-packages-malaysia/">SEO packages</a>.</p>
+  <p class="sub rv">For a managed audit, see our <a href="/seo-services-malaysia/">SEO services</a> and <a href="/seo-packages-malaysia/">SEO packages</a>.</p>
   <div class="atrial"><TrialBox /></div>
   <h3 class="rv atrialh">Or go straight to a paid XpertRank plan, with a weekly audit of up to {pages(elite)} pages</h3>
   <Packages show="care" pickHref="/packages/#plan" noTrial />

@@ -12,7 +12,7 @@ import { care } from '../data/packages';
 import '../styles/page.css';
 import '../styles/insight.css';
 import { site, whatsappLink, talkLabel } from '../config';
-// XpertInsight is included with every XpertRank plan and is not sold on its own (Suhen, 2026-11-12).
+// XpertInsight is included with every XpertRank plan and is also available separately on BuySERP.
 const kw = care.tiers.map((t) => [t.name, t.rows.join(' ').match(/<b>(\d+)<\/b> (?:target )?keywords/)?.[1]]);
 const views = [
   ['overview', 'Overview', 'Your Xpert score out of 100, made from visits, leads, rankings, AI mentions and site health, plus insights from our experts in plain words.'],
@@ -170,7 +170,7 @@ const pf = pageFaq(['What is XpertInsight?', 'Does XpertInsight cost extra?', 'I
   <div>
     <span class="eyebrow rv">Included with XpertRank</span>
     <h2 class="rv">No extra fee. It comes with your XpertRank plan.</h2>
-    <p class="sub rv">XpertInsight is our own tool, built in house, and it is included with every <a href="/website-maintenance/">XpertRank</a> plan. It is not sold on its own. XpertRank is a subscription, and you can cancel it any time from Your plan in this dashboard. The bigger your plan, the more keywords it tracks: {kw.map(([n, k], i) => <>{i ? (i === kw.length - 1 ? ' and ' : ', ') : ''}{k} with {n}</>)}. Numbers on your dashboard come from your website's real data, and we never promise rankings: we show you honestly where you stand and what we are doing about it.</p>
+    <p class="sub rv">XpertInsight is our own tool, built in house, and it is included with every <a href="/website-maintenance/">XpertRank</a> plan. You can also get XpertInsight on its own on <a href="https://buyserp.com">BuySERP</a>. XpertRank is a subscription, and you can cancel it any time from Your plan in this dashboard. The bigger your plan, the more keywords it tracks: {kw.map(([n, k], i) => <>{i ? (i === kw.length - 1 ? ' and ' : ', ') : ''}{k} with {n}</>)}. Numbers on your dashboard come from your website's real data, and we never promise rankings: we show you honestly where you stand and what we are doing about it.</p>
     <p class="sub rv">Want a dashboard like this for your own business, with your own data and logins? We build those too: see our <a href="/web-app-development-malaysia/">web app and dashboard development</a>. Doing your own SEO research? XpertForesight, our <a href="/seo-tools/">SEO research tool</a>, is sold on its own.</p>
     <p class="rv"><a class="btn" href="/website-maintenance/#xpertrank">Compare XpertRank plans</a></p>
   </div>

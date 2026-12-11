@@ -10,7 +10,7 @@ import { pageFaq } from '../lib/faq';
 import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import Work from '../components/Work.astro';
-import { build, fmt, px, buyer } from '../data/packages';
+import { build, landing, fmt, px, buyer } from '../data/packages';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
 const extraLd = [{ '@type': 'Service', name: 'Website design', serviceType: 'Website design and building', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-design/`, areaServed: areaLd, description: 'Website design for businesses in Malaysia, planned for Google and AI search before it is designed, guided by XpertCore, our own AI SEO advisor, and finished by hand.' }];
 const pf = pageFaq(['How does a website project start?', 'How long does a website take?', 'How much does a website cost?', 'Is the domain name included?', 'Is copywriting included?', 'Can I change text or photos after launch?', 'Can you redesign my current website?', 'Which areas do you work in?']);
@@ -19,7 +19,7 @@ const pf = pageFaq(['How does a website project start?', 'How long does a websit
 <main id="main">
 <PageHero kicker="Website design" brand="XpertForge" art="design" crumb="Website design" word="Design">
   <Fragment slot="title">Website design in Malaysia, <em>built to be found</em>.</Fragment>
-  <Fragment slot="lede">SEOXpert designs websites for businesses in Malaysia from <Fragment set:html={px(build.tiers[0])} />, with copywriting and keyword research included. Every page is planned for Google and AI search before it is designed.</Fragment>
+  <Fragment slot="lede">SEOXpert designs landing pages for businesses in Malaysia from <Fragment set:html={px(landing)} />. Multi-page websites start at <Fragment set:html={px(build.tiers[0])} /> and include copywriting and keyword research. Every page is planned for Google and AI search before it is designed.</Fragment>
   <Fragment slot="cta"><a class="btn" href={whatsappLink}>{talkLabel}</a><a class="btn ghost" href="#how">See how it works</a></Fragment>
 </PageHero>
 
@@ -57,11 +57,11 @@ const pf = pageFaq(['How does a website project start?', 'How long does a websit
 <section id="packages" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Packages</span>
   <h2 class="rv">How much does website design cost in Malaysia?</h2>
-  <p class="sub rv">Our website design packages start at <Fragment set:html={px(build.tiers[0])} />, one time, with copywriting and keyword research included. <a href="/blog/website-design-packages-malaysia/">Compare web design packages</a> to see which size fits, read our guide to <a href="/blog/website-design-price-malaysia/">website design prices in Malaysia and Kuala Lumpur</a>, or see every <a href="/packages/">web design and SEO package</a>.</p>
-  <div class="grid3">
-    {build.tiers.map((t, i) => <div class="fcard rv" style={`--d:${i}`}><h3>{t.name}</h3><p><b set:html={px(t)} />. {t.short} at launch.</p></div>)}
+  <p class="sub rv">Landing pages start at <Fragment set:html={px(landing)} />. Multi-page website design packages start at <Fragment set:html={px(build.tiers[0])} />, one time, with copywriting and keyword research included. <a href="/blog/website-design-packages-malaysia/">Compare web design packages</a> to see which size fits, read our guide to <a href="/blog/website-design-price-malaysia/">website design prices in Malaysia and Kuala Lumpur</a>, or see every <a href="/packages/">web design and SEO package</a>.</p>
+  <div class="grid3 two">
+    {build.tiers.map((t, i) => <div class="fcard rv" style={`--d:${i}`}><h3>{t.name}</h3><p><b set:html={px(t)} />. {t.short}.</p></div>)}
   </div>
-  <div class="pkall rv" style="margin-top:30px"><h3>Included with every website we build</h3><ul>{build.all.map((x) => <li>{x}</li>)}</ul></div>
+  <div class="pkall rv" style="margin-top:30px"><h3>{build.allTitle}</h3><ul>{build.all.map((x) => <li>{x}</li>)}</ul></div>
   <p class="sub rv" style="margin-top:28px"><a href="/packages/">Compare the packages and build your plan</a>. After launch, our <a href="/website-maintenance/">website maintenance service</a>, XpertRank, keeps your new website growing on Google and in <a href="/ai-seo-services-malaysia/">AI search</a>, and your <a href="/website-report-dashboard/">XpertInsight dashboard</a>, free with every XpertRank plan, shows the results live.</p>
 </div></section>
 

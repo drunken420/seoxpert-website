@@ -11,13 +11,13 @@
   }
 
   var unavailable = 'This code is unavailable. Ask SEOXpert for a new code.';
-  var savedMessage = 'Now pick a package below. Your code will be used.';
   var disclosures = new Map();
-  var savedCode = '';
   var codeRequest;
   var checkoutBusy = false;
+  var currencyVersion = 0;
+  if (window.sxCur) window.sxCur.on(function () { currencyVersion++; });
 
-  function eligible(item) { return /^(trial|basic|plus|pro|elite)$/.test(item); }
+  function eligible(item) { return item === 'trial'; }
 
   function payment(el) {
     var cur = window.__sxCur; if (!cur) try { cur = localStorage.getItem('sx-cur'); } catch (x) {}
@@ -31,7 +31,6 @@
   }
 
   function clearCode() {
-    savedCode = '';
     if (codeRequest) codeRequest.abort();
     codeRequest = null;
     disclosures.forEach(function (box) {
@@ -47,8 +46,9 @@
     var request = new AbortController();
     codeRequest = request;
     box.submit.setAttribute('aria-disabled', 'true');
-    disclosures.forEach(function (other) { other.message.textContent = ''; });
-    savedCode = '';
+    disclosures.forEach(function (other) {
+      other.message.textContent = '';
+    });
     var leaving = false;
     try {
       var result = await post('/api/code', Object.assign({ code: code }, selection), request.signal);
@@ -57,14 +57,13 @@
         box.message.textContent = 'Code accepted. Taking you there…';
         location.assign(result.go);
         leaving = true;
-      } else if (result && result.ok && result.pick) {
-        savedCode = code.trim().toUpperCase();
-        box.message.textContent = savedMessage;
       } else {
         box.message.textContent = unavailable;
       }
     } catch (x) {
-      if (codeRequest === request) box.message.textContent = unavailable;
+      if (codeRequest === request) {
+        box.message.textContent = unavailable;
+      }
     } finally {
       if (!leaving && codeRequest === request) {
         codeRequest = null;
@@ -83,7 +82,8 @@
       '<label for="' + id + '-input">Your code</label>' +
       '<div class="pkcode-row"><input id="' + id + '-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="' + id + '-message">' +
       '<button class="pkcode-submit" type="submit">Use code</button></div>' +
-      '<p class="pkcode-message" id="' + id + '-message" aria-live="polite"></p></form>';
+      '<p class="pkcode-message" id="' + id + '-message" aria-live="polite"></p>' +
+      '<p class="pkcode-message pkcode-help">Codes for XpertInsight plans work on the <a href="https://insight.seoxpert.my/join/">XpertInsight sign-up page</a>.</p></form>';
     if (general) anchor.before(root);
     else anchor.after(root);
 
@@ -100,10 +100,6 @@
       var open = form.hidden;
       show(open);
       if (open) {
-        if (savedCode) {
-          input.value = savedCode;
-          message.textContent = savedMessage;
-        }
         input.focus();
       }
     });
@@ -144,8 +140,6 @@
       readCodeFragment();
       addEventListener('hashchange', readCodeFragment);
     }
-    var pickerPay = document.querySelector('#planpicker [data-sum="pay"]');
-    if (pickerPay) addCodeBox(pickerPay, 'picker');
     var trialButtons = Array.from(document.querySelectorAll('.pkset .pktrial [data-pay="trial"]'));
     var mountedTrial;
     function mountTrial() {
@@ -175,20 +169,52 @@
     e.preventDefault();
     if (codeRequest || checkoutBusy || el.getAttribute('aria-busy') === 'true') return;
     var selection = payment(el);
-    var box = disclosures.get(el);
-    if (savedCode && box && eligible(selection.item)) {
-      box.input.value = savedCode;
-      box.show(true);
-      redeem(box, savedCode, selection);
-      return;
-    }
-
+    var requestedCurrencyVersion = currencyVersion;
     checkoutBusy = true;
-    var label = el.innerHTML;
-    el.setAttribute('aria-busy', 'true'); el.classList.add('busy'); el.textContent = 'Opening secure payment…';
-    function fallback() { el.removeAttribute('aria-busy'); el.classList.remove('busy'); el.innerHTML = label; checkoutBusy = false; location.href = el.getAttribute('href') || '/contact/'; }
+    var price = el.querySelector('[data-pay-price]');
+    var shown = price && price.textContent.trim();
+    var currency = selection.cur === 'USD' ? 'USD' : 'MYR';
+    function money(amount, currency) {
+      return (currency === 'USD' ? 'US$' : 'RM') + (amount / 100).toLocaleString('en-US');
+    }
+    el.setAttribute('aria-busy', 'true'); el.classList.add('busy');
+    function release() {
+      el.removeAttribute('aria-busy');
+      el.classList.remove('busy');
+      checkoutBusy = false;
+    }
+    function stillSelected() {
+      var current = payment(el);
+      return current.item === selection.item && current.cur === selection.cur && currencyVersion === requestedCurrencyVersion &&
+        el.querySelector('[data-pay-price]') === price;
+    }
+    function fallback() {
+      var current = stillSelected();
+      release();
+      if (current) location.href = el.getAttribute('href') || '/contact/';
+    }
     post('/api/checkout', selection)
-      .then(function (d) { if (d && d.ok && d.url) location.href = d.url; else fallback(); })
+      .then(function (d) {
+        if (!stillSelected()) { release(); return; }
+        if (!d || !d.ok || !d.url || d.currency !== currency || !d.prices ||
+            !Number.isSafeInteger(d.prices.MYR) || !Number.isSafeInteger(d.prices.USD) ||
+            d.amount !== d.prices[currency] || typeof d.launch !== 'boolean' || !price) { fallback(); return; }
+        var prices = { MYR: money(d.prices.MYR, 'MYR'), USD: money(d.prices.USD, 'USD') };
+        var priceChanged = shown !== prices[currency];
+        var benefitsChanged = selection.item !== 'trial' && el.dataset.launch !== String(d.launch);
+        if (selection.item === 'trial') {
+          el.closest('.pktrial').querySelectorAll('.pktprice span[data-rm], [data-pay-price]').forEach(function (label) {
+            label.dataset.rm = prices.MYR;
+            label.dataset.usd = prices.USD;
+            label.textContent = prices[currency];
+          });
+        } else {
+          el.dispatchEvent(new CustomEvent('checkoutpricechange', { bubbles: true, detail: { MYR: prices.MYR, USD: prices.USD, launch: d.launch } }));
+        }
+        if (!priceChanged && !benefitsChanged) { location.href = d.url; return; }
+        el.previousElementSibling.textContent = (priceChanged ? 'The price has changed to ' + prices.MYR + ' (' + prices.USD + ').' : 'The launch benefits have changed.') + ' Press Pay again to continue.';
+        release();
+      })
       .catch(fallback);
   });
 
