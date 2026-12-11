@@ -96,6 +96,13 @@
     var story = root.querySelector('.story'), pin = root.querySelector('.pin');
     var box = root.querySelector('.scene'), anchor = root.querySelector('[data-anchor]');
     var renderer, api, frameId = 0, visible = false, loading = false, failed = false;
+    // Keep expanded copy steady if the reader has already scrolled to it.
+    var staticCopy = root.querySelector('.steps') || root.querySelector('.clist li');
+    function readingStory() {
+      return window.scrollY > 0 && story.getBoundingClientRect().bottom > 0 &&
+        staticCopy.getBoundingClientRect().top < innerHeight;
+    }
+    var readingStill = d.documentElement.classList.contains('xb-pin') && readingStory();
     var pinned = false;
     var progress = 0, elapsed = 0, last = 0;
     var mouse = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -132,7 +139,7 @@
     }
 
     function sync() {
-      var active = visible && !d.hidden && !mqRM.matches && !paused && !failed;
+      var active = visible && !readingStill && !d.hidden && !mqRM.matches && !paused && !failed;
       if (!active) {
         cancelAnimationFrame(frameId);
         frameId = 0;
@@ -164,7 +171,10 @@
     }
 
     function layout() {
-      pinned = d.documentElement.classList.contains('xb-pin');
+      var desktop = d.documentElement.classList.contains('xb-pin');
+      readingStill = readingStill && desktop && readingStory();
+      root.classList.toggle('xb-scroll-ready', !readingStill);
+      pinned = desktop && !readingStill;
       if (mqRM.matches || paused || failed) root.classList.remove('xb-ready');
       opts.dom(pinned ? scrollProgress() : null, pin);
       sizeScene();
@@ -172,7 +182,10 @@
     }
 
     // Scroll drives the words even when the 3D library is still downloading.
-    addEventListener('scroll', function () { if (pinned) opts.dom(scrollProgress(), pin); }, { passive: true });
+    addEventListener('scroll', function () {
+      if (readingStill && !readingStory()) layout();
+      else if (pinned) opts.dom(scrollProgress(), pin);
+    }, { passive: true });
     addEventListener('resize', layout);
     d.addEventListener('xb-layout', layout);
     pin.addEventListener('pointermove', function (e) {
@@ -185,7 +198,6 @@
       visible = entries[0].isIntersecting;
       sync();
     }).observe(box);
-    layout();
   }
 
 /* Concept 1: the bastion tower.
@@ -553,5 +565,7 @@
   });
 })();
 
+  // Both scroll handlers are installed. Measure the animated layout at the current scroll position.
   d.documentElement.setAttribute('data-xb-interactive', '');
+  d.dispatchEvent(new Event('xb-layout'));
 })();

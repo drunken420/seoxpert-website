@@ -229,9 +229,9 @@ const bastionWording = [
   /\bunhackable\b/i, /\b100\s*%\s*secure\b/i,
   /\b(?:guaranteed(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+(?:security|secure|safety|safe|protection|protected)|(?:security|secure|safety|safe|protection|protected)(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+guaranteed)\b/i,
   /\bmilitary[-\u2010-\u2014\s]grade\b/i,
-  /\bno one else does this\b/i, /\bcloaking\b/i,
+  /\bno one else does this\b/i,
 ];
-const scopedBastionWording = [/\bguaranteed\b/i, /\bthe best\b/i, /\bencrypted\b/i, /\bencryption\b/i];
+const scopedBastionWording = [/\bcloaking\b/i, /\bguaranteed\b/i, /\bthe best\b/i, /\bencrypted\b/i, /\bencryption\b/i];
 // Marked sections can contain other elements of the same type. Match their closing tag.
 function* bastionSections(html) {
   let name, start, depth = 0;
@@ -274,7 +274,7 @@ function bastionProblems(file, html) {
   const scoped = onBastion ? words : [...bastionSections(html)].map(bastionCopy).join('\n');
   const matches = (rules, text) => rules.map(rule => text.match(rule)?.[0]).filter(Boolean);
   return [...matches(bastionWording, words), ...matches(scopedBastionWording, scoped),
-    ...matches([/XpertBastion\s*®|®\s*XpertBastion/i, /\bBastion\b/], words)];
+    ...matches([/XpertBastion\s*®|®\s*XpertBastion/i, /\bBastion\b/i], words)];
 }
 for (const [file, html, rejected] of [
   ['index.html', '<section data-xb><section>This is the <b>best</b> protection</section></section>', true],
@@ -285,6 +285,10 @@ for (const [file, html, rejected] of [
   ['website-security/index.html', '<p>Peace of mind, guaranteed.</p>', true],
   ['index.html', '<p>XpertBastion&reg;</p>', true],
   ['index.html', '<p>Bas<b>tion</b></p>', true],
+  ['blog/guide/index.html', '<section data-xb>XpertBastion</section><p>Avoid cloaking.</p>', false],
+  ['website-security/index.html', '<p>Cloaking</p>', true],
+  ['index.html', '<section data-xb><p>Cloaking</p></section>', true],
+  ['index.html', '<p>BASTION</p>', true],
   ['index.html', '<a class="Bastion" href="/Bastion.js">XpertBastion™</a>', false],
 ]) {
   if (!!bastionProblems(file, html).length !== rejected) fail(file, 'XpertBastion wording self-test: ' + html);
