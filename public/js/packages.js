@@ -35,14 +35,27 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
-  function refreshExpiredPicker() {
-    if (!box || !box.dataset.offerEnds || Date.now() < new Date(box.dataset.offerEnds + 'T00:00:00+08:00').getTime() + 864e5) return;
-    delete box.dataset.offerEnds;
-    all('.pkpick button[data-rm-n]', box).forEach(function (b) { ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (a) { var v = b.getAttribute('data-' + a + '-n'); if (!v) return; b.setAttribute('data-' + a, v); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.setAttribute('data-' + a, v); }); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.textContent = sp.getAttribute('data-' + key()); });
-    all('.pkn', box).forEach(function (el) { el.remove(); });
-    all('.pkpick button[data-free]', box).forEach(function (b) { b.removeAttribute('data-free'); }); // the summary's "Launch offer" row ends with the offer
+  var quotedLaunch, renderedLaunch;
+  function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
+  function refreshPickerPrices() {
+    var live = quotedLaunch;
+    if (live === undefined) {
+      var ends = box.dataset.offerEnds;
+      live = !!ends && Date.now() < new Date(ends + 'T00:00:00+08:00').getTime() + 864e5;
+    }
+    if (live === renderedLaunch) return;
+    renderedLaunch = live;
+    all('.pkpick button[data-rm-n]', box).forEach(function (button) {
+      var launchPrice = live && (!button.dataset.kw || !!box.dataset.offerRank);
+      var label = pickerPrice(button);
+      ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (attr) {
+        var value = button.getAttribute('data-' + attr + (launchPrice ? '' : '-n'));
+        if (value) label.setAttribute('data-' + attr, value);
+      });
+      label.textContent = label.getAttribute('data-' + key() + (bill === 'year' && button.dataset.kw ? '-y' : ''));
+      button.querySelector('.pkn').hidden = !launchPrice;
+    });
   }
-  refreshExpiredPicker();
   // The biggest care plan a website size can take: the same position, and the biggest website (Growth) takes every plan.
   function capFor(i) {
     var build = box.querySelector('[data-pick-set="build"] button[data-i="' + i + '"]');
@@ -53,6 +66,7 @@
   function plain(h) { return h.replace(/<[^>]+>/g, ''); }
   function draw() {
     if (!box) return;
+    refreshPickerPrices();
     /* a care plan can be as big as the website, not bigger: Starter takes Basic, Business takes Basic or Plus, Growth takes any (Pro or Elite too) */
     var cap = capFor(sel.build);
     if (sel.care > cap) sel.care = cap;
@@ -60,18 +74,18 @@
     ['build', 'care'].forEach(function (set) { all('[data-pick-set="' + set + '"] button', box).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.i === sel[set])); }); });
     var b = chosen('build'), c = sel.care < 0 ? null : chosen('care'), k = key();
     var yr = bill === 'year', per = yr ? 'a year' : 'a month';
-    var bp = b.dataset[k], cp = c ? c.dataset[(yr ? k + 'Y' : k)] : '';
+    var bp = pickerPrice(b).dataset[k], cp = c ? pickerPrice(c).dataset[yr ? k + 'Y' : k] : '';
     sum('bn').textContent = b.dataset.name; sum('bp').innerHTML = bp;
-    var ends = box.dataset.offerEnds, live = ends && Date.now() < new Date(ends + 'T00:00:00+08:00').getTime() + 864e5, lt = sum('later');
-    if (lt) { lt.hidden = !live; if (live) lt.innerHTML = 'Launch prices until ' + box.dataset.offerText + '.' + (c && box.dataset.offerRank ? ' ' + box.dataset.offerRank : '') + ' From 1 February 2027: ' + b.dataset[k + 'N'] + (c && c.dataset[(yr ? k + 'YN' : k + 'N')] ? ' and ' + c.dataset[(yr ? k + 'YN' : k + 'N')] + ' ' + per : '') + '.'; }
+    var live = renderedLaunch, lt = sum('later');
+    if (lt) { lt.hidden = !live; if (live) lt.innerHTML = 'Launch prices until ' + box.dataset.offerText + '.' + (c && box.dataset.offerRank ? ' ' + box.dataset.offerRank : '') + ' From 1 February 2027: ' + b.dataset[k + 'N'] + (c && box.dataset.offerRank && c.dataset[(yr ? k + 'YN' : k + 'N')] ? ' and ' + c.dataset[(yr ? k + 'YN' : k + 'N')] + ' ' + per : '') + '.'; }
     sum('cn').innerHTML = c ? c.dataset.name + (c.dataset.kw ? '<em class="pksumkw">' + c.dataset.kw + ' target keywords</em>' : '') : 'No SEO plan'; /* keywords = the main difference (Suhen 2026-11-16) */ sum('cp').innerHTML = c ? cp + ' <small>' + per + '</small>' : (cur === 'USD' ? '$0' : 'RM0');
-    var rows = (b.dataset.free ? ['<b>Launch offer:</b> ' + b.dataset.free] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(b.dataset.id === 'landing' ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
+    var rows = (live ? ['<b>Launch offer:</b> ' + (b.dataset.free || box.dataset.hosting)] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(b.dataset.id === 'landing' ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
     // How it is paid (Suhen 2026-11-20: "its a subscription not a one time payment"): the website once, XpertRank renews until cancelled.
     var tm = sum('terms');
     if (tm) {
       // A build with free launch-offer months ("option A", Suhen 2026-11-20): the free months come first, and the subscription only
       // starts if the client chooses to continue, so say that plainly instead of "a subscription that starts after launch".
-      var optIn = c && b.dataset.free;
+      var optIn = c && live && b.dataset.free;
       var subLine = !c ? '' : optIn
         ? '<b>' + c.dataset.name + '</b>: your free launch-offer months of XpertRank come first. If you choose to continue, it is ' + cp + ' ' + per + ' and renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
         : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
@@ -84,6 +98,7 @@
     var pay = sum('pay');
     if (pay) {
       pay.dataset.pay = b.dataset.id;
+      pay.dataset.launch = String(live);
       delete pay.dataset.bill;
       pay.previousElementSibling.textContent = '';
       pay.innerHTML = 'Pay <span data-pay-price>' + bp + '</span> and start';
@@ -94,12 +109,13 @@
   }
   if (box) {
     box.addEventListener('checkoutpricechange', function (event) {
-      refreshExpiredPicker();
-      var build = chosen('build'), prices = event.detail;
-      var label = build.querySelector(':scope > span[data-rm]');
-      build.dataset.rm = label.dataset.rm = prices.MYR;
-      build.dataset.usd = label.dataset.usd = prices.USD;
-      label.textContent = build.dataset[key()];
+      var quote = event.detail;
+      quotedLaunch = quote.launch;
+      refreshPickerPrices();
+      var label = pickerPrice(chosen('build'));
+      label.dataset.rm = quote.MYR;
+      label.dataset.usd = quote.USD;
+      label.textContent = label.dataset[key()];
       draw();
     });
     box.hidden = false;

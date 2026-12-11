@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
 import { build } from '../src/data/packages.ts';
@@ -397,7 +398,6 @@ function browser({ hash = '', oldCode = '', checkoutResponse = () => ({ ok: true
   picker.dataset.pay = 'plus';
   picker.dataset.bill = 'year';
   picker.previousElementSibling = element();
-  picker.dispatchEvent = () => {};
   trial.previousElementSibling = element();
   page.documentElement = element();
   page.createElement = element;
@@ -607,6 +607,7 @@ test('delayed creation keeps the price and expiry chosen one second inside 24 ho
     assert.equal(Number(call.body.get(amountField)), 13900);
     assert.equal(Number(call.body.get('expires_at')), cutoff / 1000);
   }
+  assert.equal(quote.launch, true);
   assert.equal(quote.amount, 13900);
   assert.equal(quote.currency, 'USD');
 });
@@ -639,6 +640,109 @@ test('paid retired trial emails preserve credit in text and HTML', () => {
     }
   }
 });
+
+// Run inside Chrome on the built Packages markup, with the production click and quote handlers.
+async function exerciseCheckout({ cur, launch, scenario, quote }) {
+  const find = (s) => document.querySelector(s);
+  const equal = (actual, expected, label) => {
+    if (actual !== expected) throw new Error(label + ': expected ' + expected + ', got ' + actual);
+  };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  const tickCurrency = c => find('[data-pk-cur] [data-c="' + c + '"]').click();
+  tickCurrency(cur);
+  const box = find('#planpicker');
+  const pass = scenario === 'pass';
+  const pay = pass ? find('.pktrial [data-pay]') : box.querySelector('[data-sum="pay"]');
+  const currentPrice = () => pay.querySelector('[data-pay-price]').textContent;
+  const before = currentPrice();
+  const expected = (cur === 'USD' ? 'US$' : 'RM') + (quote.amount / 100).toLocaleString('en-US');
+  equal(before !== expected, true, 'fixture starts at a different price');
+  const requests = [];
+  let reply;
+  window.fetch = (path, options) => {
+    equal(path, '/api/checkout', 'checkout route');
+    requests.push(JSON.parse(options.body));
+    const response = { ...quote, url: '#checkout-' + requests.length };
+    return new Promise(resolve => { reply = () => resolve({ json: async () => response }); });
+  };
+  const visits = [];
+  window.addEventListener('hashchange', e => visits.push(new URL(e.newURL).hash));
+  pay.click();
+  equal(requests[0].cur, cur, 'currency sent');
+  equal(requests[0].item, pass ? 'trial' : 'business', 'item sent');
+  if (scenario === 'pending item' || scenario === 'pending currency') {
+    if (scenario === 'pending item') {
+      box.querySelector('[data-id="starter"]').click();
+      box.querySelector('[data-id="business"]').click();
+    } else {
+      tickCurrency(cur === 'USD' ? 'RM' : 'USD');
+      tickCurrency(cur);
+    }
+    reply();
+    await settle();
+    equal(currentPrice(), before, 'old response discarded after switching away and back');
+    equal(pay.previousElementSibling.textContent, '', 'no stale notice');
+    equal(location.hash, '', 'no stale navigation');
+    equal(pay.hasAttribute('aria-busy'), false, 'pay available for current selection');
+    return;
+  }
+  reply();
+  await settle();
+  equal(currentPrice(), expected, 'first click updates pay price');
+  equal(location.hash, '', 'first click stays on page');
+  equal(pay.previousElementSibling.textContent.includes('Press Pay again'), true, 'price notice');
+  equal(pay.hasAttribute('aria-busy'), false, 'pay enabled');
+  if (pass) {
+    const labels = pay.closest('.pktrial').querySelectorAll('.pktprice span, [data-pay-price]');
+    equal(labels.length, 2, 'heading and Pay both show the pass price');
+    for (const price of labels) {
+      equal(price.textContent, expected, 'pass price in this box');
+      equal(price.dataset.rm, 'RM30', 'pass MYR');
+      equal(price.dataset.usd, 'US$6', 'pass USD');
+    }
+  } else {
+    equal(box.querySelector('[data-sum="bp"]').textContent, expected, 'summary price');
+    const build = box.querySelector('[data-id="business"]');
+    equal(build.querySelector(':scope > span').textContent, expected, 'build button price');
+    equal(!box.querySelector('[data-sum="later"]').hidden, launch, 'launch note');
+    equal(build.querySelector('.pkn')?.checkVisibility() ?? false, launch, 'later price on build choice');
+    const benefits = box.querySelector('[data-sum="list"]').textContent;
+    equal(benefits.includes('6 months of free high speed cloud hosting'), launch, 'hosting months');
+    equal(benefits.includes('2 months of XpertRank Basic free'), launch, 'free XpertRank months');
+    equal(box.querySelector('[data-sum="terms"]').textContent.includes('free launch-offer months'), launch, 'billing terms');
+  }
+  pay.click();
+  pay.click(); // Repeated input while the confirmation is pending must share the second request.
+  equal(requests.length, 2, 'one request for the second click');
+  reply();
+  await settle();
+  await settle();
+  equal(visits.join(','), '#checkout-2', 'exactly one checkout navigation');
+}
+
+// Match the other browser checks: standard installs, CHROME_PATH and Playwright's Chromium cache.
+const browserCache = join(homedir(), process.platform === 'win32' ? 'AppData/Local/ms-playwright' : '.cache/ms-playwright');
+const chrome = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  ...(existsSync(browserCache) ? globSync('chromium-*/chrome-{win,win64,linux,linux64}/chrome{,.exe}', { cwd: browserCache }).map(p => join(browserCache, p)) : []),
+].find(p => p && existsSync(p));
+const browserOptions = { skip: !chrome && !process.env.CI && 'Set CHROME_PATH to run checkout browser checks' };
+
+function checkInChrome(dir, html, at, options) {
+  assert.ok(chrome, 'Set CHROME_PATH to run the browser checkout test');
+  const fixturePath = join(dir, 'picker-test.html');
+  const scripts = ['packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
+  const body = html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'"><body>' +
+    body + '<script>Date.now = () => ' + at + '; sessionStorage.setItem("sx-payon","1");</script>' +
+    scripts.map(s => '<script>' + s + '</script>').join('') +
+    '<script>(' + exerciseCheckout + ')(' + JSON.stringify(options) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
+  const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking',
+    '--user-data-dir=' + join(dir, 'chrome'), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+    '--virtual-time-budget=2000', '--dump-dom', pathToFileURL(fixturePath).href],
+    { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
+  assert.equal(output.match(/<body>([^<]*)<\/body>/)?.[1], 'PASS');
+}
 
 test('built landing card, MYR Offer and checkout agree across the February switch', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'seoxpert-feb-'));
@@ -676,20 +780,22 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       assert.equal(Number(body.get(amountField)), expected * 100);
     }
     assert.match(card, /data-pick="build:landing"/);
-    if (at < cutoff) {
-      // Keep the built launch price on screen while the real checkout handler crosses midnight.
-      const b = browser({ checkoutResponse: selection => f.checkoutResponse(selection) });
-      b.picker.dataset.pay = 'landing';
-      b.picker.querySelector('[data-pay-price]').textContent = price[2];
-      t.mock.timers.setTime(cutoff + 1);
-      b.pay(b.picker);
-      await b.flush();
-      assert.equal(b.location.href, undefined, 'first click stays on the guide price selection');
-      assert.equal(b.picker.previousElementSibling.textContent, 'The price has changed to RM799 (US$179). Press Pay again to continue.');
-      assert.equal(b.picker.querySelector('[data-pay-price]').textContent, 'RM799');
-      b.pay(b.picker);
-      await b.flush();
-      assert.equal(b.location.href, checkoutUrl);
+    // Put the checkout server on the opposite side of the cutoff from the page and device.
+    const serverLaunch = at >= cutoff;
+    t.mock.timers.setTime(serverLaunch ? cutoff - 1 : cutoff);
+    for (const cur of ['RM', 'USD']) {
+      const quote = await f.checkoutResponse({ item: 'business', cur });
+      assert.equal(quote.launch, serverLaunch);
+      await t.test(cur + ' quote switches launch benefits ' + (serverLaunch ? 'on' : 'off'), browserOptions, () => {
+        checkInChrome(dir, html, at, { cur, launch: serverLaunch, scenario: 'build', quote });
+      });
+      if (serverLaunch) continue;
+      const prices = { MYR: 3000, USD: 600 };
+      for (const scenario of ['pass', 'pending item', 'pending currency']) {
+        await t.test(cur + ' ' + scenario, browserOptions, () => checkInChrome(dir, html, at, {
+          cur, scenario, quote: scenario === 'pass' ? { ...quote, prices, amount: prices[quote.currency], launch: false } : quote,
+        }));
+      }
     }
   }
 });

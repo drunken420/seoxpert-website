@@ -35,14 +35,14 @@ export function item(id, cur, nowMs = Date.now()) {
     const prices = { MYR: rm * 100, USD: usd * 100 };
     return { amount: prices[currency], currency, prices };
   }
-  if (id === 'trial') return { kind: 'trial', pid: trial.product, name: trial.name, text: trial.short, ...quote(trial.rm, trial.usd), mode: 'payment' };
+  if (id === 'trial') return { kind: 'trial', launch: false, pid: trial.product, name: trial.name, text: trial.short, ...quote(trial.rm, trial.usd), mode: 'payment' };
   const b = build.tiers.find((t) => t.id === id);
   if (!b || BUILD_PAY !== 'full') return null;
   const launch = offerOn(new Date(nowMs));
   const nowSec = Math.floor(nowMs / 1000);
   // Allow a minute for transport or a product retry above Stripe's 30-minute minimum.
   const expiresAt = launch ? Math.min(nowSec + 86400, Math.max(offerCutoff / 1000, nowSec + 1860)) : undefined;
-  return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, ...quote(launch ? b.rm : b.rmNew, launch ? b.usd : b.usdNew), mode: 'payment', expiresAt };
+  return { kind: 'build', launch, pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, ...quote(launch ? b.rm : b.rmNew, launch ? b.usd : b.usdNew), mode: 'payment', expiresAt };
 }
 
 /** The line Stripe shows above its pay button for the pass or a prepaid build. */
@@ -144,7 +144,7 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
     }
     const s = await r.json().catch(() => ({}));
     if (r.ok && s?.url) {
-      return { ok: true, url: s.url, amount: it.amount, currency: it.currency, prices: it.prices };
+      return { ok: true, url: s.url, amount: it.amount, currency: it.currency, prices: it.prices, launch: it.launch };
     } else {
       const message = s?.error?.message;
       // Stripe can echo credentials in an error, including part of an invalid key.

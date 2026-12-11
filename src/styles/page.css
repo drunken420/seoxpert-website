@@ -488,6 +488,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .pkwas{margin:8px 0 2px;font-size:13.5px;font-weight:600;color:var(--soft)}
 .pkwas s{color:var(--mute);text-decoration-thickness:2px;text-decoration-color:rgba(123,24,193,.55)}
 .pkcard:is(:hover,.hot:not(.pkcards:hover *)) .pkwas{color:#e6d6fa}.pkcard:is(:hover,.hot:not(.pkcards:hover *)) .pkwas s{color:#cbbbe2;text-decoration-color:#d9b8ff}
+.pkpick .pkn[hidden]{display:none}
 .pkpick .pkn{display:block;font-style:normal;font-size:12.5px;font-weight:600;opacity:.8;margin:6px 0 4px}
 .pkpick .pkn s{text-decoration-thickness:2px}
 .pklater{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:13.5px;color:#cbbbe2;line-height:1.55}.pklater s{color:#fff;text-decoration-color:#d9b8ff;text-decoration-thickness:2px}

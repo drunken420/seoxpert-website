@@ -14,6 +14,8 @@
   var disclosures = new Map();
   var codeRequest;
   var checkoutBusy = false;
+  var currencyVersion = 0;
+  if (window.sxCur) window.sxCur.on(function () { currencyVersion++; });
 
   function eligible(item) { return item === 'trial'; }
 
@@ -167,6 +169,7 @@
     e.preventDefault();
     if (codeRequest || checkoutBusy || el.getAttribute('aria-busy') === 'true') return;
     var selection = payment(el);
+    var requestedCurrencyVersion = currencyVersion;
     checkoutBusy = true;
     var price = el.querySelector('[data-pay-price]');
     var shown = price && price.textContent.trim();
@@ -180,25 +183,36 @@
       el.classList.remove('busy');
       checkoutBusy = false;
     }
-    function fallback() { release(); location.href = el.getAttribute('href') || '/contact/'; }
+    function stillSelected() {
+      var current = payment(el);
+      return current.item === selection.item && current.cur === selection.cur && currencyVersion === requestedCurrencyVersion &&
+        el.querySelector('[data-pay-price]') === price;
+    }
+    function fallback() {
+      var current = stillSelected();
+      release();
+      if (current) location.href = el.getAttribute('href') || '/contact/';
+    }
     post('/api/checkout', selection)
       .then(function (d) {
-        var current = payment(el);
-        if (current.item !== selection.item || current.cur !== selection.cur) { release(); return; }
+        if (!stillSelected()) { release(); return; }
         if (!d || !d.ok || !d.url || d.currency !== currency || !d.prices ||
             !Number.isSafeInteger(d.prices.MYR) || !Number.isSafeInteger(d.prices.USD) ||
-            d.amount !== d.prices[currency] || !price) { fallback(); return; }
+            d.amount !== d.prices[currency] || typeof d.launch !== 'boolean' || !price) { fallback(); return; }
         var prices = { MYR: money(d.prices.MYR, 'MYR'), USD: money(d.prices.USD, 'USD') };
-        if (shown === prices[currency]) { location.href = d.url; return; }
-
-        price.textContent = prices[currency];
+        var priceChanged = shown !== prices[currency];
+        var benefitsChanged = selection.item !== 'trial' && el.dataset.launch !== String(d.launch);
         if (selection.item === 'trial') {
-          price.dataset.rm = prices.MYR;
-          price.dataset.usd = prices.USD;
+          el.closest('.pktrial').querySelectorAll('.pktprice span[data-rm], [data-pay-price]').forEach(function (label) {
+            label.dataset.rm = prices.MYR;
+            label.dataset.usd = prices.USD;
+            label.textContent = prices[currency];
+          });
         } else {
-          el.dispatchEvent(new CustomEvent('checkoutpricechange', { bubbles: true, detail: prices }));
+          el.dispatchEvent(new CustomEvent('checkoutpricechange', { bubbles: true, detail: { MYR: prices.MYR, USD: prices.USD, launch: d.launch } }));
         }
-        el.previousElementSibling.textContent = 'The price has changed to ' + prices.MYR + ' (' + prices.USD + '). Press Pay again to continue.';
+        if (!priceChanged && !benefitsChanged) { location.href = d.url; return; }
+        el.previousElementSibling.textContent = (priceChanged ? 'The price has changed to ' + prices.MYR + ' (' + prices.USD + ').' : 'The launch benefits have changed.') + ' Press Pay again to continue.';
         release();
       })
       .catch(fallback);
