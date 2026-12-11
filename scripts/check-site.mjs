@@ -26,6 +26,13 @@ const productClaims = [
   /\bevery plan has every tool[^.!?]{0,80}\bCSV downloads\b/i,
   /\bhow strong each (?:back)?link is\b/i,
   /\bXpertInsight (?:has no|does not (?:have|offer) a) (?:standalone |stand-alone )?trial\b/i,
+  // Suhen 2026-12-11 (card): the XpertForesight discount is for "Any site we built, even without a plan", from the second payment.
+  /\bwith a paid XpertInsight or XpertRank plan can add XpertForesight at a discount\b/i,
+  /\bXpertForesight has a discount for XpertInsight clients\b/i,
+  /\bsame email address has a paid XpertInsight plan\b/i,
+  /\bthe XpertForesight discount for XpertInsight clients\b/i,
+  /\bpublic XpertForesight sign-up page, (?:that discount starts|you get the 20%) from your next payment\b/i,
+  /\bwhile signed in, (?:the discount applies|you get the 20%) from your first payment\b/i,
 ];
 function checkProductClaims(file, copy) {
   const words = decodeHTML(copy.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
