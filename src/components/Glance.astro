@@ -4,8 +4,8 @@
 import pictures from '../data/pictures.json';
 import { posts, postUrl } from '../data/blog';
 // guides = slugs of blog guides to link under the picture
-interface Props { page: keyof typeof pictures; tint?: boolean; guides?: string[] }
-const { page, tint = false, guides = [] } = Astro.props;
+interface Props { page: keyof typeof pictures; tint?: boolean; note?: string; guides?: string[] }
+const { page, tint = false, note, guides = [] } = Astro.props;
 const read = guides.map((g) => posts.find((x) => x.slug === g)).filter(Boolean);
 const p = pictures[page];
 ---
@@ -15,7 +15,7 @@ const p = pictures[page];
   <div class="ggrid">
     <figure class="pfig rv">
       <img src={`/img/${p.file}.webp`} srcset={`/img/${p.file}-640.webp 640w, /img/${p.file}-900.webp 900w, /img/${p.file}.webp 1200w`} sizes="(max-width: 1000px) 100vw, 800px" width="1200" height="630" alt={p.alt} loading="lazy" decoding="async">
-      <figcaption>{p.alt}</figcaption>
+      <figcaption>{p.alt}{note && ' ' + note}</figcaption>
     </figure>
     {read.length > 0 && <aside class="gread rv" aria-label="Read next">
       <b>Read next</b>

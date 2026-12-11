@@ -224,9 +224,86 @@ function htmlPhoneProblems(html) {
     if (Boolean(scanPhoneNumbers(values).length) !== rejected) fail('phone guard fixtures', label + ' should ' + (rejected ? 'fail' : 'pass'));
   }
 }
+// Read the words a visitor sees, including phrases split across inline tags.
+const bastionWording = [
+  /\bunhackable\b/i, /\b100\s*%\s*secure\b/i,
+  /\b(?:guaranteed(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+(?:security|secure|safety|safe|protection|protected)|(?:security|secure|safety|safe|protection|protected)(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+guaranteed)\b/i,
+  /\bmilitary[-\u2010-\u2014\s]grade\b/i,
+  /\bno one else does this\b/i, /\bcloaking\b/i,
+];
+const scopedBastionWording = [/\bguaranteed\b/i, /\bthe best\b/i, /\bencrypted\b/i, /\bencryption\b/i];
+// Marked sections can contain other elements of the same type. Match their closing tag.
+function* bastionSections(html) {
+  let name, start, depth = 0;
+  for (const tag of html.matchAll(htmlTags)) {
+    const [, , , , closing, element, attrs] = tag;
+    if (!element) continue;
+    if (!depth && !closing && [...attrs.matchAll(attribute)].some(([, key]) => key === 'data-xb')) {
+      name = element;
+      start = tag.index;
+      depth = 1;
+    } else if (depth && element === name) {
+      depth += closing ? -1 : 1;
+      if (!depth) yield html.slice(start, tag.index + tag[0].length);
+    }
+  }
+}
+function bastionCopy(html) {
+  const visible = decodeHTML(html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<\/?(?:div|p|li|h[1-6]|br|section|article)\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
+  const copy = [visible];
+  for (const tag of html.matchAll(htmlTags)) {
+    const [, rawTag, rawAttrs, body, closing, name, tagAttrs] = tag;
+    if (closing || (!rawTag && !name)) continue;
+    const attrs = Object.fromEntries([...((rawAttrs ?? tagAttrs).matchAll(attribute))].map(([, key, a, b, c]) =>
+      [key.toLowerCase(), decodeHTMLAttribute(a ?? b ?? c ?? '')]));
+    copy.push(attrs.alt, attrs.title, attrs['aria-label']);
+    if (name === 'meta' && !/^https?:/i.test(attrs.content)) copy.push(attrs.content);
+    if (rawTag === 'script' && attrs.type === 'application/ld+json') {
+      JSON.parse(body, (key, value) => {
+        if (typeof value === 'string' && !/^https?:/i.test(value)) copy.push(value);
+        return value;
+      });
+    }
+  }
+  return copy.filter(Boolean).join('\n').replace(/[^\S\n]+/g, ' ');
+}
+function bastionProblems(file, html) {
+  const words = bastionCopy(html);
+  const onBastion = /(?:^|[\\/])website-security[\\/]/.test(String(file));
+  const scoped = onBastion ? words : [...bastionSections(html)].map(bastionCopy).join('\n');
+  const matches = (rules, text) => rules.map(rule => text.match(rule)?.[0]).filter(Boolean);
+  return [...matches(bastionWording, words), ...matches(scopedBastionWording, scoped),
+    ...matches([/XpertBastion\s*®|®\s*XpertBastion/i, /\bBastion\b/], words)];
+}
+for (const [file, html, rejected] of [
+  ['index.html', '<section data-xb><section>This is the <b>best</b> protection</section></section>', true],
+  ['blog/guide/index.html', '<p>The best websites have one main job</p>', false],
+  ['index.html', '<section data-xb>Website security</section><p>Encryption</p>', false],
+  ['index.html', '<a data-xb>Encrypted</a>', true],
+  ['website-security/index.html', '<p>Encryption</p>', true],
+  ['website-security/index.html', '<p>Peace of mind, guaranteed.</p>', true],
+  ['index.html', '<p>XpertBastion&reg;</p>', true],
+  ['index.html', '<p>Bas<b>tion</b></p>', true],
+  ['index.html', '<a class="Bastion" href="/Bastion.js">XpertBastion™</a>', false],
+]) {
+  if (!!bastionProblems(file, html).length !== rejected) fail(file, 'XpertBastion wording self-test: ' + html);
+}
+function checkBastion(file, html) {
+  for (const word of bastionProblems(file, html)) fail(file, 'banned XpertBastion wording: ' + word);
+  const menus = [
+    ['Services menu', html.match(/<div\b[^>]*id="mdrop"[^>]*>([\s\S]*?)<div class="mfoot"/)?.[1]],
+    ['phone menu', html.match(/<nav\b[^>]*id="mmenu"[^>]*>([\s\S]*?)<\/nav>/)?.[1]],
+    ['footer', html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]],
+  ];
+  for (const [name, markup] of menus) {
+    if (!/<a\b[^>]*\shref="\/website-security\/"/.test(markup || '')) fail(file, 'missing XpertBastion link in ' + name);
+  }
+}
 for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  checkBastion(p, html);
   checkProductClaims(p, text);
   for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     checkProductClaims(p, data);

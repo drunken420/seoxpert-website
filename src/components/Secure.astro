@@ -35,15 +35,13 @@ const right = (y: number) => `M${CX + W} ${y}L${CX} ${y + H}V${y + H + T}L${CX +
 const ys = [292, 236, 180, 124]; // layers 4, 3, 2, 1
 const webY = 62;
 ---
-<section id={id} class:list={['secz band', light ? 'solid' : 'dark']}><div class="wrap">
+<section data-xb id={id} class:list={['secz band', light ? 'solid' : 'dark']}><div class="wrap">
   <div class="secgrid">
     <div class="sectext">
-      <span class="eyebrow rv">Secure by design</span>
-      {compact
-        ? <h2 class="rv">Built secure, layer by layer.</h2>
-        : <h2 class="rv">Secure by design, one layer at a time.</h2>}
+      <span class="eyebrow rv">XpertBastion™</span>
+      <h2 class="rv">Security engineered into every build.</h2>
       <p class="sub rv">Every XpertForge website is custom engineered and designed page by page, and no two are the same. When we build and manage it with XpertRank, each page is built into a secure static file with no database and no admin login, then sent over HTTPS from a global cloud network with built-in DDoS protection. There is very little to attack, four layers guard the rest, and every page is SEO and LLM (AI search) optimised from day one.</p>
-      {compact && <a class="btn rv" href="/website-development/#secure" data-track="secure-more">See how we secure every website</a>}
+      <a class="btn rv" href="/website-security/" data-track="secure-more" aria-label="XpertBastion website security">XpertBastion™<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
 
     <figure class="secfig rv" aria-hidden="true">

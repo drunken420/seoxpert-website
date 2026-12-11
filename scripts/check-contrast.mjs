@@ -16,7 +16,7 @@ import { spawn } from 'node:child_process';
 
 const dist = 'dist';
 // The lightest point of each dark surface (site.css .dark: the radial glow rgba(176,108,255,.22) over #3d0a66; page.css .pshort ends at #3d0a66).
-const SURFACES = { '.dark': [86, 31, 136], '.pshort': [61, 10, 102] };
+const SURFACES = { '.dark': [86, 31, 136], '.pshort': [61, 10, 102], '.xb-pin .slist li.on': [143, 43, 217], '.xb-pin .clist li.on': [143, 43, 217] };
 
 function findChrome() {
   const list = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -99,15 +99,43 @@ const probe = (surfaces) => {
 };
 
 let errors = 0;
+async function checkSurfaces(page, surfaces) {
+  const r = await send('Runtime.evaluate', { expression: `(${probe})(${JSON.stringify(surfaces)})`, returnByValue: true });
+  const bad = r.result?.result?.value;
+  if (!Array.isArray(bad)) { errors++; console.log(`FAIL ${page}: contrast check could not run (${JSON.stringify(r.result?.exceptionDetails?.text || r.result)})`); return; }
+  for (const b of bad) { errors++; console.log(`FAIL ${page}: low contrast on a dark band ${b.ratio}:1 (want ${b.need}:1) ${b.el} "${b.text}" ${b.color}`); }
+}
 for (const p of pages) {
   events.length = 0;
   await send('Page.navigate', { url: base + p });
   for (let i = 0; i < 100 && !events.includes('Page.loadEventFired'); i++) await sleep(50);
   await sleep(150);
-  const r = await send('Runtime.evaluate', { expression: `(${probe})(${JSON.stringify(SURFACES)})`, returnByValue: true });
-  const bad = r.result?.result?.value;
-  if (!Array.isArray(bad)) { errors++; console.log(`FAIL ${p}: contrast check could not run (${JSON.stringify(r.result?.exceptionDetails?.text || r.result)})`); continue; }
-  for (const b of bad) { errors++; console.log(`FAIL ${p}: low contrast on a dark band ${b.ratio}:1 (want ${b.need}:1) ${b.el} "${b.text}" ${b.color}`); }
+  // Measure the actual foreground colours against the lightest active-card gradient
+  // with motion disabled, just as the main sweep measures each named dark surface.
+  if (p === '/website-security/') {
+    // Reduced motion leaves all twelve cards visible on their light surfaces.
+    const stacked = await send('Runtime.evaluate', { expression: "!document.documentElement.classList.contains('xb-pin') && [...document.querySelectorAll('.slist .d p, .clist p')].filter(el => el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility === 'visible').length === 12", returnByValue: true });
+    if (!stacked.result?.result?.value) { errors++; console.log('FAIL XpertBastion: stacked card text unavailable'); }
+    await checkSurfaces(p + ' (stacked)', { ...SURFACES, '.slist li': [249, 244, 253], '.clist li': [249, 244, 253] });
+    const active = await send('Runtime.evaluate', { expression: `(() => {
+      document.documentElement.classList.add('xb-pin');
+      const cards = [...document.querySelectorAll('.xb-story')].map(story => {
+        const steps = story.querySelector('.steps');
+        if (steps) { steps.style.visibility = 'visible'; steps.style.opacity = '1'; }
+        const card = story.querySelector('li');
+        card.classList.add('in', 'on');
+        return card;
+      });
+      return cards.length === 2 && cards.every(card =>
+        getComputedStyle(card.querySelector('h3')).color === 'rgb(255, 255, 255)' &&
+        ['h3', 'p'].every(selector => {
+          const label = card.querySelector(selector);
+          return getComputedStyle(label).visibility === 'visible' && label.getBoundingClientRect().height > 0;
+        }));
+    })()`, returnByValue: true });
+    if (!active.result?.result?.value) { errors++; console.log('FAIL XpertBastion: active card colours unavailable'); }
+  }
+  await checkSurfaces(p, SURFACES);
 }
 ws.close(); proc.kill(); server.close();
 try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}
