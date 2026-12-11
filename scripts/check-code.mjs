@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { orderMail } from '../functions/api/order-mail.js';
+import { build } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestPost as checkout } from '../functions/api/checkout.js';
 
@@ -375,6 +380,7 @@ function browser({ hash = '', oldCode = '', respond = () => unavailable } = {}) 
     root.previousElementSibling = previous;
     root.firstElementChild ||= element();
     root.lastElementChild ||= element();
+    root.lastElementChild.querySelector('.pkcode-help').hidden = /pkcode-help"[^>]*\bhidden\b/.test(root.innerHTML);
   }
   anchor.before = (root) => mount(anchor, root, null);
   trial.after = (root) => mount(trial, root);
@@ -485,6 +491,31 @@ test('both code boxes give the same linked help for malformed, unavailable and f
   }
 });
 
+test('sign-up help stays visible when opened, pending, rejected and offline', async () => {
+  for (const key of ['anchor', 'trial']) {
+    let finish;
+    const b = browser({ respond: () => new Promise((resolve, reject) => { finish = { resolve, reject }; }) });
+    const entry = b.box(b[key]);
+    entry.toggle.emit('click');
+    const visible = () => {
+      assert.equal(entry.form.hidden, false);
+      assert.equal(entry.form.querySelector('.pkcode-help').hidden, false);
+    };
+    visible();
+    entry.input.value = 'EXAMPLE-ABC';
+    entry.form.emit('submit');
+    visible();
+    finish.resolve(unavailable);
+    await b.flush();
+    visible();
+    entry.form.emit('submit');
+    finish.reject(Error('offline'));
+    await b.flush();
+    visible();
+    assert.equal(entry.message.textContent, unavailable.message);
+  }
+});
+
 test('package code fragments open, scroll and clear at load and hashchange without submitting', async () => {
   const b = browser({ hash: '#code=EXAMPLE%2DABC' });
   const box = b.box(b.anchor);
@@ -514,7 +545,7 @@ test('IPv6 addresses in one /64 share one attempt budget (Mythos M1)', async (t)
   assert.deepEqual(await f.redeem({ code: '' }, { 'CF-Connecting-IP': '2001:db8:1:3::1' }), { status: 200, body: unavailable });
 });
 
-test('paid checkout has no expiry and ignores yearly billing', async (t) => {
+test('dashboard pass uses default expiry and ignores yearly billing', async (t) => {
   const f = fixture(t);
   const body = await f.checkout({ item: 'trial', bill: 'year' });
   assert.equal(body.has('expires_at'), false);
@@ -537,13 +568,77 @@ test('a malformed item cannot select a build or a pass', async (t) => {
   assert.equal(f.calls.length, 0);
 });
 
-test('landing prices change at midnight Malaysia time; the pass price stays fixed', (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T23:59:59+08:00') });
+test('build checkout switches early when the remaining launch window is too short; the pass stays fixed', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T23:29:00+08:00') });
   for (const [rm, usd] of [[59900, 13900], [79900, 17900]]) {
     assert.equal(checkoutItem('landing', 'RM').amount, rm);
     assert.equal(checkoutItem('landing', 'USD').amount, usd);
     assert.equal(checkoutItem('trial', 'RM').amount, 2500);
     assert.equal(checkoutItem('trial', 'USD').amount, 500);
     t.mock.timers.tick(1000);
+  }
+});
+
+const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
+const amountField = 'line_items[0][price_data][unit_amount]';
+
+for (const minutes of [1440, 120, 31, 10, -1]) {
+  test('build checkout ' + minutes + ' minutes before the launch cutoff', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: cutoff - minutes * 60000 });
+    const f = fixture(t);
+    for (const tier of build.tiers) {
+      const body = await f.checkout({ item: tier.id });
+      assert.equal(Number(body.get(amountField)), (minutes >= 31 ? tier.rm : tier.rmNew) * 100);
+      assert.equal(body.get('expires_at'), minutes >= 31 && minutes < 1440 ? String(cutoff / 1000) : null);
+    }
+  });
+}
+
+test('paid retired trial emails preserve credit in text and HTML', () => {
+  for (const metadata of [{ kind: 'trial', product: 'seoxpert-trial' }, { kind: 'trial' }]) {
+    const mail = orderMail({ metadata, customer_email: 'buyer@example.com', currency: 'myr', amount_total: 2500 });
+    for (const body of [mail.text, mail.html]) {
+      assert.match(body, /Your credit is kept\. Reply to this email and our team will help you use it\./);
+      assert.doesNotMatch(body, /choose a paid XpertRank|see XpertRank plans|packages\/#xpertrank/i);
+    }
+  }
+});
+
+test('built landing card, MYR Offer and checkout agree across the February switch', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'seoxpert-feb-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const f = fixture(t);
+  t.mock.timers.enable({ apis: ['Date'], now: cutoff - 7200000 });
+  for (const [at, rm, usd] of [[cutoff - 7200000, 599, 139], [cutoff + 1000, 799, 179]]) {
+    t.mock.timers.setTime(at);
+    // Build the real Astro route at the same time as the checkout handler, in an isolated output directory.
+    execFileSync(process.execPath, ['--input-type=module', '-e', `
+      import { mock } from 'node:test';
+      mock.timers.enable({ apis: ['Date'], now: Number(process.argv[1]) });
+      const { build } = await import('astro');
+      await build({ outDir: process.argv[2], publicDir: process.argv[3], logLevel: 'error' });
+    `, String(at), dir, join(dir, 'empty-public')], { stdio: 'pipe' });
+    const html = readFileSync(join(dir, 'packages/index.html'), 'utf8');
+    const card = [...html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].find(m => m[1].includes('XpertForge Landing page'))?.[1];
+    assert.ok(card, 'built landing card');
+    const price = card.match(/class="pkprice"[^>]*>\s*<span([^>]*)>([^<]*)/);
+    assert.equal(price[2], 'RM' + rm);
+    assert.ok(price[1].includes('data-rm="RM' + rm + '"'));
+    assert.ok(price[1].includes('data-usd="US$' + usd + '"'));
+    const offers = [];
+    for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+      JSON.parse(match[1], (_, v) => {
+        if (v?.['@type'] === 'Offer' && v.name === 'XpertForge Landing page') offers.push(v);
+        return v;
+      });
+    }
+    assert.equal(offers.length, 1);
+    assert.equal(offers[0].priceCurrency, 'MYR');
+    assert.equal(Number(offers[0].price), rm);
+    for (const [cur, expected] of [['RM', rm], ['USD', usd]]) {
+      const body = await f.checkout({ item: 'landing', cur });
+      assert.equal(Number(body.get(amountField)), expected * 100);
+    }
+    assert.match(card, /data-pick="build:landing"/);
   }
 });

@@ -93,9 +93,15 @@
   }
   // "Choose ..." buttons on the cards fill in the picker
   function pick(value) {
-    var choice = /^(build|care):([0-3])$/.exec(value);
-    if (!box || !choice) return false;
-    var set = choice[1], index = Number(choice[2]);
+    if (!box) return false;
+    if (value === 'build:landing') {
+      sel.build = Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i);
+      draw();
+      return true;
+    }
+    var choice = /^(build:[0-2]|care:[0-3])$/.test(value) && value.split(':');
+    if (!choice) return false;
+    var set = choice[0], index = Number(choice[1]);
     sel[set] = index;
     if (set === 'care' && index > capFor(sel.build)) sel.build = Math.min(index, 2);
     draw();
@@ -107,8 +113,13 @@
   });
   // Arriving from another page: /packages/?plan=care:2#plan
   var requestedPlan = new URLSearchParams(location.search).get('plan');
-  // Old bookmarks used build:3 for a site built elsewhere. Only an explicit card click selects the new landing package.
-  if (requestedPlan && requestedPlan !== 'build:3') pick(requestedPlan);
+  if (requestedPlan === 'build:3') {
+    var explanation = document.getElementById('rebuild-tools');
+    if (explanation) {
+      explanation.closest('[data-pk]').showKind('care');
+      location.replace('#rebuild-tools');
+    }
+  } else if (requestedPlan) pick(requestedPlan);
 
   // Currency
   var curBtns = all('[data-pk-cur] button');

@@ -464,6 +464,13 @@ try {
 
   await viewport(390);
   await motion('reduce');
+  await check('/packages/?plan=build:3#plan', 390, `(() => {
+    const explanation = document.querySelector('#rebuild-tools');
+    return location.hash === '#rebuild-tools' && explanation?.offsetHeight &&
+      explanation.querySelector('a[href="https://buyserp.com"]') ? [] : ['Old build bookmark must open the rebuild and tools explanation'];
+  })()`);
+  await check('/packages/?plan=build:landing#plan', 390, `document.querySelector('[data-sum="pay"]').dataset.pay === 'landing' &&
+    document.querySelector('[data-pick="build:landing"]') ? [] : ['Landing bookmark must select the landing package']`);
   await check('/packages/?fluid=switch', 390, async () => {
     await evaluate("document.querySelector('button[data-k=care]').click()");
     await settled();

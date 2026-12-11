@@ -9,7 +9,7 @@
 // While STRIPE_SECRET_KEY is missing this answers "not set up" and the pay buttons stay hidden (see ready() below).
 //
 // Public checkout sells XpertForge builds and the XpertInsight pass. The team starts XpertRank after launch.
-import { build, trial, offerOn, terms } from '../../src/data/packages.ts';
+import { build, trial, offerCutoff, terms } from '../../src/data/packages.ts';
 
 const STRIPE = 'https://api.stripe.com/v1';
 const STRIPE_TIMEOUT = 5000;
@@ -30,12 +30,15 @@ export function form(obj, pre = '', out = new URLSearchParams()) {
 
 /** The thing being bought, with its price in sen or cents, worked out on the server only. */
 export function item(id, cur) {
-  const usd = cur === 'USD', live = offerOn();
-  const now = (t) => (usd ? (live ? t.usd : t.usdNew) : (live ? t.rm : t.rmNew));
-  if (id === 'trial') return { kind: 'trial', pid: trial.product, name: trial.name, text: trial.short, amount: now(trial) * 100, mode: 'payment' };
+  const currency = cur === 'USD' ? 'usd' : 'rm';
+  if (id === 'trial') return { kind: 'trial', pid: trial.product, name: trial.name, text: trial.short, amount: trial[currency] * 100, mode: 'payment' };
   const b = build.tiers.find((t) => t.id === id);
-  if (b && BUILD_PAY === 'full') return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, amount: now(b) * 100, mode: 'payment' };
-  return null;
+  if (!b || BUILD_PAY !== 'full') return null;
+  // Leave one minute above Stripe's 30-minute minimum for the request and build fallback.
+  const remaining = offerCutoff - Date.now();
+  const launch = remaining >= 31 * 60000;
+  return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, amount: b[launch ? currency : currency + 'New'] * 100, mode: 'payment',
+    expiresAt: launch && remaining < 24 * 3600000 ? offerCutoff / 1000 : undefined };
 }
 
 /** The line Stripe shows above its pay button for the pass or a prepaid build. */
@@ -110,6 +113,7 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
   const session = {
     mode: it.mode,
+    expires_at: it.expiresAt,
     line_items: { 0: { quantity: 1, price_data: { currency: cur === 'USD' ? 'usd' : 'myr', unit_amount: it.amount, product: it.pid } } },
     success_url: `${origin}/paid/?item=${encodeURIComponent(meta.item)}&kind=${it.kind}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: origin + back,

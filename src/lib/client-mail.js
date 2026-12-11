@@ -100,7 +100,7 @@ ${tiles(c.tiles)}
 ${H2('Your next 14 days')}${timeline}
 ${button(c.cta)}
 ${H2(c.incTitle)}${ticks(c.inc)}
-${note(d.insightPass ? 'Your pass ends automatically.' : `You paid ${d.paid} once. The trial does not renew, so nothing more is charged. Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard, and it comes off your first subscription payment, monthly or yearly.`, '#fff6dd', '#5a3d00')}
+${note(d.insightPass ? 'Your pass ends automatically.' : `You paid ${d.paid} once. The trial does not renew, so nothing more is charged.`, '#fff6dd', '#5a3d00')}
 ${note(c.reach)}
 ${signoff(d.insightPass ? 'Enjoy your dashboard,' : 'Enjoy your trial,')}`, '0 32px 8px')}
 ${footer(d, '<br>Stripe emails your receipt separately.')}`;

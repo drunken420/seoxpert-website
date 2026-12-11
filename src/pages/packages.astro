@@ -12,11 +12,11 @@ import Packages from '../components/Packages.astro';
 import PlanPicker from '../components/PlanPicker.astro';
 import AfterPay from '../components/AfterPay.astro';
 import { site } from '../config';
-import { build, landing, care, trial, rmNow, offersLd, fmt, px, offerOn, rankNote } from '../data/packages';
+import { build, landing, care, trial, rmNow, offersLd, fmt, px, hostMonths, offerOn, rankNote } from '../data/packages';
 // A real table of the XpertForge builds (2026-11-18 SEO review: the "at a glance" version was only a picture, which Google and AI tools cannot read)
 const bshort = (n: string) => n.replace('XpertForge ', '');
 const num = (row: string) => (String(row || '').match(/[0-9]+/) || [''])[0];
-const brows: [string, (t: any) => string][] = [['Price', (t) => px(t)], ['Pages in total', (t) => num(t.rows[0])], ['At launch', (t) => t.rows[1].replace(/<[^>]+>/g, '').replace(/ at launch$/, '')], ['Revision rounds', (t) => t.id === 'landing' ? '—' : num(t.rows[2])], ['Fixes after launch', (t) => t.id === 'landing' ? '7 days' : '14 days'], ['Usually takes', (t) => t.time || ''], ...(offerOn() ? [['Launch offer', (t: any) => t.free || '']] as [string, (t: any) => string][] : [])];
+const brows: [string, (t: any) => string][] = [['Price', (t) => px(t)], ['Pages in total', (t) => num(t.rows[0])], ['At launch', (t) => t.rows[1].replace(/<[^>]+>/g, '').replace(/ at launch$/, '')], ['Revision rounds', (t) => t.id === 'landing' ? '—' : num(t.rows[2])], ['Fixes after launch', (t) => t.id === 'landing' ? '7 days' : '14 days'], ['Usually takes', (t) => t.time || ''], ...(offerOn() ? [['Launch offer', (t: any) => t.free || `${hostMonths} months of free high speed cloud hosting from launch`]] as [string, (t: any) => string][] : [])];
 const extraLd = [
   { '@type': 'Product', name: trial.name, description: trial.short, offers: { '@type': 'Offer', name: trial.name, price: rmNow(trial), priceCurrency: 'MYR', url: `${site.url}/packages/#prices` } },
   { '@type': 'Service', name: 'XpertForge website builds', serviceType: 'Website design', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/packages/`, offers: offersLd(build) },
@@ -56,7 +56,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
 
 <section id="included" class="solid tint band"><div class="wrap">
   <span class="eyebrow rv">How it works</span>
-  <h2 class="rv">What do our web design and SEO packages include?</h2>
+  <h2 class="rv">What do Starter, Business and Growth include?</h2>
   <ul class="ticks rv">
     <li>Pages planned for search with <a href="/ai-seo-advisor/">XpertCore, our AI SEO advisor</a></li>
     <li>Highly rankable content included: answer first writing, checked by experts</li>
@@ -67,6 +67,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
     <li>A WhatsApp button and contact page, so customers can reach you</li>
     <li>Monthly <a href="/website-maintenance/">website maintenance services</a> with XpertRank, if you want them</li>
   </ul>
+  <p class="sub rv">The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
   <p class="sub rv" style="margin-top:28px">Built with XpertForge, guided by XpertCore, grown by XpertRank. See our <a href="/website-maintenance/">website maintenance packages</a>, read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>, compare our <a href="/seo-packages-malaysia/">SEO packages</a>, or read more about <a href="/website-design/">website design</a> and <a href="/website-development/">website development</a>. Need a bigger website, an online shop, bookings, a web app or a dashboard? Those are quoted on their scope: see <a href="/web-app-development-malaysia/">web app and dashboard development</a> or <a href="/contact/">get a quote</a>.</p>
 </div></section>
 <section id="after-pay" class="solid band"><div class="wrap split">
@@ -82,7 +83,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
 <section id="xpertforesight" class="solid tint band"><div class="wrap">
   <p class="krow rv"><span class="xp">XpertForesight</span><span class="eyebrow">SEO tools</span></p>
   <h2 class="rv">Doing your own SEO? Try our SEO tools.</h2>
-  <p class="sub rv">Build clients can add an XpertForesight subscription at a discount. For your own SEO, get XpertInsight or XpertForesight on <a href="https://buyserp.com">BuySERP</a>.</p>
+  <p class="sub rv">Build clients with a paid XpertRank plan can add XpertForesight at a discount. For your own SEO, get XpertInsight or XpertForesight on <a href="https://buyserp.com">BuySERP</a>.</p>
 </div></section>
 <Glance page="packages" guides={['website-design-packages-malaysia', 'website-design-price-malaysia']} />
 <PageFaq title="Package and price questions, answered." items={pf.items} tint />
