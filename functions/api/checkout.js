@@ -9,7 +9,7 @@
 // While STRIPE_SECRET_KEY is missing this answers "not set up" and the pay buttons stay hidden (see ready() below).
 //
 // Public checkout sells XpertForge builds and the XpertInsight pass. The team starts XpertRank after launch.
-import { build, trial, offerCutoff, terms } from '../../src/data/packages.ts';
+import { build, trial, offerOn, offerCutoff, terms } from '../../src/data/packages.ts';
 
 const STRIPE = 'https://api.stripe.com/v1';
 const STRIPE_TIMEOUT = 5000;
@@ -29,16 +29,20 @@ export function form(obj, pre = '', out = new URLSearchParams()) {
 }
 
 /** The thing being bought, with its price in sen or cents, worked out on the server only. */
-export function item(id, cur) {
-  const currency = cur === 'USD' ? 'usd' : 'rm';
-  if (id === 'trial') return { kind: 'trial', pid: trial.product, name: trial.name, text: trial.short, amount: trial[currency] * 100, mode: 'payment' };
+export function item(id, cur, nowMs = Date.now()) {
+  const currency = cur === 'USD' ? 'USD' : 'MYR';
+  function quote(rm, usd) {
+    const prices = { MYR: rm * 100, USD: usd * 100 };
+    return { amount: prices[currency], currency, prices };
+  }
+  if (id === 'trial') return { kind: 'trial', pid: trial.product, name: trial.name, text: trial.short, ...quote(trial.rm, trial.usd), mode: 'payment' };
   const b = build.tiers.find((t) => t.id === id);
   if (!b || BUILD_PAY !== 'full') return null;
-  // Leave one minute above Stripe's 30-minute minimum for the request and build fallback.
-  const remaining = offerCutoff - Date.now();
-  const launch = remaining >= 31 * 60000;
-  return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, amount: b[launch ? currency : currency + 'New'] * 100, mode: 'payment',
-    expiresAt: launch && remaining < 24 * 3600000 ? offerCutoff / 1000 : undefined };
+  const launch = offerOn(new Date(nowMs));
+  const nowSec = Math.floor(nowMs / 1000);
+  // Allow a minute for transport or a product retry above Stripe's 30-minute minimum.
+  const expiresAt = launch ? Math.min(nowSec + 86400, Math.max(offerCutoff / 1000, nowSec + 1860)) : undefined;
+  return { kind: 'build', pid: `seoxpert-build-${b.id}`, name: b.name, text: `${b.short}. Paid in full before we start. ${terms.build}`, ...quote(launch ? b.rm : b.rmNew, launch ? b.usd : b.usdNew), mode: 'payment', expiresAt };
 }
 
 /** The line Stripe shows above its pay button for the pass or a prepaid build. */
@@ -114,7 +118,7 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   const session = {
     mode: it.mode,
     expires_at: it.expiresAt,
-    line_items: { 0: { quantity: 1, price_data: { currency: cur === 'USD' ? 'usd' : 'myr', unit_amount: it.amount, product: it.pid } } },
+    line_items: { 0: { quantity: 1, price_data: { currency: it.currency.toLowerCase(), unit_amount: it.amount, product: it.pid } } },
     success_url: `${origin}/paid/?item=${encodeURIComponent(meta.item)}&kind=${it.kind}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: origin + back,
     // Stripe always asks for the email. We also ask for the name, the company and the website (Suhen 2026-11-16);
@@ -129,7 +133,7 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   // Dashboard fulfilment requires the exact pass product. Only manually fulfilled builds may retry inline.
   const signal = AbortSignal.timeout(10000);
   const send = (body) => stripeFetch(env, '/checkout/sessions', {
-    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form(body),
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'Stripe-Version': '2026-10-28.endive' }, body: form(body),
   }, signal);
   try {
     let r = await send(session);
@@ -140,7 +144,7 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
     }
     const s = await r.json().catch(() => ({}));
     if (r.ok && s?.url) {
-      return { ok: true, url: s.url };
+      return { ok: true, url: s.url, amount: it.amount, currency: it.currency, prices: it.prices };
     } else {
       const message = s?.error?.message;
       // Stripe can echo credentials in an error, including part of an invalid key.

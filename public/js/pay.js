@@ -168,11 +168,39 @@
     if (codeRequest || checkoutBusy || el.getAttribute('aria-busy') === 'true') return;
     var selection = payment(el);
     checkoutBusy = true;
-    var label = el.innerHTML;
-    el.setAttribute('aria-busy', 'true'); el.classList.add('busy'); el.textContent = 'Opening secure payment…';
-    function fallback() { el.removeAttribute('aria-busy'); el.classList.remove('busy'); el.innerHTML = label; checkoutBusy = false; location.href = el.getAttribute('href') || '/contact/'; }
+    var price = el.querySelector('[data-pay-price]');
+    var shown = price && price.textContent.trim();
+    var currency = selection.cur === 'USD' ? 'USD' : 'MYR';
+    function money(amount, currency) {
+      return (currency === 'USD' ? 'US$' : 'RM') + (amount / 100).toLocaleString('en-US');
+    }
+    el.setAttribute('aria-busy', 'true'); el.classList.add('busy');
+    function release() {
+      el.removeAttribute('aria-busy');
+      el.classList.remove('busy');
+      checkoutBusy = false;
+    }
+    function fallback() { release(); location.href = el.getAttribute('href') || '/contact/'; }
     post('/api/checkout', selection)
-      .then(function (d) { if (d && d.ok && d.url) location.href = d.url; else fallback(); })
+      .then(function (d) {
+        var current = payment(el);
+        if (current.item !== selection.item || current.cur !== selection.cur) { release(); return; }
+        if (!d || !d.ok || !d.url || d.currency !== currency || !d.prices ||
+            !Number.isSafeInteger(d.prices.MYR) || !Number.isSafeInteger(d.prices.USD) ||
+            d.amount !== d.prices[currency] || !price) { fallback(); return; }
+        var prices = { MYR: money(d.prices.MYR, 'MYR'), USD: money(d.prices.USD, 'USD') };
+        if (shown === prices[currency]) { location.href = d.url; return; }
+
+        price.textContent = prices[currency];
+        if (selection.item === 'trial') {
+          price.dataset.rm = prices.MYR;
+          price.dataset.usd = prices.USD;
+        } else {
+          el.dispatchEvent(new CustomEvent('checkoutpricechange', { bubbles: true, detail: prices }));
+        }
+        el.previousElementSibling.textContent = 'The price has changed to ' + prices.MYR + ' (' + prices.USD + '). Press Pay again to continue.';
+        release();
+      })
       .catch(fallback);
   });
 

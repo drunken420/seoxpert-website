@@ -35,11 +35,14 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
-  if (box && box.dataset.offerEnds && Date.now() >= new Date(box.dataset.offerEnds + 'T00:00:00+08:00').getTime() + 864e5) {
-    all('.pkpick button[data-rm-n]', box).forEach(function (b) { ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (a) { var v = b.getAttribute('data-' + a + '-n'); if (!v) return; b.setAttribute('data-' + a, v); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.setAttribute('data-' + a, v); }); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.textContent = sp.getAttribute('data-rm'); });
+  function refreshExpiredPicker() {
+    if (!box || !box.dataset.offerEnds || Date.now() < new Date(box.dataset.offerEnds + 'T00:00:00+08:00').getTime() + 864e5) return;
+    delete box.dataset.offerEnds;
+    all('.pkpick button[data-rm-n]', box).forEach(function (b) { ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (a) { var v = b.getAttribute('data-' + a + '-n'); if (!v) return; b.setAttribute('data-' + a, v); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.setAttribute('data-' + a, v); }); var sp = b.querySelector(':scope > span[data-rm]'); if (sp) sp.textContent = sp.getAttribute('data-' + key()); });
     all('.pkn', box).forEach(function (el) { el.remove(); });
     all('.pkpick button[data-free]', box).forEach(function (b) { b.removeAttribute('data-free'); }); // the summary's "Launch offer" row ends with the offer
   }
+  refreshExpiredPicker();
   // The biggest care plan a website size can take: the same position, and the biggest website (Growth) takes every plan.
   function capFor(i) {
     var build = box.querySelector('[data-pick-set="build"] button[data-i="' + i + '"]');
@@ -80,13 +83,25 @@
     // A new website is paid in full before we start; its XpertRank plan starts after launch, through a link we send.
     var pay = sum('pay');
     if (pay) {
-      pay.dataset.pay = b.dataset.id; delete pay.dataset.bill; pay.innerHTML = 'Pay ' + bp + ' and start';
+      pay.dataset.pay = b.dataset.id;
+      delete pay.dataset.bill;
+      pay.previousElementSibling.textContent = '';
+      pay.innerHTML = 'Pay <span data-pay-price>' + bp + '</span> and start';
     }
     var a = sum('send');
     if (box.dataset.wa) { a.href = 'https://wa.me/' + box.dataset.wa + '?text=' + encodeURIComponent(msg); a.textContent = 'Talk to us'; }
     else if (box.dataset.mail) { a.href = 'mailto:' + box.dataset.mail + '?subject=' + encodeURIComponent('My SEOXpert plan') + '&body=' + encodeURIComponent(msg); a.textContent = 'Talk to us'; }
   }
   if (box) {
+    box.addEventListener('checkoutpricechange', function (event) {
+      refreshExpiredPicker();
+      var build = chosen('build'), prices = event.detail;
+      var label = build.querySelector(':scope > span[data-rm]');
+      build.dataset.rm = label.dataset.rm = prices.MYR;
+      build.dataset.usd = label.dataset.usd = prices.USD;
+      label.textContent = build.dataset[key()];
+      draw();
+    });
     box.hidden = false;
     var sec = box.closest('section'); if (sec) sec.hidden = false;
     box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; sel[b.parentNode.getAttribute('data-pick-set')] = +b.dataset.i; draw(); });

@@ -54,6 +54,28 @@ function containsLandingOffer(value) {
   return Object.values(value).some(containsLandingOffer);
 }
 if (!cardPrice || !packageSchemas.some(containsLandingOffer)) fail('packages', 'landing page Offer must match the visible MYR card price');
+// Package guide answers must give the same package scope and prices to readers and search engines.
+const guide = fs.readFileSync(path.join(dist, 'blog/website-design-packages-malaysia/index.html'), 'utf8');
+const words = html => decodeHTML(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+const guideAnswers = new Map();
+for (const script of guide.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+  JSON.parse(script[1], (_, value) => {
+    if (value?.['@type'] === 'Question') guideAnswers.set(value.name, value.acceptedAnswer.text);
+    return value;
+  });
+}
+const landingScope = 'The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.';
+const expectedAnswers = new Map([
+  ['Is SEO included in the web design package?', ['Starter, Business and Growth', 'keyword research', landingScope]],
+  ['What is the cheapest website design package?', ['Landing page', 'RM' + cardPrice, 'Starter', 'multi-page']],
+]);
+for (const [question, required] of expectedAnswers) {
+  const details = [...guide.matchAll(/<details\b[^>]*>\s*<summary>([^<]+)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)].find(m => words(m[1]) === question);
+  const answer = details && words(details[2]);
+  if (!answer || answer !== guideAnswers.get(question) || !required.every(term => answer.includes(term))) {
+    fail('package guide', 'visible answer and FAQ schema must agree on package scope and price for ' + question);
+  }
+}
 // Cloudflare Workers support only redirect 'follow' or 'manual'; the 'error' mode throws a TypeError at runtime
 // (it broke /api/paid-details and would break order emails, 3 Dec 2026). Never use it in functions/.
 for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {

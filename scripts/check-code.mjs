@@ -64,10 +64,15 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
       assert.match(response.headers.get('content-type'), /^application\/json/);
       return { status: response.status, body: await response.json() };
     },
-    async checkout(body) {
+    async checkoutResponse(body) {
       const response = await checkout({ request: request('/api/checkout', body), env });
       assert.equal(response.status, 200);
-      assert.deepEqual(await response.json(), { ok: true, url: checkoutUrl });
+      return response.json();
+    },
+    async checkout(body) {
+      const result = await this.checkoutResponse(body);
+      assert.equal(result.url, checkoutUrl);
+      assert.equal(result.ok, true);
       return calls.at(-1).body;
     },
   };
@@ -348,7 +353,7 @@ for (const id of ['basic', 'plus', 'pro', 'elite']) {
 
 const payScript = readFileSync(new URL('../public/js/pay.js', import.meta.url), 'utf8');
 
-function browser({ hash = '', oldCode = '', respond = () => unavailable } = {}) {
+function browser({ hash = '', oldCode = '', checkoutResponse = () => ({ ok: true, url: checkoutUrl }), respond = () => unavailable } = {}) {
   function element() {
     const listeners = new Map();
     const attrs = new Map();
@@ -391,6 +396,9 @@ function browser({ hash = '', oldCode = '', respond = () => unavailable } = {}) 
   trial.dataset.pay = 'trial';
   picker.dataset.pay = 'plus';
   picker.dataset.bill = 'year';
+  picker.previousElementSibling = element();
+  picker.dispatchEvent = () => {};
+  trial.previousElementSibling = element();
   page.documentElement = element();
   page.createElement = element;
   page.querySelectorAll = () => [trial];
@@ -404,12 +412,12 @@ function browser({ hash = '', oldCode = '', respond = () => unavailable } = {}) 
     removeItem(key) { storage.push(key); },
   };
   runInNewContext(payScript, {
-    document: page, window, sessionStorage, location, history, URLSearchParams, AbortController,
+    document: page, window, sessionStorage, location, history, URLSearchParams, AbortController, CustomEvent,
     MutationObserver: class { observe() {} },
     addEventListener: events.addEventListener, requestAnimationFrame: (fn) => fn(),
     fetch: async (path, options) => {
       calls.push({ path, body: JSON.parse(options.body), signal: options.signal });
-      const result = path === '/api/code' ? await respond() : { ok: true, url: checkoutUrl };
+      const result = path === '/api/code' ? await respond() : await checkoutResponse(JSON.parse(options.body));
       return { json: async () => result };
     },
   });
@@ -568,31 +576,59 @@ test('a malformed item cannot select a build or a pass', async (t) => {
   assert.equal(f.calls.length, 0);
 });
 
-test('build checkout switches early when the remaining launch window is too short; the pass stays fixed', (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T23:29:00+08:00') });
-  for (const [rm, usd] of [[59900, 13900], [79900, 17900]]) {
-    assert.equal(checkoutItem('landing', 'RM').amount, rm);
-    assert.equal(checkoutItem('landing', 'USD').amount, usd);
-    assert.equal(checkoutItem('trial', 'RM').amount, 2500);
-    assert.equal(checkoutItem('trial', 'USD').amount, 500);
-    t.mock.timers.tick(1000);
-  }
-});
-
 const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
 const amountField = 'line_items[0][price_data][unit_amount]';
 
-for (const minutes of [1440, 120, 31, 10, -1]) {
+for (const [minutes, expiry] of [[1500, -3600], [1440, 0], [120, 0], [31, 0], [10, 1260], [0, null], [-1, null]]) {
   test('build checkout ' + minutes + ' minutes before the launch cutoff', async (t) => {
     t.mock.timers.enable({ apis: ['Date'], now: cutoff - minutes * 60000 });
     const f = fixture(t);
     for (const tier of build.tiers) {
-      const body = await f.checkout({ item: tier.id });
-      assert.equal(Number(body.get(amountField)), (minutes >= 31 ? tier.rm : tier.rmNew) * 100);
-      assert.equal(body.get('expires_at'), minutes >= 31 && minutes < 1440 ? String(cutoff / 1000) : null);
+      for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
+        const body = await f.checkout({ item: tier.id, cur });
+        assert.equal(Number(body.get(amountField)), tier[minutes > 0 ? key : key + 'New'] * 100);
+        assert.equal(body.get('expires_at'), expiry === null ? null : String(cutoff / 1000 + expiry));
+      }
     }
   });
 }
+
+test('delayed creation keeps the price and expiry chosen one second inside 24 hours', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: cutoff - 86400000 + 1000 });
+  let first = true;
+  const f = fixture(t, undefined, () => {
+    t.mock.timers.tick(4000);
+    if (first) { first = false; return new Response(null, { status: 400 }); }
+    return Response.json(paidSession);
+  });
+  const quote = await f.checkoutResponse({ item: 'landing', cur: 'USD' });
+  assert.equal(f.calls.length, 2);
+  for (const call of f.calls) {
+    assert.equal(Number(call.body.get(amountField)), 13900);
+    assert.equal(Number(call.body.get('expires_at')), cutoff / 1000);
+  }
+  assert.equal(quote.amount, 13900);
+  assert.equal(quote.currency, 'USD');
+});
+
+test('free retired trials point to rebuild and tool options in text and HTML', () => {
+  const mail = orderMail({ customer_email: 'buyer@example.com', metadata: { kind: 'trial' }, currency: 'myr', amount_subtotal: 2500, amount_total: 0 });
+  for (const body of [mail.text, mail.html]) {
+    assert.match(body, /See options for your website/);
+    assert.ok(body.includes('/packages/#rebuild-tools'));
+    assert.doesNotMatch(body, /See XpertRank plans|packages\/#xpertrank/i);
+  }
+});
+
+test('current dashboard passes never receive the retired trial credit wording', () => {
+  for (const amount_total of [0, 2500]) {
+    const mail = orderMail({ customer_email: 'buyer@example.com', metadata: { kind: 'trial', product: 'seoxpert-insight-trial' }, currency: 'myr', amount_subtotal: 2500, amount_total });
+    for (const body of [mail.text, mail.html]) {
+      assert.doesNotMatch(body, /Your credit is kept|our team will help you use it/i);
+      if (amount_total) assert.match(body, /first paid XpertInsight plan/);
+    }
+  }
+});
 
 test('paid retired trial emails preserve credit in text and HTML', () => {
   for (const metadata of [{ kind: 'trial', product: 'seoxpert-trial' }, { kind: 'trial' }]) {
@@ -640,5 +676,20 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       assert.equal(Number(body.get(amountField)), expected * 100);
     }
     assert.match(card, /data-pick="build:landing"/);
+    if (at < cutoff) {
+      // Keep the built launch price on screen while the real checkout handler crosses midnight.
+      const b = browser({ checkoutResponse: selection => f.checkoutResponse(selection) });
+      b.picker.dataset.pay = 'landing';
+      b.picker.querySelector('[data-pay-price]').textContent = price[2];
+      t.mock.timers.setTime(cutoff + 1);
+      b.pay(b.picker);
+      await b.flush();
+      assert.equal(b.location.href, undefined, 'first click stays on the guide price selection');
+      assert.equal(b.picker.previousElementSibling.textContent, 'The price has changed to RM799 (US$179). Press Pay again to continue.');
+      assert.equal(b.picker.querySelector('[data-pay-price]').textContent, 'RM799');
+      b.pay(b.picker);
+      await b.flush();
+      assert.equal(b.location.href, checkoutUrl);
+    }
   }
 });

@@ -68,7 +68,7 @@ export function content(d) {
     pass: free ? pass : '', reach,
     tiles: [[String(trial.days), 'days'], [String(kw), 'keywords tracked'], [num(t.rows[3]), 'pages audited']],
     steps: [invite, 'In the setup, add our robot email to your Google Search Console and Google Analytics, as the page shows you. Nothing else to install.', `Your dashboard fills in with your visitors, Google searches, site health, speed and your ${kw} keywords.`, free ? 'Reply to us about the options for your website after the trial.' : 'Your credit is kept. Reply to this email and our team will help you use it.'],
-    incTitle: 'Your trial includes', inc: t.rows.filter((r) => !/^No /i.test(plain(r))), cta: free ? ['See XpertRank plans', `${SITE}/packages/#xpertrank`] : null,
+    incTitle: 'Your trial includes', inc: t.rows.filter((r) => !/^No /i.test(plain(r))), cta: free ? ['See options for your website', `${SITE}/packages/#rebuild-tools`] : null,
   };
   if (kind === 'build') return {
     pic: t.id, subject: free ? `A personal invite from our founder: ${t.name}` : `Your ${t.name} website is booked`,
