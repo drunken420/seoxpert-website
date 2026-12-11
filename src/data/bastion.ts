@@ -8,3 +8,5 @@ export const features = {
   edge: { title: "Watched from the edge", text: "Traffic is screened before it ever reaches your site." },
   standard: { title: "Standard on every site", text: "No add-on, no extra cost." },
 };
+
+export const hosting = "While we host your website, XpertBastion is always on.";

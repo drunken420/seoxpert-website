@@ -23,14 +23,14 @@ const all = [
   { href: '/blog/', title: 'Website design and SEO guides', text: 'Plain guides on prices, SEO, AI SEO and website maintenance in Malaysia.' },
   { href: '/faq/', title: 'Website design questions', text: 'Short, plain answers about websites, Google and AI search.' },
   { href: '/about/', title: 'About our web design company', text: 'Founder led, selective and white hat only.' },
-  { href: '/xpertbastion/', title: 'XpertBastion', text: 'Your website, protected from the first line of code.' },
+  { href: '/website-security/', title: 'XpertBastion™', text: 'Your website, protected from the first line of code.' },
 ];
 // The most related services for each service page (2026-11-19 internal links round), so every service is linked from
 // the pages closest to it. Pages not listed here show the first four of `all`.
 const near: Record<string, string[]> = {
-  '/xpertbastion/': ['/website-design/', '/website-development/', '/packages/', '/website-maintenance/'],
-  '/website-design/': ['/website-development/', '/packages/', '/web-app-development-malaysia/', '/xpertbastion/'],
-  '/website-development/': ['/website-design/', '/packages/', '/web-app-development-malaysia/', '/xpertbastion/'],
+  '/website-security/': ['/website-design/', '/website-development/', '/packages/', '/website-maintenance/'],
+  '/website-design/': ['/website-development/', '/packages/', '/web-app-development-malaysia/', '/website-security/'],
+  '/website-development/': ['/website-design/', '/packages/', '/web-app-development-malaysia/', '/website-security/'],
   '/web-app-development-malaysia/': ['/website-development/', '/website-report-dashboard/', '/seo-tools/', '/packages/'],
   '/website-maintenance/': ['/blog/website-maintenance-malaysia/', '/seo-services-malaysia/', '/seo-packages-malaysia/', '/website-report-dashboard/'],
   '/seo-services-malaysia/': ['/ai-seo-services-malaysia/', '/seo-packages-malaysia/', '/seo-audit-malaysia/', '/seo-tools/'],

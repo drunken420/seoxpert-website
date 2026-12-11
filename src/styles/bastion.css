@@ -10,13 +10,13 @@
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease}
 .xb-ready .scene canvas{opacity:1}
 /* in the boxed layout the picture fades out at its edges, so no hard box shows */
-.xb-story:not(.xb-pin) .scene{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)}
+html:not(.xb-pin) .xb-story .scene{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)}
 .xb-ready .scene .poster{opacity:0}
 .scrollcue{display:inline-flex;align-items:center;gap:10px;font:600 .8125rem/1 var(--f-b);color:var(--soft);margin-top:26px}
 .scrollcue i{width:22px;height:34px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--acc2);position:relative}
 .scrollcue i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--acc);animation:cue 1.6s ease-in-out infinite}
 @keyframes cue{0%{transform:translateY(0);opacity:1}70%,100%{transform:translateY(10px);opacity:0}}
-.xb-story:not(.xb-pin) .scrollcue{margin-top:16px}
+html:not(.xb-pin) .xb-story .scrollcue{margin-top:16px}
 /* the pinned layout (desktop, motion allowed): the stage stays put while the page scrolls through the story */
 .xb-pin .story{height:calc(100vh + var(--steps,6)*64vh)}
 .xb-pin .pin{position:sticky;top:var(--head-h);height:calc(100vh - var(--head-h));padding-block:0;overflow:hidden}
@@ -45,6 +45,8 @@
 .slist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--line);transition:background .35s ease,box-shadow .35s ease,color .35s ease}
 .slist .pet{width:22px;height:22px;margin-top:3px}
 .slist h3{font-size:1.0625rem;letter-spacing:-.01em;line-height:1.3}
+.slist p,.clist p{margin:0}
+.xb-hosting{margin:12px 0 0;color:var(--soft);font-size:.9375rem}
 .slist p{color:var(--soft);font-size:.9375rem;line-height:1.45;transition:color .35s ease}
 @media (min-width:601px) and (max-width:900px){
   .xb-tower .herocopy{text-align:center;display:grid;justify-items:center}
@@ -61,17 +63,17 @@
 }
 
 /* Pinned layout (desktop with motion): the tower fills the stage, the words sit on the left and swap to the steps. */
-.xb-tower.xb-pin .sgrid{height:100%;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0 24px;align-items:stretch}
-.xb-tower.xb-pin .copycol{display:block;position:relative;z-index:1;height:100%;grid-column:1;grid-row:1}
-.xb-tower.xb-pin .copycol::before{content:"";position:absolute;z-index:-1;inset:4% -16% 4% -40%;background:radial-gradient(closest-side,rgba(250,246,255,.95) 58%,rgba(250,246,255,.62) 80%,transparent);pointer-events:none}
-.xb-tower.xb-pin .scenecol{position:static;grid-column:2;grid-row:1}
-.xb-tower.xb-pin .scene{max-width:none;aspect-ratio:auto}
-.xb-tower.xb-pin .herocopy,.xb-tower.xb-pin .steps{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);will-change:opacity,transform}
-.xb-tower.xb-pin .steps{opacity:0;visibility:hidden}
-.xb-tower.xb-pin .herocopy h1{font-size:clamp(2rem,min(3.7vw,6.6vh),4rem);margin:clamp(12px,2.2vh,22px) 0 clamp(10px,2vh,18px)}
-.xb-tower.xb-pin .crumbs{margin-bottom:clamp(8px,2vh,22px)}
-.xb-tower.xb-pin .lede{font-size:clamp(1rem,min(1.25vw,2.4vh),1.25rem);margin-bottom:clamp(14px,2.6vh,26px)}
-.xb-tower.xb-pin .steps h2{font-size:clamp(1.5rem,min(2.6vw,4.6vh),2.75rem);margin:10px 0 clamp(10px,2.2vh,20px)}
+.xb-pin .xb-tower .sgrid{height:100%;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0 24px;align-items:stretch}
+.xb-pin .xb-tower .copycol{display:block;position:relative;z-index:1;height:100%;grid-column:1;grid-row:1}
+.xb-pin .xb-tower .copycol::before{content:"";position:absolute;z-index:-1;inset:4% -16% 4% -40%;background:radial-gradient(closest-side,rgba(250,246,255,.95) 58%,rgba(250,246,255,.62) 80%,transparent);pointer-events:none}
+.xb-pin .xb-tower .scenecol{position:static;grid-column:2;grid-row:1}
+.xb-pin .xb-tower .scene{max-width:none;aspect-ratio:auto}
+.xb-pin .xb-tower .herocopy,.xb-pin .xb-tower .steps{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);will-change:opacity,transform}
+.xb-pin .xb-tower .steps{opacity:0;visibility:hidden}
+.xb-pin .xb-tower .herocopy h1{font-size:clamp(2rem,min(3.7vw,6.6vh),4rem);margin:clamp(12px,2.2vh,22px) 0 clamp(10px,2vh,18px)}
+.xb-pin .xb-tower .crumbs{margin-bottom:clamp(8px,2vh,22px)}
+.xb-pin .xb-tower .lede{font-size:clamp(1rem,min(1.25vw,2.4vh),1.25rem);margin-bottom:clamp(14px,2.6vh,26px)}
+.xb-pin .xb-tower .steps h2{font-size:clamp(1.5rem,min(2.6vw,4.6vh),2.75rem);margin:10px 0 clamp(10px,2.2vh,20px)}
 .xb-pin .slist{gap:clamp(5px,.9vh,9px);max-width:34rem}
 .xb-pin .slist li{padding:clamp(8px,1.5vh,14px) 16px;align-items:center}
 .xb-pin .slist .d{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
@@ -83,7 +85,7 @@
 .xb-pin .slist li.done .pet{opacity:1;rotate:90deg}
 .xb-pin .slist li.on{background:linear-gradient(135deg,#6a12ad,#7b18c1 60%,#8f2bd9);box-shadow:0 14px 30px rgba(123,24,193,.3)}
 .xb-pin .slist li.on h3{color:#fff}
-.xb-pin .slist li.on p{color:#f3e8ff;padding-top:3px}
+.xb-pin .slist li.on p{color:#f3e8ff;padding-top:6px}
 .xb-pin .slist li.on .pet{opacity:1;background:#fff;rotate:45deg}
 .xb-armour .pin .wrap{position:static}
 .xb-armour .cgrid{display:grid;gap:18px;margin-top:22px}
@@ -96,15 +98,17 @@
 .clist li:nth-child(even) .n{border-radius:100% 0 0 0;padding:8px 0 0 8px}
 .clist h3{font-size:1.125rem;letter-spacing:-.015em;line-height:1.25}
 .clist p{color:var(--soft);font-size:.9375rem;line-height:1.45}
-.sealed{order:4;display:flex;justify-content:center}
+.armour-foot{order:4;text-align:center}
+.armour-foot .xb-hosting{margin:0}
+.sealed{margin:8px 0 0;display:flex;justify-content:center}
 .sealed .xbbadge{font-size:.9375rem;padding:10px 18px 10px 11px}.sealed .xbmark{width:24px;height:24px}
 @media (min-width:601px){.clist{grid-template-columns:1fr 1fr}}
 @media (min-width:1001px){.clist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Pinned layout (desktop with motion): headline on top, the window in the middle, the layers call out left and right. */
-.xb-armour.xb-pin .cgrid{height:100%;margin:0;grid-template-columns:minmax(230px,1fr) minmax(0,1.7fr) minmax(230px,1fr);grid-template-rows:auto 1fr 1fr 1fr auto;gap:clamp(8px,1.6vh,16px) 24px;padding-block:clamp(14px,3.4vh,40px)}
-.xb-armour.xb-pin .scenecol{grid-column:2;grid-row:2/5;position:static}
-.xb-armour.xb-pin .scene{max-width:none;aspect-ratio:auto}
+.xb-pin .xb-armour .cgrid{height:100%;margin:0;grid-template-columns:minmax(230px,1fr) minmax(0,1.7fr) minmax(230px,1fr);grid-template-rows:auto 1fr 1fr 1fr auto;gap:clamp(8px,1.6vh,16px) 24px;padding-block:clamp(14px,3.4vh,40px)}
+.xb-pin .xb-armour .scenecol{grid-column:2;grid-row:2/5;position:static}
+.xb-pin .xb-armour .scene{max-width:none;aspect-ratio:auto}
 .xb-pin .storyline{grid-column:1/-1;grid-row:1;position:relative;z-index:1;opacity:0;visibility:hidden;font-size:clamp(1.5rem,min(2.7vw,4.6vh),2.75rem);max-width:none;text-shadow:0 0 18px #fbf7ff,0 0 6px #fbf7ff}
 .xb-pin .clist{display:contents}
 .xb-pin .clist li{z-index:1;align-self:center;opacity:0;transform:translateX(-26px) scale(.97);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease;padding:clamp(10px,1.8vh,18px) 18px}
@@ -116,23 +120,24 @@
 .xb-pin .clist li.on h3{color:#fff}.xb-pin .clist li.on p{color:#f3e8ff}
 .xb-pin .clist li.on .n{background:#fff;color:#5b0f96}
 .xb-pin .clist p{font-size:clamp(.875rem,min(1.05vw,1.9vh),.9688rem)}
-.xb-pin .sealed{grid-column:1/-1;grid-row:5;position:relative;z-index:1;opacity:0;transform:translateY(14px) scale(.9);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1.4)}
+.xb-pin .armour-foot{grid-column:1/-1;grid-row:5;position:relative;z-index:1}
+.xb-pin .sealed{opacity:0;transform:translateY(14px) scale(.9);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1.4)}
 .xb-pin .sealed.in{opacity:1;transform:none}
-.xb-armour.xb-pin .pin::before{-webkit-mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%);mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%)}
+.xb-pin .xb-armour .pin::before{-webkit-mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%);mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%)}
 .xb-story .wide{max-width:min(1560px,100%)}
 .xb-story .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .xb-story .herocopy h1 em{color:var(--acc);font-style:normal}
 .xb-story .phupd{margin:0 0 12px}
 .xb-story .storyline{visibility:visible;opacity:1}
-.xb-armour.xb-pin .cgrid{margin-inline:auto}
+.xb-pin .xb-armour .cgrid{margin-inline:auto}
 .xb-story .clist .n{background:linear-gradient(135deg,#8332bf,#66149a)}
 .xb-story .slist .pet{display:block;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc))}
 @media(prefers-reduced-motion:reduce){.xb-story *, .xb-story *::after{animation:none!important;transition:none!important}}
 
 
 /* Keep the still in its artwork column during the hand-off to the full-stage canvas. */
-.xb-tower.xb-pin .poster{left:48%;width:52%}
-.xb-armour.xb-pin .poster{left:28%;width:44%}
+.xb-pin .xb-tower .poster{left:48%;width:52%}
+.xb-pin .xb-armour .poster{left:28%;width:44%}
 
 .xb-stories{position:relative}
 .xb-controls{position:sticky;top:calc(var(--head-h) + 8px);z-index:3;height:0;display:flex;justify-content:flex-end;padding-inline:var(--gr);pointer-events:none}

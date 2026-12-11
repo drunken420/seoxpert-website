@@ -1,23 +1,24 @@
 ---
-import { features } from '../data/bastion';
+import { features, hosting } from '../data/bastion';
 interface Props { band?: boolean }
 const { band = false } = Astro.props;
 ---
-<section class="band xb-piece" aria-label="XpertBastion"><div class="wrap">
+<section data-xb class="band xb-piece" aria-label="XpertBastion"><div class="wrap">
 {band ? (
 <div class="xbband">
       <span class="tile"><svg class="xbmark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#b06cff" d="M3 8V3a5 5 0 0 1 5 5zM9.5 8V3a5 5 0 0 1 5 5zM16 8V3a5 5 0 0 1 5 5z"/><path fill="#7b18c1" d="M4 9.5h16v2.2l-1.6 1.3V21H5.6v-8L4 11.7z"/><path fill="#fff" d="M10 21v-3.5a2 2 0 0 1 4 0V21z"/></svg></span>
-      <div><span class="eyebrow">XpertBastion</span><p class="line1">Most sites are built to look good. Ours are built to look good and stand guard.</p></div>
-      <div class="side"><b>Peace of mind, built in.</b><a class="more" href="/xpertbastion/">XpertBastion</a></div>
+      <div><span class="eyebrow">XpertBastion™</span><p class="line1">Most sites are built to look good. Ours are built to look good and stand guard.</p></div>
+      <div class="side"><b>Peace of mind, built in.</b><a class="more" href="/website-security/">XpertBastion</a></div>
     </div>
 ) : (
 <div class="xbstrip">
-      <div class="lead"><span class="eyebrow">XpertBastion</span><h2>Security isn't an extra. It's how we build.</h2><p>Every site we build is protected by XpertBastion: hardened code, private areas only your people can open, and your data kept out of reach. Standard on every build.</p><a href="/xpertbastion/" class="xbbadge"><svg class="xbmark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9b8ff" d="M3 21V3a18 18 0 0 1 18 18z"/><path fill="#b06cff" d="M3 21V8.5A12.5 12.5 0 0 1 15.5 21z"/><path fill="#7b18c1" d="M3 21v-7a7 7 0 0 1 7 7z"/></svg>XpertBastion · Hardened by default</a></div>
+      <div class="lead"><span class="eyebrow">XpertBastion™</span><h2>Security isn't an extra. It's how we build.</h2><p>Every site we build is protected by XpertBastion: hardened code, private areas only your people can open, and your data kept out of reach. Standard on every build.</p><a href="/website-security/" class="xbbadge"><svg class="xbmark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9b8ff" d="M3 21V3a18 18 0 0 1 18 18z"/><path fill="#b06cff" d="M3 21V8.5A12.5 12.5 0 0 1 15.5 21z"/><path fill="#7b18c1" d="M3 21v-7a7 7 0 0 1 7 7z"/></svg>XpertBastion™ · Hardened by default</a></div>
       <ul>
         {[features.code, features.private, features.secrets, features.guard].map((feature, i) => (
           <li><i class="pet" style={`--r:${i * 90}deg`} aria-hidden="true"></i><b>{feature.title}</b><span>{feature.text}</span></li>
         ))}
       </ul>
+      <p class="strip-hosting">{hosting}</p>
     </div>
 )}
 </div></section>
@@ -40,6 +41,7 @@ const { band = false } = Astro.props;
 .xbstrip{border-radius:26px;background:linear-gradient(180deg,#fcfaff,#f4ebfd);box-shadow:inset 0 0 0 1px var(--line);padding:clamp(20px,2.8vw,38px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:clamp(18px,3vw,44px);align-items:center}
 .xbstrip h2{font-size:clamp(1.375rem,2.2vw,2rem);line-height:1.1;margin:12px 0 10px}
 .xbstrip .lead p{color:var(--soft);font-size:1rem;margin-bottom:16px}
+.xbstrip .strip-hosting{grid-column:1/-1;margin:0;color:var(--soft)}
 .xbstrip ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .xbstrip li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:18px;padding:16px 18px;box-shadow:inset 0 0 0 1px var(--line)}
 .xbstrip li .pet{display:block;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));rotate:var(--r);width:26px;height:26px;grid-row:1/3;margin-top:3px}

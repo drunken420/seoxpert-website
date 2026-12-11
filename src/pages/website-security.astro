@@ -3,17 +3,17 @@ import Base from '../layouts/Base.astro';
 import PageFaq from '../components/PageFaq.astro';
 import Glance from '../components/Glance.astro';
 import Related from '../components/Related.astro';
-import { features } from '../data/bastion';
+import { features, hosting } from '../data/bastion';
 import { site } from '../config';
 import { updated, niceDate } from '../data/updated';
 import '../styles/page.css';
 import '../styles/bastion.css';
 
-const path = '/xpertbastion/';
-const description = "Every site we build is protected by XpertBastion: hardened code, private areas only your people can open, and your data kept out of reach. Standard on every build.";
+const path = '/website-security/';
+const description = "Most sites are built to look good. Ours are built to look good and stand guard. XpertBastion is the website security built into every website we build in Malaysia.";
 const items = [
   { q: "Is my website safe with you?", html: "Every site we build comes with XpertBastion, our in-house security layer. Your code is hardened, private areas are locked to the people you choose, and your keys and data stay out of reach." },
-  { q: "Do I pay extra for security?", html: "No. XpertBastion is standard on every website and dashboard we build." },
+  { q: "Do I pay extra for security?", html: "No. XpertBastion is standard on every website and dashboard we build. " + hosting },
   { q: "What happens if something looks wrong?", html: "XpertBastion is built to lock down first, so your private areas stay closed while we check." },
 ];
 const extraLd = [
@@ -21,7 +21,19 @@ const extraLd = [
   { '@type': 'FAQPage', mainEntity: items.map(({ q, html }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: html } })) },
 ];
 ---
-<Base title="XpertBastion: Website Security Built Into Every Site" {description} {path} crumb="XpertBastion" {extraLd} image="/img/xpertbastion.jpg">
+<Base title="Website Security, Built In: Peace of Mind | XpertBastion" {description} {path} crumb="XpertBastion" {extraLd} image="/img/website-security.jpg">
+<script slot="head" is:inline>
+  (() => {
+    const viewport = matchMedia("(min-width:901px) and (min-height:600px) and (prefers-reduced-motion:no-preference) and (not (pointer:coarse))");
+    const root = document.documentElement;
+    function sync() {
+      root.classList.toggle("xb-pin", viewport.matches && !root.hasAttribute("data-xb-still") && !root.hasAttribute("data-xb-failed"));
+    }
+    sync();
+    viewport.addEventListener("change", () => document.dispatchEvent(new Event("xb-layout")));
+    document.addEventListener("xb-layout", sync);
+  })();
+</script>
 <main id="main">
 <div class="xb-stories">
 <div class="xb-controls"><button type="button" class="xb-pause" aria-label="Pause all motion" title="Pause all motion" aria-pressed="false" hidden>
@@ -33,7 +45,7 @@ const extraLd = [
     <div class="wrap wide sgrid">
       <div class="copycol">
         <div class="herocopy">
-          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">XpertBastion</span></nav>
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">XpertBastion™</span></nav>
           <p class="phupd">Updated <time datetime={updated[path]}>{niceDate(updated[path])}</time></p>
           <p class="krow"><span class="kicker">XpertBastion</span><span class="kicker plain">Website security</span></p>
           <h1>Most sites are built to look good. Ours are built to look good and <em>stand guard.</em></h1>
@@ -49,6 +61,7 @@ const extraLd = [
               <li><i class="pet" aria-hidden="true"></i><div><h3>{feature.title}</h3><div class="d"><p>{feature.text}</p></div></div></li>
             ))}
           </ol>
+          <p class="xb-hosting">{hosting}</p>
         </div>
       </div>
       <div class="scenecol" data-anchor>
@@ -71,13 +84,14 @@ const extraLd = [
       <div class="scenecol" data-anchor>
         <div class="scene"><img class="poster" src="/img/bastion-armour.webp" srcset="/img/bastion-armour-640.webp 640w, /img/bastion-armour.webp 1040w" sizes="(max-width:900px) 90vw, 44vw" width="1040" height="858" alt="" decoding="async" loading="lazy"></div>
       </div>
-      <p class="sealed"><span class="xbbadge"><svg class="xbmark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9b8ff" d="M3 21V3a18 18 0 0 1 18 18z"/><path fill="#b06cff" d="M3 21V8.5A12.5 12.5 0 0 1 15.5 21z"/><path fill="#7b18c1" d="M3 21v-7a7 7 0 0 1 7 7z"/></svg>Protected by XpertBastion</span></p>
+      <div class="armour-foot"><p class="xb-hosting">{hosting}</p>
+      <p class="sealed"><span class="xbbadge"><svg class="xbmark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9b8ff" d="M3 21V3a18 18 0 0 1 18 18z"/><path fill="#b06cff" d="M3 21V8.5A12.5 12.5 0 0 1 15.5 21z"/><path fill="#7b18c1" d="M3 21v-7a7 7 0 0 1 7 7z"/></svg>Protected by XpertBastion™</span></p></div>
     </div>
   </div>
 </section>
 </div>
 </div>
-<Glance page="xpertbastion" />
+<Glance page="website-security" note={hosting} />
 <PageFaq title="Sleep easy. Your website is on watch." {items} tint />
 <Related skip={path} />
 <section class="talk band"><div class="wrap"><div class="frame">
@@ -92,11 +106,22 @@ const extraLd = [
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const phone = matchMedia('(max-width:900px), (pointer:coarse)');
     let interacted = false, loaded = false;
+    const root = document.documentElement;
+    function fallback() {
+      root.setAttribute('data-xb-failed', '');
+      document.dispatchEvent(new Event('xb-layout'));
+    }
     function load() {
       if (loaded || reduce.matches || (phone.matches && !interacted)) return;
       loaded = true;
       const script = document.createElement('script');
       script.src = '/js/bastion3d.js';
+      // A blocked or incomplete script must leave all cards readable.
+      const timer = setTimeout(fallback, 6000);
+      script.onload = script.onerror = () => {
+        clearTimeout(timer);
+        if (!root.hasAttribute('data-xb-interactive')) fallback();
+      };
       document.head.appendChild(script);
     }
     function gesture() {

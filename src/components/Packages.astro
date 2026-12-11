@@ -67,7 +67,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
           <article class={'pkcard rv' + (t.hot ? ' hot' : '')} style={`--d:${i};--rows:${5 +(onFor(S) ? 1 : 0) + (S.key === 'care' ? 3 : 0) + (S.tiers.some((x) => x.up) ? 1 : 0) + 1 + (on && S.tiers.some((x) => x.free) ? 1 : 0)}`}>
             {t.hot && <span class="pkbadge">Recommended</span>}
             <h3>{t.name}</h3>
-            <p class="pkfor">{t.for}{S.key === 'build' && <span class="bastion-badge">Secured with XpertBastion</span>}</p>
+            <p class="pkfor">{t.for}{S.key === 'build' && <a data-xb class="bastion-badge" href="/website-security/">Secured with XpertBastion™</a>}</p>
             <p class="pkprice"><span {...price(t)} {...(S.key === 'care' ? { 'data-rm-y': fmtYear(t, 'RM'), 'data-usd-y': fmtYear(t, 'USD') } : {})}>{fmt(t)}</span>{S.unit && <small data-unit={S.key === 'care' ? '' : undefined}>{S.unit}</small>}</p>
             {onFor(S) && <p class="pkwas" data-pk-offer={offer.ends}>{S.key === 'care' ? `Launch price for our first ${rankFirst} XpertRank clients. After them, or from 1 February 2027: ` : 'Launch price. From 1 February 2027: '}<span data-rm={fmtNew(t, 'RM')} data-usd={fmtNew(t, 'USD')} {...(S.key === 'care' ? { 'data-rm-y': fmtYearNew(t, 'RM'), 'data-usd-y': fmtYearNew(t, 'USD') } : {})}>{fmtNew(t)}</span></p>}
             {S.key === 'care' && <p class="pkyear"><span class="m">or <span data-rm={fmtYear(t, 'RM')} data-usd={fmtYear(t, 'USD')}>{fmtYear(t)}</span> a year, {yearly.text}</span><span class="y">12 months for the price of {yearly.pay}</span></p>}

@@ -2,7 +2,6 @@
   'use strict';
   var d = document;
   var mqRM = matchMedia('(prefers-reduced-motion: reduce)');
-  var mqPin = matchMedia('(min-width:901px) and (min-height:600px)');
   var mqPhone = matchMedia('(max-width:900px), (pointer:coarse)');
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -65,14 +64,14 @@
   var pause = d.querySelector('.xb-pause');
   var stories = d.querySelector('.xb-stories');
   var paused = false;
-  var layouts = [];
   pause.hidden = mqRM.matches;
   pause.addEventListener('click', function () {
     paused = !paused;
     pause.setAttribute('aria-pressed', String(paused));
     stories.classList.toggle('xb-paused', paused);
     var previous = pause.getBoundingClientRect().top;
-    layouts.forEach(function (layout) { layout(); });
+    d.documentElement.toggleAttribute('data-xb-still', paused);
+    d.dispatchEvent(new Event('xb-layout'));
     if (pause.getBoundingClientRect().bottom < 0) {
       scrollBy({ top: pause.getBoundingClientRect().top - previous, behavior: 'instant' });
     }
@@ -126,7 +125,6 @@
       progress = u.lerp(progress, target, Math.min(1, dt * (pinned ? 7 : 30)));
       mouse.sx = u.lerp(mouse.sx, mouse.x, dt * 3);
       mouse.sy = u.lerp(mouse.sy, mouse.y, dt * 3);
-      opts.dom(pinned ? target : null, pin);
       api.update(progress, elapsed, dt, mouse);
       renderer.render(api.scene, api.camera);
       root.classList.add('xb-ready');
@@ -161,19 +159,22 @@
 
     function fallback() {
       failed = true;
-      layout();
+      d.documentElement.setAttribute('data-xb-failed', '');
+      d.dispatchEvent(new Event('xb-layout'));
     }
 
     function layout() {
-      pinned = !!api && !failed && !paused && !mqRM.matches && mqPin.matches && !mqPhone.matches;
-      root.classList.toggle('xb-pin', pinned);
+      pinned = d.documentElement.classList.contains('xb-pin');
       if (mqRM.matches || paused || failed) root.classList.remove('xb-ready');
       opts.dom(pinned ? scrollProgress() : null, pin);
       sizeScene();
       sync();
     }
 
+    // Scroll drives the words even when the 3D library is still downloading.
+    addEventListener('scroll', function () { if (pinned) opts.dom(scrollProgress(), pin); }, { passive: true });
     addEventListener('resize', layout);
+    d.addEventListener('xb-layout', layout);
     pin.addEventListener('pointermove', function (e) {
       mouse.x = e.clientX / innerWidth * 2 - 1;
       mouse.y = e.clientY / innerHeight * 2 - 1;
@@ -184,7 +185,6 @@
       visible = entries[0].isIntersecting;
       sync();
     }).observe(box);
-    layouts.push(layout);
     layout();
   }
 
@@ -553,4 +553,5 @@
   });
 })();
 
+  d.documentElement.setAttribute('data-xb-interactive', '');
 })();
