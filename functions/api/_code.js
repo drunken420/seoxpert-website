@@ -17,7 +17,7 @@ function couponId(promo) {
   return typeof coupon === 'string' ? coupon : coupon?.id;
 }
 
-export async function findPromotion(env, code) {
+export async function findCodeFragment(env, code) {
   const query = new URLSearchParams({ code, active: 'true', limit: '1' });
   const response = await stripeFetch(env, '/promotion_codes?' + query, { method: 'GET' });
   if (!response.ok) throw new Error('Stripe lookup failed');
@@ -28,23 +28,15 @@ export async function findPromotion(env, code) {
     return null;
   }
   const pkg = promo.metadata?.pkg;
-  const coupon = pkg === 'any' ? 'seoxpert-free-test' : 'seoxpert-free-test-' + pkg;
-  if (!(pkg === 'any' || pkg === 'trial' || vip.has(pkg) || foresight.has(pkg))
+  if (!(vip.has(pkg) || foresight.has(pkg))
     || promo.active !== true || promo.max_redemptions !== 1 || promo.times_redeemed !== 0
     || !(promo.expires_at == null || (Number.isSafeInteger(promo.expires_at) && promo.expires_at > Date.now() / 1000))
     || !/^promo_[A-Za-z0-9_]+$/.test(promo.id)
-    || couponId(promo) !== coupon) {
+    || couponId(promo) !== 'seoxpert-free-test-' + pkg) {
     console.log('code: rejected: promotion rules');
     return null;
   }
-  return { id: promo.id, pkg };
-}
-
-export function pickItem(pkg, selection) {
-  if (vip.has(pkg)) return { fragment: 'vip-code' };
-  if (foresight.has(pkg)) return { fragment: 'code' };
-  if (selection != null && selection !== '' && selection !== 'trial') return null;
-  return pkg === 'trial' || pkg === 'any' ? { id: 'trial' } : null;
+  return vip.has(pkg) ? 'vip-code' : 'code';
 }
 
 export async function allowAttempt(ip, kv) {

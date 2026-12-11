@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { item as checkoutItem, onRequestPost as checkout } from '../functions/api/checkout.js';
+import { createCheckout, item as checkoutItem, onRequestPost as checkout } from '../functions/api/checkout.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
 const checkoutUrl = 'https://checkout.stripe.com/c/pay/cs_test_example';
 const unavailable = { ok: false, message: 'This code is unavailable. Ask SEOXpert for a new code.' };
 const rejected = { status: 200, body: unavailable };
-const freeSession = { url: checkoutUrl, amount_total: 0, total_details: { amount_discount: 2500 } };
+const paidSession = { url: checkoutUrl, amount_total: 2500 };
 const pkgCoupon = (pkg) => 'seoxpert-free-test' + (pkg === 'any' ? '' : '-' + pkg);
 const promo = (pkg, extra = {}) => ({
   id: 'promo_example', active: true, max_redemptions: 1, times_redeemed: 0, expires_at: null,
@@ -22,7 +22,7 @@ const codeModule = await import('../functions/api/code.js').catch((error) => {
   throw error;
 });
 
-function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), session = () => Response.json(freeSession)) {
+function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), session = () => Response.json(paidSession)) {
   const calls = [], logs = [], values = new Map();
   const env = {
     STRIPE_API: stripe, STRIPE_SECRET_KEY: 'sk_test_example',
@@ -83,7 +83,7 @@ for (const [why, data] of [
   ['used', [promo('vip', { times_redeemed: 1 })]],
   ['expired', [promo('vip', { expires_at: 1 })]],
   ['wrong coupon', [promo('vip', { promotion: { coupon: 'another-kind' } })]],
-  ['coupon for a different package', [promo('trial', { promotion: { coupon: pkgCoupon('elite') } })]],
+  ['coupon for a different package', [promo('vip', { promotion: { coupon: pkgCoupon('elite') } })]],
   ['old build package', [promo('growth')]],
   ['unknown package', [promo('constructor')]],
 ]) {
@@ -118,32 +118,14 @@ for (const [code, normal, pkg, coupon] of [
   });
 }
 
-for (const [pkg, input, item, cur, bill] of [
-  ['trial', {}, 'trial', 'RM', 'once'],
-  ['trial', { item: 'trial', cur: 'USD' }, 'trial', 'USD', 'once'],
-  ['any', {}, 'trial', 'RM', 'once'],
-  ['any', { item: 'trial', bill: 'year' }, 'trial', 'RM', 'once'],
-]) {
-  test('server-applied promotion routes ' + pkg + ' to ' + item, async (t) => {
+for (const pkg of ['trial', 'any']) {
+  test(pkg + ' is unavailable with or without a pass selection', async (t) => {
     const f = fixture(t, () => Response.json({ data: [promo(pkg)] }));
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14', ...input }), { status: 200, body: { ok: true, go: checkoutUrl } });
-    assert.equal(f.calls.length, 2);
-    const call = f.calls[1];
-    assert.equal(call.url.href, stripe + '/checkout/sessions');
-    assert.equal(call.redirect, 'manual');
-    assert.ok(call.signal instanceof AbortSignal);
-    assert.equal(call.body.get('discounts[0][promotion_code]'), 'promo_example');
-    assert.equal(call.body.has('allow_promotion_codes'), false);
-    assert.equal(call.body.get('metadata[code_pkg]'), pkg);
-    assert.equal(call.body.get('metadata[item]'), item);
-    assert.equal(call.body.get('metadata[kind]'), 'trial');
-    assert.equal(call.body.get('metadata[cur]'), cur);
-    assert.equal(call.body.get('metadata[bill]'), bill);
-    assert.equal(call.body.get('line_items[0][price_data][product]'), 'seoxpert-insight-trial');
-    assert.equal(call.body.get('line_items[0][price_data][currency]'), cur === 'USD' ? 'usd' : 'myr');
-    assert.equal(call.body.get('mode'), 'payment');
-    assert.equal(call.body.has('line_items[0][price_data][recurring][interval]'), false);
-    assert.ok(!call.body.toString().includes('AHSAN14'));
+    for (const selection of [{}, { item: 'trial', cur: 'USD' }, { item: 'landing' }]) {
+      assert.deepEqual(await f.redeem({ code: 'EXAMPLE', ...selection }), rejected);
+    }
+    assert.equal(f.calls.length, 3);
+    assert.ok(f.calls.every(call => call.url.pathname === '/v1/promotion_codes'));
   });
 }
 
@@ -199,20 +181,51 @@ for (const [name, reply] of [
   });
 }
 
-for (const [name, reply] of [
-  ['rejected', () => Response.json({ error: { message: 'AHSAN14' } }, { status: 400 })],
-  ['timed out', () => { throw new DOMException('AHSAN14', 'TimeoutError'); }],
-]) {
-  test('discounted checkout ' + name + ' never falls back to a full-price or different product', async (t) => {
+test('a rejected fixed pass product returns a generic error after one Stripe request', async (t) => {
+  const f = fixture(t, undefined, () => Response.json({ error: { message: 'Unknown product' } }, { status: 400 }));
+  const request = new Request(origin + '/api/checkout', { method: 'POST', body: JSON.stringify({ item: 'trial' }) });
+  const response = await checkout({ request, env: f.env });
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { ok: false, error: 'stripe' });
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].body.get('line_items[0][price_data][product]'), 'seoxpert-insight-trial');
+});
+
+test('builds can still retry a rejected product with inline pricing', async (t) => {
+  let attempts = 0;
+  const f = fixture(t, undefined, () => ++attempts === 1 ? new Response(null, { status: 400 }) : Response.json(paidSession));
+  const body = await f.checkout({ item: 'landing' });
+  assert.equal(attempts, 2);
+  assert.equal(body.has('line_items[0][price_data][product]'), false);
+  assert.ok(body.get('line_items[0][price_data][product_data][name]'));
+  assert.equal(body.get('line_items[0][price_data][unit_amount]'), String(checkoutItem('landing', 'RM').amount));
+});
+
+for (const cur of ['RM', 'USD']) {
+  test('full-price fixed pass and fulfilment metadata in ' + cur, async (t) => {
     const f = fixture(t);
-    globalThis.fetch.mock.mockImplementation(async (url, options) => {
-      f.calls.push({ url, ...options });
-      return url.endsWith('/checkout/sessions') ? reply() : Response.json({ data: [promo('trial')] });
-    });
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), rejected);
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'trial' }), rejected);
-    assert.equal(f.calls.length, 4);
-    assert.ok(f.logs.every((line) => !line.includes('AHSAN14')));
+    const body = await f.checkout({ item: 'trial', cur });
+    const expected = { kind: 'trial', item: 'trial', product: 'seoxpert-insight-trial', bill: 'once', cur };
+    assert.equal(body.get('mode'), 'payment');
+    assert.equal(body.get('line_items[0][quantity]'), '1');
+    assert.equal(body.get('line_items[0][price_data][product]'), expected.product);
+    assert.equal(body.get('line_items[0][price_data][unit_amount]'), cur === 'USD' ? '500' : '2500');
+    assert.equal(body.get('line_items[0][price_data][currency]'), cur === 'USD' ? 'usd' : 'myr');
+    for (const [key, value] of Object.entries(expected)) {
+      assert.equal(body.get('metadata[' + key + ']'), value);
+      assert.equal(body.get('payment_intent_data[metadata][' + key + ']'), value);
+    }
+    assert.equal(f.calls.length, 1);
+    assert.equal(f.calls[0].redirect, 'manual');
+  });
+}
+
+for (const pkg of ['trial', 'any']) {
+  test('createCheckout rejects a server-supplied ' + pkg + ' promotion before contacting Stripe', async (t) => {
+    const f = fixture(t);
+    const result = await createCheckout(f.env, origin, { item: 'trial' }, { promotion: { pkg, id: 'promo_example' } });
+    assert.equal(result.ok, false);
+    assert.equal(f.calls.length, 0);
   });
 }
 
@@ -258,8 +271,8 @@ test('merges locally reserved attempts with a stale shared listing', async (t) =
   assert.equal(f.calls.length, 1);
 });
 
-test('uses five-second Stripe deadlines for lookup and discounted checkout', async (t) => {
-  const f = fixture(t, () => Response.json({ data: [promo('trial')] }));
+test('uses five-second Stripe deadlines for code lookup', async (t) => {
+  const f = fixture(t, () => Response.json({ data: [promo('vip')] }));
   const timeouts = [];
   const realTimeout = AbortSignal.timeout;
   t.mock.method(AbortSignal, 'timeout', (ms) => {
@@ -267,38 +280,22 @@ test('uses five-second Stripe deadlines for lookup and discounted checkout', asy
     return realTimeout(ms);
   });
   assert.equal((await f.redeem({ code: 'AHSAN14' })).body.ok, true);
-  assert.deepEqual(timeouts, [5000, 5000]);
+  assert.deepEqual(timeouts, [5000]);
 });
 
 
 test('exact coupon field ignores metadata, unknown shapes and conflicting legacy fields', async (t) => {
   const promotions = [
-    promo('trial', { promotion: { coupon: 'other' }, metadata: { pkg: 'trial', note: pkgCoupon('trial') } }),
-    promo('trial', { promotion: { coupon: 'other' }, coupon: pkgCoupon('trial') }),
-    promo('trial', { promotion: { coupon: { other: pkgCoupon('trial') } } }),
-    promo('trial', { promotion: { source: { coupon: pkgCoupon('trial') } } }),
+    promo('vip', { promotion: { coupon: 'other' }, metadata: { pkg: 'vip', note: pkgCoupon('vip') } }),
+    promo('vip', { promotion: { coupon: 'other' }, coupon: pkgCoupon('vip') }),
+    promo('vip', { promotion: { coupon: { other: pkgCoupon('vip') } } }),
+    promo('vip', { promotion: { source: { coupon: pkgCoupon('vip') } } }),
   ];
   const f = fixture(t, () => Response.json({ data: [promotions.shift()] }));
   for (let n = 0; n < 4; n++) {
     assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'trial' }), rejected);
   }
   assert.equal(f.calls.length, 4);
-});
-
-test('successful Checkout must show a zero total and a positive numeric discount', async (t) => {
-  const sessions = [
-    { url: checkoutUrl },
-    { ...freeSession, total_details: { amount_discount: 0 } },
-    { ...freeSession, total_details: { amount_discount: '2500' } },
-    { ...freeSession, amount_total: 1 },
-  ];
-  const f = fixture(t, () => Response.json({ data: [promo('trial')] }), () => Response.json(sessions.shift()));
-  for (let n = 0; n < 4; n++) {
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'trial' }), rejected);
-  }
-  assert.equal(f.calls.length, 8);
-  assert.equal(f.calls.filter(({ url }) => url.pathname.endsWith('/checkout/sessions')).length, 4);
-  assert.deepEqual(f.logs, Array(4).fill('code: rejected: not free promo_example'));
 });
 
 for (const [name, headers, host] of [
@@ -328,17 +325,6 @@ test('only loopback can use the local IP fallback and JSON can include a charset
   assert.deepEqual(await f.redeem({ code: 'AHSAN14' }, headers, 'POST', 'https://example.pages.dev'), rejected);
   assert.equal((await f.redeem({ code: 'AHSAN14' }, headers, 'POST', 'http://127.0.0.1:8788')).body.ok, true);
   assert.equal(f.calls.length, 1);
-});
-
-test('Checkout URL must be absolute HTTPS on the exact Stripe host', async (t) => {
-  const urls = ['/c/pay/example', checkoutUrl.replace('https:', 'http:'), checkoutUrl.replace('.com', '.com.example'),
-    checkoutUrl.replace('.com', '.com:8443'), checkoutUrl.replace('checkout.stripe.com', 'user@checkout.stripe.com'),
-    'https://pay.stripe.com/c/pay/example', 'blob:' + checkoutUrl];
-  const f = fixture(t, () => Response.json({ data: [promo('trial')] }), () => Response.json({ ...freeSession, url: urls.shift() }));
-  for (let n = 0; n < 7; n++) {
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'trial' }), rejected);
-  }
-  assert.equal(f.calls.length, 14);
 });
 
 for (const id of ['basic', 'plus', 'pro', 'elite']) {
@@ -476,10 +462,27 @@ test('page entry omits item, pass entry selects trial and builds have no code bo
     entry.form.emit('submit');
     await b.flush();
     assert.equal(entry.message.textContent, unavailable.message);
+    assert.equal(entry.form.querySelector('.pkcode-help').hidden, false);
   }
   assert.equal(b.calls[0].body.item, undefined);
   assert.equal(b.calls[1].body.item, 'trial');
   assert.equal(b.picker.root, undefined);
+});
+
+test('both code boxes give the same linked help for malformed, unavailable and failed lookups', async () => {
+  for (const [code, respond] of [['!', () => unavailable], ['EXAMPLE-ABC', () => unavailable],
+    ['EXAMPLE-ABC', () => { throw Error('offline'); }]]) {
+    const b = browser({ respond });
+    for (const marker of [b.anchor, b.trial]) {
+      const entry = b.box(marker);
+      entry.input.value = code;
+      entry.form.emit('submit');
+      await b.flush();
+      assert.equal(entry.message.textContent, unavailable.message);
+      assert.equal(entry.form.querySelector('.pkcode-help').hidden, false);
+      assert.match(marker.root.innerHTML, /Codes for XpertInsight plans work on the <a href="https:\/\/insight\.seoxpert\.my\/join\/">XpertInsight sign-up page<\/a>\./);
+    }
+  }
 });
 
 test('package code fragments open, scroll and clear at load and hashchange without submitting', async () => {
@@ -509,17 +512,6 @@ test('IPv6 addresses in one /64 share one attempt budget (Mythos M1)', async (t)
   }
   assert.deepEqual(await f.redeem({ code: '' }, { 'CF-Connecting-IP': '2001:db8:1:2:ffff::1' }), { status: 429, body: unavailable });
   assert.deepEqual(await f.redeem({ code: '' }, { 'CF-Connecting-IP': '2001:db8:1:3::1' }), { status: 200, body: unavailable });
-});
-
-test('a code checkout is one-time and closes after 31 minutes (Mythos L1, L2)', async (t) => {
-  const f = fixture(t, () => Response.json({ data: [promo('trial')] }));
-  const before = Math.floor(Date.now() / 1000);
-  assert.deepEqual(await f.redeem({ code: 'AHSAN14', bill: 'year' }), { status: 200, body: { ok: true, go: checkoutUrl } });
-  const body = f.calls[1].body;
-  assert.equal(body.get('line_items[0][price_data][recurring][interval]'), null);
-  assert.equal(body.get('metadata[bill]'), 'once');
-  const expires = Number(body.get('expires_at'));
-  assert.ok(expires >= before + 31 * 60 && expires <= before + 31 * 60 + 5, 'expires_at about 31 minutes ahead');
 });
 
 test('paid checkout has no expiry and ignores yearly billing', async (t) => {

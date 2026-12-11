@@ -466,7 +466,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const passOrder = session('trial', { amount_total: 2500, amount_subtotal: 2500,
     metadata: { kind: 'trial', item: 'trial', product: 'seoxpert-insight-trial', cur: 'RM', bill: 'once' } });
   const passResult = await run(passOrder);
-  want(hooks(passResult, '/hooks/paid').length === 1 && mails(passResult).some(c => c.body.subject.includes('XpertInsight 14-day pass')
+  want(JSON.stringify(hooks(passResult, '/hooks/paid').map(call => call.body)) === '[{"session":"cs_test_1"}]', 'paid pass must send only {session} to /hooks/paid once');
+  want(mails(passResult).some(c => c.body.subject.includes('XpertInsight 14-day pass')
+    && /14 days from when your dashboard opens/i.test(c.body.html)
+    && /14 days from when your dashboard opens/i.test(c.body.text)
+    && !/starts today|your pass ends automatically on|Ends \d{1,2} [A-Za-z]+ 20/i.test(c.body.html)
     && c.body.html.includes('paid XpertInsight plan') && c.body.text.includes('No SEO work is included')), 'paid pass must forward once and send dashboard-access wording');
   const tr = await run(trialOrder);
   want(hooks(tr, '/hooks/paid').length === 1 && !hooks(tr, '/hooks/event').length, 'the Trial should call /hooks/paid once and never /hooks/event');

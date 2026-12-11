@@ -34,6 +34,7 @@
     disclosures.forEach(function (box) {
       box.input.value = '';
       box.message.textContent = '';
+      box.help.hidden = true;
       box.submit.removeAttribute('aria-disabled');
       box.show(false);
     });
@@ -44,11 +45,15 @@
     var request = new AbortController();
     codeRequest = request;
     box.submit.setAttribute('aria-disabled', 'true');
-    disclosures.forEach(function (other) { other.message.textContent = ''; });
+    disclosures.forEach(function (other) {
+      other.message.textContent = '';
+      other.help.hidden = true;
+    });
     var leaving = false;
     try {
       var result = await post('/api/code', Object.assign({ code: code }, selection), request.signal);
       if (codeRequest !== request) return;
+      box.help.hidden = false;
       if (result && result.ok && result.go) {
         box.message.textContent = 'Code accepted. Taking you there…';
         location.assign(result.go);
@@ -57,7 +62,10 @@
         box.message.textContent = unavailable;
       }
     } catch (x) {
-      if (codeRequest === request) box.message.textContent = unavailable;
+      if (codeRequest === request) {
+        box.message.textContent = unavailable;
+        box.help.hidden = false;
+      }
     } finally {
       if (!leaving && codeRequest === request) {
         codeRequest = null;
@@ -76,7 +84,8 @@
       '<label for="' + id + '-input">Your code</label>' +
       '<div class="pkcode-row"><input id="' + id + '-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="' + id + '-message">' +
       '<button class="pkcode-submit" type="submit">Use code</button></div>' +
-      '<p class="pkcode-message" id="' + id + '-message" aria-live="polite"></p></form>';
+      '<p class="pkcode-message" id="' + id + '-message" aria-live="polite"></p>' +
+      '<p class="pkcode-message pkcode-help" hidden>Codes for XpertInsight plans work on the <a href="https://insight.seoxpert.my/join/">XpertInsight sign-up page</a>.</p></form>';
     if (general) anchor.before(root);
     else anchor.after(root);
 
@@ -86,7 +95,7 @@
       form.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
     }
-    var box = { root: root, input: input, submit: submit, message: message, show: show };
+    var box = { root: root, input: input, submit: submit, message: message, help: form.querySelector('.pkcode-help'), show: show };
     disclosures.set(anchor, box);
 
     toggle.addEventListener('click', function () {

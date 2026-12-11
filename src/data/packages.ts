@@ -126,9 +126,9 @@ export const care = {
 };
 
 export const passCredit = "The credit is used once, on your first paid XpertInsight plan, and can't be combined with a discount code.";
-export const trial: Tier & { days: number; product: string } = {
+export const trial: Tier & { days: number; product: string; duration: string } = {
   id: 'trial', product: 'seoxpert-insight-trial', name: 'XpertInsight 14-day pass', rm: 25, usd: 5, rmNew: 25, usdNew: 5,
-  days: 14, for: 'One website',
+  days: 14, duration: '14 days from when your dashboard opens', for: 'One website',
   short: 'Try XpertInsight for 14 days: RM25 (US$5) paid once for dashboard access to one website. No SEO work is included, and it does not renew. If you choose a paid XpertInsight plan, the RM25 (US$5) comes off your first payment.', rows: ['Dashboard access for one website', '14 days, paid once'],
 };
 

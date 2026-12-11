@@ -38,7 +38,7 @@ export function orderOf(o, at = o.created == null ? new Date() : new Date(o.crea
   const t = kind === 'trial' ? (insightPass ? trial : oldTrial) : kind === 'build' ? build.tiers.find((x) => x.id === id) : care.tiers.find((x) => x.id === id);
   if (!t) return null;
   const day = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
-  return { at, insightPass, date: day(at), ends: day(new Date(at.getTime() + GUEST_DAYS * 864e5)), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency) };
+  return { at, insightPass, date: day(at), ends: insightPass ? null : day(new Date(at.getTime() + GUEST_DAYS * 864e5)), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency) };
 }
 
 /** Subject, header picture, words and lists for one order. */
@@ -55,8 +55,8 @@ export function content(d) {
   const careTiles = [[String(kw), 'target keywords'], [num(t.rows[1]), 'SEO blog posts a month'], [num(t.rows[3]), 'AI search questions']];
   if (d.insightPass) return {
     subject: free ? 'Your invitation to XpertInsight for 14 days' : 'Your XpertInsight 14-day pass',
-    head: 'your XpertInsight pass is ready', lead: 'Your pass gives you dashboard access to one website for 14 days. No SEO work is included.',
-    pass: free ? pass : '', reach: 'Reply to this email if you need help with your dashboard access.', tiles: [['14', 'days'], ['1', 'website']],
+    head: 'your XpertInsight pass is ready', lead: `Your pass gives you dashboard access to one website for ${trial.duration}. No SEO work is included.`,
+    pass: free ? 'Nothing is charged and no card is needed.' : '', reach: 'Reply to this email if you need help with your dashboard access.', tiles: [['14', 'days'], ['1', 'website']],
     steps: [invite, 'Connect your website in XpertInsight.', 'Open your dashboard to see your website data.',
       free ? 'Your free pass ends automatically.' : `The ${d.paid} you paid comes off your first paid XpertInsight plan. The credit is used once and cannot be combined with a discount code.`],
     incTitle: 'Your dashboard pass', inc: trial.rows, cta: ['Open XpertInsight', INSIGHT],
@@ -114,7 +114,7 @@ export function orderMail(o, at) {
   const c = content(d), pic = `${SITE}/img/mail/${c.pic}${d.free ? '-free' : ''}.jpg`, sub = d.kind === 'xpertrank' || d.kind === 'upgrade';
   const guestRun = d.free && d.kind !== 'build';
   const summary = d.free
-    ? [['Invite', d.t.name], ['From', FOUNDER], ...(guestRun ? [['Runs', `${GUEST_DAYS} days, until ${d.ends}`]] : []), ['You pay', `Nothing (worth ${d.full})`], ...(d.site ? [['Website', d.site]] : [])]
+    ? [['Invite', d.t.name], ['From', FOUNDER], ...(guestRun ? [['Runs', d.insightPass ? trial.duration : `${GUEST_DAYS} days, until ${d.ends}`]] : []), ['You pay', `Nothing (worth ${d.full})`], ...(d.site ? [['Website', d.site]] : [])]
     : [['Package', d.t.name], ['Paid', d.paid], ...(sub ? [['Billing', d.bill === 'year' ? 'Yearly subscription, renews until you cancel' : 'Monthly subscription, renews until you cancel']] : [['Payment', 'One-time, does not renew']]), ['Date', d.date], ...(d.site ? [['Website', d.site]] : [])];
   // the look depends on the kind of order (src/lib/client-mail.js): member, countdown (Trial), letter (free code), levelup (upgrade)
   const html = clientMail(d, c, pic);

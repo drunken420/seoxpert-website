@@ -99,26 +99,15 @@ export function stripeFetch(env, path, options, signal = AbortSignal.timeout(STR
   });
 }
 
-function codeCheckoutUrl(raw) {
-  if (typeof raw !== 'string') return '';
-  try {
-    const url = new URL(raw);
-    if (url.protocol === 'https:' && url.host === 'checkout.stripe.com' && !url.username && !url.password) return url.href;
-  } catch {
-    // Malformed or relative URLs cannot be used for Checkout.
-  }
-  return '';
-}
-
-/** Only trusted server code may supply a validated promotion. */
+/** The website sells every item at its full package price. */
 export async function createCheckout(env, origin, selection, { promotion } = {}) {
   const id = selection.item;
   const cur = selection.cur === 'USD' ? 'USD' : 'RM';
   const it = item(id, cur);
-  if (!it || (promotion && (it.kind !== 'trial' || !['trial', 'any'].includes(promotion.pkg)))) return { ok: false, error: 'unknown_item' };
+  if (!it || promotion) return { ok: false, error: 'unknown_item' };
 
   const back = it.kind === 'build' ? '/packages/#plan' : '/packages/#prices';
-  const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}), ...(promotion ? { code_pkg: promotion.pkg } : {}) };
+  const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
   const session = {
     mode: it.mode,
     line_items: { 0: { quantity: 1, price_data: { currency: cur === 'USD' ? 'usd' : 'myr', unit_amount: it.amount, product: it.pid } } },
@@ -129,44 +118,24 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
     custom_fields: fields(it.kind),
     custom_text: { submit: { message: submitText(it) } },
     phone_number_collection: { enabled: 'true' },
-    // A code checkout closes after 31 minutes (Stripe's minimum is 30), so one code can't sit in several open sessions for a day (Mythos L1).
-    ...(promotion ? { discounts: [{ promotion_code: promotion.id }], expires_at: Math.floor(Date.now() / 1000) + 31 * 60 } : {}),
     metadata: meta,
     customer_creation: 'always',
     payment_intent_data: { metadata: meta },
   };
-  // Each package is a fixed Stripe product (it.pid), so a free test code made for one package (XpertInsight team home)
-  // only works on that package. The XpertInsight dashboard makes these products, with the same name, when the first
-  // code for a package is made. Until then (or if this key may not use them) we send the name and text ourselves.
-  // Paid checkouts get 10 seconds for both tries, so a slow Stripe doesn't turn a paying buyer away (Mythos L3); code checkouts keep 5.
-  const signal = AbortSignal.timeout(promotion ? STRIPE_TIMEOUT : 10000);
+  // Dashboard fulfilment requires the exact pass product. Only manually fulfilled builds may retry inline.
+  const signal = AbortSignal.timeout(10000);
   const send = (body) => stripeFetch(env, '/checkout/sessions', {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form(body),
   }, signal);
   try {
     let r = await send(session);
-    if (!promotion && r.status >= 400 && r.status < 500) {
+    if (it.kind === 'build' && r.status >= 400 && r.status < 500) {
       const pd = session.line_items[0].price_data;
       delete pd.product; pd.product_data = { name: it.name, description: it.text };
       r = await send(session);
     }
-    if (promotion && !r.ok) {
-      console.log('code: rejected: Stripe checkout');
-      return { ok: false, error: 'stripe' };
-    }
     const s = await r.json().catch(() => ({}));
-    if (promotion) {
-      // Stripe returns these amounts on creation without expansion.
-      const discount = s?.total_details?.amount_discount;
-      const url = codeCheckoutUrl(s?.url);
-      if (s?.amount_total !== 0 || !Number.isSafeInteger(discount) || discount <= 0) {
-        console.log('code: rejected: not free', promotion.id);
-      } else if (!url) {
-        console.log('code: rejected: Stripe checkout URL', promotion.id);
-      } else {
-        return { ok: true, url };
-      }
-    } else if (r.ok && s?.url) {
+    if (r.ok && s?.url) {
       return { ok: true, url: s.url };
     } else {
       const message = s?.error?.message;
@@ -177,7 +146,7 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
       console.log('Stripe checkout failed:', r.status, safeMessage);
     }
   } catch {
-    console.log(promotion ? 'code: rejected: Stripe checkout unavailable' : 'Stripe checkout unavailable');
+    console.log('Stripe checkout unavailable');
   }
   return { ok: false, error: 'stripe' };
 }
