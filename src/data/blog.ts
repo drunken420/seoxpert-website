@@ -600,7 +600,7 @@ ${careTable}
     related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'payment-gateway-malaysia'],
   },
   {
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'map', date: '2026-11-11', updated: '2026-11-19',
+    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'map', date: '2026-11-11', updated: '2026-12-11',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
     description: 'Local SEO in Malaysia, step by step: say where you work, complete your Google Business Profile, keep your details the same, earn real reviews and make contact easy.',
@@ -629,6 +629,7 @@ ${careTable}
 <li>Choose your <b>main category</b> carefully. It is one of the strongest signals of what you do. Pick the most specific one that fits, then add a few extra categories if they are true.</li>
 <li>Add your address if customers visit you. If you travel to customers and do not receive them at your premises, set a service area and hide the address.</li>
 <li>Verify the profile. Google offers different ways to confirm you are the owner, and you need to finish this step before the profile goes fully live.</li></ol>
+<p>Want every step in detail, including claiming a profile someone else manages and what a verification video should show? Read our <a href="/blog/google-business-profile-malaysia/">step-by-step guide to creating and verifying a Google Business Profile</a>.</p>
 <h3>Filling it in properly</h3>
 <ul><li><b>Hours,</b> including special hours for public holidays and festive seasons, so nobody turns up to a closed door.</li>
 <li><b>Phone number and website,</b> the same as on your website.</li>
@@ -656,7 +657,7 @@ ${careTable}
 <ul class="bcheck"><li>A phone number people can tap to call on a phone</li><li>A WhatsApp button, since that is how many people prefer to reach a business</li><li>A short contact form for people who would rather write</li><li>Your opening hours, near the contact details</li><li>A website that loads quickly on mobile data</li></ul>
 <p>Every website we build includes a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'is-it-working', h: 'How to tell if it is working', html: `<p>You do not need expensive tools to see whether local SEO is helping. Two free tools from Google cover most of it:</p>
-<ul><li><b>Google Business Profile performance</b> shows how many people found your profile, and how many called, asked for directions or clicked through to your website.</li>
+<ul><li><b>Google Business Profile performance</b> shows how many people found your profile, and how often people tapped Call, requested directions or clicked through to your website. See <a href="/blog/google-business-profile-malaysia/#performance">what the Business Profile Performance numbers mean</a>.</li>
 <li><b>Google Search Console</b> shows which searches your website appeared for and how often people clicked.</li></ul>
 <p>The simplest check of all: ask every new customer how they found you, and keep a note. Local SEO builds slowly, so look at the trend over several months rather than week to week.</p>` },
       { id: 'mistakes', h: 'Common local SEO mistakes to avoid', html: `<ul><li><b>A half finished Google profile</b> with no hours, no photos and the wrong category.</li>
