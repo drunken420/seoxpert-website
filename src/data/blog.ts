@@ -49,6 +49,135 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 
 export const posts: Post[] = [
   {
+    // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): website hacked 390 / 18,
+    // website hacked malaysia 0 / 12, website security check online 110 / 22 (owned later by /website-security/). No numbers are shown on the page.
+    // Plan: business/release/guides-week51-2026-12-13/research-outline.md. Google, Cyber999, MyCERT and JPDP facts read on their official pages, 13-14 Dec 2026.
+    // Never name a hosting company or registrar. Never promise we can recover every site. Calm words only ("changed without your OK", "broken into"), no attack how-tos.
+    slug: 'website-hacked-what-to-do-malaysia', tag: 'Hacked website', art: 'care', date: '2026-12-14',
+    h1: 'Website Hacked? What to Do First in Malaysia',
+    title: 'Website Hacked? What to Do First in Malaysia',
+    description: 'If your website was changed without your OK, start here. Find out what to tell your host, where to report it in Malaysia and when to ask Google for a review.',
+    card: 'What to do first when your website is changed without your OK: protect visitors, brief your host, report it and ask Google for a review.',
+    short: `Contact your hosting provider first. Ask them to block public access to the site and to keep the server logs before anything is cleaned. Write down the warning you saw, the web address and the time you first noticed it. If customer information may be involved, tell the person who handles personal data in your business straight away. Once the site is repaired, ask Google for a review in Search Console.`,
+    sections: [
+      { id: 'protect-visitors', h: 'What should you do first to protect visitors?', html: `<p>Call or message your hosting provider straight away. Ask them to stop the public reaching the site, or the affected pages, while it is checked.</p>
+<p>Ask them to keep the server logs and the changed files before anyone cleans or restores the site. MyCERT asks for log files and the time of the incident, if you have them, when you report it (<a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">MyCERT reporting channel</a>).</p>
+<p>Before you call, write down three things:</p>
+<ul class="bcheck"><li><b>What you saw:</b> the warning or the change, with a screenshot.</li>
+<li><b>Where:</b> the exact web address.</li>
+<li><b>When:</b> the date and time you first noticed it.</li></ul>
+<div class="btip"><b>Example message to your host</b>"Our website yourbusiness.com.my was changed without our OK. At 9.40am on 14 December 2026 we saw a strange download link on our contact page. Please block public access, keep all logs and changed files, and tell us what you find."</div>` },
+      { id: 'google-check', h: 'How can you check what Google has seen?', html: `<p>If your site is in Google Search Console, open Google's <a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Security issues help page</a> and select <b>Open the Security issues report</b>. Choose your website, then expand each issue to read its description and the example web addresses Google lists.</p>
+<p>Google may list an issue with no example web addresses. Google says this does not mean that no pages are affected, so ask your host to check the whole site.</p>
+<p>Not a verified owner in Search Console? Google suggests its <a href="https://transparencyreport.google.com/safe-browsing/search?hl=en" rel="noopener">Safe Browsing transparency report</a>: enter your website address there (<a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google's help on security warnings</a>).</p>` },
+      { id: 'host-checks', h: 'What should you ask your host before the site reopens?', html: `<p>Fixing only some pages is not enough. Google says a fix on just some pages will not earn a partial return to search results (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>). Ask your host these questions, and keep the answers in writing:</p>
+<ol><li><b>Which pages and files were changed?</b> Ask for a list, including pages you never made.</li>
+<li><b>Were any new admin users or accounts added?</b> Ask for unknown accounts to be removed.</li>
+<li><b>Is there a clean backup from before the change?</b> Ask how they know it is clean.</li>
+<li><b>How was the site broken into, and is that gap now closed?</b></li>
+<li><b>Which passwords should we change?</b> For example, your hosting account, website login and email.</li>
+<li><b>What was repaired and tested?</b> You need this for your Google review request.</li></ol>
+<p>If your host cannot help, Google suggests finding a reliable professional who can clean and fix the site thoroughly (<a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google's help on security warnings</a>).</p>` },
+      { id: 'report-malaysia', h: 'Where can you report a website incident in Malaysia?', html: `<p>Report it to Cyber999. Run by CyberSecurity Malaysia, it is the national point of contact for reporting computer security incidents (<a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">Cyber999 overview</a>).</p>
+<ol><li>Open MyCERT's <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">reporting channel page</a>.</li>
+<li>Find the line <b>Click HERE to go to MyCERT Online Report Form</b> and select <b>HERE</b>.</li>
+<li>Fill in the form with what you saw, the web address and the time. Add log files from your host if you have them.</li></ol>
+<p>The same page also lists an email address and phone numbers, if you prefer those.</p>` },
+      { id: 'customer-data', h: 'What if customer information may be affected?', html: `<p>Tell the person who handles personal data in your business straight away. Under section 12B of Malaysia's Personal Data Protection Act 2010 (Act 709), notifying a personal data breach is mandatory in some cases (<a href="https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" rel="noopener">JPDP Data Breach Notification Guideline</a>).</p>
+<ul><li><b>When to notify the Commissioner:</b> if the breach causes, or is likely to cause, significant harm, or involves more than 1,000 affected people.</li>
+<li><b>How fast:</b> as soon as practicable, and no later than 72 hours.</li>
+<li><b>If affected people must be told:</b> without unnecessary delay, and no later than 7 days after notifying the Commissioner.</li>
+<li><b>If you fail to notify:</b> a fine of up to RM250,000, jail of up to 2 years, or both.</li></ul>
+<div class="btip"><b>Good to know</b>This is a short summary, not legal advice. Every case is different, so get proper advice for your own case.</div>` },
+      { id: 'google-review', h: 'When can you ask Google to review the site?', html: `<p>Only when every issue in the report is fixed on every page. Then open the Security issues report and select <b>Request Review</b> (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>).</p>
+<p>In your request, Google asks you to do three things:</p>
+<ul class="bcheck"><li>Explain the exact problem on your site</li>
+<li>Describe the steps you took to fix it</li>
+<li>Show the result of those steps</li></ul>
+<p>Google says most reviews can take several days or weeks.</p>` },
+      // TODO after #85: link "XpertBastion™" to /website-security/
+      { id: 'new-website', h: 'What should you ask if you rebuild the website?', html: `<p>If you decide to replace the site instead of repairing it, ask every company you talk to: who looks after security after launch, and what happens if something looks wrong?</p>
+<p>Every site we build is protected by XpertBastion™: hardened code, private areas only your people can open, and your data kept out of reach. Standard on every build.</p>
+<p>See <a href="/website-design/">website design in Malaysia</a>, and <a href="/website-maintenance/">XpertRank website maintenance</a>, which checks your site every few days and fixes what we find.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every fact in this guide comes from the official pages below, checked on 13 and 14 December 2026. Rules and screens change from time to time, so follow what the official page shows on the day.</p>
+<ul><li><a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help: Security issues report</a></li>
+<li><a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google Search Console Help: security warnings</a> and the <a href="https://transparencyreport.google.com/safe-browsing/search?hl=en" rel="noopener">Google Safe Browsing transparency report</a></li>
+<li><a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">CyberSecurity Malaysia: Cyber999 overview</a> and the <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">MyCERT reporting channel</a></li>
+<li><a href="https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" rel="noopener">Personal Data Protection Commissioner: Data Breach Notification Guideline</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'What if Google lists an issue but shows no example web addresses?', a: 'The issue still needs checking. Google says an issue with no example URLs does not mean that no pages are affected, so ask your host to check the whole site.' },
+      { q: 'Can I check for a Google warning without Search Console?', a: 'Yes. Open the Google Safe Browsing transparency report and enter your website address.' },
+      { q: 'Why do some visitors see a warning when I do not?', a: 'Google says Safe Browsing shows warnings based on the browsing context, so not every visitor sees the same thing. Check the Security issues report in Search Console to be sure.' },
+      { q: 'Is a Cyber999 report the same as telling the Personal Data Protection Commissioner?', a: 'No. Cyber999 helps you handle the security incident. If the PDPA rules say you must notify a data breach, that notice goes to the Personal Data Protection Commissioner. Get proper advice for your own case.' },
+      { q: 'How long does a Google review take?', a: 'Google says most reviews can take several days or weeks. Only ask for one once every issue is fixed on every page.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Security engineered into every build', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['cloud-hosting-malaysia', 'choose-web-design-company-malaysia', 'register-domain-name-malaysia'],
+  },
+  {
+    // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): domain name malaysia 1,000 / 46,
+    // buy domain name malaysia 480 / 38, register domain name malaysia 210 / 39. Do not add the three together. No numbers are shown on the page.
+    // Plan: business/release/guides-week51-2026-12-13/research-outline.md. MYNIC facts read on mynic.my, 13-14 Dec 2026.
+    // Never name a registrar or hosting company: point to MYNIC's Find Our Registrars list. The cloud-hosting guide keeps hosting choices; /website-development/ keeps the build enquiry.
+    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'pick', date: '2026-12-14',
+    h1: 'How to Choose and Register a Domain Name in Malaysia',
+    title: 'How to Choose and Register a Domain Name in Malaysia',
+    description: 'Choose between .my and .com.my, check availability with MYNIC and see which documents and renewal details to check before registering your business domain.',
+    card: 'Pick a name customers can spell, choose .my or .com.my, check it on MYNIC and register it through a MYNIC registrar.',
+    short: `Pick a short name customers can spell, then decide whether .my or .com.my suits you. Check the name on MYNIC's Domain Search. If it is free, register it in your business's own name through a registrar from MYNIC's Find Our Registrars list. Before you pay, check the documents you need and the renewal price, not only the first payment.`,
+    sections: [
+      { id: 'choose-name', h: 'How do you choose a name customers can spell?', html: `<p>Pick a name people can hear once and type correctly. Short and plain usually works better than clever.</p>
+<ul class="bcheck"><li>Use your business name, or a short form customers already use</li>
+<li>Avoid words that sound the same but can be spelt in different ways</li>
+<li>Avoid hyphens and numbers that are hard to say out loud</li></ul>
+<div class="btip"><b>Example</b>A bakery owner shortlists two names. She says each one out loud, and a colleague types what they hear. She picks the name the colleague typed correctly.</div>` },
+      { id: 'my-or-com-my', h: 'Should your business choose .my or .com.my?', html: `<p>Both are Malaysian domain endings managed by MYNIC. The difference is who they are for (<a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a>):</p>
+<div class="btable" tabindex="0" role="region" aria-label="The .my and .com.my domain endings compared"><table><thead><tr><th scope="col">Ending</th><th scope="col">Who MYNIC says it is for</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">.my</th><td>All individuals, companies and organisations from any country</td><td>yourbusiness.my</td></tr>
+<tr><th scope="row">.com.my</th><td>Commercial organisations and activities</td><td>yourbusiness.com.my</td></tr>
+</tbody></table></div>
+<p>Registering as a person rather than a company? Start with .my, because it is open to individuals.</p>` },
+      { id: 'check-name', h: 'How do you check whether the name is free?', html: `<ol><li>Open MYNIC's <a href="https://mynic.my/domain-search" rel="noopener">Domain Search</a> page.</li>
+<li>Type the name you want in the search box and select <b>SEARCH</b>.</li>
+<li>If you have not decided on the ending yet, check both .my and .com.my.</li></ol>
+<p>Registration works on a first-come, first-served basis. A free result does not hold the name for you, so register it soon once you have decided (<a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC domain lifecycle</a>).</p>` },
+      { id: 'documents', h: 'Which documents should you prepare?', html: `<p>MYNIC lists the documents for each ending and each type of applicant on its <a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">Buying a Domain</a> page. For example:</p>
+<ul><li><b>A Malaysian individual registering .my:</b> MyKad, national ID or passport.</li>
+<li><b>A company registering .my:</b> a company business licence or certificate issued by its own country.</li>
+<li><b>A company registering .com.my:</b> company or business registration forms, such as Borang 9, 13 or D. MYNIC links to the full list.</li></ul>
+<div class="btip"><b>Tip</b>Register the domain in your business's own name, with an email address the business will keep. Then it stays yours if staff or suppliers change.</div>` },
+      { id: 'register', h: 'Where do you register, and what will you pay at renewal?', html: `<p>Registration goes through MYNIC's officially appointed registrars. On MYNIC's <a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">Find Our Registrars</a> page, choose a registrar and select its <b>REGISTER</b> link.</p>
+<p>Before you pay, check these on the registrar's own page:</p>
+<ul class="bcheck"><li><b>The first payment</b> and how many years it covers. MYNIC allows from 1 year up to 10 years.</li>
+<li><b>The renewal price.</b> Check it separately. Do not assume it matches the first payment.</li>
+<li><b>How you can pay.</b> MYNIC says payment channels depend on your registrar.</li></ul>` },
+      { id: 'keep-records', h: 'What should you keep after registering?', html: `<p>Keep three things where the business can find them: the registrar's name and your login, the contact email on the domain, and the expiry date.</p>
+<p>Renew before the expiry date. If you miss it, MYNIC's <a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">domain lifecycle page</a> explains what happens next:</p>
+<ol><li><b>Grace period, up to 45 days:</b> you can still pay to renew. The domain may stay active or be suspended, depending on your registrar.</li>
+<li><b>The next 30 days:</b> the domain is suspended, and your website and email address stop working.</li>
+<li><b>Then 5 more days:</b> the domain waits to be deleted.</li>
+<li><b>After that:</b> anyone can register the name, first come, first served.</li></ol>` },
+      { id: 'new-website', h: 'What comes next if the domain is for a new website?', html: `<p>Ask one question first: what should a customer be able to do on the site? Call, book, buy or simply find you. The answer shapes every page.</p>
+<p>Your domain and your hosting are two separate things, each with its own renewal date. Read <a href="/blog/cloud-hosting-malaysia/">how to choose hosting for your website</a>.</p>
+<p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>. If we build your website, we guide you through buying or transferring the domain, at your cost, and it stays in your name.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every fact in this guide comes from MYNIC's own pages, checked on 13 and 14 December 2026. Rules and screens change from time to time, so follow what MYNIC and your registrar show on the day.</p>
+<ul><li><a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a></li>
+<li><a href="https://mynic.my/domain-search" rel="noopener">MYNIC: Domain Search</a></li>
+<li><a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">MYNIC: Find Our Registrars</a></li>
+<li><a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC: .my domain name lifecycle</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Can an individual register a .my domain?', a: 'Yes. MYNIC says .my is for all individuals, companies and organisations from any country. A Malaysian individual can use a MyKad, national ID or passport.' },
+      { q: 'Can a business outside Malaysia register a .my domain?', a: 'Yes. MYNIC opens .my to companies and organisations from any country. A company uses a business licence or certificate issued by its own country.' },
+      { q: 'Does a free search result mean the name is mine?', a: 'No. Registration is first come, first served, so the name is yours only once you register it through a registrar.' },
+      { q: 'How many years can I register a domain for?', a: 'MYNIC allows from 1 year up to 10 years at a time.' },
+      { q: 'What happens if I forget to renew?', a: 'MYNIC gives a grace period of up to 45 days to pay. After that, the domain is suspended for 30 days and your website and email stop working. Then it is deleted, and anyone can register the name.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Got your domain? Plan the website next', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['cloud-hosting-malaysia', 'choose-web-design-company-malaysia', 'website-hacked-what-to-do-malaysia'],
+  },
+  {
     // Keyword research (Google Malaysia, monthly searches / difficulty, 8 Dec 2026): google business profile create 880 / 53,
     // create google business profile 50 / 8, google business profile verify 50 / 6, google business profile optimization 40 / 7,
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
@@ -597,7 +726,7 @@ ${careTable}
       { q: 'Does my hosting need to be in Malaysia?', a: 'Not exactly. What matters is that your website is served from a place near your customers. A cloud network with a location in or near Malaysia does that.' },
     ],
     cta: { pill: 'XpertRank', title: 'High speed cloud hosting, included with your website care', href: '/packages/', label: 'See packages and prices' },
-    related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'payment-gateway-malaysia'],
+    related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
     slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'map', date: '2026-11-11', updated: '2026-11-19',
@@ -1066,6 +1195,7 @@ ${maintTable}
       { q: 'Can a web design company guarantee I will rank first?', a: 'No. Nobody can promise a ranking. A good company builds a clear, fast, well structured website and looks after it over time.' },
     ],
     cta: { pill: 'XpertForge', title: 'See what we build, and what it costs', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['google-business-profile-malaysia', 'ecommerce-website-malaysia', 'website-hacked-what-to-do-malaysia'],
   },
 ];
 
