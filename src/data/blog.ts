@@ -57,22 +57,19 @@ export const posts: Post[] = [
     h1: 'Website Hacked? What to Do First in Malaysia',
     title: 'Website Hacked? What to Do First in Malaysia',
     description: 'If your website was changed without your OK, start here. Find out what to tell your host, where to report it in Malaysia and when to ask Google for a review.',
-    card: 'What to do first when your website is changed without your OK: protect visitors, brief your host, report it and ask Google for a review.',
+    card: 'What to do first when your website is changed without your OK: protect visitors, brief your host, report it and ask Google for a review if Search Console lists an issue.',
     short: `Ask your hosting provider to take the site offline or block public access, and to keep the logs before anything is cleaned. Then write down what you saw, where and when, and tell whoever handles personal data if customer information may be involved.`,
     sections: [
-      { id: 'protect-visitors', h: 'What should you do first to protect visitors?', html: `<p>Call or message your hosting provider straight away. Ask them to take the site offline or block public access while they find out what was changed.</p>
+      { id: 'protect-visitors', h: 'What should you do first to protect visitors?', html: `<p>Contact your host now. Ask them to take the site offline or block public access while they find out what was changed.</p>
 <p>Ask them to keep the server logs and the changed files before anyone cleans or restores the site. If you report the incident to MyCERT by email, it asks for log files and the time of the incident, if available (<a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">MyCERT reporting channel</a>).</p>
-<p>Before you call, write down three things:</p>
-<ul class="bcheck"><li><b>What you saw:</b> the warning or the change, with a screenshot.</li>
-<li><b>Where:</b> the exact web address.</li>
-<li><b>When:</b> the date and time you first noticed it.</li></ul>
-<div class="btip"><b>Example message to your host</b>"Our website yourbusiness.com.my was changed without our OK. At 9.40am on 14 December 2026 we saw a strange download link on our contact page. Please block public access, keep all logs and changed files, and tell us what you find."</div>` },
+<p>Tell your host what you saw and where, with a screenshot if you have one. Say when you first noticed the problem, and say so if you do not know when it started.</p>
+<div class="btip"><b>Example message to your host</b>"Our website yourbusiness.com.my was changed without our OK. We first noticed a strange download link on our contact page at 9.40am on 14 December 2026, and we do not know when it started. Please block public access, keep all logs and changed files, and tell us what you find."</div>` },
       { id: 'google-check', h: 'How can you check what Google has seen?', html: `<p>If your site is in Google Search Console, open Google's <a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Security issues help page</a> and select <b>Open the Security issues report</b>. Choose your website in the <b>property selector</b> at the far left of the header, then expand each issue to read its description and the example web addresses Google lists.</p>
 <p>Google may list an issue with no example web addresses. Google says this does not mean that no pages are affected, so ask your host to check the whole site.</p>
 <p>Not a verified owner in Search Console? Google suggests its <a href="https://transparencyreport.google.com/safe-browsing/search?hl=en" rel="noopener">Safe Browsing transparency report</a>: enter your website address there (<a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google's help on security warnings</a>).</p>` },
-      { id: 'host-checks', h: 'What should you ask your host before the site reopens?', html: `<p>Fixing only some pages is not enough. Google says a fix on just some pages will not earn a partial return to search results (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>). Ask your host these questions, and keep the answers in writing:</p>
+      { id: 'host-checks', h: 'What should you ask your host before the site reopens?', html: `<p>Google says fixing just some pages will not earn a partial return to search results (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>). Ask your host these questions, and keep the answers in writing:</p>
 <ol><li><b>Which pages and files were changed?</b> Ask for a list, including pages you never made.</li>
-<li><b>Were any new admin users or accounts added?</b> Ask for unknown accounts to be removed.</li>
+<li><b>Are there any unfamiliar admin users or accounts?</b> Ask your host to check them, note their names and remove the ones confirmed as not yours.</li>
 <li><b>Is there a clean backup from before the change?</b> Ask how they know it is clean.</li>
 <li><b>How was the site broken into, and is that gap now closed?</b></li>
 <li><b>Which passwords should we change?</b> For example, your hosting account, website login and email.</li>
@@ -81,13 +78,14 @@ export const posts: Post[] = [
       { id: 'report-malaysia', h: 'Where can you report a website incident in Malaysia?', html: `<p>Report it to Cyber999. Run by CyberSecurity Malaysia, it is the national point of contact for reporting computer security incidents (<a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">Cyber999 overview</a>).</p>
 <ol><li>Open MyCERT's <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">reporting channel page</a>.</li>
 <li>Find the line <b>Click HERE to go to MyCERT Online Report Form</b> and select <b>HERE</b>.</li>
-<li>In <b>Briefly describe your incident</b>, write what you saw, the exact web address and the exact date and time.</li>
+<li>Fill in your name, age group, email and phone number, then choose the type under <b>Suspected Incident</b>.</li>
+<li>In <b>Briefly describe your incident</b>, write what you saw, the exact web address and when you first noticed it.</li>
 <li>Put any evidence, such as details from your host, in <b>If you have any data to provide</b>.</li>
-<li>Fill in the other required fields and select <b>Send Form</b>.</li></ol>
+<li>Answer <b>Disclose my contact information</b> and <b>From where you heard Cyber999 Service?</b>, then select <b>Send Form</b>.</li></ol>
 <p>The same page also lists an email address and phone numbers. If you report by email, MyCERT asks for log files and the time of the incident, if available.</p>` },
       { id: 'customer-data', h: 'What if customer information may be affected?', html: `<p>Tell the person who handles personal data in your business straight away. Under section 12B of Malaysia's Personal Data Protection Act 2010 (Act 709), notifying a personal data breach is mandatory in some cases (<a href="https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" rel="noopener">JPDP Data Breach Notification Guideline</a>).</p>
 <ul><li><b>When to notify the Commissioner:</b> if the breach causes, or is likely to cause, significant harm, or involves more than 1,000 affected people.</li>
-<li><b>If you fail to notify the Commissioner:</b> on conviction, a fine of up to RM250,000, jail of up to 2 years, or both (section 12B(1) of the Act, and section 2.2 of the guideline).</li>
+<li><b>If you fail to notify the Commissioner:</b> on conviction, a fine of up to RM250,000, jail of up to 2 years, or both. The duty to notify is in section 12B(1) of the Act and the penalty in section 12B(3) (section 2.2 of the guideline).</li>
 <li><b>How fast:</b> as soon as practicable, and no later than 72 hours "from the occurrence of the personal data breach" (section 6.1). Section 6.2 of the guideline gives examples of working out when the 72 hours start, including for a system that was broken into.</li>
 <li><b>When to tell affected people:</b> when the breach causes, or is likely to cause, them significant harm. The number of people alone does not trigger this (sections 8 and 9).</li>
 <li><b>How fast for affected people:</b> without unnecessary delay, and no later than 7 days after notifying the Commissioner.</li></ul>
@@ -136,7 +134,7 @@ export const posts: Post[] = [
 <ul class="bcheck"><li>Use your business name, or a short form customers already use</li>
 <li>Avoid words that sound the same but can be spelt in different ways</li>
 <li>Avoid hyphens and numbers that are hard to say out loud</li></ul>
-<div class="btip"><b>Example</b>A bakery owner shortlists two names. She says each one out loud, and a colleague types what they hear. She picks the name the colleague typed correctly.</div>` },
+<div class="btip"><b>Example</b>A bakery owner says two shortlisted names out loud while a colleague types them. She picks the one the colleague typed correctly.</div>` },
       { id: 'my-or-com-my', h: 'Should your business choose .my or .com.my?', html: `<p>Both are Malaysian domain endings managed by MYNIC. The difference is who they are for (<a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a>):</p>
 <div class="btable" tabindex="0" role="region" aria-label="The .my and .com.my domain endings compared"><table><thead><tr><th scope="col">Ending</th><th scope="col">Who MYNIC says it is for</th><th scope="col">Example</th></tr></thead><tbody>
 <tr><th scope="row">.my</th><td>All individuals, companies and organisations from any country</td><td>yourbusiness.my</td></tr>
@@ -150,10 +148,11 @@ export const posts: Post[] = [
       { id: 'documents', h: 'Which documents should you prepare?', html: `<p>MYNIC lists the documents for each ending and each type of applicant on its <a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">Buying a Domain</a> page. For example:</p>
 <ul><li><b>A Malaysian individual registering .my:</b> MyKad, national ID or passport.</li>
 <li><b>A company registering .my:</b> a company business licence or certificate issued by its own country.</li>
-<li><b>A company registering .com.my:</b> its company forms, such as Borang 9 or Borang 13, under the Companies Act 2016.</li>
-<li><b>A registered business registering .com.my:</b> Borang D, under the Business Registration Act 1956 (Borang B in Sabah and Sarawak).</li></ul>
+<li><b>A company registering .com.my:</b> MYNIC lists company documents such as Borang 9 and, for a company that changed its name, Borang 13. Check which documents your registrar accepts.</li>
+<li><b>A registered business registering .com.my:</b> Borang D.</li>
+<li><b>A registered business in Sabah or Sarawak:</b> Borang B.</li></ul>
 <p>The full list for every type of applicant is under <b>Supporting documents</b> in <a href="https://mynic.my/resources/domains/faq" rel="noopener">MYNIC's FAQ</a>.</p>
-<div class="btip"><b>Tip</b>Register the domain in your business's own name, with an email address the business will keep. Then it stays yours if staff or suppliers change.</div>` },
+<div class="btip"><b>Tip</b>Register the domain in your business's own name, with an email address the business will keep. Your business is then the registered holder and keeps using the name while it is renewed, even if staff or suppliers change.</div>` },
       { id: 'register', h: 'Where do you register, and what will you pay at renewal?', html: `<p>Registration goes through MYNIC's officially appointed registrars. On MYNIC's <a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">Find Our Registrars</a> page, choose a registrar and select its <b>REGISTER</b> link.</p>
 <p>Before you pay, check these on the registrar's own page:</p>
 <ul class="bcheck"><li><b>The first payment</b> and how many years it covers. MYNIC allows from 1 year up to 10 years.</li>
@@ -164,24 +163,26 @@ export const posts: Post[] = [
 <ol><li><b>Grace period, up to 45 days:</b> you can still pay to renew. The domain may stay active or be suspended, depending on your registrar.</li>
 <li><b>Redemption, the next 30 days:</b> your website and email address stop working. You can still renew through your registrar, for a redemption fee plus a one-year renewal.</li>
 <li><b>Pending Delete, 5 more days:</b> the domain can no longer be restored.</li>
-<li><b>After that:</b> anyone can register the name, first come, first served.</li></ol>` },
+<li><b>After that:</b> an eligible applicant can register it, first come, first served.</li></ol>` },
       { id: 'new-website', h: 'What comes next if the domain is for a new website?', html: `<p>Ask one question first: what should a customer be able to do on the site? Call, book, buy or simply find you. The answer shapes every page.</p>
 <p>Your domain and your hosting are separate services. Write down your domain's expiry date, and check how your hosting plan is billed, because it may be included in another plan. Read <a href="/blog/cloud-hosting-malaysia/">how to choose hosting for your website</a>.</p>
-<p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>. If we build your website, you pay for the domain and you own it. ${buyer.domain.split('own it. ')[1]}</p>` },
+<p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>. If we build your website, you pay for the domain and it is registered in your business's name, so you keep using it for as long as you renew it. We guide you to register it yourself, or we can register it for you and transfer it to you.</p>
+<p>MYNIC's <a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">Registrant Agreement</a> says a registered domain gives you the right to use the name for a set period, as its domain name holder, rather than ownership.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about .my and .com.my domains come from MYNIC's own pages, checked on 14 December 2026. Rules and screens change from time to time, so follow what MYNIC and your registrar show on the day.</p>
 <ul><li><a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a> and <a href="https://mynic.my/resources/domains/faq" rel="noopener">FAQ: supporting documents</a></li>
 <li><a href="https://mynic.my/domain-search" rel="noopener">MYNIC: Domain Search</a></li>
 <li><a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">MYNIC: Find Our Registrars</a></li>
-<li><a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC: .my domain name lifecycle</a></li></ul>` },
+<li><a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC: .my domain name lifecycle</a></li>
+<li><a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">MYNIC: Registrant Agreement</a></li></ul>` },
     ],
     faqs: [
       { q: 'Can an individual register a .my domain?', a: 'Yes. MYNIC says .my is for all individuals, companies and organisations from any country. A Malaysian individual can use a MyKad, national ID or passport.' },
       { q: 'Can a business outside Malaysia register a .my domain?', a: 'Yes. MYNIC opens .my to companies and organisations from any country. A company uses a business licence or certificate issued by its own country.' },
-      { q: 'Does a free search result mean the name is mine?', a: 'No. Registration is first come, first served, so the name is yours only once you register it through a registrar.' },
+      { q: 'Does a free search result mean I can use the name?', a: 'No. Registration is first come, first served, so you become the registered holder only once you register it through a registrar, and you keep using it while it is renewed.' },
       { q: 'How many years can I register a domain for?', a: 'MYNIC allows from 1 year up to 10 years at a time.' },
-      { q: 'What happens if I forget to renew?', a: 'After a grace period of up to 45 days, there are 30 days when your website and email stop working, but your registrar can still renew the name for a redemption fee plus a one-year renewal. Then come 5 days of Pending Delete, when it can no longer be restored, before anyone can register the name.' },
+      { q: 'What happens if I forget to renew?', a: 'You get a grace period, then a paid redemption period, then 5 days when the name can no longer be restored. After that, an eligible applicant can register it, as the timeline above shows.' },
     ],
-    cta: { pill: 'XpertForge', title: 'Got your domain? Plan the website next', href: '/website-design/', label: 'Website design in Malaysia' },
+    cta: { pill: 'XpertForge', title: 'Got your domain? Plan the website next', href: '/website-development/', label: 'Website development in Malaysia' },
     related: ['cloud-hosting-malaysia', 'choose-web-design-company-malaysia', 'website-hacked-what-to-do-malaysia'],
   },
   {
