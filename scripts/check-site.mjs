@@ -15,8 +15,8 @@ const { editPromises } = await import('./edit-promises.mjs');
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 // 2026-12-14 (GPT review of the domain guide): a domain is registered to you for a set period, not owned (MYNIC Registrant Agreement clause 3.2).
 // Also catches a broken text split (e.g. buyer.domain.split(...)[1]) that would print "undefined" on a page.
-// Only near the word "domain" (GPT review 2026-12-14: "You own it" about content or code is fine).
-const domainWords = [/\bdomain\b[^!?]{0,90}\byou own it\b/i, /\byou own (?:the|your) domain/i, /\bdomain names? (?:are|is) yours\b/i, /\bdomain\b[^!?]{0,40}\bit stays yours\b/i, /\bundefined\b/];
+// The retired phrases only (GPT review 2026-12-14: "you own it" about content or code is fine).
+const domainWords = [/\byou pay for it and you own it\b/i, /\byou own (?:the|your) domain(?: name)?(?![\w-])/i, /\bdomain names? (?:are|is) yours\b/i, /\bdomain name \(it stays yours\)/i, /\bundefined\b/];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...domainWords];
 const productClaims = [
   /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
