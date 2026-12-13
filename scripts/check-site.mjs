@@ -16,7 +16,7 @@ const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (busine
 // 2026-12-14 (GPT review of the domain guide): a domain is registered to you for a set period, not owned (MYNIC Registrant Agreement clause 3.2).
 // Also catches a broken text split (e.g. buyer.domain.split(...)[1]) that would print "undefined" on a page.
 // The retired phrases only (GPT review 2026-12-14: "you own it" about content or code is fine).
-const domainWords = [/\byou pay for it and you own it\b/i, /\byou own (?:the|your) domain(?: name)?(?![\w-])/i, /\bdomain names? (?:are|is) yours\b/i, /\bdomain name \(it stays yours\)/i, /\bundefined\b/];
+const domainWords = [/\bdomain name[^.]*?: you pay for it and you own it\b/i, /\bdomain name\. You pay for it and you own it\b/i, /\byou own (?:the|your) domain(?: name)?[.,;:!?)]/i, /\bdomain names? (?:are|is) yours\b/i, /\bdomain name \(it stays yours\)/i, /\bundefined\b/];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...domainWords];
 const productClaims = [
   /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
