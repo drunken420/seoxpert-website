@@ -79,6 +79,7 @@ export const posts: Post[] = [
 <ol><li>Open MyCERT's <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">reporting channel page</a>.</li>
 <li>Find the line <b>Click HERE to go to MyCERT Online Report Form</b> and select <b>HERE</b>.</li>
 <li>Fill in your name, age group, email and phone number, then choose the type under <b>Suspected Incident</b>.</li>
+<li>In <b>Incident Starts</b>, enter how many days ago it started (0 means today). If you only know when you first noticed it, say so in the description.</li>
 <li>In <b>Briefly describe your incident</b>, write what you saw, the exact web address and when you first noticed it.</li>
 <li>Put any evidence, such as details from your host, in <b>If you have any data to provide</b>.</li>
 <li>Answer <b>Disclose my contact information</b> and <b>From where you heard Cyber999 Service?</b>, then select <b>Send Form</b>.</li></ol>
@@ -149,14 +150,14 @@ export const posts: Post[] = [
 <ul><li><b>A Malaysian individual registering .my:</b> MyKad. The Buying a Domain page also lists a national ID or passport, so confirm with your registrar before relying on either.</li>
 <li><b>A company registering .my:</b> a company business licence or certificate issued by its own country.</li>
 <li><b>A company registering .com.my:</b> MYNIC lists company documents such as Borang 9 and, for a company that changed its name, Borang 13. Check which documents your registrar accepts.</li>
-<li><b>A business registering .com.my, if registered under the Business Registration Act 1956:</b> Borang D.</li>
-<li><b>A business in Sabah or Sarawak registering .com.my, if registered under the Commercial License Ordinance 1948:</b> Borang B.</li></ul>
+<li><b>A business registering .com.my, if registered under the Registration of Businesses Act 1956:</b> Borang D.</li>
+<li><b>A business in Sabah or Sarawak registering .com.my:</b> MYNIC lists Borang B, under the Commercial License Ordinance 1948. In Sarawak, check which local registration document your registrar accepts.</li></ul>
 <p>The full list for every type of applicant is under <b>Supporting documents</b> in <a href="https://mynic.my/resources/domains/faq" rel="noopener">MYNIC's FAQ</a>.</p>
 <div class="btip"><b>Tip</b>Register the domain in your business's own name, with an email address the business will keep. Your business is then the registered holder and keeps using the name while it is renewed, even if staff or suppliers change.</div>` },
       { id: 'register', h: 'Where do you register, and what will you pay at renewal?', html: `<p>Registration goes through MYNIC's officially appointed registrars. On MYNIC's <a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">Find Our Registrars</a> page, choose a registrar and select its <b>REGISTER</b> link.</p>
 <p>Before you pay, check these on the registrar's own page:</p>
 <ul class="bcheck"><li><b>The first payment</b> and how many years it covers. MYNIC allows from 1 year up to 10 years.</li>
-<li><b>The renewal price.</b> Check it separately. Do not assume it matches the first payment.</li>
+<li><b>The renewal price.</b> It may differ from the first payment.</li>
 <li><b>How you can pay.</b> MYNIC says payment channels depend on your registrar.</li></ul>` },
       { id: 'keep-records', h: 'What should you keep after registering?', html: `<p>Keep three things where the business can find them: the registrar's name and your login, the contact email on the domain, and the expiry date.</p>
 <p>Renew before the expiry date. If you miss it, MYNIC's <a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">domain lifecycle page</a> explains what happens next:</p>
@@ -178,7 +179,7 @@ export const posts: Post[] = [
     ],
     faqs: [
       { q: 'Can an individual register a .my domain?', a: 'Yes, MYNIC opens .my to all individuals, companies and organisations from any country. A Malaysian individual uses a MyKad, and the MYNIC buying page also lists a national ID or passport, so confirm those with your registrar.' },
-      { q: 'Can a business outside Malaysia register a .my domain?', a: 'Yes. MYNIC opens .my to companies and organisations from any country. A company uses a business licence or certificate issued by its own country.' },
+      { q: 'Can a business outside Malaysia register a .my domain?', a: 'Yes, a company from any country can register .my. It uses a business licence or certificate issued by its own country.' },
       { q: 'Does a free search result mean I can use the name?', a: 'No. Registration is first come, first served, so you become the registered holder only once you register it through a registrar, and you keep using it while it is renewed.' },
       { q: 'How many years can I register a domain for?', a: 'MYNIC allows from 1 year up to 10 years at a time.' },
       { q: 'What happens if I forget to renew?', a: 'You get a grace period, then a paid redemption period, then 5 days when the name can no longer be restored. After that, an eligible applicant can register it, as the timeline above shows.' },
