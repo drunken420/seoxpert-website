@@ -78,8 +78,9 @@ export const posts: Post[] = [
       { id: 'report-malaysia', h: 'Where can you report a website incident in Malaysia?', html: `<p>Report it to Cyber999. Run by CyberSecurity Malaysia, it is the national point of contact for reporting computer security incidents (<a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">Cyber999 overview</a>).</p>
 <ol><li>Open MyCERT's <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">reporting channel page</a>.</li>
 <li>Find the line <b>Click HERE to go to MyCERT Online Report Form</b> and select <b>HERE</b>.</li>
-<li>Fill in your name, age group, email and phone number, then choose the type under <b>Suspected Incident</b>.</li>
+<li>Fill in your name, age group, email and phone number.</li>
 <li>In <b>Incident Starts</b>, enter how many days ago it started (0 means today). If you only know when you first noticed it, say so in the description.</li>
+<li>Choose the type under <b>Suspected Incident</b>.</li>
 <li>In <b>Briefly describe your incident</b>, write what you saw, the exact web address and when you first noticed it.</li>
 <li>Put any evidence, such as details from your host, in <b>If you have any data to provide</b>.</li>
 <li>Answer <b>Disclose my contact information</b> and <b>From where you heard Cyber999 Service?</b>, then select <b>Send Form</b>.</li></ol>
