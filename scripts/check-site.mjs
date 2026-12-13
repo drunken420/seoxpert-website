@@ -13,7 +13,10 @@ const offerOld = [/\b(1|one|a) year (of )?free (high speed )?(cloud )?hosting/i,
 const { editPromises } = await import('./edit-promises.mjs');
 // Suhen 2026-11-30: "dont say made up business or not real anywhere ... just say example": examples are "example", never made up / fictional / not a real business.
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords];
+// 2026-12-14 (GPT review of the domain guide): a domain is registered to you for a set period, not owned (MYNIC Registrant Agreement clause 3.2).
+// Also catches a broken text split (e.g. buyer.domain.split(...)[1]) that would print "undefined" on a page.
+const domainWords = [/\byou own (?:it|the domain|your domain)\b/i, /\bdomain names? (?:are|is) yours\b/i, /\bit stays yours\b/i, /\bundefined\b/];
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...domainWords];
 const productClaims = [
   /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
   /\bXpertForesight is a subscription\b/i,

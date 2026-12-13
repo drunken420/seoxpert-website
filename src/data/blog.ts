@@ -957,7 +957,7 @@ ${maintTable}
 <h3>Website maintenance cost per year</h3>
 <p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}, and ${px(basic, 'yearOther')} to ${px(elite, 'yearOther')} a year for a website built elsewhere.</p>
 <h3>What is not in the monthly fee</h3>
-<ul><li>Your domain name. You pay for it and you own it.</li>
+<ul><li>Your domain name. You pay for it, and it is registered in your name.</li>
 <li>Hosting for a website built elsewhere. We do not sell hosting on its own.</li>
 <li>A new website or a redesign. That is an <a href="/packages/">XpertForge website package</a>, paid once.</li>
 <li>Online shops, bookings and web apps, which are quoted on their scope.</li></ul>
