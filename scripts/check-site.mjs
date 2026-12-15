@@ -280,9 +280,13 @@ for (const f of ['llms.txt', 'chat.json']) {
   for (const problem of scanPhoneNumbers(values)) fail(f, problem);
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p) && oldInsightJoin.test(fs.readFileSync(p, 'utf8'))) fail(f, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join'); }
-for (const f of ['src', 'functions']) for (const file of fs.readdirSync(f, { recursive: true })) {
+// Source too (GPT review of #91): the full old URL with or without the slash, or the XpertInsight address + 'join/insight'.
+const oldInsightJoinBuilt = /insight(?:Url|Base)?\s*\+\s*['"`]\/?join\/insight(?![a-z0-9-])/i;
+for (const f of ['src', 'functions', path.join('public', 'js')]) for (const file of fs.readdirSync(f, { recursive: true })) {
   const full = path.join(f, String(file));
-  if (fs.statSync(full).isFile() && /\.(astro|ts|js|mjs|json|md)$/.test(full) && /insightUrl\s*\+\s*['"]join\/insight|\/join\/insight\//.test(fs.readFileSync(full, 'utf8'))) fail(full, 'builds the old XpertInsight join path /join/insight/; use https://insight.seoxpert.my/join');
+  if (!fs.statSync(full).isFile() || !/\.(astro|ts|js|mjs|json|md)$/.test(full)) continue;
+  const src = fs.readFileSync(full, 'utf8');
+  if (oldInsightJoin.test(src) || oldInsightJoinBuilt.test(src)) fail(full, 'uses or builds the old XpertInsight join path /join/insight/; use https://insight.seoxpert.my/join');
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
