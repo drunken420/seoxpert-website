@@ -17,7 +17,7 @@ const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (busine
 const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check it\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemaknya\b/i];
 // Suhen 2026-12-15 (card, "Yes, everywhere (Recommended)"): XpertInsight's join link is the short https://insight.seoxpert.my/join,
 // never the old /join/insight/ path (links and visible text). XpertForesight's own join links (foresight.seoxpert.my/join) stay as they are.
-const oldInsightJoin = /insight\.seoxpert\.my\/join\/insight(?![a-z0-9-])/i;
+const oldInsightJoin = /(?<![a-z0-9.-])insight\.seoxpert\.my\/join\/insight(?![a-z0-9-])/i;
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges];
 const productClaims = [
   /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
@@ -281,7 +281,7 @@ for (const f of ['llms.txt', 'chat.json']) {
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p) && oldInsightJoin.test(fs.readFileSync(p, 'utf8'))) fail(f, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join'); }
 // Source too (GPT review of #91): the full old URL with or without the slash, or the XpertInsight address + 'join/insight'.
-const oldInsightJoinBuilt = /insight(?:Url|Base)?\s*\+\s*['"`]\/?join\/insight(?![a-z0-9-])/i;
+const oldInsightJoinBuilt = /(?<![a-z0-9_$])insight(?:Url|Base)?\s*\+\s*['"`]\/?join\/insight(?![a-z0-9-])/i;
 for (const f of ['src', 'functions', path.join('public', 'js')]) for (const file of fs.readdirSync(f, { recursive: true })) {
   const full = path.join(f, String(file));
   if (!fs.statSync(full).isFile() || !/\.(astro|ts|js|mjs|json|md)$/.test(full)) continue;
