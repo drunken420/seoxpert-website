@@ -1,6 +1,6 @@
 ---
 // Terms of service (W-88, Suhen OK'd the draft 2026-11-30: "w-89, W-88 and W-87 yes please proceed"; his answers to the
-// 18 questions came the same day, round 2). Not legal advice: a lawyer can check it. Live since 2026-11-30 (Suhen: "go live all five").
+// 18 questions came the same day, round 2). No legal-advice hedge on the page (removed 2026-12-15, Suhen: "thats not a profesional website"). Live since 2026-11-30 (Suhen: "go live all five").
 // Every term is read from src/data/packages.ts (terms, buyer, offer, trial, foresight), is already said on the site (the
 // money-back promise in its exact words) or is Suhen's answer of 2026-11-30 (refunds 10c/11a, 7 working days 12b, no tax line 13,
 // content line 14b, liability 15a (confirmed by Suhen 2026-11-30, "1a"); no "simple editing dashboard" promise (Suhen "3b": not built yet), Malaysian law 16a, 14 days' notice 17a).
@@ -41,7 +41,7 @@ const toc = [
 <main id="main">
 <PageHero kicker="Terms of service" crumb="Terms" word="Terms">
   <Fragment slot="title">Our terms, <em>in plain words</em>.</Fragment>
-  <Fragment slot="lede">How you pay, what renews, how to cancel, refunds and who owns your website. This is not legal advice. A lawyer can check it.</Fragment>
+  <Fragment slot="lede">How you pay, what renews, how to cancel, refunds and who owns your website.</Fragment>
   <Fragment slot="cta"><a class="btn" href="/packages/">See packages and prices</a><a class="btn ghost" href="/privacy/">Read our privacy policy</a></Fragment>
 </PageHero>
 
@@ -98,8 +98,8 @@ const toc = [
     <h2 id="refunds">Can I get a refund?</h2>
     <p>Our <a href="/refunds/">refund policy</a> puts all of this in one place, with how long a refund takes.</p>
     <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. Websites built elsewhere and the {trial.name} are not covered. To claim it, email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks.</p>
-    <p><b>Website builds:</b> no refunds, except where the law requires one.</p>
-    <p><b>Subscriptions (XpertRank, XpertForesight and XpertInsight on its own):</b> no refund for time already paid, except the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for.</p>
+    <p><b>Website builds:</b> no refunds.</p>
+    <p><b>Subscriptions (XpertRank, XpertForesight and XpertInsight on its own):</b> no refund for time already paid, unless these terms or your invoice say so, such as the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for.</p>
     <p><b>Trials:</b> the {trial.name} and the {foresight.trial.name} are not refunded.</p>
     <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank. We answer payment and refund questions within 7 working days.</p>
 
