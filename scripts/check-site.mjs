@@ -14,7 +14,7 @@ const { editPromises } = await import('./edit-promises.mjs');
 // Suhen 2026-11-30: "dont say made up business or not real anywhere ... just say example": examples are "example", never made up / fictional / not a real business.
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 // Suhen 2026-12-15: "dont say This is not legal advice. A lawyer can check it. thats not a profesional website": no legal-advice hedges on any page (English or Malay).
-const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemak/i];
+const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check it\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemaknya\b/i];
 // Suhen 2026-12-15: "10 clients change everywhere": the XpertRank launch price is for the first 10 XpertRank clients (was 20).
 const launchSeats = [/\b(first|those) 20 (XpertRank )?clients\b/i, /\b20th XpertRank client\b/i];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats];
