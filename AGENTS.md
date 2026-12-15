@@ -16,7 +16,7 @@ Sync shared edits with `C:\Websites\seoxpert\business\AGENTS.md` and all SEOXper
 
 ### Wording
 See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
-- Use product names often in copy, kickers and visuals. Never say "XpertCare" or call XpertCore an "AI website builder".
+- Use XpertForge, XpertRank, XpertInsight, XpertRecap, XpertForesight, XpertCore and XpertBastion (Suhen 2026-12-09 card). Use product names often in copy, kickers and visuals. Never say "XpertCare" or call XpertCore an "AI website builder".
 - Never say "ready-made", "unhackable" or "100% secure". Use "no admin login" only for sites we build and manage.
 - Sign customer emails "The Founder, SEOXpert". Don't name outside tools to customers.
 - Use English except on the approved Malay privacy page. Ban the old phone number and Ara Damansara address. Never use hello@ (Suhen 2026-12-08); automatic emails send from orders@seoxpert.my.
