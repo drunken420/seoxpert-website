@@ -26,7 +26,7 @@ const biz = site.name, web = new URL(site.url).host;
 const host = (u: string) => new URL(u).host;
 const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight
 const fsJoin = foresight.join; // XpertForesight sign-up and Stripe checkout
-const insightJoin = insightUrl + 'join/insight/'; // XpertInsight on its own: sign-up and checkout (round 3, 2026-11-30)
+const insightJoin = insightUrl + 'join'; // XpertInsight on its own: sign-up and checkout (round 3, 2026-11-30)
 const on = offerOn(), rl = rankLaunch();
 const names = (ts: { name: string }[]) => ts.map((t) => t.name.replace(/^(XpertForge|XpertRank|XpertForesight) /, '')).join(', ');
 const toc = [
