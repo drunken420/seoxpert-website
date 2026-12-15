@@ -12,9 +12,9 @@ export const updated: Record<string, string> = {
   '/demos/': '2026-12-01',
   '/faq/': '2026-12-04',
   '/packages/': '2026-11-30',
-  '/privacy/': '2026-12-01',
-  '/privasi/': '2026-12-01',
-  '/refunds/': '2026-12-08',
+  '/privacy/': '2026-12-15',
+  '/privasi/': '2026-12-15',
+  '/refunds/': '2026-12-15',
   '/seo-audit-malaysia/': '2026-11-30',
   '/seo-packages-malaysia/': '2026-12-08',
   '/seo-services-malaysia/': '2026-11-30',
@@ -24,7 +24,7 @@ export const updated: Record<string, string> = {
   '/website-maintenance/': '2026-11-30',
   '/website-report-dashboard/': '2026-11-19',
   '/seo-tools/': '2026-12-08',
-  '/terms/': '2026-12-08',
+  '/terms/': '2026-12-15',
   '/blog/': '2026-11-26',
 };
 
