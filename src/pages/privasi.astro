@@ -3,7 +3,7 @@
 // (Act 709, s.7(3)) asks for the notice "in the national and English languages"; the rest of the site stays English).
 // A faithful translation of src/pages/privacy.astro: same sections, same facts, same owner decisions (no provider names,
 // no transfer section, no cookie banner). When the English page changes, change this page the same day.
-// Not legal advice: a Malay speaker or a lawyer can check the translation. Live since 2026-11-30 (Suhen: "go live all five").
+// No legal-advice hedge on the page (removed 2026-12-15, Suhen: "thats not a profesional website"). Live since 2026-11-30 (Suhen: "go live all five").
 // Sources: as listed at the top of src/pages/privacy.astro.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
@@ -36,7 +36,7 @@ const toc = [
 <main id="main">
 <PageHero lang="ms" kicker="Dasar privasi" crumb="Dasar privasi" word="Privasi">
   <Fragment slot="title">Cara kami menggunakan <em>data peribadi anda</em>.</Fragment>
-  <Fragment slot="lede">Apa yang kami kumpul apabila anda menulis kepada kami, berbual, membayar atau menggunakan papan pemuka kami, sebabnya, dan cara menghubungi kami mengenainya. Ini bukan nasihat undang-undang. Peguam boleh menyemaknya.</Fragment>
+  <Fragment slot="lede">Apa yang kami kumpul apabila anda menulis kepada kami, berbual, membayar atau menggunakan papan pemuka kami, sebabnya, dan cara menghubungi kami mengenainya.</Fragment>
   <Fragment slot="cta"><a class="btn" href={mail}>E-mel kami tentang data anda</a><a class="btn ghost" href="/privacy/" hreflang="en" lang="en">Read this privacy policy in English</a></Fragment>
 </PageHero>
 

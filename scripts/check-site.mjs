@@ -13,7 +13,9 @@ const offerOld = [/\b(1|one|a) year (of )?free (high speed )?(cloud )?hosting/i,
 const { editPromises } = await import('./edit-promises.mjs');
 // Suhen 2026-11-30: "dont say made up business or not real anywhere ... just say example": examples are "example", never made up / fictional / not a real business.
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords];
+// Suhen 2026-12-15: "dont say This is not legal advice. A lawyer can check it. thats not a profesional website": no legal-advice hedges on any page (English or Malay).
+const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemak/i];
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges];
 const productClaims = [
   /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
   /\bXpertForesight is a subscription\b/i,
