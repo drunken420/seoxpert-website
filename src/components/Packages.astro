@@ -9,7 +9,7 @@ interface Props { show?: 'both' | 'care'; pickHref?: string; noTrial?: boolean }
 const { show = 'both', pickHref = '/packages/#plan', noTrial = false } = Astro.props;
 const sets = show === 'care' ? [care] : [build, care];
 const on = offerOn();
-// XpertRank cards show their launch line only while those launch prices run (rankFull in packages.ts: after our first 10 XpertRank clients they show the later price)
+// XpertRank cards show their launch line only while those launch prices run (rankFull in packages.ts: after our first 20 XpertRank clients they show the later price)
 const onFor = (S: { key: string }) => (S.key === 'care' ? rankLaunch() : on);
 const maxKw = Math.max(...care.tiers.map((t) => t.kw || 0));
 const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD') });

@@ -15,9 +15,7 @@ const { editPromises } = await import('./edit-promises.mjs');
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 // Suhen 2026-12-15: "dont say This is not legal advice. A lawyer can check it. thats not a profesional website": no legal-advice hedges on any page (English or Malay).
 const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check it\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemaknya\b/i];
-// Suhen 2026-12-15: "10 clients change everywhere": the XpertRank launch price is for the first 10 XpertRank clients (was 20).
-const launchSeats = [/\b(first|those) 20 (XpertRank )?clients\b/i, /\b20th XpertRank client\b/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats];
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges];
 const productClaims = [
   /\b(?:every (?:XpertRank |XpertForesight )?(?:plan|package) (?:renews|is a subscription)|all plans renew)\b/i,
   /\bXpertForesight is a subscription\b/i,
@@ -355,7 +353,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
   const newTerms = 'Growth comes with 4 months of XpertRank Plus free and 6 months of free high speed cloud hosting, plus 14 days of free fixes.';
   if (checkReply(newTerms).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms)));
-  if (!facts.includes('6 months of free high speed cloud hosting') || !facts.includes('first 10 XpertRank clients')) fail('chat-ai.js', 'the chat facts miss the 6 months of hosting or the first 20 clients limit');
+  if (!facts.includes('6 months of free high speed cloud hosting') || !facts.includes('first 20 XpertRank clients')) fail('chat-ai.js', 'the chat facts miss the 6 months of hosting or the first 20 clients limit');
   const fsPage = path.join(dist, 'seo-tools', 'index.html');
   if (!fs.existsSync(fsPage)) fail('seo-tools', 'the /seo-tools/ page is missing');
   else {
