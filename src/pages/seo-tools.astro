@@ -24,10 +24,9 @@ import FsPlans from '../components/FsPlans.astro';
 import Suite from '../components/Suite.astro';
 import pictures from '../data/pictures.json';
 import { pageFaq } from '../lib/faq';
-import { foresight, fsPx, fsFmt, fsOffersLd } from '../data/packages';
+import { foresight } from '../data/packages';
 import '../styles/page.css';
 import { site, ways } from '../config';
-const fs0 = foresight.tiers[0];
 const trial = foresight.trial;
 // The countries XpertForesight can research (PLACES in lib/foresight.js), with the money it shows costs per click in.
 const places = [['Malaysia', 'RM'], ['Singapore', 'S$'], ['Indonesia', 'Rp'], ['Philippines', '₱'], ['India', '₹'], ['Pakistan', 'Rs'], ['Hong Kong', 'HK$'], ['United Arab Emirates', 'AED'], ['Australia', 'A$'], ['New Zealand', 'NZ$'], ['United Kingdom', '£'], ['United States', 'US$']];
@@ -66,16 +65,16 @@ const tools = [
 const extraLd = [{
   '@type': 'SoftwareApplication', name: foresight.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}/seo-tools/`,
   description: 'XpertForesight is an SEO research tool by SEOXpert: keyword overview, keyword ideas, domain overview, keyword gap, AI questions, a weekly XpertCore site audit, PDF reports and XpertBlueprint, a one-click full scan with an AI SEO plan. For agencies, freelancers and business owners who do their own SEO.',
-  publisher: { '@id': `${site.url}/#org` }, offers: fsOffersLd(),
+  publisher: { '@id': `${site.url}/#org` },
 }];
 const pf = pageFaq(['What is XpertForesight?', 'Who is XpertForesight for?', 'Is XpertForesight included in XpertRank?', 'How much does XpertForesight cost?', 'Is XpertForesight a subscription? How do I cancel?', 'Can I try XpertForesight first?', 'What counts as a search in XpertForesight?', 'Which countries can XpertForesight research?']);
 ---
-<Base title="SEO Tools for Keyword Research: XpertForesight | SEOXpert" image={`/img/${pictures["seo-tools"].file}.jpg`} description={`XpertForesight SEO tools: keyword research, keyword ideas, competitor keyword gap, AI questions and a weekly site audit. From ${fsFmt(fs0)} a month, or try ${foresight.days} days for ${fsFmt(trial)}.`} path="/seo-tools/" crumb="SEO tools" extraLd={[...extraLd, pf.ld]}>
+<Base title="SEO Tools for Keyword Research: XpertForesight | SEOXpert" image={`/img/${pictures["seo-tools"].file}.jpg`} description={`XpertForesight SEO tools: keyword research, keyword ideas, competitor keyword gap, AI questions and a weekly site audit. Available separately on BuySERP.`} path="/seo-tools/" crumb="SEO tools" extraLd={[...extraLd, pf.ld]}>
 <main id="main">
 <PageHero kicker="SEO tools" brand="XpertForesight" art="foresight" crumb="SEO tools" word="Foresight">
   <Fragment slot="title">SEO tools that turn research into <em>a plan</em>.</Fragment>
   <Fragment slot="lede">XpertForesight is our own set of SEO tools for agencies, freelancers and business owners who do their own SEO. Research keywords, see what any competitor ranks for, find the questions people ask and audit your website, then let XpertBlueprint turn it all into a plan in plain words.</Fragment>
-  <Fragment slot="cta"><a class="btn" href={foresight.join} data-track="foresight-trial"><span>Try {foresight.days} days for <Fragment set:html={fsPx(trial)} /></span></a><a class="btn ghost" href="#plans">See plans and prices</a></Fragment>
+  <Fragment slot="cta"><a class="btn" href="https://buyserp.com" data-track="foresight-trial"><span>See XpertForesight on BuySERP</span></a><a class="btn ghost" href="#plans">Compare plans</a></Fragment>
 </PageHero>
 
 <section class="solid band"><div class="wrap">
@@ -139,9 +138,9 @@ const pf = pageFaq(['What is XpertForesight?', 'Who is XpertForesight for?', 'Is
 </div></section>
 
 <section id="plans" class="solid tint band"><div class="wrap">
-  <span class="eyebrow rv">Plans and prices</span>
+  <span class="eyebrow rv">Research plans</span>
   <h2 class="rv">How much do XpertForesight SEO tools cost?</h2>
-  <p class="sub rv">From <Fragment set:html={fsPx(fs0)} /> a month, or <Fragment set:html={fsPx(trial)} /> for a {foresight.days}-day trial. Pay yearly and get 12 months for the price of {foresight.yearly}. Monthly and yearly plans renew until you cancel. You can cancel any time from Your plan inside XpertForesight. The trial is paid once and does not renew.</p>
+  <p class="sub rv">If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment. Pay yearly and get 12 months for the price of {foresight.yearly}. Monthly and yearly plans renew until you cancel. You can cancel any time from Your plan inside XpertForesight. The trial is paid once and does not renew.</p>
   <FsPlans />
 </div></section>
 
@@ -156,7 +155,7 @@ const pf = pageFaq(['What is XpertForesight?', 'Who is XpertForesight for?', 'Is
     <p class="sub rv">Sign up online in a few minutes. There is no password to remember.</p>
   </div>
   <ol class="nsteps">
-    <li class="rv"><h3>Pick the trial or a plan</h3><p>Choose on the <a href={foresight.join}>XpertForesight sign-up page</a>, monthly or yearly. Already on the trial? Upgrade from Your plan inside XpertForesight.</p></li>
+    <li class="rv"><h3>Pick the trial or a plan</h3><p>Choose on the <a href="https://buyserp.com">BuySERP website</a>, monthly or yearly. Already on the trial? Upgrade from Your plan inside XpertForesight.</p></li>
     <li class="rv" style="--d:1"><h3>Pay securely by card</h3><p>Payment happens on Stripe's own page, so your card details never reach us. Your account is made straight after the payment. We email you the link to log in at foresight.seoxpert.my.</p></li>
     <li class="rv" style="--d:2"><h3>Log in with a code</h3><p>Type your email and we send you a fresh 6-digit code each time you log in.</p></li>
     <li class="rv" style="--d:3"><h3>Run your first XpertBlueprint</h3><p>One click scans your website and gives you your SEO plan. Your first site audit runs within a day, so the plan is fullest after that. Meanwhile, research any keyword or competitor you like.</p></li>
