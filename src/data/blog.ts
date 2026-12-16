@@ -85,7 +85,7 @@ export const posts: Post[] = [
 <p>A progress bar shows all five steps: Purchase Details, Model Selection, Add Ons, Booking and Completed.</p>
 <p><b>Lesson:</b> split a longer process into short steps and show where the visitor is. The W3C forms tutorial gives the same general advice for longer forms.</p>
 <div class="btip"><b>Example</b>A car servicing workshop in Kuala Lumpur could ask for the service type on the first step and contact details on the second, with a simple "Step 1 of 2" label at the top.</div>` },
-      { id: 'landing-page-vs-homepage', h: 'How is a landing page different from a homepage?', html: `<p>A homepage usually introduces the whole business: who you are, what you offer and how to reach you. A campaign landing page concentrates on one offer and one action.</p>
+      { id: 'landing-page-vs-homepage', h: 'How is a landing page different from a homepage?', html: `<p>Use your homepage to introduce your business, what you offer and how to reach you. For a campaign landing page, focus on one offer and one action.</p>
 <p>Your homepage counts as a landing page in Google Analytics when it is the first page someone visits. You can also create separate pages for particular offers.</p>
 <div class="btip"><b>Example</b>A gym homepage introduces its clubs, classes and opening hours. Its trial page gives visitors one direct way to request a session.</div>` },
       { id: 'what-to-include', h: 'What should a landing page include?', html: `<p>Keep each part short. Use this checklist to decide what your page needs.</p>
@@ -135,7 +135,7 @@ export const posts: Post[] = [
       { q: 'Can my homepage be a landing page?', a: 'Yes. Any page is a landing page when it is the first page someone visits, and that includes your homepage.' },
       { q: 'Does a landing page need a form?', a: 'No. The main action could be a phone call, a WhatsApp message, a booking link or a purchase, whichever suits your business.' },
       { q: 'Can a website have more than one landing page?', a: 'Yes. A business can make separate pages for different offers or audiences, each with its own goal.' },
-      { q: 'Can I use a landing page without running ads?', a: 'Yes. People can also reach it from a link in an email, a social media post or a QR code on a flyer.' },
+      { q: 'Can I use a landing page without running ads?', a: 'Yes. Try sharing the page through an email, a social media post or a QR code on a flyer.' },
     ],
     cta: { pill: 'XpertForge', title: 'When one page is not enough, plan your website', href: '/website-design/', label: 'Website design in Malaysia' },
     related: ['choose-web-design-company-malaysia', 'register-domain-name-malaysia', 'google-business-profile-malaysia'],
