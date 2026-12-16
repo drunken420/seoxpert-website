@@ -58,34 +58,35 @@ export const posts: Post[] = [
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
     card: 'Four Malaysian landing pages, from a gym trial to a car booking, show what one focused page does well and when a full website suits your business better.',
-    short: `A landing page is the page someone reaches after clicking a link, such as an online ad. A campaign landing page usually focuses on one action, such as requesting a trial or making a booking. A full business website makes sense when customers need to explore several services before deciding.`,
+    short: `A landing page is the first page someone visits on your website, such as the page they reach after clicking your ad. A campaign landing page usually focuses on one action, such as requesting a trial or making a booking, while a full business website suits customers who need to explore several services before deciding.`,
     sections: [
       { id: 'what-is-a-landing-page', h: 'What is a landing page?', html: `<p>Google Ads Help defines a landing page as "The webpage where people end up after they click your ad. This is usually the same as your ad's final URL." (<a href="https://support.google.com/google-ads/answer/14086?hl=en" rel="noopener">Google Ads Help: landing page</a>).</p>
 <p>In Google Analytics, a landing page is the first page a visitor lands on, which can be your homepage. For a campaign, it helps to build that page around one offer and one action.</p>
 <div class="btip"><b>Example</b>A parent in Kuala Lumpur sees an online ad for a school open day, taps it and arrives straight at the page to book a visit. There is no need to hunt through the school's menu to find it.</div>` },
-      { id: 'four-examples', h: 'What are four examples of landing pages in Malaysia?', html: `<p>Each page below has one clear job. For each one, we explain what it offers, what the visitor does and one lesson a smaller business can use. The pages belong to their companies and are described as they appeared on 16 December 2026, so they may have changed since.</p>
+      { id: 'four-examples', h: 'What are four examples of landing pages in Malaysia?', html: `<p>We checked these four pages on 16 December 2026. Each example explains the offer, the visitor's next step and one lesson for your business.</p>
 <h3>Example 1: Celebrity Fitness Malaysia, a free trial</h3>
 <p>The <a href="https://www.celebrityfitness.com/my/en/Free-Trial" rel="noopener">Celebrity Fitness Malaysia free trial page</a> invites visitors to "GET A FREE FITNESS ASSESSMENT" and offers a 3-day trial pass.</p>
 <p><b>What the visitor does:</b> fills in a form. Two of the fields are <b>Preferred Club</b> and <b>Contact Hours</b>, with the choices Morning, Afternoon and Evening.</p>
-<p><b>Lesson:</b> ask for the details your team needs to handle the enquiry. Knowing which club and what time to call makes the first reply simpler.</p>
+<p><b>Lesson:</b> ask for the details your team needs to handle the enquiry. Ask which club the visitor prefers and when your team should call.</p>
 <div class="btip"><b>Example</b>A small fitness studio in Petaling Jaya could offer a trial class on one page. Its form might ask which class time suits the visitor and when to call back.</div>
 <h3>Example 2: The International School of Kuala Lumpur, a campus visit</h3>
 <p>The <a href="https://www.iskl.edu.my/school-life-campus/visit-our-campus" rel="noopener">ISKL campus visit page</a> tells families "You have two options": an in-person campus tour or a live virtual tour.</p>
 <p><b>What the visitor does:</b> picks one of the two tours and selects its <b>Visit our campus</b> button. The Admissions team then gets in touch to arrange the tour.</p>
-<p><b>Lesson:</b> explain the choices before asking people to register, and say what happens next. Visitors know which kind of tour they are asking for, and who will contact them.</p>
-<div class="btip"><b>Example</b>A tuition centre in Subang Jaya, Selangor, could offer a centre visit or a short video call, each with its own button. A line under each button says the centre will call to confirm a time.</div>
+<p><b>Lesson:</b> explain the choices before asking people to register, and say what happens next. Tell visitors which tour they are requesting and who will contact them.</p>
+<div class="btip"><b>Example</b>A tuition centre in Selangor could offer a centre visit or a short video call, each with its own button. A line under each button says the centre will call to confirm a time.</div>
 <h3>Example 3: Time Internet, a coverage check</h3>
 <p>The <a href="https://www.time.com.my/check-coverage/" rel="noopener">Time Internet coverage check page</a> opens with the question "Have We Got You Covered?"</p>
-<p><b>What the visitor does:</b> types an address into the <b>Enter Location</b> field. The example text shows the kind of entry it expects: "E.g: Jalan Medan 2 / Flat Cempaka / Taman Cempaka". The page then shows whether service is available there, and if it is not, it offers a Wish List.</p>
-<p><b>Lesson:</b> answer the customer's first question before you ask them to buy. The page shows whether service is available, and offers a Wish List if it is not.</p>
+<p><b>What the visitor does:</b> types an address into the <b>Enter Location</b> field. The page shows whether service is available, or offers a Wish List if it is not.</p>
+<p><b>Lesson:</b> answer the customer's first question before you ask them to buy, and give people you cannot serve yet a next step.</p>
 <div class="btip"><b>Example</b>A grocery delivery company in Selangor could let visitors type their area to see whether it delivers there. People outside the area could leave their details to hear when that changes.</div>
 <h3>Example 4: Perodua, an online car booking</h3>
 <p>The <a href="https://www.perodua.com.my/online-booking" rel="noopener">Perodua Online Car Booking page</a> lets buyers start a car booking online.</p>
-<p><b>What the visitor does:</b> the first step asks for <b>Driving Location</b>, <b>Purchase Type</b> (Cash Purchase or Hire Purchase) and <b>Category</b> (Own/Individual or Company). The visitor then selects <b>Next</b>. A progress bar shows all five steps: Purchase Details, Model Selection, Add Ons, Booking and Completed.</p>
+<p><b>What the visitor does:</b> the first step asks for <b>Driving Location</b>, <b>Purchase Type</b> (Cash Purchase or Hire Purchase) and <b>Category</b> (Own/Individual or Company). The visitor then selects <b>Next</b>.</p>
+<p>A progress bar shows all five steps: Purchase Details, Model Selection, Add Ons, Booking and Completed.</p>
 <p><b>Lesson:</b> split a longer process into short steps and show where the visitor is. The W3C forms tutorial gives the same general advice for longer forms.</p>
 <div class="btip"><b>Example</b>A car servicing workshop in Kuala Lumpur could ask for the service type on the first step and contact details on the second, with a simple "Step 1 of 2" label at the top.</div>` },
       { id: 'landing-page-vs-homepage', h: 'How is a landing page different from a homepage?', html: `<p>A homepage usually introduces the whole business: who you are, what you offer and how to reach you. A campaign landing page concentrates on one offer and one action.</p>
-<p>Both do useful jobs. Your homepage counts as a landing page in Google Analytics when it is the first page someone visits. A website can have a homepage plus separate pages for particular offers.</p>
+<p>Your homepage counts as a landing page in Google Analytics when it is the first page someone visits. You can also create separate pages for particular offers.</p>
 <div class="btip"><b>Example</b>A gym homepage introduces its clubs, classes and opening hours. Its trial page gives visitors one direct way to request a session.</div>` },
       { id: 'what-to-include', h: 'What should a landing page include?', html: `<p>Keep each part short. Most focused pages need these:</p>
 <ul class="bcheck"><li><b>A headline that names the offer.</b> If people arrive from an ad, Google says: "Make sure your landing page matches your ad and keywords".</li>
