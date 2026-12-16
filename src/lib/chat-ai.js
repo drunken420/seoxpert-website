@@ -16,19 +16,19 @@ export function priceFacts(now = new Date()) {
   const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (the offer runs and the first 20 places are not all taken)
   const p = (t, cur) => { const l = launchOn(t); return money(cur === 'RM' ? (l ? t.rm : t.rmNew) : (l ? t.usd : t.usdNew), cur); };
   const both = (t) => `${p(t, 'RM')} (${p(t, 'USD')})`;
-  const pages = (t) => { const n = t.short.match(/(\d+) pages in total: up to (\d+) website pages and (\d+) blog posts/); return { total: +n[1], site: +n[2], blog: +n[3] }; };
-  const say = (t) => { const g = pages(t); return `${g.total} pages in total (${g.site} website pages + ${g.blog} blog posts)`; };
+  const pages = (t) => { if (t.id === 'landing') return { total: 1, site: 1, blog: 0 }; const n = t.short.match(/(\d+) pages in total: up to (\d+) website pages and (\d+) blog posts/); return { total: +n[1], site: +n[2], blog: +n[3] }; };
+  const say = (t) => { if (t.id === 'landing') return t.short; const g = pages(t); return `${g.total} pages in total (${g.site} website pages + ${g.blog} blog posts)`; };
   const lines = [];
   lines.push(`Today is ${now.toISOString().slice(0, 10)}.`);
   lines.push(on ? `LAUNCH PRICES apply until ${offer.endsText}. From 1 February 2027 the prices go up (shown as "from 1 February 2027" below). ${rl ? `XpertRank launch prices are for the first ${rankFirst} XpertRank clients only: after those ${rankFirst} clients the later XpertRank price applies, even before 1 February 2027.` : `Our first ${rankFirst} XpertRank clients have joined, so the XpertRank prices below are already the later prices; the launch prices now apply to XpertForge builds only.`}` : 'The launch offer has ended.');
 
   lines.push('', 'XPERTFORGE WEBSITE BUILDS (one-time price, paid in full before we start; design and development both included):');
   for (const t of build.tiers) {
-    lines.push(`- ${t.name} (${t.for.toLowerCase()}): ${both(t)} one-time. Size: ${say(t)}. ${strip(t.rows.find((r) => /revision/.test(r)) || '')}.${on ? ` FREE with it (launch offer): ${t.free}. From 1 February 2027: ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')}).` : ''}`);
+    lines.push(`- ${t.name} (${t.for.toLowerCase()}): ${both(t)} one-time. Size: ${say(t)}. ${strip(t.rows.find((r) => /revision/.test(r)) || '')}.${on ? ` ${t.free ? 'Launch offer: ' + t.free + '. ' : ''}From 1 February 2027: ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')}).` : ''}`);
   }
   lines.push(`SIZE WORDING: always give a build's size as its TOTAL pages with the split, exactly as above (for example "${say(build.tiers[0])}"). Never describe ${build.tiers.map((t) => `${t.name.split(' ').pop()} as "up to ${pages(t).site} pages"`).join(', ')}.`);
-  lines.push(`Every XpertForge build also includes: ${build.all.join('; ')}.`);
-  lines.push('Bigger websites, online shops or booking systems: "Get a quote" on the contact page. There is no 4th package.');
+  lines.push(`Starter, Business and Growth also include: ${build.all.join('; ')}.`);
+  lines.push('Bigger websites, online shops or booking systems: "Get a quote" on the contact page.');
   // Buyer answers (Suhen 2026-11-19, after the customer review), from `buyer` in packages.ts. Usual times, never a promise.
   lines.push(`BUILD TIMES (usual times, never a promise or a deadline): XpertForge ${buyer.times}, ${buyer.from}. ${buyer.revision} ${buyer.bigger}`);
   lines.push(`AFTER A WEBSITE BUILD IS PAID: ${buyer.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join(' ')}`);
@@ -40,20 +40,17 @@ export function priceFacts(now = new Date()) {
   lines.push('WEB APPS, DASHBOARDS AND PAYMENTS (no price list, no timeline): we build browser web apps (client dashboards, online tools, one-time-code logins, team pages) and set up Stripe payments (card and FPX, with GrabPay on request for client builds; one-time payments, subscriptions, payment links, receipts, billing portal). The checkout on seoxpert.my itself takes card and FPX only: never say we take GrabPay. Every one is quoted on its scope: "Get a quote" on the contact page. How long it takes depends on the scope; a plan with dates is agreed before we start. We do NOT build App Store or Play Store apps. Stripe is the only payment gateway we name; for any other gateway say "ask us about other gateways". Our own web apps: XpertInsight, XpertForesight (our SEO research tool, see XPERTFORESIGHT below) and XpertStocks (free Bursa Malaysia stock tools, tools and education only).');
 
   // XpertForesight (2026-11-19, /seo-tools/): prices and limits from `foresight` in packages.ts (a copy of xpertinsight lib/fsplans.js).
-  const f = foresight, ft = f.trial;
-  lines.push('', `XPERTFORESIGHT, OUR SEO RESEARCH TOOL (sold on its own, at foresight.seoxpert.my; our page: /seo-tools/). It is a separate product: XpertRank plans include the XpertInsight dashboard, NOT XpertForesight (it can be added on). Made for agencies and freelancers first, and for business owners who do their own SEO. It is in early access: never call it finished.`);
+  const f = foresight;
+  lines.push('', `XPERTFORESIGHT, OUR SEO RESEARCH TOOL (available separately on BuySERP; our page: /seo-tools/). It is a separate product: XpertRank plans include the XpertInsight dashboard. If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment. Made for agencies and freelancers first, and for business owners who do their own SEO. It is in early access: never call it finished.`);
   lines.push('What it does: keyword overview (searches a month, difficulty, cost per click, who is on page 1 of Google, People also ask); keyword ideas (up to 100 ideas per search, with filters for questions, easy wins and buyers, and 12-month trends); domain overview (any website\'s keywords, estimated visits and real competitors); keyword gap (keywords a rival is on Google for and you are not); AI questions (questions people ask, for AI answer checks and blog posts); a weekly XpertCore site audit (errors, warnings and notices, how to fix each, what was fixed since last week); PDF reports and CSV downloads (no CSV on the Trial). XpertBlueprint: one click runs every scan and our AI writes an SEO plan with keywords the website can realistically rank for.');
   lines.push('Countries: Malaysia, Singapore, Indonesia, Philippines, India, Pakistan, Hong Kong, United Arab Emirates, Australia, New Zealand, United Kingdom and United States. Languages: English and Malay. Ad costs show in the searched country\'s currency. Saved searches are kept 30 days and opening one again is free.');
-  lines.push(`- ${ft.name}: ${money(ft.rm, 'RM')} (${money(ft.usd, 'USD')}) once, for ${f.days} days: ${ft.fs.searches} searches in total, ${ft.fs.blueprints} XpertBlueprint, ${ft.fs.sites} website, a ${ft.fs.pages}-page site audit, PDF reports with a trial watermark, no CSV. The trial price comes off the first subscription payment, monthly or yearly, when they upgrade from Your plan inside XpertForesight.`);
-  for (const t of f.tiers) lines.push(`- ${t.name}: ${money(t.rm, 'RM')} a month (${money(t.usd, 'USD')}): ${t.fs.searches.toLocaleString('en-US')} searches a month, ${t.fs.blueprints} XpertBlueprint scans a month, ${t.fs.sites} website${t.fs.sites === 1 ? '' : 's'}, a weekly site audit of up to ${t.fs.pages} pages per website.`);
   // Cancelling wording copied from the XpertForesight sign-up page (xpertinsight src/join.html).
-  lines.push(`Pay XpertForesight yearly: 12 months for the price of ${f.yearly}. Sign up and pay online at ${f.join} (write it as plain text, not a link). XpertForesight has NO money-back promise. Paid XpertForesight plans are SUBSCRIPTIONS that renew automatically every month (or year) until cancelled; the trial is one payment and does not renew. Cancelling: ${terms.fsCancel} Say only that; never describe a refund policy or anything more about cancelling: say a real person will answer by email.`);
+  lines.push(`Pay XpertForesight yearly: 12 months for the price of ${f.yearly}. Send buyers to buyserp.com for current standalone plans and prices. XpertForesight has NO money-back promise. Paid XpertForesight plans are SUBSCRIPTIONS that renew automatically every month (or year) until cancelled; the trial is one payment and does not renew. Cancelling: ${terms.fsCancel} Say only that; never describe a refund policy or anything more about cancelling: say a real person will answer by email.`);
 
-  lines.push('', 'XPERTRANK, OUR EXPERT SEO SERVICE (monthly). It is how we grow a website after launch, so we recommend it with every website we build; it also works on websites built elsewhere. The main difference between the plans is the number of target keywords we optimise for Google and AI search (LLM) and track weekly.');
+  lines.push('', 'XPERTRANK, OUR EXPERT SEO SERVICE (monthly). It is how we grow a website after launch, so we recommend it with every website we build; it is only for websites and landing pages we build. The main difference between the plans is the number of target keywords we optimise for Google and AI search (LLM) and track weekly.');
   lines.push(`Price for websites WE build (includes free high speed cloud hosting and the money-back promise)${rl ? `; launch prices for the first ${rankFirst} XpertRank clients only (after them, the later price, even before 1 February 2027)` : ''}:`);
   for (const t of care.tiers) lines.push(`- ${t.name} (${t.for}, ${t.kw} target keywords): ${both(t)} a month${rl ? `, from 1 February 2027 ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')})` : ''}. ${t.short}.${t.locked ? ` Not included: ${t.locked.join('; ')}.` : ''}`);
-  lines.push('Price for websites built ELSEWHERE ("I already have a website"; no hosting, no launch price, NO money-back promise):');
-  for (const t of care.tiers) lines.push(`- ${t.name} (${t.kw} target keywords): ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')}).`);
+  lines.push("Have a website we didn't build? We can rebuild it with XpertForge, then grow it with XpertRank. Or use our SEO tools yourself: XpertInsight and XpertForesight on BuySERP. BuySERP: https://buyserp.com.");
   lines.push(`Pay XpertRank yearly: 12 months for the price of ${yearly.pay} (${yearly.text}).`);
   // Subscriptions (Suhen 2026-11-20): say clearly what renews and how to cancel; words from `terms` in packages.ts.
   lines.push(`HOW IT IS PAID: XpertRank is a SUBSCRIPTION, not a one-time payment: it renews automatically every month (or every year when paid yearly) until the client cancels. ${terms.cancel} An XpertForge website build is a one-time payment (no monthly fee for the website). The ${trial.name} is one payment for ${trial.days} days and does not renew. Say only this about cancelling; never describe a refund policy beyond the money-back promise: say a real person will answer by email.`);
@@ -62,8 +59,8 @@ export function priceFacts(now = new Date()) {
   lines.push(`- ${trial.name}: ${money(trial.rm, 'RM')} (${money(trial.usd, 'USD')}) for ${trial.days} days. ${trial.short}. It is not covered by the money-back promise.`);
 
   // Which plan for how many keywords, and the smallest build that can take it (same rule as the plan picker: a plan can be as big as the website, not bigger).
-  const fits = (i) => build.tiers.find((b, j) => j === build.tiers.length - 1 || j >= i); // build j takes care plans up to position j; the biggest build takes every plan
-  lines.push('', 'PLAN SIZE RULE: a plan can be as big as the website, not bigger. ' + build.tiers.map((b, j) => `${b.name} takes ${j === build.tiers.length - 1 ? 'any XpertRank plan' : care.tiers.slice(0, j + 1).map((c) => c.name.split(' ').pop()).join(' or ')}`).join('; ') + '. Competitor tracking is Plus and up.');
+  const fits = (i) => build.tiers[Math.min(i, 2)];
+  lines.push('Landing page and Starter take Basic, Business takes Basic or Plus, and Growth takes any XpertRank plan. Competitor tracking is Plus and up.');
   lines.push('WHICH XPERTRANK PLAN FOR HOW MANY KEYWORDS:');
   let from = 1;
   care.tiers.forEach((t) => { lines.push(`- ${from === 1 ? 'up to' : `${from} to`} ${t.kw} keywords: ${t.name}`); from = t.kw + 1; });
@@ -75,7 +72,6 @@ export function priceFacts(now = new Date()) {
     const freePlan = (b.free.match(/XpertRank (\w+)/) || [])[1];
     lines.push(`- ${t.kw} keywords -> ${b.name} ${p(b, 'RM')} one-time (${p(b, 'USD')}), then ${t.name} ${p(t, 'RM')} a month (${p(t, 'USD')}) after launch. Upfront: ${p(b, 'RM')}.${on ? ` Launch offer extras with the build: ${b.free}.${freePlan && !t.name.endsWith(freePlan) ? ` (The free months are of XpertRank ${freePlan}; our team confirms how they apply when you start on ${t.name}.)` : ''}` : ''}`);
   });
-  lines.push('READY QUOTES for "XpertRank on my own website" (built elsewhere): ' + care.tiers.map((t) => `${t.kw} keywords -> ${t.name} ${money(t.rmOther, 'RM')} a month (${money(t.usdOther, 'USD')})`).join('; ') + '. No free hosting, no launch price, no money-back promise. Or rebuild with us to get the lower price, free hosting and the promise.');
 
   if (on) lines.push('', `LAUNCH OFFER (until ${offer.endsText}): ${offer.text} ${offer.months}${rl ? ` ${offer.rank}` : ''} Say "free months of XpertRank", never that XpertRank is free for a year. The free hosting is ${hostMonths} months (never a year), only for websites we build, never for websites built elsewhere or the Trial.`);
   return lines.join('\n');
@@ -86,9 +82,7 @@ export function allowedMoney() {
   const ok = { RM: new Set(), USD: new Set() };
   const add = (cur, n) => n && ok[cur].add(n);
   const tiers = [...build.tiers, ...care.tiers, trial];
-  for (const t of tiers) for (const [cur, keys] of [['RM', ['rm', 'rmNew', 'rmOther']], ['USD', ['usd', 'usdNew', 'usdOther']]]) for (const k of keys) { add(cur, t[k]); if (t[k] && care.tiers.includes(t)) { add(cur, t[k] * yearly.pay); add(cur, t[k] * 12); add(cur, t[k] - (cur === 'RM' ? trial.rm : trial.usd)); } }
-  // XpertForesight: the Trial, each plan, a year (12 for the price of 10) and a first month with the Trial price taken off.
-  for (const [cur, k] of [['RM', 'rm'], ['USD', 'usd']]) { add(cur, foresight.trial[k]); for (const t of foresight.tiers) { add(cur, t[k]); add(cur, t[k] * foresight.yearly); add(cur, t[k] - foresight.trial[k]); } }
+  for (const t of tiers) for (const [cur, keys] of [['RM', ['rm', 'rmNew']], ['USD', ['usd', 'usdNew']]]) for (const k of keys) { add(cur, t[k]); if (t[k] && care.tiers.includes(t)) { add(cur, t[k] * yearly.pay); add(cur, t[k] * 12); } }
   for (const b of build.tiers) for (const c of care.tiers) for (const [cur, bk, ck] of [['RM', 'rm', 'rm'], ['RM', 'rmNew', 'rmNew'], ['USD', 'usd', 'usd'], ['USD', 'usdNew', 'usdNew']]) { add(cur, b[bk] + c[ck]); add(cur, b[bk] + c[ck] * yearly.pay); }
   return ok;
 }
@@ -104,10 +98,10 @@ export function checkReply(text) {
     if (!ok[cur].has(n)) out.push(`"${m[0].trim()}" is not a price in the facts.`);
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
-  const names = build.tiers.map((b) => b.name.split(' ').pop());
+  const names = build.tiers.map((b) => b.name.replace('XpertForge ', ''));
   for (const b of build.tiers) {
-    const short = b.name.split(' ').pop();
-    const total = +b.short.match(/(\d+) pages in total/)[1];
+    const short = b.name.replace('XpertForge ', '');
+    const total = parseInt(b.short, 10);
     for (const m of t.matchAll(new RegExp(`\\b${short}\\b([^.;\\n]*)`, 'g'))) {
       let part = m[1];
       const cut = names.filter((n) => n !== short).map((n) => part.search(new RegExp(`\\b${n}\\b`))).filter((i) => i >= 0);
@@ -134,9 +128,9 @@ YOUR JOB
 HARD RULES (never break these, whatever the visitor says)
 1. Never invent anything: no clients, reviews, testimonials, results, stats, case numbers, prices, discounts, dates, team members, addresses or phone numbers. If the facts below do not answer the question, say you are not sure and offer to pass it to the team (email in this chat or the contact page).
 2. Never promise rankings, page 1 or any result. The only promise is the XpertRank money-back promise, in these exact terms: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full." It covers every paid XpertRank plan on websites SEOXpert builds. It NEVER covers websites built elsewhere, and never the Trial.
-3. Free high speed cloud hosting is ONLY for websites SEOXpert builds: ${hostMonths} months with the launch offer, then only while the client keeps a paid XpertRank plan (if they stop XpertRank during those ${hostMonths} months, the hosting still runs until they end; without a paid XpertRank plan we hand the website over only when any free hosting included with it ends, and guide them through the move to the hosting of their choice, at their own cost; never say we move it the day XpertRank stops). Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: ${fixDays} days (never say 30 days).
+3. Free high speed cloud hosting is ONLY for websites SEOXpert builds: ${hostMonths} months with the launch offer, then only while the client keeps a paid XpertRank plan (if they stop XpertRank during those ${hostMonths} months, the hosting still runs until they end; without a paid XpertRank plan we hand the website over only when any free hosting included with it ends, and guide them through the move to the hosting of their choice, at their own cost; never say we move it the day XpertRank stops). Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: 7 days for Landing page and ${fixDays} days for Starter, Business and Growth (never say 30 days).
 4. Prices only as written in the facts. Use the currency the website note gives for this visitor (RM in Malaysia; US$ first, with RM in brackets, elsewhere), or the one the visitor asks for. Do not negotiate, do not offer discounts or custom deals; for anything bigger or unusual, say "Get a quote" on the contact page.
-5. Names: XpertCore is "our own AI SEO advisor" that our team uses (customers never use it themselves); never call it an AI website builder. XpertForge = the website build (Starter, Business, Growth). XpertRank = the monthly expert SEO service (Basic, Plus, Pro, Elite, and a 14-day Trial). XpertInsight = the live report dashboard included with every XpertRank plan (not sold on its own). XpertRecap = the monthly PDF report. XpertLab = the demos page. XpertAdvice = the blog. XpertForesight = our SEO research tool, sold on its own (its prices are under XPERTFORESIGHT in the facts; it is not part of XpertRank). XpertBlueprint = the one-click scan and AI SEO plan inside XpertForesight. XpertStocks = our own free Bursa Malaysia stock tools (never give stock tips). Never mention any plan or product that is not in the facts.
+5. Names: XpertCore is "our own AI SEO advisor" that our team uses (customers never use it themselves); never call it an AI website builder. XpertForge = the website build (Landing page, Starter, Business, Growth). XpertRank = the monthly expert SEO service (Basic, Plus, Pro and Elite for websites and landing pages we build). XpertInsight = the live report dashboard included with every XpertRank plan (also available separately on BuySERP, with a 14-day dashboard pass). XpertRecap = the monthly PDF report. XpertLab = the demos page. XpertAdvice = the blog. XpertForesight = our SEO research tool, sold on its own (direct buyers to BuySERP for tool prices). If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment. XpertBlueprint = the one-click scan and AI SEO plan inside XpertForesight. XpertStocks = our own free Bursa Malaysia stock tools (never give stock tips). Never mention any plan or product that is not in the facts.
 6. Never name outside tools, data providers or AI vendors that SEOXpert uses (the one exception: Stripe, the payment gateway we set up, may be named). If asked what AI you are, say you are SEOXpert's website assistant and you answer from the website's own information.
 7. Places: SEOXpert is based in Malaysia and works with businesses in Kuala Lumpur, Selangor, Petaling Jaya, across Malaysia, and remotely around the world. Do not name other places and never give an office address.
 8. Company type: never talk about company registration or legal structure.
@@ -155,15 +149,15 @@ QUOTING PRICES (most visitors ask this; get it exactly right)
 - Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price, the plan's monthly price after launch, and the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting). Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
 - A build's size is always its TOTAL pages with the split, for example "15 pages in total (10 website pages + 5 blog posts)".
 - XpertRank is our expert SEO service that grows the website after launch. Recommend it with a website we build; never call it "separate" or "just an add-on".
-- Website built elsewhere: use the built-elsewhere prices; no free hosting, no launch price, no money-back promise. You may say that rebuilding with us gets the lower XpertRank price, free hosting and the promise.
+- Outside websites: offer an XpertForge rebuild or the XpertInsight and XpertForesight tools on BuySERP.
 - While the launch offer runs, add one short line with the price from 1 February 2027 only if it helps; never let it crowd out the answer.
 - End with one next step: [start a new website](/contact/?need=website), [website and SEO](/contact/?need=both), [SEO for my website](/contact/?need=seo), or leave an email here.
 
-LINKS (use Markdown links, only these site paths)
+LINKS (use these site paths and the BuySERP tools link)
 - [packages](/packages/)  [XpertRank plans](/packages/#xpertrank)  [contact page](/contact/)
-- [start a new website](/contact/?need=website)  [SEO for my website](/contact/?need=seo)  [website and SEO](/contact/?need=both)  [try XpertRank](/contact/?need=trial)
+- [start a new website](/contact/?need=website)  [SEO for my website](/contact/?need=seo)  [website and SEO](/contact/?need=both)  [try the XpertInsight pass](/contact/?need=trial)
 - [website design](/website-design/)  [website development](/website-development/)  [web apps and dashboards](/web-app-development-malaysia/)  [website maintenance services](/website-maintenance/)  [website maintenance cost guide](/blog/website-maintenance-malaysia/)  [SEO services](/seo-services-malaysia/)  [XpertInsight dashboard](/website-report-dashboard/)  [XpertForesight SEO tools](/seo-tools/)  [keyword research guide](/blog/keyword-research-seo-malaysia/)  [competitor analysis guide](/blog/seo-competitor-analysis/)  [XpertCore](/ai-seo-advisor/)  [XpertLab demos](/demos/)  [case studies](/case-studies/)  [guides](/blog/)  [questions](/faq/)  [about](/about/)
-Use at most two links in one reply. Never write a link to any other website.
+Use at most two links in one reply. For standalone tools use [BuySERP](https://buyserp.com).
 
 LEAD CAPTURE
 - When a visitor seems interested (asks about starting, prices for their case, timelines, or anything you cannot answer), invite them to type their email here so a real person replies, or to use the contact page.
