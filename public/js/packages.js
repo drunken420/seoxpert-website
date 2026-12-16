@@ -29,7 +29,7 @@
     }
     kind.hidden = false; pk.classList.add('switched');
     btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.k); }); });
-    show(location.hash === '#xpertrank' ? 'care' : 'build');
+    show(['#xpertrank', '#rebuild-tools'].includes(location.hash) ? 'care' : 'build');
     pk.showKind = show;
   });
 

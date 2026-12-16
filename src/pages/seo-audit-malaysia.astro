@@ -15,7 +15,7 @@ import Packages from '../components/Packages.astro';
 import TrialBox from '../components/TrialBox.astro';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, trial, fmt, offersLd } from '../data/packages';
+import { care, trial, px, offersLd } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 const pages = (t: typeof care.tiers[number]) => t.rows.join(' ').match(/audit of up to <b>(\d+)<\/b>/)?.[1];
 const [basic, , , elite] = care.tiers;
@@ -32,7 +32,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore s
 <PageHero kicker="SEO audit" brand="XpertRank" art="audit" crumb="SEO audit" word="Audit">
   <Fragment slot="title">An SEO audit in Malaysia <em>every week</em>, not once a year.</Fragment>
   <Fragment slot="lede">An SEO audit finds what stops Google and AI tools from reading your website: broken pages, missing titles, slow pages and more. For websites and landing pages we build, the XpertCore site audit checks your pages every week and our team fixes what it finds.</Fragment>
-  <Fragment slot="cta"><a class="btn" href="#trial">Try the dashboard for {fmt(trial)}</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
+  <Fragment slot="cta"><a class="btn" href="#trial">Try the dashboard for <Fragment set:html={px(trial)} /></a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
 </PageHero>
 
 <section class="solid band"><div class="wrap">

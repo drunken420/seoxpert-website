@@ -34,7 +34,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
       <i class="pkoshine" aria-hidden="true"></i><i class="pkopet" aria-hidden="true" style="--x:72%;--y:14%;--s:34px;--t:7s"></i><i class="pkopet" aria-hidden="true" style="--x:93%;--y:62%;--s:54px;--t:9s"></i><i class="pkopet" aria-hidden="true" style="--x:58%;--y:78%;--s:22px;--t:6s"></i>
       <div class="pkotop"><span class="pkotag">Launch offer</span><span class="pkoleft" data-pk-left hidden></span></div>
       <p class="pkotitle">{offer.title}</p>
-      <p class="pkoend">Starter, Business and Growth include the free months of XpertRank shown below. All four builds include {hostMonths} months of free high speed cloud hosting. After the free months, you choose whether to continue. Order before {offer.endsText}.</p>
+      <p class="pkoend">Starter, Business and Growth include the free months of XpertRank shown below. All four builds include {hostMonths} months of free high speed cloud hosting. After the free months, you choose whether to continue. Order by {offer.endsText}.</p>
     </div>
   )}
   {sets.map((S) => (
@@ -80,7 +80,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
             {/* Builds also say how long they usually take (Suhen 2026-11-19, `time` in packages.ts). */}
             <ul class="pktick">{(t.kw ? t.rows.slice(1) : t.rows).map((r) => <li set:html={r} />)}{t.time && <li>{t.id === 'landing' ? 'We agree the launch date with you before we start.' : `Usually takes ${t.time}, from the day we have your details.`}</li>}{(t.locked || []).map((r) => <li class="lk"><span class="sro">Not in this plan: </span>{r}</li>)}</ul>
             {on && t.free ? <p class="pkgift" data-pk-offer={offer.ends}>Launch offer: {t.free}</p> : on && S.tiers.some((x) => x.free) && <p class="pkup0" aria-hidden="true"></p>}
-            <a class="btn" href={t.id === 'landing' ? '/packages/?plan=build:landing#plan' : pickHref} data-pick={t.id === 'landing' ? 'build:landing' : `${S.key}:${i}`}>Choose {t.name}</a>
+            <a class="btn" href={t.id === 'landing' ? '/packages/?plan=build:landing#plan' : pickHref === '/packages/#plan' ? `/packages/?plan=${S.key}:${i}#plan` : pickHref} data-pick={t.id === 'landing' ? 'build:landing' : `${S.key}:${i}`}>Choose {t.name}</a>
           </article>
         ))}
       </div>
