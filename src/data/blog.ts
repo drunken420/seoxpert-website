@@ -58,7 +58,7 @@ export const posts: Post[] = [
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
     card: 'Four Malaysian landing pages, from a gym trial to a car booking, show what one focused page does well and when a full website suits your business better.',
-    short: `A landing page is the first page someone visits on your website, such as the page they reach after clicking your ad. A campaign landing page usually focuses on one action, such as requesting a trial or making a booking, while a full business website suits customers who need to explore several services before deciding.`,
+    short: `A landing page is the first page someone visits on your website, such as the page they reach after clicking your ad. For a campaign, focus your landing page on one action, such as requesting a trial or making a booking, and consider a full business website when customers need to explore several services before deciding.`,
     sections: [
       { id: 'what-is-a-landing-page', h: 'What is a landing page?', html: `<p>Google Ads Help defines a landing page as "The webpage where people end up after they click your ad. This is usually the same as your ad's final URL." (<a href="https://support.google.com/google-ads/answer/14086?hl=en" rel="noopener">Google Ads Help: landing page</a>).</p>
 <p>In Google Analytics, a landing page is the first page a visitor lands on, which can be your homepage. For a campaign, it helps to build that page around one offer and one action.</p>
