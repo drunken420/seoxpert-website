@@ -1,5 +1,6 @@
 // Makes the summary picture for each page and each blog guide (public/img/<name>.webp, -640.webp, -900.webp and .jpg for sharing).
 // Run after changing src/data/pictures.json or the guides in src/data/blog.ts:  node scripts/make-pics.cjs
+// To redraw only some pictures, name them:  node scripts/make-pics.cjs guide-<slug> ...  (2026-12-11; CRLF-safe split so guides are found on Windows too)
 // The words in a picture come from the page itself, so a picture never says something the page does not.
 const { chromium } = require('playwright');
 const sharp = require('sharp');
@@ -8,12 +9,14 @@ const pages = require('../src/data/pictures.json');
 const list = Object.values(pages).map((p) => ({ ...p }));
 // guides: the title and the section headings, read from blog.ts
 const blog = fs.readFileSync('src/data/blog.ts', 'utf8').split('export const posts')[1];
-for (const part of blog.split(/\n  \{\n/).slice(1)) {
+for (const part of blog.split(/\r?\n  \{\r?\n/).slice(1)) {
   const slug = (part.match(/slug: '([^']+)'/) || [])[1]; if (!slug) continue;
   const h1 = part.match(/h1: '([^']+)'/)[1], tag = part.match(/tag: '([^']+)'/)[1];
   const items = [...part.split('faqs:')[0].matchAll(/ h: '([^']+)'/g)].map((m) => m[1].replace(/^\d+\.\s*/, '')).slice(0, 6);
   list.push({ file: 'guide-' + slug, kicker: tag, title: h1, items });
 }
+const only = process.argv.slice(2);
+if (only.length) { const keep = list.filter((x) => only.includes(x.file)); list.length = 0; list.push(...keep); }
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 (async () => {
   const icon = fs.readFileSync('src/fragments/icon.svg', 'utf8');

@@ -85,7 +85,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Sync `/privacy/` and `/privasi/` same day. Keep hreflang and lang. Name and link Google Analytics only. Keep consent pending Suhen. Disclose actual data including pending and failed orders.
 - Keep enquiries and chats 2 years, client files through the relationship plus 2 years and analytics up to 14 months. Analytics cookies last up to 2 years and `sx-cc` 30 days. See history for other retention.
 - Delete dashboard data by hand within 30 days of request or 90 days of plan end, sooner if asked. Remove backups and version history within 90 more days. We and the provider keep legally required payment records (7 years for tax). Never promise faster or automatic deletion.
-- Keep legal links, shared config and art-free heroes. Keep drafts until approval. Use English UI on `/privasi/`. Keep "This is not legal advice. A lawyer can check it."
+- Keep legal links, shared config and art-free heroes. Keep drafts until approval. Use English UI on `/privasi/`. Never add "This is not legal advice. A lawyer can check it." or any other legal-advice hedge, on any page or in Malay (Suhen 2026-12-15: "thats not a profesional website"; check-site fails on it).
 
 ## Checkout and build
 - Store secrets only in `.env`, `.dev.vars` or Cloudflare. Never print secrets or commit them or `ALERT_TO`. No live Stripe keys on previews. Require live key and readiness for production pay buttons. Show contact otherwise.

@@ -49,6 +49,302 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 
 export const posts: Post[] = [
   {
+    // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): website hacked 390 / 18,
+    // website hacked malaysia 0 / 12, website security check online 110 / 22 (owned later by /website-security/). No numbers are shown on the page.
+    // Plan: business/release/guides-week51-2026-12-13/research-outline.md. Google, Cyber999, MyCERT and JPDP facts read on their official pages, 13-14 Dec 2026.
+    // Never name a hosting company or registrar. Never promise we can recover every site. Calm words only ("changed without your OK", "broken into"), no attack how-tos.
+    slug: 'website-hacked-what-to-do-malaysia', tag: 'Hacked website', art: 'care', date: '2026-12-14',
+    h1: 'Website Hacked? What to Do First in Malaysia',
+    title: 'Website Hacked? What to Do First in Malaysia',
+    description: 'If your website was changed without your OK, start here. Find out what to tell your host, where to report it in Malaysia and when to ask Google for a review.',
+    card: 'What to do first when your website is changed without your OK: protect visitors, brief your host, report it and ask Google for a review if Search Console lists an issue.',
+    short: `Ask your hosting provider to take the site offline or block public access, and to keep the logs before anything is cleaned. Then write down what you saw, where and when, and tell the person responsible for personal data if anyone's personal information may be involved.`,
+    sections: [
+      { id: 'protect-visitors', h: 'What should you do first to protect visitors?', html: `<p>Contact your host now. Ask them to take the site offline or block public access while they find out what was changed.</p>
+<p>Ask them to keep the server logs and the changed files before anyone cleans or restores the site. If you report the incident to MyCERT by email, it asks for log files and the time of the incident, if available (<a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">MyCERT reporting channel</a>).</p>
+<p>Tell your host what you saw and where, with a screenshot if you have one. Say when you first noticed the problem, and say so if you do not know when it started.</p>
+<div class="btip"><b>Example message to your host</b>"Our website yourbusiness.com.my was changed without our OK: we first noticed a strange download link on our contact page at 9.40am on 14 December 2026, and we do not know when it started. Please block public access, keep all logs and changed files, and tell us what you find."</div>` },
+      { id: 'google-check', h: 'How can you check what Google has seen?', html: `<p>If your site is in Google Search Console, open Google's <a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Security issues help page</a> and select <b>Open the Security issues report</b>. Choose your website in the <b>property selector</b> at the far left of the header, then expand each issue to read its description and the example web addresses Google lists.</p>
+<p>Google may list an issue with no example web addresses. Google says this does not mean that no pages are affected, so ask your host to check the whole site.</p>
+<p>Not a verified owner in Search Console? Google suggests its <a href="https://transparencyreport.google.com/safe-browsing/search?hl=en" rel="noopener">Safe Browsing transparency report</a>: enter your website address there (<a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google's help on security warnings</a>).</p>` },
+      { id: 'host-checks', h: 'What should you ask your host before the site reopens?', html: `<p>Google says fixing just some pages will not earn a partial return to search results (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>). Ask your host these questions, and keep the answers in writing:</p>
+<ol><li><b>Which pages and files were changed?</b> Ask for a list, including pages you never made.</li>
+<li><b>Are there any unfamiliar admin users or accounts?</b> Ask your host to check them, note their names and remove the ones confirmed as not yours.</li>
+<li><b>Is there a clean backup from before the change?</b> Ask how they know it is clean.</li>
+<li><b>How was the site broken into, and is that gap now closed?</b></li>
+<li><b>Have unauthorised accounts been removed and the relevant passwords changed?</b> Ask your host to confirm both before the site reopens, for example for your hosting account, website login and email.</li>
+<li><b>What was repaired and tested?</b> You need this for your Google review request.</li></ol>
+<p>If your host cannot help, Google suggests finding a reliable professional who can clean and fix the site thoroughly (<a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google's help on security warnings</a>).</p>` },
+      { id: 'report-malaysia', h: 'Where can you report a website incident in Malaysia?', html: `<p>Report it to Cyber999. Run by CyberSecurity Malaysia, it is the national point of contact for reporting computer security incidents (<a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">Cyber999 overview</a>).</p>
+<ol><li>Open MyCERT's <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">reporting channel page</a>.</li>
+<li>Find the line <b>Click HERE to go to MyCERT Online Report Form</b> and select <b>HERE</b>.</li>
+<li>Fill in your name, age group, email and phone number.</li>
+<li>In <b>Incident Starts</b>, enter how many days ago it started (0 means today). If you only know when you first noticed it, say so in the description.</li>
+<li>Choose the type under <b>Suspected Incident</b>.</li>
+<li>In <b>Briefly describe your incident</b>, write what you saw, the exact web address and when you first noticed it.</li>
+<li>Put any evidence, such as details from your host, in <b>If you have any data to provide</b>.</li>
+<li>Answer <b>Disclose my contact information</b> and <b>From where you heard Cyber999 Service?</b>, then select <b>Send Form</b>.</li></ol>
+<p>The same page also lists an email address and phone numbers. If you report by email, MyCERT asks for log files and the time of the incident, if available.</p>` },
+      { id: 'customer-data', h: 'What if customer information may be affected?', html: `<p>Tell the person responsible for personal data if anyone's personal information may be involved. Under section 12B of Malaysia's Personal Data Protection Act 2010 (Act 709), notifying a personal data breach is mandatory in some cases (<a href="https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" rel="noopener">JPDP Data Breach Notification Guideline</a>).</p>
+<ul><li><b>When to notify the Commissioner:</b> if the breach causes, or is likely to cause, significant harm, or involves more than 1,000 affected people.</li>
+<li><b>If the data controller fails to notify the Commissioner:</b> on conviction, the data controller is liable to a fine of up to RM250,000, jail of up to 2 years, or both. The duty to notify is in section 12B(1) of the Act and the penalty in section 12B(3) (section 2.2 of the guideline).</li>
+<li><b>How fast:</b> as soon as practicable, and no later than 72 hours "from the occurrence of the personal data breach" (section 6.1). If a system may have been broken into, the guideline's example says the 72 hours start as soon as the data controller confirms, during the inspection of the system, that it has indeed been compromised (section 6.2(iii)).</li>
+<li><b>When to tell affected people:</b> when the breach causes, or is likely to cause, them significant harm. The number of people alone does not trigger this (sections 8 and 9).</li>
+<li><b>How fast for affected people:</b> without unnecessary delay, and no later than 7 days after notifying the Commissioner.</li></ul>
+<div class="btip"><b>Good to know</b>These are the main points. The full rules are in the JPDP Data Breach Notification Guideline linked above.</div>` },
+      { id: 'google-review', h: 'When can you ask Google to review the site?', html: `<p>Once your host confirms the site is clean, ask them to lift the block and bring the site back online. Google needs to be able to reach your pages to check they are clean (<a href="https://web.dev/articles/request-a-review" rel="noopener">Google: request a review</a>).</p>
+<p>If the Security issues report lists an issue, wait until every listed issue is fixed on every page. Then select <b>Request Review</b> in the report (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>).</p>
+<p>In your request, Google asks you to do three things:</p>
+<ul class="bcheck"><li>Explain the exact problem on your site</li>
+<li>Describe the steps you took to fix it</li>
+<li>Show the result of those steps</li></ul>
+<p>Google says most reviews can take several days or weeks.</p>` },
+      // TODO after #85: link "XpertBastion™" to /website-security/
+      { id: 'new-website', h: 'What should you ask if you rebuild the website?', html: `<p>If you decide to replace the site instead of repairing it, ask every company you talk to: who looks after security after launch, and what happens if something looks wrong?</p>
+<p>Every site we build is protected by XpertBastion™: hardened code, private areas only your people can open, and your data kept out of reach. Standard on every build.</p>
+<p>See <a href="/website-design/">website design in Malaysia</a>, and <a href="/website-maintenance/">XpertRank website maintenance</a>, which checks your site every few days and fixes what we find.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Google, Cyber999, MyCERT and the PDPA come from these official pages, checked on 14 December 2026. Rules and screens change from time to time, so follow what the official page shows on the day.</p>
+<ul><li><a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help: Security issues report</a> and <a href="https://support.google.com/webmasters/answer/10352053?hl=en" rel="noopener">Search Console navigation</a></li>
+<li><a href="https://web.dev/articles/request-a-review" rel="noopener">Google: request a review</a></li>
+<li><a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google Search Console Help: security warnings</a> and the <a href="https://transparencyreport.google.com/safe-browsing/search?hl=en" rel="noopener">Google Safe Browsing transparency report</a></li>
+<li><a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">CyberSecurity Malaysia: Cyber999 overview</a>, the <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">MyCERT reporting channel</a> and the <a href="https://mycert.org.my/portal/online-form?id=7a911418-9e84-4e48-84d3-aa8a4fe55f16" rel="noopener">MyCERT online report form</a></li>
+<li><a href="https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" rel="noopener">Personal Data Protection Commissioner: Data Breach Notification Guideline</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'What if Google lists an issue but shows no example web addresses?', a: 'The issue still needs checking. Google says an issue with no example URLs does not mean that no pages are affected, so ask your host to check the whole site.' },
+      { q: 'Can I check for a Google warning without Search Console?', a: 'Yes. Open the Google Safe Browsing transparency report and enter your website address.' },
+      { q: 'Why do some visitors see a warning when I do not?', a: 'Google says Safe Browsing shows warnings based on the browsing context, so not every visitor sees the same thing. Check the Security issues report in Search Console to be sure.' },
+      { q: 'Is a Cyber999 report the same as telling the Personal Data Protection Commissioner?', a: 'No. Cyber999 helps you handle the security incident, while a data breach notice the PDPA requires goes to the Personal Data Protection Commissioner.' },
+      { q: 'How long does a Google review take?', a: 'Google says most reviews can take several days or weeks. Only ask for one once every listed issue is fixed on every page and the clean site is back online.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Security engineered into every build', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['cloud-hosting-malaysia', 'choose-web-design-company-malaysia', 'register-domain-name-malaysia'],
+  },
+  {
+    // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): domain name malaysia 1,000 / 46,
+    // buy domain name malaysia 480 / 38, register domain name malaysia 210 / 39. Do not add the three together. No numbers are shown on the page.
+    // Plan: business/release/guides-week51-2026-12-13/research-outline.md. MYNIC facts read on mynic.my, 13-14 Dec 2026.
+    // Never name a registrar or hosting company: point to MYNIC's Find Our Registrars list. The cloud-hosting guide keeps hosting choices; /website-development/ keeps the build enquiry.
+    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'pick', date: '2026-12-14',
+    h1: 'How to Choose and Register a Domain Name in Malaysia',
+    title: 'How to Choose and Register a Domain Name in Malaysia',
+    description: 'Choose between .my and .com.my, check availability with MYNIC and see which documents and renewal details to check before registering your business domain.',
+    card: 'Pick a name customers can spell, choose .my or .com.my, check it on MYNIC and register it through a MYNIC registrar.',
+    short: `Pick a short name customers can spell, and choose .my or .com.my. Check it on MYNIC's Domain Search, then register it in your business's own name through a MYNIC registrar, after checking the documents and the renewal price.`,
+    sections: [
+      { id: 'choose-name', h: 'How do you choose a name customers can spell?', html: `<p>Pick a name people can hear once and type correctly. Short and plain usually works better than clever.</p>
+<ul class="bcheck"><li>Use your business name, or a short form customers already use</li>
+<li>Avoid words that sound the same but can be spelt in different ways</li>
+<li>Avoid hyphens and numbers that are hard to say out loud</li></ul>
+<div class="btip"><b>Example</b>A bakery owner says two shortlisted names out loud while a colleague types them. She picks the one the colleague typed correctly.</div>` },
+      { id: 'my-or-com-my', h: 'Should your business choose .my or .com.my?', html: `<p>Both are Malaysian domain endings managed by MYNIC. The difference is who they are for (<a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a>):</p>
+<div class="btable" tabindex="0" role="region" aria-label="The .my and .com.my domain endings compared"><table><thead><tr><th scope="col">Ending</th><th scope="col">Who MYNIC says it is for</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">.my</th><td>All individuals, companies and organisations from any country</td><td>yourbusiness.my</td></tr>
+<tr><th scope="row">.com.my</th><td>Commercial organisations and activities</td><td>yourbusiness.com.my</td></tr>
+</tbody></table></div>
+<p>Registering as a person rather than a company? Start with .my, because it is open to individuals.</p>` },
+      { id: 'check-name', h: 'How do you check whether the name is free?', html: `<ol><li>Open MYNIC's <a href="https://mynic.my/domain-search" rel="noopener">Domain Search</a> page.</li>
+<li>Type the name you want in the search box and select <b>SEARCH</b>.</li>
+<li>If you have not decided on the ending yet, check both .my and .com.my.</li></ol>
+<p>Registration works on a first-come, first-served basis. A free result does not hold the name for you, so register it soon once you have decided (<a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC domain lifecycle</a>).</p>` },
+      { id: 'documents', h: 'Which documents should you prepare?', html: `<p>MYNIC lists the documents for each ending and each type of applicant on its <a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">Buying a Domain</a> page. For example:</p>
+<ul><li><b>A Malaysian individual registering .my:</b> MyKad. The Buying a Domain page also lists a national ID or passport, so confirm with your registrar before relying on either.</li>
+<li><b>A company registering .my:</b> a company business licence or certificate issued by its own country.</li>
+<li><b>A company registering .com.my:</b> MYNIC lists company documents such as Borang 9 and, for a company that changed its name, Borang 13. Check which documents your registrar accepts.</li>
+<li><b>A business registering .com.my, if registered under the Registration of Businesses Act 1956:</b> Borang D.</li>
+<li><b>A business in Sabah or Sarawak registering .com.my:</b> MYNIC lists Borang B, under the Commercial License Ordinance 1948. In Sarawak, check which local registration document your registrar accepts.</li></ul>
+<p>The full list for every type of applicant is under <b>Supporting documents</b> in <a href="https://mynic.my/resources/domains/faq" rel="noopener">MYNIC's FAQ</a>.</p>
+<div class="btip"><b>Tip</b>Register the domain in your business's own name, with an email address the business will keep. Your business is then the registered holder and keeps using the name while it is renewed, even if staff or suppliers change.</div>` },
+      { id: 'register', h: 'Where do you register, and what will you pay at renewal?', html: `<p>Registration goes through MYNIC's officially appointed registrars. On MYNIC's <a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">Find Our Registrars</a> page, choose a registrar and select its <b>REGISTER</b> link.</p>
+<p>Before you pay, check these on the registrar's own page:</p>
+<ul class="bcheck"><li><b>The first payment</b> and how many years it covers. MYNIC allows from 1 year up to 10 years.</li>
+<li><b>The renewal price.</b> It may differ from the first payment.</li>
+<li><b>How you can pay.</b> MYNIC says payment channels depend on your registrar.</li></ul>` },
+      { id: 'keep-records', h: 'What should you keep after registering?', html: `<p>Keep three things where the business can find them: the registrar's name and your login, the contact email on the domain, and the expiry date.</p>
+<p>Renew before the expiry date. If you miss it, MYNIC's <a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">domain lifecycle page</a> explains what happens next:</p>
+<ol><li><b>Grace period, up to 45 days:</b> you can still pay to renew. The domain may stay active or be suspended, depending on your registrar.</li>
+<li><b>Redemption, the next 30 days:</b> your website and email address stop working. You can still renew through your registrar, for a redemption fee plus a one-year renewal.</li>
+<li><b>Pending Delete, 5 more days:</b> the domain can no longer be restored.</li>
+<li><b>After that:</b> an eligible applicant can register it, first come, first served.</li></ol>` },
+      { id: 'new-website', h: 'What comes next if the domain is for a new website?', html: `<p>First decide what a customer should be able to do on the site, such as call, book, buy or simply find you. The answer shapes every page.</p>
+<p>Your domain and your hosting are separate services, so write down your domain's expiry date and check how your hosting plan is billed, as it may be included in another plan. Read <a href="/blog/cloud-hosting-malaysia/">how to choose hosting for your website</a>.</p>
+<p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>.</p>
+<p>If we build your website, you pay for the domain and it is registered in your business's name, so you keep using it for as long as you renew it. We guide you to register it yourself, or we can register it for you and transfer it to you.</p>
+<p>MYNIC's <a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">Registrant Agreement</a> says a registered domain gives you the right to use the name for a set period, as its domain name holder, rather than ownership.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about .my and .com.my domains come from MYNIC's own pages, checked on 14 December 2026. Rules and screens change from time to time, so follow what MYNIC and your registrar show on the day.</p>
+<ul><li><a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a> and <a href="https://mynic.my/resources/domains/faq" rel="noopener">FAQ: supporting documents</a></li>
+<li><a href="https://mynic.my/domain-search" rel="noopener">MYNIC: Domain Search</a></li>
+<li><a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">MYNIC: Find Our Registrars</a></li>
+<li><a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC: .my domain name lifecycle</a></li>
+<li><a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">MYNIC: Registrant Agreement</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Can an individual register a .my domain?', a: 'Yes, MYNIC opens .my to all individuals, companies and organisations from any country. A Malaysian individual uses a MyKad, and the MYNIC buying page also lists a national ID or passport, so confirm those with your registrar.' },
+      { q: 'Can a business outside Malaysia register a .my domain?', a: 'Yes, a company from any country can register .my. It uses a business licence or certificate issued by its own country.' },
+      { q: 'Does a free search result mean I can use the name?', a: 'No. Registration is first come, first served, so you become the registered holder only once you register it through a registrar, and you keep using it while it is renewed.' },
+      { q: 'How many years can I register a domain for?', a: 'MYNIC allows from 1 year up to 10 years at a time.' },
+      { q: 'What happens if I forget to renew?', a: 'You get a grace period, then a paid redemption period, then 5 days when the name can no longer be restored. After that, an eligible applicant can register it, as the timeline above shows.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Got your domain? Plan the website next', href: '/website-development/', label: 'Website development in Malaysia' },
+    related: ['cloud-hosting-malaysia', 'choose-web-design-company-malaysia', 'website-hacked-what-to-do-malaysia'],
+  },
+  {
+    // Keyword research (Google Malaysia, monthly searches / difficulty, 8 Dec 2026): google business profile create 880 / 53,
+    // create google business profile 50 / 8, google business profile verify 50 / 6, google business profile optimization 40 / 7,
+    // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
+    // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
+    // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'map', date: '2026-12-11',
+    h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
+    title: 'How to Create and Optimise a Google Business Profile in Malaysia',
+    description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
+    card: 'Find, claim or create your Google Business Profile, get it verified, then check what customers see on Search and Maps.',
+    short: `Search Google Maps for your business name and city first. If your business is there and unclaimed, claim it. If it is missing and you meet customers in person, add it at business.google.com/add. Then finish a verification method Google offers you. Once verified, check the phone number, location or service area, opening hours and photos that customers see. The profile is free, and nobody can promise where it shows on Google Maps.`,
+    sections: [
+      { id: 'qualify', h: 'Does your business qualify, and which address should it show?', html: `<p>As a general rule, Google gives a Business Profile to businesses that meet customers in person during their stated hours, with a few exceptions listed on its eligibility page. An online-only shop that never meets customers usually does not qualify (<a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Google's eligibility rules</a>).</p>
+<p>What you show depends on how you meet customers:</p>
+<div class="btable" tabindex="0" role="region" aria-label="Which address a Google Business Profile should show"><table><thead><tr><th scope="col">Type</th><th scope="col">Example</th><th scope="col">What to show</th></tr></thead><tbody>
+<tr><th scope="row">Storefront</th><td>A walk-in salon in Petaling Jaya</td><td>The address where customers arrive. You need a permanent sign there.</td></tr>
+<tr><th scope="row">Service area</th><td>An aircon service that visits homes in Selangor</td><td>Hide your address from customers. List the areas you really serve, up to 20, by city or postcode.</td></tr>
+<tr><th scope="row">Hybrid</th><td>A bakery with a shop that also delivers</td><td>The shop address and a service area.</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Good to know</b>If you visit or deliver directly to customers, you can list the areas you serve. If customers never visit your premises, hide the address (<a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>).</div>` },
+      { id: 'create-or-claim', h: 'Should you create a profile, claim it or request access?', html: `<p>Check for an existing profile for this location before creating one. A business with several eligible locations can have a profile for each. Then pick one of three paths (<a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Google's add or claim guide</a>):</p>
+<ol><li><b>Search Google Maps</b> for your business name and city.</li>
+<li><b>Found it, and it says "Claim this business":</b> on a computer, select <b>Claim this business</b>, then <b>Manage now</b>. In the Maps app, tap <b>About</b> first.</li>
+<li><b>Not there at all:</b> sign in with the Google Account the business will keep, go to business.google.com/add, select <b>Add your business to Google</b> and follow the steps.</li>
+<li><b>Found it, but someone else manages it:</b> open business.google.com/add, enter your business name and address, select the existing listing, choose <b>Request access</b> and submit the form. The owner has 3 days to reply. If nobody replies, Google may offer a claim option. For a service-area business with no shop or office, contact Google support instead (<a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">Google's ownership guide</a>).</li></ol>
+<h3>Name and category</h3>
+<p>Use the name customers see on your sign, shopfront or branding. Do not add extra keywords or place names to it. Pick the most specific main category that describes your business, and add other categories only where they are true (<a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>).</p>
+<div class="btip"><b>Tip</b>Use a Google Account the business owns, not a staff member's personal one. It does not have to be Gmail: a Google Account can use your company email address.</div>` },
+      { id: 'verify', h: 'How do you verify your business on Google?', html: `<p>Select <b>Get verified</b> and follow a method Google offers. Google picks the methods for each business, based on its type, public information, region and hours, and they cannot be changed. Some businesses need more than one step (<a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Google's verification guide</a>).</p>
+<h3>If Google asks for a video recording</h3>
+<p>Record one complete video, live, on your phone, through the profile. It must be unedited, with no breaks, and at least 30 seconds long (<a href="https://support.google.com/business/answer/14271705?hl=en" rel="noopener">Google's video verification guide</a>). Google may offer a live video call instead. Before recording, cover bank, tax and ID numbers and other private details, and keep other people's faces out of shot. If you show a bill, leave the business name visible. Show three things:</p>
+<div class="btable" tabindex="0" role="region" aria-label="What a verification video should show"><table><thead><tr><th scope="col">Show</th><th scope="col">A shop or office</th><th scope="col">A business that visits customers</th></tr></thead><tbody>
+<tr><th scope="row">Where you are</th><td>Street signs, building numbers or nearby businesses</td><td>Street signs or landmarks near your business address</td></tr>
+<tr><th scope="row">That you exist</th><td>Your permanent sign with the business name</td><td>The tools, equipment or branded clothing you work with</td></tr>
+<tr><th scope="row">That you run it</th><td>Something only staff can open, such as the till, kitchen or store room</td><td>You doing the work, or a business document such as a bill in the business name</td></tr>
+</tbody></table></div>
+<h3>How long it takes</h3>
+<ul><li>Reviews usually take up to 5 business days, and now and then longer.</li>
+<li>Postcards are not offered to every business. If Google offers mail verification, most codes arrive within 14 days, and the code expires after 30 days. While you wait, leave your business name, address and category unchanged, because editing them invalidates the code.</li>
+<li>If <b>Get verified</b> shows again later, follow the prompt and verify again.</li></ul>` },
+      { id: 'optimise', h: 'How do you optimise the profile after verification?', html: `<p>Open <b>Edit profile</b> and read it the way a customer would. Change what is wrong, save, then check the public listing on Google Search and Maps (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>).</p>
+<ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy.</li>
+<li><b>Location or service area.</b> The pin sits where customers arrive, or the areas you really serve.</li>
+<li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are.</li>
+<li><b>Photos.</b> Clear pictures of your shop entrance, or of the work you do at customers' premises, so customers know what to expect.</li>
+<li><b>Reviews.</b> Share your review link or QR code with customers and invite honest feedback. Give every customer the same invitation, whether their experience was good or bad. Never offer a gift or discount for a review (<a href="https://support.google.com/business/answer/3474122?hl=en" rel="noopener">Google's tips to get more reviews</a> and <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=en" rel="noopener">Google Maps review policy</a>).</li></ul>
+<div class="btip"><b>Good to know</b>Google ranks local results mainly by relevance, distance and prominence, and nobody can pay for a better place (<a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">how Google ranks local results</a>). A complete, correct profile helps, but nobody can promise where it shows on Maps.</div>` },
+      { id: 'performance', h: 'How do you know the profile is working?', html: `<p>Open <b>Performance</b> in your profile, choose a date range and select <b>Apply</b>. Compare the figures available for your profile month by month (<a href="https://support.google.com/business/answer/9918094?hl=en" rel="noopener">Google's Performance guide</a>):</p>
+<ul><li><b>Website clicks:</b> how many times someone clicked your website link on the profile.</li>
+<li><b>Directions:</b> people who asked for directions to you.</li>
+<li><b>Calls:</b> taps on the call button. A tap is not a finished call, so check your own call records too.</li></ul>
+<p>The simplest check still works best: ask each new customer how they found you, and keep a note.</p>` },
+      { id: 'checklist', h: 'What should you check before sharing your profile?', html: `<ul class="bcheck"><li>Your business meets customers in person during set hours</li>
+<li>You checked Maps for an existing profile for this location</li>
+<li>The profile sits on a Google Account the business owns</li>
+<li>Your name matches the name customers know you by, with the most specific main category</li>
+<li>Your address, or your service area, matches how you really meet customers</li>
+<li>Verification is finished</li>
+<li>Phone, website, hours and special hours are correct</li>
+<li>Real photos of your shop entrance or your work are up</li>
+<li>You have a review link ready to send to every customer, with no gifts or discounts attached</li></ul>
+<p>A profile is one part of being found nearby. Your website, your service areas and your other listings matter too: read our <a href="/blog/local-seo-malaysia/">guide to local SEO in Malaysia</a>.</p>
+<p>Every <a href="/website-design/">website we design and build</a> with an XpertForge <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
+<ul><li><a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Business Profile eligibility</a></li>
+<li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Service-area businesses</a> and <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">guidelines for representing your business</a></li>
+<li><a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Add or claim your Business Profile</a> and <a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">request ownership of a profile</a></li>
+<li><a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Verify your business</a> and <a href="https://support.google.com/business/answer/14271705?hl=en" rel="noopener">video verification</a></li>
+<li><a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Edit your Business Profile</a> and <a href="https://support.google.com/business/answer/3474122?hl=en" rel="noopener">tips to get more reviews</a>, plus the <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=en" rel="noopener">Google Maps review policy</a></li>
+<li><a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">How to improve your local ranking on Google</a> and <a href="https://support.google.com/business/answer/9918094?hl=en" rel="noopener">Performance metrics</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Can I use my company email instead of Gmail?', a: 'Yes. A Google Account can use any email address, including your company email, so you do not need a Gmail address to manage a Business Profile.' },
+      { q: 'What if a former employee owns our Google Business Profile?', a: 'Open business.google.com/add, enter your business name and address, select the existing listing, choose Request access and submit the form. The owner has 3 days to reply. If nobody replies, Google may offer a claim option. For a service-area business with no shop or office, contact Google support instead.' },
+      { q: 'Can I choose postcard verification?', a: 'Only if Google offers mail for your profile. Google picks the verification methods for each business, and they cannot be changed.' },
+      { q: 'Why did my verification video fail?', a: 'Open Review issues to see the reason Google gives. Then record a new video that shows everything from the first one, plus what was missing.' },
+      { q: 'How do I show a one-day holiday closure?', a: 'Set special hours for that date in your profile, and mark it closed. Your regular weekly hours stay the same.' },
+      { q: 'Does a call in Performance mean someone spoke to us?', a: 'No. Google counts taps on the call button in your profile. Check your own call records to see how many calls really happened.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'A website built for Google, with help setting up an eligible Business Profile', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['local-seo-malaysia', 'keyword-research-seo-malaysia', 'seo-malaysia-guide'],
+  },
+  {
+    // Keyword research (Google Malaysia, monthly searches / difficulty, 8 Dec 2026): ecommerce website design malaysia 90 / 9,
+    // ecommerce website malaysia 90 / 30, ecommerce website in malaysia 70 / 24, malaysia ecommerce website builder 70 / 20,
+    // ecommerce website price malaysia 40 / 31. No numbers are shown on the page. Plan: business/plans/blog/2026-12-ecommerce-website-malaysia-outline.md.
+    // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
+    // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
+    // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'cost', date: '2026-12-11',
+    h1: 'Ecommerce website design in Malaysia: options and costs',
+    title: 'Ecommerce Website Design in Malaysia: Options and Costs',
+    description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
+    card: 'Three ways to build an online shop in Malaysia, what the first year can cost, payment fees, and what to put in a quote.',
+    short: `There are three main ways to build an online shop in Malaysia: a hosted shop builder such as Shopify, WooCommerce on your own WordPress hosting, or a shop built for you. As a price example, Shopify Basic lists RM89 a month when billed yearly, or RM99 billed monthly (checked on 11 December 2026). WooCommerce itself is free, but you budget for hosting, any paid extensions and payment fees. For a shop built by SEOXpert, ask us for a quote and tell us your products, checkout and delivery needs.`,
+    sections: [
+      { id: 'options', h: 'Which ecommerce website builder or custom build suits your shop?', html: `<h3>A hosted shop builder</h3>
+<p>You pay the platform a monthly fee, and it runs the shop for you. Shopify Basic, for example, includes an online store, checkout and hosting (<a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify Malaysia pricing</a>). It suits an owner who wants to add products and manage orders in one place.</p>
+<h3>WooCommerce on WordPress</h3>
+<p>WooCommerce adds a shop to a WordPress website. The core is free, with no monthly subscription. You choose your own host, and paid extensions are optional (<a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>). It suits a business that already runs WordPress.</p>
+<h3>A shop built for you</h3>
+<p>Consider a custom build if your shop needs a workflow your chosen platform cannot handle, such as orders that need approval from two people. Ask the builder to show which of your needs the standard platform already covers. We quote work like this on its scope. See <a href="/web-app-development-malaysia/">custom checkout and customer dashboards</a>.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Three ways to build an online shop compared"><table><thead><tr><td></td><th scope="col">Hosted builder</th><th scope="col">WordPress shop</th><th scope="col">Built for you</th></tr></thead><tbody>
+<tr><th scope="row">Who hosts it</th><td>The platform</td><td>A host you choose</td><td>Agree in the quote</td></tr>
+<tr><th scope="row">Who sets up checkout</th><td>You, in the platform</td><td>You or your developer</td><td>The builder</td></tr>
+<tr><th scope="row">What you supply</th><td>Products, photos, prices, delivery rules</td><td>The same, plus updates to WordPress and its extensions</td><td>Products, photos, prices, delivery rules</td></tr>
+<tr><th scope="row">Monthly platform fee</th><td>Yes</td><td>No (hosting and extensions extra)</td><td>Agree in the quote</td></tr>
+</tbody></table></div>` },
+      { id: 'first-year', h: 'What would the first year cost?', html: `<p>Here is a simple example with one platform, using Shopify Basic's regular prices on its Malaysia page, checked on 11 December 2026. It is arithmetic, not a quote.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example: one year of Shopify Basic"><table><thead><tr><th scope="col">Billing</th><th scope="col">Price a month</th><th scope="col">12 months</th></tr></thead><tbody>
+<tr><th scope="row">Billed yearly</th><td>RM89</td><td>RM1,068</td></tr>
+<tr><th scope="row">Billed monthly</th><td>RM99</td><td>RM1,188</td></tr>
+</tbody></table></div>
+<p>Both totals are for the plan only. Payment fees, paid apps, design work and any tax come on top. Shopify also runs starting offers from time to time, so check its page on the day you sign up.</p>
+<h3>WooCommerce</h3>
+<p>Put hosting and paid extensions on separate lines in your budget. WooCommerce's own pricing page estimates US$25 to US$350 a month of hosting for most stores, and US$29 to US$299 a year for each paid extension. Your payment provider charges its own fees. For what hosting should include, read <a href="/blog/cloud-hosting-malaysia/">what cloud hosting covers in Malaysia</a>.</p>
+<h3>A shop built for you</h3>
+<p>Ask every company you talk to for the same three numbers, so the quotes are easy to compare:</p>
+<ul class="bcheck"><li><b>The one-off build</b>, paid once</li>
+<li><b>The recurring costs</b>, such as hosting, domain and any plan, a month or a year</li>
+<li><b>The costs that grow with orders</b>, such as payment fees</li></ul>` },
+      { id: 'payment-costs', h: 'What does it cost to take an order in Malaysia?', html: `<p>Ask which payment methods your customers use, and whether the checkout you are offered supports them. With FPX, buyers choose a participating bank and pay through online banking. PayNet lists RM1 to RM30,000 a payment from a personal account and RM2 to RM1,000,000 from a corporate account, and the bank may set a lower limit (<a href="https://paynet.my/personal-solutions/fpx.html" rel="noopener">PayNet FPX</a>).</p>
+<ul><li><b>The payment provider's fee.</b> Stripe Malaysia lists 3% + RM1 for a successful domestic card payment on standard pricing. On a RM100 sale, that fee alone is RM4 (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe Malaysia pricing</a>).</li>
+<li><b>The platform's own fee.</b> Check it as a separate line. Shopify Basic lists a 2% fee when you use a third-party payment provider, which adds RM2 on that same RM100 sale (manual payments, such as a bank transfer you confirm yourself, are excluded). The provider's rate alone can understate your cost.</li></ul>
+<p>Fees differ a lot between providers and payment methods. Our <a href="/blog/payment-gateway-malaysia/">guide to Malaysian payment gateway fees and methods</a> compares published rates.</p>
+<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>` },
+      { id: 'quote', h: 'What should you put in a shop build quote?', html: `<p>A clear brief gets you clear, comparable quotes. Include these four things:</p>
+<ol><li><b>Products and variations.</b> Give the number of products and the number of choices on each. A shirt in three sizes can need its own stock count, photo or price for each size (<a href="https://woocommerce.com/document/variable-product/" rel="noopener">WooCommerce variable products</a>).</li>
+<li><b>Delivery areas and rates.</b> Say where you deliver and what buyers should see at checkout. For example, if you charge one rate for Selangor and another for Sabah, ask for a checkout test with an address in each. Shipping zones decide which methods and rates a buyer sees, based on their address (<a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">WooCommerce shipping zones</a>).</li>
+<li><b>Customer details.</b> Say what happens to names, phone numbers and addresses after an order: who can see them and how long you keep them. Plan your privacy notice, access and storage with Malaysia's personal data protection principles in mind, including Notice and Choice, Security and Storage (<a href="https://www.pdp.gov.my/en/principles-of-personal-data-protection/" rel="noopener">Personal Data Protection Commissioner</a>).</li>
+<li><b>Who needs access after checkout.</b> List who needs to see or handle orders: customers, staff, delivery partners. Ask which of these the standard platform already covers, so the quote only includes custom work you really need.</li></ol>
+<p>Ready to ask? <a href="/contact/">Request a quote for an online shop</a>.</p>` },
+      { id: 'how-we-build', h: 'How does SEOXpert build online shops?', html: `<p>Our XpertForge packages (Starter, Business and Growth) are for business websites. Online shops and booking systems get their own quote, because their size and checkout work differ a lot from one business to the next. We agree the plan and the dates with you before we start.</p>
+<ul class="bcheck"><li>Full keyword research with XpertCore, before anything is designed</li>
+<li>Pages planned for Google and AI search from day one</li>
+<li>Stripe checkout by card or FPX, with GrabPay on request</li>
+<li>Customer logins, staff order screens and payment links when you need them</li></ul>
+<p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, and the <a href="/packages/">packages and prices</a> for business websites. For a shop, <a href="/contact/">get a quote</a>.</p>` },
+      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
+<ul><li><a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify pricing, Malaysia</a></li>
+<li><a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>, <a href="https://woocommerce.com/document/variable-product/" rel="noopener">variable products</a> and <a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">shipping zones</a></li>
+<li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a></li>
+<li><a href="https://paynet.my/personal-solutions/fpx.html" rel="noopener">PayNet: FPX</a></li>
+<li><a href="https://www.pdp.gov.my/en/principles-of-personal-data-protection/" rel="noopener">Personal Data Protection Commissioner: principles of personal data protection</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Does RM89 a month buy a finished online shop?', a: 'No. RM89 is the monthly price of Shopify Basic when billed yearly, checked on 11 December 2026. Design work, paid apps and payment fees are extra.' },
+      { q: 'Can I add a shop to my WordPress website?', a: 'Yes. WooCommerce adds a shop to WordPress, and its core is free. Budget for hosting, any paid extensions you choose and any fees your payment provider charges.' },
+      { q: 'Can customers pay from a Malaysian bank account?', a: 'Yes, if your checkout supports FPX. Buyers choose a participating bank and pay through its online banking.' },
+      { q: 'Can I charge different delivery rates for Sabah and Peninsular Malaysia?', a: 'Yes. In WooCommerce you set up shipping zones and give each zone its own delivery methods and rates. Buyers only see the options for their address.' },
+      { q: 'Does an XpertForge package include an online shop?', a: 'No. Starter, Business and Growth are business website packages. Online shops and booking systems get their own quote.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning an online shop? Tell us what you sell', href: '/contact/', label: 'Get a quote' },
+    related: ['payment-gateway-malaysia', 'cloud-hosting-malaysia', 'website-design-price-malaysia'],
+  },
+  {
     // Keyword research (XpertForesight live data, Google Malaysia, English, 12-month average, 19 Nov 2026):
     // seo keyword research / keyword research seo / keyword research and seo 320 (difficulty 79, last 3 months 437),
     // keyword research for seo / keyword research in seo 260 (79, last 3 months 160), keyword research 110 (91), keyword tool 260 (73),
@@ -441,7 +737,7 @@ ${careTable}
       { q: 'Does my hosting need to be in Malaysia?', a: 'Not exactly. What matters is that your website is served from a place near your customers. A cloud network with a location in or near Malaysia does that.' },
     ],
     cta: { pill: 'XpertRank', title: 'High speed cloud hosting, included with your website care', href: '/packages/', label: 'See packages and prices' },
-    related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'payment-gateway-malaysia'],
+    related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
     slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'map', date: '2026-11-11', updated: '2026-11-19',
@@ -910,6 +1206,7 @@ ${maintTable}
       { q: 'Can a web design company guarantee I will rank first?', a: 'No. Nobody can promise a ranking. A good company builds a clear, fast, well structured website and looks after it over time.' },
     ],
     cta: { pill: 'XpertForge', title: 'See what we build, and what it costs', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['google-business-profile-malaysia', 'ecommerce-website-malaysia', 'website-hacked-what-to-do-malaysia'],
   },
 ];
 
