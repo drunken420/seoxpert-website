@@ -71,7 +71,7 @@ export const posts: Post[] = [
 <div class="btip"><b>Example</b>A small fitness studio in Petaling Jaya could offer a trial class on one page. Its form might ask which class time suits the visitor and when to call back.</div>
 <h3>Example 2: The International School of Kuala Lumpur, a campus visit</h3>
 <p>The <a href="https://www.iskl.edu.my/school-life-campus/visit-our-campus" rel="noopener">ISKL campus visit page</a> tells families "You have two options": an in-person campus tour or a live virtual tour.</p>
-<p><b>What the visitor does:</b> picks one of the two tours and selects its <b>Visit our campus</b> button. The Admissions team then gets in touch to arrange the tour.</p>
+<p><b>What the visitor does:</b> chooses a tour and uses its <b>Visit our campus</b> button to request a visit. The Admissions team then gets in touch to arrange the tour.</p>
 <p><b>Lesson:</b> explain the choices before asking people to register, and say what happens next. Tell visitors which tour they are requesting and who will contact them.</p>
 <div class="btip"><b>Example</b>A tuition centre in Selangor could offer a centre visit or a short video call, each with its own button. A line under each button says the centre will call to confirm a time.</div>
 <h3>Example 3: Time Internet, a coverage check</h3>
@@ -88,7 +88,7 @@ export const posts: Post[] = [
       { id: 'landing-page-vs-homepage', h: 'How is a landing page different from a homepage?', html: `<p>A homepage usually introduces the whole business: who you are, what you offer and how to reach you. A campaign landing page concentrates on one offer and one action.</p>
 <p>Your homepage counts as a landing page in Google Analytics when it is the first page someone visits. You can also create separate pages for particular offers.</p>
 <div class="btip"><b>Example</b>A gym homepage introduces its clubs, classes and opening hours. Its trial page gives visitors one direct way to request a session.</div>` },
-      { id: 'what-to-include', h: 'What should a landing page include?', html: `<p>Keep each part short. Most focused pages need these:</p>
+      { id: 'what-to-include', h: 'What should a landing page include?', html: `<p>Keep each part short. Use this checklist to decide what your page needs.</p>
 <ul class="bcheck"><li><b>A headline that names the offer.</b> If people arrive from an ad, Google says: "Make sure your landing page matches your ad and keywords".</li>
 <li><b>Who it is for</b> and what they get, in two or three short lines.</li>
 <li><b>A picture of the product, place or service,</b> so visitors can see what they are getting.</li>
