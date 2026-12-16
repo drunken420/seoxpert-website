@@ -51,7 +51,8 @@ export const posts: Post[] = [
   // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 16 Dec 2026): example of landing page 480 / 16,
   // landing page examples 390 / 44, what is landing page 260 / 50, landing page malaysia 50 / 30, landing page or website 40 / 10. No numbers are shown on the page.
   // Plan: business/release/guides-week52-contest-2026-12-16/research-outline.md. Example pages and Google help pages read on their official pages, 16 Dec 2026.
-  // We sell no landing page package or service: never imply one. Describe the four example pages neutrally; no claims about their ads, sales or results.
+  // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
+  // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
     slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'pick', date: '2026-12-21',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
@@ -123,7 +124,8 @@ export const posts: Post[] = [
 <li>Find your page address in the list and look at its <b>Sessions</b> and <b>key events</b>.</li></ol>
 <p>The report shows the first page a visitor lands on. If you cannot find it, Google says it "may have been removed or isn't in your default view", and Editors (and above) can add it back to the left navigation (<a href="https://support.google.com/analytics/answer/12931766?hl=en" rel="noopener">Google Analytics Help: Landing page report</a>).</p>
 <p>Check what your key events measure before you use them to judge enquiries or bookings.</p>` },
-      { id: 'website-designer', h: 'When should you ask a website designer for help?', html: `<p>If customers need to compare several services or learn about your business before getting in touch, a full website may make sense. SEOXpert builds business websites with XpertForge™: see our <a href="/website-design/">website design in Malaysia</a> page for what a complete website can include.</p>` },
+      { id: 'website-designer', h: 'When should you ask a website designer for help?', html: `<p>If one focused page is enough, SEOXpert builds it with the XpertForge™ Landing page package: 1 page, setup, Google Ads setup and 7 days of fixes. If customers need to compare several services or learn about your business before getting in touch, a full website may make sense.</p>
+<p>Compare both on our <a href="/packages/">XpertForge packages</a> page, or see our <a href="/website-design/">website design in Malaysia</a> page for what a complete website can include.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 16 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/14086?hl=en" rel="noopener">Google Ads Help: landing page definition</a> and <a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: landing page advice</a></li>
 <li><a href="https://support.google.com/analytics/answer/12931766?hl=en" rel="noopener">Google Analytics Help: Landing page report</a></li>
