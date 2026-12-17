@@ -27,7 +27,10 @@
 // order-mail.js, functions/_middleware.js, src/layouts/Base.astro, public/js/ui.js, pay.js; the dashboards from the
 // Dashboards manager's list and xpertdashboards lib/fscheckout.js, lib/incheckout.js, lib/stripe.js (billing page fields),
 // lib/blueprint.js (what an XpertBlueprint scan sends to the AI provider), lib/foresight.js (KEEP_DAYS 30, empty answers 1 day,
-// the 'recent' search list: last 80, with the searcher's email, no expiry yet). Round 3 (2026-11-30) after the GPT-6.2 review.
+// the 'recent' search list: no expiry yet; 2026-12-16: up to 20 per website, per customer sign-in email, per lib/foresight.js remember()). Round 3 (2026-11-30) after the GPT-6.2 review.
+// 2026-12-16 (xpertdashboards #124, Suhen's card "keep it permanatly but recomend to refresh the data is its older than 2 months"
+// and "Share it, free"): search data pieces (results and numbers, without the searcher) are kept with no expiry and reused for anyone's same
+// search in the same country and language; empty pieces 1 day. KEEP_DAYS 30 now covers only the last XpertBlueprint scan and plan.
 // Wording rule: the visible text names NO outside provider (payment, analytics, hosting, email, AI, search data): by type only.
 // One exception (Suhen 2026-12-01, "Yes, only Google Analytics"): Google Analytics is named, with Google's own page, because
 // the Google Analytics Terms (section 7) require it: https://marketingplatform.google.com/about/analytics/terms/us/ (W-45).
@@ -129,7 +132,7 @@ const toc = [
       <li><b>Sign-in:</b> you sign in with a one-time code sent to your email, so there is no password to keep.</li>
       <li><b>Your website's numbers (XpertInsight):</b> with your permission, we read search performance and website analytics reports from your own accounts, such as clicks and searches, visits, page views, traffic sources and top pages. These are totals for your website, not data about single visitors. We also keep your keyword positions, AI answer checks, site checks, speed, uptime and the websites that link to yours.</li>
       <li><b>Report button messages:</b> the message, the page and the date, with your email address, which other clients never see. A copy comes to our inbox.</li>
-      <li><b>XpertForesight:</b> search results are kept for 30 days (empty results for 1 day); your last XpertBlueprint scan and its SEO plan expire after 30 days; your usage counts are kept for 70 days. The list of recent searches (the last 80, with the sign-in email of whoever searched, which other clients never see) and the list of every XpertForesight sign-in email, used to find your account, are kept until we delete your dashboard data (see <a href="#keep">How long do we keep it?</a>).</li>
+      <li><b>XpertForesight:</b> search results (keywords, website addresses, page titles, questions and numbers, without identifying who searched) are kept with no end date and reused for free when anyone searches the same thing again in the same country and language (empty results are usually kept for 1 day); your last XpertBlueprint scan and its SEO plan expire after 30 days; your usage counts are kept for 70 days. The list of recent searches (up to 20 per website, kept separately for each customer sign-in email, which other clients never see) and the list of every XpertForesight sign-in email, used to find your account, are kept until we delete your dashboard data (see <a href="#keep">How long do we keep it?</a>).</li>
       <li><b>Settings in your browser:</b> things like updates you have seen, banners you closed and your saved currency preference stay in your browser. The currency you select is sent with your chat questions and when you ask for a price or check out.</li>
     </ul>
     <p>The dashboards run no analytics or ad tracking.</p>
