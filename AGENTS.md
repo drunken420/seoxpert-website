@@ -3,18 +3,9 @@ Every AI must also follow C:\Websites\hq\standards\WEBSITE-STANDARDS.md (section
 
 Read this file and [relevant history](docs/agents-history.md) before edits. Date new decisions here.
 
-## Shared rules
-Sync shared edits with `C:\Websites\seoxpert\business\AGENTS.md` and all SEOXpert repos. Repo rules win.
-- Use plain words and one summary. Give one step per message with exact clicks or text and what to expect.
-- Clarify vague feedback using Suhen's question rules.
-- Ask before deleting, overwriting, first push, merges, deploys, DNS, Stripe or Cloudflare changes.
-- For approval, send a live pages.dev preview and pictures, never only a PR.
-- Git: `drunken420` <`350644280+drunken420@users.noreply.github.com`>.
-- Each change needs a new branch, PR and passing tests. `main` deploys to Cloudflare Pages; if live looks stale, check the Pages deploy log.
-- Only the owning manager thread merges, and only after Suhen's literal 'go live'.
-- Ask before price changes. Match `src/data/packages.ts` to xpertinsight's `lib/prices.js`.
+Rules: the core loads globally; read your role card in C:\Websites\hq\roles\
 
-### Wording
+## Wording
 See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Use product names often in copy, kickers and visuals. Never say "XpertCare" or call XpertCore an "AI website builder".
 - Never say "ready-made", "unhackable" or "100% secure". Use "no admin login" only for sites we build and manage.
@@ -24,7 +15,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Call demos "example". Never invent demo numbers. Never say "made up", "made-up", "fictional" or "not a real business" anywhere (tests enforce). Say "Real numbers only" for our figures.
 - Never promise rankings or page 1. Use the exact refund promise. "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."
 
-### Tests
+## Tests
 - Preview with `npm run dev` at http://localhost:4321.
 - Run `npm test` to build and check all pages. Require "0 problem(s)". Run `STRICT=1 npm test` before go-live to reject placeholders.
 - Debug only: `OBFUSCATE=off npm run build`.
@@ -35,7 +26,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - 2026-12-01: `scripts/check-weather.mjs` checks the whole-page Storm on `/demos/` at 360 and 1280px. Text stays AA at rest and in the still picture for reduced motion. Lightning gives at most 3 flashes a second, 5–12 s apart, and light text on buttons and dark panels stays readable at the peak. The storm must stay heavy and the page light (Suhen: "i dont want the page to be so grey"); never turn the storm down to pass it.
 - 2026-12-02: The seeded check covers both Storm views, including live reduced motion and Pause all motion, immediate audio cutoff, a single animation loop, and boxed button and control label contrast. Keep the heavy rain, bright page, bolt and glow approved on 1 Dec.
 - 2026-12-02: Storm rain is fine but still heavy (Suhen: "its too thick now"). Streaks are at most 1.5px wide, bright at the head with a fading tail, in four depths. The check fails if more than 20% of the rain is drawn 3px wide or more, and still needs heavy coverage. Landings make a small crown, droplets and an edge ripple on buttons, cards, the "More from SEOXpert" cards and the call-to-action box; they follow rounded corners and skip boxes under the menu bar.
-- Before previews, check changed pages at 360, 390, 768 and ~1366px. Save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
+- Before previews, check changed pages at 360, 768, 1280 and 1920 px with long real text. Save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
 - After go-live, check live pages; tell Suhen what is live and what wasn't checked.
 
 ## Products
