@@ -48,6 +48,100 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 <li>${starter.name}: 2 revision rounds. ${business.name} and ${growth.name}: 3</li></ul>`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 16 Dec 2026): example of landing page 480 / 16,
+  // landing page examples 390 / 44, what is landing page 260 / 50, landing page malaysia 50 / 30, landing page or website 40 / 10. No numbers are shown on the page.
+  // Plan: business/release/guides-week52-contest-2026-12-16/research-outline.md. Example pages and Google help pages read on their official pages, 16 Dec 2026.
+  // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
+  // Describe the four example pages neutrally; no claims about their ads, sales or results.
+  {
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'pick', date: '2026-12-21',
+    h1: '4 Landing Page Examples from Malaysia and When to Use Each',
+    title: '4 Landing Page Examples from Malaysia and When to Use Each',
+    description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
+    card: 'Four Malaysian landing pages, from a gym trial to a car booking, show what one focused page does well and when a full website suits your business better.',
+    short: `A landing page is the first page someone visits on your website, such as the page they reach after clicking your ad. For a campaign, focus your landing page on one action, such as requesting a trial or making a booking, and consider a full business website when customers need to explore several services before deciding.`,
+    sections: [
+      { id: 'what-is-a-landing-page', h: 'What is a landing page?', html: `<p>Google Ads Help defines a landing page as "The webpage where people end up after they click your ad. This is usually the same as your ad's final URL." (<a href="https://support.google.com/google-ads/answer/14086?hl=en" rel="noopener">Google Ads Help: landing page</a>).</p>
+<p>In Google Analytics, a landing page is the first page a visitor lands on, which can be your homepage. For a campaign, it helps to build that page around one offer and one action.</p>
+<div class="btip"><b>Example</b>A parent in Kuala Lumpur sees an online ad for a school open day, taps it and arrives straight at the page to book a visit. There is no need to hunt through the school's menu to find it.</div>` },
+      { id: 'four-examples', h: 'What are four examples of landing pages in Malaysia?', html: `<p>We checked these four pages on 16 December 2026. Each example explains the offer, the visitor's next step and one lesson for your business.</p>
+<h3>Example 1: Celebrity Fitness Malaysia, a free trial</h3>
+<p>The <a href="https://www.celebrityfitness.com/my/en/Free-Trial" rel="noopener">Celebrity Fitness Malaysia free trial page</a> invites visitors to "GET A FREE FITNESS ASSESSMENT" and offers a 3-day trial pass.</p>
+<p><b>What the visitor does:</b> fills in a form. Two of the fields are <b>Preferred Club</b> and <b>Contact Hours</b>, with the choices Morning, Afternoon and Evening.</p>
+<p><b>Lesson:</b> ask for the details your team needs to handle the enquiry. Ask which club the visitor prefers and when your team should call.</p>
+<div class="btip"><b>Example</b>A small fitness studio in Petaling Jaya could offer a trial class on one page. Its form might ask which class time suits the visitor and when to call back.</div>
+<h3>Example 2: The International School of Kuala Lumpur, a campus visit</h3>
+<p>The <a href="https://www.iskl.edu.my/school-life-campus/visit-our-campus" rel="noopener">ISKL campus visit page</a> tells families "You have two options": an in-person campus tour or a live virtual tour.</p>
+<p><b>What the visitor does:</b> chooses a tour and uses its <b>Visit our campus</b> button to request a visit. The Admissions team then gets in touch to arrange the tour.</p>
+<p><b>Lesson:</b> explain the choices before asking people to register, and say what happens next. Tell visitors which tour they are requesting and who will contact them.</p>
+<div class="btip"><b>Example</b>A tuition centre in Selangor could offer a centre visit or a short video call, each with its own button. A line under each button says the centre will call to confirm a time.</div>
+<h3>Example 3: Time Internet, a coverage check</h3>
+<p>The <a href="https://www.time.com.my/check-coverage/" rel="noopener">Time Internet coverage check page</a> opens with the question "Have We Got You Covered?"</p>
+<p><b>What the visitor does:</b> types an address into the <b>Enter Location</b> field. The page shows whether service is available, or offers a Wish List if it is not.</p>
+<p><b>Lesson:</b> answer the customer's first question before you ask them to buy, and give people you cannot serve yet a next step.</p>
+<div class="btip"><b>Example</b>A grocery delivery company in Selangor could let visitors type their area to see whether it delivers there. People outside the area could leave their details to hear when that changes.</div>
+<h3>Example 4: Perodua, an online car booking</h3>
+<p>The <a href="https://www.perodua.com.my/online-booking" rel="noopener">Perodua Online Car Booking page</a> lets buyers start a car booking online.</p>
+<p><b>What the visitor does:</b> the first step asks for <b>Driving Location</b>, <b>Purchase Type</b> (Cash Purchase or Hire Purchase) and <b>Category</b> (Own/Individual or Company). The visitor then selects <b>Next</b>.</p>
+<p>A progress bar shows all five steps: Purchase Details, Model Selection, Add Ons, Booking and Completed.</p>
+<p><b>Lesson:</b> split a longer process into short steps and show where the visitor is. The W3C forms tutorial gives the same general advice for longer forms.</p>
+<div class="btip"><b>Example</b>A car servicing workshop in Kuala Lumpur could ask for the service type on the first step and contact details on the second, with a simple "Step 1 of 2" label at the top.</div>` },
+      { id: 'landing-page-vs-homepage', h: 'How is a landing page different from a homepage?', html: `<p>Use your homepage to introduce your business, what you offer and how to reach you. For a campaign landing page, focus on one offer and one action.</p>
+<p>Your homepage counts as a landing page in Google Analytics when it is the first page someone visits. You can also create separate pages for particular offers.</p>
+<div class="btip"><b>Example</b>A gym homepage introduces its clubs, classes and opening hours. Its trial page gives visitors one direct way to request a session.</div>` },
+      { id: 'what-to-include', h: 'What should a landing page include?', html: `<p>Keep each part short. Use this checklist to decide what your page needs.</p>
+<ul class="bcheck"><li><b>A headline that names the offer.</b> If people arrive from an ad, Google says: "Make sure your landing page matches your ad and keywords".</li>
+<li><b>Who it is for</b> and what they get, in two or three short lines.</li>
+<li><b>A picture of the product, place or service,</b> so visitors can see what they are getting.</li>
+<li><b>The details people need before deciding,</b> such as areas covered, times or what is included.</li>
+<li><b>One clear button.</b> Google says the page "should also mirror the call-to-action in your ad text".</li>
+<li><b>A short form with a clear label on every field,</b> if you need a form. Split a longer form into steps and show progress.</li>
+<li><b>An easy way to get in touch.</b> Google advises: "Make it easy to contact you".</li>
+<li><b>A layout that works on phones.</b> Google also says: "Make sure your website is mobile-friendly".</li>
+<li><b>A line that says what happens after someone sends the form.</b></li></ul>
+<p>Clear button words say what happens next, for example <b>Request a quote</b>, <b>Book a visit</b> or <b>Check availability</b>.</p>
+<p>Sources: <a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help on landing pages</a> and the <a href="https://www.w3.org/WAI/tutorials/forms/" rel="noopener">W3C forms tutorial</a>.</p>` },
+      { id: 'plan-your-page', h: 'How do you plan a landing page for your business?', html: `<p>The simplest way to plan one is to walk through it as your customer would.</p>
+<ol><li><b>Choose one goal.</b> Decide the single action you want, such as a quote request or a booking.</li>
+<li><b>Write the headline.</b> Name the service and the place in plain words.</li>
+<li><b>Explain the service.</b> Say what is included and which areas you cover.</li>
+<li><b>Choose the button.</b> Use words that match the goal.</li>
+<li><b>Choose the fields.</b> Ask only for what you need to reply, and label each field clearly.</li>
+<li><b>Say what happens next.</b> Tell people who will contact them and how.</li>
+<li><b>Check it on a phone.</b> Make sure the offer, the form and the button are easy to find and use.</li></ol>
+<div class="btip"><b>Example</b>A home cleaning company in Kuala Lumpur could use the headline "Home cleaning in Kuala Lumpur" and a <b>Request a quote</b> button. Its form could ask for <b>Name</b>, <b>Phone number</b>, <b>Area</b> and <b>Property type</b>, then show "Our team will contact you about your quote."</div>` },
+      { id: 'landing-page-or-website', h: 'Do you need a landing page or a full website?', html: `<p>There are three good choices. The right one depends on what customers need to know before they get in touch.</p>
+<ul><li><b>One focused page:</b> suits a single promotion with one clear action, such as a trial, an event or a seasonal offer.</li>
+<li><b>A full website:</b> suits customers who want to explore several services, compare details and learn about your company before they decide.</li>
+<li><b>Both:</b> a business website for everything you do, plus separate pages for particular offers.</li></ul>
+<p>You can use the same approach on your own website: keep your main pages for general information, and add a focused page for each offer that needs one.</p>
+<div class="btip"><b>Example</b>A bakery in Petaling Jaya has a website with its menu, story and location. For festive cookie orders, it adds one page with the order form and collection dates.</div>
+<p>If you decide on a full website, our guide on <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a> lists what to check and what to ask.</p>` },
+      { id: 'check-first-pages', h: 'How can you check which pages visitors reach first?', html: `<p>These steps are for readers who already use Google Analytics on their website.</p>
+<ol><li>Open Google Analytics.</li>
+<li>From the left menu, select <b>Reports</b>.</li>
+<li>Click <b>Engagement</b>, then <b>Landing page</b>.</li>
+<li>Find your page address in the list and look at its <b>Sessions</b> and <b>key events</b>.</li></ol>
+<p>The report shows the first page a visitor lands on. If you cannot find it, Google says it "may have been removed or isn't in your default view", and Editors (and above) can add it back to the left navigation (<a href="https://support.google.com/analytics/answer/12931766?hl=en" rel="noopener">Google Analytics Help: Landing page report</a>).</p>
+<p>Check what your key events measure before you use them to judge enquiries or bookings.</p>` },
+      { id: 'website-designer', h: 'When should you ask a website designer for help?', html: `<p>If one focused page is enough, SEOXpert builds it with the XpertForge™ Landing page package: 1 page, setup, Google Ads setup and 7 days of fixes. If customers need to compare several services or learn about your business before getting in touch, a full website may make sense.</p>
+<p>Compare both on our <a href="/packages/">XpertForge packages</a> page, or see our <a href="/website-design/">website design in Malaysia</a> page for what a complete website can include.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 16 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
+<ul><li><a href="https://support.google.com/google-ads/answer/14086?hl=en" rel="noopener">Google Ads Help: landing page definition</a> and <a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: landing page advice</a></li>
+<li><a href="https://support.google.com/analytics/answer/12931766?hl=en" rel="noopener">Google Analytics Help: Landing page report</a></li>
+<li><a href="https://www.w3.org/WAI/tutorials/forms/" rel="noopener">W3C: Forms tutorial</a> and <a href="https://www.w3.org/WAI/tutorials/forms/multi-page/" rel="noopener">W3C: Multi-page forms</a></li>
+<li>The four example pages: <a href="https://www.celebrityfitness.com/my/en/Free-Trial" rel="noopener">Celebrity Fitness Malaysia free trial</a>, <a href="https://www.iskl.edu.my/school-life-campus/visit-our-campus" rel="noopener">ISKL: visit our campus</a>, <a href="https://www.time.com.my/check-coverage/" rel="noopener">Time Internet: check coverage</a> and <a href="https://www.perodua.com.my/online-booking" rel="noopener">Perodua: online car booking</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'What is an example of a landing page?', a: 'A gym free trial page that explains the offer and lets visitors request a session is one example. A car booking page that takes buyers through a few clear steps is another.' },
+      { q: 'Can my homepage be a landing page?', a: 'Yes. Any page is a landing page when it is the first page someone visits, and that includes your homepage.' },
+      { q: 'Does a landing page need a form?', a: 'No. The main action could be a phone call, a WhatsApp message, a booking link or a purchase, whichever suits your business.' },
+      { q: 'Can a website have more than one landing page?', a: 'Yes. A business can make separate pages for different offers or audiences, each with its own goal.' },
+      { q: 'Can I use a landing page without running ads?', a: 'Yes. Try sharing the page through an email, a social media post or a QR code on a flyer.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'When one page is not enough, plan your website', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['choose-web-design-company-malaysia', 'register-domain-name-malaysia', 'google-business-profile-malaysia'],
+  },
   {
     // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): website hacked 390 / 18,
     // website hacked malaysia 0 / 12, website security check online 110 / 22 (owned later by /website-security/). No numbers are shown on the page.
@@ -1206,7 +1300,7 @@ ${maintTable}
       { q: 'Can a web design company guarantee I will rank first?', a: 'No. Nobody can promise a ranking. A good company builds a clear, fast, well structured website and looks after it over time.' },
     ],
     cta: { pill: 'XpertForge', title: 'See what we build, and what it costs', href: '/website-design/', label: 'Website design in Malaysia' },
-    related: ['google-business-profile-malaysia', 'ecommerce-website-malaysia', 'website-hacked-what-to-do-malaysia'],
+    related: ['landing-page-examples-malaysia', 'ecommerce-website-malaysia', 'website-hacked-what-to-do-malaysia'],
   },
 ];
 
