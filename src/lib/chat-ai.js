@@ -13,7 +13,7 @@ const strip = (h) => String(h || '').replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*
     called XpertRank "separate" and left out the launch offer. So each package now leads with its TOTAL pages, its free extras
     sit on the same line, and ready-made quotes (keywords -> plan -> smallest build that can take it) mean the AI never has to work it out. */
 export function priceFacts(now = new Date()) {
-  const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (the offer runs and the first 20 places are not all taken)
+  const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (the offer runs and the first 10 places are not all taken)
   const p = (t, cur) => { const l = launchOn(t); return money(cur === 'RM' ? (l ? t.rm : t.rmNew) : (l ? t.usd : t.usdNew), cur); };
   const both = (t) => `${p(t, 'RM')} (${p(t, 'USD')})`;
   const pages = (t) => { if (t.id === 'landing') return { total: 1, site: 1, blog: 0 }; const n = t.short.match(/(\d+) pages in total: up to (\d+) website pages and (\d+) blog posts/); return { total: +n[1], site: +n[2], blog: +n[3] }; };
