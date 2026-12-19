@@ -11,7 +11,7 @@
   radios.forEach(function (x) { x.addEventListener('change', show); });
   [].forEach.call(document.querySelectorAll('[data-need]'), function (a) { a.addEventListener('click', function () { pick(a.getAttribute('data-need')); }); });
   var want = (/[?&]need=([a-z]+)/.exec(location.search) || [])[1];
-  if (want) pick({ website: 'Website design', both: 'Website and XpertRank', seo: 'XpertRank for my website', trial: 'XpertRank Trial' }[want] || 'Not sure yet');
+  if (want) pick({ website: 'Website design', both: 'Website and XpertRank', seo: 'XpertRank for our XpertForge website', trial: 'XpertInsight 14-day pass' }[want] || 'Not sure yet');
   function say(t, cls) { st.textContent = t; st.className = 'cstatus ' + (cls || ''); }
   // Spam check (Cloudflare Turnstile, 2026-11-19): its script loads only when the form comes near the screen (600px) or a
   // box in it is used, so the page itself stays fast. Sending waits until the check has given its token.
