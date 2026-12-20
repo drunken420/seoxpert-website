@@ -19,7 +19,6 @@ export const updated: Record<string, string> = {
   '/seo-packages-malaysia/': '2026-12-19',
   '/seo-services-malaysia/': '2026-12-19',
   '/web-app-development-malaysia/': '2026-12-19',
-  '/website-security/': '2026-12-12',
   '/website-design/': '2026-12-19',
   '/website-development/': '2026-12-19',
   '/website-maintenance/': '2026-12-19',
@@ -27,6 +26,7 @@ export const updated: Record<string, string> = {
   '/seo-tools/': '2026-12-19',
   '/terms/': '2026-12-19',
   '/blog/': '2026-11-26',
+  '/website-security/': '2026-12-21',
 };
 
 // What kind of page it is, for structured data (default WebPage).
