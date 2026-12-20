@@ -3,7 +3,7 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, care, fmt, fmtOther, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
 
 export interface Post {
   slug: string; tag: string; art: 'cost' | 'care' | 'ai' | 'seo' | 'pick' | 'map' | 'city' | 'stack';
@@ -37,8 +37,8 @@ const nEdits = (t: typeof basic) => rowNum(t, /<b>(\d+)<\/b> on-page SEO edit/);
 const nPosts = (t: typeof basic) => rowNum(t, /<b>(\d+)<\/b> new SEO blog post/);
 const byPlan = (f: (t: typeof basic) => string | number) => { const v = care.tiers.map((t) => String(f(t))); return `${v.slice(0, -1).join(', ')} or ${v[v.length - 1]}`; };
 const mEdits = byPlan(nEdits), mPosts = byPlan(nPosts), mKw = byPlan((t) => t.kw ?? ''), mAi = byPlan((t) => rowNum(t, /<b>(\d+)<\/b> AI search questions/)), mAudit = byPlan((t) => rowNum(t, /audit of up to <b>(\d+)<\/b>/));
-const maintTable = `<div class="btable" tabindex="0" role="region" aria-label="Website maintenance cost table"><table><thead><tr><th>Plan</th><th>Website we build, a month</th><th>Website built elsewhere, a month</th><th>Every month</th></tr></thead><tbody>
-${care.tiers.map((t) => `<tr><td>${t.name}</td><td>${px(t)}</td><td>${px(t, 'other')}</td><td>${nEdits(t)} on-page SEO edits, ${nPosts(t)} new SEO blog post${nPosts(t) === '1' ? '' : 's'}, ${t.kw} target keywords optimised and tracked weekly</td></tr>`).join('\n')}
+const maintTable = `<div class="btable" tabindex="0" role="region" aria-label="Website maintenance cost table"><table><thead><tr><th>Plan</th><th>Website we build, a month</th><th>Every month</th></tr></thead><tbody>
+${care.tiers.map((t) => `<tr><td>${t.name}</td><td>${px(t)}</td><td>${nEdits(t)} on-page SEO edits, ${nPosts(t)} new SEO blog post${nPosts(t) === '1' ? '' : 's'}, ${t.kw} target keywords optimised and tracked weekly</td></tr>`).join('\n')}
 </tbody></table></div>${rankLaunch() ? `<p>${offer.rank}</p>` : ''}`;
 const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first copy for every page, checked by our experts</li>
 <li>Full keyword research with XpertCore, before anything is designed</li>
@@ -48,6 +48,146 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 <li>${starter.name}: 2 revision rounds. ${business.name} and ${growth.name}: 3</li></ul>`;
 
 export const posts: Post[] = [
+  {
+    // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): website hacked 390 / 18,
+    // website hacked malaysia 0 / 12, website security check online 110 / 22 (owned later by /website-security/). No numbers are shown on the page.
+    // Plan: business/release/guides-week51-2026-12-13/research-outline.md. Google, Cyber999, MyCERT and JPDP facts read on their official pages, 13-14 Dec 2026.
+    // Never name a hosting company or registrar. Never promise we can recover every site. Calm words only ("changed without your OK", "broken into"), no attack how-tos.
+    slug: 'website-hacked-what-to-do-malaysia', tag: 'Hacked website', art: 'care', date: '2026-12-14',
+    h1: 'Website Hacked? What to Do First in Malaysia',
+    title: 'Website Hacked? What to Do First in Malaysia',
+    description: 'If your website was changed without your OK, start here. Find out what to tell your host, where to report it in Malaysia and when to ask Google for a review.',
+    card: 'What to do first when your website is changed without your OK: protect visitors, brief your host, report it and ask Google for a review if Search Console lists an issue.',
+    short: `Ask your hosting provider to take the site offline or block public access, and to keep the logs before anything is cleaned. Then write down what you saw, where and when, and tell the person responsible for personal data if anyone's personal information may be involved.`,
+    sections: [
+      { id: 'protect-visitors', h: 'What should you do first to protect visitors?', html: `<p>Contact your host now. Ask them to take the site offline or block public access while they find out what was changed.</p>
+<p>Ask them to keep the server logs and the changed files before anyone cleans or restores the site. If you report the incident to MyCERT by email, it asks for log files and the time of the incident, if available (<a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">MyCERT reporting channel</a>).</p>
+<p>Tell your host what you saw and where, with a screenshot if you have one. Say when you first noticed the problem, and say so if you do not know when it started.</p>
+<div class="btip"><b>Example message to your host</b>"Our website yourbusiness.com.my was changed without our OK: we first noticed a strange download link on our contact page at 9.40am on 14 December 2026, and we do not know when it started. Please block public access, keep all logs and changed files, and tell us what you find."</div>` },
+      { id: 'google-check', h: 'How can you check what Google has seen?', html: `<p>If your site is in Google Search Console, open Google's <a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Security issues help page</a> and select <b>Open the Security issues report</b>. Choose your website in the <b>property selector</b> at the far left of the header, then expand each issue to read its description and the example web addresses Google lists.</p>
+<p>Google may list an issue with no example web addresses. Google says this does not mean that no pages are affected, so ask your host to check the whole site.</p>
+<p>Not a verified owner in Search Console? Google suggests its <a href="https://transparencyreport.google.com/safe-browsing/search?hl=en" rel="noopener">Safe Browsing transparency report</a>: enter your website address there (<a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google's help on security warnings</a>).</p>` },
+      { id: 'host-checks', h: 'What should you ask your host before the site reopens?', html: `<p>Google says fixing just some pages will not earn a partial return to search results (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>). Ask your host these questions, and keep the answers in writing:</p>
+<ol><li><b>Which pages and files were changed?</b> Ask for a list, including pages you never made.</li>
+<li><b>Are there any unfamiliar admin users or accounts?</b> Ask your host to check them, note their names and remove the ones confirmed as not yours.</li>
+<li><b>Is there a clean backup from before the change?</b> Ask how they know it is clean.</li>
+<li><b>How was the site broken into, and is that gap now closed?</b></li>
+<li><b>Have unauthorised accounts been removed and the relevant passwords changed?</b> Ask your host to confirm both before the site reopens, for example for your hosting account, website login and email.</li>
+<li><b>What was repaired and tested?</b> You need this for your Google review request.</li></ol>
+<p>If your host cannot help, Google suggests finding a reliable professional who can clean and fix the site thoroughly (<a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google's help on security warnings</a>).</p>` },
+      { id: 'report-malaysia', h: 'Where can you report a website incident in Malaysia?', html: `<p>Report it to Cyber999. Run by CyberSecurity Malaysia, it is the national point of contact for reporting computer security incidents (<a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">Cyber999 overview</a>).</p>
+<ol><li>Open MyCERT's <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">reporting channel page</a>.</li>
+<li>Find the line <b>Click HERE to go to MyCERT Online Report Form</b> and select <b>HERE</b>.</li>
+<li>Fill in your name, age group, email and phone number.</li>
+<li>In <b>Incident Starts</b>, enter how many days ago it started (0 means today). If you only know when you first noticed it, say so in the description.</li>
+<li>Choose the type under <b>Suspected Incident</b>.</li>
+<li>In <b>Briefly describe your incident</b>, write what you saw, the exact web address and when you first noticed it.</li>
+<li>Put any evidence, such as details from your host, in <b>If you have any data to provide</b>.</li>
+<li>Answer <b>Disclose my contact information</b> and <b>From where you heard Cyber999 Service?</b>, then select <b>Send Form</b>.</li></ol>
+<p>The same page also lists an email address and phone numbers. If you report by email, MyCERT asks for log files and the time of the incident, if available.</p>` },
+      { id: 'customer-data', h: 'What if customer information may be affected?', html: `<p>Tell the person responsible for personal data if anyone's personal information may be involved. Under section 12B of Malaysia's Personal Data Protection Act 2010 (Act 709), notifying a personal data breach is mandatory in some cases (<a href="https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" rel="noopener">JPDP Data Breach Notification Guideline</a>).</p>
+<ul><li><b>When to notify the Commissioner:</b> if the breach causes, or is likely to cause, significant harm, or involves more than 1,000 affected people.</li>
+<li><b>If the data controller fails to notify the Commissioner:</b> on conviction, the data controller is liable to a fine of up to RM250,000, jail of up to 2 years, or both. The duty to notify is in section 12B(1) of the Act and the penalty in section 12B(3) (section 2.2 of the guideline).</li>
+<li><b>How fast:</b> as soon as practicable, and no later than 72 hours "from the occurrence of the personal data breach" (section 6.1). If a system may have been broken into, the guideline's example says the 72 hours start as soon as the data controller confirms, during the inspection of the system, that it has indeed been compromised (section 6.2(iii)).</li>
+<li><b>When to tell affected people:</b> when the breach causes, or is likely to cause, them significant harm. The number of people alone does not trigger this (sections 8 and 9).</li>
+<li><b>How fast for affected people:</b> without unnecessary delay, and no later than 7 days after notifying the Commissioner.</li></ul>
+<div class="btip"><b>Good to know</b>These are the main points. The full rules are in the JPDP Data Breach Notification Guideline linked above.</div>` },
+      { id: 'google-review', h: 'When can you ask Google to review the site?', html: `<p>Once your host confirms the site is clean, ask them to lift the block and bring the site back online. Google needs to be able to reach your pages to check they are clean (<a href="https://web.dev/articles/request-a-review" rel="noopener">Google: request a review</a>).</p>
+<p>If the Security issues report lists an issue, wait until every listed issue is fixed on every page. Then select <b>Request Review</b> in the report (<a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help</a>).</p>
+<p>In your request, Google asks you to do three things:</p>
+<ul class="bcheck"><li>Explain the exact problem on your site</li>
+<li>Describe the steps you took to fix it</li>
+<li>Show the result of those steps</li></ul>
+<p>Google says most reviews can take several days or weeks.</p>` },
+      // TODO after #85: link "XpertBastion™" to /website-security/
+      { id: 'new-website', h: 'What should you ask if you rebuild the website?', html: `<p>If you decide to replace the site instead of repairing it, ask every company you talk to: who looks after security after launch, and what happens if something looks wrong?</p>
+<p>Every site we build is protected by XpertBastion™: hardened code, private areas only your people can open, and your data kept out of reach. Standard on every build.</p>
+<p>See <a href="/website-design/">website design in Malaysia</a>, and <a href="/website-maintenance/">XpertRank website maintenance</a>, which checks your site every few days and fixes what we find.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Google, Cyber999, MyCERT and the PDPA come from these official pages, checked on 14 December 2026. Rules and screens change from time to time, so follow what the official page shows on the day.</p>
+<ul><li><a href="https://support.google.com/webmasters/answer/9044101?hl=en" rel="noopener">Google Search Console Help: Security issues report</a> and <a href="https://support.google.com/webmasters/answer/10352053?hl=en" rel="noopener">Search Console navigation</a></li>
+<li><a href="https://web.dev/articles/request-a-review" rel="noopener">Google: request a review</a></li>
+<li><a href="https://support.google.com/webmasters/answer/6347750" rel="noopener">Google Search Console Help: security warnings</a> and the <a href="https://transparencyreport.google.com/safe-browsing/search?hl=en" rel="noopener">Google Safe Browsing transparency report</a></li>
+<li><a href="https://www.cybersecurity.my/portal-main/services/cyber999-overview" rel="noopener">CyberSecurity Malaysia: Cyber999 overview</a>, the <a href="https://mycert.org.my/portal/full?id=9eb77829-7dd4-4180-814f-de3a539b7a01" rel="noopener">MyCERT reporting channel</a> and the <a href="https://mycert.org.my/portal/online-form?id=7a911418-9e84-4e48-84d3-aa8a4fe55f16" rel="noopener">MyCERT online report form</a></li>
+<li><a href="https://www.pdp.gov.my/ppdpv1/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" rel="noopener">Personal Data Protection Commissioner: Data Breach Notification Guideline</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'What if Google lists an issue but shows no example web addresses?', a: 'The issue still needs checking. Google says an issue with no example URLs does not mean that no pages are affected, so ask your host to check the whole site.' },
+      { q: 'Can I check for a Google warning without Search Console?', a: 'Yes. Open the Google Safe Browsing transparency report and enter your website address.' },
+      { q: 'Why do some visitors see a warning when I do not?', a: 'Google says Safe Browsing shows warnings based on the browsing context, so not every visitor sees the same thing. Check the Security issues report in Search Console to be sure.' },
+      { q: 'Is a Cyber999 report the same as telling the Personal Data Protection Commissioner?', a: 'No. Cyber999 helps you handle the security incident, while a data breach notice the PDPA requires goes to the Personal Data Protection Commissioner.' },
+      { q: 'How long does a Google review take?', a: 'Google says most reviews can take several days or weeks. Only ask for one once every listed issue is fixed on every page and the clean site is back online.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Security engineered into every build', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['cloud-hosting-malaysia', 'choose-web-design-company-malaysia', 'register-domain-name-malaysia'],
+  },
+  {
+    // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): domain name malaysia 1,000 / 46,
+    // buy domain name malaysia 480 / 38, register domain name malaysia 210 / 39. Do not add the three together. No numbers are shown on the page.
+    // Plan: business/release/guides-week51-2026-12-13/research-outline.md. MYNIC facts read on mynic.my, 13-14 Dec 2026.
+    // Never name a registrar or hosting company: point to MYNIC's Find Our Registrars list. The cloud-hosting guide keeps hosting choices; /website-development/ keeps the build enquiry.
+    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'pick', date: '2026-12-14',
+    h1: 'How to Choose and Register a Domain Name in Malaysia',
+    title: 'How to Choose and Register a Domain Name in Malaysia',
+    description: 'Choose between .my and .com.my, check availability with MYNIC and see which documents and renewal details to check before registering your business domain.',
+    card: 'Pick a name customers can spell, choose .my or .com.my, check it on MYNIC and register it through a MYNIC registrar.',
+    short: `Pick a short name customers can spell, and choose .my or .com.my. Check it on MYNIC's Domain Search, then register it in your business's own name through a MYNIC registrar, after checking the documents and the renewal price.`,
+    sections: [
+      { id: 'choose-name', h: 'How do you choose a name customers can spell?', html: `<p>Pick a name people can hear once and type correctly. Short and plain usually works better than clever.</p>
+<ul class="bcheck"><li>Use your business name, or a short form customers already use</li>
+<li>Avoid words that sound the same but can be spelt in different ways</li>
+<li>Avoid hyphens and numbers that are hard to say out loud</li></ul>
+<div class="btip"><b>Example</b>A bakery owner says two shortlisted names out loud while a colleague types them. She picks the one the colleague typed correctly.</div>` },
+      { id: 'my-or-com-my', h: 'Should your business choose .my or .com.my?', html: `<p>Both are Malaysian domain endings managed by MYNIC. The difference is who they are for (<a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a>):</p>
+<div class="btable" tabindex="0" role="region" aria-label="The .my and .com.my domain endings compared"><table><thead><tr><th scope="col">Ending</th><th scope="col">Who MYNIC says it is for</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">.my</th><td>All individuals, companies and organisations from any country</td><td>yourbusiness.my</td></tr>
+<tr><th scope="row">.com.my</th><td>Commercial organisations and activities</td><td>yourbusiness.com.my</td></tr>
+</tbody></table></div>
+<p>Registering as a person rather than a company? Start with .my, because it is open to individuals.</p>` },
+      { id: 'check-name', h: 'How do you check whether the name is free?', html: `<ol><li>Open MYNIC's <a href="https://mynic.my/domain-search" rel="noopener">Domain Search</a> page.</li>
+<li>Type the name you want in the search box and select <b>SEARCH</b>.</li>
+<li>If you have not decided on the ending yet, check both .my and .com.my.</li></ol>
+<p>Registration works on a first-come, first-served basis. A free result does not hold the name for you, so register it soon once you have decided (<a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC domain lifecycle</a>).</p>` },
+      { id: 'documents', h: 'Which documents should you prepare?', html: `<p>MYNIC lists the documents for each ending and each type of applicant on its <a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">Buying a Domain</a> page. For example:</p>
+<ul><li><b>A Malaysian individual registering .my:</b> MyKad. The Buying a Domain page also lists a national ID or passport, so confirm with your registrar before relying on either.</li>
+<li><b>A company registering .my:</b> a company business licence or certificate issued by its own country.</li>
+<li><b>A company registering .com.my:</b> MYNIC lists company documents such as Borang 9 and, for a company that changed its name, Borang 13. Check which documents your registrar accepts.</li>
+<li><b>A business registering .com.my, if registered under the Registration of Businesses Act 1956:</b> Borang D.</li>
+<li><b>A business in Sabah or Sarawak registering .com.my:</b> MYNIC lists Borang B, under the Commercial License Ordinance 1948. In Sarawak, check which local registration document your registrar accepts.</li></ul>
+<p>The full list for every type of applicant is under <b>Supporting documents</b> in <a href="https://mynic.my/resources/domains/faq" rel="noopener">MYNIC's FAQ</a>.</p>
+<div class="btip"><b>Tip</b>Register the domain in your business's own name, with an email address the business will keep. Your business is then the registered holder and keeps using the name while it is renewed, even if staff or suppliers change.</div>` },
+      { id: 'register', h: 'Where do you register, and what will you pay at renewal?', html: `<p>Registration goes through MYNIC's officially appointed registrars. On MYNIC's <a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">Find Our Registrars</a> page, choose a registrar and select its <b>REGISTER</b> link.</p>
+<p>Before you pay, check these on the registrar's own page:</p>
+<ul class="bcheck"><li><b>The first payment</b> and how many years it covers. MYNIC allows from 1 year up to 10 years.</li>
+<li><b>The renewal price.</b> It may differ from the first payment.</li>
+<li><b>How you can pay.</b> MYNIC says payment channels depend on your registrar.</li></ul>` },
+      { id: 'keep-records', h: 'What should you keep after registering?', html: `<p>Keep three things where the business can find them: the registrar's name and your login, the contact email on the domain, and the expiry date.</p>
+<p>Renew before the expiry date. If you miss it, MYNIC's <a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">domain lifecycle page</a> explains what happens next:</p>
+<ol><li><b>Grace period, up to 45 days:</b> you can still pay to renew. The domain may stay active or be suspended, depending on your registrar.</li>
+<li><b>Redemption, the next 30 days:</b> your website and email address stop working. You can still renew through your registrar, for a redemption fee plus a one-year renewal.</li>
+<li><b>Pending Delete, 5 more days:</b> the domain can no longer be restored.</li>
+<li><b>After that:</b> an eligible applicant can register it, first come, first served.</li></ol>` },
+      { id: 'new-website', h: 'What comes next if the domain is for a new website?', html: `<p>First decide what a customer should be able to do on the site, such as call, book, buy or simply find you. The answer shapes every page.</p>
+<p>Your domain and your hosting are separate services, so write down your domain's expiry date and check how your hosting plan is billed, as it may be included in another plan. Read <a href="/blog/cloud-hosting-malaysia/">how to choose hosting for your website</a>.</p>
+<p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>.</p>
+<p>If we build your website, you pay for the domain and it is registered in your business's name, so you keep using it for as long as you renew it. We guide you to register it yourself, or we can register it for you and transfer it to you.</p>
+<p>MYNIC's <a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">Registrant Agreement</a> says a registered domain gives you the right to use the name for a set period, as its domain name holder, rather than ownership.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about .my and .com.my domains come from MYNIC's own pages, checked on 14 December 2026. Rules and screens change from time to time, so follow what MYNIC and your registrar show on the day.</p>
+<ul><li><a href="https://www.mynic.my/domains/buying-a-domain" rel="noopener">MYNIC: Buying a Domain</a> and <a href="https://mynic.my/resources/domains/faq" rel="noopener">FAQ: supporting documents</a></li>
+<li><a href="https://mynic.my/domain-search" rel="noopener">MYNIC: Domain Search</a></li>
+<li><a href="https://www.mynic.my/resources/domains/find-our-registrars" rel="noopener">MYNIC: Find Our Registrars</a></li>
+<li><a href="https://www.mynic.my/managing-a-domain/my-domain-name-lifecycle-overview" rel="noopener">MYNIC: .my domain name lifecycle</a></li>
+<li><a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">MYNIC: Registrant Agreement</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Can an individual register a .my domain?', a: 'Yes, MYNIC opens .my to all individuals, companies and organisations from any country. A Malaysian individual uses a MyKad, and the MYNIC buying page also lists a national ID or passport, so confirm those with your registrar.' },
+      { q: 'Can a business outside Malaysia register a .my domain?', a: 'Yes, a company from any country can register .my. It uses a business licence or certificate issued by its own country.' },
+      { q: 'Does a free search result mean I can use the name?', a: 'No. Registration is first come, first served, so you become the registered holder only once you register it through a registrar, and you keep using it while it is renewed.' },
+      { q: 'How many years can I register a domain for?', a: 'MYNIC allows from 1 year up to 10 years at a time.' },
+      { q: 'What happens if I forget to renew?', a: 'You get a grace period, then a paid redemption period, then 5 days when the name can no longer be restored. After that, an eligible applicant can register it, as the timeline above shows.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Got your domain? Plan the website next', href: '/website-development/', label: 'Website development in Malaysia' },
+    related: ['cloud-hosting-malaysia', 'choose-web-design-company-malaysia', 'website-hacked-what-to-do-malaysia'],
+  },
   {
     // Keyword research (Google Malaysia, monthly searches / difficulty, 8 Dec 2026): google business profile create 880 / 53,
     // create google business profile 50 / 8, google business profile verify 50 / 6, google business profile optimization 40 / 7,
@@ -111,7 +251,7 @@ export const posts: Post[] = [
 <li>Real photos of your shop entrance or your work are up</li>
 <li>You have a review link ready to send to every customer, with no gifts or discounts attached</li></ul>
 <p>A profile is one part of being found nearby. Your website, your service areas and your other listings matter too: read our <a href="/blog/local-seo-malaysia/">guide to local SEO in Malaysia</a>.</p>
-<p>Every <a href="/website-design/">website we design and build</a> with an XpertForge <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
+<p>Every <a href="/website-design/">website we design and build</a> with an XpertForge Starter, Business or Growth <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
 <ul><li><a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Business Profile eligibility</a></li>
 <li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Service-area businesses</a> and <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">guidelines for representing your business</a></li>
@@ -178,7 +318,7 @@ export const posts: Post[] = [
       { id: 'quote', h: 'What should you put in a shop build quote?', html: `<p>A clear brief gets you clear, comparable quotes. Include these four things:</p>
 <ol><li><b>Products and variations.</b> Give the number of products and the number of choices on each. A shirt in three sizes can need its own stock count, photo or price for each size (<a href="https://woocommerce.com/document/variable-product/" rel="noopener">WooCommerce variable products</a>).</li>
 <li><b>Delivery areas and rates.</b> Say where you deliver and what buyers should see at checkout. For example, if you charge one rate for Selangor and another for Sabah, ask for a checkout test with an address in each. Shipping zones decide which methods and rates a buyer sees, based on their address (<a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">WooCommerce shipping zones</a>).</li>
-<li><b>Customer details.</b> Say what happens to names, phone numbers and addresses after an order: who can see them and how long you keep them. Plan your privacy notice, access and storage with Malaysia's personal data protection principles in mind, including Notice and Choice, Security and Storage (<a href="https://www.pdp.gov.my/en/principles-of-personal-data-protection/" rel="noopener">Personal Data Protection Commissioner</a>). This is not legal advice.</li>
+<li><b>Customer details.</b> Say what happens to names, phone numbers and addresses after an order: who can see them and how long you keep them. Plan your privacy notice, access and storage with Malaysia's personal data protection principles in mind, including Notice and Choice, Security and Storage (<a href="https://www.pdp.gov.my/en/principles-of-personal-data-protection/" rel="noopener">Personal Data Protection Commissioner</a>).</li>
 <li><b>Who needs access after checkout.</b> List who needs to see or handle orders: customers, staff, delivery partners. Ask which of these the standard platform already covers, so the quote only includes custom work you really need.</li></ol>
 <p>Ready to ask? <a href="/contact/">Request a quote for an online shop</a>.</p>` },
       { id: 'how-we-build', h: 'How does SEOXpert build online shops?', html: `<p>Our XpertForge packages (Starter, Business and Growth) are for business websites. Online shops and booking systems get their own quote, because their size and checkout work differ a lot from one business to the next. We agree the plan and the dates with you before we start.</p>
@@ -286,7 +426,7 @@ export const posts: Post[] = [
 <li><b>Keyword gap:</b> keywords a competitor is on Google for and you are not. Our <a href="/blog/seo-competitor-analysis/">SEO competitor analysis guide</a> shows how to use it.</li>
 <li><b>AI questions:</b> the questions people ask about a topic, ready for AI answer checks and blog posts.</li>
 <li><b>XpertBlueprint:</b> one click runs every scan for a website and our AI writes an SEO plan with keywords it can realistically rank for.</li></ul>
-<p>It is made for agencies, freelancers and business owners who do their own SEO. Rather have it done for you? Every <a href="/website-design/">XpertForge website</a> starts with full keyword research with XpertCore, and our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the research going every month.</p>` },
+<p>It is made for agencies, freelancers and business owners who do their own SEO. Rather have it done for you? Every <a href="/website-design/">XpertForge Starter, Business and Growth website</a> starts with full keyword research with XpertCore, and our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the research going every month.</p>` },
       { id: 'worked-example', h: 'A worked example with real numbers', html: `<p>Here is the keyword research behind this guide. These are real numbers from XpertForesight for Google Malaysia in English, checked on 19 November 2026. Searches are a 12-month average and will change.</p>
 <div class="btable notes" tabindex="0" role="region" aria-label="Keyword research for this guide, Google Malaysia, 19 November 2026"><table><thead><tr><th scope="col">Keyword</th><th scope="col">Searches a month</th><th scope="col">Difficulty</th><th scope="col">What it told us</th></tr></thead><tbody>
 <tr><th scope="row">seo keyword research</th><td>320</td><td>79</td><td>Almost the same results as "keyword research seo" and "keyword research and seo": one page for all three</td></tr>
@@ -597,7 +737,7 @@ ${careTable}
       { q: 'Does my hosting need to be in Malaysia?', a: 'Not exactly. What matters is that your website is served from a place near your customers. A cloud network with a location in or near Malaysia does that.' },
     ],
     cta: { pill: 'XpertRank', title: 'High speed cloud hosting, included with your website care', href: '/packages/', label: 'See packages and prices' },
-    related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'payment-gateway-malaysia'],
+    related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
     slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'map', date: '2026-11-11', updated: '2026-12-11',
@@ -635,7 +775,7 @@ ${careTable}
 <li><b>Phone number and website,</b> the same as on your website.</li>
 <li><b>Services or products,</b> listed one by one with short descriptions.</li>
 <li><b>Real photos</b> of your work, your team and your premises. Customers trust real pictures far more than stock images.</li>
-<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>Google Business Profile set up is included with every <a href="/packages/">website design package</a> we build. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
+<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>Google Business Profile setup comes with the <a href="/packages/">Starter, Business and Growth packages</a>. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
       { id: 'same-details-everywhere', h: '3. Keep your details the same everywhere', html: `<p>Your business name, address and phone number appear in many places: your website, your Google profile, your Facebook page, map apps, directories and old listings you may have forgotten about. When they disagree, both customers and search engines become less sure which one is right.</p>
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
@@ -655,7 +795,7 @@ ${careTable}
 <p>Add real photos of real jobs where you can. A blog helps too: short posts that answer the questions customers ask you every week keep giving Google something new and useful to find.</p>` },
       { id: 'make-contact-easy', h: '6. Make it easy to get in touch', html: `<p>A local search usually ends with a call, a message or directions. Every extra step between a search and a conversation loses customers.</p>
 <ul class="bcheck"><li>A phone number people can tap to call on a phone</li><li>A WhatsApp button, since that is how many people prefer to reach a business</li><li>A short contact form for people who would rather write</li><li>Your opening hours, near the contact details</li><li>A website that loads quickly on mobile data</li></ul>
-<p>Every website we build includes a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
+<p>Starter, Business and Growth include a WhatsApp button and a contact page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'is-it-working', h: 'How to tell if it is working', html: `<p>You do not need expensive tools to see whether local SEO is helping. Two free tools from Google cover most of it:</p>
 <ul><li><b>Google Business Profile performance</b> shows how many people found your profile, and how often people tapped Call, requested directions or clicked through to your website. See <a href="/blog/google-business-profile-malaysia/#performance">what the Business Profile Performance numbers mean</a>.</li>
 <li><b>Google Search Console</b> shows which searches your website appeared for and how often people clicked.</li></ul>
@@ -699,7 +839,7 @@ ${careTable}
       { id: 'writing-included', h: '3. The writing is included, and written to rank', html: `<p>Many quotes leave the words to you. Writing is usually the slowest part of a new website, and it is the part that decides whether people understand you and whether search engines can find you. A beautiful design with thin words does not bring customers.</p>
 <p>Ask who writes the pages, and how. Good website writing:</p>
 <ul><li>starts each page with a short, direct answer to what the visitor wants to know,</li><li>uses the words customers actually search for, found through keyword research,</li><li>sounds like your business, not like a template.</li></ul>
-<p>With us, highly rankable content is included in every package. XpertCore drafts it from full keyword research, and our experts check and refine every page.</p>` },
+<p>Starter, Business and Growth include highly rankable content. XpertCore drafts it from full keyword research, and our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'works-on-phones', h: '4. It works well on a phone', html: `<p>Many of your customers will meet your business on a phone, often on mobile data. Before you choose a designer, open some of the websites they have built on your own phone and check:</p>
 <ul class="bcheck"><li>Does it load quickly, even away from Wi-Fi?</li><li>Can you read the text without zooming in?</li><li>Are buttons big enough to tap easily?</li><li>Can you call or message the business in one or two taps?</li></ul>
 <p>Google also offers a free tool called PageSpeed Insights that tests any page and explains what slows it down. Speed is part of <a href="/website-development/">website development</a>, and it is easiest to get right when a website is built for it from the start.</p>` },
@@ -718,7 +858,7 @@ ${careTable}
     faqs: [
       { q: 'Do you charge more for website design in Kuala Lumpur?', a: `No. With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, wherever you are. See the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.` },
       { q: 'Do you only work with businesses in Kuala Lumpur and Selangor?', a: 'No. We work remotely, so we work with businesses across Malaysia and all around the world.' },
-      { q: 'Is the writing included?', a: 'Yes. Every XpertForge package includes highly rankable content, written for you from keyword research and checked by our experts.' },
+      { q: 'Is the writing included?', a: 'Starter, Business and Growth include highly rankable content, written for you from keyword research and checked by our experts. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services and the questions customers ask you most.' },
       { q: 'How do I start?', a: 'Just send us a message. Tell us a little about your business and what you would love your website to do, and we will happily suggest the package that fits you best.' },
     ],
@@ -728,14 +868,14 @@ ${careTable}
   {
     slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'stack', date: '2026-11-11', updated: '2026-11-30',
     h1: 'Website design packages in Malaysia: which one fits?',
-    title: `Web Design Packages Malaysia from ${fmt(starter)}: Which One Fits?`,
-    description: `Web design packages in Malaysia from ${fmt(starter)}, paid once: up to 5, 10 or 20 pages plus a blog, with the writing, keyword research and SEO included.`,
+    title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
+    description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
     card: 'Starter, Business or Growth? What each web design package includes, how long it takes and who it suits.',
-    short: `Our web design packages in Malaysia are ${starter.name} (${px(starter)}, up to 5 pages), ${business.name} (${px(business)}, up to 10 pages) and ${growth.name} (${px(growth)}, up to 20 pages). Each one is paid once, and highly rankable content, keyword research, and Google and AI search optimisation are included in all three. Every package also has its own blog, counted separately from the pages. To choose a website design package, count the pages you need.`,
+    short: `Our multi-page web design packages in Malaysia are ${starter.name} (${px(starter)}, up to 5 pages), ${business.name} (${px(business)}, up to 10 pages) and ${growth.name} (${px(growth)}, up to 20 pages). Each one is paid once, and highly rankable content, keyword research, and Google and AI search optimisation are included in all three. Starter, Business and Growth also have a blog. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. To choose a website design package, count the pages you need.`,
     sections: [
       { id: 'side-by-side', h: 'Web design packages compared: Starter, Business and Growth', html: `<p>Our <a href="/website-design/">website design</a> builds are called XpertForge. Prices are in ringgit and paid once, and design and coding are one price: see what our <a href="/website-development/">website development packages</a> build into the code.</p>${buildTable}
-<p>The size changes. The quality does not. Every package includes:</p>${inEvery}` },
-      { id: 'whats-included', h: 'What is included in every web design package?', html: `<p>Every XpertForge build comes with:</p>
+<p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}` },
+      { id: 'whats-included', h: 'What is included in every web design package?', html: `<p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth come with:</p>
 <ul class="bcheck">${build.all.map((x) => `<li>${x}</li>`).join('')}</ul>
 <p><b>How long it takes:</b> ${buyer.times}, ${buyer.from}. ${buyer.revision}</p>
 ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p>` : ''}
@@ -746,7 +886,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>One page for each main service or product.</b></li>
 <li><b>Contact:</b> every way to reach you, with your hours.</li>
 <li><b>Questions:</b> the answers customers ask for before they buy.</li></ul>
-<p>Blog posts are not counted as pages. Every package also comes with its own blog, with posts written at launch: 2 with Starter, 5 with Business and 10 with Growth.</p>` },
+<p>Starter, Business and Growth include a blog, with 2, 5 and 10 posts at launch respectively. Those posts are in addition to the website pages. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'count-your-pages', h: 'Which website design package do I need? Three examples', html: `<p>These are examples, to show how the counting works.</p>
 <h3>A home tuition service: ${starter.name}</h3>
 <p>Home, About, Subjects, Fees and how it works, Contact. That is 5 pages, which fits ${starter.name}. The 2 blog posts at launch could answer questions parents ask, like how to choose a tutor.</p>
@@ -767,12 +907,12 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, at the same prices. Comparing designers in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a>, and read what affects the <a href="/blog/website-design-price-malaysia/">web design price in Malaysia and Kuala Lumpur</a>.</p>` },
     ],
     faqs: [
-      { q: 'What is the cheapest website design package?', a: `${starter.name} at ${px(starter)}, paid once, for up to 5 pages.` },
+      { q: 'What is the cheapest website design package?', a: `${landing.name} is the cheapest at ${px(landing)}, paid once. ${starter.name} is our cheapest multi-page build at ${px(starter)}.` },
       { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
-      { q: 'Do blog posts count as pages?', a: 'No. Every package comes with its own blog, counted separately from your pages, with 2, 5 or 10 posts written at launch depending on the package.' },
-      { q: 'Do all packages include the writing?', a: 'Yes. Highly rankable content and full keyword research are included in every XpertForge package.' },
+      { q: 'Do blog posts count as pages?', a: 'Starter, Business and Growth include 2, 5 and 10 blog posts respectively, in addition to the website pages. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
+      { q: 'Do all packages include the writing?', a: 'Starter, Business and Growth include highly rankable content and full keyword research. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Can I take a small website with the biggest care plan?', a: `No. A care plan can be as big as the website, not bigger. ${starter.name} takes ${basic.name}.` },
-      { q: 'Is SEO included in the web design package?', a: `Yes, the SEO a new website needs is built in: keyword research, a page plan around those keywords, and the search setup on every page. Monthly SEO after launch is separate and optional: compare the <a href="/packages/">web design and SEO packages</a>.` },
+      { q: 'Is SEO included in the web design package?', a: `Starter, Business and Growth include keyword research, a page plan around those keywords and search setup on every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Monthly SEO after launch is separate and optional: compare the <a href="/packages/">web design and SEO packages</a>.` },
       { q: 'Is hosting included?', a: `${buyer.hosting} ${buyer.handover}` },
       { q: 'How long does each package take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
       { q: 'Do you offer web design packages in Kuala Lumpur and Selangor?', a: 'Yes. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, at the same prices. You do not need to meet in person.' },
@@ -781,12 +921,12 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'cost', date: '2026-11-11', updated: '2026-11-30',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'cost', date: '2026-11-11', updated: '2026-12-10',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
     card: `A new business website in Malaysia costs from ${px(starter)}, paid once. The price depends mostly on how many pages you need.`,
-    short: `The price of website design in Malaysia, including Kuala Lumpur and Selangor, depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. At SEOXpert a business website costs ${px(starter)} to ${px(growth)}, paid once. We work remotely, so the price is the same wherever you are in Malaysia. Highly rankable content, keyword research, and Google and AI search optimisation are included in every package. When you compare quotes, compare what is included, not only the price.`,
+    short: `The price of website design in Malaysia, including Kuala Lumpur and Selangor, depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. At SEOXpert a business website costs ${px(starter)} to ${px(growth)}, paid once. We work remotely, so the price is the same wherever you are in Malaysia. Highly rankable content, keyword research, and Google and AI search optimisation are included with Starter, Business and Growth. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. When you compare quotes, compare what is included, not only the price.`,
     sections: [
       { id: 'what-changes-the-price', h: 'What changes the price of a website?', html: `<p>Website design prices in Malaysia vary widely from one company to the next, which makes quotes hard to compare. Most of the cost is the amount of work, and five things decide how much work there is.</p>
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
@@ -794,8 +934,8 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
 <h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
-      { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. There are three sizes, and each one is a single price, paid once.</p>${buildTable}
-<p>Every package includes:</p>${inEvery}
+      { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
+<p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
 <p>You can compare them on the <a href="/packages/">packages and prices</a> page, where prices show in ringgit (RM) first, with US dollars as an option.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
       { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
 <p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
@@ -807,7 +947,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
 <p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerOn() ? ` (and for the first ${hostMonths} months after launch with the launch offer)` : ''}. Changes, new blog posts and active checks are part of that plan.</p>` },
       { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)} and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
-<p>If you pay yearly you get ${yearly.text}. These prices are for websites we build; a website built elsewhere has its own price. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
+<p>If you pay yearly you get ${yearly.text}. These prices are for websites we build. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
       { id: 'cheap-or-good-value', h: 'A cheap website or a good value one?', html: `<p>A very low price usually means something has been left out. It might be the writing, the search planning, the phone testing, or any help after launch. None of that shows on day one, but all of it shows over the following months, when the website brings few enquiries.</p>
 <p>A good value website is one that pays for itself: people can find it, understand it quickly and get in touch easily. When you compare two quotes, line them up against the same list of what is included, and ask about anything missing.</p>` },
       { id: 'which-package', h: 'Which website design package fits your business?', html: `<ul><li><b>${starter.name}</b> suits a first website: who you are, what you do and how to reach you, in up to 5 pages.</li>
@@ -818,7 +958,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     faqs: [
       { q: 'How much does a website cost in Malaysia?', a: `With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, depending mostly on how many pages you need.` },
       { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
-      { q: 'Is the writing included in the price?', a: 'Yes. Highly rankable content is included in every XpertForge package. We write answer first copy for each page and our experts check it.' },
+      { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Are the prices in ringgit?', a: 'Yes. Prices are shown in RM first. The packages page also has a switch to US dollars.' },
       { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${buyer.hosting} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNote()}.` },
@@ -843,7 +983,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>Understanding.</b> Google reads each page and stores what it is about. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
 <li><b>Ranking.</b> When someone searches, Google picks the pages it thinks answer best, looking at how relevant, useful and trustworthy each one seems, and whether it works well on the device being used.</li></ol>` },
       { id: 'keyword-research', h: 'Keyword research: start with what people type', html: `<p>Keyword research means finding the words people actually use when they search for what you offer. Businesses often describe themselves one way while customers search another. A company may say "climate control solutions" while customers type "aircon service".</p>
-<p>Give each important search its own page, and match what the searcher wants: someone searching a price wants prices, someone searching "how to" wants steps. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research for SEO guide</a> walks through it step by step, with free tools. With every XpertForge website, full keyword research with XpertCore is done before anything is designed.</p>` },
+<p>Give each important search its own page, and match what the searcher wants: someone searching a price wants prices, someone searching "how to" wants steps. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research for SEO guide</a> walks through it step by step, with free tools. Starter, Business and Growth include full keyword research with XpertCore before anything is designed. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'on-page-seo', h: 'On page SEO: the part inside your pages', html: `<p>On page SEO is the work done on the pages themselves. It is the part you control most.</p>
 <ul><li><b>One clear topic per page</b>, chosen from what people actually search for.</li>
 <li><b>A title</b> that says plainly what the page is about. It is the blue link people see in Google.</li>
@@ -917,7 +1057,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { id: 'does-it-work', h: 'Does AI SEO work?', html: `<p>It helps, with honest limits. Nobody can promise that an AI tool will name your business, because the companies that make those tools decide how they choose sources, and they change it often.</p>
 <p>What you can control is how clear, consistent and well structured your website is. The good news is that the same work also helps on Google, so nothing is wasted. Be careful with anyone who guarantees results in AI answers.</p>` },
       { id: 'other-names', h: 'Other names you may hear', html: `<p>AI SEO goes by several names. GEO means generative engine optimisation (also spelled generative engine optimization). AEO means answer engine optimisation. Some people say LLM optimisation, after the large language models behind the AI tools. They all describe the same idea: helping AI tools understand and use your content.</p>` },
-      { id: 'how-we-do-it', h: 'How we build it in', html: `<p>Every website we build is planned for Google and AI search before it is designed. <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts the page plan, headings and answer first copy, and adds structured data and an AI ranking file. Then our experts check and refine every page.</p>
+      { id: 'how-we-do-it', h: 'How we build it in', html: `<p>We plan Starter, Business and Growth websites for Google and AI search before design begins. <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts the page plan, headings and answer first copy, and adds structured data and an AI ranking file. Then our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
 <p>After launch, every XpertRank plan includes active checks every few days with SEO and AI search (LLM) optimisation when needed, plus a monthly Google and AI visibility report, so you can see how you are doing in both places. AI SEO builds on normal SEO, so it is part of our <a href="/seo-services-malaysia/">SEO services</a> too.</p><p>To have it done for you every month, see our <a href="/ai-seo-services-malaysia/">AI SEO services in Malaysia</a>.</p>` },
     ],
     faqs: [
@@ -933,17 +1073,17 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-11-26',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-10',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
-    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build, or from ${fmtOther(basic)} for other websites. What it covers, plus a checklist.`,
+    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
     card: 'What website maintenance costs in Malaysia, what it covers, how often it is done, and a checklist of questions to ask before you pay.',
-    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting, and ${px(basic, 'other')} to ${px(elite, 'other')} a month for a website built elsewhere, which keeps its own hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
+    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
     sections: [
       { id: 'what-is-website-maintenance', h: 'What is website maintenance?', html: `<p>Website maintenance is the regular work that keeps a website working, safe, up to date and easy to find after it goes live. Some people call it web maintenance, website support or site maintenance. It covers the checks, fixes, backups, content changes and search improvements that stop a website from slowly going out of date.</p>
 <p>A website is not finished on launch day. Details change, links break, forms stop sending and competitors keep publishing. Maintenance is how those things get noticed and put right while they are still small.</p>` },
       { id: 'what-it-covers', h: 'What does website maintenance include?', html: `<p>A full website maintenance plan covers eight jobs. This is the scope of work to look for, and how XpertRank handles each one:</p>
-<ul><li><b>Hosting.</b> A fast, reliable home for your website. Free high speed cloud hosting comes with websites we build; a website built elsewhere keeps its own hosting.</li>
+<ul><li><b>Hosting.</b> A fast, reliable home for your website. Free high speed cloud hosting is included with XpertRank on websites we build.</li>
 <li><b>Backups.</b> Regular copies are saved, so nothing is lost if something goes wrong.</li>
 <li><b>Uptime watch and security.</b> Someone notices when the website is down or at risk.</li>
 <li><b>Active checks and fixes.</b> We check the website every few days, fix what we find, and make SEO and AI search (LLM) improvements when they are needed.</li>
@@ -951,15 +1091,15 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>New content.</b> ${mPosts} new SEO blog posts a month, by plan, that answer customer questions, so the website keeps growing.</li>
 <li><b>Search health.</b> ${mKw} target keywords, by plan, optimised for Google and AI search and tracked every week, and pages that are not ranking yet are improved.</li>
 <li><b>Reporting.</b> A website maintenance report you can read: your live <a href="/website-report-dashboard/">XpertInsight dashboard</a> and a monthly XpertRecap PDF show what was done and how your website is doing.</li></ul>` },
-      { id: 'what-it-costs', h: 'How much does website maintenance cost in Malaysia?', html: `<p><b>Our four plans cost between ${px(basic)} and ${px(elite)} a month for a website we build, and between ${px(basic, 'other')} and ${px(elite, 'other')} a month for a website built elsewhere.</b> Every plan includes expert SEO, not only upkeep. The table shows what each one does.</p>
+      { id: 'what-it-costs', h: 'How much does website maintenance cost in Malaysia?', html: `<p><b>Our four plans cost between ${px(basic)} and ${px(elite)} a month for a website we build.</b> Every plan includes expert SEO, not only upkeep. The table shows what each one does.</p>
 <h3>Website maintenance cost per month</h3>
 ${maintTable}
-<p>Websites we build also get free high speed cloud hosting; websites built elsewhere keep their own hosting, and have no launch price or money-back promise.</p>
+<p>XpertRank includes free high speed cloud hosting for websites we build. For a website built elsewhere, we can <a href="/website-design/">rebuild it with XpertForge</a> before starting XpertRank. To keep your website and do your own SEO, get <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
 <h3>Website maintenance cost per year</h3>
-<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}, and ${px(basic, 'yearOther')} to ${px(elite, 'yearOther')} a year for a website built elsewhere.</p>
+<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}.</p>
 <h3>What is not in the monthly fee</h3>
 <ul><li>Your domain name. You pay for it and you own it.</li>
-<li>Hosting for a website built elsewhere. We do not sell hosting on its own.</li>
+<li>Standalone hosting. We only host websites we build.</li>
 <li>A new website or a redesign. That is an <a href="/packages/">XpertForge website package</a>, paid once.</li>
 <li>Online shops, bookings and web apps, which are quoted on their scope.</li></ul>
 <p>Website maintenance prices in Malaysia vary a lot from one company to the next, and so does what is included, so compare the work you get each month, not only the number. The <a href="#checklist">checklist below</a> helps.</p>` },
@@ -980,11 +1120,11 @@ ${maintTable}
 <p>Each of these costs customers. Regular checks catch them while they are small.</p>` },
       { id: 'wordpress', h: 'Does a WordPress website need maintenance?', html: `<p><b>Yes. A WordPress website needs regular updates to WordPress itself, its theme and its plugins, plus backups and security checks.</b> WordPress runs on a database, a login page and add-on plugins, and each part gets new versions. WordPress says so in its own guide: "You should always update WordPress to the latest version" (<a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">WordPress documentation</a>). So if your website runs on WordPress, make sure someone owns those updates: you, your developer or your hosting company.</p>
 <p>Websites we build work differently. Every XpertForge website is built into secure static files, with no database and no admin login on the live website when we build and manage it with XpertRank, so there is no password to guess and no plugin to fall out of date. Our team makes changes in the code and publishes them. <a href="/website-development/#secure">See how our websites are secured</a>.</p>
-<p>Already have a WordPress website? XpertRank works on any website, at the price for websites built elsewhere. We check your website, suggest improvements and make the fixes, and it stays on its own hosting. <a href="/contact/">Tell us about your website</a> and we will tell you honestly what fits.</p>` },
+<p>Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>` },
       { id: 'hosting', h: 'Is website maintenance the same as hosting?', html: `<p><b>No. Hosting is the place your website lives; maintenance is the work done on it.</b> A hosting bill keeps the website online, but it does not check your forms, update your prices, write new content or improve your pages for search.</p>
-<p>We do not sell hosting on its own. ${buyer.hosting} Websites built elsewhere keep their own hosting. Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
+<p>We do not sell hosting on its own. ${buyer.hosting} Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
       { id: 'seo', h: 'Does website maintenance include SEO?', html: `<p><b>Not always, so ask before you pay.</b> Keeping a website running and helping it get found are two different jobs, and a plan can do one without the other. XpertRank is our expert SEO service and monthly website maintenance in one: keyword research and an SEO plan, target keywords optimised for Google and AI search (LLM) and tracked every week, on-page SEO edits, new SEO blog posts and a weekly technical SEO audit. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
-<p>Nobody can promise rankings. For websites we build, every paid XpertRank plan has one promise in writing: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full." It does not cover websites built elsewhere or the Trial.</p>` },
+<p>Nobody can promise rankings. For websites we build, every paid XpertRank plan has one promise in writing: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."</p>` },
       { id: 'do-it-yourself', h: 'Can you maintain a website yourself?', html: `<p><b>Yes, if the website is small and you have the time each week.</b> A simple routine:</p>
 <ol><li>Send a test message through your contact form.</li>
 <li>Open your main pages on a phone and check that they load quickly.</li>
@@ -999,23 +1139,23 @@ ${maintTable}
 <li><b>How often is the website checked?</b> Every few days, with a technical SEO audit every week.</li>
 <li><b>Who does the work?</b> Our own team, in house.</li>
 <li><b>Are backups included?</b> Yes. Regular copies of your website are saved with every XpertRank plan.</li>
-<li><b>Is hosting included, or billed separately?</b> Free high speed cloud hosting comes with websites we build. A website built elsewhere keeps its own hosting.</li>
+<li><b>Is hosting included, or billed separately?</b> Free high speed cloud hosting comes with websites we build.</li>
 <li><b>Is SEO included?</b> Yes. It is the main part of XpertRank.</li>
 <li><b>How will I see what was done?</b> In your live XpertInsight dashboard, and in a monthly XpertRecap PDF.</li>
 <li><b>Is there a contract, and how do I cancel?</b> XpertRank is a subscription. ${terms.cancel}</li>
-<li><b>Do you look after websites you did not build?</b> Yes. XpertRank works on any website, at the price for websites built elsewhere, and your website stays on its own hosting.</li>
+<li><b>Do you look after websites you did not build?</b> Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</li>
 <li><b>Who owns the website, the content and the domain?</b> ${buyer.owner}</li></ol>` },
       { id: 'choosing-a-plan', h: 'How do you choose a plan size?', html: `<p>Choose by how often your website needs to change and how fast you want it to grow:</p>
 <ul><li><b>${basic.name}</b> keeps the website healthy, with a few changes and a new blog post each month. It fits any XpertForge website.</li>
 <li><b>${plus.name}</b> keeps it growing, with more changes, more posts and more target keywords optimised and tracked. It needs a Business or Growth website.</li>
 <li><b>${pro.name}</b> grows it faster, with more changes, posts and keywords. It needs a Growth website.</li>
 <li><b>${elite.name}</b> is our biggest plan, with the most changes, posts and keywords. It needs a Growth website.</li></ul>
-<p>A plan can be as big as your website, not bigger, because a small website does not need the biggest plan. A website built elsewhere can take any plan.</p>
+<p>A plan can be as big as your website, not bigger, because a small website does not need the biggest plan.</p>
 <p>XpertRank is optional. If you want it, <a href="/website-maintenance/#xpertrank">compare our website maintenance packages</a>, or look at the live numbers from our own website in our <a href="/case-studies/">SEO case study</a>.</p>` },
     ],
     faqs: [
-      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build${rankNote(true)}, and ${px(basic, 'other')} to ${px(elite, 'other')} a month for a website built elsewhere. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard. Other companies set their own prices, so compare what is included.` },
-      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}, and ${px(basic, 'yearOther')} to ${px(elite, 'yearOther')} a year for a website built elsewhere. That is 12 months for the price of ${yearly.pay}.` },
+      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build${rankNote(true)}. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard. Other companies set their own prices, so compare what is included.` },
+      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}. That is 12 months for the price of ${yearly.pay}.` },
       { q: 'Do I need website maintenance if my website is already live?', a: 'It is your choice, but a live website still needs someone to look after it. Forms stop sending, details go out of date and search visibility slips while competitors keep publishing. Maintenance is how those problems are caught while they are small.' },
       { q: 'What do you call someone who maintains websites?', a: 'Usually a webmaster or a web developer. Many small businesses use a <a href="/website-maintenance/">website maintenance company</a> instead, so one team handles the checks, the fixes and the new content. That is what our website maintenance services do.' },
       { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel. ${terms.cancel}` },
@@ -1067,6 +1207,7 @@ ${maintTable}
       { q: 'Can a web design company guarantee I will rank first?', a: 'No. Nobody can promise a ranking. A good company builds a clear, fast, well structured website and looks after it over time.' },
     ],
     cta: { pill: 'XpertForge', title: 'See what we build, and what it costs', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['google-business-profile-malaysia', 'ecommerce-website-malaysia', 'website-hacked-what-to-do-malaysia'],
   },
 ];
 

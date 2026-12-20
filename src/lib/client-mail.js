@@ -58,7 +58,7 @@ function member(d, c, pic) {
 <table role="presentation" cellpadding="0" cellspacing="0">${rows.map((r) => `<tr><td style="${SANS};padding:3px 18px 3px 0;font-size:13px;color:#cdb3ef">${esc(r[0])}</td><td style="${SANS};padding:3px 0;font-size:14px;font-weight:700;color:#ffffff">${esc(r[1])}</td></tr>`).join('')}</table>
 <p style="${SANS};margin:16px 0 0;font-size:12.5px;color:#cdb3ef">&#10003; Payment received${d.ref ? ` · Ref ${esc(d.ref)}` : ''}</p>
 </td></tr></table>`;
-  const inner = `<tr><td><img src="${pic}" width="600" alt="${esc(d.t.name)}, paid, thank you" style="display:block;width:100%;height:auto;border:0"></td></tr>
+  const inner = `${d.id === 'landing' ? '' : `<tr><td><img src="${pic}" width="600" alt="${esc(d.t.name)}, paid, thank you" style="display:block;width:100%;height:auto;border:0"></td></tr>`}
 ${pad(`<p style="${SANS};margin:30px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#7b18c1">${isBuild ? 'Your website is booked' : 'Welcome aboard'}</p>
 <h1 style="${SANS};margin:0 0 14px;font-size:27px;line-height:1.2;font-weight:800;color:#1a1026">Hi ${esc(d.first)}, ${esc(c.head)}.</h1>
 ${P(c.lead)}
@@ -80,10 +80,10 @@ ${footer(d, '<br>Stripe emails your receipt separately.')}`;
 function countdown(d, c) {
   const days = c.tiles[0][0];
   const plan = [
-    ['Today', 'Your trial starts', c.steps[0]],
+    [d.insightPass ? 'Set up' : 'Today', d.insightPass ? 'Your dashboard invite' : 'Your trial starts', c.steps[0]],
     ['Day 1', 'Connect Google', c.steps[1]],
     ['Week 1', 'Your numbers arrive', c.steps[2]],
-    [`Day ${days}`, `Ends ${d.ends}`, c.steps[3] || ''],
+    [`Day ${days}`, d.insightPass ? 'Your pass ends' : `Ends ${d.ends}`, c.steps[3] || ''],
   ];
   const timeline = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${plan.map((p, i) => `<tr>
 <td valign="top" style="width:86px;padding:0 0 ${i < plan.length - 1 ? 0 : 6}px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${i === 0 ? '#7b18c1' : '#f1e6ff'}" align="center" style="border-radius:999px;background:${i === 0 ? '#7b18c1' : '#f1e6ff'};padding:6px 10px;${SANS};font-size:12px;font-weight:800;color:${i === 0 ? '#ffffff' : '#6a12ad'};white-space:nowrap">${esc(p[0])}</td></tr></table></td>
@@ -92,17 +92,17 @@ function countdown(d, c) {
   const inner = `<tr><td bgcolor="#efe3fd" align="center" style="background:#efe3fd;background-image:linear-gradient(160deg,#f7f0ff 0%,#e6d3fb 100%);padding:34px 24px 30px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="width:150px;height:150px;border-radius:50%;border:10px solid #7b18c1;background:#ffffff">
 <div style="${SANS};font-size:56px;line-height:1;font-weight:800;color:#7b18c1">${esc(days)}</div><div style="${SANS};margin-top:4px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#51465f">days</div></td></tr></table>
-<p style="${SANS};margin:18px 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#7b18c1">XpertRank Trial</p>
-<p style="${SANS};margin:0;font-size:15px;color:#51465f">Starts today · ends ${esc(d.ends)}</p></td></tr>
+<p style="${SANS};margin:18px 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#7b18c1">${esc(d.t.name)}</p>
+<p style="${SANS};margin:0;font-size:15px;color:#51465f">${d.insightPass ? 'One-time payment' : `Starts today · ends ${esc(d.ends)}`}</p></td></tr>
 ${pad(`<h1 style="${SANS};margin:30px 0 14px;font-size:27px;line-height:1.2;font-weight:800;color:#1a1026">Hi ${esc(d.first)}, ${esc(c.head)}.</h1>
 ${P(c.lead)}
 ${tiles(c.tiles)}
 ${H2('Your next 14 days')}${timeline}
 ${button(c.cta)}
 ${H2(c.incTitle)}${ticks(c.inc)}
-${note(`You paid ${d.paid} once. The trial does not renew, so nothing more is charged. Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard, and it comes off your first subscription payment, monthly or yearly.`, '#fff6dd', '#5a3d00')}
+${note(d.insightPass ? 'Your pass ends automatically.' : `You paid ${d.paid} once. The trial does not renew, so nothing more is charged.`, '#fff6dd', '#5a3d00')}
 ${note(c.reach)}
-${signoff('Enjoy your trial,')}`, '0 32px 8px')}
+${signoff(d.insightPass ? 'Enjoy your dashboard,' : 'Enjoy your trial,')}`, '0 32px 8px')}
 ${footer(d, '<br>Stripe emails your receipt separately.')}`;
   return page(inner, { title: c.subject });
 }
@@ -115,11 +115,11 @@ function letter(d, c) {
   const guest = d.kind !== 'build', days = d.guestDays || 14; // GUEST_DAYS from order-mail.js
   const GOLD = '#c99a2e', GOLD_SOFT = '#f6e7c1';
   const plan = d.t.name;
-  const who = [d.first !== 'there' ? d.first : '', d.company].filter(Boolean).join(', ');
+  const who = [d.insightPass ? '' : d.first !== 'there' ? d.first : '', d.company].filter(Boolean).join(', ');
   const rows = [
     ...(who ? [['Invitation for', who]] : []),
     [guest ? 'Plan' : 'Package', plan],
-    ...(guest ? [['Duration', `${days} days`], ['Valid until', d.ends]] : []),
+    ...(d.insightPass ? [['Duration', d.t.duration]] : guest ? [['Duration', `${days} days`], ['Valid until', d.ends]] : []),
     ['Price', `Complimentary · worth ${d.full}`],
     ...(d.site ? [['Website', d.site]] : []),
   ];
@@ -140,7 +140,7 @@ function letter(d, c) {
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="width:46px;height:2px;background:${GOLD};font-size:0;line-height:0">&nbsp;</td></tr></table>
 <p style="${SANS};margin:16px 0 12px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:800;color:${GOLD_SOFT}">The founder's invitation</p>
 <p style="${SANS};margin:0;font-size:31px;line-height:1.2;font-weight:800;color:#ffffff">${guest ? `You're invited to ${esc(plan)}` : `Your ${esc(plan)} invitation`}</p>
-<p style="${SANS};margin:14px 0 0;font-size:15.5px;line-height:1.5;color:#e2cff7">${guest ? `${days} days, on us · until ${esc(d.ends)}` : 'An invitation order · nothing is charged'}</p>
+<p style="${SANS};margin:14px 0 0;font-size:15.5px;line-height:1.5;color:#e2cff7">${d.insightPass ? esc(d.t.duration) : guest ? `${days} days, on us · until ${esc(d.ends)}` : 'An invitation order · nothing is charged'}</p>
 </td></tr>
 ${pad(`${card}
 ${H2('What happens next')}${steps(c.steps)}
@@ -150,7 +150,7 @@ ${c.reach ? note(c.reach) : ''}
 <td valign="middle" style="padding-right:14px"><img src="${SITE}/apple-touch-icon.png" width="48" height="48" alt="SEOXpert" style="display:block;width:48px;height:48px;border-radius:12px;border:0"></td>
 <td valign="middle" style="${SANS};font-size:15px;line-height:1.5;color:#51465f">Warm regards,<br><b style="color:#1a1026;font-size:16px">The Founder</b><span style="color:#786c88">, SEOXpert</span></td></tr></table>`, '0 32px 10px')}
 <tr><td style="${SANS};padding:20px 32px 26px;border-top:1px solid #f1eaf8;font-size:12.5px;line-height:1.65;color:#786c88">
-<span style="color:#a3741a;font-weight:700">Complimentary invitation.</span> Nothing was charged and no card is on file${guest ? `. It ends by itself on ${esc(d.ends)}` : ''}.<br>
+<span style="color:#a3741a;font-weight:700">Complimentary invitation.</span> Nothing was charged and no card is on file${guest && d.ends ? `. It ends by itself on ${esc(d.ends)}` : ''}.<br>
 SEOXpert · Websites built to rank on Google and AI · <a href="${SITE}" style="color:#7b18c1;text-decoration:none">seoxpert.my</a>${d.kind === 'build' ? '' : ` · <a href="https://insight.seoxpert.my/welcome/" style="color:#7b18c1;text-decoration:none">XpertInsight</a>`}</td></tr>`;
   return page(inner, { bg: '#f4eefb', title: c.subject });
 }
