@@ -54,10 +54,10 @@ const pf = pageFaq(['What is the difference between website design and website d
   <span class="eyebrow rv">Website development packages</span>
   <h2 class="rv">How much does a website development package cost?</h2>
   <p class="sub rv">Design and development are one price, paid once, for businesses in {areaText}. Pick the size by the pages you need:</p>
-  <div class="grid3">
-    {build.tiers.map((t, i) => <div class="fcard rv" style={`--d:${i}`}><h3>{t.name}</h3><p><b set:html={px(t)} />, paid once. {t.short}. Usually takes {t.time}.{offerOn() && t.free ? ` Launch offer: ${t.free}.` : ''}</p></div>)}
+  <div class="grid3 two">
+    {build.tiers.map((t, i) => <div class="fcard rv" style={`--d:${i}`}><h3>{t.name}</h3><p><b set:html={px(t)} />, paid once. {t.short}. {t.id === 'landing' ? 'We agree the timing before we start' : `Usually takes ${t.time}`}.{offerOn() && t.free ? ` Launch offer: ${t.free}.` : ''}</p></div>)}
   </div>
-  <div class="pkall rv" style="margin-top:30px"><h3>Included with every website we build</h3><ul>{build.all.map((x) => <li>{x}</li>)}</ul></div>
+  <div class="pkall rv" style="margin-top:30px"><h3>{build.allTitle}</h3><ul>{build.all.map((x) => <li>{x}</li>)}</ul></div>
   <p class="sub rv" style="margin-top:26px">Compare all <a href="/packages/">web design and SEO packages</a>, or read <a href="/blog/website-design-packages-malaysia/">which web design package fits your business</a>. Bigger website, online shop or bookings? <a href="/contact/">Get a quote</a>.</p>
 </div></section>
 
