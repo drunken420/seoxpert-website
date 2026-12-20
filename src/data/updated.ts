@@ -24,7 +24,7 @@ export const updated: Record<string, string> = {
   '/website-maintenance/': '2026-12-21',
   '/website-report-dashboard/': '2026-12-19',
   '/seo-tools/': '2026-12-19',
-  '/terms/': '2026-12-19',
+  '/terms/': '2026-12-21',
   '/blog/': '2026-11-26',
 };
 
