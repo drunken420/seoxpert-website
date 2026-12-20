@@ -43,6 +43,8 @@ const footLines: Record<string, string> = {
   '/terms/': `Terms for website design, XpertRank and XpertForesight from SEOXpert in ${site.country}.`,
   '/refunds/': `Refunds and cancelling for website design, XpertRank and XpertForesight from SEOXpert in ${site.country}.`,
   '/privasi/': `Cara SEOXpert, syarikat reka bentuk laman web di ${site.country}, menggunakan data peribadi anda.`,
+  '/blog/website-hacked-what-to-do-malaysia/': `A plain guide to what to do when your website is hacked in ${site.country}.`,
+  '/blog/register-domain-name-malaysia/': `A plain guide to registering a domain name in ${site.country}.`,
   '/blog/google-business-profile-malaysia/': `A plain guide to creating a Google Business Profile in ${site.country}.`,
   '/blog/ecommerce-website-malaysia/': `A plain guide to ecommerce website design in ${site.country}.`,
   '/blog/keyword-research-seo-malaysia/': `A plain guide to keyword research for SEO in ${site.country}.`,
@@ -171,8 +173,8 @@ window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(argu
   }
   function paint() {
     d.documentElement.setAttribute('data-cur', c);
-    // packages.js draws the price cards and plan picker itself (yearly prices, websites built elsewhere)
-    [].forEach.call(d.querySelectorAll('span[data-rm][data-usd]'), function (el) { if (el.hasAttribute('data-rm-y') || el.hasAttribute('data-rm-o') || el.closest('[data-pk],#planpicker')) return; el.textContent = el.getAttribute(c === 'USD' ? 'data-usd' : 'data-rm'); });
+    // packages.js draws the price cards and plan picker itself (monthly and yearly prices)
+    [].forEach.call(d.querySelectorAll('span[data-rm][data-usd]'), function (el) { if (el.hasAttribute('data-rm-y') || el.closest('[data-pk],#planpicker')) return; el.textContent = el.getAttribute(c === 'USD' ? 'data-usd' : 'data-rm'); });
     [].forEach.call(d.querySelectorAll('[data-cur-switch] button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-c') === c)); });
   }
   window.__sxCur = c;

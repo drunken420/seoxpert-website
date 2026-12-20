@@ -35,12 +35,14 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   .u{position:absolute;left:64px;bottom:30px;font:500 19px I;color:#786c88}
   .p{position:absolute;border-radius:0 100% 0 0;background:#b06cff;opacity:.8}
   </style>`;
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-  for (const it of list) {
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH }); const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+  const requested = process.argv.slice(2);
+  const selected = requested.length ? list.filter(it => requested.includes(it.file)) : list;
+  for (const it of selected) {
     const few = it.items.length <= 4 && it.title.length <= 38;
     const html = css + `<body class="${few ? 'few' : ''}"><div class="top">${icon}<b>SEOXpert</b><span class="k">${esc(it.kicker)}</span></div><h1>${esc(it.title)}</h1>
     <div class="g ${few ? 'few' : ''}">${it.items.map((t, i) => `<div><i>${String(i + 1).padStart(2, '0')}</i>${esc(t)}</div>`).join('')}</div>
-    <span class="u">seoxpert.my</span><span class="p" style="right:38px;bottom:34px;width:40px;height:40px;rotate:290deg"></span><span class="p" style="right:96px;bottom:26px;width:20px;height:20px;rotate:20deg;background:#7b18c1"></span>`;
+    ${it.note ? `<p style="font:500 22px/1.4 I;margin:24px 0">${esc(it.note)}</p>` : ''}<span class="u">seoxpert.my</span><span class="p" style="right:38px;bottom:34px;width:40px;height:40px;rotate:290deg"></span><span class="p" style="right:96px;bottom:26px;width:20px;height:20px;rotate:20deg;background:#7b18c1"></span>`;
     await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(120);
     const over = await p.evaluate(() => document.body.scrollHeight > 630 || [...document.querySelectorAll('.g div')].some((d) => d.getBoundingClientRect().bottom > 590));
     if (over) console.log('TOO TALL', it.file);
@@ -50,5 +52,5 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     await sharp(png).resize(900).webp({ quality: 80 }).toFile(`public/img/${it.file}-900.webp`);
     await sharp(png).jpeg({ quality: 84, mozjpeg: true }).toFile(`public/img/${it.file}.jpg`);
   }
-  await b.close(); console.log(list.length, 'pictures written to public/img');
+  await b.close(); console.log(selected.length, 'pictures written to public/img');
 })();
