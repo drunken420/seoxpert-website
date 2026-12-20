@@ -17,7 +17,7 @@ import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/legal.css';
 import { site } from '../config';
-import { build, care, trial, terms, buyer, offer, offerOn, rankLaunch, foresight, yearly, fixDays } from '../data/packages';
+import { build, care, trial, passCredit, terms, buyer, offer, offerOn, rankLaunch, foresight, yearly, fixDays } from '../data/packages';
 
 const mail = `mailto:${site.email}`;
 // ONE place for the names a copy of this page must swap (BuySERP will copy it, W-88 2026-11-30): the business, its website
@@ -52,9 +52,9 @@ const toc = [
     <h2 id="what">What do we sell?</h2>
     <ul>
       <li><b>XpertForge</b> website builds ({names(build.tiers)}): your website designed and built for Google and AI search.</li>
-      <li><b>XpertRank</b> ({names(care.tiers)}): our monthly expert SEO service, with your XpertInsight dashboard and the monthly XpertRecap PDF, for websites we build and websites built elsewhere.</li>
-      <li>The <b>{trial.name}</b>: {trial.days} days of XpertRank.</li>
-      <li><b>XpertForesight</b>: our own SEO research tool, sold on its own and not part of XpertRank. It is new and in early access, so it keeps changing.</li>
+      <li><b>XpertRank</b> ({names(care.tiers)}): our monthly expert SEO service, with your XpertInsight dashboard and the monthly XpertRecap PDF, for websites and landing pages we build.</li>
+      <li>The <b>{trial.name}</b>: dashboard access for one website for {trial.duration}.</li>
+      <li><b>XpertForesight</b>: our own SEO research tool, available on BuySERP. If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment. It is new and in early access, so it keeps changing.</li>
       <li><b>XpertInsight on its own</b>: our live website report dashboard, for websites without an XpertRank plan (it comes free with every XpertRank plan).</li>
     </ul>
     <p>What each package includes is on our <a href="/packages/">packages page</a>, the <a href="/website-maintenance/">XpertRank page</a> and the <a href="/seo-tools/">XpertForesight page</a>. Bigger websites, online shops, bookings and web apps are quoted on their scope.</p>
@@ -63,13 +63,13 @@ const toc = [
     <p>Prices are in Malaysian ringgit (RM). Outside Malaysia, the website can show US dollar (US$) prices instead, and you can switch between them. You pay the price and currency shown on the secure payment page.</p>
 
     <h2 id="pay">How do I pay?</h2>
-    <p>Online payments go through our payment provider's secure payment page: on {web} for website builds, XpertRank and the {trial.name}, on {host(fsJoin)} for XpertForesight, and on {host(insightUrl)} for XpertInsight on its own, plan changes and billing. On {web} you pay by card, or by another payment method shown on that page. You get your receipt by email once your payment is confirmed (an online banking payment can take a little longer to confirm). Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Promotion codes work for the {trial.name} and XpertRank on {web}, and on the XpertForesight and XpertInsight checkouts, never for website builds. If the same email address has a paid XpertInsight plan, on its own or inside a paid XpertRank plan (not a trial or a free test), XpertForesight has a discount for XpertInsight clients. On the public XpertForesight sign-up page, that discount starts from your next payment, and you can still use an eligible promotion code on your first payment. If you already have an XpertForesight account and start a subscription from Your plan while signed in, the discount applies from your first payment, unless the credit for a paid Trial comes off that payment first. When you change plans inside XpertForesight, no promotion code box shows if your Trial credit or that discount already applies. To start a paid plan after a Trial, use Your plan: in your XpertInsight dashboard for XpertRank, or inside XpertForesight for XpertForesight. If you move to a bigger plan inside XpertInsight or XpertForesight, the difference for the rest of your current period is charged straight away to your saved payment method.</p>
+    <p>Online payments go through our payment provider's secure payment page: on {web} for website and landing page builds and the {trial.name}, on {host(fsJoin)} for XpertForesight, and on {host(insightUrl)} for XpertInsight on its own, plan changes and billing. On {web} you pay by card, or by another payment method shown on that page. You get your receipt by email once your payment is confirmed (an online banking payment can take a little longer to confirm). Website builds are paid in full before we start: {terms.build} XpertRank for websites we build starts after launch, through a payment link from our team. Website builds and the {trial.name} are full price. Eligible promotion codes work on the XpertInsight and XpertForesight plan sign-up pages. If we built your website or landing page, you get 20% off XpertForesight for that website from your second subscription payment. Use that website's dashboard login email when you sign up or start a subscription from Your plan. On your first subscription payment, you can use either your paid XpertForesight Trial credit or one eligible promotion code. When you change plans inside XpertForesight, no promotion code box shows if your Trial credit or that discount already applies. To start a paid plan after a Trial, use Your plan: in your XpertInsight dashboard for XpertInsight, or inside XpertForesight for XpertForesight. If you move to a bigger plan inside XpertInsight or XpertForesight, the difference for the rest of your current period is charged straight away to your saved payment method.</p>
 
     <h2 id="builds">What happens with a website build?</h2>
     <ul>
       <li><b>Time:</b> {buyer.times}, {buyer.from}. These are usual times, not a promise. {buyer.bigger}</li>
       <li><b>Revision rounds:</b> {buyer.rounds}. {buyer.revision}</li>
-      <li><b>After launch:</b> if anything needs fixing in the first {fixDays} days, we fix it for free.</li>
+      <li><b>After launch:</b> the landing page includes 7 days of fixes. Starter, Business and Growth include {fixDays} days.</li>
       <li><b>Domain:</b> {buyer.domain}</li>
       <li><b>Hosting:</b> {buyer.hosting} Without a paid XpertRank plan, after any included hosting ends, we hand over your website and guide you through the move to the hosting of your choice, at your own cost.</li>
       <li><b>Changes:</b> With XpertRank, our team makes the changes for you. Without XpertRank, changes are made by you or by a developer you choose.</li>
@@ -77,34 +77,34 @@ const toc = [
     </ul>
 
     <h2 id="xpertrank">How does XpertRank work?</h2>
-    <p>Monthly and yearly XpertRank plans renew automatically until you cancel. Pay yearly for 12 months at the price of {yearly.pay}. Websites built elsewhere pay their own price, with no free hosting, no launch price and no money-back promise.</p>
-    <p>The {trial.name} is different: {terms.trial} Choose a paid XpertRank plan from Your plan in your XpertInsight dashboard after your trial, and the trial price comes off your first subscription payment, monthly or yearly.</p>
+    <p>Monthly and yearly XpertRank plans renew automatically until you cancel. Pay yearly for 12 months at the price of {yearly.pay}.</p>
+    <p>{trial.short} {passCredit}</p>
 
     <h2 id="xpertforesight">How does XpertForesight work?</h2>
     <p>Monthly and yearly XpertForesight plans also renew until you cancel. The {foresight.trial.name}: {terms.fsTrial} You sign up and pay at <a href={fsJoin} rel="noopener">{host(fsJoin)}{new URL(fsJoin).pathname}</a>. XpertForesight has no money-back promise.</p>
 
     <h2 id="xpertinsight">What if I buy XpertInsight on its own?</h2>
-    <p>XpertInsight comes free with every XpertRank plan. Bought on its own at <a href={insightJoin} rel="noopener">{host(insightJoin)}{new URL(insightJoin).pathname}</a>, it is a subscription: it renews every month, or every year if you pay yearly, until you cancel. It has no money-back promise.</p>
+    <p>XpertInsight comes free with every XpertRank plan. You can also find it on <a href="https://buyserp.com">BuySERP</a>. Bought on its own at <a href={insightJoin} rel="noopener">{host(insightJoin)}{new URL(insightJoin).pathname}</a>, it is a subscription: it renews every month, or every year if you pay yearly, until you cancel. It has no money-back promise.</p>
 
     <h2 id="cancel">How do I cancel?</h2>
     <ul>
       <li><b>XpertRank:</b> {terms.cancel} If our team set up your plan with a payment link, you can also cancel by emailing <a href={mail}>{site.email}</a>.</li>
       <li><b>XpertInsight on its own:</b> cancel any time from Your plan in your XpertInsight dashboard. Your plan stays on until the end of the time you paid for.</li>
       <li><b>XpertForesight:</b> {terms.fsCancel}</li>
-      <li>Website builds and both Trials are one payment, so there is nothing to cancel.</li>
+      <li>Website builds and the pass and the XpertForesight Trial are one payment, so there is nothing to cancel.</li>
     </ul>
     <p>Need help? Email <a href={mail}>{site.email}</a>. See also our <a href="/refunds/">refund policy</a>.</p>
 
     <h2 id="refunds">Can I get a refund?</h2>
     <p>Our <a href="/refunds/">refund policy</a> puts all of this in one place, with how long a refund takes.</p>
-    <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. Websites built elsewhere and the {trial.name} are not covered. To claim it, email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks.</p>
+    <p><b>Our money-back promise:</b> If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full. It covers every paid XpertRank plan on websites we build. The {trial.name} is outside this promise. To claim it, email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks.</p>
     <p><b>Website builds:</b> no refunds, except where the law requires one.</p>
     <p><b>Subscriptions (XpertRank, XpertForesight and XpertInsight on its own):</b> no refund for time already paid, except the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for.</p>
     <p><b>Trials:</b> the {trial.name} and the {foresight.trial.name} are not refunded.</p>
     <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank. We answer payment and refund questions within 7 working days.</p>
 
     {on && <h2 id="offer">What are the launch offer terms?</h2>}
-    {on && <p>For websites ordered by {offer.endsText}: {offer.text} The offer is only for websites we build, never websites built elsewhere and never the Trial. {offer.months}{rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.</p>}
+    {on && <p>For websites ordered by {offer.endsText}: {offer.text} The offer is only for websites we build, never websites built elsewhere or dashboard passes. {offer.months}{rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.</p>}
 
     <h2 id="rankings">Do you guarantee rankings?</h2>
     <p>No. Nobody controls Google or AI search, so we never promise rankings, page 1 or that an AI tool will name your business. The only promise is the money-back promise above, in those exact words.</p>
