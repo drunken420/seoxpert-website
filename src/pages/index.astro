@@ -1,4 +1,5 @@
 ---
+import BastionPiece from '../components/BastionPiece.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 import top from '../fragments/home-top.html?raw';
@@ -29,6 +30,7 @@ const buildTimes = `${t1.name.replace(/^XpertForge /, '')} usually takes ${t1.ti
   <Suite compact tint>
     <p class="stafter rv">One price to build your website, with copywriting and keyword research included. {buildTimes}, from the day we have your details. <a class="more" href="/packages/">Compare packages and build your plan</a> <a class="more" href="/blog/website-design-packages-malaysia/">Which web design package fits?</a></p>
   </Suite>
+  <BastionPiece band />
   <Secure compact />
   <Fragment set:html={fillPrices(lower.slice(cut), true)} />
   <Cta />
