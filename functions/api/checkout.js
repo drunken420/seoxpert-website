@@ -117,6 +117,8 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
   const session = {
     mode: it.mode,
+    // The dashboard checks the pass payment against the exact currency and amount quoted here.
+    adaptive_pricing: it.kind === 'trial' ? { enabled: 'false' } : undefined,
     expires_at: it.expiresAt,
     line_items: { 0: { quantity: 1, price_data: { currency: it.currency.toLowerCase(), unit_amount: it.amount, product: it.pid } } },
     success_url: `${origin}/paid/?item=${encodeURIComponent(meta.item)}&kind=${it.kind}&session_id={CHECKOUT_SESSION_ID}`,
