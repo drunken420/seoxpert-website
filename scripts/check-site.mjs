@@ -17,7 +17,11 @@ const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (busine
 const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check it\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemaknya\b/i];
 // Suhen 2026-12-15: "10 clients change everywhere": the XpertRank launch price is for the first 10 XpertRank clients (was 20).
 const launchSeats = [/\b(first|those) (20|twenty) (XpertRank )?(clients|places|spots|seats)\b/i, /\b20th XpertRank client\b/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats];
+// 2026-12-14 (GPT review of the domain guide): a domain is registered to you for a set period, not owned (MYNIC Registrant Agreement clause 3.2).
+// Also catches a broken text split (e.g. buyer.domain.split(...)[1]) that would print "undefined" on a page.
+// The retired phrases only (GPT review 2026-12-14: "you own it" about content or code is fine).
+const domainWords = [/\bdomain name[^.?!]*?: you pay for it and you own it\b/i, /\bdomain name\. You pay for it and you own it\b/i, /\byou own (?:the|your) domain(?: name)?(?:[.,;:!?)'"’”]|$)/i, /\bdomain names? (?:are|is) yours\b/i, /\bdomain name \(it stays yours\)/i, /\bundefined\b/];
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats, ...domainWords];
 const productClaims = [
   /I already have a website/i,
   /\b(?:XpertInsight[^.!?]{0,100}?\b(?:is not|isn['’]t)|It (?:is not|isn['’]t)) sold on its own/i,
