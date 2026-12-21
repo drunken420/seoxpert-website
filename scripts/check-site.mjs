@@ -15,6 +15,9 @@ const { editPromises } = await import('./edit-promises.mjs');
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 // Suhen 2026-12-15: "dont say This is not legal advice. A lawyer can check it. thats not a profesional website": no legal-advice hedges on any page (English or Malay).
 const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check it\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemaknya\b/i];
+// Suhen 2026-12-15 (card, "Yes, everywhere (Recommended)"): XpertInsight's join link is the short https://insight.seoxpert.my/join,
+// never the old /join/insight/ path (links and visible text). XpertForesight's own join links (foresight.seoxpert.my/join) stay as they are.
+const oldInsightJoin = /(?<![a-z0-9.-])insight\.seoxpert\.my\/join\/insight(?![a-z0-9-])/i;
 // Suhen 2026-12-15: "10 clients change everywhere": the XpertRank launch price is for the first 10 XpertRank clients (was 20).
 const launchSeats = [/\b(first|those) (20|twenty) (XpertRank )?(clients|places|spots|seats)\b/i, /\b20th XpertRank client\b/i];
 // 2026-12-14 (GPT review of the domain guide): a domain is registered to you for a set period, not owned (MYNIC Registrant Agreement clause 3.2).
@@ -373,6 +376,7 @@ for (const p of pages) {
   }
   for (const problem of htmlPhoneProblems(html)) fail(p, problem);
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
+  if (oldInsightJoin.test(html)) fail(p, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join');
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   if (title.length < 20 || title.length > 65) fail(p, `title is ${title.length} characters (want 20 to 65)`);
@@ -413,6 +417,15 @@ for (const f of ['llms.txt', 'chat.json']) {
   const values = f === 'chat.json' ? jsonPhoneValues(contents) : [decodeHTML(contents)];
   checkProductClaims(f, values.join("\n"));
   for (const problem of scanPhoneNumbers(values)) fail(f, problem);
+}
+for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p) && oldInsightJoin.test(fs.readFileSync(p, 'utf8'))) fail(f, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join'); }
+// Source too (GPT review of #91): the full old URL with or without the slash, or the XpertInsight address + 'join/insight'.
+const oldInsightJoinBuilt = /(?<![a-z0-9_$])insight(?:Url|Base)?\s*\+\s*['"`]\/?join\/insight(?![a-z0-9-])/i;
+for (const f of ['src', 'functions', path.join('public', 'js')]) for (const file of fs.readdirSync(f, { recursive: true })) {
+  const full = path.join(f, String(file));
+  if (!fs.statSync(full).isFile() || !/\.(astro|ts|js|mjs|json|md)$/.test(full)) continue;
+  const src = fs.readFileSync(full, 'utf8');
+  if (oldInsightJoin.test(src) || oldInsightJoinBuilt.test(src)) fail(full, 'uses or builds the old XpertInsight join path /join/insight/; use https://insight.seoxpert.my/join');
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
