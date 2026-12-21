@@ -76,6 +76,8 @@ export const buyerHosting = (at?: Date) => offerOn(at)
   ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
   : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.';
 
+const domainBuy = 'Prices differ by name and ending, so we guide you to buy it in your own name, or we can buy it for you and transfer it to you.';
+
 export const buyer = {
   /** "Starter usually takes 1 to 2 weeks, Business 1 to 2 weeks and Growth 2 to 4 weeks" (Suhen 2026-11-30) */
   times: `${shortName(bStarter)} usually takes ${bStarter.time}, ${shortName(bBusiness)} ${bBusiness.time} and ${shortName(bGrowth)} ${bGrowth.time}`,
@@ -83,7 +85,10 @@ export const buyer = {
   revision: 'Each revision round usually takes 2 to 3 working days once we have your feedback.',
   rounds: `${roundsOf(bStarter)} with ${shortName(bStarter)}, ${roundsOf(bBusiness)} with ${shortName(bBusiness)} and Growth`,
   bigger: 'For bigger websites, online shops, bookings and web apps, we agree the plan and the dates with you before we start.',
-  domain: 'The domain name (your website address) is not included: you pay for it and you own it. Prices differ by name and ending, so we guide you to buy it in your own name, or we can buy it for you and transfer it to you.',
+  // 2026-12-14: no "you own it". MYNIC Registrant Agreement clause 3.2 gives the registrant a right to use the name for a set period, not ownership (https://www.mynic.my/my-registrant-agreement).
+  domain: `The domain name (your website address) is not included: you pay for it, and it is registered in your name, so you keep it for as long as you renew it. ${domainBuy}`,
+  /** Just the "how to buy it" sentence, for places that already say the domain is not included (the FAQ). */
+  domainBuy,
   hosting: buyerHosting(),
   // Suhen 2026-11-30 (GPT-6.2 review): the hand-over comes AFTER any free hosting included with the website ends, never the day XpertRank stops.
   handover: 'Without a paid XpertRank plan, we hand your website over when any free hosting included with it ends, and guide you through the move to the hosting of your choice. The new hosting is at your own cost.',
@@ -92,7 +97,7 @@ export const buyer = {
   /** "14 days of free fixes after launch" (Suhen 2026-11-20, was 30 days) */
   fixes: `${fixDays} days of free fixes after launch`,
   edits: 'With XpertRank, our team makes the changes for you. Without XpertRank, changes are made by you or by a developer you choose.',
-  owner: 'Your content, your data and your domain name are yours. If you stop working with us, we hand over your website or web app so you can host it wherever you like.',
+  owner: 'Your content and your data are yours, and your domain name stays registered in your name. If you stop working with us, we hand over your website or web app so you can host it wherever you like.',
   /** What happens after paying for a website build, in order (the /packages/ list, /paid/ and the FAQ). */
   steps: [] as { t: string; d: string }[],
 };

@@ -1,4 +1,5 @@
 ---
+import BastionPiece from '../components/BastionPiece.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
@@ -72,6 +73,7 @@ const pf = pageFaq(['How does a website project start?', 'How long does a websit
   <Work />
 </div></section>
 <Suite here="forge" title="What comes after your new website?" eyebrow="Build it, then grow it" intro="XpertForge builds your website. After launch, XpertRank, our expert SEO service, keeps growing it on Google and AI search, and XpertInsight shows you the results live. Would rather do your own SEO? That is XpertForesight." />
+<BastionPiece />
 <Glance page="website-design" guides={['website-design-packages-malaysia', 'website-design-price-malaysia', 'website-design-kuala-lumpur-selangor']} />
 <PageFaq title="Website design questions, answered." items={pf.items} tint />
 <Related skip="/website-design/" />

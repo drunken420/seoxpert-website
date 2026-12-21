@@ -210,6 +210,8 @@ test('builds can still retry a rejected product with inline pricing', async (t) 
   assert.equal(body.has('line_items[0][price_data][product]'), false);
   assert.ok(body.get('line_items[0][price_data][product_data][name]'));
   assert.equal(body.get('line_items[0][price_data][unit_amount]'), String(checkoutItem('landing', 'RM').amount));
+  // Builds keep the Dashboard currency setting; only the pass turns Adaptive Pricing off.
+  for (const call of f.calls) assert.equal(call.body.has('adaptive_pricing[enabled]'), false);
 });
 
 for (const cur of ['RM', 'USD']) {
@@ -222,6 +224,7 @@ for (const cur of ['RM', 'USD']) {
     assert.equal(body.get('line_items[0][price_data][product]'), expected.product);
     assert.equal(body.get('line_items[0][price_data][unit_amount]'), cur === 'USD' ? '500' : '2500');
     assert.equal(body.get('line_items[0][price_data][currency]'), cur === 'USD' ? 'usd' : 'myr');
+    assert.equal(body.get('adaptive_pricing[enabled]'), 'false');
     for (const [key, value] of Object.entries(expected)) {
       assert.equal(body.get('metadata[' + key + ']'), value);
       assert.equal(body.get('payment_intent_data[metadata][' + key + ']'), value);

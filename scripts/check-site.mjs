@@ -15,9 +15,16 @@ const { editPromises } = await import('./edit-promises.mjs');
 const exampleWords = [/\bmade[- ]up\b/i, /\bfictional\b/i, /\bnot a real (business|bakery|company|client|website)\b/i, /\bnot real (websites?|data|business(es)?|compan(y|ies)|clients?)\b/i];
 // Suhen 2026-12-15: "dont say This is not legal advice. A lawyer can check it. thats not a profesional website": no legal-advice hedges on any page (English or Malay).
 const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check it\b/i, /\bget proper advice for your own case\b/i, /\bbukan nasihat undang-undang\b/i, /\bpeguam boleh menyemaknya\b/i];
+// Suhen 2026-12-15 (card, "Yes, everywhere (Recommended)"): XpertInsight's join link is the short https://insight.seoxpert.my/join,
+// never the old /join/insight/ path (links and visible text). XpertForesight's own join links (foresight.seoxpert.my/join) stay as they are.
+const oldInsightJoin = /(?<![a-z0-9.-])insight\.seoxpert\.my\/join\/insight(?![a-z0-9-])/i;
 // Suhen 2026-12-15: "10 clients change everywhere": the XpertRank launch price is for the first 10 XpertRank clients (was 20).
 const launchSeats = [/\b(first|those) (20|twenty) (XpertRank )?(clients|places|spots|seats)\b/i, /\b20th XpertRank client\b/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats];
+// 2026-12-14 (GPT review of the domain guide): a domain is registered to you for a set period, not owned (MYNIC Registrant Agreement clause 3.2).
+// Also catches a broken text split (e.g. buyer.domain.split(...)[1]) that would print "undefined" on a page.
+// The retired phrases only (GPT review 2026-12-14: "you own it" about content or code is fine).
+const domainWords = [/\bdomain name[^.?!]*?: you pay for it and you own it\b/i, /\bdomain name\. You pay for it and you own it\b/i, /\byou own (?:the|your) domain(?: name)?(?:[.,;:!?)'"’”]|$)/i, /\bdomain names? (?:are|is) yours\b/i, /\bdomain name \(it stays yours\)/i, /\bundefined\b/];
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats, ...domainWords];
 const productClaims = [
   /I already have a website/i,
   /\b(?:XpertInsight[^.!?]{0,100}?\b(?:is not|isn['’]t)|It (?:is not|isn['’]t)) sold on its own/i,
@@ -278,9 +285,90 @@ function htmlPhoneProblems(html) {
     if (Boolean(scanPhoneNumbers(values).length) !== rejected) fail('phone guard fixtures', label + ' should ' + (rejected ? 'fail' : 'pass'));
   }
 }
+// Read the words a visitor sees, including phrases split across inline tags.
+const bastionWording = [
+  /\bunhackable\b/i, /\b100\s*%\s*secure\b/i,
+  /\b(?:guaranteed(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+(?:security|secure|safety|safe|protection|protected)|(?:security|secure|safety|safe|protection|protected)(?:[\s,:\u2013\u2014-]+\w+){0,2}[\s,:\u2013\u2014-]+guaranteed)\b/i,
+  /\bmilitary[-\u2010-\u2014\s]grade\b/i,
+  /\bno one else does this\b/i,
+];
+const scopedBastionWording = [/\bcloaking\b/i, /\bguaranteed\b/i, /\bthe best\b/i, /\bencrypted\b/i, /\bencryption\b/i];
+// Marked sections can contain other elements of the same type. Match their closing tag.
+function* bastionSections(html) {
+  let name, start, depth = 0;
+  for (const tag of html.matchAll(htmlTags)) {
+    const [, , , , closing, element, attrs] = tag;
+    if (!element) continue;
+    if (!depth && !closing && [...attrs.matchAll(attribute)].some(([, key]) => key === 'data-xb')) {
+      name = element;
+      start = tag.index;
+      depth = 1;
+    } else if (depth && element === name) {
+      depth += closing ? -1 : 1;
+      if (!depth) yield html.slice(start, tag.index + tag[0].length);
+    }
+  }
+}
+function bastionCopy(html) {
+  const visible = decodeHTML(html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<\/?(?:div|p|li|h[1-6]|br|section|article)\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
+  const copy = [visible];
+  for (const tag of html.matchAll(htmlTags)) {
+    const [, rawTag, rawAttrs, body, closing, name, tagAttrs] = tag;
+    if (closing || (!rawTag && !name)) continue;
+    const attrs = Object.fromEntries([...((rawAttrs ?? tagAttrs).matchAll(attribute))].map(([, key, a, b, c]) =>
+      [key.toLowerCase(), decodeHTMLAttribute(a ?? b ?? c ?? '')]));
+    copy.push(attrs.alt, attrs.title, attrs['aria-label']);
+    if (name === 'meta' && !/^https?:/i.test(attrs.content)) copy.push(attrs.content);
+    if (rawTag === 'script' && attrs.type === 'application/ld+json') {
+      JSON.parse(body, (key, value) => {
+        if (typeof value === 'string' && !/^https?:/i.test(value)) copy.push(value);
+        return value;
+      });
+    }
+  }
+  return copy.filter(Boolean).join('\n').replace(/[^\S\n]+/g, ' ');
+}
+function bastionProblems(file, html) {
+  const words = bastionCopy(html);
+  const onBastion = /(?:^|[\\/])website-security[\\/]/.test(String(file));
+  const scoped = onBastion ? words : [...bastionSections(html)].map(bastionCopy).join('\n');
+  const matches = (rules, text) => rules.map(rule => text.match(rule)?.[0]).filter(Boolean);
+  return [...matches(bastionWording, words), ...matches(scopedBastionWording, scoped),
+    ...matches([/XpertBastion\s*®|®\s*XpertBastion/i, /\bBastion\b/i], words)];
+}
+for (const [file, html, rejected] of [
+  ['index.html', '<section data-xb><section>This is the <b>best</b> protection</section></section>', true],
+  ['blog/guide/index.html', '<p>The best websites have one main job</p>', false],
+  ['index.html', '<section data-xb>Website security</section><p>Encryption</p>', false],
+  ['index.html', '<a data-xb>Encrypted</a>', true],
+  ['website-security/index.html', '<p>Encryption</p>', true],
+  ['website-security/index.html', '<p>Peace of mind, guaranteed.</p>', true],
+  ['index.html', '<p>XpertBastion&reg;</p>', true],
+  ['index.html', '<p>Bas<b>tion</b></p>', true],
+  ['blog/guide/index.html', '<section data-xb>XpertBastion</section><p>Avoid cloaking.</p>', false],
+  ['website-security/index.html', '<p>Cloaking</p>', true],
+  ['index.html', '<section data-xb><p>Cloaking</p></section>', true],
+  ['index.html', '<p>BASTION</p>', true],
+  ['index.html', '<a class="Bastion" href="/Bastion.js">XpertBastion™</a>', false],
+]) {
+  if (!!bastionProblems(file, html).length !== rejected) fail(file, 'XpertBastion wording self-test: ' + html);
+}
+function checkBastion(file, html) {
+  for (const word of bastionProblems(file, html)) fail(file, 'banned XpertBastion wording: ' + word);
+  const menus = [
+    ['Services menu', html.match(/<div\b[^>]*id="mdrop"[^>]*>([\s\S]*?)<div class="mfoot"/)?.[1]],
+    ['phone menu', html.match(/<nav\b[^>]*id="mmenu"[^>]*>([\s\S]*?)<\/nav>/)?.[1]],
+    ['footer', html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]],
+  ];
+  for (const [name, markup] of menus) {
+    if (!/<a\b[^>]*\shref="\/website-security\/"/.test(markup || '')) fail(file, 'missing XpertBastion link in ' + name);
+  }
+}
 for (const p of pages) {
   const html = fs.readFileSync(p, 'utf8');
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  checkBastion(p, html);
   checkProductClaims(p, text);
   for (const [, price] of html.matchAll(/\bdata-(?:rm|usd)(?:-[\w-]+)?="([^"]+)"/g)) checkProductClaims(p, price);
   for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -288,6 +376,7 @@ for (const p of pages) {
   }
   for (const problem of htmlPhoneProblems(html)) fail(p, problem);
   for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
+  if (oldInsightJoin.test(html)) fail(p, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join');
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   if (title.length < 20 || title.length > 65) fail(p, `title is ${title.length} characters (want 20 to 65)`);
@@ -328,6 +417,15 @@ for (const f of ['llms.txt', 'chat.json']) {
   const values = f === 'chat.json' ? jsonPhoneValues(contents) : [decodeHTML(contents)];
   checkProductClaims(f, values.join("\n"));
   for (const problem of scanPhoneNumbers(values)) fail(f, problem);
+}
+for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p) && oldInsightJoin.test(fs.readFileSync(p, 'utf8'))) fail(f, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join'); }
+// Source too (GPT review of #91): the full old URL with or without the slash, or the XpertInsight address + 'join/insight'.
+const oldInsightJoinBuilt = /(?<![a-z0-9_$])insight(?:Url|Base)?\s*\+\s*['"`]\/?join\/insight(?![a-z0-9-])/i;
+for (const f of ['src', 'functions', path.join('public', 'js')]) for (const file of fs.readdirSync(f, { recursive: true })) {
+  const full = path.join(f, String(file));
+  if (!fs.statSync(full).isFile() || !/\.(astro|ts|js|mjs|json|md)$/.test(full)) continue;
+  const src = fs.readFileSync(full, 'utf8');
+  if (oldInsightJoin.test(src) || oldInsightJoinBuilt.test(src)) fail(full, 'uses or builds the old XpertInsight join path /join/insight/; use https://insight.seoxpert.my/join');
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
