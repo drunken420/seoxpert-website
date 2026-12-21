@@ -26,7 +26,7 @@ const launchSeats = [/\b(first|those) (20|twenty) (XpertRank )?(clients|places|s
 const domainWords = [/\bdomain name[^.?!]*?: you pay for it and you own it\b/i, /\bdomain name\. You pay for it and you own it\b/i, /\byou own (?:the|your) domain(?: name)?(?:[.,;:!?)'"’”]|$)/i, /\bdomain names? (?:are|is) yours\b/i, /\bdomain name \(it stays yours\)/i, /\bundefined\b/];
 // Suhen 2026-12-21 (card "After first paid month (Recommended)"): the money-back claim window counts from the first PAID month of XpertRank, so free launch months never eat it.
 const oldClaimStart = [/within 14 days after your first month ends/i];
-const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats, ...domainWords];
+const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats, ...domainWords, ...oldClaimStart];
 const productClaims = [
   /I already have a website/i,
   /\b(?:XpertInsight[^.!?]{0,100}?\b(?:is not|isn['’]t)|It (?:is not|isn['’]t)) sold on its own/i,
