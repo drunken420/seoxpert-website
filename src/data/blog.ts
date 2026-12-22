@@ -106,10 +106,10 @@ export const posts: Post[] = [
 <p>You can test a page with PageSpeed Insights, one of the Google tools that reports Core Web Vitals. Small images, few scripts and no pop-ups all help.</p>` },
       { id: 'tracking', h: 'How do you track leads from a landing page?', html: `<p>Without tracking, you cannot tell which ad, post or change brings enquiries. Google Ads conversion tracking lets you choose what you count as valuable, "like a purchase, sign-up, or phone call", and shows which keywords, ads and campaigns lead to it.</p>
 <ol><li><b>Decide what counts as a lead:</b> a form sent, a WhatsApp message received or a call about your offer. Track WhatsApp and phone button taps separately, as signs of interest.</li>
-<li><b>Measure it in Google Analytics.</b> Google says to "create or identify an event that measures the important user interaction and then mark the event as a key event".</li>
+<li><b>Measure form leads in Google Analytics.</b> Google says to "create or identify an event that measures the important user interaction and then mark the event as a key event". A successful form submission fits this well.</li>
 <li><b>Use it in Google Ads.</b> Only events marked as key events in Google Analytics can be imported into Google Ads as conversions.</li>
 <li><b>Allow time.</b> Google says a new key event can take up to 24 hours to show in standard reports.</li>
-<li><b>Count the real enquiries too.</b> Note how many chats, calls and forms each week turn into customers.</li></ol>
+<li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
       { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
@@ -125,7 +125,7 @@ export const posts: Post[] = [
       { q: 'Is a WhatsApp button or a form better for leads?', a: 'It depends on your business. A form collects the same details from everyone, while a WhatsApp button suits quick questions and bookings. Offer both if your team can answer both.' },
       { q: 'How many fields should a lead form have?', a: 'Ask only for what you need to reply, often a name, a phone number and one detail such as your area. Label every field clearly.' },
       { q: 'Do I need Google Ads for a landing page?', a: 'No. You can share the page in a social media post, an email or a QR code on a flyer. Google Ads is one way to bring visitors to it.' },
-      { q: 'How do I know if my landing page is working?', a: 'Track each enquiry as a key event in Google Analytics or a conversion in Google Ads, then compare it with the real chats, calls and forms you receive.' },
+      { q: 'How do I know if my landing page is working?', a: 'Count successful forms, WhatsApp enquiries and calls about your offer, and compare them with how many visitors reached the page. Keep button taps separate.' },
       { q: 'Can a landing page rank on Google?', a: 'It can appear in Google results, but a single page focused on one offer usually has less content than a full website. Nobody can promise a ranking.' },
     ],
     cta: { pill: 'XpertForge', title: 'One focused page for your next campaign', href: '/packages/', label: 'See the Landing page package' },
@@ -216,7 +216,7 @@ export const posts: Post[] = [
       { q: 'Does Keyword Planner show searches for Malaysia?', a: 'Yes. Enter Malaysia as the location, or a region or city inside it, and the monthly searches follow that location.' },
       { q: 'What does competition mean in Keyword Planner?', a: 'It is about ads. Google defines it as the number of advertisers that showed on a keyword compared with all keywords on Google, shown as low, medium or high. It does not measure how hard it is to rank in the normal results.' },
       { q: 'Why does Keyword Planner show no results for my keyword?', a: 'Google says keywords with very low search volumes, or keywords in sensitive categories such as health or finance, may not be shown. Try a broader word or a related service.' },
-      { q: 'Is Keyword Planner good for SEO?', a: 'It is a useful start for ideas and search numbers from Google itself. Its columns include no SEO difficulty score and no list of who ranks, so check those on Google directly or in an SEO research tool.' },
+      { q: 'Is Keyword Planner good for SEO?', a: 'It is a useful start for ideas and search numbers from Google itself. Search the keyword on Google to see which pages rank. For an estimated SEO difficulty score, use an SEO research tool.' },
     ],
     cta: { pill: 'XpertForesight', title: 'Difficulty, page 1 and keyword gaps in one tool', href: '/seo-tools/', label: 'See XpertForesight' },
     related: ['keyword-research-seo-malaysia', 'seo-competitor-analysis', 'local-seo-malaysia'],
