@@ -58,6 +58,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Use one H1, 20–65 character titles and 70–170 character descriptions. Answer first, use question H2s and match schema to copy. Add pages to menu, footer, `Related.astro`, copy, `llms.txt.ts` and keyword `footLines`. Put redirects in `_redirects` and `_routes.json` exclusions (100 max). Redirect `/2025/*` to `/blog/`.
 - Keep "Build your website", "Grow it", Explore, FAQ, mobile Company (About and FAQ) and one fixed phone Contact button. Ban menu labels "Monthly care", "AI builder" and "Website building".
 - Date go-live edits in `src/data/updated.ts`. Sync schema/sitemap. Show "Updated <date>". Date case studies in copy.
+- 2026-12-22: Every guide has its own picture (Suhen: "we also need more images some looks smillar and the bar is clipping out of the frame"). Draw a new `art` scene in `BlogArt.astro` for each new guide, never reuse one, and keep it inside the canvas. Both are checked.
 - Match FAQ picks to exact wording. Use true, finished answers in schema (only Home's ten on Home). Update AI ranking facts. Add guides atop `blog.ts` with Malaysia terms and links to the four SEO pages.
 - Keep "At a glance" art except on legal pages. Rerun `make-pics.cjs` on text, title or heading changes. No prices in art. Compare builds in HTML.
 - Case studies need permission, real numbers and dates. SEOXpert uses all-country Search Console, never Google Malaysia or Analytics visitor totals. Label Rank Guard "Example" and refresh its still on edits.

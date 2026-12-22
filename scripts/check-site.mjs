@@ -98,6 +98,17 @@ for (const [question, required] of expectedAnswers) {
     fail('package guide', 'visible answer and FAQ schema must agree on package scope and price for ' + question);
   }
 }
+// Guide pictures (Suhen 2026-12-22: "some looks smillar"): on /blog/ every guide has a drawn picture of its own.
+{
+  const list = fs.readFileSync('dist/blog/index.html', 'utf8');
+  const art = [...list.matchAll(/<div class="?bpic[^>]*data-art="?([\w-]+)"?[^>]*>([\s\S]*?)<\/svg>/g)].map((m) => [m[1], (m[2].match(/<(path|rect|circle|ellipse|text)\b/g) || []).length]);
+  const guides = fs.readdirSync('dist/blog', { withFileTypes: true }).filter((d) => d.isDirectory()).length;
+  if (art.length !== guides) fail('blog', `${guides} guides but ${art.length} guide pictures`);
+  for (const [kind, shapes] of art) {
+    if (shapes < 5) fail('blog', `the guide picture "${kind}" is empty: draw it in src/components/BlogArt.astro`);
+    if (art.filter(([k]) => k === kind).length > 1) fail('blog', `two guides share the picture "${kind}": give each its own scene in src/components/BlogArt.astro`);
+  }
+}
 // Cloudflare Workers support only redirect 'follow' or 'manual'; the 'error' mode throws a TypeError at runtime
 // (it broke /api/paid-details and would break order emails, 3 Dec 2026). Never use it in functions/.
 for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
