@@ -57,7 +57,7 @@ export const posts: Post[] = [
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'pick', date: '2026-12-23',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'pick', date: '2026-12-22',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -137,7 +137,7 @@ export const posts: Post[] = [
   // Keyword Planner facts read on Google Ads Help (7337243, 6325025, 3022575), 22 Dec 2026. Do not say it shows "ranges" or is "free" until an official Google page says so.
   // XpertForesight facts come from the live /seo-tools/ page. No XpertForesight prices here on purpose.
   {
-    slug: 'google-keyword-planner-malaysia', tag: 'Keyword Planner', art: 'seo', date: '2026-12-23',
+    slug: 'google-keyword-planner-malaysia', tag: 'Keyword Planner', art: 'seo', date: '2026-12-22',
     h1: 'How to Use Google Keyword Planner for Keyword Research in Malaysia',
     title: 'Google Keyword Research Planner: How to Use It in Malaysia',
     description: 'How to use the Google keyword research planner in Malaysia: set up access, pick a location and language, read monthly searches and competition, and know its limits.',
@@ -620,7 +620,7 @@ export const posts: Post[] = [
     // Only these numbers may be quoted. The worked example shows them as checked on 19 November 2026.
     // XpertForesight facts come from the xpertinsight repo (src/foresight.js: Easy wins = difficulty under 30 and at least 100 searches).
     // No XpertForesight prices here on purpose: the /seo-tools/ page shows them. Never name other paid SEO tools or our data provider.
-    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'seo', date: '2026-11-19', updated: '2026-12-23',
+    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'seo', date: '2026-11-19', updated: '2026-12-22',
     h1: 'How to do keyword research for SEO in Malaysia',
     title: 'Keyword Research for SEO in Malaysia: A Step by Step Guide',
     description: 'How to do keyword research for SEO in Malaysia, step by step: seed words, search intent, searches and difficulty, local words, AI questions and the free tools to use.',
