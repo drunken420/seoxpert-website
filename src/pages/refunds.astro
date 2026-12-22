@@ -1,7 +1,7 @@
 ---
 // Refunds and cancellations (W-94, Suhen OK'd 2026-11-30: "One shared policy (recommended)"; added to the W-88 pull request).
 // No legal-advice hedge on the page (removed 2026-12-15, Suhen: "thats not a profesional website"). Live since 2026-11-30 (Suhen: "go live all five").
-// Money-back claim (Suhen 2026-11-30, "Email within 14 days (recommended)"): email within 14 days after the first month ends; we check
+// Money-back claim (Suhen 2026-11-30, "Email within 14 days (recommended)"; claim start Suhen 2026-12-21, "After first paid month (Recommended)"): email within 14 days after the first PAID month of XpertRank ends; we check
 // the keyword positions in the dashboard and ISSUE an eligible refund within 7 working days of receiving the claim, then the payment
 // method's own time (round 8, GPT-6.2 review). Keep the same words on /terms/ #refunds. The 20% discount (Suhen 2026-12-11, card: "Any site we built, even without a plan"):
 // only for the website itself when builtBy 'us' or an approved Owner site, matched to that website's dashboard login email; the
@@ -50,25 +50,25 @@ const toc = [
 
 <LegalBody toc={toc}>
     <h2 id="short-answer">The short answer</h2>
-    <p>Paid XpertRank plans on websites we build have a money-back promise for the first month. Trials and website builds are one payment and are not refunded, except where the law requires it. Subscriptions are not refunded for time already paid: when you cancel, your plan stays on until the end of the time you paid for. These rules apply to everything {biz} sells, on {web}, {host(insightUrl)} (XpertInsight) and {host(fsJoin)} (XpertForesight). Our <a href="/terms/">terms</a> have the full details.</p>
+    <p>Paid XpertRank plans on websites we build have a money-back promise for the first month. Trials and website builds are one payment and are not refunded. Subscriptions are not refunded for time already paid, unless our terms or your invoice say so. When you cancel, your plan stays on until the end of the time you paid for. These rules apply to everything {biz} sells, on {web}, {host(insightUrl)} (XpertInsight) and {host(fsJoin)} (XpertForesight). Our <a href="/terms/">terms</a> have the full details.</p>
 
     <h2 id="money-back">What is the money-back promise?</h2>
     <p><b>If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</b></p>
     <p>It covers every paid XpertRank plan ({names(care.tiers)}) on websites we build. The {trial.name} is outside this promise. Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p>
-    <p><b>How to claim it:</b> Email us at <a href={mail}>{site.email}</a> within 14 days after your first month ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks.</p>
+    <p><b>How to claim it:</b> Email us at <a href={mail}>{site.email}</a> within 14 days after your first paid month of XpertRank ends. We check your keyword positions in your dashboard and, if your claim is eligible, we issue the refund within 7 working days of receiving it. Once we issue it, the time it takes to reach you depends on how you paid: card, usually 5 to 10 working days; online banking (FPX), usually up to 14 days and sometimes up to 6 weeks.</p>
 
     <h2 id="trials">Can I get a refund on a Trial?</h2>
     <p>No. The {trial.name} and the {foresight.trial.name} are each one payment that never renews, and they are not refunded.</p>
     <ul>
       <li><b>{trial.name}:</b> {trial.short} {passCredit}</li>
-      <li><b>{foresight.trial.name}:</b> {terms.fsTrial} If you choose a paid plan from Your plan inside XpertForesight, the trial price comes off your first subscription payment, monthly or yearly.</li>
+      <li><b>{foresight.trial.name}:</b> {terms.fsTrial} If you choose a paid plan from Your plan inside XpertForesight, the price of your paid Trial comes off your first subscription payment, monthly or yearly.</li>
     </ul>
 
     <h2 id="builds">Can I get a refund on a website build?</h2>
-    <p>XpertForge website builds ({names(build.tiers)}) are paid in full before we start. {terms.build} There are no refunds on a website build, except where the law requires one.</p>
+    <p>XpertForge website builds ({names(build.tiers)}) are paid in full before we start. {terms.build} There are no refunds on a website build.</p>
 
     <h2 id="subscriptions">What if I cancel a subscription?</h2>
-    <p>Monthly and yearly plans for XpertRank, XpertForesight and stand-alone XpertInsight renew until you cancel. There is no refund for time already paid, except the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for, and nothing more is charged.</p>
+    <p>Monthly and yearly plans for XpertRank, XpertForesight and stand-alone XpertInsight renew until you cancel. There is no refund for time already paid, unless our terms or your invoice say so, such as the XpertRank money-back promise above. When you cancel, your plan stays on until the end of the time you paid for, and nothing more is charged.</p>
 
     <h2 id="cancel">How do I cancel?</h2>
     <ul>
