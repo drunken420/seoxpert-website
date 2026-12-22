@@ -980,6 +980,7 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 .pshort p{max-width:62em}
 .pshort b{font:600 13px/1 var(--f-m);color:#d9b8ff;letter-spacing:.04em;text-transform:uppercase}
 .pshort p{margin:10px 0 0;font-size:18.5px;line-height:1.55}
+.pshort+.sub{margin-top:18px}
 .pxgrid .cmptab td{text-align:center}
 .pxgrid .cmptab thead th:not(:first-child){text-align:center}
 .pxgrid .cmptab tbody th small{display:block;margin-top:5px;font:600 12px/1 var(--f-b);color:var(--mute)}

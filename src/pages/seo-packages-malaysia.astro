@@ -2,6 +2,7 @@
 // SEO packages in Malaysia. This page OWNS "seo packages malaysia", "seo package malaysia", "malaysia seo package",
 // "seo price malaysia" and "seo optimization packages" (one owner per keyword). /seo-services-malaysia/ owns "seo services",
 // "seo agency", "seo company" and "seo expert(s)": link there for those, never repeat its title start, H1 or H2s here.
+// Keyword tune (2026-12-22, Ubersuggest Malaysia 19 Dec): "seo price malaysia" 260 a month (difficulty 10) added to the title, description and a FAQ.
 // Keywords (Ubersuggest, Malaysia, 2026-11-16): seo package malaysia 140 a month (difficulty 12), seo price malaysia 140 (6),
 // seo package 70, seo optimization package 50. Search Console (Suhen's screenshots, 30 Nov 2026): "seo packages malaysia"
 // 83 impressions at position 53, "seo package malaysia" 27 at 67, "malaysia seo package" 11 at 72, "seo optimization packages" at 84.
@@ -46,10 +47,10 @@ const look: [string, string][] = [
   ['AI search as well as Google', 'People now ask ChatGPT, Gemini, Perplexity and Google\'s AI answers too. Every paid package checks those answers every month. See our <a href="/ai-seo-services-malaysia/">AI SEO services</a>.'],
   ['Honest reports, no ranking guarantee', 'A <a href="/website-report-dashboard/">live dashboard</a> and a monthly PDF in plain words. Be wary of anyone who guarantees page 1: nobody controls Google. Our one promise is the money-back promise.'],
 ];
-const pf = pageFaq(['How much is an SEO package in Malaysia?', 'What is included in an SEO package?', 'What is the difference between the XpertRank plans?', 'Which XpertRank plan fits my website?', 'Is XpertRank a subscription? How do I cancel?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'Can I try XpertInsight first?', 'Can you guarantee first page on Google?']);
+const pf = pageFaq(['How much is an SEO package in Malaysia?', 'What decides the SEO price in Malaysia?', 'What is included in an SEO package?', 'What is the difference between the XpertRank plans?', 'Which XpertRank plan fits my website?', 'Is XpertRank a subscription? How do I cancel?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'Can I try XpertInsight first?', 'Can you guarantee first page on Google?']);
 const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-packages-malaysia/`, areaServed: areaLd, description: `XpertRank SEO packages in Malaysia with published monthly prices: Basic, Plus, Pro and Elite, with ${kws} target keywords optimised for Google and AI search. The listed monthly prices are for websites SEOXpert builds${rankLaunch() ? ` (launch prices for our first ${rankFirst} XpertRank clients)` : ''}.`, offers: offersLd(care) }, pf.ld];
 ---
-<Base image={`/img/${pictures["seo-packages-malaysia"].file}.jpg`} title={`SEO Packages Malaysia: Prices for ${care.tiers.length} SEO Plans | SEOXpert`} description={`Compare ${care.tiers.length} SEO packages in Malaysia with real prices: XpertRank from ${fmt(basic)} a month for websites we build${rankLaunch() ? ` (launch price, first ${rankFirst} clients)` : ''}.`} path="/seo-packages-malaysia/" crumb="SEO packages" extraLd={extraLd}>
+<Base image={`/img/${pictures["seo-packages-malaysia"].file}.jpg`} title={`SEO Packages Malaysia: SEO Price for ${care.tiers.length} Plans | SEOXpert`} description={`See the SEO price in Malaysia for ${care.tiers.length} packages: XpertRank from ${fmt(basic)} a month for websites we build${rankLaunch() ? ` (launch price, first ${rankFirst} clients)` : ''}.`} path="/seo-packages-malaysia/" crumb="SEO packages" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="SEO packages" brand="XpertRank" art="seopack" crumb="SEO packages" word="Price">
   <Fragment slot="title">SEO packages in Malaysia, <em>with the price on show</em>.</Fragment>
@@ -106,7 +107,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRan
   <div class="prose">
     <p class="rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
     <p class="rv">{trial.short}</p>
-    <p class="rv">Bigger website, shop or booking system? <a href="/contact/">Get a quote</a>. Read more about our <a href="/seo-services-malaysia/">SEO services</a>, our <a href="/seo-services-malaysia/#seo-expert">SEO experts</a>, <a href="/ai-seo-services-malaysia/">AI SEO services</a> and the weekly <a href="/seo-audit-malaysia/">SEO audit</a> in every package. Need a new website first? See our <a href="/packages/">web design and SEO packages</a>.</p>
+    <p class="rv">Bigger website, shop or booking system? <a href="/contact/">Get a quote</a>. Read more about our <a href="/seo-services-malaysia/">SEO services</a>, our <a href="/seo-services-malaysia/#seo-expert">SEO specialists</a>, <a href="/ai-seo-services-malaysia/">AI SEO services</a> and the weekly <a href="/seo-audit-malaysia/">SEO audit</a> in every package. Need a new website first? See our <a href="/packages/">web design and SEO packages</a>.</p>
   </div>
 </div></section>
 <Suite here="rank" tint title="SEO packages or SEO tools: which fits you?" intro="Our SEO packages are XpertRank plans: our team does the work. If you would rather do your own SEO, XpertForesight gives you our SEO research tools instead." />

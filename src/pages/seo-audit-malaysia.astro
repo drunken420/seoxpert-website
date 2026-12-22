@@ -1,5 +1,6 @@
 ---
 // SEO audit in Malaysia (DRAFT, keyword round 5, 2026-11-16): seo audit malaysia 90 a month and rising (320 in October 2026).
+// Keyword tune (2026-12-22, Ubersuggest Malaysia 19 Dec: "seo audit malaysia" 50 a month, difficulty 18): the cost question now has a short answer.
 // Offer = the XpertCore site audit that runs every week in XpertRank (pages per plan from packages.ts), and the Trial (20 pages) as the way in.
 // The checks listed are the real ones in the dashboard (ISSUES in xpertinsight src/app.js). Insight shows the score and counts;
 // the full list is worked through by our team.
@@ -15,7 +16,7 @@ import Packages from '../components/Packages.astro';
 import TrialBox from '../components/TrialBox.astro';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, trial, px, offersLd } from '../data/packages';
+import { care, trial, px, offersLd, rankNote } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 const pages = (t: typeof care.tiers[number]) => t.rows.join(' ').match(/audit of up to <b>(\d+)<\/b>/)?.[1];
 const [basic, , , elite] = care.tiers;
@@ -58,7 +59,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore s
   </div>
   <ol class="nsteps">
     <li class="rv"><h3>Every Monday</h3><p>The XpertCore site audit checks up to {pages(basic)} pages on {basic.name.replace('XpertRank ', '')}, up to {pages(elite)} on {elite.name.replace('XpertRank ', '')}.</p></li>
-    <li class="rv" style="--d:1"><h3>We fix what we find</h3><p>Our team works through the list, biggest problems first. On websites we build, most of it is in place from day one through our <a href="/website-development/">website development</a>.</p></li>
+    <li class="rv" style="--d:1"><h3>We fix what we find</h3><p>Our <a href="/seo-services-malaysia/#seo-expert">SEO specialists</a> work through the list, biggest problems first. On websites we build, most of it is in place from day one through our <a href="/website-development/">website development</a>.</p></li>
     <li class="rv" style="--d:2"><h3>Speed, uptime and dates</h3><p>Google's speed scores on phone and computer, uptime, and your domain and security certificate renewal dates.</p></li>
     <li class="rv" style="--d:3"><h3>Run it again yourself</h3><p>Check your pages again from Site health, as often as your plan allows.</p></li>
   </ol>
@@ -67,7 +68,8 @@ const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore s
 <section id="trial" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Start small</span>
   <h2 class="rv">How much does an SEO audit cost in Malaysia?</h2>
-  <p class="sub rv">For a managed audit, see our <a href="/seo-services-malaysia/">SEO services</a> and <a href="/seo-packages-malaysia/">SEO packages</a>.</p>
+  <div class="pshort rv"><b>Short answer</b><p>With SEOXpert, a weekly SEO audit with fixes is included in every XpertRank plan, from <Fragment set:html={px(basic)} /> to <Fragment set:html={px(elite)} /> a month for a website we build{rankNote(true)}. There is no extra charge for the audit.</p></div>
+  <p class="sub rv">See what else you get in our <a href="/seo-services-malaysia/">SEO services</a> and <a href="/seo-packages-malaysia/">SEO packages</a>.</p>
   <div class="atrial"><TrialBox /></div>
   <h3 class="rv atrialh">Or go straight to a paid XpertRank plan, with a weekly audit of up to {pages(elite)} pages</h3>
   <Packages show="care" pickHref="/packages/#plan" noTrial />
