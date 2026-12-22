@@ -7,23 +7,19 @@
 .bpic{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(80% 90% at 80% 10%,#d9b8ff,transparent 70%),linear-gradient(160deg,#f3e9fd,#e6d2fb)}
 .bpic.big{height:250px;background:radial-gradient(80% 90% at 80% 10%,rgba(176,108,255,.5),transparent 70%),rgba(255,255,255,.06)}
 .bpic.sm{height:92px;width:116px;flex:none;border-radius:14px}
-.bpic i{position:absolute}
 .bpic .pet{right:-14px;bottom:-14px;width:64px;height:64px;border-radius:100% 0 0 0;background:linear-gradient(135deg,#b06cff,#7b18c1);opacity:.8;animation:bfl 7s ease-in-out infinite}
 .bpic.sm .pet{width:34px;height:34px}
-.bpic .bar{left:var(--x,26%);bottom:18%;width:12%;height:var(--h);border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#b06cff,#7b18c1);transform-origin:bottom;animation:brise 5s ease-in-out infinite}
-.bpic .coin{left:12%;top:18%;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 5px #b06cff;animation:bfl 5s ease-in-out infinite}.bpic .coin.b{left:26%;top:40%;width:22px;height:22px;animation-delay:-2s}
-.bpic .ringa{left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;border:3px dashed #9a35e8;animation:bspin 14s linear infinite}
-.bpic .shield{left:50%;top:50%;width:44px;height:50px;margin:-25px -22px;background:#2a0d47;clip-path:polygon(50% 0,100% 16%,100% 55%,50% 100%,0 55%,0 16%)}
-.bpic .orb{left:50%;top:50%;width:var(--s);height:var(--s);translate:-50% -50%;border-radius:50%;border:1.5px solid #9a35e8;animation:bspin 9s linear infinite}.bpic .orb::after{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:#7b18c1}
-.bpic .star{left:50%;top:50%;width:40px;height:40px;margin:-20px;background:#2a0d47;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:bspin 10s linear infinite}
-.bpic.big .shield,.bpic.big .star{background:#fff}
-.bpic .glass{left:14%;top:26%;width:46px;height:46px;border-radius:50%;border:6px solid #7b18c1;animation:bfl 5s ease-in-out infinite}.bpic .glass::after{content:"";position:absolute;right:-16px;bottom:-12px;width:20px;height:6px;border-radius:3px;background:#7b18c1;rotate:45deg}
-.bpic.big .glass{border-color:#b06cff}.bpic.big .glass::after{background:#b06cff}
-.bpic .ln{left:46%;top:var(--y);width:var(--w);height:9px;border-radius:9px;background:#fff;transform-origin:left;animation:bgrow 5s ease-in-out infinite}
-.bpic .cardm{left:var(--x);top:24%;width:22%;height:56%;border-radius:10px;background:#fff;rotate:var(--r);box-shadow:0 8px 18px rgba(74,14,120,.18)}.bpic .cardm.on{background:#2a0d47;top:16%;animation:bfl 5s ease-in-out infinite}
-.bpic.big .cardm.on{background:#b06cff}
-.bpic.sm>*:not(.pet){scale:.55;transform-origin:center}
-@keyframes bspin{to{rotate:360deg}}@keyframes bfl{50%{translate:0 -8px}}@keyframes brise{0%,10%{scale:1 0}30%,85%{scale:1 1}100%{scale:1 0}}@keyframes bgrow{0%,10%{scale:0 1}30%,85%{scale:1 1}100%{scale:0 1}}
+.bpic .pet{position:absolute}
+/* The scenes (BlogArt.astro). The canvas always scales to fit its frame, so no part of a picture can be cut off. */
+.bpic svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:var(--f-d)}
+.bpic svg .w{fill:#fff}.bpic svg .d{fill:#2a0d47}.bpic svg .k{fill:#2a0d47}.bpic svg .p{fill:#7b18c1}.bpic svg .l{fill:#b06cff}.bpic svg .g{fill:#e6d2fb}.bpic svg .g2{fill:#d3b3f7}.bpic svg .mu{fill:#a58fbd}.bpic svg .o{fill:#ffc857}.bpic svg .o2{fill:#e79f1e}.bpic svg .o3{fill:#f3b239}
+.bpic svg .s,.bpic svg .s *{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bpic svg .s.w{stroke:#fff}.bpic svg .s.d,.bpic svg .s.k{stroke:#2a0d47}.bpic svg .s.p{stroke:#7b18c1}.bpic svg .s.l{stroke:#b06cff}.bpic svg .s.g{stroke:#e6d2fb}.bpic svg .s.mu{stroke:#a58fbd}.bpic svg .s.o{stroke:#ffc857}.bpic svg .s.o2{stroke:#e79f1e}
+.bpic svg .sh{filter:drop-shadow(0 5px 8px rgba(74,14,120,.18))}
+.bpic svg .fl{animation:bart 5s ease-in-out infinite}.bpic svg .turn{transform-origin:194px 118px;animation:bspin 18s linear infinite}
+/* the lead guide sits on a dark card: dark shapes turn plum with a light edge so they still stand out */
+.bpic.big svg .d{fill:#4a1a78}.bpic.big svg .s.d{fill:none;stroke:#d9b8ff}
+@keyframes bspin{to{rotate:360deg}}@keyframes bfl{50%{translate:0 -8px}}@keyframes bart{50%{translate:0 -4px}}
 /* list page: newest three as a magazine */
 .bmag{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
 .bfeat{background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;text-decoration:none;transition:transform .25s,box-shadow .25s}
@@ -91,17 +87,9 @@
 @media (max-width:980px){.bmag,.bart{grid-template-columns:minmax(0,1fr)}.bart{gap:30px}.baside{position:static}.baside .toc{display:none}.bgrid{grid-template-columns:1fr 1fr}}
 @media (min-width:740px) and (max-width:980px){.brelated{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.bgrid{grid-template-columns:1fr}.bfeat h3{font-size:25px}.bpic.big{height:190px}.bpic.sm{width:92px;height:80px}.brow{padding:10px;gap:12px}.brow p{display:none}.bshort{padding:20px}.bshort p{font-size:17.5px}.bbody{font-size:17px}}
-@media (prefers-reduced-motion:reduce){.bpic i{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bpic *{animation:none!important}}
 .bcard.cta .xp{align-self:flex-start}.bbox.dk .xp{justify-self:start}
 /* pictures for the newer guides */
-.bpic .pin{left:50%;top:46%;width:34px;height:34px;margin:-26px -17px;border-radius:50% 50% 50% 0;rotate:-45deg;background:#7b18c1;box-shadow:inset 0 0 0 9px #7b18c1,inset 0 0 0 20px #fff;animation:bfl 4s ease-in-out infinite}
-.bpic .mring{left:50%;top:64%;width:110px;height:36px;margin:-18px -55px;border-radius:50%;border:2px solid #9a35e8;opacity:.7;animation:bping 3.2s ease-out infinite}.bpic .mring.b{animation-delay:-1.6s}
-.bpic .twr{left:var(--x);bottom:16%;width:12%;height:var(--h);border-radius:6px 6px 2px 2px;background:#fff;box-shadow:0 8px 18px rgba(74,14,120,.16);transform-origin:bottom;animation:brise 6s ease-in-out infinite}
-.bpic .twr.on{background:linear-gradient(180deg,#b06cff,#7b18c1)}
-.bpic .tier{left:50%;top:var(--y);width:var(--w);height:14%;translate:-50% 0;border-radius:10px;background:#fff;box-shadow:0 8px 18px rgba(74,14,120,.16)}
-.bpic .tier.on{background:linear-gradient(120deg,#7b18c1,#b06cff);animation:bfl 4s ease-in-out infinite}
-.bpic.big .pin{box-shadow:inset 0 0 0 9px #b06cff,inset 0 0 0 20px #14081f;background:#b06cff}
-@keyframes bping{0%{scale:.3;opacity:.9}100%{scale:1.2;opacity:0}}
 .bfig{margin:0 0 36px}
 .bbody{min-width:0}
 

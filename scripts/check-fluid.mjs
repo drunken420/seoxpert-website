@@ -619,6 +619,20 @@ try {
       await check('/', width, '(async () => { await document.fonts.ready; return (' + probeHomeTablet + ')(); })()');
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     }
+    // Guide pictures (Suhen 2026-12-22: "the bar is clipping out of the frame"): every shape stays inside its frame.
+    for (const page of ['/blog/', '/blog/seo-malaysia-guide/']) await check(page + '?fluid=pictures', width, `(() => {
+      const problems = [];
+      const frames = [...document.querySelectorAll('.bpic')];
+      if (!frames.length) problems.push('No guide pictures found');
+      for (const frame of frames) {
+        const f = frame.getBoundingClientRect();
+        for (const shape of frame.querySelectorAll('svg path, svg rect, svg circle, svg ellipse, svg text')) {
+          const r = shape.getBoundingClientRect();
+          if (r.left < f.left - .5 || r.right > f.right + .5 || r.top < f.top - .5 || r.bottom > f.bottom + .5) { problems.push('Guide picture "' + frame.dataset.art + '" is cut off by its frame'); break; }
+        }
+      }
+      return problems;
+    })()`);
     await motion('no-preference');
     for (const [page, anchors] of Object.entries(legalAnchors)) {
       blockUi = true;
