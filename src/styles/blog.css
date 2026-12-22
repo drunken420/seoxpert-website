@@ -7,18 +7,17 @@
 .bpic{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(80% 90% at 80% 10%,#d9b8ff,transparent 70%),linear-gradient(160deg,#f3e9fd,#e6d2fb)}
 .bpic.big{height:250px;background:radial-gradient(80% 90% at 80% 10%,rgba(176,108,255,.5),transparent 70%),rgba(255,255,255,.06)}
 .bpic.sm{height:92px;width:116px;flex:none;border-radius:14px}
-.bpic .pet{right:-14px;bottom:-14px;width:64px;height:64px;border-radius:100% 0 0 0;background:linear-gradient(135deg,#b06cff,#7b18c1);opacity:.8;animation:bfl 7s ease-in-out infinite}
+.bpic .pet{position:absolute;right:-14px;bottom:-14px;width:64px;height:64px;border-radius:100% 0 0 0;background:linear-gradient(135deg,#b06cff,#7b18c1);opacity:.8;animation:bfl 7s ease-in-out infinite}
 .bpic.sm .pet{width:34px;height:34px}
-.bpic .pet{position:absolute}
 /* The scenes (BlogArt.astro). The canvas always scales to fit its frame, so no part of a picture can be cut off. */
 .bpic svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:var(--f-d)}
-.bpic svg .w{fill:#fff}.bpic svg .d{fill:#2a0d47}.bpic svg .k{fill:#2a0d47}.bpic svg .p{fill:#7b18c1}.bpic svg .l{fill:#b06cff}.bpic svg .g{fill:#e6d2fb}.bpic svg .g2{fill:#d3b3f7}.bpic svg .mu{fill:#a58fbd}.bpic svg .o{fill:#ffc857}.bpic svg .o2{fill:#e79f1e}.bpic svg .o3{fill:#f3b239}
-.bpic svg .s,.bpic svg .s *{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.bpic svg .s.w{stroke:#fff}.bpic svg .s.d,.bpic svg .s.k{stroke:#2a0d47}.bpic svg .s.p{stroke:#7b18c1}.bpic svg .s.l{stroke:#b06cff}.bpic svg .s.g{stroke:#e6d2fb}.bpic svg .s.mu{stroke:#a58fbd}.bpic svg .s.o{stroke:#ffc857}.bpic svg .s.o2{stroke:#e79f1e}
-.bpic svg .sh{filter:drop-shadow(0 5px 8px rgba(74,14,120,.18))}
-.bpic svg .fl{animation:bart 5s ease-in-out infinite}.bpic svg .turn{transform-origin:194px 118px;animation:bspin 18s linear infinite}
+.bpic svg .a-w{fill:#fff}.bpic svg .a-d{fill:#2a0d47}.bpic svg .a-k{fill:#2a0d47}.bpic svg .a-p{fill:#7b18c1}.bpic svg .a-l{fill:#b06cff}.bpic svg .a-g{fill:#e6d2fb}.bpic svg .a-g2{fill:#d3b3f7}.bpic svg .a-mu{fill:#a58fbd}.bpic svg .a-o{fill:#ffc857}.bpic svg .a-o2{fill:#e79f1e}.bpic svg .a-o3{fill:#f3b239}
+.bpic svg .a-s,.bpic svg .a-s *{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bpic svg .a-s.a-w{stroke:#fff}.bpic svg .a-s.a-d,.bpic svg .a-s.a-k{stroke:#2a0d47}.bpic svg .a-s.a-p{stroke:#7b18c1}.bpic svg .a-s.a-l{stroke:#b06cff}.bpic svg .a-s.a-g{stroke:#e6d2fb}.bpic svg .a-s.a-mu{stroke:#a58fbd}.bpic svg .a-s.a-o{stroke:#ffc857}.bpic svg .a-s.a-o2{stroke:#e79f1e}
+.bpic svg .a-sh{filter:drop-shadow(0 5px 8px rgba(74,14,120,.18))}
+.bpic svg .a-fl{animation:bart 5s ease-in-out infinite}.bpic svg .a-turn{transform-origin:194px 118px;animation:bspin 18s linear infinite}
 /* the lead guide sits on a dark card: dark shapes turn plum with a light edge so they still stand out */
-.bpic.big svg .d{fill:#4a1a78}.bpic.big svg .s.d{fill:none;stroke:#d9b8ff}
+.bpic.big svg .a-d{fill:#4a1a78}.bpic.big svg .a-s.a-d{fill:none;stroke:#d9b8ff}
 @keyframes bspin{to{rotate:360deg}}@keyframes bfl{50%{translate:0 -8px}}@keyframes bart{50%{translate:0 -4px}}
 /* list page: newest three as a magazine */
 .bmag{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}

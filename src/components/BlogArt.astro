@@ -4,7 +4,7 @@
 // src/data/blog.ts. scripts/check-site.mjs fails when two guides share one or a scene is missing.
 // Drawn on a 320 x 180 canvas that always scales to fit, so nothing can be cut off. Keep the subject inside x 80-240, y 10-170:
 // that square is all the small size shows. Colours and motion are the classes in src/styles/blog.css:
-// w white, d dark, p purple, l light purple, g soft lavender, k ink on white, o gold, s line only, fl floats gently.
+// a-w white, a-d dark, a-p purple, a-l light purple, a-g soft lavender, a-k ink on white, a-o gold, a-s line only, a-fl floats gently.
 import type { ArtKind } from '../data/blog';
 interface Props { kind: ArtKind; size?: 'big' | 'sm' | '' }
 const { kind, size = '' } = Astro.props;
@@ -18,133 +18,133 @@ const tick = 'M-7 0l5 5 9-10';
     <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b06cff" /><stop offset="1" stop-color="#7b18c1" /></linearGradient></defs>
     {kind === 'leads' && <>
       {/* a landing page with a short form, and an enquiry coming in */}
-      <g class="sh"><rect class="w" x="90" y="24" width="100" height="134" rx="12" /></g>
-      <rect class="k" x="104" y="40" width="58" height="9" rx="4.5" /><rect class="g" x="104" y="56" width="72" height="6" rx="3" />
-      <rect class="g" x="104" y="74" width="72" height="16" rx="5" /><rect class="g" x="104" y="96" width="72" height="16" rx="5" />
-      <rect fill={f} x="104" y="122" width="72" height="20" rx="7" /><rect class="w" x="124" y="129" width="32" height="6" rx="3" />
-      <g class="fl"><path class="d" d="M182 48h40a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-22l-13 11v-11h-5a12 12 0 0 1-12-12V60a12 12 0 0 1 12-12z" /><path class="s w" d={tick} transform="translate(201 69) scale(1.35)" stroke-width="3.6" /></g>
+      <g class="a-sh"><rect class="a-w" x="90" y="24" width="100" height="134" rx="12" /></g>
+      <rect class="a-k" x="104" y="40" width="58" height="9" rx="4.5" /><rect class="a-g" x="104" y="56" width="72" height="6" rx="3" />
+      <rect class="a-g" x="104" y="74" width="72" height="16" rx="5" /><rect class="a-g" x="104" y="96" width="72" height="16" rx="5" />
+      <rect fill={f} x="104" y="122" width="72" height="20" rx="7" /><rect class="a-w" x="124" y="129" width="32" height="6" rx="3" />
+      <g class="a-fl"><path class="a-d" d="M182 48h40a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-22l-13 11v-11h-5a12 12 0 0 1-12-12V60a12 12 0 0 1 12-12z" /><path class="a-s a-w" d={tick} transform="translate(201 69) scale(1.35)" stroke-width="3.6" /></g>
     </>}
     {kind === 'planner' && <>
       {/* a keyword table: searches by month beside every idea */}
-      <g class="sh"><rect class="w" x="84" y="44" width="152" height="116" rx="12" /></g>
-      {[64, 96, 128].map((y, r) => <><rect class={r === 0 ? 'p' : 'g'} x="98" y={y + 6} width={[50, 38, 44][r]} height="8" rx="4" />{[0, 1, 2, 3, 4, 5].map((n) => { const h = [[8, 12, 10, 16, 20, 22], [14, 9, 12, 7, 11, 9], [6, 8, 12, 11, 15, 13]][r][n]; return <rect class={r === 0 ? 'l' : 'g'} x={164 + n * 10} y={y + 22 - h} width="6" height={h} rx="2" />; })}</>)}
-      <path class="s g" d="M98 90h124M98 122h124" stroke-width="1.5" />
-      <g class="fl sh"><rect class="d" x="96" y="20" width="128" height="32" rx="16" /><circle class="s w" cx="115" cy="35" r="6" stroke-width="3" /><path class="s w" d="M120 40l5 5" stroke-width="3" /><rect class="l" x="134" y="32" width="56" height="7" rx="3.5" /><rect class="w" x="196" y="28" width="2.5" height="15" rx="1" /></g>
+      <g class="a-sh"><rect class="a-w" x="84" y="44" width="152" height="116" rx="12" /></g>
+      {[64, 96, 128].map((y, r) => <><rect class={r === 0 ? 'a-p' : 'a-g'} x="98" y={y + 6} width={[50, 38, 44][r]} height="8" rx="4" />{[0, 1, 2, 3, 4, 5].map((n) => { const h = [[8, 12, 10, 16, 20, 22], [14, 9, 12, 7, 11, 9], [6, 8, 12, 11, 15, 13]][r][n]; return <rect class={r === 0 ? 'a-l' : 'a-g'} x={164 + n * 10} y={y + 22 - h} width="6" height={h} rx="2" />; })}</>)}
+      <path class="a-s a-g" d="M98 90h124M98 122h124" stroke-width="1.5" />
+      <g class="a-fl a-sh"><rect class="a-d" x="96" y="20" width="128" height="32" rx="16" /><circle class="a-s a-w" cx="115" cy="35" r="6" stroke-width="3" /><path class="a-s a-w" d="M120 40l5 5" stroke-width="3" /><rect class="a-l" x="134" y="32" width="56" height="7" rx="3.5" /><rect class="a-w" x="196" y="28" width="2.5" height="15" rx="1" /></g>
     </>}
     {kind === 'examples' && <>
       {/* two finished landing pages, desktop and phone */}
-      <g class="sh"><rect class="w" x="84" y="30" width="128" height="104" rx="10" /></g>
-      <circle class="l" cx="96" cy="41" r="3" /><circle class="g" cx="105" cy="41" r="3" /><circle class="g" cx="114" cy="41" r="3" />
-      <rect fill={f} x="94" y="52" width="108" height="44" rx="6" /><rect class="w" x="102" y="62" width="44" height="7" rx="3.5" /><rect class="w" x="102" y="76" width="26" height="10" rx="5" />
-      <rect class="g" x="94" y="104" width="30" height="20" rx="4" /><rect class="g" x="130" y="104" width="30" height="20" rx="4" />
-      <g class="fl sh"><rect class="d" x="178" y="62" width="56" height="102" rx="11" /><rect class="w" x="183" y="70" width="46" height="86" rx="6" /><circle fill={f} cx="206" cy="90" r="12" /><rect class="k" x="191" y="109" width="30" height="6" rx="3" /><rect class="g" x="194" y="120" width="24" height="5" rx="2.5" /><rect class="p" x="190" y="134" width="32" height="12" rx="6" /></g>
+      <g class="a-sh"><rect class="a-w" x="84" y="30" width="128" height="104" rx="10" /></g>
+      <circle class="a-l" cx="96" cy="41" r="3" /><circle class="a-g" cx="105" cy="41" r="3" /><circle class="a-g" cx="114" cy="41" r="3" />
+      <rect fill={f} x="94" y="52" width="108" height="44" rx="6" /><rect class="a-w" x="102" y="62" width="44" height="7" rx="3.5" /><rect class="a-w" x="102" y="76" width="26" height="10" rx="5" />
+      <rect class="a-g" x="94" y="104" width="30" height="20" rx="4" /><rect class="a-g" x="130" y="104" width="30" height="20" rx="4" />
+      <g class="a-fl a-sh"><rect class="a-d" x="178" y="62" width="56" height="102" rx="11" /><rect class="a-w" x="183" y="70" width="46" height="86" rx="6" /><circle fill={f} cx="206" cy="90" r="12" /><rect class="a-k" x="191" y="109" width="30" height="6" rx="3" /><rect class="a-g" x="194" y="120" width="24" height="5" rx="2.5" /><rect class="a-p" x="190" y="134" width="32" height="12" rx="6" /></g>
     </>}
     {kind === 'hacked' && <>
       {/* a website with a crack through it and a warning sign */}
-      <g class="sh"><path class="w" d="M96 28h50l-10 34 16 18-14 26 8 30H96a12 12 0 0 1-12-12V40a12 12 0 0 1 12-12z" /><path class="w" d="M156 28h68a12 12 0 0 1 12 12v84a12 12 0 0 1-12 12h-68l-8-30 14-26-16-18z" /></g>
-      <circle class="l" cx="98" cy="42" r="3.4" /><circle class="g" cx="109" cy="42" r="3.4" /><rect class="g" x="168" y="38" width="54" height="8" rx="4" />
-      <rect class="g" x="96" y="60" width="32" height="8" rx="4" /><rect class="g" x="96" y="76" width="40" height="8" rx="4" /><rect class="g" x="96" y="92" width="28" height="8" rx="4" />
-      <g class="fl sh"><path class="d" d="M190 70q6-10 12 0l34 60q5 10-6 10h-68q-11 0-6-10z" /><rect class="o" x="192.500" y="90" width="7" height="24" rx="3.5" /><circle class="o" cx="196" cy="124" r="4.4" /></g>
+      <g class="a-sh"><path class="a-w" d="M96 28h50l-10 34 16 18-14 26 8 30H96a12 12 0 0 1-12-12V40a12 12 0 0 1 12-12z" /><path class="a-w" d="M156 28h68a12 12 0 0 1 12 12v84a12 12 0 0 1-12 12h-68l-8-30 14-26-16-18z" /></g>
+      <circle class="a-l" cx="98" cy="42" r="3.4" /><circle class="a-g" cx="109" cy="42" r="3.4" /><rect class="a-g" x="168" y="38" width="54" height="8" rx="4" />
+      <rect class="a-g" x="96" y="60" width="32" height="8" rx="4" /><rect class="a-g" x="96" y="76" width="40" height="8" rx="4" /><rect class="a-g" x="96" y="92" width="28" height="8" rx="4" />
+      <g class="a-fl a-sh"><path class="a-d" d="M190 70q6-10 12 0l34 60q5 10-6 10h-68q-11 0-6-10z" /><rect class="a-o" x="192.500" y="90" width="7" height="24" rx="3.5" /><circle class="a-o" cx="196" cy="124" r="4.4" /></g>
     </>}
     {kind === 'domain' && <>
       {/* a globe with its web address */}
-      <circle fill={f} cx="160" cy="76" r="56" /><g class="s w" stroke-width="2.6" opacity=".75"><ellipse cx="160" cy="76" rx="24" ry="56" /><path d="M104 76h112M112 48h96M112 104h96" /></g>
-      <g class="fl sh"><rect class="w" x="84" y="102" width="152" height="46" rx="23" /><path class="s p" d="M103 124v-5a6 6 0 0 1 12 0v5" stroke-width="3" /><rect class="p" x="100" y="123" width="18" height="13" rx="3.5" /><rect class="g" x="127" y="121" width="42" height="9" rx="4.5" /><text class="k" x="174" y="134" font-size="25" font-weight="700">.my</text></g>
+      <circle fill={f} cx="160" cy="76" r="56" /><g class="a-s a-w" stroke-width="2.6" opacity=".75"><ellipse cx="160" cy="76" rx="24" ry="56" /><path d="M104 76h112M112 48h96M112 104h96" /></g>
+      <g class="a-fl a-sh"><rect class="a-w" x="84" y="102" width="152" height="46" rx="23" /><path class="a-s a-p" d="M103 124v-5a6 6 0 0 1 12 0v5" stroke-width="3" /><rect class="a-p" x="100" y="123" width="18" height="13" rx="3.5" /><rect class="a-g" x="127" y="121" width="42" height="9" rx="4.5" /><text class="a-k" x="174" y="134" font-size="25" font-weight="700">.my</text></g>
     </>}
     {kind === 'profile' && <>
       {/* a shop front with its Google stars */}
-      <g class="sh"><path class="w" d="M96 84h128v66a8 8 0 0 1-8 8H104a8 8 0 0 1-8-8z" /></g>
-      <rect class="g" x="108" y="106" width="56" height="34" rx="5" /><path class="d" d="M176 158v-48a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v48z" /><circle class="o" cx="205" cy="133" r="2.8" />
-      {[0, 1, 2, 3, 4].map((n) => <path class={n % 2 ? 'w' : ''} fill={n % 2 ? undefined : f} d={`M${88 + n * 28.8} 62h28.800v24a14.400 14.400 0 0 1-28.800 0z`} />)}
-      <rect class="d" x="88" y="54" width="144" height="10" rx="5" />
-      <g class="fl sh"><rect class="d" x="104" y="16" width="112" height="28" rx="14" />{[0, 1, 2, 3, 4].map((n) => <path class="o" transform={`translate(${122 + n * 19} 30)`} d="M0-7.500l2.200 4.900 5.300.6-3.900 3.600 1 5.300L0 4.300l-4.600 2.600 1-5.300L-7.500-2l5.300-.6z" />)}</g>
+      <g class="a-sh"><path class="a-w" d="M96 84h128v66a8 8 0 0 1-8 8H104a8 8 0 0 1-8-8z" /></g>
+      <rect class="a-g" x="108" y="106" width="56" height="34" rx="5" /><path class="a-d" d="M176 158v-48a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v48z" /><circle class="a-o" cx="205" cy="133" r="2.8" />
+      {[0, 1, 2, 3, 4].map((n) => <path class={n % 2 ? 'a-w' : ''} fill={n % 2 ? undefined : f} d={`M${88 + n * 28.8} 62h28.800v24a14.400 14.400 0 0 1-28.800 0z`} />)}
+      <rect class="a-d" x="88" y="54" width="144" height="10" rx="5" />
+      <g class="a-fl a-sh"><rect class="a-d" x="104" y="16" width="112" height="28" rx="14" />{[0, 1, 2, 3, 4].map((n) => <path class="a-o" transform={`translate(${122 + n * 19} 30)`} d="M0-7.500l2.200 4.900 5.300.6-3.900 3.600 1 5.300L0 4.300l-4.600 2.600 1-5.300L-7.500-2l5.300-.6z" />)}</g>
     </>}
     {kind === 'shop' && <>
       {/* a shopping bag, a parcel and a price tag */}
-      <g class="sh"><path fill={f} d="M104 60h84l8 88a10 10 0 0 1-10 11h-80a10 10 0 0 1-10-11z" /></g>
-      <path class="s d" d="M124 74V50a22 22 0 0 1 44 0v24" stroke-width="6" /><path class="s w" d="M126 100q20 22 40 0" stroke-width="5" />
-      <g class="sh"><rect class="w" x="178" y="104" width="56" height="54" rx="7" /><path class="l" d="M200 104h12v20l-6-5-6 5z" /><rect class="g" x="186" y="142" width="22" height="6" rx="3" /></g>
-      <g class="fl sh"><path class="d" d="M196 38h26a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10h-26l-16-16a7 7 0 0 1 0-10z" /><circle class="o" cx="193" cy="59" r="4.600" /><rect class="w" x="203" y="55.500" width="20" height="7" rx="3.500" /></g>
+      <g class="a-sh"><path fill={f} d="M104 60h84l8 88a10 10 0 0 1-10 11h-80a10 10 0 0 1-10-11z" /></g>
+      <path class="a-s a-d" d="M124 74V50a22 22 0 0 1 44 0v24" stroke-width="6" /><path class="a-s a-w" d="M126 100q20 22 40 0" stroke-width="5" />
+      <g class="a-sh"><rect class="a-w" x="178" y="104" width="56" height="54" rx="7" /><path class="a-l" d="M200 104h12v20l-6-5-6 5z" /><rect class="a-g" x="186" y="142" width="22" height="6" rx="3" /></g>
+      <g class="a-fl a-sh"><path class="a-d" d="M196 38h26a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10h-26l-16-16a7 7 0 0 1 0-10z" /><circle class="a-o" cx="193" cy="59" r="4.600" /><rect class="a-w" x="203" y="55.500" width="20" height="7" rx="3.500" /></g>
     </>}
     {kind === 'keywords' && <>
       {/* search words, with the glass over the one worth picking */}
-      <rect class="w" x="88" y="28" width="62" height="24" rx="12" /><rect class="g2" x="158" y="28" width="76" height="24" rx="12" />
-      <rect class="g2" x="82" y="62" width="46" height="24" rx="12" /><rect fill={f} x="136" y="62" width="92" height="24" rx="12" />
-      <rect class="w" x="94" y="96" width="70" height="24" rx="12" /><rect class="g2" x="86" y="130" width="54" height="24" rx="12" />
-      {[[100, 37, 38], [94, 71, 22], [106, 105, 46], [98, 139, 30], [170, 37, 52]].map(([x, y, w]) => <rect class="l" x={x} y={y} width={w} height="6" rx="3" opacity=".75" />)}<rect class="w" x="150" y="71" width="64" height="6" rx="3" />
-      <g class="fl"><circle cx="186" cy="84" r="36" fill="#fff" fill-opacity=".28" /><circle class="s d" cx="186" cy="84" r="36" stroke-width="8" /><path class="s d" d="M213 111l21 23" stroke-width="13" /></g>
+      <rect class="a-w" x="88" y="28" width="62" height="24" rx="12" /><rect class="a-g2" x="158" y="28" width="76" height="24" rx="12" />
+      <rect class="a-g2" x="82" y="62" width="46" height="24" rx="12" /><rect fill={f} x="136" y="62" width="92" height="24" rx="12" />
+      <rect class="a-w" x="94" y="96" width="70" height="24" rx="12" /><rect class="a-g2" x="86" y="130" width="54" height="24" rx="12" />
+      {[[100, 37, 38], [94, 71, 22], [106, 105, 46], [98, 139, 30], [170, 37, 52]].map(([x, y, w]) => <rect class="a-l" x={x} y={y} width={w} height="6" rx="3" opacity=".75" />)}<rect class="a-w" x="150" y="71" width="64" height="6" rx="3" />
+      <g class="a-fl"><circle cx="186" cy="84" r="36" fill="#fff" fill-opacity=".28" /><circle class="a-s a-d" cx="186" cy="84" r="36" stroke-width="8" /><path class="a-s a-d" d="M213 111l21 23" stroke-width="13" /></g>
     </>}
     {kind === 'rivals' && <>
       {/* two rank lines: yours overtakes the rival's */}
-      <g class="sh"><rect class="w" x="84" y="26" width="152" height="130" rx="12" /></g>
-      <path class="s g" d="M100 58h120M100 86h120M100 114h120" stroke-width="1.500" /><path class="s k" d="M100 138h120" stroke-width="2.500" />
-      <path class="s mu" d="M102 66c26-4 34 8 56 18s36 20 60 20" stroke-width="5" stroke-dasharray="1 9" /><path class="s p" d="M102 122c30 0 38-14 58-34s30-36 56-38" stroke-width="6" />
-      <circle class="mu" cx="218" cy="104" r="5.500" />
-      <g class="fl"><circle class="d" cx="214" cy="48" r="18" /><path class="s w" d="M214 56V41M207.500 47l6.500-6.500 6.500 6.500" stroke-width="3.600" /></g>
+      <g class="a-sh"><rect class="a-w" x="84" y="26" width="152" height="130" rx="12" /></g>
+      <path class="a-s a-g" d="M100 58h120M100 86h120M100 114h120" stroke-width="1.500" /><path class="a-s a-k" d="M100 138h120" stroke-width="2.500" />
+      <path class="a-s a-mu" d="M102 66c26-4 34 8 56 18s36 20 60 20" stroke-width="5" stroke-dasharray="1 9" /><path class="a-s a-p" d="M102 122c30 0 38-14 58-34s30-36 56-38" stroke-width="6" />
+      <circle class="a-mu" cx="218" cy="104" r="5.500" />
+      <g class="a-fl"><circle class="a-d" cx="214" cy="48" r="18" /><path class="a-s a-w" d="M214 56V41M207.500 47l6.500-6.500 6.500 6.500" stroke-width="3.600" /></g>
     </>}
     {kind === 'payments' && <>
       {/* a bank card and a phone that says paid */}
-      <g class="sh" transform="rotate(-8 140 96)"><rect fill={f} x="82" y="56" width="116" height="74" rx="11" /><rect class="d" x="82" y="70" width="116" height="14" /><rect class="o" x="94" y="94" width="20" height="15" rx="3.500" /><rect class="w" x="94" y="116" width="50" height="5" rx="2.500" opacity=".8" /></g>
-      <g class="fl sh"><rect class="d" x="172" y="24" width="64" height="124" rx="13" /><rect class="w" x="178" y="33" width="52" height="106" rx="7" /><circle class="p" cx="204" cy="68" r="17" /><path class="s w" d={tick} transform="translate(203 68) scale(1.150)" stroke-width="3.800" /><rect class="k" x="188" y="96" width="32" height="7" rx="3.500" /><rect class="g" x="190" y="110" width="28" height="6" rx="3" /><rect class="g" x="194" y="122" width="20" height="6" rx="3" /></g>
+      <g class="a-sh" transform="rotate(-8 140 96)"><rect fill={f} x="82" y="56" width="116" height="74" rx="11" /><rect class="a-d" x="82" y="70" width="116" height="14" /><rect class="a-o" x="94" y="94" width="20" height="15" rx="3.500" /><rect class="a-w" x="94" y="116" width="50" height="5" rx="2.500" opacity=".8" /></g>
+      <g class="a-fl a-sh"><rect class="a-d" x="172" y="24" width="64" height="124" rx="13" /><rect class="a-w" x="178" y="33" width="52" height="106" rx="7" /><circle class="a-p" cx="204" cy="68" r="17" /><path class="a-s a-w" d={tick} transform="translate(203 68) scale(1.150)" stroke-width="3.800" /><rect class="a-k" x="188" y="96" width="32" height="7" rx="3.500" /><rect class="a-g" x="190" y="110" width="28" height="6" rx="3" /><rect class="a-g" x="194" y="122" width="20" height="6" rx="3" /></g>
     </>}
     {kind === 'cloud' && <>
       {/* a cloud over two servers */}
-      <path class="s l" d="M136 96v20M184 96v20" stroke-width="4" stroke-dasharray="2 7" />
-      {[112, 138].map((y, r) => <g class="sh"><rect class="d" x="100" y={y} width="120" height="22" rx="6" /><circle class="o" cx="113" cy={y + 11} r="3.400" /><circle class="l" cx="124" cy={y + 11} r="3.400" /><rect class="l" x={r ? 170 : 160} y={y + 8} width={r ? 38 : 48} height="6" rx="3" opacity=".7" /></g>)}
-      <g class="fl sh"><path class="w" d="M116 98a26 26 0 0 1-3-51.800 38 38 0 0 1 72.500-5.200A29 29 0 1 1 194 98z" /><path class="s p" d="M155 82V56M143 67l12-12 12 12" stroke-width="6" /></g>
+      <path class="a-s a-l" d="M136 96v20M184 96v20" stroke-width="4" stroke-dasharray="2 7" />
+      {[112, 138].map((y, r) => <g class="a-sh"><rect class="a-d" x="100" y={y} width="120" height="22" rx="6" /><circle class="a-o" cx="113" cy={y + 11} r="3.400" /><circle class="a-l" cx="124" cy={y + 11} r="3.400" /><rect class="a-l" x={r ? 170 : 160} y={y + 8} width={r ? 38 : 48} height="6" rx="3" opacity=".7" /></g>)}
+      <g class="a-fl a-sh"><path class="a-w" d="M116 98a26 26 0 0 1-3-51.800 38 38 0 0 1 72.500-5.200A29 29 0 1 1 194 98z" /><path class="a-s a-p" d="M155 82V56M143 67l12-12 12 12" stroke-width="6" /></g>
     </>}
     {kind === 'local' && <>
       {/* a folded street map with a route to the pin */}
-      <g class="sh"><path class="w" d="M84 58l50-16v96l-50 16z" /><path class="g2" d="M134 42l52 16v96l-52-16z" /><path class="w" d="M186 58l50-16v96l-50 16z" /></g>
-      <path class="s g" d="M84 98l50-14M186 116l50-16M110 50v96M212 50v96" stroke-width="4" /><path class="s l" d="M134 70l52 18M134 108l52 18" stroke-width="3" opacity=".35" />
-      <path class="s p" d="M98 134c10-26 28-10 44-22s12-24 34-22" stroke-width="5" stroke-dasharray="1 10" /><circle class="p" cx="98" cy="134" r="6" />
-      <g class="fl"><path class="d" d="M188 98c-19-24-29-36-29-51a29 29 0 0 1 58 0c0 15-10 27-29 51z" /><circle class="w" cx="188" cy="46" r="11.500" /></g>
+      <g class="a-sh"><path class="a-w" d="M84 58l50-16v96l-50 16z" /><path class="a-g2" d="M134 42l52 16v96l-52-16z" /><path class="a-w" d="M186 58l50-16v96l-50 16z" /></g>
+      <path class="a-s a-g" d="M84 98l50-14M186 116l50-16M110 50v96M212 50v96" stroke-width="4" /><path class="a-s a-l" d="M134 70l52 18M134 108l52 18" stroke-width="3" opacity=".35" />
+      <path class="a-s a-p" d="M98 134c10-26 28-10 44-22s12-24 34-22" stroke-width="5" stroke-dasharray="1 10" /><circle class="a-p" cx="98" cy="134" r="6" />
+      <g class="a-fl"><path class="a-d" d="M188 98c-19-24-29-36-29-51a29 29 0 0 1 58 0c0 15-10 27-29 51z" /><circle class="a-w" cx="188" cy="46" r="11.500" /></g>
     </>}
     {kind === 'city' && <>
       {/* the Kuala Lumpur skyline: twin towers and the tower */}
-      <circle class="o" cx="103" cy="52" r="14" />
-      <path class="g2" d="M84 158v-44h20v-16h18v60zM196 158v-54h16v18h24v36z" />
-      {[132, 168].map((x) => <g><path fill={f} d={`M${x - 13} 158V78h4V58h4V42h3.500L${x} 16l1.500 26H${x + 5}v16h4v20h4v80z`} /><path class="s w" d={`M${x - 9} 84h18M${x - 9} 98h18M${x - 9} 112h18M${x - 9} 126h18M${x - 9} 140h18`} stroke-width="2.400" opacity=".55" /></g>)}
-      <rect class="d" x="143" y="86" width="14" height="6" rx="2" />
-      <path class="d" d="M206.500 158l2.500-74h4l2.500 74zM199 76h24l-5 10h-14zM210 76l1-34 1 34z" />
-      <path class="w" d="M92 158v-28h22v28z" /><path class="s l" d="M98 138h10M98 146h10" stroke-width="2.500" />
-      <rect class="d" x="80" y="156" width="160" height="6" rx="3" />
+      <circle class="a-o" cx="103" cy="52" r="14" />
+      <path class="a-g2" d="M84 158v-44h20v-16h18v60zM196 158v-54h16v18h24v36z" />
+      {[132, 168].map((x) => <g><path fill={f} d={`M${x - 13} 158V78h4V58h4V42h3.500L${x} 16l1.500 26H${x + 5}v16h4v20h4v80z`} /><path class="a-s a-w" d={`M${x - 9} 84h18M${x - 9} 98h18M${x - 9} 112h18M${x - 9} 126h18M${x - 9} 140h18`} stroke-width="2.400" opacity=".55" /></g>)}
+      <rect class="a-d" x="143" y="86" width="14" height="6" rx="2" />
+      <path class="a-d" d="M206.500 158l2.500-74h4l2.500 74zM199 76h24l-5 10h-14zM210 76l1-34 1 34z" />
+      <path class="a-w" d="M92 158v-28h22v28z" /><path class="a-s a-l" d="M98 138h10M98 146h10" stroke-width="2.500" />
+      <rect class="a-d" x="80" y="156" width="160" height="6" rx="3" />
     </>}
     {kind === 'packages' && <>
       {/* three parcels, small, medium and large, one on top of the other */}
-      {[[166, 46, 'w', 'g2', 'g'], [110, 31, 'd', 'p', 'l'], [70, 18, 'o2', 'o3', 'o']].map(([y, z, left, right, top], n) => { const s = Number(z), b = Number(y), h = s * 1.05; return <g class={n === 2 ? 'fl' : 'sh'}><path class={left} d={`M160 ${b}l${-s} ${-s * .5}v${-h}l${s} ${s * .5}z`} /><path class={right} d={`M160 ${b}l${s} ${-s * .5}v${-h}l${-s} ${s * .5}z`} /><path class={top} d={`M160 ${b - h}l${-s} ${-s * .5} ${s} ${-s * .5} ${s} ${s * .5}z`} /></g>; })}
-      <rect class="p" x="124" y="132" width="20" height="7" rx="3.500" transform="skewY(26.500) translate(0 -66)" />
+      {[[166, 46, 'a-w', 'a-g2', 'a-g'], [110, 31, 'a-d', 'a-p', 'a-l'], [70, 18, 'a-o2', 'a-o3', 'a-o']].map(([y, z, left, right, top], n) => { const s = Number(z), b = Number(y), h = s * 1.05; return <g class={n === 2 ? 'a-fl' : 'a-sh'}><path class={left} d={`M160 ${b}l${-s} ${-s * .5}v${-h}l${s} ${s * .5}z`} /><path class={right} d={`M160 ${b}l${s} ${-s * .5}v${-h}l${-s} ${s * .5}z`} /><path class={top} d={`M160 ${b - h}l${-s} ${-s * .5} ${s} ${-s * .5} ${s} ${s * .5}z`} /></g>; })}
+      <rect class="a-p" x="124" y="132" width="20" height="7" rx="3.500" transform="skewY(26.500) translate(0 -66)" />
     </>}
     {kind === 'price' && <>
       {/* a price tag in ringgit, and coins */}
-      <g class="sh"><ellipse class="o2" cx="112" cy="146" rx="28" ry="10" /><path class="o2" d="M84 136h56v10H84z" /><ellipse class="o" cx="112" cy="136" rx="28" ry="10" /><path class="o2" d="M84 124h56v10H84z" /><ellipse class="o2" cx="112" cy="134" rx="28" ry="10" /><ellipse class="o" cx="112" cy="123" rx="28" ry="10" /><ellipse class="s o2" cx="112" cy="123" rx="18" ry="5.500" stroke-width="2" /></g>
-      <g class="fl sh"><g transform="rotate(-14 172 76)"><path fill={f} d="M136 40h86a13 13 0 0 1 13 13v46a13 13 0 0 1-13 13h-86l-29-28a11 11 0 0 1 0-16z" /><circle class="w" cx="126" cy="76" r="7" /><text class="w" x="146" y="90" font-size="38" font-weight="700">RM</text></g></g>
+      <g class="a-sh"><ellipse class="a-o2" cx="112" cy="146" rx="28" ry="10" /><path class="a-o2" d="M84 136h56v10H84z" /><ellipse class="a-o" cx="112" cy="136" rx="28" ry="10" /><path class="a-o2" d="M84 124h56v10H84z" /><ellipse class="a-o2" cx="112" cy="134" rx="28" ry="10" /><ellipse class="a-o" cx="112" cy="123" rx="28" ry="10" /><ellipse class="a-s a-o2" cx="112" cy="123" rx="18" ry="5.500" stroke-width="2" /></g>
+      <g class="a-fl a-sh"><g transform="rotate(-14 172 76)"><path fill={f} d="M136 40h86a13 13 0 0 1 13 13v46a13 13 0 0 1-13 13h-86l-29-28a11 11 0 0 1 0-16z" /><circle class="a-w" cx="126" cy="76" r="7" /><text class="a-w" x="146" y="90" font-size="38" font-weight="700">RM</text></g></g>
     </>}
     {kind === 'results' && <>
       {/* a results page with one result climbing to the top */}
-      <g class="sh"><rect class="w" x="84" y="22" width="152" height="136" rx="12" /></g>
-      <rect class="g" x="98" y="34" width="96" height="14" rx="7" /><circle class="p" cx="215" cy="41" r="7" />
-      {[104, 130].map((y) => <><rect class="g" x="100" y={y} width="16" height="16" rx="5" /><rect class="g" x="124" y={y + 1} width="76" height="6" rx="3" /><rect class="g" x="124" y={y + 11} width="54" height="5" rx="2.500" /></>)}
-      <g class="fl sh"><rect class="d" x="80" y="58" width="160" height="38" rx="10" /><rect class="l" x="92" y="68" width="18" height="18" rx="5" /><rect class="w" x="120" y="68" width="66" height="7" rx="3.500" /><rect class="l" x="120" y="80" width="48" height="6" rx="3" opacity=".7" /><path class="s o" d="M217 88V67M208 75.500l9-9 9 9" stroke-width="4.600" /></g>
+      <g class="a-sh"><rect class="a-w" x="84" y="22" width="152" height="136" rx="12" /></g>
+      <rect class="a-g" x="98" y="34" width="96" height="14" rx="7" /><circle class="a-p" cx="215" cy="41" r="7" />
+      {[104, 130].map((y) => <><rect class="a-g" x="100" y={y} width="16" height="16" rx="5" /><rect class="a-g" x="124" y={y + 1} width="76" height="6" rx="3" /><rect class="a-g" x="124" y={y + 11} width="54" height="5" rx="2.500" /></>)}
+      <g class="a-fl a-sh"><rect class="a-d" x="80" y="58" width="160" height="38" rx="10" /><rect class="a-l" x="92" y="68" width="18" height="18" rx="5" /><rect class="a-w" x="120" y="68" width="66" height="7" rx="3.500" /><rect class="a-l" x="120" y="80" width="48" height="6" rx="3" opacity=".7" /><path class="a-s a-o" d="M217 88V67M208 75.500l9-9 9 9" stroke-width="4.600" /></g>
     </>}
     {kind === 'ai' && <>
       {/* a question, and an AI answer that names a business */}
-      <g class="sh"><path class="w" d="M136 22h84a14 14 0 0 1 14 14v18a14 14 0 0 1-14 14h-4v12l-14-12h-66a14 14 0 0 1-14-14V36a14 14 0 0 1 14-14z" /></g><rect class="g" x="138" y="35" width="78" height="7" rx="3.500" /><rect class="g" x="138" y="49" width="50" height="7" rx="3.500" />
-      <g class="sh"><path fill={f} d="M100 84h112a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14h-90l-16 13v-13h-6a14 14 0 0 1-14-14V98a14 14 0 0 1 14-14z" /></g>
-      <rect class="w" x="146" y="99" width="64" height="7" rx="3.500" /><rect class="w" x="146" y="114" width="36" height="9" rx="4.500" /><rect class="w" x="146" y="131" width="54" height="7" rx="3.500" opacity=".6" />
-      <g class="fl"><circle class="d" cx="118" cy="119" r="19" /><path class="w" d="M118 105c1.800 9.500 4.500 12.200 14 14-9.500 1.800-12.200 4.500-14 14-1.800-9.500-4.500-12.200-14-14 9.500-1.800 12.200-4.500 14-14z" /></g>
+      <g class="a-sh"><path class="a-w" d="M136 22h84a14 14 0 0 1 14 14v18a14 14 0 0 1-14 14h-4v12l-14-12h-66a14 14 0 0 1-14-14V36a14 14 0 0 1 14-14z" /></g><rect class="a-g" x="138" y="35" width="78" height="7" rx="3.500" /><rect class="a-g" x="138" y="49" width="50" height="7" rx="3.500" />
+      <g class="a-sh"><path fill={f} d="M100 84h112a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14h-90l-16 13v-13h-6a14 14 0 0 1-14-14V98a14 14 0 0 1 14-14z" /></g>
+      <rect class="a-w" x="146" y="99" width="64" height="7" rx="3.500" /><rect class="a-w" x="146" y="114" width="36" height="9" rx="4.500" /><rect class="a-w" x="146" y="131" width="54" height="7" rx="3.500" opacity=".6" />
+      <g class="a-fl"><circle class="a-d" cx="118" cy="119" r="19" /><path class="a-w" d="M118 105c1.800 9.500 4.500 12.200 14 14-9.500 1.800-12.200 4.500-14 14-1.800-9.500-4.500-12.200-14-14 9.500-1.800 12.200-4.500 14-14z" /></g>
     </>}
     {kind === 'care' && <>
       {/* a website being looked after: gear and spanner */}
-      <g class="sh"><rect class="w" x="84" y="28" width="140" height="108" rx="12" /></g><path class="d" d="M96 28h116a12 12 0 0 1 12 12v8H84v-8a12 12 0 0 1 12-12z" /><circle class="l" cx="97" cy="38" r="3.200" /><circle class="w" cx="107" cy="38" r="3.200" opacity=".5" />
-      {[66, 88, 110].map((y, n) => <><circle class={n < 2 ? 'p' : 'g'} cx="104" cy={y} r="7.500" />{n < 2 && <path class="s w" d={tick} transform={`translate(103.500 ${y}) scale(.5)`} stroke-width="4.500" />}<rect class="g" x="119" y={y - 4} width={[50, 38, 30][n]} height="8" rx="4" /></>)}
-      <g class="turn"><circle fill={f} cx="194" cy="118" r="29" />{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect class="p" x="186.500" y="80" width="15" height="15" rx="4" transform={`rotate(${a} 194 118)`} />)}<circle class="w" cx="194" cy="118" r="12" /></g>
+      <g class="a-sh"><rect class="a-w" x="84" y="28" width="140" height="108" rx="12" /></g><path class="a-d" d="M96 28h116a12 12 0 0 1 12 12v8H84v-8a12 12 0 0 1 12-12z" /><circle class="a-l" cx="97" cy="38" r="3.200" /><circle class="a-w" cx="107" cy="38" r="3.200" opacity=".5" />
+      {[66, 88, 110].map((y, n) => <><circle class={n < 2 ? 'a-p' : 'a-g'} cx="104" cy={y} r="7.500" />{n < 2 && <path class="a-s a-w" d={tick} transform={`translate(103.500 ${y}) scale(.5)`} stroke-width="4.500" />}<rect class="a-g" x="119" y={y - 4} width={[50, 38, 30][n]} height="8" rx="4" /></>)}
+      <g class="a-turn"><circle fill={f} cx="194" cy="118" r="29" />{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect class="a-p" x="186.500" y="80" width="15" height="15" rx="4" transform={`rotate(${a} 194 118)`} />)}<circle class="a-w" cx="194" cy="118" r="12" /></g>
     </>}
     {kind === 'choose' && <>
       {/* a checklist for picking a web design company */}
-      <g class="sh"><rect fill={f} x="96" y="26" width="112" height="136" rx="13" /><rect class="w" x="105" y="38" width="94" height="115" rx="7" /></g><rect class="d" x="130" y="17" width="44" height="22" rx="8" /><circle class="l" cx="152" cy="26" r="3.500" />
-      {[58, 82, 106, 130].map((y, n) => <><rect class={n < 3 ? 'p' : 'g'} x="115" y={y - 7} width="15" height="15" rx="4.500" />{n < 3 && <path class="s w" d={tick} transform={`translate(122 ${y + .5}) scale(.6)`} stroke-width="4.200" />}<rect class="g" x="138" y={y - 3} width={[48, 38, 44, 34][n]} height="7" rx="3.500" /></>)}
-      <g class="fl sh"><circle class="d" cx="208" cy="126" r="26" /><path class="o" transform="translate(208 126) scale(2)" d="M0-7.500l2.200 4.900 5.300.6-3.900 3.600 1 5.300L0 4.300l-4.600 2.600 1-5.300L-7.500-2l5.300-.6z" /></g>
+      <g class="a-sh"><rect fill={f} x="96" y="26" width="112" height="136" rx="13" /><rect class="a-w" x="105" y="38" width="94" height="115" rx="7" /></g><rect class="a-d" x="130" y="17" width="44" height="22" rx="8" /><circle class="a-l" cx="152" cy="26" r="3.500" />
+      {[58, 82, 106, 130].map((y, n) => <><rect class={n < 3 ? 'a-p' : 'a-g'} x="115" y={y - 7} width="15" height="15" rx="4.500" />{n < 3 && <path class="a-s a-w" d={tick} transform={`translate(122 ${y + .5}) scale(.6)`} stroke-width="4.200" />}<rect class="a-g" x="138" y={y - 3} width={[48, 38, 44, 34][n]} height="7" rx="3.500" /></>)}
+      <g class="a-fl a-sh"><circle class="a-d" cx="208" cy="126" r="26" /><path class="a-o" transform="translate(208 126) scale(2)" d="M0-7.500l2.200 4.900 5.300.6-3.900 3.600 1 5.300L0 4.300l-4.600 2.600 1-5.300L-7.500-2l5.300-.6z" /></g>
     </>}
   </svg>
 </div>
