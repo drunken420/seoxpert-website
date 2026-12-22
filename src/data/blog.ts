@@ -47,7 +47,180 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 <li>A WhatsApp button and a contact page</li>
 <li>${starter.name}: 2 revision rounds. ${business.name} and ${growth.name}: 3</li></ul>`;
 
+// The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup and 7 days of fixes after launch"). Read from packages.ts, never typed.
+const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) => r[0].toLowerCase() + r.slice(1));
+const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
+
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 19 Dec 2026):
+  // landing page lead generation 70 / 6. No numbers are shown on the page.
+  // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
+  // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
+  {
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'pick', date: '2026-12-22',
+    h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
+    title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
+    description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
+    card: 'One goal, one button, real proof and a fast page: how a landing page turns visitors into enquiries, and how to check that it does.',
+    short: `A landing page gets leads when it gives visitors one clear reason to get in touch and one easy way to do it. Match the page to the ad or post that brought people there. Then offer a short form or a WhatsApp button, show real proof, make it load fast on phones and track every enquiry. Once you track enquiries, you can see which changes help.`,
+    sections: [
+      { id: 'what-is-lead-generation', h: 'What is landing page lead generation?', html: `<p>A lead is a person who has shown interest and given you a way to reply, such as a phone number, an email or a WhatsApp message. Landing page lead generation means building one page whose job is to collect those enquiries.</p>
+<p>The visitor usually arrives from an ad, a social media post, an email or a QR code. The page then has one task: turn that visit into an enquiry.</p>
+<p>New to landing pages? Our guide to <a href="/blog/landing-page-examples-malaysia/">landing page examples from Malaysia</a> explains what a landing page is and shows four real ones.</p>` },
+      { id: 'one-goal', h: 'Why should a landing page have one goal?', html: `<p>Google advises: "Make it quick and easy for customers to perform the action you want them to take—order your product, call your phone number, or submit an inquiry." It also says: "Don't make people hunt around for information they might need."</p>
+<ul class="bcheck"><li><b>Pick one action,</b> such as a quote request, a booking or a WhatsApp chat.</li>
+<li><b>Use the same button words</b> everywhere on the page.</li>
+<li><b>Leave out what pulls people away,</b> such as a long menu or links to unrelated pages. Google warns against "cluttering your site with too many ads or pop-ups".</li>
+<li><b>Put the important parts near the top.</b> Google suggests putting important information towards the top so visitors see it without scrolling.</li></ul>
+<div class="btip"><b>Example</b>An example home cleaning company in Kuala Lumpur runs a page for move-out cleaning only. Every button says <b>Get a quote</b>, and the page does not link to its office cleaning service.</div>` },
+      { id: 'clear-offer', h: 'How do you make the offer clear?', html: `<p>People should know in a few seconds what you offer, who it is for and what happens next.</p>
+<ol><li><b>Match the ad.</b> Google says to "choose a landing page that closely matches your ad and keywords". If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
+<li><b>Say what is included</b> in two or three short lines: the service, the area you cover and the usual time.</li>
+<li><b>Mirror the call to action.</b> Google says your page "should also mirror the call-to-action in your ad text".</li>
+<li><b>Say what happens after they send it,</b> for example "We reply on WhatsApp during working hours."</li></ol>` },
+      { id: 'form-or-whatsapp', h: 'Should you use a form or a WhatsApp button?', html: `<p>Both work. Choose the one your team can answer fastest, or offer both.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Form or WhatsApp button compared"><table><thead><tr><th scope="col">What to compare</th><th scope="col">Short form</th><th scope="col">WhatsApp button</th></tr></thead><tbody>
+<tr><th scope="row">Good for</th><td>Quotes that need details, such as area or property type</td><td>Quick questions and bookings</td></tr>
+<tr><th scope="row">What you get</th><td>The same details from every lead, in one place</td><td>A chat you can answer straight away</td></tr>
+<tr><th scope="row">Keep in mind</th><td>Every extra field is one more thing to fill in</td><td>Someone has to reply, and chats are harder to count without tracking</td></tr>
+</tbody></table></div>
+<h3>A short form</h3>
+<p>Ask only for what you need to reply, such as <b>Name</b>, <b>Phone number</b> and <b>Area</b>. Label every field clearly.</p>
+<h3>A WhatsApp button</h3>
+<p>WhatsApp explains that a click to chat link opens a chat with you without the visitor saving your number. The link looks like this, with your full number in international format:</p>
+<p><code>https://wa.me/60XXXXXXXXX</code></p>
+<p>WhatsApp says to "omit any zeroes, brackets, or dashes" in the number. For a Malaysian number, that usually means 60 followed by your number without its first 0. You can also add a message that appears in the chat for the visitor, for example:</p>
+<p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20I%20would%20like%20a%20quote</code></p>
+<div class="btip"><b>Tip</b>Use a different pre-filled message on each landing page, such as "Hi, I saw your move-out cleaning page". The visitor can change the message, so if you cannot tell which page they came from, mark the source as unknown.</div>` },
+      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for "useful, original information" and to "be clear about your product or service and what it does".</p>
+<ul class="bcheck"><li><b>Real reviews,</b> with the customer's permission, or a link to your Google reviews.</li>
+<li><b>Photos of your real work,</b> your team or your shop.</li>
+<li><b>Plain facts,</b> such as the areas you cover, your opening hours and your business registration.</li>
+<li><b>A real way to reach you,</b> such as a phone number and an address. Google lists "make it easy to contact you" as a way to build an effective mobile site.</li></ul>
+<p>Use only real reviews and real results. Invented proof loses trust when customers notice.</p>` },
+      { id: 'speed', h: 'How fast should a landing page load?', html: `<p>Many visitors use a phone. Google says: "Many of your customers will be visiting your website on a mobile device," and lists "keep it quick" first in its tips.</p>
+<p>Google's Core Web Vitals give clear targets for a good experience:</p>
+<ul><li><b>Loading (LCP):</b> the main content should appear "within 2.5 seconds" of the page starting to load.</li>
+<li><b>Response (INP):</b> 200 milliseconds or less after a tap.</li>
+<li><b>Stability (CLS):</b> 0.1 or less, so buttons do not jump while the page loads.</li></ul>
+<p>You can test a page with PageSpeed Insights, one of the Google tools that reports Core Web Vitals. Small images, few scripts and no pop-ups all help.</p>` },
+      { id: 'tracking', h: 'How do you track leads from a landing page?', html: `<p>Without tracking, you cannot tell which ad, post or change brings enquiries. Google Ads conversion tracking lets you choose what you count as valuable, "like a purchase, sign-up, or phone call", and shows which keywords, ads and campaigns lead to it.</p>
+<ol><li><b>Decide what counts as a lead:</b> a form sent, a WhatsApp message received or a call about your offer. Track WhatsApp and phone button taps separately, as signs of interest.</li>
+<li><b>Measure form leads in Google Analytics.</b> Google says to "create or identify an event that measures the important user interaction and then mark the event as a key event". A successful form submission fits this well.</li>
+<li><b>Use it in Google Ads.</b> Only events marked as key events in Google Analytics can be imported into Google Ads as conversions.</li>
+<li><b>Allow time.</b> Google says a new key event can take up to 24 hours to show in standard reports.</li>
+<li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
+<div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
+      { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
+<p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 22 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
+<ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
+<li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp Help Center: How to use click to chat</a></li>
+<li><a href="https://web.dev/articles/vitals" rel="noopener">web.dev (Google): Web Vitals</a></li>
+<li><a href="https://support.google.com/analytics/answer/13128484?hl=en" rel="noopener">Google Analytics Help: Mark events as key events</a></li>
+<li><a href="https://support.google.com/google-ads/answer/1722022?hl=en" rel="noopener">Google Ads Help: About conversion measurement</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'How does a landing page generate leads?', a: 'It gives visitors from an ad or post one clear offer and one easy way to get in touch, such as a short form or a WhatsApp button. Every enquiry becomes a lead your team can answer.' },
+      { q: 'Is a WhatsApp button or a form better for leads?', a: 'It depends on your business. A form collects the same details from everyone, while a WhatsApp button suits quick questions and bookings. Offer both if your team can answer both.' },
+      { q: 'How many fields should a lead form have?', a: 'Ask only for what you need to reply, often a name, a phone number and one detail such as your area. Label every field clearly.' },
+      { q: 'Do I need Google Ads for a landing page?', a: 'No. You can share the page in a social media post, an email or a QR code on a flyer. Google Ads is one way to bring visitors to it.' },
+      { q: 'How do I know if my landing page is working?', a: 'Count successful forms, WhatsApp enquiries and calls about your offer, and compare them with how many visitors reached the page. Keep button taps separate.' },
+      { q: 'Can a landing page rank on Google?', a: 'It can appear in Google results, but a single page focused on one offer usually has less content than a full website. Nobody can promise a ranking.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'One focused page for your next campaign', href: '/packages/', label: 'See the Landing page package' },
+    related: ['landing-page-examples-malaysia', 'google-business-profile-malaysia', 'choose-web-design-company-malaysia'],
+  },
+  // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 19 Dec 2026):
+  // google keyword research planner 1,300 / 12. No numbers are shown on the page.
+  // This guide owns the Keyword Planner tool itself; keyword-research-seo-malaysia owns the general method. Link between them, never compete.
+  // Keyword Planner facts read on Google Ads Help (7337243, 6325025, 3022575), 22 Dec 2026. Do not say it shows "ranges" or is "free" until an official Google page says so.
+  // XpertForesight facts come from the live /seo-tools/ page. No XpertForesight prices here on purpose.
+  {
+    slug: 'google-keyword-planner-malaysia', tag: 'Keyword Planner', art: 'seo', date: '2026-12-22',
+    h1: 'How to Use Google Keyword Planner for Keyword Research in Malaysia',
+    title: 'Google Keyword Research Planner: How to Use It in Malaysia',
+    description: 'How to use the Google keyword research planner in Malaysia: set up access, pick a location and language, read monthly searches and competition, and know its limits.',
+    card: 'Set up Google Keyword Planner for Malaysia, read its numbers the right way, and know what it was built for before you plan your pages.',
+    short: `Google Keyword Planner, which many people search for as the Google keyword research planner, is Google's keyword research tool inside Google Ads. To use it, finish setting up a Google Ads account, including billing details and a first campaign. Then search for ideas with Malaysia as the location, and read the average monthly searches and competition for each keyword. It was built to plan Search ads, so its competition column is about advertisers, not about how hard it is to rank on Google.`,
+    sections: [
+      { id: 'what-is-keyword-planner', h: 'What is Google Keyword Planner?', html: `<p>Google Keyword Planner is a tool inside Google Ads. Google says it "helps you research keywords for your Search campaigns". If you searched for "Google keyword research planner", this is the tool you are looking for: Google calls it Keyword Planner.</p>
+<p>It does four main jobs:</p>
+<ul class="bcheck"><li><b>Finds keyword ideas</b> from words or a website you enter.</li>
+<li><b>Shows estimated monthly searches</b> for each keyword.</li>
+<li><b>Shows what advertisers pay</b> to appear at the top of the page for a keyword.</li>
+<li><b>Forecasts clicks and costs</b> for a keyword plan, based on a budget.</li></ul>
+<p>This guide is about the tool itself. For the whole method of choosing keywords for your website, read our <a href="/blog/keyword-research-seo-malaysia/">step by step keyword research guide for Malaysia</a>.</p>` },
+      { id: 'how-to-access', h: 'How do you get access to Keyword Planner?', html: `<p>You need a Google Ads account. Google's help page says: "You must complete your account setup by entering your billing information to access basic features like 'Get ideas for new keywords'."</p>
+<p>Google's <a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Keyword Planner page</a> adds: "To access Keyword Planner, you first need to complete your Google Ads Account setup and create a campaign."</p>
+<ol><li>Sign in to Google Ads with your Google account.</li>
+<li>Finish the account setup, including your billing information and a first campaign.</li>
+<li>If your account uses Smart Mode, switch it to Expert Mode, as Google asks.</li>
+<li>Open the <b>Tools</b> menu and select <b>Keyword Planner</b>.</li></ol>
+<div class="btip"><b>Tip</b>Saving keyword ideas to a plan in Keyword Planner does not add them to your campaign. To add ideas to a campaign, choose <b>Add to account</b>, pick the ad group and match type, then select <b>Add</b>.</div>` },
+      { id: 'find-keyword-ideas', h: 'How do you find keyword ideas for a business in Malaysia?', html: `<p>When you open Keyword Planner, choose <b>Discover new keywords</b>. Google gives you two ways to start:</p>
+<ul><li><b>Start with keywords:</b> type words for your products or services, separated by a comma and a space. You can also enter your own domain, and Google "will try to exclude keywords not related to what you offer".</li>
+<li><b>Start with a website:</b> enter any website and Google looks for keywords related to its content.</li></ul>
+<p>Google adds that entering a keyword and a website together can give you more ideas than a website alone.</p>
+<p>Then set the targeting above the results:</p>
+<ol><li><b>Location:</b> enter <b>Malaysia</b>. You can also enter a region or a city, such as Kuala Lumpur.</li>
+<li><b>Language:</b> choose <b>English</b>. If your customers also search in Malay, run a second search with <b>Malay</b> to see Malay keyword ideas. Google notes that the monthly searches count searches for a term regardless of language.</li>
+<li><b>Network:</b> choose <b>Google</b> for Google Search only.</li>
+<li><b>Date range:</b> the monthly average uses 12 months by default. Change the date range to see a festive season, such as the weeks before Hari Raya.</li></ol>
+<div class="btip"><b>Example</b>An example aircon service in Petaling Jaya types "aircon service, aircon cleaning" and its own website, sets the location to Malaysia and the language to English, and selects <b>Get results</b>.</div>` },
+      { id: 'read-the-numbers', h: 'How do you read the numbers in Keyword Planner?', html: `<p>Each keyword idea comes with a few columns. This is what Google says each one means.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Keyword Planner columns and what they mean"><table><thead><tr><th scope="col">Column</th><th scope="col">What Google says it means</th><th scope="col">How to use it</th></tr></thead><tbody>
+<tr><th scope="row">Avg. monthly searches</th><td>How often people searched for the keyword and its close variants, for your location, network and date range. By default, an average over 12 months.</td><td>Compare keywords with each other. Treat it as an estimate, not an exact count.</td></tr>
+<tr><th scope="row">Competition</th><td>"The number of advertisers that showed on each keyword relative to all keywords across Google", shown as low, medium or high.</td><td>Tells you how busy the ads are. It does not tell you how hard it is to rank in the normal results.</td></tr>
+<tr><th scope="row">Top of page bid (low range)</th><td>About the 20th percentile of what advertisers have paid to show at the top of the page.</td><td>A rough guide to the lower end of ad cost.</td></tr>
+<tr><th scope="row">Top of page bid (high range)</th><td>About the 80th percentile of the same bids.</td><td>The higher end of what advertisers pay.</td></tr>
+</tbody></table></div>
+<p>Google also notes that the search numbers are rounded, so totals for several locations may not add up. It says searches go up and down with "seasonality, current events, and a number of other factors".</p>
+<p>In our view, a high bid often means advertisers find the search valuable. A keyword with buyers behind it can be worth a page on your website, even if the number of searches is small.</p>` },
+      { id: 'limits', h: 'What are the limits of Keyword Planner?', html: `<p>Keyword Planner is a strong tool, and Google's own data is behind it. It was built to plan ads, so a few things are worth knowing before you use it for SEO.</p>
+<ul><li><b>It is built for ads.</b> Google describes it as a tool for Search campaigns. The competition column and the bids are about advertisers.</li>
+<li><b>It has no SEO difficulty score.</b> Google lists its columns, and none of them estimates how hard it is to reach the top of the normal Google results.</li>
+<li><b>Some keywords do not show.</b> Google says keywords "with very low search volumes, or keywords that are considered sensitive aren't discoverable or forecastable". Its help page adds that its policies "often prevent results for keywords in sensitive categories like health or finance". That matters for clinics, insurance agents and money lenders.</li>
+<li><b>Similar searches are grouped.</b> The monthly average includes close variants, and you see the same figure whichever match type you choose.</li>
+<li><b>Forecasts are short term.</b> Google refreshes forecasts daily, based on the last 7 to 10 days, adjusted for seasonality.</li>
+<li><b>It does not list who ranks.</b> Its columns do not show which websites rank or what questions Google shows, so search the keyword on Google to see that.</li></ul>
+<div class="btip"><b>Tip</b>To get ideas from your whole website, not only the page you entered, Google says to add and verify your site. After that, it can take up to a month to see those ideas.</div>` },
+      { id: 'seo-plan', h: 'How do you turn Keyword Planner results into pages?', html: `<ol><li><b>Save the useful ideas.</b> Tick the keywords that match what you sell and add them to <b>Saved keywords</b>.</li>
+<li><b>Keep a copy.</b> Keyword Planner lets you download your forecast. You can also upload a list of keywords as a CSV file with one column titled "Keyword".</li>
+<li><b>Search each main keyword on Google.</b> Look at what page 1 shows: guides, shops or service pages. Build the kind of page Google already shows.</li>
+<li><b>Give each page one main keyword.</b> Put close variations on the same page, not on separate pages.</li>
+<li><b>Check the results in Search Console.</b> Once your pages are live, Google Search Console shows the searches your website really appears for.</li></ol>
+<p>Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> walks through search intent, local words and grouping keywords in more detail.</p>` },
+      { id: 'xpertforesight', h: 'When does an SEO research tool help more?', html: `<p>Keyword Planner is often enough to find ideas and see how popular they are. An SEO research tool helps when you also want to know how hard each keyword is to rank for, and who is already on page 1.</p>
+<p><a href="/seo-tools/">XpertForesight™</a> is our own SEO research tool. This is how the two compare:</p>
+<div class="btable" tabindex="0" role="region" aria-label="Google Keyword Planner and XpertForesight compared"><table><thead><tr><th scope="col">You want to see</th><th scope="col">Google Keyword Planner</th><th scope="col">XpertForesight</th></tr></thead><tbody>
+<tr><th scope="row">Keyword ideas from a word or a website</th><td>Yes</td><td>Yes, up to 100 ideas per search, from a word</td></tr>
+<tr><th scope="row">Monthly searches and trends</th><td>Yes</td><td>Yes, with a 12-month trend</td></tr>
+<tr><th scope="row">Ad bids and ad forecasts</th><td>Yes, with forecasts for your budget</td><td>Cost per click</td></tr>
+<tr><th scope="row">Ranking difficulty</th><td>No</td><td>Yes, from 0 to 100</td></tr>
+<tr><th scope="row">Who is on page 1, and People also ask</th><td>No</td><td>Yes</td></tr>
+<tr><th scope="row">Keywords a competitor ranks for</th><td>No</td><td>Yes, with Keyword gap</td></tr>
+<tr><th scope="row">A weekly site audit and an SEO plan</th><td>No</td><td>Yes, with XpertBlueprint</td></tr>
+<tr><th scope="row">What you need to start</th><td>A Google Ads account with billing details and a campaign</td><td>A paid trial or plan</td></tr>
+</tbody></table></div>
+<p>The Keyword Planner column follows what Google's help pages list for the tool. You can use both tools together: Keyword Planner for ideas and ad costs, and an SEO research tool to choose what to rank for. XpertForesight covers Malaysia and 11 more countries, in English, and in Malay for Malaysia.</p>
+<p>Rather have it done for you? See <a href="/website-design/">XpertForge website design</a>, and <a href="/seo-services-malaysia/">XpertRank SEO</a> for websites and landing pages we build.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Keyword Planner come from Google's own help pages, and the XpertForesight facts come from our <a href="/seo-tools/">SEO tools page</a>, all checked on 22 December 2026. Screens and menus change from time to time, so follow what Google shows on the day.</p>
+<ul><li><a href="https://support.google.com/google-ads/answer/7337243?hl=en" rel="noopener">Google Ads Help: Use Keyword Planner</a> and Google's <a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Keyword Planner page</a></li>
+<li><a href="https://support.google.com/google-ads/answer/6325025?hl=en" rel="noopener">Google Ads Help: Refine your new keywords in Keyword Planner</a></li>
+<li><a href="https://support.google.com/google-ads/answer/3022575?hl=en" rel="noopener">Google Ads Help: About Keyword Planner forecasts</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is Google Keyword Planner still available?', a: 'Yes. It is inside Google Ads, under the Tools menu. Google says you need to finish your account setup, including billing information and a campaign, to use it.' },
+      { q: 'Do I need a campaign to use Keyword Planner?', a: 'Google says you first need to complete your Google Ads account setup and create a campaign. Once you have access, you can save keyword ideas to a plan without adding them to your campaign.' },
+      { q: 'Does Keyword Planner show searches for Malaysia?', a: 'Yes. Enter Malaysia as the location, or a region or city inside it, and the monthly searches follow that location.' },
+      { q: 'What does competition mean in Keyword Planner?', a: 'It is about ads. Google defines it as the number of advertisers that showed on a keyword compared with all keywords on Google, shown as low, medium or high. It does not measure how hard it is to rank in the normal results.' },
+      { q: 'Why does Keyword Planner show no results for my keyword?', a: 'Google says keywords with very low search volumes, or keywords in sensitive categories such as health or finance, may not be shown. Try a broader word or a related service.' },
+      { q: 'Is Keyword Planner good for SEO?', a: 'It is a useful start for ideas and search numbers from Google itself. Search the keyword on Google to see which pages rank. For an estimated SEO difficulty score, use an SEO research tool.' },
+    ],
+    cta: { pill: 'XpertForesight', title: 'Difficulty, page 1 and keyword gaps in one tool', href: '/seo-tools/', label: 'See XpertForesight' },
+    related: ['keyword-research-seo-malaysia', 'seo-competitor-analysis', 'local-seo-malaysia'],
+  },
   // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 16 Dec 2026): example of landing page 480 / 16,
   // landing page examples 390 / 44, what is landing page 260 / 50, landing page malaysia 50 / 30, landing page or website 40 / 10. No numbers are shown on the page.
   // Plan: business/release/guides-week52-contest-2026-12-16/research-outline.md. Example pages and Google help pages read on their official pages, 16 Dec 2026.
@@ -140,7 +313,7 @@ export const posts: Post[] = [
       { q: 'Can I use a landing page without running ads?', a: 'Yes. Try sharing the page through an email, a social media post or a QR code on a flyer.' },
     ],
     cta: { pill: 'XpertForge', title: 'When one page is not enough, plan your website', href: '/website-design/', label: 'Website design in Malaysia' },
-    related: ['choose-web-design-company-malaysia', 'register-domain-name-malaysia', 'google-business-profile-malaysia'],
+    related: ['landing-page-lead-generation', 'choose-web-design-company-malaysia', 'google-business-profile-malaysia'],
   },
   {
     // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 13 Dec 2026): website hacked 390 / 18,
@@ -447,7 +620,7 @@ export const posts: Post[] = [
     // Only these numbers may be quoted. The worked example shows them as checked on 19 November 2026.
     // XpertForesight facts come from the xpertinsight repo (src/foresight.js: Easy wins = difficulty under 30 and at least 100 searches).
     // No XpertForesight prices here on purpose: the /seo-tools/ page shows them. Never name other paid SEO tools or our data provider.
-    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'seo', date: '2026-11-19',
+    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'seo', date: '2026-11-19', updated: '2026-12-22',
     h1: 'How to do keyword research for SEO in Malaysia',
     title: 'Keyword Research for SEO in Malaysia: A Step by Step Guide',
     description: 'How to do keyword research for SEO in Malaysia, step by step: seed words, search intent, searches and difficulty, local words, AI questions and the free tools to use.',
@@ -530,6 +703,7 @@ export const posts: Post[] = [
 <tr><th scope="row">google keyword planner</th><td>1,600</td><td>54</td><td>Big, but people want Google's own tool: answered in a section, not targeted</td></tr>
 <tr><th scope="row">free keyword research tools</th><td>50</td><td>90</td><td>Small and hard: answered in the free tools section</td></tr>
 </tbody></table></div>
+<p>For help setting up Google Keyword Planner and reading its numbers, see our <a href="/blog/google-keyword-planner-malaysia/">Google Keyword Planner guide</a>.</p>
 <p>One more lesson from the same research: "best seo tools" shows a 12-month average of 2,900 searches a month, but most of them came in a spike from February to May 2026. The last three months averaged about 77. Planning around the average would have been a mistake.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The keyword numbers come from XpertForesight (Google Malaysia, English), checked on 19 November 2026. The facts about Google's tools come from Google's own pages, checked on the same day:</p>
 <ul><li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google Search Central: SEO Starter Guide</a></li>
