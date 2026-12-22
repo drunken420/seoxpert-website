@@ -74,7 +74,7 @@ export const posts: Post[] = [
 <li><b>Put the important parts near the top.</b> Google suggests putting important information towards the top so visitors see it without scrolling.</li></ul>
 <div class="btip"><b>Example</b>An example home cleaning company in Kuala Lumpur runs a page for move-out cleaning only. Every button says <b>Get a quote</b>, and the page does not link to its office cleaning service.</div>` },
       { id: 'clear-offer', h: 'How do you make the offer clear?', html: `<p>People should know in a few seconds what you offer, who it is for and what happens next.</p>
-<ol><li><b>Match the ad.</b> Google says to "choose a landing page that closely matches your ad and keywords". If the ad says "Aircon cleaning in Shah Alam", the headline should say the same.</li>
+<ol><li><b>Match the ad.</b> Google says to "choose a landing page that closely matches your ad and keywords". If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
 <li><b>Say what is included</b> in two or three short lines: the service, the area you cover and the usual time.</li>
 <li><b>Mirror the call to action.</b> Google says your page "should also mirror the call-to-action in your ad text".</li>
 <li><b>Say what happens after they send it,</b> for example "We reply on WhatsApp during working hours."</li></ol>` },
