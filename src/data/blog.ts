@@ -204,7 +204,7 @@ export const posts: Post[] = [
 <tr><th scope="row">What you need to start</th><td>A Google Ads account with billing details and a campaign</td><td>A paid trial or plan</td></tr>
 </tbody></table></div>
 <p>The Keyword Planner column follows what Google's help pages list for the tool. You can use both tools together: Keyword Planner for ideas and ad costs, and an SEO research tool to choose what to rank for. XpertForesight covers Malaysia and 11 more countries, in English, and in Malay for Malaysia.</p>
-<p>Rather have it done for you? Every <a href="/website-design/">XpertForge Starter, Business and Growth website</a> starts with full keyword research with XpertCore, and <a href="/seo-services-malaysia/">XpertRank</a> keeps keyword research and weekly keyword tracking going for websites we build.</p>` },
+<p>Rather have it done for you? See <a href="/website-design/">XpertForge website design</a>, and <a href="/seo-services-malaysia/">XpertRank SEO</a> for websites and landing pages we build.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Keyword Planner come from Google's own help pages, and the XpertForesight facts come from our <a href="/seo-tools/">SEO tools page</a>, all checked on 22 December 2026. Screens and menus change from time to time, so follow what Google shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/7337243?hl=en" rel="noopener">Google Ads Help: Use Keyword Planner</a> and Google's <a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Keyword Planner page</a></li>
 <li><a href="https://support.google.com/google-ads/answer/6325025?hl=en" rel="noopener">Google Ads Help: Refine your new keywords in Keyword Planner</a></li>
@@ -700,9 +700,10 @@ export const posts: Post[] = [
 <tr><th scope="row">keyword research for seo</th><td>260</td><td>79</td><td>Same topic, same page. This became the title</td></tr>
 <tr><th scope="row">keyword research</th><td>110</td><td>91</td><td>Fewer searches and harder: not worth chasing on its own</td></tr>
 <tr><th scope="row">keyword tool</th><td>260</td><td>73</td><td>Most people want a tool to use, not a guide: a better fit for our <a href="/seo-tools/">XpertForesight page</a></td></tr>
-<tr><th scope="row">google keyword planner</th><td>1,600</td><td>54</td><td>Big, but people want Google's own tool: answered in a section here, and covered in full in our <a href="/blog/google-keyword-planner-malaysia/">Google Keyword Planner guide</a></td></tr>
+<tr><th scope="row">google keyword planner</th><td>1,600</td><td>54</td><td>Big, but people want Google's own tool: answered in a section, not targeted</td></tr>
 <tr><th scope="row">free keyword research tools</th><td>50</td><td>90</td><td>Small and hard: answered in the free tools section</td></tr>
 </tbody></table></div>
+<p>For help setting up Google Keyword Planner and reading its numbers, see our <a href="/blog/google-keyword-planner-malaysia/">Google Keyword Planner guide</a>.</p>
 <p>One more lesson from the same research: "best seo tools" shows a 12-month average of 2,900 searches a month, but most of them came in a spike from February to May 2026. The last three months averaged about 77. Planning around the average would have been a mistake.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The keyword numbers come from XpertForesight (Google Malaysia, English), checked on 19 November 2026. The facts about Google's tools come from Google's own pages, checked on the same day:</p>
 <ul><li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google Search Central: SEO Starter Guide</a></li>
