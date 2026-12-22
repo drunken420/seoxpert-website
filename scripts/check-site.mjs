@@ -98,8 +98,6 @@ for (const [question, required] of expectedAnswers) {
     fail('package guide', 'visible answer and FAQ schema must agree on package scope and price for ' + question);
   }
 }
-// Cloudflare Workers support only redirect 'follow' or 'manual'; the 'error' mode throws a TypeError at runtime
-// (it broke /api/paid-details and would break order emails, 3 Dec 2026). Never use it in functions/.
 // Guide pictures (Suhen 2026-12-22: "some looks smillar"): on /blog/ every guide has a drawn picture of its own.
 {
   const list = fs.readFileSync('dist/blog/index.html', 'utf8');
@@ -111,6 +109,8 @@ for (const [question, required] of expectedAnswers) {
     if (art.filter(([k]) => k === kind).length > 1) fail('blog', `two guides share the picture "${kind}": give each its own scene in src/components/BlogArt.astro`);
   }
 }
+// Cloudflare Workers support only redirect 'follow' or 'manual'; the 'error' mode throws a TypeError at runtime
+// (it broke /api/paid-details and would break order emails, 3 Dec 2026). Never use it in functions/.
 for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
   if (/redirect:\s*['"]error['"]/.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, "uses redirect 'error', which Cloudflare Workers reject; use 'manual'");
   // Suhen 2026-12-08: "i dont really like the email hello": never send from or show a hello@ address.
