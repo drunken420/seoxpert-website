@@ -51,7 +51,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Get Suhen's preview OK for big changes or new designs. Use purple #7B18C1. Never redraw `src/fragments/logo.svg` or `icon.svg`.
 
 ## SEO and copy
-- Use "website design" and "website maintenance" in relevant titles, H1s, URLs and descriptions. Target Malaysian company terms on Home, design on `/website-design/`, services and expert terms on `/seo-services-malaysia/` and its `#seo-expert`. Link package, price and optimisation terms to `/seo-packages-malaysia/`. Qualify its from-price in the description only.
+- Use "website design" and "website maintenance" in relevant titles, H1s, URLs and descriptions. Target Malaysian company terms on Home, design on `/website-design/`, services and expert terms on `/seo-services-malaysia/` and its `#seo-expert`. Link package, price and optimisation terms to `/seo-packages-malaysia/`. 2026-12-22: "seo specialist malaysia" belongs to `#seo-expert`, "seo price malaysia" to the packages page and "seo audit malaysia" to `/seo-audit-malaysia/`. Qualify its from-price in the description only.
 - Keep "Get (your business) named in ChatGPT, Gemini, Perplexity and Google AI answers".
 - 2026-12-10 W-214/W-224: “Change them now (recommended)” lifts the wording pause for the services rule on the maintenance page, `/packages/` and price/packages guides.
 - 2026-12-03: Layout only during that pause (Suhen: "Polish the layout now, keep the words"). On phones the package cards get plan tabs (`.pktabs`, shown by `packages.js`) that stay under the menu bar, and `/website-maintenance/` compares its two columns side by side (`.cmpduo`, column names stay in view, ticks beside Yes and No). Removed "(12 so far)" after XpertAdvice (Suhen: "Why is there 12 so far it's weird").
