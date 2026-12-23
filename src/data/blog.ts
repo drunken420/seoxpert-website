@@ -92,7 +92,7 @@ export const posts: Post[] = [
 <div class="btip"><b>Example</b>If <code>/office-cleaning/</code> moves to <code>/services/office-cleaning/</code>, open the old link. It should take you straight to office cleaning, even if you start from a saved bookmark.</div>
 <p><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google’s site move guide</a> says to expect rankings to move up and down for a while during a move. On a small to medium-sized site, most pages can take a few weeks to move over in search results. Larger sites take longer.</p>` },
       { id: 'checklist', h: 'What should you check at launch?', html: `<h3>Before launch</h3>
-<ul class="bcheck"><li>Check that every old page is on your list and has a home: it stays, moves or joins another page.</li>
+<ul class="bcheck"><li>Check that every old page is on your list, marked to stay, move, join another page or be removed on purpose.</li>
 <li>Save a copy of the current site and agree who can put it back if something goes wrong.</li>
 <li>In the <a href="https://support.google.com/webmasters/answer/7576553?hl=en" rel="noopener">Google Search Console Performance report</a>, select <b>Pages</b>. Record the dates and clicks for your main service pages alongside the enquiries you received.</li>
 <li>Ask the designer to carry over your Search Console verification, such as its file or tag, so you keep your access after launch.</li></ul>
