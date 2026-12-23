@@ -962,7 +962,8 @@ ${buildTable}
 <li><a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">How to improve your local ranking on Google</a> and <a href="https://support.google.com/business/answer/9918094?hl=en" rel="noopener">Performance metrics</a></li></ul>` },
     ],
     faqs: [
-      // Google's own words: "formerly known as Google My Business", support.google.com/business/answer/7039811 (checked 23 Dec 2026)
+      // Google's announcement: "Google My Business" is being renamed "Google Business Profile" (checked 23 Dec 2026),
+      // blog.google/company-news/outreach-and-initiatives/small-business/helping-european-small-businesses-grow-and-succeed/
       { q: 'Is Google My Business the same as Google Business Profile?', a: 'Yes. Google Business Profile is the new name for Google My Business. You can manage a single profile directly on Google Search and Google Maps, and it is still free.' },
       { q: 'Can I use my company email instead of Gmail?', a: 'Yes. A Google Account can use any email address, including your company email, so you do not need a Gmail address to manage a Business Profile.' },
       { q: 'What if a former employee owns our Google Business Profile?', a: 'Open business.google.com/add, enter your business name and address, select the existing listing, choose Request access and submit the form. The owner has 3 days to reply. If nobody replies, Google may offer a claim option. For a service-area business with no shop or office, contact Google support instead.' },
