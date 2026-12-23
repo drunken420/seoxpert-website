@@ -64,13 +64,25 @@ export const posts: Post[] = [
     card: 'Fix or rebuild? See what to keep, where old links should go and how to check enquiries and Google clicks after launch.',
     short: 'Website redesign services cover the layout, words and links that guide customers from finding a service to asking for a quote. If only the enquiry form is broken, fix it. Consider a redesign when customers get stuck across several pages.',
     sections: [
-      { id: 'scope', h: 'What does a redesign include?', html: `<p>Start with a task your customer needs to finish. On your phone, try to find a service, check whether it covers your area and request a quote.</p>
-<p>Ask the designer to show where that journey breaks down. A redesign can include a clearer menu, new page layouts, rewritten service descriptions and a shorter enquiry form.</p>
+      { id: 'scope', h: 'What does a redesign include?', html: `<p>A website redesign is a planned rebuild of the pages, layout and words of a site you already have. The service can include:</p>
+<ul><li>A page plan: what to keep, merge, rewrite or drop.</li>
+<li>New page layouts that are easy to use on a phone.</li>
+<li>A clearer menu, rewritten service descriptions and a shorter enquiry form.</li>
+<li>Moving the words and photos you want to keep.</li>
+<li>Redirects, so old links still reach the right page.</li>
+<li>Testing the forms, buttons and links before and after launch.</li></ul>
+<p>Ask which of these are in your quote.</p>
+<p>To see where your own site needs work, take out your phone and act like a customer. Find a service, check whether it covers your area and request a quote. Show the designer where you got stuck.</p>
 <div class="btip"><b>Example</b>A cleaning company serves Kuala Lumpur and Petaling Jaya. Instead of making visitors open a brochure to check coverage, put the areas served beside the quote button on each cleaning page.</div>` },
       { id: 'fix-or-redesign', h: 'Should you fix or redesign?', html: `<p>You do not need a redesign just because the site is old. If customers can still find the right service and contact you, deal with the specific problem first.</p>
-<div class="btable fit" tabindex="0" role="region" aria-label="Repair or redesign decision"><table><thead><tr><th scope="col">Choice</th><th scope="col">What you see</th></tr></thead><tbody>
-<tr><th scope="row">Fix</th><td>The phone number is wrong, a link is broken or one form fails to send.</td></tr>
-<tr><th scope="row">Redesign</th><td>The menu still describes your old business. Customers have to piece together what you offer from several pages.</td></tr>
+<div class="btable fit" tabindex="0" role="region" aria-label="Repair or redesign decision"><table><thead><tr><th scope="col">What you see</th><th scope="col">Choice</th></tr></thead><tbody>
+<tr><th scope="row">The phone number is wrong or a link is broken</th><td>Fix</td></tr>
+<tr><th scope="row">One form fails to send</th><td>Fix</td></tr>
+<tr><th scope="row">One service page is out of date</th><td>Fix that page</td></tr>
+<tr><th scope="row">The menu still describes your old business</th><td>Redesign</td></tr>
+<tr><th scope="row">Customers have to piece together what you offer from several pages</th><td>Redesign</td></tr>
+<tr><th scope="row">On a phone, people must zoom in or scroll sideways on page after page</th><td>Redesign</td></tr>
+<tr><th scope="row">Nearly every main page needs new words and a new order</th><td>Redesign</td></tr>
 </tbody></table></div>
 <p>Try the smallest change that could solve the problem. If you correct the number, tap it on your phone and check which number appears.</p>` },
       { id: 'google', h: 'How can you protect Google rankings?', html: `<p>Make a list of old page addresses before anyone changes the site. Beside each address, write what to keep, where the page will go and who will test it.</p>
@@ -80,13 +92,17 @@ export const posts: Post[] = [
 <div class="btip"><b>Example</b>If <code>/office-cleaning/</code> moves to <code>/services/office-cleaning/</code>, open the old link. It should take you straight to office cleaning, even if you start from a saved bookmark.</div>
 <p><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google’s site move guide</a> says to expect rankings to move up and down for a while during a move. On a small to medium-sized site, most pages can take a few weeks to move over in search results. Larger sites take longer.</p>` },
       { id: 'checklist', h: 'What should you check at launch?', html: `<h3>Before launch</h3>
-<ul class="bcheck"><li>Save a copy of the current site and agree who can put it back if something goes wrong.</li>
-<li>In the <a href="https://support.google.com/webmasters/answer/7576553?hl=en" rel="noopener">Google Search Console Performance report</a>, select <b>Pages</b>. Record the dates and clicks for your main service pages alongside the enquiries you received.</li></ul>
+<ul class="bcheck"><li>List your old page addresses. Beside each one, write whether it stays, moves or joins another page.</li>
+<li>Save a copy of the current site and agree who can put it back if something goes wrong.</li>
+<li>In the <a href="https://support.google.com/webmasters/answer/7576553?hl=en" rel="noopener">Google Search Console Performance report</a>, select <b>Pages</b>. Record the dates and clicks for your main service pages alongside the enquiries you received.</li>
+<li>Ask the designer to carry over your Search Console verification, such as its file or tag, so you keep your access after launch.</li></ul>
 <h3>On launch day</h3>
 <ul class="bcheck"><li>Open the old links on your list and check the destination of each one. Ask the designer to remove any temporary settings that kept the preview out of Google.</li>
-<li>Send a test quote request from your phone. Check that it reaches the right inbox and that your team can reply.</li></ul>
+<li>Send a test quote request from your phone. Check that it reaches the right inbox and that your team can reply.</li>
+<li>Submit the new sitemap in Search Console. It helps Google learn about new addresses.</li></ul>
 <h3>After launch</h3>
-<ul class="bcheck"><li>Check the <b>Pages</b> tab again for a matching period. Where an address changed, compare the old page before launch with its replacement afterwards.</li>
+<ul class="bcheck"><li>In the first few days, open the old links and send a test request once more.</li>
+<li>Over the following weeks, check the <b>Pages</b> tab again for a matching period. Where an address changed, compare the old page before launch with its replacement afterwards.</li>
 <li>If clicks fall on a key page, test the old link and use <b>URL Inspection</b> in Search Console to check the new page. If clicks hold steady but enquiries fall, test the form and phone button again.</li></ul>` },
       { id: 'cost', h: 'What affects the redesign cost?', html: `<p>Count the pages you want to keep, merge or rewrite. Ask for the quote to spell out who moves the content, sets up redirects and tests any booking or payment steps.</p>
 <p>For a breakdown of general costs, see our <a href="/blog/website-design-price-malaysia/">website design price guide for Malaysia</a>.</p>
@@ -95,7 +111,8 @@ export const posts: Post[] = [
 <p>${terms.build} Compare the website builds below and check the <a href="/packages/">full XpertForge packages</a> against your page list.</p>
 ${buildTable}
 <p>These packages include ${buyer.fixes}. ${buyer.bigger}</p>
-<p>For websites and landing pages we build, see what our <a href="/seo-audit-malaysia/">SEO audit with XpertRank</a> checks after launch.</p>` },
+<p>${buyer.hosting} Your domain name is not included: if you already have one, keep renewing it.</p>
+<p>XpertRank™, our monthly SEO service, is separate and optional. For websites and landing pages we build, see what its <a href="/seo-audit-malaysia/">SEO audit</a> checks after launch.</p>` },
       { id: 'brief', h: 'What should you bring and ask?', html: `<p>Bring your page list, logo, photos and current service details. Include a customer question the site fails to answer and a link to a page that already brings enquiries.</p>
 <ul><li>Which problems could you fix without rebuilding?</li>
 <li>Can you show me where each old page will go before I approve the design?</li>
