@@ -50,6 +50,11 @@ const tick = 'M-7 0l5 5 9-10';
       <rect class="a-w" x="202" y="117" width="24" height="17" rx="3.500" /><path class="a-s a-p" d="M204.500 120.500l9.500 7 9.500-7" stroke-width="2.400" /><rect class="a-o" x="202" y="143" width="24" height="9" rx="4.500" />
       <g class="a-fl a-sh"><circle class="a-d" cx="205" cy="32" r="15" /><path class="a-w" d="M197 40V25a1.500 1.500 0 0 1 1.500-1.500h7A1.500 1.500 0 0 1 207 25v15zM208.500 40v-8.500a1.500 1.500 0 0 1 1.500-1.500h2.500a1.500 1.500 0 0 1 1.500 1.500V40z" /><path class="a-p" d="M199.500 27h2v2.500h-2zM203 27h2v2.500h-2zM199.500 32h2v2.500h-2zM203 32h2v2.500h-2z" /></g>
     </>}
+    {kind === 'walink' && <>
+      {/* a big chain link, and the chat it opens: a message bubble with the first words already typed */}
+      <g class="a-s" transform="translate(80 70) scale(3.900)" stroke-width="2.700"><path stroke={f} d="M14 11a5 5 0 0 0-7.540-.540l-3 3a5 5 0 0 0 7.070 7.070l1.710-1.710" /><path class="a-s a-d" d="M10 13a5 5 0 0 0 7.540.540l3-3a5 5 0 0 0-7.070-7.070l-1.720 1.710" /></g>
+      <g class="a-fl a-sh"><path class="a-w" d="M170 18h54a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14h-36l-18 15V76a14 14 0 0 1-14-14V32a14 14 0 0 1 14-14z" /><rect class="a-k" x="170" y="32" width="54" height="7" rx="3.500" /><rect class="a-g" x="170" y="46" width="38" height="7" rx="3.500" /><rect class="a-p" x="212" y="45" width="3" height="16" rx="1.500" /><circle class="a-o" cx="229" cy="24" r="7.500" /></g>
+    </>}
     {kind === 'redesign' && <>
       {/* one website, old on the left and new on the right, with a slider between them */}
       <g class="a-sh"><rect class="a-w" x="84" y="30" width="152" height="122" rx="12" /></g>

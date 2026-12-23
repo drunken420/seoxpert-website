@@ -4,10 +4,11 @@
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
 import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -55,6 +56,121 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
+  // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
+  // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
+  // WhatsApp, Google, Instagram and MDN facts read on their own help pages on 23 Dec 2026 (full list with links: whatsapp-link-malaysia-notes.md).
+  // Google does not say whether the Chat option is on in Malaysia: never write that it is, or that it is not.
+  // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
+  // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
+  {
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24',
+    h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
+    title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
+    description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
+    card: 'Type your number, copy your link. Then see how to add a ready message, where to put the link and what to check before you share it.',
+    short: `To create a WhatsApp link, type https://wa.me/ followed by your full number, with the country code and without the first 0. For a Malaysian number that gives https://wa.me/60XXXXXXXXX, with no plus sign, spaces or dashes. The free link maker below does this for you and can add a ready message.`,
+    sections: [
+      { id: 'link-maker', h: 'How do you create a WhatsApp link for your number?', html: `<p>Type your number the way you normally write it, add a message if you want one, then copy your link.</p>
+${waMaker}
+<p>The link maker works in your own browser. We do not save your number or your message.</p>` },
+      { id: 'by-hand', h: 'How do you write the link by hand?', html: `<p>WhatsApp calls this feature click to chat. The link opens a chat with you, even if the customer has not saved your number. Your number needs an active WhatsApp account (<a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp's click to chat guide</a>).</p>
+<ol><li><b>Start with the address:</b> <code>https://wa.me/</code></li>
+<li><b>Add the country code.</b> For Malaysia, that is 60.</li>
+<li><b>Add your number without its first 0.</b></li>
+<li><b>Take out everything that is not a digit:</b> the plus sign, spaces, dashes and brackets.</li></ol>
+<p>The finished link looks like this:</p>
+<p><code>https://wa.me/60XXXXXXXXX</code></p>
+<div class="btable fit" tabindex="0" role="region" aria-label="How Malaysian phone numbers change inside a WhatsApp link"><table><thead><tr><th scope="col">Your number</th><th scope="col">In the link</th></tr></thead><tbody>
+<tr><th scope="row">012-XXX XXXX</th><td>6012XXXXXXX</td></tr>
+<tr><th scope="row">011-XXXX XXXX</th><td>6011XXXXXXXX</td></tr>
+<tr><th scope="row">03-XXXX XXXX</th><td>603XXXXXXXX</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Good to know</b>WhatsApp's guide says to "omit any zeroes". That means the zeros at the start: its page on number formats says to remove "any leading 0s" (<a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">WhatsApp's number format guide</a>). Keep every other 0 in your number.</div>` },
+      { id: 'ready-message', h: 'How do you add a ready message to the link?', html: `<p>Add <code>?text=</code> after your number, then the message. It appears in the customer's text box, and they press send. A web address cannot hold a normal space, so each space is written as <code>%20</code>.</p>
+<p>For the message "Hi, is this still available?", the link is:</p>
+<p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20is%20this%20still%20available%3F</code></p>
+<p>Some other characters need a code too (<a href="https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding" rel="noopener">MDN's list of codes</a>). The link maker adds them for you.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Codes for spaces and punctuation in a WhatsApp link"><table><thead><tr><th scope="col">In your message</th><th scope="col">In the link</th></tr></thead><tbody>
+<tr><th scope="row">Space</th><td>%20</td></tr>
+<tr><th scope="row">Comma ,</th><td>%2C</td></tr>
+<tr><th scope="row">Question mark ?</th><td>%3F</td></tr>
+<tr><th scope="row">And sign &amp;</th><td>%26</td></tr>
+<tr><th scope="row">Hash #</th><td>%23</td></tr>
+</tbody></table></div>
+<h3>What makes a good first message?</h3>
+<p>Write it in the customer's voice, because they are the one sending it. A useful message does three things:</p>
+<ul class="bcheck"><li><b>Says what they want,</b> so you know which service to talk about.</li>
+<li><b>Leaves a gap for the details you always ask for,</b> such as a date, an area or a size.</li>
+<li><b>Stays short,</b> so they can read it before they press send.</li></ul>
+<div class="btip"><b>Example: aircon service</b>Hi, I need aircon cleaning in Petaling Jaya. Number of units:</div>
+<div class="btip"><b>Example: cake shop</b>Hi, I would like to order a birthday cake. Date needed:</div>
+<p>Do not put private details in the message. Anyone who has the link can read it.</p>` },
+      { id: 'short-link-and-qr', h: 'How do you get a short link or QR code in WhatsApp Business?', html: `<p>If you use the WhatsApp Business app, it has already made a short link for you. You can copy it from the app and set its default message there (<a href="https://faq.whatsapp.com/502291734918768" rel="noopener">WhatsApp's short link guide</a>).</p>
+<ol><li><b>Open the Tools tab.</b> On Android, tap the three dots, then <b>Short link</b>. On an iPhone, tap <b>Short link</b>.</li>
+<li><b>Copy the link,</b> or share it straight to a customer.</li>
+<li><b>Set the default message</b> if you want one. It can have up to 140 characters, and customers can edit it before they send it (<a href="https://faq.whatsapp.com/626715729240313" rel="noopener">WhatsApp's default message guide</a>).</li>
+<li><b>Open the QR code</b> from the same screen: <b>View QR Code</b> on Android, <b>QR Code</b> on an iPhone.</li></ol>
+<p>The QR code does not expire unless you reset it or delete your WhatsApp Business account (<a href="https://faq.whatsapp.com/888878128766436" rel="noopener">WhatsApp's QR code guide</a>). If you reset it, the old code stops working, so replace every printed copy (<a href="https://faq.whatsapp.com/3287862334786958" rel="noopener">WhatsApp's reset guide</a>).</p>
+<h3>Which link should you use?</h3>
+<div class="btable" tabindex="0" role="region" aria-label="wa.me link and WhatsApp Business short link compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">wa.me link with your number</th><th scope="col">Business short link</th></tr></thead><tbody>
+<tr><th scope="row">Works with</th><td>Any active WhatsApp account</td><td>The WhatsApp Business app</td></tr>
+<tr><th scope="row">Ready message</th><td>Written inside the link, so each place can have its own</td><td>Set in the app, and you can edit it there</td></tr>
+<tr><th scope="row">Good for</th><td>Different buttons for different services</td><td>One link and one QR code for everything</td></tr>
+</tbody></table></div>` },
+      { id: 'where-to-put-it', h: 'Where should you put your WhatsApp link?', html: `<p>Put it where people already look for your phone number.</p>
+<ul><li><b>Your website.</b> Link a button to your WhatsApp link. WhatsApp offers official Chat on WhatsApp button designs to download, and asks you not to change them (<a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">button rules</a>).</li>
+<li><b>Google Business Profile.</b> In a verified profile, open <b>Edit profile</b>, then <b>Contact</b>. Next to <b>Chat</b>, select <b>Edit</b>, choose <b>WhatsApp</b> and paste your wa.me link. WhatsApp says the number should be a WhatsApp Business number (<a href="https://faq.whatsapp.com/712818078160617" rel="noopener">WhatsApp's Google guide</a>). Google says chat is available "for select regions" and does not list them, so check whether your own profile shows Chat (<a href="https://support.google.com/business/answer/15013580?hl=en-MY" rel="noopener">Google's chat guide</a>). No profile yet? Start with our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</li>
+<li><b>Facebook Page.</b> In WhatsApp Business, open <b>Tools</b>, then <b>Facebook &amp; Instagram</b>, and connect your Page. A WhatsApp button then shows on the Page. You must be an admin of it (<a href="https://faq.whatsapp.com/696845041357696" rel="noopener">WhatsApp's Facebook guide</a>).</li>
+<li><b>Instagram.</b> A professional account can be connected from the same screen, which adds a WhatsApp button to your profile (<a href="https://faq.whatsapp.com/647574060315065" rel="noopener">WhatsApp's Instagram guide</a>). You can also add web links to your bio: tap <b>Edit profile</b>, <b>Links</b>, then <b>Add link</b>. Instagram allows up to 5 (<a href="https://help.instagram.com/362497417173378" rel="noopener">Instagram's links guide</a>).</li>
+<li><b>Email signature.</b> Link a few plain words, such as "Chat with us on WhatsApp". Someone reading on a phone can tap them.</li>
+<li><b>Printed QR code.</b> Use it on your counter, business cards, packaging or shop window. Print a line beside it that says what happens, such as "Scan to ask about today's menu".</li></ul>
+<div class="btip"><b>Tip</b>The camera inside WhatsApp only reads official WhatsApp QR codes (<a href="https://faq.whatsapp.com/5146068842165793" rel="noopener">WhatsApp's note</a>). If you made a QR code from your wa.me link with another tool, ask people to scan it with their phone's normal camera.</div>` },
+      { id: 'test-the-link', h: 'How do you test the link, and what if it does not work?', html: `<p>Test it before you print or post it. Use someone else's phone, so you see what a customer sees.</p>
+<ol><li><b>On a phone,</b> tap the link. A chat with your business should open.</li>
+<li><b>Check the name and photo</b> at the top of the chat. This is how you know the number is right.</li>
+<li><b>Read the ready message.</b> Look for missing words or odd symbols.</li>
+<li><b>Send it,</b> and check that it arrives on your phone.</li>
+<li><b>On a computer,</b> open the same link. It works with WhatsApp Web, and a web page may open first with a button to continue to the chat.</li>
+<li><b>For a QR code,</b> scan a printed copy at its real size, from where a customer would stand.</li></ol>
+<h3>Common mistakes and how to fix them</h3>
+<div class="btable fit" tabindex="0" role="region" aria-label="Common WhatsApp link mistakes and fixes"><table><thead><tr><th scope="col">Mistake</th><th scope="col">Fix</th></tr></thead><tbody>
+<tr><th scope="row">The first 0 is still there</th><td>Write 6012, not 60012</td></tr>
+<tr><th scope="row">No country code</th><td>Put 60 in front of the number</td></tr>
+<tr><th scope="row">Plus sign, spaces or dashes</th><td>Use digits only</td></tr>
+<tr><th scope="row">Message is cut short</th><td>Write &amp; as %26 and # as %23</td></tr>
+<tr><th scope="row">Number is not on WhatsApp</th><td>Set up WhatsApp on that number first</td></tr>
+<tr><th scope="row">Old QR code after a reset</th><td>Print and post the new one</td></tr>
+</tbody></table></div>` },
+      { id: 'privacy', h: 'What should you check before your number goes public?', html: `<p>A wa.me link has your number in it, so everyone who sees the link can read the number and message you. Check these first:</p>
+<ul class="bcheck"><li><b>Use a number the business keeps,</b> not a staff member's own number. You can register a mobile or a landline number that you own on WhatsApp Business (<a href="https://faq.whatsapp.com/1344487902959714" rel="noopener">WhatsApp's registration guide</a>).</li>
+<li><b>Look at your profile photo.</b> By default, any WhatsApp user can see it. You can change this under <b>Settings</b>, then <b>Privacy</b> (<a href="https://faq.whatsapp.com/3307102709559968" rel="noopener">WhatsApp's privacy settings</a>).</li>
+<li><b>Check your business profile.</b> Customers can see the business name, description, address, hours and category you enter. If you work from home, think about whether to show the address (<a href="https://faq.whatsapp.com/577829787429875" rel="noopener">what a business profile shows</a>).</li>
+<li><b>Never share your 6-digit registration code,</b> whoever asks for it.</li>
+<li><b>Block and report</b> people who send spam. If they are using a QR code you posted online, you can reset it.</li>
+<li><b>Set an away message</b> for the hours you are closed, so customers know when to expect a reply (<a href="https://faq.whatsapp.com/2565868990219715" rel="noopener">WhatsApp's away message guide</a>).</li></ul>` },
+      { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries.</p>
+<p>Already have a website? Ask whoever looks after it to link a button to the address you made above.</p>
+<p>Planning a new one? Our XpertForge Starter, Business and Growth builds include a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
+<ul><li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp: how to use click to chat</a> and <a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">international phone number format</a></li>
+<li><a href="https://faq.whatsapp.com/502291734918768" rel="noopener">WhatsApp Business: short links</a> and <a href="https://faq.whatsapp.com/888878128766436" rel="noopener">QR codes</a></li>
+<li><a href="https://faq.whatsapp.com/3307102709559968" rel="noopener">WhatsApp: privacy settings</a> and <a href="https://faq.whatsapp.com/1131753190029163" rel="noopener">usernames on WhatsApp Business</a></li>
+<li><a href="https://support.google.com/business/answer/15013580?hl=en-MY" rel="noopener">Google Business Profile: chat with customers</a></li>
+<li><a href="https://help.instagram.com/362497417173378" rel="noopener">Instagram: add a website to your profile</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding" rel="noopener">MDN: codes for characters in web addresses</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Do customers need to save my number first?', a: 'No. A WhatsApp link opens a chat with you even if your number is not in their contacts.' },
+      { q: 'Do I need WhatsApp Business to make a WhatsApp link?', a: 'No. A wa.me link works with any active WhatsApp account. The short link and its default message come with the WhatsApp Business app.' },
+      { q: 'Is the ready message sent automatically?', a: 'No. It appears in the text box of the chat. The customer can change it, and nothing is sent until they press send.' },
+      { q: 'Can I change the ready message later?', a: 'With a wa.me link, the message is part of the link, so make a new link and replace the old one wherever you used it. With a WhatsApp Business short link, you can edit the default message in the app.' },
+      { q: 'Can I use a landline number for a WhatsApp link?', a: 'Yes, once the landline is registered on WhatsApp Business. You receive the registration code through a phone call. A number with an extension cannot be used to register.' },
+      { q: 'Can I use a WhatsApp username instead of my number?', a: 'WhatsApp says business usernames are rolling out gradually, so you may not have one yet. Your phone number still shows on your business profile, even with a username.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Need a website with a WhatsApp button?', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['landing-page-lead-generation', 'google-business-profile-malaysia', 'local-seo-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): company website 210 / 29, corporate website 170 / 21,
   // company website examples 70 / 27, corporate website design 70 / 20. No numbers are shown on the page.
   // "company website design malaysia" (390 / 15) and every "website design company" keyword stay with /website-design/ and Home: one line and a link here.
@@ -373,7 +489,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -407,6 +523,7 @@ ${buildTable}
 <p><code>https://wa.me/60XXXXXXXXX</code></p>
 <p>WhatsApp says to "omit any zeroes, brackets, or dashes" in the number. For a Malaysian number, that usually means 60 followed by your number without its first 0. You can also add a message that appears in the chat for the visitor, for example:</p>
 <p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20I%20would%20like%20a%20quote</code></p>
+<p>Our guide shows how to <a href="/blog/whatsapp-link-malaysia/">create a WhatsApp link</a>, with a free link maker.</p>
 <div class="btip"><b>Tip</b>Use a different pre-filled message on each landing page, such as "Hi, I saw your move-out cleaning page". The visitor can change the message, so if you cannot tell which page they came from, mark the source as unknown.</div>` },
       { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for "useful, original information" and to "be clear about your product or service and what it does".</p>
 <ul class="bcheck"><li><b>Real reviews,</b> with the customer's permission, or a link to your Google reviews.</li>
@@ -777,7 +894,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-24',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -813,7 +930,7 @@ ${buildTable}
 <li>Postcards are not offered to every business. If Google offers mail verification, most codes arrive within 14 days, and the code expires after 30 days. While you wait, leave your business name, address and category unchanged, because editing them invalidates the code.</li>
 <li>If <b>Get verified</b> shows again later, follow the prompt and verify again.</li></ul>` },
       { id: 'optimise', h: 'How do you optimise the profile after verification?', html: `<p>Open <b>Edit profile</b> and read it the way a customer would. Change what is wrong, save, then check the public listing on Google Search and Maps (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>).</p>
-<ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy.</li>
+<ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy. If your profile shows a Chat option, you can also <a href="/blog/whatsapp-link-malaysia/">add a WhatsApp link</a>.</li>
 <li><b>Location or service area.</b> The pin sits where customers arrive, or the areas you really serve.</li>
 <li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are.</li>
 <li><b>Photos.</b> Clear pictures of your shop entrance, or of the work you do at customers' premises, so customers know what to expect.</li>
