@@ -315,7 +315,7 @@ ${buildTable}
       { id: 'difference', h: 'What is the difference between the two?', html: `<p>A <b>website builder</b> is an online tool. You pick a template, drag in text and photos, and publish. The company behind it runs the hosting, and you pay for a plan.</p>
 <p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work.</p>
 <p>There is a middle way too: some companies design the site for you on a builder. Ask which one your quote covers, because it affects who can change the site and how easily it moves.</p>` },
-      { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><td></td><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
+      { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
 <tr><th scope="row">Who does the work</th><td>You</td><td>The designer, using your details and feedback</td></tr>
 <tr><th scope="row">Your time</th><td>Learning the tool, building the pages, testing</td><td>Answering questions, checking drafts</td></tr>
 <tr><th scope="row">The words</th><td>You write them, or edit a draft from the tool</td><td>Ask if writing is included</td></tr>
