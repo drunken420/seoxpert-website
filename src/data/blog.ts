@@ -20,6 +20,8 @@ export interface Post {
   cta: { pill: string; title: string; href: string; label: string };
   /** Slugs of the three guides shown under "Keep reading" (default: the three newest). */
   related?: string[];
+  /** The summary picture's file name, when it isn't guide-<slug>. A redrawn picture gets a new name, because browsers keep /img/ files for a week. */
+  pic?: string;
 }
 
 const [starter, business, growth] = build.tiers;
@@ -1728,7 +1730,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'ai-seo-malaysia', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-24',
     h1: 'What is AI SEO, and does it work for businesses in Malaysia?',
     title: 'What Is AI SEO, and Does It Work? For Malaysian Businesses',
     description: 'AI SEO means making your website easy for AI tools like ChatGPT and Gemini to read, trust and quote. How it works, how to write for it, and how to check it.',

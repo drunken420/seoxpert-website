@@ -13,7 +13,8 @@ for (const part of blog.split(/\r?\n  \{\r?\n/).slice(1)) {
   const slug = (part.match(/slug: '([^']+)'/) || [])[1]; if (!slug) continue;
   const h1 = part.match(/h1: '([^']+)'/)[1], tag = part.match(/tag: '([^']+)'/)[1];
   const items = [...part.split('faqs:')[0].matchAll(/ h: '([^']+)'/g)].map((m) => m[1].replace(/^\d+\.\s*/, '')).slice(0, 6);
-  list.push({ file: 'guide-' + slug, kicker: tag, title: h1, items });
+  const file = (part.match(/ pic: '([^']+)'/) || [])[1] || 'guide-' + slug; // a redrawn picture has its own name
+  list.push({ file, kicker: tag, title: h1, items });
 }
 const only = process.argv.slice(2);
 if (only.length) { const keep = list.filter((x) => only.includes(x.file)); list.length = 0; list.push(...keep); }
