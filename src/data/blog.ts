@@ -113,7 +113,7 @@ ${waMaker}
 <li><b>Open the QR code</b> from the same screen: <b>View QR Code</b> on Android, <b>QR Code</b> on an iPhone.</li></ol>
 <p>The QR code does not expire unless you reset it or delete your WhatsApp Business account (<a href="https://faq.whatsapp.com/888878128766436" rel="noopener">WhatsApp's QR code guide</a>). If you reset it, the old code stops working, so replace every printed copy (<a href="https://faq.whatsapp.com/3287862334786958" rel="noopener">WhatsApp's reset guide</a>).</p>
 <h3>Which link should you use?</h3>
-<div class="btable" tabindex="0" role="region" aria-label="wa.me link and WhatsApp Business short link compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">wa.me link with your number</th><th scope="col">Business short link</th></tr></thead><tbody>
+<div class="btable fit" tabindex="0" role="region" aria-label="wa.me link and WhatsApp Business short link compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">wa.me link with your number</th><th scope="col">Business short link</th></tr></thead><tbody>
 <tr><th scope="row">Works with</th><td>Any active WhatsApp account</td><td>The WhatsApp Business app</td></tr>
 <tr><th scope="row">Ready message</th><td>Written inside the link, so each place can have its own</td><td>Set in the app, and you can edit it there</td></tr>
 <tr><th scope="row">Good for</th><td>Different buttons for different services</td><td>One link and one QR code for everything</td></tr>
@@ -194,7 +194,7 @@ ${waMaker}
 <p>Choose one main action for the site, such as a call, a quote request or a branch visit. That choice decides what goes at the top of the home page.</p>
 <p>To have one made for you, see our <a href="/website-design/">company website design in Malaysia</a>.</p>` },
       { id: 'pages', h: 'Which pages does a company website need?', html: `<p>Give each page one question to answer. If two pages answer the same question, join them.</p>
-<div class="btable" tabindex="0" role="region" aria-label="Company website pages"><table><thead><tr><th scope="col">Page</th><th scope="col">What goes on it</th><th scope="col">Question it answers</th></tr></thead><tbody>
+<div class="btable fit" tabindex="0" role="region" aria-label="Company website pages"><table><thead><tr><th scope="col">Page</th><th scope="col">What goes on it</th><th scope="col">Question it answers</th></tr></thead><tbody>
 <tr><th scope="row">Home</th><td>What you do, for whom, where, and one main button</td><td>Am I in the right place?</td></tr>
 <tr><th scope="row">About</th><td>Your story, your people, the year you started, licences you hold</td><td>Who am I dealing with?</td></tr>
 <tr><th scope="row">Each service or product</th><td>What is included, who it suits, how it works, the next step</td><td>Can they do my job?</td></tr>
@@ -250,6 +250,7 @@ ${companyLayouts.branches}
 <p>A contact form that asks for a name and phone number collects personal data. The Personal Data Protection Commissioner says a <a href="https://www.pdp.gov.my/ppdpv1/en/akta/guidance-on-the-preparation-of-personal-data-protection-notices/" rel="noopener">written notice is mandatory</a> for those who process personal data, whatever the type or size of the business.</p>
 <p>The Commissioner's <a href="https://www.pdp.gov.my/wp-content/uploads/2024/07/Panduan-Penyediaan-Notis-PDP-2022-compressed.pdf" rel="noopener">notice guide (in Malay)</a> covers what to write:</p>
 <ul class="bcheck"><li>What data you collect, where it comes from and why you need it.</li>
+<li>Which details people must give, which are optional, and what happens if they leave out a required one.</li>
 <li>How long you keep it, how you protect it and who else receives it.</li>
 <li>How people can see their data, correct it or withdraw their consent.</li>
 <li>Whom to contact with a question or complaint, and any cookies the website uses.</li></ul>
@@ -315,7 +316,7 @@ ${buildTable}
       { id: 'difference', h: 'What is the difference between the two?', html: `<p>A <b>website builder</b> is an online tool. You pick a template, drag in text and photos, and publish. The company behind it runs the hosting, and you pay for a plan.</p>
 <p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work.</p>
 <p>There is a middle way too: some companies design the site for you on a builder. Ask which one your quote covers, because it affects who can change the site and how easily it moves.</p>` },
-      { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
+      { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable fit" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
 <tr><th scope="row">Who does the work</th><td>You</td><td>The designer, using your details and feedback</td></tr>
 <tr><th scope="row">Your time</th><td>Learning the tool, building the pages, testing</td><td>Answering questions, checking drafts</td></tr>
 <tr><th scope="row">The words</th><td>You write them, or edit a draft from the tool</td><td>Ask if writing is included</td></tr>
@@ -350,12 +351,12 @@ ${buildTable}
 <li><b><a href="https://www.shinjiru.com.my/web-design/web-builder-malaysia/" rel="noopener">Shinjiru</a></b> sells its builder as its own plan. U-Build Pro covers one website of 10 pages, with hosting.</li></ul>
 <p>We did not find steps on these pages for moving a finished builder site to another company, so ask first. For what the hosting should include, read our <a href="/blog/cloud-hosting-malaysia/">cloud hosting guide</a>.</p>` },
       { id: 'first-year-cost', h: 'How do you work out the first-year cost?', html: `<p>Copy this table and fill in the same lines for both. Write 0 where something is included.</p>
-<div class="btable" tabindex="0" role="region" aria-label="First-year cost worksheet to fill in"><table><thead><tr><th scope="col">First-year cost</th><th scope="col">Builder</th><th scope="col">Designer</th></tr></thead><tbody>
+<div class="btable fit" tabindex="0" role="region" aria-label="First-year cost worksheet to fill in"><table><thead><tr><th scope="col">First-year cost</th><th scope="col">Builder</th><th scope="col">Designer</th></tr></thead><tbody>
 <tr><th scope="row">Build or setup</th><td>RM ____</td><td>RM ____</td></tr>
 <tr><th scope="row">Plan or hosting, 12 months</th><td>RM ____</td><td>RM ____</td></tr>
 <tr><th scope="row">Domain name</th><td>RM ____</td><td>RM ____</td></tr>
 <tr><th scope="row">Business email</th><td>RM ____</td><td>RM ____</td></tr>
-<tr><th scope="row">Paid add-ons</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Paid extras</th><td>RM ____</td><td>RM ____</td></tr>
 <tr><th scope="row">Words and photos</th><td>RM ____</td><td>RM ____</td></tr>
 <tr><th scope="row">Changes in the year</th><td>RM ____</td><td>RM ____</td></tr>
 <tr><th scope="row">Tax, if added</th><td>RM ____</td><td>RM ____</td></tr>
