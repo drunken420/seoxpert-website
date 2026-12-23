@@ -423,6 +423,19 @@ for (const p of pages) {
     .find((url) => url.includes('<loc>https://seoxpert.my' + page + '</loc>'));
   if (!entry?.includes('<lastmod>' + date)) fail(page, 'sitemap lastmod must remain ' + date);
 }
+// 2026-12-23 (GPT go-live review of PR #99): the guides page kept its 26 November date through several new guides.
+{
+  const { updated } = await import('../src/data/updated.ts');
+  const born = fs.readdirSync(path.join(dist, 'blog'), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => fs.readFileSync(path.join(dist, 'blog', d.name, 'index.html'), 'utf8').match(/"datePublished":"(\d{4}-\d{2}-\d{2})/)?.[1]).filter(Boolean).sort();
+  if (!born.length) fail('/blog/', 'no guide with a datePublished was found');
+  else if (updated['/blog/'] < born.at(-1)) fail('/blog/', `its date in updated.ts (${updated['/blog/']}) is older than the newest guide (${born.at(-1)})`);
+}
+// 2026-12-23: the WhatsApp link maker needs its own script, and no other guide should download it.
+for (const dir of fs.readdirSync(path.join(dist, 'blog'), { withFileTypes: true }).filter((d) => d.isDirectory())) {
+  const html = fs.readFileSync(path.join(dist, 'blog', dir.name, 'index.html'), 'utf8');
+  if (/id="?wam"?[\s>]/.test(html) !== /\/js\/walink\.js/.test(html)) fail('/blog/' + dir.name + '/', 'the link maker (#wam) and /js/walink.js must be on the same page');
+}
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
 for (const f of ['llms.txt', 'chat.json']) {
