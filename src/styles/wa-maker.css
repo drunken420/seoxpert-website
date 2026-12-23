@@ -39,3 +39,5 @@
   .wam .wam-link{padding:12px;font-size:14.5px}
 }
 @media (prefers-reduced-motion:reduce){.wam-f input,.wam-f textarea,.wam .btn{transition:none}.wam .btn:hover{transform:none}}
+/* a short code in a sentence, such as %20, stays in one piece */
+.bbody .wam-c{white-space:nowrap}

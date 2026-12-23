@@ -87,7 +87,7 @@ ${waMaker}
 <tr><th scope="row">03-XXXX XXXX</th><td>603XXXXXXXX</td></tr>
 </tbody></table></div>
 <div class="btip"><b>Good to know</b>WhatsApp's guide says to "omit any zeroes". That means the zeros at the start: its page on number formats says to remove "any leading 0s" (<a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">WhatsApp's number format guide</a>). Keep every other 0 in your number.</div>` },
-      { id: 'ready-message', h: 'How do you add a ready message to the link?', html: `<p>Add <code>?text=</code> after your number, then the message. It appears in the customer's text box, and they press send. A web address cannot hold a normal space, so each space is written as <code>%20</code>.</p>
+      { id: 'ready-message', h: 'How do you add a ready message to the link?', html: `<p>Add <code class="wam-c">?text=</code> after your number, then the message. It appears in the customer's text box, and they press send. A web address cannot hold a normal space, so each space is written as <code class="wam-c">%20</code>.</p>
 <p>For the message "Hi, is this still available?", the link is:</p>
 <p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20is%20this%20still%20available%3F</code></p>
 <p>Some other characters need a code too (<a href="https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding" rel="noopener">MDN's list of codes</a>). The link maker adds them for you.</p>
