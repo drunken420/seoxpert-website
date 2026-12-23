@@ -4,9 +4,10 @@
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
 import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -54,6 +55,130 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): company website 210 / 29, corporate website 170 / 21,
+  // company website examples 70 / 27, corporate website design 70 / 20. No numbers are shown on the page.
+  // "company website design malaysia" (390 / 15) and every "website design company" keyword stay with /website-design/ and Home: one line and a link here.
+  // Read on the official pages, 23 Dec 2026: Companies Act 2016 section 30 (SSM copy, as at 31 January 2025), Limited Liability Partnerships Act 2012 section 20
+  // (SSM copy, as at 1 March 2017), SSM owner responsibilities (registered businesses), SSM notice on the 12-digit number (2019), SSM Annual Report 2023 (enforcement),
+  // the Personal Data Protection Commissioner's notice guidance (January 2022) and quick guide (2017), Google's SEO Starter Guide (updated 1 Dec 2026).
+  // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
+  // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
+  {
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
+    h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
+    title: 'Company Website in Malaysia: What to Include, with Examples',
+    description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
+    card: 'The pages to include, what goes on the home page, four example layouts and the company details a Malaysian website should show.',
+    short: `A company website should say what you do, who you do it for, where you work and how to reach you. Start with a home page, an about page, a page for each main service or product and a contact page, then add your registered company details and a privacy notice. Below you can compare four example layouts and pick the one closest to your business.`,
+    sections: [
+      { id: 'what-it-is-for', h: 'What is a company website for?', html: `<p>A company website, also called a corporate website, is the official place to check who you are and what you offer. A stranger should be able to answer three questions there without calling you:</p>
+<ul><li>Do they do what I need?</li>
+<li>Do they work in my area or my industry?</li>
+<li>Is this a real company, and how do I reach it?</li></ul>
+<p>Choose one main action for the site, such as a call, a quote request or a branch visit. That choice decides what goes at the top of the home page.</p>
+<p>To have one made for you, see our <a href="/website-design/">company website design in Malaysia</a>.</p>` },
+      { id: 'pages', h: 'Which pages does a company website need?', html: `<p>Give each page one question to answer. If two pages answer the same question, join them.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Company website pages"><table><thead><tr><th scope="col">Page</th><th scope="col">What goes on it</th><th scope="col">Question it answers</th></tr></thead><tbody>
+<tr><th scope="row">Home</th><td>What you do, for whom, where, and one main button</td><td>Am I in the right place?</td></tr>
+<tr><th scope="row">About</th><td>Your story, your people, the year you started, licences you hold</td><td>Who am I dealing with?</td></tr>
+<tr><th scope="row">Each service or product</th><td>What is included, who it suits, how it works, the next step</td><td>Can they do my job?</td></tr>
+<tr><th scope="row">Projects</th><td>Photos of finished work, with the type of job and the area</td><td>Have they done this before?</td></tr>
+<tr><th scope="row">Questions</th><td>Short answers on time, payment, areas and warranty</td><td>What happens if I say yes?</td></tr>
+<tr><th scope="row">Contact</th><td>Phone, WhatsApp, email, address, map and opening hours</td><td>How do I reach them today?</td></tr>
+<tr><th scope="row">Careers</th><td>Open roles, where the job is based and how to apply</td><td>Can I work there?</td></tr>
+<tr><th scope="row">Privacy notice</th><td>What personal data you collect, why, and who sees it</td><td>What happens to my details?</td></tr>
+</tbody></table></div>
+<p>Leave out Projects or Careers until you have something real to put there. An empty page answers nothing.</p>` },
+      { id: 'home-page', h: 'What goes on the home page, and in what order?', html: `<p>Put the answers in the order a new customer needs them. This order is a good starting point:</p>
+<ol><li><b>One clear line.</b> Say what you do and where. "Office cleaning in Petaling Jaya" says more than "Your trusted partner".</li>
+<li><b>One main button.</b> Use the action you chose, such as <b>Request a quote</b>. Keep the phone number close to it.</li>
+<li><b>Your main services or products.</b> A short line for each, linked to its own page.</li>
+<li><b>Proof.</b> Photos of your own work, reviews you have permission to use, or licences people can check.</li>
+<li><b>How it works.</b> Three or four steps, from the first message to the finished job.</li>
+<li><b>Where you work.</b> The areas, branches or countries you serve.</li>
+<li><b>Common questions.</b> The three or four you answer most often on the phone.</li>
+<li><b>Contact details and the footer.</b> Repeat the main button, then show your registered name, registration number and privacy notice link.</li></ol>
+<p>Look at the finished page on a phone. You should see the first line and the main button before you scroll.</p>` },
+      { id: 'examples', h: 'Which of these company website examples fits you?', html: `<p>These four example layouts show a home page from top to bottom. They were drawn for this guide. Start from the one closest to how your customers buy.</p>
+<h3>Example 1: a local service business</h3>
+<p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come.</p>
+${companyLayouts.local}
+<h3>Example 2: a professional firm</h3>
+<p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation.</p>
+${companyLayouts.firm}
+<h3>Example 3: a supplier or manufacturer</h3>
+<p>This suits a company that sells to other businesses. The product range comes first, so a buyer can go straight to the right item and its specifications. The main button is <b>Request a quote</b>, with minimum order, delivery areas and certificates close by.</p>
+${companyLayouts.supplier}
+<h3>Example 4: a business with several branches</h3>
+<p>This suits clinics, tuition centres, restaurants and shops with more than one location. Finding the nearest branch comes first, because each has its own address, hours and phone number. Give every branch its own page.</p>
+${companyLayouts.branches}
+<p>Promoting a single offer? You may only need one page: see our <a href="/blog/landing-page-examples-malaysia/">landing page examples from Malaysia</a>.</p>` },
+      { id: 'who-reads-it', h: 'What should buyers, banks, suppliers and job seekers find?', html: `<p>Customers aren't your only readers. Check that each of these people could find an answer in a minute or two:</p>
+<ul class="bcheck"><li><b>A buyer at another company:</b> what you supply, the areas you deliver to, your certificates and a named team or person to contact.</li>
+<li><b>A bank officer:</b> the same registered name, address and business activity as in your documents. If you trade under another name, show both together.</li>
+<li><b>A supplier:</b> your registered name, your office or delivery address and an email for accounts.</li>
+<li><b>A job seeker:</b> what the company does, where the job is based, which roles are open and how to apply.</li></ul>
+<div class="btip"><b>Example</b>A visitor sees the brand name on your signboard but a different name on your invoice. One line on the About page fixes it: "Example Kitchen is a brand of Example Sdn. Bhd."</div>` },
+      { id: 'company-details', h: 'Which company details must you show in Malaysia?', html: `<h3>Your registered name and number</h3>
+<p>It depends on how you are registered with the Companies Commission of Malaysia (SSM).</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Company details to show by type of registration"><table><thead><tr><th scope="col">Registered as</th><th scope="col">What to show on the website</th></tr></thead><tbody>
+<tr><th scope="row">Company (Sdn. Bhd. or Bhd.)</th><td>Registered name and company registration number. Required.</td></tr>
+<tr><th scope="row">LLP (PLT)</th><td>Name and registration number. Required.</td></tr>
+<tr><th scope="row">Sole owner or partnership</th><td>Business name. SSM's list doesn't mention websites, so adding the number is your choice.</td></tr>
+</tbody></table></div>
+<p>For companies, the rule is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/Companies%20Act%202016_as%20at%2031%20January%202025.pdf" rel="noopener">section 30 of the Companies Act 2016</a>, which names websites as well as letters, invoices and receipts. For LLPs, it is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/LLPA%202012_Act%20743_as%20at%201%20March%202017.pdf" rel="noopener">section 20 of the Limited Liability Partnerships Act 2012</a>. After a name change, the former name must also appear under the new one: for at least 12 months for a company, and for 12 months for an LLP.</p>
+<p>For sole owners and partnerships, <a href="https://www.ssm.com.my/Pages/Legal_Framework/PDF%20Tab%204/OWNER%20RESPONSIBILITY_new.pdf" rel="noopener">SSM's list of owner responsibilities</a> asks for the name and number on every letterhead, invoice, bill or other document. It doesn't mention websites. Adding them there is your choice, and it helps people check who you are.</p>
+<p>Copy the number exactly as SSM shows it. SSM moved to a <a href="https://www.ssm.com.my/Lists/Announcement/AnnouncementDetails.aspx?ID=134" rel="noopener">12-digit number in October 2019</a>, and its notice shows the older number in brackets after the new one. The footer is a good place, because it appears on every page.</p>
+<div class="btip"><b>Example</b>Example Sdn. Bhd. · Registration No. [12-digit number] ([older number])</div>
+<h3>Your privacy notice</h3>
+<p>A contact form that asks for a name and phone number collects personal data. The Personal Data Protection Commissioner says a <a href="https://www.pdp.gov.my/ppdpv1/en/akta/guidance-on-the-preparation-of-personal-data-protection-notices/" rel="noopener">written notice is mandatory</a> for those who process personal data, whatever the type or size of the business.</p>
+<p>The Commissioner's <a href="https://www.pdp.gov.my/wp-content/uploads/2024/07/Panduan-Penyediaan-Notis-PDP-2022-compressed.pdf" rel="noopener">notice guide (in Malay)</a> covers what to write:</p>
+<ul class="bcheck"><li>What data you collect, where it comes from and why you need it.</li>
+<li>How long you keep it, how you protect it and who else receives it.</li>
+<li>How people can see their data, correct it or withdraw their consent.</li>
+<li>Whom to contact with a question or complaint, and any cookies the website uses.</li></ul>
+<p>The notice must be in both Malay and English. The guide also says to keep it easy to find, not hidden behind many links. Link it in the footer and beside every form.</p>` },
+      { id: 'prepare', h: 'What words and photos should you prepare?', html: `<p>Clear notes and real photos are enough to start. The text doesn't have to be finished.</p>
+<h3>Words</h3>
+<ul class="bcheck"><li>One sentence that says what you do, for whom and where.</li>
+<li>A list of services or products, with what is included in each.</li>
+<li>The areas you serve, your opening hours and every contact detail.</li>
+<li>Five questions customers ask before they buy, with your honest answers.</li>
+<li>Your registered name, registration number, licences and certificates, copied from the documents.</li></ul>
+<h3>Photos</h3>
+<ul class="bcheck"><li>Your logo, in the original file from the designer if you have it.</li>
+<li>Your team at work, your shop, office or vehicles, and finished jobs.</li>
+<li>Permission from anyone whose face, home or premises can be seen.</li></ul>
+<p>Write a short caption for each photo now, while you remember what it shows. <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's SEO Starter Guide</a> advises placing good photos near the text they belong to, with a short description of each one.</p>` },
+      { id: 'launch-and-update', h: 'What should you check before launch and later?', html: `<h3>Before launch</h3>
+<ul class="bcheck"><li>Every phone number, WhatsApp button, email and map link works from a phone.</li>
+<li>A test message from each form reaches the right person.</li>
+<li>The registered name and number match your SSM documents, letter by letter.</li>
+<li>The privacy notice opens from every page, in both languages.</li>
+<li>Names, prices, hours and licence dates have been read by someone who didn't write them.</li>
+<li>The domain name is registered in your company's name, and you know when it renews.</li></ul>
+<h3>After launch</h3>
+<ul><li><b>The same day something changes:</b> update hours, phone numbers, prices, branches and staff.</li>
+<li><b>Every month:</b> send yourself a test message and add one finished job or new photo.</li>
+<li><b>Every three months:</b> read the service pages as a customer and add any question you keep answering by phone.</li>
+<li><b>Every year:</b> check licences, certificates, the About page and the privacy notice.</li></ul>
+<p>Choose one person to own this list. Is it a website we built? ${buyer.edits} See what our optional <a href="/website-maintenance/">XpertRank™ service</a> includes.</p>` },
+      { id: 'size-and-cost', h: 'How many pages do you need, and what decides the cost?', html: `<p>Start with the pages a customer needs before they contact you. Count Home, About and Contact, then add one page for each main service, product group or branch. Our <a href="/blog/website-design-packages-malaysia/">website design packages guide</a> has worked examples of the counting.</p>
+<p>The cost depends mostly on the number of pages, who writes the words and any extra features, such as bookings or online payment. Our <a href="/blog/website-design-price-malaysia/">website design price guide</a> explains each part.</p>
+<p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
+${buildTable}
+<p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. ` : ''}Compare everything included on the <a href="/packages/">packages page</a>.</p>` },
+    ],
+    faqs: [
+      { q: 'Is a corporate website the same as a company website?', a: 'Yes. In this guide both mean the official website of a business. A larger company may need extra pages, such as news, investor information or a page for each division.' },
+      { q: 'Do I still need a company profile PDF?', a: 'Keep one if buyers or tender forms ask for it. Put the same facts on normal web pages too, because a page is easier to read on a phone and quicker to correct.' },
+      { q: 'Should a company website show prices?', a: 'Show them if they are fixed. If every job is different, give a "from" price or list what changes the price, then explain how to get a quote and what details you need.' },
+      { q: 'Should the website be in English or Malay?', a: 'Use the language your customers use when they contact you. If you need both, give each language its own full pages. The privacy notice needs both Malay and English either way.' },
+      { q: 'Can I use stock photos on a company website?', a: 'Yes, for general scenes, if your licence allows it. Use your own photos for your team, premises, products and finished work, so visitors see what they will really get.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Ready to plan your company website?', href: '/contact/', label: 'Tell us about your business' },
+    related: ['website-design-packages-malaysia', 'website-design-price-malaysia', 'landing-page-examples-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): website builder malaysia 320 / 21,
   // website builder in malaysia 320 / 31, create website malaysia 390 / 35. No numbers are shown on the page.
   // "web designer malaysia" stays with /website-design/. "ai website builder" is not a target, and XpertCore is never called one.
@@ -418,7 +543,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-24',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -480,7 +605,7 @@ ${buildTable}
 <li><b>Both:</b> a business website for everything you do, plus separate pages for particular offers.</li></ul>
 <p>You can use the same approach on your own website: keep your main pages for general information, and add a focused page for each offer that needs one.</p>
 <div class="btip"><b>Example</b>A bakery in Petaling Jaya has a website with its menu, story and location. For festive cookie orders, it adds one page with the order form and collection dates.</div>
-<p>If you decide on a full website, our guide on <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a> lists what to check and what to ask.</p>` },
+<p>If you decide on a full website, our guide on <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a> lists what to check and what to ask. To plan the pages first, see our <a href="/blog/company-website-malaysia/">company website examples and page list</a>.</p>` },
       { id: 'check-first-pages', h: 'How can you check which pages visitors reach first?', html: `<p>These steps are for readers who already use Google Analytics on their website.</p>
 <ol><li>Open Google Analytics.</li>
 <li>From the left menu, select <b>Reports</b>.</li>
@@ -1325,7 +1450,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-21',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
@@ -1345,6 +1470,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>One page for each main service or product.</b></li>
 <li><b>Contact:</b> every way to reach you, with your hours.</li>
 <li><b>Questions:</b> the answers customers ask for before they buy.</li></ul>
+<p>For what to put on each one, see our guide to <a href="/blog/company-website-malaysia/">what goes on a company website</a>.</p>
 <p>Starter, Business and Growth include a blog, with 2, 5 and 10 posts at launch respectively. Those posts are in addition to the website pages. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'count-your-pages', h: 'Which website design package do I need? Three examples', html: `<p>These are examples, to show how the counting works.</p>
 <h3>A home tuition service: ${starter.name}</h3>

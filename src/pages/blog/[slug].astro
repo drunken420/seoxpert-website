@@ -4,6 +4,7 @@ import Cta from '../../components/Cta.astro';
 import BlogArt from '../../components/BlogArt.astro';
 import '../../styles/page.css';
 import '../../styles/blog.css';
+import '../../styles/company-layouts.css';
 import { site } from '../../config';
 import { posts, postUrl, niceDate, type Post } from '../../data/blog';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
