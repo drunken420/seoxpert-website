@@ -22,7 +22,8 @@
   // Number rules (brief, 23 Dec 2026): spaces, dashes, brackets and a plus sign are removed. "00" at the start (the
   // dialling-out code) is dropped. One "0" at the start becomes 60, Malaysia's country code. "+60 (0)12..." also loses
   // its extra 0, because no Malaysian number starts with 0 after the 60. A 0 still in front after that is a typing mistake:
-  // no country code starts with 0. What is left must be 8 to 15 digits.
+  // no country code starts with 0. What is left must be 8 to 15 digits. A 1 in front is only the USA and Canada, whose
+  // numbers always have 11 digits with the 1: any other length is a Malaysian number typed without its 0 or 60, like 12-345 6789.
   function clean(raw) {
     var d = raw.replace(/[\s\-\u2010-\u2015()+]/g, ''), fix = '';
     if (!d) return { bad: 'empty' };
@@ -32,6 +33,7 @@
     if (d.slice(0, 3) === '600') { d = '60' + d.slice(3); fix = 'We took out the 0 after 60. A link uses the country code, then the number without its first 0.'; }
     if (d.charAt(0) === '0' || d.slice(0, 3) === '600') return { bad: 'zeros' };
     if (d.length < 8 || d.length > 15) return { bad: 'length', n: d.length };
+    if (d.charAt(0) === '1' && d.length !== 11) return { bad: 'code' };
     return { digits: d, fix: fix };
   }
   // The message goes through encodeURIComponent, so a space becomes %20 and a new line %0A. Half of a broken emoji would
@@ -48,7 +50,8 @@
   var WHY = {
     empty: 'Type your WhatsApp number first.',
     chars: 'Use numbers only. Spaces, dashes, brackets and a plus sign are fine.',
-    zeros: 'There are too many zeros at the start. Type a Malaysian number like 012, or start with the country code.'
+    zeros: 'There are too many zeros at the start. Type a Malaysian number like 012, or start with the country code.',
+    code: 'Start a Malaysian number with 0 or 60. For another country, start with its country code.'
   };
   function why(r) {
     if (r.bad !== 'length') return WHY[r.bad];
@@ -75,12 +78,16 @@
     return r;
   }
   // A button was pressed: show any mistake and put the cursor back in the number box.
-  function press() {
+  function press(btn) {
     strict = true;
     var r = draw(true);
     if (!r.url) num.focus();
+    else if (btn && document.activeElement === num) btn.focus({ preventScroll: true, focusVisible: false }); // also closes a phone's keyboard
     return r;
   }
+  // Leaving the number box shows its mistake, which moves the buttons down. So a press on a button keeps the cursor in the
+  // box until the press is finished; otherwise the button would slide away from under the finger and the press would be lost.
+  function hold(e) { if (document.activeElement === num) e.preventDefault(); }
 
   function oldCopy(text) { // for browsers without the clipboard API, and for pages not on https
     var t = document.createElement('textarea'), back = document.activeElement, ok = false;
@@ -98,14 +105,15 @@
   msg.addEventListener('input', function () { draw(); });
   num.addEventListener('blur', function () { if (num.value !== '') { strict = true; draw(); } });
   form.addEventListener('submit', function (e) { e.preventDefault(); press(); }); // Enter in the number box
+  copyBtn.addEventListener('mousedown', hold); openBtn.addEventListener('mousedown', hold);
   copyBtn.addEventListener('click', function () {
-    var r = press(); if (!r.url) return;
+    var r = press(copyBtn); if (!r.url) return;
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
       navigator.clipboard.writeText(r.url).then(function () { copied(true, r.url); }, function () { if (r.url === shown) copied(oldCopy(r.url), r.url); });
     } else copied(oldCopy(r.url), r.url);
   });
   openBtn.addEventListener('click', function () {
-    var r = press(); if (!r.url) return;
+    var r = press(openBtn); if (!r.url) return;
     window.open(r.url, '_blank', 'noopener,noreferrer'); // the reader's own click opens WhatsApp's page in a new tab
   });
 

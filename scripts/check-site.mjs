@@ -431,11 +431,11 @@ for (const p of pages) {
   if (!born.length) fail('/blog/', 'no guide with a datePublished was found');
   else if (updated['/blog/'] < born.at(-1)) fail('/blog/', `its date in updated.ts (${updated['/blog/']}) is older than the newest guide (${born.at(-1)})`);
 }
-// 2026-12-23: the WhatsApp link maker needs its own script, and no other guide should download it.
-for (const dir of fs.readdirSync(path.join(dist, 'blog'), { withFileTypes: true }).filter((d) => d.isDirectory())) {
-  const html = fs.readFileSync(path.join(dist, 'blog', dir.name, 'index.html'), 'utf8');
-  const guide = dir.name === 'whatsapp-link-malaysia', maker = /<div[^>]* id="?wam"?[\s>]/.test(html), script = /<script[^>]* src="?\/js\/walink\.js[^>]*>/.test(html);
-  if (maker !== guide || script !== guide) fail('/blog/' + dir.name + '/', 'the link maker (#wam) and its script /js/walink.js belong on the WhatsApp link guide, both of them, and on no other guide');
+// 2026-12-23: the WhatsApp link maker needs its own script, and no other page should download it.
+for (const file of pages) {
+  const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');
+  const guide = name === 'blog/whatsapp-link-malaysia/index.html', maker = /<div[^>]* id="?wam"?[\s>]/.test(html), script = /<script[^>]* src="?\/js\/walink\.js(?:\?[^"\s>]*)?["\s>]/.test(html);
+  if (maker !== guide || script !== guide) fail(name, 'the link maker (#wam) and its script /js/walink.js belong on the WhatsApp link guide, both of them, and on no other page');
 }
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');

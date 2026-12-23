@@ -75,7 +75,7 @@ export const posts: Post[] = [
 ${waMaker}
 <p>The link maker works in your own browser. We do not save your number or your message.</p>` },
       { id: 'by-hand', h: 'How do you write the link by hand?', html: `<p>WhatsApp calls this feature click to chat. The link opens a chat with you, even if the customer has not saved your number. Your number needs an active WhatsApp account (<a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp's click to chat guide</a>).</p>
-<ol><li><b>Start with the address:</b> <code>https://wa.me/</code></li>
+<ol><li><b>Start with the address:</b> <code class="wam-c">https://wa.me/</code></li>
 <li><b>Add the country code.</b> For Malaysia, that is 60.</li>
 <li><b>Add your number without its first 0.</b></li>
 <li><b>Take out everything that is not a digit:</b> the plus sign, spaces, dashes and brackets.</li></ol>
@@ -279,7 +279,7 @@ ${companyLayouts.branches}
 <li><b>Every month:</b> send yourself a test message and add one finished job or new photo.</li>
 <li><b>Every three months:</b> read the service pages as a customer and add any question you keep answering by phone.</li>
 <li><b>Every year:</b> check licences, certificates, the About page and the privacy notice.</li></ul>
-<p>Choose one person to own this list. Is it a website we built? ${buyer.edits} See what our optional <a href="/website-maintenance/">XpertRank™ service</a> includes.</p>` },
+<p>Choose one person to own this list. Is it a website we built? ${buyer.edits} See what our optional <a href="/website-maintenance/">XpertRank™ service</a> includes, such as a weekly <a href="/seo-audit-malaysia/">technical SEO audit</a>.</p>` },
       { id: 'size-and-cost', h: 'How many pages do you need, and what decides the cost?', html: `<p>Start with the pages a customer needs before they contact you. Count Home, About and Contact, then add one page for each main service, product group or branch. Our <a href="/blog/website-design-packages-malaysia/">website design packages guide</a> has worked examples of the counting.</p>
 <p>The cost depends mostly on the number of pages, who writes the words and any extra features, such as bookings or online payment. Our <a href="/blog/website-design-price-malaysia/">website design price guide</a> explains each part.</p>
 <p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
@@ -387,7 +387,7 @@ ${buildTable}
 <li>The text is your own, and answers what people ask before they buy.</li>
 <li>Pages link to each other, so people and Google can find them.</li>
 <li>The site is easy to use on a phone.</li></ul>
-<p>With a builder, you do this work. With a designer, ask which parts are included. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains each step.</p>` },
+<p>With a builder, you do this work. With a designer, ask which parts are included. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains each step. If we build your site, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> can cover the monthly work after launch.</p>` },
       { id: 'questions-first', h: 'Which seven questions should you answer first?', html: `<ol><li>What is the one thing a visitor should do: call, message, book or buy?</li>
 <li>How many pages do you need on day one?</li>
 <li>Who will write the words, and by what date?</li>
