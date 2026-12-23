@@ -75,14 +75,14 @@ export const posts: Post[] = [
 <p>To see where your own site needs work, take out your phone and act like a customer. Find a service, check whether it covers your area and request a quote. Show the designer where you got stuck.</p>
 <div class="btip"><b>Example</b>A cleaning company serves Kuala Lumpur and Petaling Jaya. Instead of making visitors open a brochure to check coverage, put the areas served beside the quote button on each cleaning page.</div>` },
       { id: 'fix-or-redesign', h: 'Should you fix or redesign?', html: `<p>You do not need a redesign just because the site is old. If customers can still find the right service and contact you, deal with the specific problem first.</p>
-<div class="btable fit" tabindex="0" role="region" aria-label="Repair or redesign decision"><table><thead><tr><th scope="col">What you see</th><th scope="col">Choice</th></tr></thead><tbody>
-<tr><th scope="row">The phone number is wrong or a link is broken</th><td>Fix</td></tr>
-<tr><th scope="row">One form fails to send</th><td>Fix</td></tr>
-<tr><th scope="row">One service page is out of date</th><td>Fix that page</td></tr>
-<tr><th scope="row">The menu still describes your old business</th><td>Redesign</td></tr>
-<tr><th scope="row">Customers have to piece together what you offer from several pages</th><td>Redesign</td></tr>
-<tr><th scope="row">On a phone, people must zoom in or scroll sideways on page after page</th><td>Redesign</td></tr>
-<tr><th scope="row">Nearly every main page needs new words and a new order</th><td>Redesign</td></tr>
+<div class="btable fit" tabindex="0" role="region" aria-label="Repair or redesign decision"><table><thead><tr><th scope="col">Choice</th><th scope="col">What you see</th></tr></thead><tbody>
+<tr><th scope="row">Fix</th><td>The phone number is wrong or a link is broken.</td></tr>
+<tr><th scope="row">Fix</th><td>One form fails to send.</td></tr>
+<tr><th scope="row">Fix</th><td>One service page is out of date.</td></tr>
+<tr><th scope="row">Redesign</th><td>The menu still describes your old business.</td></tr>
+<tr><th scope="row">Redesign</th><td>Customers have to piece together what you offer from several pages.</td></tr>
+<tr><th scope="row">Redesign</th><td>On a phone, people must zoom in or scroll sideways on page after page.</td></tr>
+<tr><th scope="row">Redesign</th><td>Nearly every main page needs new words and a new order.</td></tr>
 </tbody></table></div>
 <p>Try the smallest change that could solve the problem. If you correct the number, tap it on your phone and check which number appears.</p>` },
       { id: 'google', h: 'How can you protect Google rankings?', html: `<p>Make a list of old page addresses before anyone changes the site. Beside each address, write what to keep, where the page will go and who will test it.</p>
@@ -92,7 +92,7 @@ export const posts: Post[] = [
 <div class="btip"><b>Example</b>If <code>/office-cleaning/</code> moves to <code>/services/office-cleaning/</code>, open the old link. It should take you straight to office cleaning, even if you start from a saved bookmark.</div>
 <p><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google’s site move guide</a> says to expect rankings to move up and down for a while during a move. On a small to medium-sized site, most pages can take a few weeks to move over in search results. Larger sites take longer.</p>` },
       { id: 'checklist', h: 'What should you check at launch?', html: `<h3>Before launch</h3>
-<ul class="bcheck"><li>List your old page addresses. Beside each one, write whether it stays, moves or joins another page.</li>
+<ul class="bcheck"><li>Check that every old page is on your list and has a home: it stays, moves or joins another page.</li>
 <li>Save a copy of the current site and agree who can put it back if something goes wrong.</li>
 <li>In the <a href="https://support.google.com/webmasters/answer/7576553?hl=en" rel="noopener">Google Search Console Performance report</a>, select <b>Pages</b>. Record the dates and clicks for your main service pages alongside the enquiries you received.</li>
 <li>Ask the designer to carry over your Search Console verification, such as its file or tag, so you keep your access after launch.</li></ul>
@@ -111,7 +111,8 @@ export const posts: Post[] = [
 <p>${terms.build} Compare the website builds below and check the <a href="/packages/">full XpertForge packages</a> against your page list.</p>
 ${buildTable}
 <p>These packages include ${buyer.fixes}. ${buyer.bigger}</p>
-<p>${buyer.hosting} Your domain name is not included: if you already have one, keep renewing it.</p>
+<p>${offerOn() ? `These prices run until ${offer.endsText}, and the packages page shows what each build costs after that. Every website we build that is ordered by ${offer.endsText} also gets ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan.` : buyer.hosting}</p>
+<p>Your domain name is not included. If you already have one, keep renewing it.</p>
 <p>XpertRank™, our monthly SEO service, is separate and optional. For websites and landing pages we build, see what its <a href="/seo-audit-malaysia/">SEO audit</a> checks after launch.</p>` },
       { id: 'brief', h: 'What should you bring and ask?', html: `<p>Bring your page list, logo, photos and current service details. Include a customer question the site fails to answer and a link to a page that already brings enquiries.</p>
 <ul><li>Which problems could you fix without rebuilding?</li>
