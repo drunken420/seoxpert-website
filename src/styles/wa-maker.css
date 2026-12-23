@@ -29,9 +29,8 @@
 .wam-acts{display:flex;flex-wrap:wrap;gap:10px}
 .wam .wam-b{flex:1 1 140px;min-height:48px;padding:13px 16px;font-size:15.5px}
 .wam-res .btn:focus-visible{outline-color:#fff}
-.wam .wam-say{margin:0;font:600 14.5px/1.45 var(--f-b);color:#ffc857}
-/* empty, the status line takes no room but stays on the page, so screen readers still hear it when it fills */
-.wam .wam-say:empty{margin-top:-12px}
+/* the status line keeps its room while empty, so a message never moves the buttons during a press */
+.wam .wam-say{margin:0;min-height:22px;font:600 14.5px/1.45 var(--f-b);color:#ffc857}
 @media (max-width:640px){
   .wam{padding:16px;border-radius:18px}
   .wam-form{grid-template-columns:minmax(0,1fr);gap:18px}
