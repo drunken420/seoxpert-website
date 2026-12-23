@@ -54,6 +54,65 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Google Malaysia, 19 Dec 2026: website redesign services, 110 monthly searches, difficulty 21.
+  // Google sources checked 23 Dec 2026. Package details come from packages.ts and the shared build table.
+  {
+    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24',
+    h1: 'Website Redesign Services in Malaysia',
+    title: 'Website Redesign Services in Malaysia | Fix or Rebuild?',
+    description: 'Decide when to fix or redesign your website in Malaysia. Use a launch checklist to keep useful pages, redirect old links and check Google Search traffic.',
+    card: 'Fix or rebuild? See what to keep, where old links should go and how to check enquiries and Google clicks after launch.',
+    short: 'Website redesign services cover the layout, words and links that guide customers from finding a service to asking for a quote. If only the enquiry form is broken, fix it. Consider a redesign when customers get stuck across several pages.',
+    sections: [
+      { id: 'scope', h: 'What does a redesign include?', html: `<p>Start with a task your customer needs to finish. On your phone, try to find a service, check whether it covers your area and request a quote.</p>
+<p>Ask the designer to show where that journey breaks down. A redesign can include a clearer menu, new page layouts, rewritten service descriptions and a shorter enquiry form.</p>
+<div class="btip"><b>Example</b>A cleaning company serves Kuala Lumpur and Petaling Jaya. Instead of making visitors open a brochure to check coverage, put the areas served beside the quote button on each cleaning page.</div>` },
+      { id: 'fix-or-redesign', h: 'Should you fix or redesign?', html: `<p>You do not need a redesign just because the site is old. If customers can still find the right service and contact you, deal with the specific problem first.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Repair or redesign decision"><table><thead><tr><th scope="col">Choice</th><th scope="col">What you see</th></tr></thead><tbody>
+<tr><th scope="row">Fix</th><td>The phone number is wrong, a link is broken or one form fails to send.</td></tr>
+<tr><th scope="row">Redesign</th><td>The menu still describes your old business. Customers have to piece together what you offer from several pages.</td></tr>
+</tbody></table></div>
+<p>Try the smallest change that could solve the problem. If you correct the number, tap it on your phone and check which number appears.</p>` },
+      { id: 'google', h: 'How can you protect Google rankings?', html: `<p>Make a list of old page addresses before anyone changes the site. Beside each address, write what to keep, where the page will go and who will test it.</p>
+<ol><li><b>Keep the address when you can.</b> You can change a page layout without renaming the page.</li>
+<li><b>Keep the useful words.</b> Save the service details, areas covered and answers customers rely on. Follow the advice in <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google’s SEO Starter Guide</a> and use words your customers recognise.</li>
+<li><b>Match each moved page to its replacement.</b> Ask for a <a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects" rel="noopener">permanent redirect (301)</a> to send visitors and Google straight to the new address. Update the links in your own menu and pages too.</li></ol>
+<div class="btip"><b>Example</b>If <code>/office-cleaning/</code> moves to <code>/services/office-cleaning/</code>, open the old link. It should take you straight to office cleaning, even if you start from a saved bookmark.</div>
+<p><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google’s site move guide</a> says rankings can shift while Google checks the pages again. For a medium-sized site, new addresses can take a few weeks or more to start replacing old ones in search results, and larger sites can take longer.</p>` },
+      { id: 'checklist', h: 'What should you check at launch?', html: `<h3>Before launch</h3>
+<ul class="bcheck"><li>Save a copy of the current site and agree who can put it back if something goes wrong.</li>
+<li>In the <a href="https://support.google.com/webmasters/answer/7576553?hl=en" rel="noopener">Google Search Console Performance report</a>, select <b>Pages</b>. Record the dates and clicks for your main service pages alongside the enquiries you received.</li></ul>
+<h3>On launch day</h3>
+<ul class="bcheck"><li>Open the old links on your list and check the destination of each one. Ask the designer to remove any temporary settings that kept the preview out of Google.</li>
+<li>Send a test quote request from your phone. Check that it reaches the right inbox and that your team can reply.</li></ul>
+<h3>After launch</h3>
+<ul class="bcheck"><li>Check the <b>Pages</b> tab again for a matching period. Where an address changed, compare the old page before launch with its replacement afterwards.</li>
+<li>If clicks fall on a key page, test the old link and use <b>URL Inspection</b> in Search Console to check the new page. If clicks hold steady but enquiries fall, test the form and phone button again.</li></ul>` },
+      { id: 'cost', h: 'What affects the redesign cost?', html: `<p>Count the pages you want to keep, merge or rewrite. Ask for the quote to spell out who moves the content, sets up redirects and tests any booking or payment steps.</p>
+<p>For a breakdown of general costs, see our <a href="/blog/website-design-price-malaysia/">website design price guide for Malaysia</a>.</p>
+<h3>How does XpertForge handle a redesign?</h3>
+<p>We check what works on your current site and what is missing, then build a new site with <a href="/website-design/">XpertForge™</a>. You review the draft and the words before launch.</p>
+<p>${terms.build} Compare the website builds below and check the <a href="/packages/">full XpertForge packages</a> against your page list.</p>
+${buildTable}
+<p>These packages include ${buyer.fixes}. ${buyer.bigger}</p>
+<p>For websites and landing pages we build, see what our <a href="/seo-audit-malaysia/">SEO audit with XpertRank</a> checks after launch.</p>` },
+      { id: 'brief', h: 'What should you bring and ask?', html: `<p>Bring your page list, logo, photos and current service details. Include a customer question the site fails to answer and a link to a page that already brings enquiries.</p>
+<ul><li>Which problems could you fix without rebuilding?</li>
+<li>Can you show me where each old page will go before I approve the design?</li>
+<li>Who will test the old links and confirm that a quote request reaches us?</li>
+<li>What will you fix after launch, and what would cost extra?</li></ul>
+<p>Use the same brief when you <a href="/blog/choose-web-design-company-malaysia/">compare web design companies in Malaysia</a>.</p>` },
+    ],
+    faqs: [
+      { q: 'Should I change my domain name during a redesign?', a: 'Keep it if it still fits your business. If you need to change it, Google advises making the domain move and the layout change separately.' },
+      { q: 'Can I combine old service pages into one?', a: 'Yes, if the new page covers the services people came for. Redirect each old address to the combined page and avoid sending unrelated links to the home page.' },
+      { q: 'How long should I keep redirects after a redesign?', a: 'Google advises keeping them for as long as possible, generally at least a year. Update links you control to point straight to the new pages.' },
+      { q: 'What if the new form says sent but nothing arrives?', a: 'Check the recipient address and the spam folder, then have the designer trace a test enquiry. Keep a working phone number visible while you investigate.' },
+      { q: 'How long should I allow for an XpertForge rebuild?', a: `${buyer.times}, ${buyer.from}. ${buyer.revision}` },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning a redesign?', href: '/contact/', label: 'Discuss your website' },
+    related: ['choose-web-design-company-malaysia', 'website-design-price-malaysia', 'website-maintenance-malaysia'],
+  },
   // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 19 Dec 2026):
   // landing page lead generation 70 / 6. No numbers are shown on the page.
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
@@ -1343,7 +1402,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-21',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
     description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
@@ -1370,7 +1429,7 @@ ${maintTable}
 <h3>What is not in the monthly fee</h3>
 <ul><li>Your domain name. You pay for it, and it is registered in your name.</li>
 <li>Standalone hosting. We only host websites we build.</li>
-<li>A new website or a redesign. That is an <a href="/packages/">XpertForge website package</a>, paid once.</li>
+<li>A new website or a <a href="/blog/website-redesign-malaysia/">website redesign</a>. That is an <a href="/packages/">XpertForge website package</a>, paid once.</li>
 <li>Online shops, bookings and web apps, which are quoted on their scope.</li></ul>
 <p>Website maintenance prices in Malaysia vary a lot from one company to the next, and so does what is included, so compare the work you get each month, not only the number. The <a href="#checklist">checklist below</a> helps.</p>` },
       { id: 'how-often', h: 'How often should a website be maintained?', html: `<p><b>Little and often.</b> A website that is only looked at when something breaks has usually been broken for a while. With XpertRank, a website is checked every few days, measured every week and improved every month:</p>
@@ -1436,7 +1495,7 @@ ${maintTable}
     related: ['cloud-hosting-malaysia', 'website-design-price-malaysia', 'seo-malaysia-guide'],
   },
   {
-    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-11-26',
+    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-12-24',
     h1: 'How to choose a web design company in Malaysia',
     title: 'How to Choose a Web Design Company in Malaysia | SEOXpert',
     description: 'Choose a web design company in Malaysia by checking real work, a clear price, a plan for search, who does the work, what you own and who looks after the website.',
@@ -1445,6 +1504,7 @@ ${maintTable}
     sections: [
       { id: 'write-a-brief', h: 'Before you start: write a short brief', html: `<p>A short brief makes every conversation faster and every quote easier to compare. Half a page is enough:</p>
 <ul><li>What your business does, and what makes it different.</li><li>The one main job of the website: calls, bookings, enquiries or trust.</li><li>The pages you think you need.</li><li>What you already have: logo, photos, text.</li><li>Your budget and when you would like to launch.</li></ul>
+<p>Replacing a site? Include a list of old pages to keep, using our <a href="/blog/website-redesign-malaysia/">website redesign checklist</a>.</p>
 <p>Send the same brief to every company you talk to, so you are comparing like with like.</p>` },
       { id: 'look-at-real-work', h: '1. Look at live work you can visit', html: `<p>Pictures of websites are easy to fake. Ask for links to live websites and open them on your phone:</p>
 <ul class="bcheck"><li>Does it load quickly on mobile data?</li><li>Can you tell what the business does within a few seconds?</li><li>Is it easy to call, message or book?</li><li>Does it still look right a year or two after launch?</li></ul>
