@@ -6,6 +6,7 @@
 import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
+import { market, marketLine, marketTable } from './market-prices';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
 export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
@@ -1629,12 +1630,12 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-price-malaysia', pic: 'guide-website-design-price-malaysia-2', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
     card: `A new business website in Malaysia costs from ${px(starter)}, paid once. The price depends mostly on how many pages you need.`,
-    short: `The price of website design in Malaysia, including Kuala Lumpur and Selangor, depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. At SEOXpert a business website costs ${px(starter)} to ${px(growth)}, paid once. We work remotely, so the price is the same wherever you are in Malaysia. Highly rankable content, keyword research, and Google and AI search optimisation are included with Starter, Business and Growth. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. When you compare quotes, compare what is included, not only the price.`,
+    short: `The price of website design in Malaysia, including Kuala Lumpur and Selangor, depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. ${marketLine} At SEOXpert a business website costs ${px(starter)} to ${px(growth)}, paid once. We work remotely, so the price is the same wherever you are in Malaysia. Highly rankable content, keyword research, and Google and AI search optimisation are included with Starter, Business and Growth. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. When you compare quotes, compare what is included, not only the price.`,
     sections: [
       { id: 'what-changes-the-price', h: 'What changes the price of a website?', html: `<p>Website design prices in Malaysia vary widely from one company to the next, which makes quotes hard to compare. Most of the cost is the amount of work, and five things decide how much work there is.</p>
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
@@ -1642,6 +1643,9 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
 <h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
+      { id: 'published-prices', h: 'Published website prices in Malaysia, by type of site', html: `<p>We read the public price pages of ${market.companies} companies that sell websites in Malaysia on ${market.readOn}. We found them by searching, so this is not a full list. The table shows the lowest and highest one-off price we saw for each type of site. These are published prices, not averages, and what is included differs.</p>${marketTable}
+<p>Some prices are promotions or starting prices. Some include a domain, hosting or writing, and some don't. SST may be extra. Ask each company what its price covers before you compare.</p>
+<p>"About 5 pages" means a package of 5 or 6 pages, or a range that includes 5. "About 10 pages" means a package with a limit of 8 to 12 pages. We left out monthly and yearly plans, because they can't be compared with a single payment. Our own prices aren't in this table. They come next, with what they include.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
 <p>You can compare them on the <a href="/packages/">packages and prices</a> page, where prices show in ringgit (RM) first, with US dollars as an option.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
@@ -1664,7 +1668,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>For worked examples, read <a href="/blog/website-design-packages-malaysia/">web design packages compared</a>. Not sure? <a href="/contact/">Tell us about your business</a> and we will say honestly which size fits.</p>` },
     ],
     faqs: [
-      { q: 'How much does a website cost in Malaysia?', a: `With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, depending mostly on how many pages you need.` },
+      { q: 'How much does a website cost in Malaysia?', a: `${marketLine} With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, depending mostly on how many pages you need.` },
       { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
