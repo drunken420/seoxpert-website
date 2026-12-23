@@ -810,12 +810,13 @@ test('WhatsApp link maker: number rules, messages and stale confirmations', asyn
     setAttribute(name, value) { this.attrs[name] = value; }, addEventListener(name, fn) { this.on[name] = fn; },
   });
   const parts = Object.fromEntries(['num', 'msg', 'link', 'err', 'note', 'say', 'copy', 'open'].map((id) => ['wam-' + id, element()]));
-  const inside = { '.wam-form': element(), '.wam-nojs': element() };
+  const inside = { '.wam-form': { ...element(), hidden: true }, '.wam-nojs': element() };
   const box = { querySelector: (name) => inside[name] };
   const timers = new Map(), copies = [], opened = [];
   let nextTimer = 0;
+  const page = { activeElement: null, getElementById: (id) => (id === 'wam' ? box : parts[id]) };
   runInNewContext(readFileSync(new URL('../public/js/walink.js', import.meta.url), 'utf8'), {
-    document: { getElementById: (id) => (id === 'wam' ? box : parts[id]) },
+    document: page,
     window: { isSecureContext: true, open: (url) => opened.push(url) },
     navigator: { clipboard: { writeText: (text) => new Promise((done) => copies.push({ text, done })) } },
     setTimeout: (fn) => { timers.set(++nextTimer, fn); return nextTimer; }, clearTimeout: (id) => timers.delete(id),
@@ -825,18 +826,18 @@ test('WhatsApp link maker: number rules, messages and stale confirmations', asyn
   const { 'wam-num': num, 'wam-msg': msg, 'wam-link': link, 'wam-err': err, 'wam-say': say, 'wam-copy': copy, 'wam-open': open } = parts;
   const type = (box, value) => { box.value = value; box.on.input(); };
   const leave = () => num.on.blur();
-  assert.equal(inside['.wam-form'].hidden, false);
+  assert.deepEqual([inside['.wam-form'].hidden, inside['.wam-nojs'].hidden], [false, true]);
 
   for (const [typed, digits] of [
     ['012-345 6789', '60123456789'], ['+60 12-345 6789', '60123456789'], ['0060 12 345 6789', '60123456789'],
-    ['+60 (0)12 345 6789', '60123456789'], ['011-1234 5678', '601112345678'], ['03-1234 5678', '60312345678'], ['+65 8123 4567', '6581234567'],
+    ['+60 (0)12 345 6789', '60123456789'], ['011-1234 5678', '601112345678'], ['03-1234 5678', '60312345678'], ['+1 202 555 0123', '12025550123'], ['+65 8123 4567', '6581234567'],
   ]) { type(num, typed); assert.equal(link.textContent, 'https://wa.me/' + digits, typed); }
   type(msg, 'A & B #1?');
   assert.equal(link.textContent, 'https://wa.me/6581234567?text=A%20%26%20B%20%231%3F');
   type(msg, '');
 
   leave();
-  for (const typed of ['000123456789', '6000123456789', '+60 00 12 345 6789', '12', '1234567890123456', '012-abc 6789']) {
+  for (const typed of ['000123456789', '6000123456789', '+60 00 12 345 6789', '12-345 6789', '0012-345 6789', '11-1234 5678', '12', '1234567890123456', '012-abc 6789']) {
     type(num, typed); flush();
     assert.doesNotMatch(link.textContent, /wa\.me/, typed);
     assert.notEqual(err.textContent, '', typed);
@@ -848,6 +849,7 @@ test('WhatsApp link maker: number rules, messages and stale confirmations', asyn
   type(num, '0123456789'); flush();
   assert.equal(say.textContent, 'Your link is ready.');
   copy.on.click(); copies.at(-1).done(); await settle(); flush();
+  assert.equal(copies.at(-1).text, 'https://wa.me/60123456789');
   assert.equal(say.textContent, 'Link copied.');
   type(msg, 'New words');
   assert.equal(say.textContent, '', 'a changed link is not the copied one');
@@ -855,7 +857,14 @@ test('WhatsApp link maker: number rules, messages and stale confirmations', asyn
   assert.equal(say.textContent, 'Your link is ready.');
   copy.on.click(); type(num, '0129999999'); copies.at(-1).done(); await settle(); flush();
   assert.notEqual(say.textContent, 'Link copied.', 'a late copy result belongs to the old link');
-  type(num, '0123456789'); type(num, '12'); flush();
+  type(num, '12'); flush(); type(num, '0123456789'); type(num, '12'); flush();
   assert.equal(say.textContent, '', 'no "ready" beside an error');
   assert.notEqual(err.textContent, '');
+
+  // Leaving the number box shows its error and moves the buttons, so a press must not take the cursor out of the box first.
+  for (const button of [copy, open]) for (const [active, held] of [[num, true], [msg, false]]) {
+    let stopped = false; page.activeElement = active;
+    button.on.mousedown({ preventDefault() { stopped = true; } });
+    assert.equal(stopped, held);
+  }
 });
