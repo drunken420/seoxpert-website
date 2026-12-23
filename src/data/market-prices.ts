@@ -7,12 +7,15 @@ export const market = {
   readOn: '23 December 2026',
   companies: 26,
   rows: [
+    // One package can sit in both size rows, for example 5 to 8 pages. Each company counts once in a row.
     { id: 'landing', type: 'Landing page (one page)', low: 'RM399', high: 'RM12,000', seen: 13 },
     { id: 'five', type: 'Company website, about 5 pages', low: 'RM499', high: 'RM4,500', seen: 15 },
-    { id: 'ten', type: 'Company website, about 10 pages', low: 'RM1,499', high: 'RM12,000', seen: 13 },
+    { id: 'ten', type: 'Company website, about 10 pages', low: 'RM1,488', high: 'RM12,000', seen: 13 },
     { id: 'shop', type: 'Online shop', low: 'RM790', high: 'RM12,000', seen: 15 },
     { id: 'custom', type: 'Custom system or web app (starting prices)', low: 'RM1,800', high: 'RM28,000', seen: 6 },
   ],
+  // What the two lowest prices leave out or cover. Read these again together with the prices.
+  notes: 'The RM399 landing page also has a fee of RM199 a year, and the RM790 online shop is one page with up to 3 products.',
 };
 const five = market.rows.find((r) => r.id === 'five')!;
 /** One sentence for the short answer and the first question. */
