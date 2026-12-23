@@ -50,7 +50,7 @@ export const companyLayouts = {
   // A business with several branches: a finder. Pick an area, see the map and the list, then go to that branch's own page.
   branches: frame('branches', 'several branches', `<div class="glay-nav"><span class="glay-logo">Logo</span><span class="glay-menu"><span>Services</span><span>Branches</span><span>About</span></span></div>
 <div class="glay-find"><span class="glay-hl">Find your nearest branch</span><span class="glay-pick">Choose an area</span></div>
-<div class="glay-cols map"><div class="glay-map"><i></i><i></i><i></i><i></i><span>Map of every branch</span></div>
+<div class="glay-cols map"><div class="glay-map"><i></i><i></i><i></i><span>Map of every branch</span></div>
 <div class="glay-brs"><div class="glay-br"><span class="glay-bn">Branch</span><span>Address and hours</span><span class="glay-btn">Call</span></div><div class="glay-br"><span class="glay-bn">Branch</span><span>Address and hours</span><span class="glay-btn">Call</span></div><div class="glay-br"><span class="glay-bn">Branch</span><span>Address and hours</span><span class="glay-btn">Call</span></div></div></div>
 <span class="glay-h">The same services at every branch</span>
 <div class="glay-row c4"><span class="glay-b">Service</span><span class="glay-b">Service</span><span class="glay-b">Service</span><span class="glay-b">Service</span></div>

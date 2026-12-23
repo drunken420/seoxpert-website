@@ -20,7 +20,7 @@ export const waMaker = `<div class="wam" id="wam">
 </div>
 <div class="wam-res" role="group" aria-labelledby="wam-rl">
 <span class="wam-rl" id="wam-rl">Your link</span>
-<p class="wam-link" id="wam-link">Type a number and your link shows here.</p>
+<p class="wam-link" id="wam-link" tabindex="0">Type a number and your link shows here.</p>
 <p class="wam-note" id="wam-note"></p>
 <div class="wam-acts"><button type="button" class="btn wam-b" id="wam-copy">Copy link</button><button type="button" class="btn ghost wam-b" id="wam-open">Open to test<span class="vh"> (opens in a new tab)</span></button></div>
 <p class="wam-say" id="wam-say" role="status"></p>

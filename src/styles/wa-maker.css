@@ -22,7 +22,8 @@
 /* the link box takes any spare height, so the panel never has an empty patch beside a taller form */
 .wam-res{display:grid;grid-template-rows:auto minmax(82px,1fr);gap:12px;padding:20px;border-radius:18px;background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);color:#fff}
 .wam-rl{font:600 13px/1 var(--f-m);letter-spacing:.04em;text-transform:uppercase;color:#d9b8ff}
-.wam .wam-link{margin:0;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:500 15.5px/1.55 var(--f-b);color:#cbbbe2;overflow-wrap:anywhere}
+.wam .wam-link{margin:0;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:500 15.5px/1.55 var(--f-b);color:#cbbbe2;overflow-wrap:anywhere;max-height:240px;overflow-y:auto}
+.wam .wam-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .wam .wam-link.on{font-family:var(--f-m);color:#fff;-webkit-user-select:all;user-select:all}
 .wam .wam-note{margin:0;font-size:14px;line-height:1.45;color:#cbbbe2}
 .wam-acts{display:flex;flex-wrap:wrap;gap:10px}

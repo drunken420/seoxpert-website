@@ -86,7 +86,7 @@
 .glay-cols.map{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 .glay-map{position:relative;min-height:196px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:linear-gradient(118deg,transparent 43%,#fff 43% 50%,transparent 50%),linear-gradient(28deg,transparent 60%,#fff 60% 65%,transparent 65%),linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/34px 100%,var(--bg)}
 .glay-map i{position:absolute;width:20px;height:20px;border-radius:50% 50% 50% 0;rotate:-45deg;background:radial-gradient(circle,#fff 0 3.5px,var(--acc) 4.5px);box-shadow:0 3px 6px rgba(74,14,120,.3)}
-.glay-map i:nth-child(1){left:20%;top:24%;background:radial-gradient(circle,#fff 0 3.5px,#2a0d47 4.5px)}.glay-map i:nth-child(2){left:60%;top:14%}.glay-map i:nth-child(3){left:42%;top:52%}.glay-map i:nth-child(4){left:78%;top:44%}
+.glay-map i:nth-child(1){left:20%;top:24%;background:radial-gradient(circle,#fff 0 3.5px,#2a0d47 4.5px)}.glay-map i:nth-child(2){left:60%;top:14%}.glay-map i:nth-child(3){left:70%;top:50%}
 .glay-map span{position:absolute;left:10px;bottom:10px;padding:7px 11px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .glay-brs{display:grid;gap:8px}
 .glay-br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:10px 12px;border-radius:11px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}

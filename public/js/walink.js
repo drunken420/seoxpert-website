@@ -15,11 +15,14 @@
   if (!form || !num || !msg || !out || !err || !note || !say || !copyBtn || !openBtn) return;
   var EMPTY = out.textContent; // "Type a number and your link shows here."
   var strict = false; // true once the reader has left the number box or pressed a button: from then on mistakes are shown
-  var ready = false;  // true while a finished link is showing
+  var shown = '';     // the finished link on screen, or '' when there is none
+  var timer = 0;
+  var READY = 'Your link is ready.';
 
   // Number rules (brief, 23 Dec 2026): spaces, dashes, brackets and a plus sign are removed. "00" at the start (the
   // dialling-out code) is dropped. One "0" at the start becomes 60, Malaysia's country code. "+60 (0)12..." also loses
-  // its extra 0, because no Malaysian number starts with 0 after the 60. What is left must be 8 to 15 digits.
+  // its extra 0, because no Malaysian number starts with 0 after the 60. A 0 still in front after that is a typing mistake:
+  // no country code starts with 0. What is left must be 8 to 15 digits.
   function clean(raw) {
     var d = raw.replace(/[\s\-\u2010-\u2015()+]/g, ''), fix = '';
     if (!d) return { bad: 'empty' };
@@ -27,6 +30,7 @@
     if (d.slice(0, 2) === '00') d = d.slice(2);
     else if (d.charAt(0) === '0') { d = '60' + d.slice(1); fix = 'The 0 at the start became 60, the country code for Malaysia.'; }
     if (d.slice(0, 3) === '600') { d = '60' + d.slice(3); fix = 'We took out the 0 after 60. A link uses the country code, then the number without its first 0.'; }
+    if (d.charAt(0) === '0' || d.slice(0, 3) === '600') return { bad: 'zeros' };
     if (d.length < 8 || d.length > 15) return { bad: 'length', n: d.length };
     return { digits: d, fix: fix };
   }
@@ -43,13 +47,15 @@
   }
   var WHY = {
     empty: 'Type your WhatsApp number first.',
-    chars: 'Use numbers only. Spaces, dashes, brackets and a plus sign are fine.'
+    chars: 'Use numbers only. Spaces, dashes, brackets and a plus sign are fine.',
+    zeros: 'There are too many zeros at the start. Type a Malaysian number like 012, or start with the country code.'
   };
   function why(r) {
     if (r.bad !== 'length') return WHY[r.bad];
     return 'That is ' + r.n + (r.n === 1 ? ' digit' : ' digits') + ' with the country code. A WhatsApp number has 8 to 15. Check it and try again.';
   }
-  function tell(t) { say.textContent = ''; if (t) setTimeout(function () { say.textContent = t; }, 60); } // emptied first, so the same words are read out again
+  // The status line. It is emptied first, so the same words are read out again, and a message still waiting is dropped.
+  function tell(t, wait) { clearTimeout(timer); say.textContent = ''; if (t) timer = setTimeout(function () { say.textContent = t; }, wait || 60); }
 
   // Shows the link, or the reason there is none. Returns the result so the buttons can use it.
   function draw(pressed) {
@@ -58,11 +64,11 @@
       out.textContent = r.url; out.classList.add('on');
       note.textContent = r.fix;
       err.textContent = ''; num.setAttribute('aria-invalid', 'false');
-      if (!ready) { ready = true; tell('Your link is ready.'); }
+      if (r.url !== shown) { shown = r.url; if (say.textContent !== READY) tell(READY, 500); } // a new link: "Link copied." belongs to the old one
       return r;
     }
     out.textContent = EMPTY; out.classList.remove('on'); note.textContent = '';
-    if (ready) { ready = false; tell(''); }
+    shown = ''; tell('');
     var show = strict && (r.bad !== 'empty' || pressed === true); // an empty box is a mistake only after a button press
     err.textContent = show ? why(r) : '';
     num.setAttribute('aria-invalid', show ? 'true' : 'false');
@@ -86,7 +92,7 @@
     if (back && back.focus) back.focus();
     return ok;
   }
-  function copied(ok) { tell(ok ? 'Link copied.' : 'Copying is blocked in this browser. Select the link above and copy it yourself.'); }
+  function copied(ok, url) { if (url === shown) tell(ok ? 'Link copied.' : 'Copying is blocked in this browser. Select the link above and copy it yourself.'); }
 
   num.addEventListener('input', function () { draw(); });
   msg.addEventListener('input', function () { draw(); });
@@ -95,8 +101,8 @@
   copyBtn.addEventListener('click', function () {
     var r = press(); if (!r.url) return;
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(r.url).then(function () { copied(true); }, function () { copied(oldCopy(r.url)); });
-    } else copied(oldCopy(r.url));
+      navigator.clipboard.writeText(r.url).then(function () { copied(true, r.url); }, function () { if (r.url === shown) copied(oldCopy(r.url), r.url); });
+    } else copied(oldCopy(r.url), r.url);
   });
   openBtn.addEventListener('click', function () {
     var r = press(); if (!r.url) return;
