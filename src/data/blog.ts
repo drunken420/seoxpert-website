@@ -6,7 +6,7 @@
 import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -54,6 +54,118 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): website builder malaysia 320 / 21,
+  // website builder in malaysia 320 / 31, create website malaysia 390 / 35. No numbers are shown on the page.
+  // "web designer malaysia" stays with /website-design/. "ai website builder" is not a target, and XpertCore is never called one.
+  // Fair comparison (Coordinator, 23 Dec 2026): say plainly when a builder is the better choice, and what our own way costs the reader.
+  // No product names in the title, H1, headings, description or short answer. A product is named only beside a fact from its own page.
+  // Sources, all opened on 23 Dec 2026: Wix (export article, updated 7 Dec; Studio Two export article, updated 15 Dec; plans page),
+  // Squarespace (export article, 10 Dec), WordPress.com (export guide, 2 Dec; whole-site guide, 21 Dec; pricing page), Google Search Central
+  // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
+  // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
+  {
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24',
+    h1: 'Website builder or web designer in Malaysia: which suits your business?',
+    title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
+    description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
+    card: 'When doing it yourself is the better choice, when paying someone is, and a worksheet to compare the first-year cost of both.',
+    short: 'Choose a website builder if your site is small, money is tight and you are happy to do the work yourself. Choose a web designer if you are short of time, need the words and Google setup done for you, or need something the builder cannot do. Both can look good, and both can be found on Google.',
+    sections: [
+      { id: 'difference', h: 'What is the difference between the two?', html: `<p>A <b>website builder</b> is an online tool. You pick a template, drag in text and photos, and publish. The company behind it runs the hosting, and you pay for a plan.</p>
+<p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work.</p>
+<p>There is a middle way too: some companies design the site for you on a builder. Ask which one your quote covers, because it affects who can change the site and how easily it moves.</p>` },
+      { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><td></td><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
+<tr><th scope="row">Who does the work</th><td>You</td><td>The designer, using your details and feedback</td></tr>
+<tr><th scope="row">Your time</th><td>Learning the tool, building the pages, testing</td><td>Answering questions, checking drafts</td></tr>
+<tr><th scope="row">The words</th><td>You write them, or edit a draft from the tool</td><td>Ask if writing is included</td></tr>
+<tr><th scope="row">How you pay</th><td>A plan, by the month or the year</td><td>A build price, then any running costs</td></tr>
+<tr><th scope="row">Changes later</th><td>You, whenever you like</td><td>Agree who makes them and the cost</td></tr>
+<tr><th scope="row">Google setup</th><td>You do it, with the settings in the tool</td><td>Ask what is done for you</td></tr>
+<tr><th scope="row">Moving away</th><td>Depends on the tool</td><td>Ask what is handed over</td></tr>
+</tbody></table></div>
+<p>If you want an online shop, start with our guide to <a href="/blog/ecommerce-website-malaysia/">ecommerce website options and costs</a> instead.</p>` },
+      { id: 'choose-builder', h: 'When is a website builder the better choice?', html: `<p>Pick the builder, and keep your money, when most of these are true:</p>
+<ul class="bcheck"><li>You are testing an idea and may change it or stop in a few months.</li>
+<li>One simple page is enough: what you do, where you are and how to reach you.</li>
+<li>You enjoy this kind of work and have the evenings for it.</li>
+<li>You change things often, such as a weekly menu or class times, and want to do it yourself.</li>
+<li>A build price would leave you short of money for stock, rent or ads.</li></ul>
+<div class="btip"><b>Example</b>A home baker in Petaling Jaya posts a new menu every Friday and takes orders on WhatsApp. One page with photos, prices and a WhatsApp button does the job, and the baker can change it in minutes.</div>
+<p>You can learn the Google side too. Google says: “If you run a small local business, you can probably do much of the work yourself.” (<a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Google Search Central</a>)</p>` },
+      { id: 'choose-designer', h: 'When is a web designer the better choice?', html: `<ul class="bcheck"><li>The site has been “almost ready” for months because nobody has time to finish it.</li>
+<li>You need someone to plan the pages and write the words.</li>
+<li>You have several services or areas, and each needs its own clear page.</li>
+<li>You are replacing an old site and want to keep the pages people already find. Our <a href="/blog/website-redesign-malaysia/">website redesign guide</a> shows what to protect.</li>
+<li>You need something your chosen builder does not offer, such as a price calculator or a customer login.</li></ul>
+<p>Google also calls a planned new site or a redesign “a great time to hire” help with search, so the site is set up well from the start (<a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">same page</a>).</p>
+<h3>What does our own way cost you?</h3>
+<p>We are web designers, so weigh our side with the same care. With <a href="/website-design/">XpertForge™ website design</a>, you give up three things a builder gives you:</p>
+<ul><li><b>Speed.</b> You wait for the build. ${buyer.times}, ${buyer.from}.</li>
+<li><b>A small first payment.</b> You pay for the whole build once, instead of a little each month.</li>
+<li><b>Changing it yourself on a screen.</b> We write the site in code, so there is no drag-and-drop screen. XpertRank™ is our optional monthly SEO service. ${buyer.edits} ${basic.name} covers ${basic.short.split(',')[0]} a month, so a menu that changes every week suits a builder better.</li></ul>` },
+      { id: 'malaysian-hosts', h: 'Do Malaysian hosts include a website builder?', html: `<p>Some do, so check your hosting account before you pay for a separate tool. These three list one on their own pages (checked on 23 December 2026):</p>
+<ul><li><b><a href="https://www.mercumaya.net/" rel="noopener">MercuMaya</a></b> says its drag-and-drop builder, with more than 200 templates, comes free with every hosting plan.</li>
+<li><b><a href="https://www.exabytes.my/web-hosting/business-web-hosting" rel="noopener">Exabytes</a></b> lists a step-by-step AI builder with its AI business hosting, and shows page blocks for WordPress. Check that the plan you pick includes it.</li>
+<li><b><a href="https://www.shinjiru.com.my/web-design/web-builder-malaysia/" rel="noopener">Shinjiru</a></b> sells its builder as its own plan. U-Build Pro covers one website of 10 pages, with hosting.</li></ul>
+<p>We did not find steps on these pages for moving a finished builder site to another company, so ask first. For what the hosting should include, read our <a href="/blog/cloud-hosting-malaysia/">cloud hosting guide</a>.</p>` },
+      { id: 'first-year-cost', h: 'How do you work out the first-year cost?', html: `<p>Copy this table and fill in the same lines for both. Write 0 where something is included.</p>
+<div class="btable" tabindex="0" role="region" aria-label="First-year cost worksheet to fill in"><table><thead><tr><th scope="col">First-year cost</th><th scope="col">Builder</th><th scope="col">Designer</th></tr></thead><tbody>
+<tr><th scope="row">Build or setup</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Plan or hosting, 12 months</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Domain name</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Business email</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Paid add-ons</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Words and photos</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Changes in the year</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Tax, if added</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Total to pay</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Your own hours</th><td>____ hours</td><td>____ hours</td></tr>
+<tr><th scope="row">Same lines, year two</th><td>RM ____</td><td>RM ____</td></tr>
+</tbody></table></div>
+<h3>What should you look up on a builder page?</h3>
+<ul><li>The renewal price, and how many months you must pay for today.</li>
+<li>Whether the price is in ringgit, and whether tax is added.</li>
+<li>Whether you can use your own domain name, and what it costs after a free first year.</li>
+<li>Whether the plan removes the ads or logo of the builder from your site.</li></ul>
+<div class="btip"><b>Example</b>A plan is shown at RM8 a month. The lines under the price say that you pay for 48 months today, which is RM384, and that it renews at RM23 a month. Write RM384 in the first-year column, not RM96.</div>
+<h3>What goes in the designer column if you choose us?</h3>
+<p>${terms.build} These are our website builds:</p>
+${buildTable}
+<p>${offerOn() ? `These are launch prices until ${offer.endsText}. The <a href="/packages/">packages page</a> shows what each build costs after that, and has a smaller landing page option.` : 'The <a href="/packages/">packages page</a> has the full list, with a smaller landing page option.'}</p>
+<p>${buyer.hosting} The domain name is a separate cost, paid by you. All three builds include the writing, and a business email address on your domain that forwards to your inbox.</p>` },
+      { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
+<ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
+<li><b>Squarespace</b> <a href="https://support.squarespace.com/hc/en-us/articles/206566687-Exporting-your-site" rel="noopener">exports some content</a> as a file for WordPress, such as layout pages, one blog, text and images. Style settings, store pages and drafts stay behind.</li>
+<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>.</li></ul>
+<p>Ask a designer the same question. Our answer: ${buyer.owner} It is code, so the next person to look after it must be able to work with code.</p>
+<div class="btip"><b>Tip</b>Whichever way you go, register the domain name in the name of your business and keep the login. Then you can point it at a new site later. See <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</div>` },
+      { id: 'google', h: 'Can a website made with a builder rank on Google?', html: `<p>Yes. Google’s <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a> gives the same advice whichever way you build. It also says no secret will put a site first automatically. Check these on either kind of site:</p>
+<ul class="bcheck"><li>Each main service has its own page, in the words customers use.</li>
+<li>Every page has its own clear title and a short description.</li>
+<li>The text is your own, and answers what people ask before they buy.</li>
+<li>Pages link to each other, so people and Google can find them.</li>
+<li>The site is easy to use on a phone.</li></ul>
+<p>With a builder, you do this work. With a designer, ask which parts are included. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains each step.</p>` },
+      { id: 'questions-first', h: 'Which seven questions should you answer first?', html: `<ol><li>What is the one thing a visitor should do: call, message, book or buy?</li>
+<li>How many pages do you need on day one?</li>
+<li>Who will write the words, and by what date?</li>
+<li>How many hours a week can you really give this?</li>
+<li>How often will the site change, and who will change it?</li>
+<li>What can you pay now, and what can you pay each year after that?</li>
+<li>If you leave in two years, what do you need to take with you?</li></ol>
+<p>If your answers are simple and you have the time, try a builder this week. <a href="https://www.wix.com/plans" rel="noopener">Wix</a> and <a href="https://wordpress.com/pricing/" rel="noopener">WordPress.com</a> both let you start free (checked on 23 December 2026), so build one page and see how it feels.</p>
+<p>If the answers point to a designer, use our checklist on <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a>, and send every company the same brief.</p>` },
+    ],
+    faqs: [
+      { q: 'Is a website builder free?', a: 'Some have a free plan with limits. On 23 December 2026, WordPress.com said its free sites show its ads to visitors, and Wix said you need a paid plan to connect your own domain name and remove its branding.' },
+      { q: 'Can I start with a builder and hire a designer later?', a: 'Yes, and it is a sensible way to test an idea. Keep the domain name in the name of your business, and save your words and original photos outside the builder. Expect the design to be built again.' },
+      { q: 'Do I need to know how to code to use a website builder?', a: 'No. You work with templates and blocks. You do need time to choose the photos, write the words and check every page on a phone.' },
+      { q: 'Can a designer build my website on a website builder?', a: 'Yes, some do. Ask whose account it is in, who pays for the plan and whether you can change the pages yourself. We write our websites in code instead.' },
+      { q: 'What happens to my website if I stop paying for the builder?', a: 'It depends on the company, so read its cancellation page before you sign up. Look for how long your pages and content are kept, and how to move your domain name.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Rather have it built for you?', href: '/website-design/', label: 'See how we design websites' },
+    related: ['choose-web-design-company-malaysia', 'register-domain-name-malaysia', 'ecommerce-website-malaysia'],
+  },
   // Google Malaysia, 19 Dec 2026: website redesign services, 110 monthly searches, difficulty 21.
   // Google sources checked 23 Dec 2026. Package details come from packages.ts and the shared build table.
   {
@@ -1268,7 +1380,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-10',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1279,7 +1391,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
 <h3>Who writes the words</h3><p>Many quotes leave the writing to you. Writing is slow, and a website with thin writing is hard to find. A quote that includes proper writing will look higher, but it saves you weeks.</p>
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
-<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content.</p>
+<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
@@ -1520,7 +1632,7 @@ ${maintTable}
     card: 'What to check, what to ask and which warning signs to watch for before you pick a web design company.',
     short: 'Choose a web design company in Malaysia by checking six things: live work you can visit, a clear price with the writing included, a plan for Google and AI search from the start, who actually does the work, what you will own, and who looks after the website after launch. Then ask the same questions to every company you talk to.',
     sections: [
-      { id: 'write-a-brief', h: 'Before you start: write a short brief', html: `<p>A short brief makes every conversation faster and every quote easier to compare. Half a page is enough:</p>
+      { id: 'write-a-brief', h: 'Before you start: write a short brief', html: `<p>Still deciding whether to build it yourself? Read <a href="/blog/website-builder-or-web-designer-malaysia/">website builder or web designer</a> first. A short brief makes every conversation faster and every quote easier to compare. Half a page is enough:</p>
 <ul><li>What your business does, and what makes it different.</li><li>The one main job of the website: calls, bookings, enquiries or trust.</li><li>The pages you think you need.</li><li>What you already have: logo, photos, text.</li><li>Your budget and when you would like to launch.</li></ul>
 <p>Replacing a site? Include a list of old pages to keep, using our <a href="/blog/website-redesign-malaysia/">website redesign checklist</a>.</p>
 <p>Send the same brief to every company you talk to, so you are comparing like with like.</p>` },
