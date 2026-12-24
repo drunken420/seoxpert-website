@@ -185,6 +185,14 @@ const tick = 'M-7 0l5 5 9-10';
       <rect class="a-w" x="146" y="99" width="64" height="7" rx="3.500" /><rect class="a-w" x="146" y="114" width="36" height="9" rx="4.500" /><rect class="a-w" x="146" y="131" width="54" height="7" rx="3.500" opacity=".6" />
       <g class="a-fl"><circle class="a-d" cx="118" cy="119" r="19" /><path class="a-w" d="M118 105c1.800 9.500 4.500 12.200 14 14-9.500 1.800-12.200 4.500-14 14-1.800-9.500-4.500-12.200-14-14 9.500-1.800 12.200-4.500 14-14z" /></g>
     </>}
+    {kind === 'lawfirm' && <>
+      {/* a law firm's web page: a plain menu bar, the scales of justice, and a tick for pages checked against the rules */}
+      <g class="a-sh"><rect class="a-w" x="84" y="18" width="152" height="144" rx="12" /></g>
+      <rect class="a-k" x="98" y="30" width="46" height="8" rx="4" /><rect class="a-g" x="172" y="31" width="22" height="6" rx="3" /><rect class="a-p" x="200" y="28" width="24" height="12" rx="6" />
+      <rect class="a-k" x="157" y="58" width="6" height="82" rx="3" /><rect class="a-k" x="134" y="138" width="52" height="8" rx="4" /><rect class="a-k" x="106" y="62" width="108" height="6" rx="3" /><circle fill={f} cx="160" cy="60" r="8" />
+      <path class="a-s a-l" d="M112 66l-14 38M112 66l14 38M208 66l-14 38M208 66l14 38" stroke-width="2.400" /><path fill={f} d="M94 104h36a18 18 0 0 1-36 0z" /><path fill={f} d="M190 104h36a18 18 0 0 1-36 0z" />
+      <g class="a-fl a-sh"><circle class="a-d" cx="218" cy="142" r="16" /><path class="a-s a-w" d={tick} transform="translate(218 143) scale(.72)" stroke-width="4.200" /></g>
+    </>}
     {kind === 'care' && <>
       {/* a website being looked after: gear and spanner */}
       <g class="a-sh"><rect class="a-w" x="84" y="28" width="140" height="108" rx="12" /></g><path class="a-d" d="M96 28h116a12 12 0 0 1 12 12v8H84v-8a12 12 0 0 1 12-12z" /><circle class="a-l" cx="97" cy="38" r="3.200" /><circle class="a-w" cx="107" cy="38" r="3.200" opacity=".5" />

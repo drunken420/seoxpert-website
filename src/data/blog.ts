@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'shopseo';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'shopseo' | 'lawfirm';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -58,6 +58,164 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, monthly searches / difficulty, W-374 brief, 25 Dec 2026): law firm seo 40 / 13, seo for law firms 40 / 6,
+  // law firm website 40 / 23, website for law firm 40 / 22. No numbers are shown on the page. One page for the SEO and the website searches.
+  // THE RULES: the Legal Profession (Publicity) Rules 2001 are REVOKED. The Legal Profession (Publicity) Rules 2025 [P.U. (A) 462/2025] apply since
+  // 1 January 2026 (Gazette of 26 Dec 2025; Bar Circular 471/2025). "Specialisation" may be claimed if justified; "expert" may not; fees may not be specified.
+  // The Bar Council's website rulings (Chapter 17, edition as at 14 Oct 2026) were written under the 2001 Rules and are under review: say so, never more.
+  // Every rule was read on the Malaysian Bar's website or the Gazette it links to, on 25 Dec 2026. Exact words and addresses: business/release/guides-shops-law-2026-12-25/bar-rules-notes.md.
+  // Each rule on the page links to the rule itself. Never state a rule wider than its words. Read the Bar's pages again before changing any rule sentence.
+  // NOTHING about reviews, ratings or testimonials: neither the 2025 Rules nor the Rulings mention them, so the page stays silent.
+  // We must fit the rules too: no fee page, no "best" or "expert" wording, no outcome promise, no playful example and no celebration effect is offered to a firm here.
+  {
+    slug: 'law-firm-seo-malaysia', tag: 'Law firms', art: 'lawfirm', date: '2026-12-25',
+    h1: 'Law firm SEO in Malaysia: a law firm website that follows the publicity rules',
+    title: 'Law Firm SEO and Law Firm Website Guide for Malaysia',
+    description: 'Law firm SEO and websites in Malaysia: what the Publicity Rules 2025 and the Bar Council rulings allow, words to avoid, practice pages, lawyer profiles and a checklist.',
+    card: 'What the Publicity Rules 2025 allow on a law firm website, the Bar Council website rulings, sober wording, practice pages, lawyer profiles and a checklist.',
+    short: `A law firm in Malaysia may keep a website and work on being found on Google, as long as every page follows the Legal Profession (Publicity) Rules 2025, in operation since 1 January 2026. In short: nothing misleading or impossible to verify, no claim to be an expert, no fees, no comparison with other firms and no breach of a client's confidence. The Bar Council's website rulings add duties, such as reporting the website address within 1 month. The firm stays responsible for what anyone publishes on its behalf.`,
+    sections: [
+      { id: 'which-rules', h: 'Which publicity rules apply to a law firm website in Malaysia?', html: `<p>The Legal Profession (Publicity) Rules 2025 [P.U. (A) 462/2025]. They came into operation on 1 January 2026, and their last rule revokes the Legal Profession (Publicity) Rules 2001 (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">the 2025 Rules in the Federal Gazette</a>, linked from <a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025" rel="noopener">the Malaysian Bar's page</a>). A guide that still quotes the 2001 Rules is out of date.</p>
+<ul><li><b>Who they apply to.</b> <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 2</a>: "every advocate and solicitor, foreign lawyer, Malaysian law firm, international partnership and qualified foreign law firm". They do not apply to a web design or SEO company directly.</li>
+<li><b>What counts as publicity.</b> <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 3</a>: to make known to the public "through any medium", including "any form or medium whether in printed or electronic form" and "any exposure, whether paid for or not, in any public medium". A website, a Google Business Profile and a directory listing are all electronic publicity.</li>
+<li><b>Who answers for it.</b> <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 9(1)</a>: the firm is responsible, so far as it is within its control, "whether such publicity is done by the person, any employee of the person or any party acting on behalf of the person". What an agency writes for the firm is the firm's publicity.</li></ul>
+<p>The Bar Council also publishes its Rules and Rulings, with a chapter on law firm websites. The current edition is dated 14 October 2026. Those rulings were written under the 2001 Rules. The Bar's circular on the new Rules says they are being reviewed, and that the review "may result in the issuance of new Rulings, as well as amendments to, suspension of, and/or deletion of existing Rulings" (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20471-2025.pdf" rel="noopener">Circular No 471/2025</a>). So read the current copy before you rely on a ruling.</p>
+<p>We read the Malaysian Bar's rules and rulings only. If your firm answers to another law society, check its rules.</p>` },
+      { id: 'may-and-may-not', h: 'What may a law firm put on its website, and what may it not?', html: `<p>The 2025 Rules do not give a list of approved information. The Bar's circular calls them a "principle-based approach". A fact may go on the website if it passes the tests below.</p>
+<div class="btable" tabindex="0" role="region" aria-label="The Legal Profession (Publicity) Rules 2025 and what each means on a law firm website"><table><thead><tr><th scope="col">Rule</th><th scope="col">What it says</th><th scope="col">On the website</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 4</a></th><td>Publicity "shall not adversely affect the dignity and standing of the legal profession"</td><td>Sober words and a sober design</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(1)</a></th><td>Not "misleading, deceptive, false, offensive, prohibited by law"</td><td>Every statement is true and complete</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(c)</a></th><td>Publicity is misleading if it "contains information that cannot be verified"</td><td>Keep proof of each year, number, membership and award</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(d)</a></th><td>Or if it "is likely to create an unjustified expectation about the results that can be achieved"</td><td>No promise about how a matter will end</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 6(1)</a></th><td>"Any person may claim specialisation in his or its publicity but shall not claim to be an expert in any area of practice."</td><td>"Specialises in" may be used. "Expert" may not</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 6(2) and (3)</a></th><td>The claim must be one that "can be justified". The factors include qualifications, experience, the proportion of time spent in the field and the level of success achieved</td><td>Keep a note of what justifies each claim of specialisation</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(a)</a></th><td>Shall not "specify the fees charged by the person for his or its services"</td><td>No fee list and no "from RM" price</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(b)</a></th><td>No "comparison or criticism in relation to the fees charged or the quality of the services provided by any other person"</td><td>No comparing the firm with other firms</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(c)</a></th><td>No reference to a case the firm acted in, where giving the information "will result in a breach of confidentiality owed to any client or former client"</td><td>Mention a matter only when no confidence is breached</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 9(3)</a></th><td>On learning of an impropriety, use "best endeavours to rectify or withdraw the publicity", and keep the Bar Council "informed in writing"</td><td>Fix or remove the page, and write to the Bar Council</td></tr>
+</tbody></table></div>
+<p>The Bar Council's rulings also name things a firm may show. Ruling 5.17 lists facts such as academic and professional qualifications, work experience, memberships, books and articles. Ruling 5.18 lets a firm publicise awards given to the firm on its website. Ruling 5.10 allows a photograph that "is not incompatible with the dignity of the legal profession" (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">Rules and Rulings of the Bar Council</a>).</p>` },
+      { id: 'website-rulings', h: 'What do the Bar Council website rulings ask for?', html: `<p>Chapter 17 of the Rules and Rulings is about law firm websites. It opens by saying a firm "may maintain a website". The points below are from the edition dated 14 October 2026, which is under review, as explained above. Every ruling number links to that document.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Bar Council website rulings and what each means for a law firm website"><table><thead><tr><th scope="col">Ruling</th><th scope="col">What it says</th><th scope="col">On the website</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.02</a></th><td>Every website, "including the Website Address", shall comply, even when the firm's name is not part of the address</td><td>The domain name is covered too</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.04</a></th><td>The address "must be acceptable to the Bar Council". Report it "within 1 month after the publication of the website", and any change within 1 month. No reply is not an approval</td><td>Choose a sober domain. Put the report in the launch plan</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.05(a)</a> and <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">14.14</a></th><td>Disclaimers go on the home page or behind "a prominent link" on it. A statement that disclaims liability for a lawyer's own act or omission is prohibited</td><td>A note that articles are general information is one thing. Disclaiming your own work is another</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.05(b)</a></th><td>"Every website shall have a link on its front page that connects to the official Malaysian Bar website at www.malaysianbar.org.my"</td><td>Add the link to the home page</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.05(c)</a></th><td>Hidden text is permitted only where it is part of the code and "necessary for the creation of the website"</td><td>Titles and descriptions say what the page says. No hidden keyword lists</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.05(d)</a></th><td>A firm "may keep track of the number of visitors", but the number "shall not be published or made available to the public"</td><td>Analytics is fine. No visitor counter</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.05(e)</a> and <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">(g)</a></th><td>A contact means for "comments or inquiries" is allowed. The firm "shall avoid the establishment of a solicitor-client relationship directly or merely through" the website</td><td>A form may take an enquiry. Say beside it that an enquiry does not make the firm your lawyer</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.07(e)</a></th><td>Not permitted: "Any advertisement or publicity which relates to parties other than the Advocate and Solicitor or his/her firm"</td><td>No adverts or promotion for anyone else</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.09</a></th><td>Take "appropriate measures" so that third parties' rights, including intellectual property rights, are not infringed</td><td>Use only photos and fonts the firm has the right to use</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.10</a></th><td>Keep "a printed copy" of each page and "each version of the website" for "at least 12 months". For a website with multimedia effects, the Bar Council can ask for a copy in a format that reproduces them</td><td>Print or save every page at launch and after every change, with the date</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.11</a></th><td>Rule 52 of the Etiquette Rules applies to running the website: no sharing of costs or profits with an unqualified person, and no commission to an unqualified person for bringing in legal business (<a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-practice-and-etiquette-rules-1978/rule-52-no-division-of-costs-or-profits-with-unqualified-person-" rel="noopener">Rule 52</a>)</td><td>Pay a website company for its work, never by the client or by the case</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">17.12</a></th><td>When the firm is dissolved or stops practising, access to the website must be ended and the website removed</td><td>Know who can take the website down</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">11.10</a></th><td>No photographing of court proceedings or "the interior of any courtroom", and no publishing of such photographs on any media. The ruling lists exceptions, such as written permission</td><td>No courtroom photos, apart from those exceptions</td></tr>
+</tbody></table></div>` },
+      { id: 'words-to-avoid', h: 'Which words should a law firm avoid, and what can it write instead?', html: `<p>Avoid words that claim more than a fact can show. The table gives our reading of the 2025 Rules, with an Example of a sober version beside each. The Bar Council decides what complies, so ask it when a phrase is in doubt.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Words for a law firm website to avoid, with an example of a sober version"><table><thead><tr><th scope="col">Avoid</th><th scope="col">Rule to check it against</th><th scope="col">Example of a sober version</th></tr></thead><tbody>
+<tr><th scope="row">"Experts in family law"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 6(1)</a>: no claim to be an expert</td><td>"Our family law work covers divorce, custody and maintenance."</td></tr>
+<tr><th scope="row">"The best conveyancing lawyers in Selangor"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(c)</a>: it cannot be verified. It also reads as a comparison with other firms (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(b)</a>)</td><td>"Conveyancing for house buyers and sellers in Selangor."</td></tr>
+<tr><th scope="row">"We will win your case"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(d)</a>: an unjustified expectation about results</td><td>"We explain the steps and the options at the first meeting."</td></tr>
+<tr><th scope="row">"Fees from RM..."</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(a)</a>: no specifying of fees</td><td>"Ask us about fees when you enquire."</td></tr>
+<tr><th scope="row">"Unlike other firms, we return calls"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(b)</a>: no criticism of other firms' service</td><td>"We reply to enquiries within one working day." Only if it is true</td></tr>
+<tr><th scope="row">"Trusted by thousands"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(c)</a>: it cannot be verified</td><td>"Established in 2009. Three partners and five lawyers."</td></tr>
+<tr><th scope="row">A client's name or the details of a matter</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(c)</a>: no breach of confidentiality. <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">Ruling 5.17</a>: clients' names only with their prior consent</td><td>"Acted for a developer in the sale of a commercial building." Published with the client's consent</td></tr>
+</tbody></table></div>
+<p>"Specialises in" is different. <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 6</a> allows a claim of specialisation that can be justified, so use it only where the firm could show the qualifications, experience and time spent that support it.</p>` },
+      { id: 'practice-pages', h: 'How do you write a page for each area of practice?', html: `<p>Give each area of practice its own page, written in the words a client would use. A person looking for help types "divorce lawyer" or "buying a house lawyer", not the name of a practice group. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find those words.</p>
+<p>A practice page that is useful to a reader, and plain enough for Google to understand, has six parts:</p>
+<ol><li><b>Who the page is for,</b> in one or two sentences.</li>
+<li><b>What the work covers,</b> as a short list.</li>
+<li><b>How a matter usually goes:</b> the steps, and the documents to bring.</li>
+<li><b>Who in the firm does this work,</b> with a link to each lawyer's profile.</li>
+<li><b>How to enquire,</b> and what happens after the first message.</li>
+<li><b>The date the page was last reviewed.</b></li></ol>
+<p>Leave out fees (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(a)</a>), any promise about the result (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(d)</a>) and the word "expert" (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 6(1)</a>).</p>
+<div class="btip"><b>Example: a page title</b>Family Law: Divorce, Custody and Maintenance | Example &amp; Co</div>
+<p>One page per area also helps a search engine, because each page then answers one kind of search. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains why.</p>` },
+      { id: 'lawyer-profiles', h: 'What goes on a lawyer profile?', html: `<p>Facts a reader could check, and nothing else. <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(c)</a> treats information that cannot be verified as misleading.</p>
+<ul class="bcheck"><li>Name and position in the firm</li>
+<li>Year of admission as an advocate and solicitor</li>
+<li>Academic and professional qualifications</li>
+<li>Areas of practice, described without "expert"</li>
+<li>Languages spoken</li>
+<li>Memberships, committees and panels, such as a panel of arbitrators or mediators</li>
+<li>Books, articles and conference papers</li>
+<li>A photograph in keeping with the dignity of the profession</li>
+<li>How to contact the lawyer</li></ul>
+<p>Most of this list follows <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">Ruling 5.17</a>, which names qualifications, work experience, memberships, books, articles and conference papers. Leave out adjectives about the lawyer, results in past cases and the names of clients who have not agreed.</p>
+<div class="btip"><b>Example: a profile opening</b>Partner. Admitted as an advocate and solicitor in 2012. LLB (Hons). Practises in family law and estate administration. Speaks English, Malay and Mandarin.</div>` },
+      { id: 'google-business-profile', h: 'How do you set up a Google Business Profile for a law firm?', html: `<p>Treat the profile as publicity. Under <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 3</a>, publicity includes "any exposure, whether paid for or not, in any public medium", so the name, description and photos on the profile follow the same rules as the website.</p>
+<p>Google has its own rules for profiles, and several fit a law firm closely (<a href="https://support.google.com/business/answer/3038177" rel="noopener">Google's guidelines for representing your business</a>):</p>
+<ul><li><b>Use the firm's real name.</b> Google says the name should reflect the "real-world name" of the business. Do not add an area of practice or a town to it.</li>
+<li><b>Use the real office.</b> A virtual office "isn't eligible for a Business Profile". An office in a co-working space qualifies only if it has clear signage, receives clients there during business hours and is staffed by the firm's own people during those hours.</li>
+<li><b>The firm and its lawyers.</b> Google counts lawyers as individual practitioners, who may have their own profile. Where several lawyers work at one office, the firm has its own profile, and a lawyer's profile carries "only the name of the practitioner".</li>
+<li><b>One profile for each lawyer at most.</b> "A practitioner shouldn't have multiple Business Profiles to cover all of their specializations."</li>
+<li><b>Few, exact categories.</b> Google asks for "the fewest number of categories it takes to describe your overall core business".</li>
+<li><b>No prices in the description.</b> Google does not allow a description that focuses on promotions and prices. <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(a)</a> rules out fees in any case.</li></ul>
+<p>For photos, show the office and the team. <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">Ruling 11.10</a> rules out photographs of the inside of a courtroom, apart from the exceptions it lists. The set-up steps are the same as for any business: follow our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
+      { id: 'city-searches', h: 'How does a law firm get found for searches with a city in them?', html: `<p>Say plainly where the office is and which areas of practice it handles there. Many people add a place to the search, such as "law firm in Kuala Lumpur" or "divorce lawyer Petaling Jaya".</p>
+<ul><li><b>Put the office address on the home page, the contact page and the footer,</b> written the same way each time, and the same as on the Google Business Profile.</li>
+<li><b>Name the place on the practice page</b> where it is true and natural, in the title and the first paragraph.</li>
+<li><b>Give each real office its own page,</b> with its address, phone number, hours, the lawyers based there and directions.</li>
+<li><b>Do not suggest an office where the firm has none.</b> That would be a material misrepresentation (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(a)</a>).</li></ul>
+<div class="btip"><b>Example: a page title</b>Family Law in Petaling Jaya | Example &amp; Co</div>
+<p>The Malaysian Bar's own Legal Directory is one more place to be found. A firm may select up to two areas of practice there at no cost, and RM150 a year for each additional area (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20167-2026.pdf" rel="noopener">Circular No 167/2026</a>, dated 25 May 2026).</p>
+<p>For the general steps, read our <a href="/blog/local-seo-malaysia/">local SEO guide</a>.</p>` },
+      { id: 'articles', h: 'Which articles should a law firm write?', html: `<p>Write the answers to the questions people ask before they call. The firm's front desk already knows them.</p>
+<div class="btip"><b>Example questions</b>What documents do I need before I buy a house? What happens to a bank account when someone dies without a will? How do I reply to a letter of demand?</div>
+<p>For each article:</p>
+<ul class="bcheck"><li>Answer the question in the first paragraph, in plain words</li>
+<li>Name the law you rely on</li>
+<li>Name the lawyer who wrote or checked it, with a link to the profile</li>
+<li>Show the date it was written and the date it was last reviewed</li>
+<li>Leave out the details of real matters, unless no confidence is breached (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 7(c)</a>)</li>
+<li>Make no promise about a result (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 5(2)(d)</a>)</li></ul>
+<p>The website rulings allow a website to carry the firm's journal, magazine or newsletter (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">Ruling 17.06</a>). Review old articles on a set date each year. An article about a law that has since changed is no longer accurate.</p>` },
+      { id: 'checklist', h: 'What should you check before a law firm website goes live?', html: `<p>Go through this list with the partner who will approve the website. The firm is responsible for what goes live (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Rule 9(1)</a>).</p>
+<ul class="bcheck"><li>A partner has read and approved every page, title and description</li>
+<li>Every year, number, membership and award can be shown to be true</li>
+<li>No page says "expert", and each "specialises in" can be justified</li>
+<li>No fees, and no comparison with other firms</li>
+<li>No promise about a result</li>
+<li>No client or matter is named without consent, and no confidence is breached</li>
+<li>The home page links to www.malaysianbar.org.my</li>
+<li>Any disclaimer is on the home page or one clear link from it, and does not disclaim the firm's own work</li>
+<li>No visitor counter, and no hidden text beyond what the code needs</li>
+<li>The contact form says an enquiry does not make the firm your lawyer</li>
+<li>Photos and fonts are licensed, and no photo shows the inside of a courtroom</li>
+<li>Nothing on the website advertises another business</li>
+<li>A dated copy of every page is saved, and someone is named to save a new copy after each change</li>
+<li>The date to report the website address to the Bar Council is in the diary: within 1 month of launch</li>
+<li>The Google Business Profile uses the firm's real name and real office</li></ul>
+<p>The items on the Malaysian Bar link, disclaimers, visitor numbers, hidden text, copies and the address report come from the website rulings, which are under review. Check the current edition first.</p>` },
+      { id: 'how-we-work', h: 'How does SEOXpert work with a law firm?', html: `<p>We plan, write and build the website, and the firm decides what is published.</p>
+<ul class="bcheck"><li>Keyword research with XpertCore first, so each area of practice gets a page in the words clients use</li>
+<li>Plain, factual wording, written for a partner to check against the rules</li>
+<li>Nothing goes live until the firm has approved it</li>
+<li>A price for the work, paid for the work: never a fee for each enquiry or each client</li>
+<li>No promise of a place on Google. Nobody controls Google</li></ul>
+<p>We will not write a fee page, a page that calls the firm the best or its lawyers experts, or a promise about results, because the firm's rules do not allow them.</p>
+<p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, the <a href="/packages/">packages and prices</a>, and our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>. For what any company website needs, read <a href="/blog/company-website-malaysia/">what to put on a company website</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read every rule on the Malaysian Bar's website, or in the Federal Gazette it links to, on 25 December 2026. Rules and rulings change, and the website rulings are under review, so open the current version before you rely on a point.</p>
+<ul><li><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Legal Profession (Publicity) Rules 2025 [P.U. (A) 462/2025]</a>, Federal Gazette, 26 December 2025, and <a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025" rel="noopener">the Malaysian Bar's page on the 2025 Rules</a></li>
+<li><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20471-2025.pdf" rel="noopener">Malaysian Bar Circular No 471/2025</a>, 31 December 2025</li>
+<li><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">Rules and Rulings of the Bar Council</a>, updated as at 14 October 2026, listed on <a href="https://www.malaysianbar.org.my/list/members/laws-bc-rulings-and-practice-directions/rules-and-rulings-of-the-bar-council" rel="noopener">the Malaysian Bar's rulings page</a></li>
+<li><a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-practice-and-etiquette-rules-1978/rule-52-no-division-of-costs-or-profits-with-unqualified-person-" rel="noopener">Legal Profession (Practice and Etiquette) Rules 1978, Rule 52</a></li>
+<li><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20167-2026.pdf" rel="noopener">Malaysian Bar Circular No 167/2026</a> on the Legal Directory, 25 May 2026</li>
+<li><a href="https://support.google.com/business/answer/3038177" rel="noopener">Google Business Profile Help: guidelines for representing your business on Google</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Can a law firm in Malaysia do SEO?', a: 'Yes, within the publicity rules. The Legal Profession (Publicity) Rules 2025 cover publicity through any medium, and the Bar Council rulings say a firm may maintain a website. What each page says must still follow the rules.' },
+      { q: 'Are the Legal Profession (Publicity) Rules 2001 still in force?', a: 'No. Rule 10 of the Legal Profession (Publicity) Rules 2025 revokes them. The 2025 Rules came into operation on 1 January 2026.' },
+      { q: 'Can a law firm show its fees on its website?', a: 'No. Rule 7(a) of the Legal Profession (Publicity) Rules 2025 says publicity shall not specify the fees charged for services.' },
+      { q: 'Can a lawyer say they specialise in an area of practice?', a: 'Yes, if the claim can be justified. Rule 6 of the 2025 Rules allows a claim of specialisation, but not a claim to be an expert in any area of practice.' },
+      { q: 'Does a law firm have to tell the Bar Council about its website?', a: 'The Bar Council rulings dated 14 October 2026 say the website address must be reported within 1 month after the website is published, and any change of address within 1 month. The rulings are under review, so check the current edition.' },
+      { q: 'Who is responsible for what a web agency writes for a law firm?', a: 'The firm. Rule 9(1) of the 2025 Rules makes it responsible, so far as it is within its control, for publicity done by its employees or by any party acting on its behalf.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'A law firm website, planned for search', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['company-website-malaysia', 'google-business-profile-malaysia', 'local-seo-malaysia'],
+  },
   // Keyword research (Google Malaysia, monthly searches / difficulty, W-374 brief, 25 Dec 2026): seo for ecommerce 90 / 15, ecommerce seo 90 / 23,
   // ecommerce seo malaysia 50 / 19, seo services for ecommerce 50 / 6. No numbers are shown on the page.
   // This guide is ONLY about being found. Building and platform prices stay with ecommerce-website-malaysia, payments with payment-gateway-malaysia,
@@ -346,7 +504,7 @@ ${waMaker}
   // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-25',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -386,7 +544,7 @@ ${waMaker}
 <p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come.</p>
 ${companyLayouts.local}
 <h3>Example 2: a professional firm</h3>
-<p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation.</p>
+<p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation. A law firm also has publicity rules to follow: see our guide to <a href="/blog/law-firm-seo-malaysia/">law firm SEO and websites in Malaysia</a>.</p>
 ${companyLayouts.firm}
 <h3>Example 3: a supplier or manufacturer</h3>
 <p>This suits a company that sells to other businesses. The product range comes first, so a buyer can go straight to the right item and its specifications. The main button is <b>Request a quote</b>, with minimum order, delivery areas and certificates close by.</p>
@@ -1061,14 +1219,14 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-24',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-25',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
     card: 'Find, claim or create your Google Business Profile, get it verified, then check what customers see on Search and Maps.',
     short: `Search Google Maps for your business name and city first. If your business is there and unclaimed, claim it. If it is missing and you meet customers in person, add it at business.google.com/add. Then finish a verification method Google offers you. Once verified, check the phone number, location or service area, opening hours and photos that customers see. The profile, formerly called Google My Business, is free, and nobody can promise where it shows on Google Maps.`,
     sections: [
-      { id: 'qualify', h: 'Does your business qualify, and which address should it show?', html: `<p>As a general rule, Google gives a Business Profile to businesses that meet customers in person during their stated hours, with a few exceptions listed on its eligibility page. An online-only shop that never meets customers usually does not qualify (<a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Google's eligibility rules</a>).</p>
+      { id: 'qualify', h: 'Does your business qualify, and which address should it show?', html: `<p>As a general rule, Google gives a Business Profile to businesses that meet customers in person during their stated hours, with a few exceptions listed on its eligibility page. An online-only shop that never meets customers usually does not qualify (<a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Google's eligibility rules</a>). A law firm has a few extra points, for the firm and for each lawyer: see our <a href="/blog/law-firm-seo-malaysia/#google-business-profile">law firm SEO guide</a>.</p>
 <p>What you show depends on how you meet customers:</p>
 <div class="btable" tabindex="0" role="region" aria-label="Which address a Google Business Profile should show"><table><thead><tr><th scope="col">Type</th><th scope="col">Example</th><th scope="col">What to show</th></tr></thead><tbody>
 <tr><th scope="row">Storefront</th><td>A walk-in salon in Petaling Jaya</td><td>The address where customers arrive. You need a permanent sign there.</td></tr>
