@@ -3,6 +3,7 @@
 // Only write what the site already says is true. Prices and numbers come from packages.ts, never typed in by hand.
 // An entry with `until` (a date) disappears after that day, like the launch offer.
 import { build, landing, care, trial, offer, offerOn, rankLaunch, fixDays, rankNote, yearly, px, buyer, foresight, fsPx, terms, rankFirst } from './packages';
+import { aiFileNote } from '../config';
 
 const [starter, business, growth] = build.tiers;
 const [basic, plus, pro, elite] = care.tiers;
@@ -69,7 +70,7 @@ export const more: MoreFaq[] = [
   // Google and AI search
   { topic: 'Google and AI search', q: 'Can you guarantee first page on Google?', a: 'No, and nobody honestly can, because nobody controls Google or AI tools. What we promise is the work: a website that is clear, fast and easy for both to read.' },
   { topic: 'Google and AI search', q: 'What is structured data?', a: 'Extra labels in the code that tell Google and AI tools the facts about your business, your services and your questions and answers, so they do not have to guess. Starter, Business and Growth include it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
-  { topic: 'Google and AI search', q: 'What is an AI ranking file?', a: 'A short, plain summary of your website for AI assistants such as ChatGPT and Gemini, alongside the sitemap that search engines use. Starter, Business and Growth include one. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
+  { topic: 'Google and AI search', q: 'What is an AI ranking file?', a: `A short, plain summary of your website for AI assistants, alongside the sitemap that search engines use. ${aiFileNote} Starter, Business and Growth include one. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.` },
   { topic: 'Google and AI search', q: 'Do you do keyword research?', a: 'Full keyword research with XpertCore is part of Starter, Business and Growth, before anything is designed. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. With XpertRank, we also track your keywords every week.' },
   { topic: 'Google and AI search', q: 'What is answer first writing?', a: 'Short, plain answers at the top of each page, written for what people are actually asking. It helps visitors, and it gives Google and AI tools a clear answer to quote.' },
   { topic: 'Google and AI search', q: 'How do you make my website ready for AI search?', a: 'With clear facts and quotable answers on every page, structured data in the code, and an AI ranking file that sums up your business for AI tools. With XpertRank, we also make SEO and AI search (LLM) optimisations when needed.' },

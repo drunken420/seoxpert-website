@@ -6,6 +6,7 @@
 import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
+import { aiFileNote } from '../config';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
 export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
@@ -1771,7 +1772,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     faqs: [
       { q: 'Is AI SEO different from normal SEO?', a: 'It builds on normal SEO. The basics are the same: clear pages, good structure and useful answers. AI SEO adds short answer blocks, consistent facts, structured data and an AI ranking file.' },
       { q: 'Does Google still matter now that people use AI tools?', a: 'Yes. People still use Google, and more and more of them also ask AI tools. A website should be easy to find in both.' },
-      { q: 'What is an AI ranking file?', a: 'It is a short text file that sums up your website for AI tools: who you are, what you offer and where the key pages are.' },
+      { q: 'What is an AI ranking file?', a: `It is a short text file that sums up your website for AI tools: who you are, what you offer and where the key pages are. ${aiFileNote}` },
       { q: 'How can I see what AI tools say about my business?', a: 'Ask a few AI tools the questions your customers would ask, note any wrong or missing facts, and fix them on your website and Google profile.' },
       { q: 'Can you guarantee an AI tool will recommend my business?', a: 'No, and nobody honestly can. We make your website clear, well structured and easy to quote, which gives it the best chance.' },
     ],
