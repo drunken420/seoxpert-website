@@ -56,8 +56,141 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 // The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup and 7 days of fixes after launch"). Read from packages.ts, never typed.
 const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) => r[0].toLowerCase() + r.slice(1));
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
+// The business email row of Starter, Business and Growth ("a business email address on your domain, forwarded to your inbox"). Read from packages.ts, never typed.
+const emailRow = build.all.find((x) => /email address/i.test(x)) ?? '';
+const emailLine = emailRow[0].toLowerCase() + emailRow.slice(1);
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): email hosting malaysia 260 / 26,
+  // malaysia email hosting 320 / 39, business email service 320 / 28. No numbers are shown on the page.
+  // We do not sell mailboxes on their own: Starter, Business and Growth include one forwarded address (packages.ts), the landing page does not.
+  // Prices of Google Workspace, Microsoft 365 and Zoho Mail were read on their own price pages on 25 Dec 2026 (Google and Zoho in ringgit, Microsoft in US dollars, all before tax).
+  // They are dated on the page: re-read all three before changing the date. Never rank or judge a Malaysian host by name.
+  // register-domain-name-malaysia owns domain names and cloud-hosting-malaysia owns website hosting: link, never repeat.
+  // Picture: art 'domain' is borrowed until this guide gets its own scene in BlogArt.astro and its own summary picture (make-pics.cjs).
+  {
+    slug: 'business-email-malaysia', tag: 'Business email', art: 'domain', date: '2026-12-25',
+    h1: 'Email Hosting in Malaysia: What Business Email Costs and How to Set It Up',
+    title: 'Email Hosting in Malaysia: Business Email Costs and Setup',
+    description: 'Email hosting in Malaysia in plain words: forwarding or a real mailbox, what the big mail services charge today, and how to set up MX, SPF, DKIM and DMARC.',
+    card: 'Forwarding, a mailbox from your host or a paid mail service: which one fits, what each costs today and the setup steps in order.',
+    short: `Email hosting gives your business an address on its own domain, such as name@yourcompany.com. You can forward that address to an inbox you already use, use a mailbox that comes with a hosting plan, or pay a mail service for each person. On 25 December 2026, Google Workspace Business Starter was listed at RM29.20 per user a month with a one-year commitment, before tax. SEOXpert does not sell mailboxes on their own.`,
+    sections: [
+      { id: 'what-is-email-hosting', h: 'What is email hosting, and does SEOXpert sell it?', html: `<p>Email hosting is a service that receives, keeps and sends email for addresses on your own domain, so customers write to name@yourcompany.com instead of a free address.</p>
+<p><b>We do not sell mailboxes on their own.</b> What we do: ${starter.name}, ${business.name} and ${growth.name} include ${emailLine}. The ${landing.name} package does not include it. If you need full mailboxes, you buy them from a mail service in your business's own name, and this guide shows what to compare before you pay.</p>
+<p>There are three ways to get an address on your domain:</p>
+<div class="btable" tabindex="0" role="region" aria-label="Three ways to get a business email address"><table><thead><tr><th scope="col">Way</th><th scope="col">What it is</th><th scope="col">Where your mail is kept</th></tr></thead><tbody>
+<tr><th scope="row">Forwarding</th><td>Mail sent to your business address is passed on to an inbox you already use</td><td>In that inbox</td></tr>
+<tr><th scope="row">Mailbox from your host</th><td>A mailbox that comes with a website hosting plan</td><td>With the hosting company</td></tr>
+<tr><th scope="row">Mail service</th><td>A service you pay for each person, such as Google Workspace or Microsoft 365</td><td>With the mail service</td></tr>
+</tbody></table></div>` },
+      { id: 'forwarding-or-mailbox', h: 'Do you need forwarding or a real mailbox?', html: `<p>Forwarding is enough when you mostly receive enquiries and are happy to answer from the inbox you already have. A real mailbox is the better choice once you send quotes and invoices by email, or more than one person needs their own inbox.</p>
+<p>The limit of forwarding is sending. Forwarding only passes incoming mail on. To send from another address, Gmail asks for a sending server, plus "the username and password on that account" (<a href="https://support.google.com/mail/answer/22370?hl=en" rel="noopener">Gmail Help: send emails from a different address</a>). A forwarded address has no account of its own, so your replies leave from your inbox address until you add a sending service or a mailbox.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Forwarding compared with a real mailbox"><table><thead><tr><th scope="col">Compare</th><th scope="col">Forwarding</th><th scope="col">Real mailbox</th></tr></thead><tbody>
+<tr><th scope="row">Receiving</th><td>Yes, in the inbox you already use</td><td>Yes, in its own inbox</td></tr>
+<tr><th scope="row">Sending from the business address</th><td>Not without extra setup</td><td>Yes</td></tr>
+<tr><th scope="row">One inbox for each person</th><td>No, each address points to an inbox that already exists</td><td>Yes</td></tr>
+<tr><th scope="row">When a person leaves</th><td>Point the address to someone else. The old mail stays in that person's inbox</td><td>The business keeps the mailbox and its mail</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Example</b>A two-person aircon service in Petaling Jaya gets enquiries at hello@ its own domain, forwarded to the owner's inbox, and answers most of them by phone. Forwarding is enough. Once the business starts emailing quotes every day, it moves to mailboxes.</div>` },
+      { id: 'cost', h: 'What does business email cost in Malaysia?', html: `<p>Mail services charge for each person, each month. These are the entry prices we read on each service's own price page on 25 December 2026, in the currency that page showed for Malaysia. All three say tax is added on top.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Business email prices on 25 December 2026"><table><thead><tr><th scope="col">Service and plan</th><th scope="col">Price for each user, a month</th><th scope="col">What the page says you get</th></tr></thead><tbody>
+<tr><th scope="row">Google Workspace Business Starter</th><td>RM29.20 with a one-year commitment, or RM35 without</td><td>30 GB pooled storage for each user</td></tr>
+<tr><th scope="row">Microsoft 365 Business Basic</th><td>USD$3.50, paid yearly</td><td>Custom business email, with web and mobile Word, Excel, PowerPoint and Outlook</td></tr>
+<tr><th scope="row">Microsoft Exchange Online (Plan 1), email only</th><td>USD$4.00, paid yearly</td><td>50 GB mailbox storage</td></tr>
+<tr><th scope="row">Zoho Mail Lite</th><td>RM4, billed annually</td><td>5 GB mail storage for each user</td></tr>
+<tr><th scope="row">Zoho Mail Premium</th><td>RM16, billed annually</td><td>50 GB mail storage for each user</td></tr>
+</tbody></table></div>
+<p>Sources: <a href="https://workspace.google.com/intl/en_my/pricing" rel="noopener">Google Workspace pricing</a>, <a href="https://www.microsoft.com/en-my/microsoft-365/business/microsoft-365-plans-and-pricing" rel="noopener">Microsoft 365 business plans</a>, <a href="https://www.microsoft.com/en-my/microsoft-365/exchange/exchange-online-business-plans-and-pricing" rel="noopener">Exchange Online plans</a> and <a href="https://www.zoho.com/mail/zohomail-pricing.html" rel="noopener">Zoho Mail pricing</a>. Prices change, so read the page again on the day you buy.</p>
+<h3>What to read in the small print</h3>
+<ul><li><b>The price after the first year.</b> On that day, Google offered new customers 50% off Business Starter for 12 months, for the first 20 users. Its page says "Standard pricing will apply to all users after 12 months".</li>
+<li><b>The commitment.</b> Microsoft's prices are shown as "user/month, paid yearly" with an annual subscription that renews by itself.</li>
+<li><b>Tax.</b> Google's page says the price "does not include tax", and Microsoft's says "Price does not include tax". Zoho's says local taxes are charged in addition.</li></ul>
+<div class="btip"><b>Example</b>Three people on Google Workspace Business Starter at RM29.20 each is RM87.60 a month, or RM1,051.20 over 12 months, before tax and before any introductory discount.</div>` },
+      { id: 'bundled-mailbox', h: 'What is a mailbox that comes with web hosting?', html: `<p>Many website hosting plans include mailboxes: the hosting company keeps your email as well as your website, and the cost is inside the hosting price. It can suit a small team that wants one bill.</p>
+<p>Plans differ from one company to the next, so read the plan page for these before you rely on it:</p>
+<ul class="bcheck"><li>How many mailboxes the plan includes, and how much storage each one gets</li>
+<li>Whether email storage is counted together with the website's space</li>
+<li>Whether you can add SPF, DKIM and DMARC records for sending</li>
+<li>What happens to the mailboxes if you move the website to another host</li></ul>
+<p>Choosing where the website itself lives is a separate question: see <a href="/blog/cloud-hosting-malaysia/">how to choose cloud hosting in Malaysia</a>.</p>` },
+      { id: 'setup-steps', h: 'How do you set up business email, step by step?', html: `<p>The order matters: the domain first, then the mailboxes, then the records that point your mail to them. The records are added where your domain's DNS is managed, which is usually your domain registrar.</p>
+<ol><li><b>Have your own domain.</b> The address comes from it. If you do not have one yet, read <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</li>
+<li><b>Open the mail account and add each person.</b> Do this before you touch any record. Microsoft says to add users first "to ensure that email continues to work without interruption".</li>
+<li><b>Add the MX record.</b> It tells other mail servers where to deliver your mail. Remove the old MX records at the same step.</li>
+<li><b>Add the SPF record.</b> It lists who may send email for your domain.</li>
+<li><b>Turn on DKIM.</b> It signs each message you send.</li>
+<li><b>Add the DMARC record.</b> It tells other servers what to do with mail that fails those checks.</li>
+<li><b>Test it.</b> Send a message to the new address from an outside account, reply from the new address, and check that the reply does not land in spam.</li></ol>
+<div class="btable" tabindex="0" role="region" aria-label="The four email records in plain words"><table><thead><tr><th scope="col">Record</th><th scope="col">What it does</th><th scope="col">What Google and Microsoft say</th></tr></thead><tbody>
+<tr><th scope="row">MX</th><td>Says where mail for your domain is delivered</td><td>Google Workspace uses one value, smtp.google.com. Microsoft gives you the value to copy in its admin centre</td></tr>
+<tr><th scope="row">SPF</th><td>Lists the servers allowed to send for your domain</td><td>Google only: v=spf1 include:_spf.google.com ~all. Microsoft: v=spf1 include:spf.protection.outlook.com -all</td></tr>
+<tr><th scope="row">DKIM</th><td>Adds a signature that proves a message came from you</td><td>You create the key in the mail service, then add it as a record</td></tr>
+<tr><th scope="row">DMARC</th><td>Tells receiving servers what to do with mail that fails SPF or DKIM</td><td>A TXT record at _dmarc.yourdomain. Google recommends starting with the policy set to none</td></tr>
+</tbody></table></div>
+<h3>MX: where your mail is delivered</h3>
+<p>Google explains it this way: "When someone sends you an email, the sender's computer looks up the MX records for your email domain". Old records get in the way: "Your email might not work correctly if you keep old or incorrect MX records." It can take up to 72 hours for new MX records to be recognised (<a href="https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace" rel="noopener">Google: set up MX records</a>). Microsoft calls the MX record "required" and says it "specifies where email for the domain should go" (<a href="https://learn.microsoft.com/en-us/microsoft-365/domains/create-dns-records-at-any-dns-hosting-provider" rel="noopener">Microsoft: add DNS records</a>).</p>
+<h3>SPF: who may send for you</h3>
+<p>"An SPF record defines the mail servers and domains that are allowed to send email on behalf of your domain. Each domain can have one SPF record" (<a href="https://knowledge.workspace.google.com/admin/security/about-spf-records" rel="noopener">Google: about SPF records</a>). So if a second service also sends for you, such as an invoicing tool, it goes inside the same record and not in a second one. Google lists ready examples on its <a href="https://knowledge.workspace.google.com/admin/security/set-up-spf" rel="noopener">set up SPF</a> page.</p>
+<h3>DKIM: a signature on every message</h3>
+<p>"DKIM helps protect your domain against spoofing by authenticating your email with a DKIM signature." In Google Workspace you must wait 24 to 72 hours after turning on Gmail before you can get your key, and after you add it, "it can take up to 48 hours for DKIM authentication to start working" (<a href="https://knowledge.workspace.google.com/admin/security/set-up-dkim" rel="noopener">Google: set up DKIM</a>).</p>
+<h3>DMARC: what happens to mail that fails</h3>
+<p>"DMARC tells receiving email servers what action to take on messages sent from your domain that don't pass SPF or DKIM authentication." Google says to allow 48 hours after setting up SPF or DKIM before you add it, and recommends setting the policy to none when you start (<a href="https://knowledge.workspace.google.com/admin/security/set-up-dmarc" rel="noopener">Google: set up DMARC</a>).</p>
+<div class="btip"><b>Why this matters</b>Gmail's rules for anyone who emails personal Gmail accounts say all senders must "Set up SPF or DKIM email authentication for your sending domains". Senders of more than 5,000 messages a day must set up SPF, DKIM and DMARC (<a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Gmail: email sender guidelines</a>).</div>` },
+      { id: 'move-mail', h: 'How do you move from an old mailbox without losing mail?', html: `<p>Changing the MX record moves new mail only. Microsoft puts it plainly: "all new email for anyone who uses your domain is sent to Microsoft 365. Any existing email stays at your previous email host, unless you decide to migrate email and contacts" (<a href="https://learn.microsoft.com/en-us/microsoft-365/domains/create-dns-records-at-any-dns-hosting-provider" rel="noopener">Microsoft: add DNS records</a>). So copy the old mail across before you close the old account.</p>
+<ol><li><b>List every address in use,</b> including shared ones such as accounts@ and the address printed on your invoices.</li>
+<li><b>Create the new mailboxes first.</b></li>
+<li><b>Get the logins for the old mailboxes.</b> Microsoft says: "To migrate email, you need access to the user mailboxes in your source email system."</li>
+<li><b>Copy the old mail across.</b> Both services have a tool for it, described below.</li>
+<li><b>Change the MX record,</b> then test sending and receiving.</li>
+<li><b>Keep the old account open</b> until you have checked that the old mail arrived and no new mail is still reaching the old inbox.</li></ol>
+<p>Google's data import tool moves email "from Microsoft Exchange Online, IMAP-based webmail providers, another Workspace account, or a personal Gmail account" (<a href="https://knowledge.workspace.google.com/admin/migrate/import-email-with-the-data-import-tool" rel="noopener">Google: import email</a>).</p>
+<p>Microsoft's IMAP migration moves mail only: "This type of migration doesn't migrate contacts, calendar items, or tasks." The biggest email it can move is 35 MB (<a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrating-imap-mailboxes" rel="noopener">Microsoft: migrating IMAP mailboxes</a>). Export contacts and calendars separately if you need them.</p>` },
+      { id: 'who-holds-account', h: 'Who should hold the account and the password?', html: `<p>The business should, not a staff member and not a supplier. Whoever holds the administrator login can read, reset and close every mailbox.</p>
+<ul class="bcheck"><li><b>Open the account in the business's name,</b> paid with the business's own card or bank account</li>
+<li><b>Make the owner an administrator.</b> A supplier who helps with setup gets their own login, which you can remove later</li>
+<li><b>Have a second administrator.</b> Google says: "Your organization should have more than one super administrator account, each managed by a separate individual"</li>
+<li><b>Turn on 2-Step Verification</b> for administrators, and add a recovery phone number and email address</li>
+<li><b>Keep the domain login with the business too.</b> Whoever controls the domain's records can point your mail somewhere else</li></ul>
+<p>Google's reason for the second administrator: "If one account is lost or compromised, another super admin can perform critical tasks while the other account is recovered" (<a href="https://knowledge.workspace.google.com/admin/users/security-best-practices-for-administrator-accounts" rel="noopener">Google: security for administrator accounts</a>).</p>` },
+      { id: 'before-you-pay', h: 'What should you ask before you pay for email hosting?', html: `<ul class="bcheck"><li><b>What is the price for each mailbox,</b> a month and a year, and is tax included?</li>
+<li><b>What is the price after the first year,</b> once any opening discount ends?</li>
+<li><b>Is it a monthly plan or a yearly commitment,</b> and does it renew by itself?</li>
+<li><b>How much storage does each mailbox get?</b></li>
+<li><b>Can I send from my address,</b> or does it only receive? This is the question to ask about forwarding</li>
+<li><b>Who is the administrator,</b> and is the account in my business's name?</li>
+<li><b>Will you set up SPF, DKIM and DMARC,</b> or do I add them myself?</li>
+<li><b>How do I move my mail in,</b> and how do I take it with me if I leave?</li>
+<li><b>What happens to my mail if I stop paying?</b> Microsoft's price page says: "When a subscription is canceled, all associated data will be deleted"</li></ul>` },
+      { id: 'with-a-new-website', h: 'What if you need a website as well?', html: `<p>A new business often needs three things at once: a domain, an address on it and a website. The domain comes first, because the other two sit on it.</p>
+<p>If we build your website, the domain is registered in your name and you pay for it. ${starter.name}, ${business.name} and ${growth.name} then include ${emailLine}, so customers can write to your business address from the day the website goes live. Need full mailboxes for a team? Buy them from a mail service in your business's name. We do not sell or look after mailboxes.</p>
+<p>See what a build includes on <a href="/website-development/">XpertForge™ website development</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The prices and setup facts in this guide come from each company's own pages, read on 25 December 2026. Prices, offers and screens change, so follow what each page shows on the day. The comparisons and checklists are our own advice.</p>
+<ul><li><a href="https://workspace.google.com/intl/en_my/pricing" rel="noopener">Google Workspace: pricing for Malaysia</a></li>
+<li><a href="https://www.microsoft.com/en-my/microsoft-365/business/microsoft-365-plans-and-pricing" rel="noopener">Microsoft 365: business plans and pricing</a> and <a href="https://www.microsoft.com/en-my/microsoft-365/exchange/exchange-online-business-plans-and-pricing" rel="noopener">Exchange Online plans</a></li>
+<li><a href="https://www.zoho.com/mail/zohomail-pricing.html" rel="noopener">Zoho Mail: pricing</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace" rel="noopener">Google Workspace Help: set up MX records</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/about-spf-records" rel="noopener">Google Workspace Help: about SPF records</a> and <a href="https://knowledge.workspace.google.com/admin/security/set-up-spf" rel="noopener">set up SPF</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/set-up-dkim" rel="noopener">Google Workspace Help: set up DKIM</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/set-up-dmarc" rel="noopener">Google Workspace Help: set up DMARC</a></li>
+<li><a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Gmail Help: email sender guidelines</a></li>
+<li><a href="https://support.google.com/mail/answer/22370?hl=en" rel="noopener">Gmail Help: send emails from a different address or alias</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/migrate/import-email-with-the-data-import-tool" rel="noopener">Google Workspace Help: import email with the data import tool</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/users/security-best-practices-for-administrator-accounts" rel="noopener">Google Workspace Help: security best practices for administrator accounts</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-365/domains/create-dns-records-at-any-dns-hosting-provider" rel="noopener">Microsoft Learn: connect your domain by adding DNS records</a></li>
+<li><a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrating-imap-mailboxes" rel="noopener">Microsoft Learn: migrating IMAP mailboxes</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is email hosting the same as web hosting?', a: 'No. Web hosting keeps your website online, and email hosting receives, keeps and sends your email. Some hosting plans include both, and you can also buy email from a separate mail service.' },
+      { q: 'Does SEOXpert sell email hosting?', a: `No, we do not sell mailboxes on their own. ${starter.name}, ${business.name} and ${growth.name} include ${emailLine}. The ${landing.name} package does not include it.` },
+      { q: 'Can I send email from a forwarded address?', a: 'Not with forwarding alone. Forwarding passes incoming mail to your inbox. To send from the business address you need a sending service or a real mailbox for it.' },
+      { q: 'How long do MX record changes take?', a: 'Google says it can take up to 72 hours for new MX records to be recognised.' },
+      { q: 'Does a small business need SPF, DKIM and DMARC?', a: 'Set up all three. Gmail requires every sender to personal Gmail accounts to set up SPF or DKIM, and senders of more than 5,000 messages a day must set up SPF, DKIM and DMARC.' },
+      { q: 'What happens to old emails when I change email hosting?', a: 'They stay with the old host until you copy them across. Changing the MX record only moves new mail, so migrate the old mail before you close the old account.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Need a website to go with your business address?', href: '/website-development/', label: 'Website development in Malaysia' },
+    related: ['register-domain-name-malaysia', 'cloud-hosting-malaysia', 'company-website-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -828,7 +961,7 @@ ${buildTable}
     // buy domain name malaysia 480 / 38, register domain name malaysia 210 / 39. Do not add the three together. No numbers are shown on the page.
     // Plan: business/release/guides-week51-2026-12-13/research-outline.md. MYNIC facts read on mynic.my, 13-14 Dec 2026.
     // Never name a registrar or hosting company: point to MYNIC's Find Our Registrars list. The cloud-hosting guide keeps hosting choices; /website-development/ keeps the build enquiry.
-    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'domain', date: '2026-12-14',
+    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'domain', date: '2026-12-14', updated: '2026-12-25',
     h1: 'How to Choose and Register a Domain Name in Malaysia',
     title: 'How to Choose and Register a Domain Name in Malaysia',
     description: 'Choose between .my and .com.my, check availability with MYNIC and see which documents and renewal details to check before registering your business domain.',
@@ -871,6 +1004,7 @@ ${buildTable}
 <li><b>After that:</b> an eligible applicant can register it, first come, first served.</li></ol>` },
       { id: 'new-website', h: 'What comes next if the domain is for a new website?', html: `<p>First decide what a customer should be able to do on the site, such as call, book, buy or simply find you. The answer shapes every page.</p>
 <p>Your domain and your hosting are separate services, so write down your domain's expiry date and check how your hosting plan is billed, as it may be included in another plan. Read <a href="/blog/cloud-hosting-malaysia/">how to choose hosting for your website</a>.</p>
+<p>Want an address such as name@yourbusiness.my on the new domain? Read <a href="/blog/business-email-malaysia/">how email hosting works in Malaysia</a>.</p>
 <p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>.</p>
 <p>If we build your website, you pay for the domain and it is registered in your business's name, so you keep using it for as long as you renew it. We guide you to register it yourself, or we can register it for you and transfer it to you.</p>
 <p>MYNIC's <a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">Registrant Agreement</a> says a registered domain gives you the right to use the name for a set period, as its domain name holder, rather than ownership.</p>` },
