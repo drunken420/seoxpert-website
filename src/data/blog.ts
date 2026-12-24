@@ -68,6 +68,7 @@ export const posts: Post[] = [
   // so the reader gets their own figure in Keyword Planner. The Example budget uses labelled example figures only; its sums are 30 x 2 = 60,
   // 30 x 30.4 = 912, 912 / 3 = 304, 304 / 20 = 15 (rounded down from 15.2), 15 / 3 = 5 and 912 / 5 = 182.40 (shown as about RM182). Change one, redo all.
   // Malaysia is on Google's list of countries where prepay is not available (payment settings page, 25 Dec 2026): never offer prepay as a choice.
+  // The small prepayment to verify a new account is separate (sign-up page, 25 Dec 2026): the landing page says the same, so change both together.
   // Tax: one sentence only, from Google's own tax page (manager, 25 Dec). google-keyword-planner-malaysia owns the Keyword Planner steps: link, never repeat.
   // Picture: art 'planner' is borrowed until this guide gets its own scene in BlogArt.astro and its own summary picture (make-pics.cjs).
   {
@@ -95,6 +96,7 @@ export const posts: Post[] = [
 <p>Yes. "You can set and edit your average daily budget at any time." You can also pause a campaign, and "Pausing or removing a campaign will stop its ads from showing" (<a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: pause a campaign</a>).</p>
 <h3>When does Google charge you?</h3>
 <p>After the clicks, not before. With the postpay setting, "After your ads run, Google Ads automatically charges your payment method", on the first day of each month or when your costs reach an amount called your payment threshold. Malaysia is on Google's list of countries where prepay, which means paying before your ads run, is not available (<a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: payment settings</a>).</p>
+<p>There is one exception, when you open the account: Google may ask for a small prepayment to verify it. Google says this payment "will be used to fund future advertising costs and the amount is fully refundable if you request a refund or close your account" (<a href="https://support.google.com/google-ads/answer/6366720?hl=en" rel="noopener">Google Ads Help: how to sign up</a>).</p>
 <p>Google's tax page says Google Ads sales in Malaysia are subject to a sales and services tax (SST) of 8%, for accounts with a Malaysian business address (<a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a>).</p>` },
       { id: 'what-moves-click-price', h: 'What moves the price of a click?', html: `<p>Each search runs an auction, so the price of a click is not fixed either. Your bid is the most you are willing to pay, and Google says "you'll often be charged less - sometimes much less" (<a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click</a>).</p>
 <p>Google lists six things that decide which ads show and in what order (<a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a>):</p>
@@ -156,7 +158,7 @@ export const posts: Post[] = [
 <li><a href="https://support.google.com/google-ads/answer/6385083?hl=en" rel="noopener">Google Ads Help: about average daily budgets</a></li>
 <li><a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">Google Ads Help: about spending limits</a></li>
 <li><a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: enable, pause or remove a campaign</a></li>
-<li><a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: about payment settings</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: about payment settings</a> and <a href="https://support.google.com/google-ads/answer/6366720?hl=en" rel="noopener">how to sign up</a></li>
 <li><a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a></li>
 <li><a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a></li>
 <li><a href="https://support.google.com/google-ads/answer/6167118?hl=en" rel="noopener">Google Ads Help: about Quality Score</a></li>
@@ -205,7 +207,7 @@ export const posts: Post[] = [
 <tr><th scope="row">One inbox for each person</th><td>No, each address points to an inbox that already exists</td><td>Yes</td></tr>
 <tr><th scope="row">When a person leaves</th><td>Point the address to someone else. The old mail stays in that person's inbox</td><td>The business controls the mailbox. Save or move the mail before you close that person's account</td></tr>
 </tbody></table></div>
-<div class="btip"><b>Example</b>A two-person aircon service in Petaling Jaya gets enquiries at a hello@ address on its own domain, forwarded to the owner's inbox, and answers most of them by phone. Forwarding is enough. Once the business starts emailing quotes every day, it moves to mailboxes.</div>` },
+<div class="btip"><b>Example</b>A two-person aircon service in Petaling Jaya gets enquiries at a sales@ address on its own domain, forwarded to the owner's inbox, and answers most of them by phone. Forwarding is enough. Once the business starts emailing quotes every day, it moves to mailboxes.</div>` },
       { id: 'cost', h: 'What does business email cost in Malaysia?', html: `<p>Mail services charge for each person, each month. These are prices for small teams, read on each service's own price page on 25 December 2026, in the currency that page showed for Malaysia. All three say tax is added on top.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Business email prices on 25 December 2026"><table><thead><tr><th scope="col">Service and plan</th><th scope="col">Price for each user, a month</th><th scope="col">What the page says you get</th></tr></thead><tbody>
 <tr><th scope="row">Google Workspace Business Starter</th><td>RM29.20 with a one-year commitment, or RM35 without</td><td>30 GB for each user, shared across the team</td></tr>
