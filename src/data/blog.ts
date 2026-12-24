@@ -20,6 +20,8 @@ export interface Post {
   cta: { pill: string; title: string; href: string; label: string };
   /** Slugs of the three guides shown under "Keep reading" (default: the three newest). */
   related?: string[];
+  /** The summary picture's file name, when it isn't guide-<slug>. A redrawn picture gets a new name, because browsers keep /img/ files for a week. */
+  pic?: string;
 }
 
 const [starter, business, growth] = build.tiers;
@@ -900,7 +902,7 @@ ${buildTable}
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
     card: 'Find, claim or create your Google Business Profile, get it verified, then check what customers see on Search and Maps.',
-    short: `Search Google Maps for your business name and city first. If your business is there and unclaimed, claim it. If it is missing and you meet customers in person, add it at business.google.com/add. Then finish a verification method Google offers you. Once verified, check the phone number, location or service area, opening hours and photos that customers see. The profile is free, and nobody can promise where it shows on Google Maps.`,
+    short: `Search Google Maps for your business name and city first. If your business is there and unclaimed, claim it. If it is missing and you meet customers in person, add it at business.google.com/add. Then finish a verification method Google offers you. Once verified, check the phone number, location or service area, opening hours and photos that customers see. The profile, formerly called Google My Business, is free, and nobody can promise where it shows on Google Maps.`,
     sections: [
       { id: 'qualify', h: 'Does your business qualify, and which address should it show?', html: `<p>As a general rule, Google gives a Business Profile to businesses that meet customers in person during their stated hours, with a few exceptions listed on its eligibility page. An online-only shop that never meets customers usually does not qualify (<a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Google's eligibility rules</a>).</p>
 <p>What you show depends on how you meet customers:</p>
@@ -962,6 +964,9 @@ ${buildTable}
 <li><a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">How to improve your local ranking on Google</a> and <a href="https://support.google.com/business/answer/9918094?hl=en" rel="noopener">Performance metrics</a></li></ul>` },
     ],
     faqs: [
+      // Google's announcement: "Google My Business" is being renamed "Google Business Profile" (checked 23 Dec 2026),
+      // blog.google/company-news/outreach-and-initiatives/small-business/helping-european-small-businesses-grow-and-succeed/
+      { q: 'Is Google My Business the same as Google Business Profile?', a: 'Yes. Google Business Profile is the new name for Google My Business. You can manage a single profile directly on Google Search and Google Maps, and it is still free.' },
       { q: 'Can I use my company email instead of Gmail?', a: 'Yes. A Google Account can use any email address, including your company email, so you do not need a Gmail address to manage a Business Profile.' },
       { q: 'What if a former employee owns our Google Business Profile?', a: 'Open business.google.com/add, enter your business name and address, select the existing listing, choose Request access and submit the form. The owner has 3 days to reply. If nobody replies, Google may offer a claim option. For a service-area business with no shop or office, contact Google support instead.' },
       { q: 'Can I choose postcard verification?', a: 'Only if Google offers mail for your profile. Google picks the verification methods for each business, and they cannot be changed.' },
@@ -1519,7 +1524,7 @@ ${careTable}
     cta: { pill: 'XpertForge', title: 'A website that says clearly where you work', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-11-21',
+    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Website design in Kuala Lumpur and Selangor: a checklist',
     title: 'Website Design in Kuala Lumpur and Selangor: A Checklist',
     description: 'Getting a website designed for a business in Kuala Lumpur, Selangor or Petaling Jaya? Use this checklist before you choose a designer and before you pay.',
@@ -1546,7 +1551,7 @@ ${careTable}
 <ul class="bcheck"><li>Does it load quickly, even away from Wi-Fi?</li><li>Can you read the text without zooming in?</li><li>Are buttons big enough to tap easily?</li><li>Can you call or message the business in one or two taps?</li></ul>
 <p>Google also offers a free tool called PageSpeed Insights that tests any page and explains what slows it down. Speed is part of <a href="/website-development/">website development</a>, and it is easiest to get right when a website is built for it from the start.</p>` },
       { id: 'planned-for-search', h: '5. It is planned for Google and AI search', html: `<p>A website nobody can find does not help your business. Ask how each page is planned: which searches it answers, what the title and headings say, and how the facts about your business are labelled for search engines and AI tools.</p>
-<p>If the answer is "we can do SEO later", be careful. Adding search after the design is finished often means rewriting pages and paying twice. We plan every page for Google and AI search before it is designed, guided by <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>.</p><p>This is how we work as a <a href="/website-design/">website design company in Malaysia</a>.</p>` },
+<p>If the answer is "we can do SEO later", be careful. Adding search after the design is finished often means rewriting pages and paying twice. We plan every page for Google and AI search before it is designed, guided by <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>.</p><p>This is how we work as a <a href="/">website design company in Malaysia</a>.</p>` },
       { id: 'what-you-own', h: '6. You know what you will own', html: `<p>Ask these before you sign, whoever you work with:</p>
 <ul><li><b>The domain name:</b> whose name is it registered in, and who pays to renew it each year?</li>
 <li><b>Your content:</b> the words and photos made for your website.</li>
@@ -1671,7 +1676,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-11-19',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-24',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -1709,7 +1714,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { id: 'starts-with-the-website', h: 'Why SEO starts with how the website is built', html: `<p>Most websites are designed first and fixed for search later. That order causes the same problems again and again: pages with no clear topic, important words placed inside pictures where machines cannot read them, heavy pages that load slowly on phones.</p>
 <p>Fixing these later often means rebuilding pages, so you pay twice. Our <a href="/website-design/">website design in Malaysia</a> works the other way round: every page is planned for Google and AI search before it is designed. Planning for search does not mean a plain website. You can try live animation and 3D in <a href="/demos/">XpertLab</a>.</p><p>Want it done for you? See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a>, and <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
       { id: 'how-long', h: 'How long does SEO take?', html: `<p>SEO is slow by nature. Google needs time to find and trust new pages, and how long it takes depends on how many others compete for the same searches and how much useful content you have. Think in months, not days, and be wary of anyone who promises fast results. To see who you are up against for your own searches, follow our <a href="/blog/seo-competitor-analysis/">SEO competitor analysis guide</a>.</p>
-<p>Search visibility also builds on itself, which is why a website needs looking after once it is live. Read more in <a href="/blog/website-maintenance-malaysia/">website maintenance in Malaysia</a>. More and more people also ask AI tools instead of searching, and the same clear website helps there too. See <a href="/blog/ai-seo-malaysia/">AI SEO in Malaysia</a>.</p>` },
+<p>Search visibility also builds on itself, which is why a website needs looking after once it is live. Read more in <a href="/blog/website-maintenance-malaysia/">website maintenance in Malaysia</a>. More and more people also ask AI tools instead of searching, and the same clear website helps there too. See <a href="/blog/ai-seo-malaysia/">what AI SEO is</a>.</p>` },
       { id: 'free-tools', h: 'Free tools to start with', html: `<ul><li><b>Google Search Console:</b> which searches you appear for, which pages are found, and any problems Google sees.</li>
 <li><b>Google Business Profile:</b> your listing on Google Search and Maps.</li>
 <li><b>PageSpeed Insights:</b> how fast a page is, and what slows it down.</li>
@@ -1725,9 +1730,9 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'ai-seo-malaysia', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-11-30',
-    h1: 'AI SEO in Malaysia: what it is, and does it work?',
-    title: 'AI SEO in Malaysia: What It Is, and Does It Work?',
+    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-24',
+    h1: 'What is AI SEO, and does it work for businesses in Malaysia?',
+    title: 'What Is AI SEO, and Does It Work? For Malaysian Businesses',
     description: 'AI SEO means making your website easy for AI tools like ChatGPT and Gemini to read, trust and quote. How it works, how to write for it, and how to check it.',
     card: 'AI SEO means making your website easy for AI tools to read, trust and quote. Here is how.',
     short: 'AI SEO means making your website easy for AI tools such as ChatGPT, Gemini, Perplexity and the AI answers in Google to read, understand and quote. It works best as an addition to normal SEO, not a replacement. Clear facts, short direct answers, good structure and the same details everywhere help with both.',
@@ -1889,7 +1894,7 @@ ${maintTable}
       { id: 'ask-about-search', h: '3. Ask how they plan for search', html: `<p>A website nobody can find does not help your business. Ask how the company plans for Google and for AI tools. A good answer mentions keyword research before design, one clear topic per page, titles and descriptions, fast pages and structured data.</p>
 <p>If search is described as an extra to add later, expect to pay for it twice. Read more in our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a>.</p>` },
       { id: 'who-does-the-work', h: '4. Ask who actually does the work', html: `<p>Some companies sell the website and pass the work to someone else. That is not always bad, but you should know, because it affects quality, speed and who answers when something goes wrong.</p>
-<p>Ask who will plan, write, design and build your website, and who you will talk to. At SEOXpert every website is designed and coded in house and personally planned and overseen. There is no outsourcing and no white labelling. <a href="/about/">More about us</a>.</p>` },
+<p>Ask who will plan, write, design and build your website, and who you will talk to. At SEOXpert every website is designed and coded in house and personally planned and overseen. There is no outsourcing and no white labelling. See what you get from our <a href="/">web design company in Malaysia</a>, or read <a href="/about/">more about us</a>.</p>` },
       { id: 'what-you-own', h: '5. Ask what you will own', html: `<ul><li><b>Domain name:</b> registered in your name, and who renews it.</li><li><b>Content:</b> the words and photos made for your website.</li><li><b>Accounts:</b> access to tools like Google Search Console and Google Analytics.</li></ul>
 <p>Clear answers now prevent problems later, for example if you ever change providers.</p>` },
       { id: 'ask-what-happens-after', h: '6. Ask what happens after launch', html: `<p>Websites need hosting, updates, backups and fixes, and they need new content to keep growing. Ask who does that work, what it costs, how you ask for a change and how quickly it happens.</p>

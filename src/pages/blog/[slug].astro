@@ -13,7 +13,7 @@ const { post } = Astro.props as { post: Post };
 const numbered = post.sections.some((s) => /^\d+\.\s/.test(s.h)); // step headings carry their own numbers, so the contents list shows none
 const url = site.url + postUrl(post);
 const strip = (t: string) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-const pic = `/img/guide-${post.slug}`;
+const pic = `/img/${post.pic || `guide-${post.slug}`}`;
 const picAlt = `${post.h1} A summary of this guide in ${Math.min(post.sections.length, 6)} points: ${post.sections.slice(0, 6).map((x) => x.h.replace(/^\d+\.\s*/, '')).join('; ')}.`;
 // "Keep reading": a guide can pick its own three (`related`); otherwise the three newest.
 const picked = (post.related || []).map((s) => posts.find((p) => p.slug === s)).filter((p): p is Post => !!p);
