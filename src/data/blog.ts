@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'shopseo';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -58,6 +58,170 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, monthly searches / difficulty, W-374 brief, 25 Dec 2026): seo for ecommerce 90 / 15, ecommerce seo 90 / 23,
+  // ecommerce seo malaysia 50 / 19, seo services for ecommerce 50 / 6. No numbers are shown on the page.
+  // This guide is ONLY about being found. Building and platform prices stay with ecommerce-website-malaysia, payments with payment-gateway-malaysia,
+  // SEO in general with seo-malaysia-guide; service and price searches stay with /seo-services-malaysia/ and /seo-packages-malaysia/.
+  // Every Google fact was read on Google's own page on 25 Dec 2026 (Search Central and Merchant Center Help: the list is the sources section).
+  // Malaysia is on Google's list for Shopping ads and free listings, in ringgit (support.google.com/merchants/answer/160637). Malay is not on its
+  // list of supported languages. Read that page again before changing the free listings section.
+  // The shop, its products and its price are an Example. SEOXpert shop builds have NO published price: always "Get a quote". No package is named here.
+  // Nothing about reviews or star ratings: Google has separate rules for review markup, and this guide does not cover them.
+  {
+    slug: 'ecommerce-seo-malaysia', tag: 'Ecommerce SEO', art: 'shopseo', date: '2026-12-25',
+    h1: 'Ecommerce SEO in Malaysia: how an online shop gets found on Google',
+    title: 'Ecommerce SEO in Malaysia: How Online Shops Get Found',
+    description: 'Ecommerce SEO in Malaysia, step by step: category and product pages, product text, colours and sizes, sold-out items, price and stock on Google, and free listings.',
+    card: 'What a category page and a product page can each win, how Google shows price and stock, free listings in Malaysia, and a plan for the first month.',
+    short: `Ecommerce SEO is the work of getting your category pages and product pages found on Google. Give each category page one broad search and each product page one exact search. Write your own product text, give every colour and size its own address, keep sold-out pages honest, and label price, stock, delivery and returns in the code so Google can show them. Malaysia is on Google's list for free product listings, with prices in ringgit (checked on 25 December 2026).`,
+    sections: [
+      { id: 'what-is-different', h: 'What is ecommerce SEO, and what is different for an online shop?', html: `<p>SEO for any website is about clear pages that answer a search. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains that part. An online shop adds four problems of its own:</p>
+<ul><li><b>Many pages that look alike.</b> Fifty products can share one supplier text, and one product can sit at many addresses.</li>
+<li><b>Pages that come and go.</b> Products sell out, come back and end.</li>
+<li><b>Facts that change every day.</b> The price and stock Google shows must match the page.</li>
+<li><b>Filters and sorting.</b> Each choice can create a new address for the same list of products.</li></ul>
+<p>Google publishes its own set of guides for shops (<a href="https://developers.google.com/search/docs/specialty/ecommerce" rel="noopener">Google's best practices for ecommerce sites</a>). This guide follows them, in plain words, for a shop in Malaysia.</p>
+<p>Still deciding how to build the shop? Start with <a href="/blog/ecommerce-website-malaysia/">ecommerce website design in Malaysia: options and costs</a>.</p>` },
+      { id: 'category-or-product', h: 'Which searches can a category page and a product page win?', html: `<p>A category page suits a broad search, where the shopper wants to compare. A product page suits an exact search, where the shopper already knows the item.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example searches and the page that should answer each"><table><thead><tr><th scope="col">Example search</th><th scope="col">The shopper wants</th><th scope="col">Page that should answer</th></tr></thead><tbody>
+<tr><th scope="row">baju kurung moden</th><td>To look through a range</td><td>Category page</td></tr>
+<tr><th scope="row">baju kurung moden plus size</th><td>A narrower range</td><td>Sub-category page</td></tr>
+<tr><th scope="row">baju kurung songket maroon size M</th><td>One item</td><td>Product page</td></tr>
+<tr><th scope="row">how to wash songket</th><td>An answer</td><td>A guide or blog post</td></tr>
+</tbody></table></div>
+<p>Not sure which kind a search is? Type it into Google and look at the results. If most are lists of products, plan a category page. If most are single products, plan a product page. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the searches in the first place.</p>
+<h3>What goes on a category page?</h3>
+<ul class="bcheck"><li>A title and a heading that name the range in the shopper's words</li>
+<li>Two or three sentences above the products: what the range is, who it suits and where you deliver</li>
+<li>A normal link to every product in the range, and to each sub-category</li></ul>
+<h3>How does Google find the products?</h3>
+<p>By following links: from your menu to the categories, then the sub-categories, then the products. It does not use the search box in your shop. In Google's words, "Googlebot generally doesn't try to submit searches into a search box". So every product you want found needs a link from a category page, and Google suggests linking a best seller from the home page too (<a href="https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure" rel="noopener">Google on shop structure</a>).</p>
+<p>If a category runs over several pages, give each page its own address and link the pages with normal links. Google's crawlers do not press a "load more" button (<a href="https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading" rel="noopener">Google on pagination</a>).</p>` },
+      { id: 'product-text', h: 'How do you write product text of your own?', html: `<p>Write it from what you know about the product. Google's advice for any page is: "don't copy others' content in part or in its entirety: create the content yourself based on what you know about the topic" (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's SEO Starter Guide</a>). The supplier's text is on every shop that sells the same item, so it says nothing that the other pages do not.</p>
+<p>Put the facts a shopper asks about first. For its product listings, Google asks sellers to put "the most important details in the first 160 - 500 characters" of a description (<a href="https://support.google.com/merchants/answer/6324468" rel="noopener">Google Merchant Center Help: description</a>).</p>
+<ul class="bcheck"><li><b>What it is and who it is for,</b> in one sentence</li>
+<li><b>Material and measurements,</b> in centimetres, with your own size chart</li>
+<li><b>What is in the parcel</b></li>
+<li><b>Care,</b> such as hand wash only</li>
+<li><b>Delivery and returns,</b> in a line or two, with a link to the full policy</li></ul>
+<div class="btip"><b>Example: a supplier's text</b>Premium quality ladies dress. Comfortable fabric. Many colours available. Fast shipping.</div>
+<div class="btip"><b>Example: your own text</b>Baju kurung moden in maroon cotton with a songket print. Cut loose at the waist, with two side pockets and a zip at the back. Size M fits a bust of up to 96 cm, and the full size chart is below. Hand wash in cold water.</div>
+<h3>What if you have hundreds of products?</h3>
+<p>Start with the products that sell most. Use one list of questions for every product, so the writing goes quickly and no fact is missed. Leave the rest until the first group is done.</p>` },
+      { id: 'variants', h: 'How do you handle one product in many colours and sizes?', html: `<p>Keep it as one product, give each colour and size its own address, and tell Google they belong together.</p>
+<p>Google asks shops to "make sure that each variant can be identified by a separate URL", and suggests two ways to do it (<a href="https://developers.google.com/search/docs/specialty/ecommerce/designing-a-url-structure-for-ecommerce-sites" rel="noopener">Google on addresses for shops</a>):</p>
+<ul><li>A path, such as <code>/baju-kurung-songket/maroon</code></li>
+<li>A query parameter, such as <code>/baju-kurung-songket?colour=maroon</code></li></ul>
+<p>If you use a query parameter, Google asks you to name the address without the parameter as the main one (the canonical address). Each address should open with its colour or size already chosen, so the picture, price and stock on the page match it (<a href="https://developers.google.com/search/docs/appearance/structured-data/product-variants" rel="noopener">Google on product variants</a>).</p>
+<p>In the code, the family is labelled as a product group. It names what changes, such as colour and size, and lists each variant with its own ID, price and stock. In Google Merchant Center the same job is done by giving every variant the same item group ID (<a href="https://support.google.com/merchants/answer/6324507" rel="noopener">Google Merchant Center Help: item group ID</a>).</p>
+<div class="btip"><b>Tip</b>We suggest not making a separate product, with its own text, for every colour. One product with clear choices is easier for a shopper to compare and easier for you to keep up to date.</div>` },
+      { id: 'sold-out', h: 'What should you do with sold-out and ended products?', html: `<p>Keep the page while the product is coming back. Redirect or remove it only when the product has ended.</p>
+<div class="btable" tabindex="0" role="region" aria-label="What to do with sold-out and ended products"><table><thead><tr><th scope="col">Situation</th><th scope="col">What to do</th><th scope="col">What Google says</th></tr></thead><tbody>
+<tr><th scope="row">Sold out, coming back</th><td>Keep the page. Show "Sold out" clearly and label it out of stock in the code and in your product data</td><td>Stock in your product data "should always match the information on your website" (<a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>)</td></tr>
+<tr><th scope="row">Sold out, but you take orders for a later date</th><td>Label it as a back order</td><td>Pre-order is only for new products that have not been released yet (<a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>)</td></tr>
+<tr><th scope="row">Ended, and a newer product replaces it</th><td>Send the old address to the new product with a permanent (301) redirect</td><td>"If your page has moved, use a 301 redirect to the new location" (<a href="https://support.google.com/webmasters/answer/7440203" rel="noopener">Page indexing report</a>)</td></tr>
+<tr><th scope="row">Ended, and nothing replaces it</th><td>Let the address answer "not found" (404). Take the product out of your category pages and your product data</td><td>"404 responses are not necessarily a problem, if the page has been removed without any replacement" (<a href="https://support.google.com/webmasters/answer/7440203" rel="noopener">Page indexing report</a>)</td></tr>
+<tr><th scope="row">A category with no products</th><td>Ask your developer to add a noindex tag, or let it answer 404 if the category is gone</td><td>"If a category has no items, use a noindex robots meta tag" (<a href="https://developers.google.com/search/docs/specialty/ecommerce/designing-a-url-structure-for-ecommerce-sites" rel="noopener">addresses for shops</a>)</td></tr>
+</tbody></table></div>
+<p>If you list products in Google Merchant Center, a mismatch has a cost. When a product is sold out on the page but in stock in the data, Google disapproves the product.</p>
+<div class="btip"><b>Good to know</b>To stop showing a product for a short time, Google says not to delete it from your product data: "Adding an offer back after deletion will take a significant amount of time before it can show again." It offers a pause setting instead.</div>` },
+      { id: 'price-stock-delivery', h: 'How does Google show price, stock, delivery and returns?', html: `<p>Through structured data: labels in the code of the page that state the facts. With them, Google can show a price, stock, delivery and returns beside your result (<a href="https://developers.google.com/search/docs/appearance/structured-data/product" rel="noopener">Google on product structured data</a>). Google chooses what to show, and does not promise to show any of it.</p>
+<div class="btable" tabindex="0" role="region" aria-label="What to label on a product page so Google can show it"><table><thead><tr><th scope="col">What a shopper can see</th><th scope="col">What the page states in its code</th><th scope="col">Check</th></tr></thead><tbody>
+<tr><th scope="row">Name, picture and price</th><td>A product with its name, a picture and an offer with a price and a currency</td><td>For ringgit, the currency code is MYR. The price must be more than zero</td></tr>
+<tr><th scope="row">In stock or sold out</th><td>The availability of the offer</td><td>It matches what the page shows today</td></tr>
+<tr><th scope="row">Delivery cost and time</th><td>A delivery policy for the whole shop, or delivery details on one product</td><td>The same cost and time as your delivery page</td></tr>
+<tr><th scope="row">Returns</th><td>A return policy for the whole shop, or for one product</td><td>The same number of days as your returns page</td></tr>
+<tr><th scope="row">Colours and sizes</th><td>A product group that lists each variant</td><td>Each variant has its own address</td></tr>
+<tr><th scope="row">Where the page sits in the shop</th><td>A breadcrumb: Home, category, product</td><td>Each step is a real page</td></tr>
+</tbody></table></div>
+<p>Two points from Google decide which pages qualify (<a href="https://developers.google.com/search/docs/appearance/structured-data/merchant-listing" rel="noopener">Google on merchant listings</a>):</p>
+<ul><li><b>Shoppers must be able to buy on the page.</b> "Only pages where a shopper can purchase a product are eligible for merchant listing experiences, not pages with links to other sites that sell the product."</li>
+<li><b>Label product pages, not lists.</b> Google recommends "focusing on adding markup to product pages instead of pages that list products or a category of products".</li></ul>
+<p>Nobody types these labels by hand for every product. They are filled in from the product details you enter, and Google notes that on a shop platform a plugin may be the easier way to add them. Your job is to check the result: paste a product address into Google's <a href="https://search.google.com/test/rich-results" rel="noopener">Rich Results Test</a> and read what it found. The details for delivery and returns are in Google's guides to <a href="https://developers.google.com/search/docs/appearance/structured-data/shipping-policy" rel="noopener">delivery policies</a> and <a href="https://developers.google.com/search/docs/appearance/structured-data/return-policy" rel="noopener">return policies</a>.</p>` },
+      { id: 'free-listings', h: 'Are free listings in Google Merchant Center open to Malaysia?', html: `<p>Yes. Malaysia is on Google's list of countries for Shopping ads and free listings, with prices in Malaysian ringgit (MYR). The list also marks Malaysia as a country where the Shopping tab is available to users (<a href="https://support.google.com/merchants/answer/160637" rel="noopener">Google Merchant Center Help: supported countries and currencies</a>, checked on 25 December 2026).</p>
+<p>With a free listing, your products "can appear at no cost on Google Search, Google Maps, Gemini, YouTube, the Shopping tab, Google Images, and Google Lens" (<a href="https://support.google.com/merchants/answer/9199328" rel="noopener">Google Merchant Center Help: free listings</a>). Three things to know first:</p>
+<ul><li><b>They are for product pages.</b> Google says free listings "help your product pages appear in search results, not other pages like homepages, shipping and return policies, or product category pages".</li>
+<li><b>Switched on does not mean shown.</b> The setting gives Google permission to show your products. Google says it does not mean they will be shown to shoppers.</li>
+<li><b>Write the product data in a language Google lists.</b> English is on its list of supported languages. Malay was not on the list when we checked.</li></ul>
+<h3>How do you start?</h3>
+<ol><li><b>Open a Merchant Center account</b> and follow its set-up steps for your shop.</li>
+<li><b>Add your products.</b> Google can read them from your website, but it says its crawler may not find every product, so a product file from your shop platform is the surer way (<a href="https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google" rel="noopener">Google on sharing product data</a>).</li>
+<li><b>Open the Free listings page</b> in Merchant Center and read its status. Google says it is switched on by default in most cases.</li>
+<li><b>Keep price and stock the same</b> in the product data and on the page, every day.</li></ol>
+<p>You do not need Merchant Center to appear in the normal search results. Google says it "isn't mandatory" there, but is mandatory for some places, such as listings in the Shopping tab.</p>` },
+      { id: 'marketplace', h: 'Should you keep your own shop beside a marketplace shop?', html: `<p>You can run both, as long as each one is looked after. They do different jobs.</p>
+<ul><li><b>A marketplace shop,</b> such as one on Shopee, Lazada or TikTok Shop, sits on the marketplace's address. Its layout and its rules are the marketplace's to set.</li>
+<li><b>Your own shop</b> is the page you control: the title, the text, the pictures, the labels in the code and where the shopper goes next.</li></ul>
+<p>Three habits keep the two from getting in each other's way:</p>
+<ol><li><b>Let people buy on your own page.</b> A product page that only sends shoppers to your marketplace listing does not qualify for Google's merchant listings, which are for "pages where a shopper can purchase a product" (<a href="https://developers.google.com/search/docs/appearance/structured-data/merchant-listing" rel="noopener">Google on merchant listings</a>).</li>
+<li><b>Write a text for your own shop.</b> We suggest not pasting the marketplace listing onto your own product page. Use the extra room for the size chart, care and delivery details a marketplace listing has no place for.</li>
+<li><b>Keep name, price and stock in step.</b> A shopper who compares the two should find one honest answer.</li></ol>` },
+      { id: 'pictures', h: 'How do you show many pictures without a slow page?', html: `<p>Load the first picture at once and let the rest wait. Google's own guide says that "images are often the largest contributor to overall page size, which can make pages slow and expensive to load" (<a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Images best practices</a>).</p>
+<ul class="bcheck"><li><b>Use real image tags.</b> Google finds pictures in the <code>img</code> elements of a page, and "doesn't index CSS images".</li>
+<li><b>Save them in a modern format.</b> Google Images supports WebP and AVIF, as well as JPEG and PNG.</li>
+<li><b>Send the size the screen needs.</b> A small picture in a category list does not need the full-size photo behind it.</li>
+<li><b>Show the main product photo straight away,</b> and let pictures lower down load as the shopper scrolls. Google warns: "Don't add lazy-loading to content that is likely to be immediately visible when a user opens a page" (<a href="https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading" rel="noopener">Google on lazy loading</a>).</li>
+<li><b>Name and describe each picture.</b> A file name such as <code>baju-kurung-songket-maroon.webp</code> and a short alt text tell Google what it shows.</li></ul>
+<p>To check the result, look at Core Web Vitals. Google's targets are: the main content appears within 2.5 seconds, the page answers a tap in under 200 milliseconds, and the layout shift score stays under 0.1 (<a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Google on Core Web Vitals</a>). The Core Web Vitals report in Search Console shows how your pages perform.</p>` },
+      { id: 'filters', h: 'How do you stop category filters creating endless addresses?', html: `<p>Decide which filter pages should be found, and keep Google away from the rest.</p>
+<p>Each filter and sort choice, such as colour, size, price or newest first, can add a piece to the address. Together they make a huge number of addresses for the same products. Google says this "can generate infinite URL spaces", with two results: its crawlers spend their time on addresses that add nothing, and they have less time for your new, useful pages (<a href="https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation" rel="noopener">Google on filter addresses</a>).</p>
+<h3>When nobody searches for the filter page</h3>
+<p>Google gives two ways to keep it out. Block the filter addresses in the robots.txt file. Or build the filters so the choice sits after a # in the address, because Google Search "generally doesn't support URL fragments in crawling and indexing". It adds that canonical tags and nofollow links are "generally less effective in the long term".</p>
+<h3>When people do search for it</h3>
+<p>Some filters match a real search, such as "baju kurung moden plus size". We suggest giving that one a proper sub-category page, with its own address, title and short text, and a link from the category.</p>
+<p>For filter pages you leave open, Google asks for three things: the standard &amp; sign between parameters, the filters in the same order in every address, and a "not found" (404) answer when a combination has no products.</p>
+<div class="btip"><b>Tip</b>This is developer work. Ask whoever built the shop which of Google's two ways it uses, and to show you the robots.txt file.</div>` },
+      { id: 'first-month', h: 'What should you do in the first month?', html: `<p>Work from the pages that earn most to the ones that earn least. Here is an order that fits most small shops.</p>
+<div class="btable" tabindex="0" role="region" aria-label="A first-month plan for ecommerce SEO, week by week"><table><thead><tr><th scope="col">Week</th><th scope="col">What to do</th><th scope="col">Done when</th></tr></thead><tbody>
+<tr><th scope="row">1. See what Google has</th><td>Verify the shop in Google Search Console and send it your sitemap. Read the Page indexing report. List your categories and your 20 main products, and choose one search for each</td><td>You have one list: page, search, and whether Google has the page</td></tr>
+<tr><th scope="row">2. Categories</th><td>Give each category its title, heading and short text. Check that every product has a link from a category. Agree with your developer what happens to filter addresses</td><td>Every category names its range, and no product is left without a link</td></tr>
+<tr><th scope="row">3. Main products</th><td>Write your own text for the 20 main products. Sort out colours and sizes. Check pictures. Test the labels for price, stock, delivery and returns</td><td>The Rich Results Test reads each of the 20 pages without errors</td></tr>
+<tr><th scope="row">4. Listings and upkeep</th><td>Set up Google Merchant Center and check the Free listings status. Agree the rule for sold-out and ended products. Note this month's clicks in Search Console</td><td>Product data matches the website, and you have a starting number to compare with</td></tr>
+</tbody></table></div>
+<p>Google's own launch list for shops starts the same way: verify the site, give it a sitemap, then read the Page indexing report (<a href="https://developers.google.com/search/docs/specialty/ecommerce/how-to-launch-an-ecommerce-website" rel="noopener">Google on launching an ecommerce website</a>).</p>
+<p>After the first month, carry on product by product. SEO works over months, not days: see <a href="/blog/seo-malaysia-guide/#how-long">how long SEO takes</a>.</p>` },
+      { id: 'example', h: 'Example: a category page and a product page for a Malaysian shop', html: `<p>The shop here is an Example: a small clothing shop in Petaling Jaya that sells baju kurung online and delivers across Malaysia. Its name, products and price are examples only.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example category page and product page for an online shop"><table><thead><tr><th scope="col">Part</th><th scope="col">Category page</th><th scope="col">Product page</th></tr></thead><tbody>
+<tr><th scope="row">Search it answers</th><td>baju kurung moden</td><td>baju kurung songket maroon</td></tr>
+<tr><th scope="row">Address</th><td>/baju-kurung-moden/</td><td>/baju-kurung-songket/, with ?colour=maroon for the colour</td></tr>
+<tr><th scope="row">Title</th><td>Baju Kurung Moden | Example Kurung</td><td>Baju Kurung Songket in Maroon | Example Kurung</td></tr>
+<tr><th scope="row">First words</th><td>What the range is, the sizes it comes in and where the shop delivers</td><td>What it is, the fabric, the cut, and which size fits which measurements</td></tr>
+<tr><th scope="row">Links</th><td>To every product in the range, and to the plus size sub-category</td><td>Back to the category, and to the size chart, delivery and returns pages</td></tr>
+<tr><th scope="row">Labels in the code</th><td>Breadcrumb</td><td>Product group with every colour and size; price RM129 in MYR; in stock; delivery and returns</td></tr>
+<tr><th scope="row">When stock runs out</th><td>The range stays. A range with no products is hidden from Google</td><td>The page stays, shows "Sold out" and is labelled out of stock</td></tr>
+</tbody></table></div>
+<p>The two pages do not compete. The category page answers the broad search and passes the shopper on. The product page answers the exact search and takes the order.</p>` },
+      { id: 'services', h: 'What should ecommerce SEO services include?', html: `<p>If you would rather hire someone, use this guide as the list of work to ask for. SEO services for ecommerce should cover:</p>
+<ul class="bcheck"><li>One search chosen for each category page and each main product page</li>
+<li>Product and category text written for your shop</li>
+<li>Colours, sizes, sold-out and ended products handled the way Google asks</li>
+<li>Labels for price, stock, delivery and returns, tested</li>
+<li>Google Merchant Center set up, with product data that matches the website</li>
+<li>Filter addresses under control</li>
+<li>A plain report of what was done each month</li></ul>
+<p>Nobody controls Google, so be careful with anyone who promises a place on page 1.</p>
+<h3>Where SEOXpert fits</h3>
+<p>We build online shops on a quote, and plan the category and product pages for Google and AI search before anything is designed. Read <a href="/blog/ecommerce-website-malaysia/">how SEOXpert builds online shops</a>, or <a href="/contact/">get a quote</a>.</p>
+<p>XpertRank, our expert SEO service, is for websites and landing pages we build. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a>, <a href="/seo-packages-malaysia/">SEO packages and prices</a>, and <a href="/ai-seo-services-malaysia/">AI SEO services</a> for being named in AI answers.</p>
+<p>If your shop runs on another platform, this guide is yours to follow. XpertForesight, our own <a href="/seo-tools/">SEO tools</a> for keyword research, competitors and site audits, is sold separately.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every statement about Google in this guide was read on Google's own pages on 25 December 2026. Google changes its guides and its country list from time to time, so open the page before you act on a detail.</p>
+<ul><li><a href="https://developers.google.com/search/docs/specialty/ecommerce" rel="noopener">Google Search Central: best practices for ecommerce sites</a>, with its guides on <a href="https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure" rel="noopener">site structure</a>, <a href="https://developers.google.com/search/docs/specialty/ecommerce/designing-a-url-structure-for-ecommerce-sites" rel="noopener">addresses</a>, <a href="https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading" rel="noopener">pagination</a>, <a href="https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google" rel="noopener">product data</a> and <a href="https://developers.google.com/search/docs/specialty/ecommerce/how-to-launch-an-ecommerce-website" rel="noopener">launching a shop</a></li>
+<li>Google Search Central on structured data: <a href="https://developers.google.com/search/docs/appearance/structured-data/product" rel="noopener">products</a>, <a href="https://developers.google.com/search/docs/appearance/structured-data/merchant-listing" rel="noopener">merchant listings</a>, <a href="https://developers.google.com/search/docs/appearance/structured-data/product-variants" rel="noopener">product variants</a>, <a href="https://developers.google.com/search/docs/appearance/structured-data/shipping-policy" rel="noopener">delivery policy</a> and <a href="https://developers.google.com/search/docs/appearance/structured-data/return-policy" rel="noopener">return policy</a></li>
+<li>Google Search Central: <a href="https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation" rel="noopener">filter addresses</a>, <a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Images best practices</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading" rel="noopener">lazy loading</a>, <a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Core Web Vitals</a> and the <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a></li>
+<li>Google Search Console Help: <a href="https://support.google.com/webmasters/answer/7440203" rel="noopener">Page indexing report</a></li>
+<li>Google Merchant Center Help: <a href="https://support.google.com/merchants/answer/160637" rel="noopener">supported countries, languages and currencies</a>, <a href="https://support.google.com/merchants/answer/9199328" rel="noopener">free listings</a>, <a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>, <a href="https://support.google.com/merchants/answer/6324468" rel="noopener">description</a> and <a href="https://support.google.com/merchants/answer/6324507" rel="noopener">item group ID</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'What is the difference between SEO and ecommerce SEO?', a: 'Ecommerce SEO is SEO for an online shop. On top of the usual work, it deals with category and product pages, colours and sizes, sold-out products, filters, and the price and stock that Google shows.' },
+      { q: 'Are free product listings on Google available in Malaysia?', a: 'Yes. Malaysia is on the list of countries for Shopping ads and free listings in Google Merchant Center Help, with prices in Malaysian ringgit. We checked the list on 25 December 2026.' },
+      { q: 'Do I need Google Merchant Center to appear on Google?', a: 'No. Google says uploading product data to Merchant Center is not mandatory to appear in its search results. It is mandatory for some places, such as listings in the Shopping tab.' },
+      { q: 'Should I delete the page of a sold-out product?', a: 'Not if the product is coming back. Keep the page, show that it is sold out and label it out of stock. If the product has ended, redirect the address to its replacement, or let it answer not found when nothing replaces it.' },
+      { q: 'Does a category page need text?', a: 'A short text helps shoppers. Two or three sentences above the products can say what the range is, who it suits and where you deliver, in the words shoppers use.' },
+      { q: 'How long does ecommerce SEO take?', a: 'Think in months, not days. It depends on how many shops compete for the same searches and how many of your pages are useful and your own. Nobody can promise a place on Google.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning an online shop that is easy to find?', href: '/contact/', label: 'Get a quote' },
+    related: ['ecommerce-website-malaysia', 'keyword-research-seo-malaysia', 'seo-malaysia-guide'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -984,7 +1148,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-25',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -1032,6 +1196,7 @@ ${buildTable}
 <li>Pages planned for Google and AI search from day one</li>
 <li>Stripe checkout by card or FPX, with GrabPay on request</li>
 <li>Customer logins, staff order screens and payment links when you need them</li></ul>
+<p>Once the shop is built, it has to be found: our <a href="/blog/ecommerce-seo-malaysia/">ecommerce SEO guide for Malaysia</a> covers category pages, product pages and free listings on Google.</p>
 <p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, and the <a href="/packages/">packages and prices</a> for business websites. For a shop, <a href="/contact/">get a quote</a>.</p>` },
       { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify pricing, Malaysia</a></li>
@@ -1676,7 +1841,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-25',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -1703,7 +1868,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <div class="btip"><b>Example</b>A weak title: "Home". A strong one: "Aircon Service in Petaling Jaya | Your Business Name". The second tells people and Google exactly what they will find.</div>` },
       { id: 'technical-seo', h: 'Technical SEO: the part under the bonnet', html: `<p>Technical SEO is about how the website is built. Visitors rarely see it, but it decides how easily Google can read your pages and how well they work on a phone.</p>
 <ul class="bcheck"><li>Fast pages, especially on phones and mobile data</li><li>A layout that works on every screen size</li><li>A secure address (https)</li><li>A sitemap that lists every page for search engines</li><li>Clean, readable page addresses</li><li>Structured data: labels in the code that state the facts about your business</li><li>No broken links or missing pages</li></ul>
-<p>This is the heart of our <a href="/website-development/">website development</a> work: we build websites to be read easily by Google and AI tools from the first line of code.</p>` },
+<p>This is the heart of our <a href="/website-development/">website development</a> work: we build websites to be read easily by Google and AI tools from the first line of code. For an online shop, the same labels can carry price and stock: see our <a href="/blog/ecommerce-seo-malaysia/">ecommerce SEO guide</a>.</p>` },
       { id: 'helpful-content', h: 'Content that deserves to rank', html: `<p>Google says it aims to reward content made to help people, not content made only to rank. In practice that means:</p>
 <ul><li>Answer the question fully, but get to the point.</li><li>Show real experience: your own photos, your own process, what you have learned doing the work.</li><li>Keep it accurate and up to date. Old prices and old opening hours cost trust.</li><li>Write for one reader at a time, in plain words.</li></ul>
 <p>A blog is the easiest way to keep adding useful content. Each post that answers a real customer question is another way to be found.</p>` },
