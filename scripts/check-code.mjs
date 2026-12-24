@@ -851,6 +851,10 @@ async function exerciseLeadTaps({ analytics, secrets }) {
   // Another number (what the link maker builds for a reader) is not a lead, and neither the number nor the message leaves.
   tap('#t-their-wa', { button: 'a', link: 'https://wa.me/' }, "a WhatsApp link to a reader's own number");
   tap('#t-their-call', { button: 'a', link: 'tel:' }, 'a phone link to another number');
+  tap('#t-other-path', { link: 'https://wa.me/' }, 'a different WhatsApp path that happens to contain our digits');
+  tap('#t-other-scheme', {}, 'a different protocol on the same hostname');
+  tap('#t-other-dial', { link: 'tel:' }, 'a different dial string that happens to contain our digits');
+  tap('#t-query-label', { button: 'a', link: 'tel:', lead: 'call_click' }, 'a phone link with query text in its visible label');
   // Normal links and buttons: button_click only, and never the part of an address after "?".
   tap('#t-home', { button: 'SEOXpert home', link: '/', place: 'header' }, 'home link');
   tap('#t-menu', { link: '/packages/' }, 'menu link');
@@ -944,6 +948,10 @@ test('one whatsapp_click or call_click per tap on our own number, and nothing ty
 <article><p><a id="t-help" href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp's click to chat guide</a>
 <a id="t-guide" href="/blog/whatsapp-link-malaysia/">How to create a WhatsApp link</a> <a id="t-other" href="https://buyserp.com">BuySERP</a>
 <a id="t-their-wa" href="${theirs}">${theirs}</a> <a id="t-their-call" href="tel:+${secrets.number}">Call 012-${secrets.spoken}</a> <a id="t-typed" href="/contact/">${secrets.email}</a>
+<a id="t-other-path" href="https://wa.me/message/${site.whatsapp}">Message</a>
+<a id="t-other-scheme" href="ftp://wa.me/${site.whatsapp}">Other</a>
+<a id="t-other-dial" href="${phoneLink}*">Another dial string</a>
+<a id="t-query-label" href="${phoneLink}?text=Hello">Call?text=Hello</a>
 <code id="t-code">https://wa.me/60XXXXXXXXX</code> <button type="button" id="t-button">Open to test</button></p></article></main>
 <footer class="foot band"><div class="wrap"><a class="btn sm" id="t-foot-wa" href="${whatsappLink}" data-track="WhatsApp us">WhatsApp us</a>
 <div class="fcontact"><a id="t-foot-call" href="${phoneLink}" data-track="Call SEOXpert">Call ${site.phone.display}</a><a id="t-foot-mail" href="${emailLink}" data-track="Email SEOXpert">${site.email}</a></div></div></footer>
@@ -957,7 +965,7 @@ test('one whatsapp_click or call_click per tap on our own number, and nothing ty
   const setup = (analytics) => `window.sxErrors = []; window.sxSent = []; var sxChats = 0;
 addEventListener('error', function (e) { sxErrors.push(e.message); });
 addEventListener('unhandledrejection', function (e) { sxErrors.push(String(e.reason)); });
-document.addEventListener('click', function (e) { if (e.target.closest('a')) e.preventDefault(); });
+document.addEventListener('click', function (e) { if (e.target.closest('a')) e.preventDefault(); }, true);
 window.fetch = function (url) {
   if (url === '/chat.json') return Promise.resolve({ ok: true, json: function () { return Promise.resolve(${JSON.stringify(chatData)}); } });
   if (url === '/api/chat' && ++sxChats === 1) return Promise.resolve({ status: 200, json: function () { return Promise.resolve(${JSON.stringify(aiAnswer)}); } });

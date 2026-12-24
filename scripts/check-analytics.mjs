@@ -77,7 +77,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // What a visitor types in this test. None of it may show up in anything handed to Google Analytics.
 const typed = { name: 'Example Person', email: 'example.person@example.com', business: 'Example Bakery Shop', message: 'Example message about cakes', number: '012-345 6789', hello: 'Example hello from a reader' };
-const secrets = ['Example Person', 'example.person', 'Example Bakery', 'about cakes', '60123456789', '345 6789', 'hello from a reader', 'cs_test_example'];
+const secrets = ['Example Person', 'example.person', 'Example Bakery', 'about cakes', '60123456789', '345 6789', 'hello from a reader', 'cs_test_example', 'ExamplePrivateQuery'];
 const OWN = ['button_click', 'whatsapp_click', 'call_click', 'generate_lead']; // the events our own scripts send
 
 const hits = [];    // Google Analytics requests caught and stopped: { names: [event names], text }
@@ -193,9 +193,8 @@ await send('Page.enable');
 const interception = await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-// A phone link would ask the computer to start a call. The page's own click handling has finished by the time this runs,
-// so the link is simply not followed.
-await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.protocol === 'tel:') e.preventDefault(); });` });
+// Keep phone and email handlers closed, even when a link stops bubbling.
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && ['tel:', 'mailto:'].includes(a.protocol)) e.preventDefault(); }, true);` });
 
 try {
   if (interception.error) throw new Error('Could not intercept requests: ' + interception.error.message);
@@ -216,6 +215,13 @@ try {
   await action('WhatsApp tap', { button_click: 1, whatsapp_click: 1 }, () => tap('main a[href^="https://wa.me/"]', 'WhatsApp link on the contact page'));
   if (jumps.length !== jumpsBefore + 1 || jumps.at(-1) !== 'https://wa.me/' + own.wa) fail(`WhatsApp tap: expected one stopped jump to https://wa.me/${own.wa}, saw ${jumps.slice(jumpsBefore).join(', ') || 'none'}`);
   await action('phone tap', { button_click: 1, call_click: 1 }, () => tap('main a[href^="tel:"]', 'phone link on the contact page'));
+
+  // A prepared message must still open in WhatsApp, but Google's automatic outbound click must not copy it.
+  await run(`document.querySelector('main a[href^="https://wa.me/"]').search = '?text=ExamplePrivateQuery'`);
+  await action('WhatsApp with a message', { button_click: 1, whatsapp_click: 1 }, () => tap('main a[href^="https://wa.me/"]', 'WhatsApp with a message'));
+  if (jumps.at(-1) !== 'https://wa.me/' + own.wa + '?text=ExamplePrivateQuery') fail('WhatsApp message did not reach the intercepted destination');
+  await run(`document.querySelector('main a[href^="https://wa.me/"]').href = 'https://wa.me/60123456789?text=ExamplePrivateQuery'`);
+  await action('WhatsApp for someone else', { button_click: 1 }, () => tap('main a[href^="https://wa.me/"]', 'another WhatsApp number'));
 
   await run(`(() => { const f = document.getElementById('cform'); f.elements.name.value = ${JSON.stringify(typed.name)}; f.elements.email.value = ${JSON.stringify(typed.email)};
     f.elements.biz.value = ${JSON.stringify(typed.business)}; f.elements.message.value = ${JSON.stringify(typed.message)}; })()`);

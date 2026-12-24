@@ -278,13 +278,13 @@
     return s.id || (s.className.split(' ').filter(function (c) { return c && c !== 'band' && c !== 'solid' && c !== 'tint' && c !== 'rv'; })[0]) || 'section';
   }
   var WA = /^wa\.me\.?$/;
-  function digits(t) { return (t || '').replace(/\D/g, ''); }
-  // A lead is a link to our own number. The browser's reading of the link (protocol, hostname, pathname) is used, so
-  // capitals, spaces or a ready message in the address do not matter.
+  // Compare the actual number, ignoring only telephone formatting and a ready message.
+  // Other wa.me paths (e.g. /message/...) and extra dial characters are different destinations.
   function lead(a) {
     var own = document.body.dataset; if (!a) return '';
-    if (a.protocol === 'tel:') return own.tel && digits(a.pathname) === digits(own.tel) ? 'call_click' : '';
-    return WA.test(a.hostname) && own.wa && digits(a.pathname) === digits(own.wa) ? 'whatsapp_click' : '';
+    if (a.protocol === 'tel:') return own.tel && a.pathname.replace(/[\s().-]/g, '') === own.tel ? 'call_click' : '';
+    return /^https?:$/.test(a.protocol) && WA.test(a.hostname) && !a.port && own.wa &&
+      a.pathname.replace(/\/$/, '') === '/' + own.wa ? 'whatsapp_click' : '';
   }
   function menus(path) { return [].some.call(document.querySelectorAll('header a[href],footer a[href]'), function (x) { return x.getAttribute('href') === path; }); }
   // Where a press goes, without anything a visitor could have typed. ai: the link sits in a chat answer.
@@ -302,9 +302,15 @@
     // our own chat controls (Topics, Talk to a person, Back, All questions) carry the class "tp" and keep their words
     var chat = el.classList.contains('tp') ? null : el.closest('.cp-log,.cp-chips'), log = !!chat && chat.classList.contains('cp-log');
     if (chat) words = log ? 'chat link' : 'chat question';
-    else if (/@|\d(?:[\s().+\u2010-\u2015-]*\d){6}/.test(words)) words = '';
+    else if (/@|\d(?:[\s().+\u2010-\u2015-]*\d){6}/.test(words) ||
+      (words.includes('?') && (WA.test(el.hostname) || /^(tel|mailto):$/.test(el.protocol)))) words = '';
     gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: address(el, log), page: location.pathname });
     var a = e.target.closest('a[href]'), kind = lead(a); if (kind) gtag('event', kind, { place: place(a) });
+    // Google's separate outbound-click listener reads the full href when the click bubbles back to document.
+    // Keep private destinations out of it. The browser still follows the original link, including its message.
+    if (a && ((WA.test(a.hostname) && (!kind || a.search || a.hash)) || (/^(tel|mailto):$/.test(a.protocol) && (a.search || log)))) {
+      a.addEventListener('click', function (event) { event.stopPropagation(); }, { once: true });
+    }
   }, true);
 })();
 
