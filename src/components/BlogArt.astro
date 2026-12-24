@@ -24,6 +24,17 @@ const tick = 'M-7 0l5 5 9-10';
       <rect fill={f} x="104" y="122" width="72" height="20" rx="7" /><rect class="a-w" x="124" y="129" width="32" height="6" rx="3" />
       <g class="a-fl"><path class="a-d" d="M182 48h40a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-22l-13 11v-11h-5a12 12 0 0 1-12-12V60a12 12 0 0 1 12-12z" /><path class="a-s a-w" d={tick} transform="translate(201 69) scale(1.35)" stroke-width="3.6" /></g>
     </>}
+    {kind === 'redesign' && <>
+      {/* one website, old on the left and new on the right, with a slider between them */}
+      <g class="a-sh"><rect class="a-w" x="84" y="30" width="152" height="122" rx="12" /></g>
+      <path class="a-mu" d="M96 30h64v122H96a12 12 0 0 1-12-12V42a12 12 0 0 1 12-12z" opacity=".28" />
+      <circle class="a-mu" cx="97" cy="42" r="3.200" /><circle class="a-mu" cx="107" cy="42" r="3.200" />
+      <rect class="a-mu" x="94" y="56" width="56" height="8" opacity=".7" /><rect class="a-mu" x="94" y="72" width="24" height="24" opacity=".45" /><path class="a-s a-mu" d="M124 75h26M124 83h26M124 91h18M94 106h56M94 114h50M94 122h54M94 130h30" stroke-width="2.600" opacity=".6" />
+      <path fill={f} d="M160 54h66v44h-66z" /><rect class="a-w" x="178" y="64" width="38" height="7" rx="3.500" /><rect class="a-w" x="182" y="78" width="24" height="10" rx="5" />
+      <rect class="a-l" x="196" y="39" width="30" height="6" rx="3" opacity=".6" /><rect class="a-g" x="170" y="106" width="25" height="24" rx="6" /><rect class="a-g" x="201" y="106" width="25" height="24" rx="6" /><rect class="a-p" x="170" y="137" width="34" height="7" rx="3.500" />
+      <path class="a-s a-d" d="M160 22v138" stroke-width="4" />
+      <g class="a-fl a-sh"><circle class="a-d" cx="160" cy="112" r="16" /><path class="a-s a-w" d="M155 106l-6 6 6 6M165 106l6 6-6 6" stroke-width="3.200" /></g>
+    </>}
     {kind === 'planner' && <>
       {/* a keyword table: searches by month beside every idea */}
       <g class="a-sh"><rect class="a-w" x="84" y="44" width="152" height="116" rx="12" /></g>
