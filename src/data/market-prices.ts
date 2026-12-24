@@ -4,7 +4,7 @@
 // Rules: say "published prices", never average, typical, market or cheap. Read every price page again before a go-live that
 // changes this file, and about every 3 months; then move `readOn` and correct the rows and the counts together.
 export const market = {
-  readOn: '23 December 2026',
+  readOn: '24 December 2026',
   companies: 26,
   rows: [
     // One package can sit in both size rows, for example 5 to 8 pages. Each company counts once in a row.
