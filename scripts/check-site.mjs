@@ -450,15 +450,37 @@ for (const file of pages) {
 }
 // 2026-12-24: a guide's picture got a new name before it was drawn, and every check still passed. Every picture of ours that a page, a style file
 // or the sitemap names must exist, spelled exactly the same (Cloudflare minds capitals, Windows does not). GPT review of #103: any folder, any capitals, brackets too.
-const pictureRefs = (text) => [...text.matchAll(/(?:https:\/\/seoxpert\.my|(?<=["'\s=(,>;]))(\/(?!\/)[^"'\s<>?#,]*?\.(?:webp|jpe?g|png|svg|avif|gif|ico))(?=["'\s<>?#,)\\&]|$)/gi)].map((m) => { try { return decodeURIComponent(m[1]); } catch { return m[1]; } });
-for (const [text, want] of [
+// Reads attributes, srcset lists, url() in styles, the sitemap and structured data; a relative name counts from the file that uses it.
+const pictureRefs = (text, file = 'index.html') => {
+  const found = [], ends = /\.(?:webp|jpe?g|png|svg|avif|gif|ico)$/i;
+  const add = (raw) => {
+    const name = raw.trim().replace(/&amp;/g, '&').replace(/[?#].*$/s, '');
+    if (!ends.test(name) || /^data:/i.test(name)) return;
+    let url; try { url = new URL(name, 'https://seoxpert.my/' + file); } catch { return; }
+    if (url.origin !== 'https://seoxpert.my') return;
+    try { found.push(decodeURIComponent(url.pathname)); } catch { found.push(url.pathname); }
+  };
+  for (const m of text.matchAll(/\s(src|href|poster|srcset|imagesrcset)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+    const value = m[2] ?? m[3] ?? m[4];
+    if (/srcset/i.test(m[1])) for (const part of value.split(/,\s+|(?<=\s[\d.]+[wx]),/)) add(part.trim().replace(/\s+[\d.]+[wx]$/, ''));
+    else add(value);
+  }
+  for (const m of text.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')]*))\s*\)/gi)) add(m[1] ?? m[2] ?? m[3]);
+  for (const m of text.matchAll(/https:\/\/seoxpert\.my\/[^"'\s<>]*/g)) add(m[0]);
+  return [...new Set(found)];
+};
+for (const [text, want, file] of [
   ['<meta property=og:image content=https://seoxpert.my/og.png>', '/og.png'], ['<img src="/logo.svg" alt="">', '/logo.svg'], ['<link rel=apple-touch-icon href=/apple-touch-icon.png>', '/apple-touch-icon.png'],
-  ['<img src="/img/Team.WEBP">', '/img/Team.WEBP'], ['<img src="/img/shop%20(1).jpg?v=2">', '/img/shop (1).jpg'], ['<img srcset="/img/a-640.webp 640w,/img/a.webp 900w">', '/img/a-640.webp /img/a.webp'],
-  ['a{background:url(/img/b.webp),url("/img/c.png")}', '/img/b.webp /img/c.png'], ['<image:loc>https://seoxpert.my/img/d.webp</image:loc>', '/img/d.webp'], ['<img src="https://example.com/x.png"><img src="//example.com/y.png">', ''],
-]) if (pictureRefs(text).join(' ') !== want) fail('check-site.mjs', `pictureRefs read "${pictureRefs(text).join(' ')}" from ${text}`);
+  ['<img src="/img/Team.WEBP">', '/img/Team.WEBP'], ['<img src="/img/shop%20(1).jpg?v=2">', '/img/shop (1).jpg'], ['<img src="/img/shop (1).jpg">', '/img/shop (1).jpg'],
+  ['<img srcset="/img/a-640.webp 640w,/img/a.webp 900w">', '/img/a-640.webp /img/a.webp'], ['<img srcset="/img/a-640.webp 640w, /img/a.webp 900w">', '/img/a-640.webp /img/a.webp'],
+  ['a{background:url(/img/b.webp),url("/img/c.png")}', '/img/b.webp /img/c.png'], ['a{background:url(../img/c.webp)}', '/img/c.webp', '_astro/x.css'], ['<img src="img/e.png">', '/blog/img/e.png', 'blog/index.html'],
+  ['{"image":"https://seoxpert.my/img/f.jpg"}', '/img/f.jpg'], ['<image:loc>https://seoxpert.my/img/d.webp</image:loc>', '/img/d.webp'],
+  ['<img src="https://example.com/x.png"><img src="//example.com/y.png"><img src="data:image/svg+xml,a.svg">', ''],
+]) if (pictureRefs(text, file).join(' ') !== want) fail('check-site.mjs', `pictureRefs read "${pictureRefs(text, file).join(' ')}" from ${text}`);
 {
-  const all = fs.readdirSync(dist, { recursive: true }).map((x) => String(x).replace(/\\/g, '/')), have = new Set(all.map((x) => '/' + x)), lost = new Map();
-  for (const file of all.filter((x) => /\.(html|css)$|^sitemap.*\.xml$/.test(x))) for (const img of pictureRefs(fs.readFileSync(path.join(dist, file), 'utf8'))) if (!have.has(img)) lost.set(img, file);
+  const all = fs.readdirSync(dist, { recursive: true }).map((x) => String(x).replace(/\\/g, '/')), have = new Set(all.map((x) => '/' + x)), lost = new Map(), seen = new Set();
+  for (const file of all.filter((x) => /\.(html|css)$|^sitemap.*\.xml$/.test(x))) for (const img of pictureRefs(fs.readFileSync(path.join(dist, file), 'utf8'), file)) { seen.add(img); if (!have.has(img)) lost.set(img, file); }
+  if (seen.size < 50) fail('check-site.mjs', `the picture check found only ${seen.size} pictures`);
   for (const [img, where] of lost) fail(where, `the picture ${img} does not exist`);
 }
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)

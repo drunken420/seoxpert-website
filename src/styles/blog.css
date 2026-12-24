@@ -65,6 +65,7 @@
 @media (max-width:640px){
   .btable{background:linear-gradient(270deg,#fff 40%,rgba(255,255,255,0)) 100% 0/32px 100% no-repeat local,radial-gradient(farthest-side at 100% 50%,rgba(74,14,120,.2),rgba(74,14,120,0)) 100% 0/14px 100% no-repeat scroll,#fff}
   .btable table{font-size:15px}
+  .btable a{scroll-margin-block-end:100px} /* a link you tab to stops above the chat button (check-fluid.mjs) */
   .btable th,.btable td{padding:12px 14px}
   .btable td,.btable thead th{min-width:150px}
   .btable :is(tbody th,td:first-child,thead th:first-child){position:sticky;left:0;z-index:1;min-width:0;width:104px;max-width:118px;white-space:normal;box-shadow:inset -1px 0 0 var(--line)}
