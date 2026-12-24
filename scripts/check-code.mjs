@@ -848,6 +848,30 @@ async function exerciseLeadTaps({ analytics, secrets }) {
   tap('#t-foot-call', { lead: 'call_click', place: 'footer' }, 'footer phone link');
   tap('#t-foot-call', { lead: 'call_click', place: 'footer' }, 'a second tap on the same phone link');
 
+  // The other mouse buttons (2026-12-25). A middle click opens the link in a new tab: the same events as a normal press,
+  // once. A right click only opens the browser's menu: nothing. A private address never reaches Google's own listener,
+  // which sits on the document and reads the full address there, whichever button it was.
+  const reached = [];
+  document.addEventListener('auxclick', (e) => reached.push(e.target.closest('a,button').id + ':' + e.button));
+  const other = (target, button, want, label) => {
+    find(target).dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button }));
+    const sent = fresh(want.lead ? 'button_click,' + want.lead : want.click ? 'button_click' : '', label);
+    if (analytics && want.lead) equal(JSON.stringify(sent[1].params), JSON.stringify({ place: sent[0].params.place }), label + ': the lead event carries only its place');
+    if (analytics && want.link !== undefined) equal(sent[0].params.link, want.link, label + ', link');
+  };
+  other('#t-head', 1, { lead: 'whatsapp_click', link: 'https://wa.me/' }, 'middle click on the header WhatsApp button');
+  other('#t-ready span', 1, { lead: 'whatsapp_click', link: 'https://wa.me/' }, 'middle click on our WhatsApp link with a ready message');
+  other('#t-foot-call', 1, { lead: 'call_click', link: 'tel:' }, 'middle click on the footer phone link');
+  other('#t-their-wa', 1, { click: true, link: 'https://wa.me/' }, "middle click on a reader's own WhatsApp link");
+  other('#t-menu', 1, { click: true, link: '/packages/' }, 'middle click on a menu link');
+  other('#t-button', 1, {}, 'middle click on a button, which opens nothing');
+  other('#t-head', 2, {}, 'right click on the header WhatsApp button');
+  other('#t-ready span', 2, {}, 'right click on our WhatsApp link with a ready message');
+  other('#t-their-wa', 2, {}, "right click on a reader's own WhatsApp link");
+  other('#t-foot-call', 2, {}, 'right click on the footer phone link');
+  if (analytics) equal(reached.join(','), 't-head:1,t-foot-call:1,t-menu:1,t-button:1,t-head:2,t-foot-call:2', 'presses that may reach Google\'s own listener');
+  tap('#t-ready span', { lead: 'whatsapp_click', place: 'plan' }, 'a normal tap after the other buttons still counts once');
+
   // Another number (what the link maker builds for a reader) is not a lead, and neither the number nor the message leaves.
   tap('#t-their-wa', { button: 'a', link: 'https://wa.me/' }, "a WhatsApp link to a reader's own number");
   tap('#t-their-call', { button: 'a', link: 'tel:' }, 'a phone link to another number');

@@ -296,22 +296,30 @@
     if (i > -1 && (ai || !/^#[\w-]*$/.test(h.slice(i)))) h = h.slice(0, i); // "#section" stays, "#code=..." does not
     return /@/.test(h) || (ai && !menus(h)) ? '' : h.slice(0, 200);
   }
-  document.addEventListener('click', function (e) {
+  // One press. "click" is the normal one. "auxclick" is any other mouse button: the middle one on a link opens it in a new
+  // tab, so it counts exactly like a normal press (2026-12-25); a right click only opens the browser's menu and counts nothing.
+  function press(e) {
     var el = e.target.closest && e.target.closest('a,button,summary,[data-track]'); if (!el || !window.gtag) return;
-    var head = el.querySelector('h3,b,strong'), words = (el.getAttribute('data-track') || el.getAttribute('aria-label') || (head ? head.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    var a = e.target.closest('a[href]'), kind = lead(a);
     // our own chat controls (Topics, Talk to a person, Back, All questions) carry the class "tp" and keep their words
     var chat = el.classList.contains('tp') ? null : el.closest('.cp-log,.cp-chips'), log = !!chat && chat.classList.contains('cp-log');
-    if (chat) words = log ? 'chat link' : 'chat question';
-    else if (/@|\d(?:[\s().+\u2010-\u2015-]*\d){6}/.test(words) ||
-      (words.includes('?') && (WA.test(el.hostname) || /^(tel|mailto):$/.test(el.protocol)))) words = '';
-    gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: address(el, log), page: location.pathname });
-    var a = e.target.closest('a[href]'), kind = lead(a); if (kind) gtag('event', kind, { place: place(a) });
-    // Google's separate outbound-click listener reads the full href when the click bubbles back to document.
-    // Keep private destinations out of it. The browser still follows the original link, including its message.
-    if (a && ((WA.test(a.hostname) && (!kind || a.search || a.hash)) || (/^(tel|mailto):$/.test(a.protocol) && (a.search || log)))) {
-      a.addEventListener('click', function (event) { event.stopPropagation(); }, { once: true });
+    if (e.type === 'click' || (e.button === 1 && a)) {
+      var head = el.querySelector('h3,b,strong'), words = (el.getAttribute('data-track') || el.getAttribute('aria-label') || (head ? head.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (chat) words = log ? 'chat link' : 'chat question';
+      else if (/@|\d(?:[\s().+\u2010-\u2015-]*\d){6}/.test(words) ||
+        (words.includes('?') && (WA.test(el.hostname) || /^(tel|mailto):$/.test(el.protocol)))) words = '';
+      gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: address(el, log), page: location.pathname });
+      if (kind) gtag('event', kind, { place: place(a) });
     }
-  }, true);
+    // Google's separate outbound-click listener reads the full href when the press bubbles back to document, for a
+    // normal press and for the other mouse buttons alike. Keep private destinations out of it, whichever button it was.
+    // The browser still follows the original link, including its message.
+    if (a && ((WA.test(a.hostname) && (!kind || a.search || a.hash)) || (/^(tel|mailto):$/.test(a.protocol) && (a.search || log)))) {
+      a.addEventListener(e.type, function (event) { event.stopPropagation(); }, { once: true });
+    }
+  }
+  document.addEventListener('click', press, true);
+  document.addEventListener('auxclick', press, true);
 })();
 
 // Anchor links (Suhen 2026-11-15): some pages grow while you scroll (demos start, pictures load), which pushed a #section
