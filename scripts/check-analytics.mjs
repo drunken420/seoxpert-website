@@ -19,6 +19,8 @@
 // How a Google Analytics request is stopped: the test browser answers it itself with an empty "204" (what Google answers)
 // and the request never leaves this PC. It is NOT aborted: when a hit fails, Google's tag sends the same hit again to its
 // spare address (www.google.com/g/collect), so every event would be seen twice and "once" could not be checked.
+// A second lock: the test browser is started unable to find Google's collecting servers or WhatsApp at all (NOWHERE
+// below), so even a request that slipped past the catcher could not arrive.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -57,9 +59,12 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
+// Names this browser may never find: where Google Analytics collects, its spare address, and WhatsApp. Google's tag file
+// (www.googletagmanager.com) is not in the list: it is only a script to download and counts nothing.
+const NOWHERE = ['*.google-analytics.com', 'analytics.google.com', '*.analytics.google.com', '*.doubleclick.net', 'www.google.com', 'wa.me', '*.whatsapp.com'].map((h) => 'MAP ' + h + ' ~NOTFOUND').join(', ');
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'sx-analytics-'));
 const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu',
-  '--disable-background-networking', '--disable-component-update', '--disable-sync', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  '--disable-background-networking', '--disable-component-update', '--disable-sync', '--host-resolver-rules=' + NOWHERE, ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const wsUrl = await new Promise((resolve, reject) => {
   let buf = ''; const t = setTimeout(() => reject(new Error('Chrome did not start')), 20000);
   proc.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); resolve(m[1]); } });
