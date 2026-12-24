@@ -21,6 +21,7 @@ import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaLd } from '../config';
 import { care, trial, fmt, px, yearly, offer, offersLd, rankLaunch, rankFirst, rankNote } from '../data/packages';
 import { pageFaq } from '../lib/faq';
+import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 const [basic, , , elite] = care.tiers;
 const short = (n: string) => n.replace('XpertRank ', '');
 const num = (t: typeof basic, re: RegExp) => t.rows.join(' ').match(re)?.[1] ?? '';
@@ -105,7 +106,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRan
     <h2 class="rv">What if another team built my website?</h2>
   </div>
   <div class="prose">
-    <p class="rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
+    <p class="rv" set:html={shop.outside} />
     <p class="rv">{trial.short}</p>
     <p class="rv">Bigger website, shop or booking system? <a href="/contact/">Get a quote</a>. Read more about our <a href="/seo-services-malaysia/">SEO services</a>, our <a href="/seo-services-malaysia/#seo-expert">SEO specialists</a>, <a href="/ai-seo-services-malaysia/">AI SEO services</a> and the weekly <a href="/seo-audit-malaysia/">SEO audit</a> in every package. Need a new website first? See our <a href="/packages/">web design and SEO packages</a>.</p>
   </div>

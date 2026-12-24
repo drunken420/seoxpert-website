@@ -16,6 +16,7 @@ import Packages from '../components/Packages.astro';
 // Link to the guide for those; never repeat its title start, H1, H2s or FAQ questions here. Every number comes from packages.ts.
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
 import { care, trial, offersLd, fmt, px, yearly, terms, rankFirst, rankNote, rankLaunch } from '../data/packages';
+import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 const [basic, , , elite] = care.tiers;
 const short = (n: string) => n.replace('XpertRank ', '');
 const num = (t: typeof basic, re: RegExp) => t.rows.join(' ').match(re)?.[1] ?? '';
@@ -28,10 +29,10 @@ const aiq = each((t) => num(t, /<b>(\d+)<\/b> AI search questions/));
 const auditMin = num(basic, /audit of up to <b>(\d+)<\/b>/), auditMax = num(elite, /audit of up to <b>(\d+)<\/b>/);
 const cmp: [string, string, string][] = [
   ['Monthly SEO work by our team', 'Yes', 'No'],
-  ['XpertInsight', 'Included with XpertRank', '<a href="https://buyserp.com">Available separately on BuySERP</a>'],
-  ['XpertForesight', 'If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment.', 'Available separately on BuySERP'],
+  ['XpertInsight', 'Included with XpertRank', shop.cmp.insight],
+  ['XpertForesight', 'If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment.', shop.cmp.foresight],
   ['Hosting with paid XpertRank', 'Yes', 'No'],
-  ['How to start', '<a href="/packages/#plan">Choose a build</a>', '<a href="https://buyserp.com">Explore the tools</a>'],
+  ['How to start', '<a href="/packages/#plan">Choose a build</a>', shop.cmp.start],
 ];
 // Yes and No answers get a tick or a cross beside the same words, so the table scans quickly (2026-12-03)
 const mark = (s: string) => (/^Yes(,|$)/.test(s) ? ' y' : /^(No$|Not included)/.test(s) ? ' n' : '');
@@ -77,7 +78,7 @@ const pf = pageFaq(['What do your website maintenance services include?', 'How m
       <tbody role="rowgroup">{cmp.map(([h, a, b]) => <tr role="row"><th scope="row" role="rowheader">{h}</th><td role="cell" class={'hot' + mark(a)}><b set:html={a} /></td><td role="cell" class={mark(b).trim() || undefined}><b set:html={b} /></td></tr>)}</tbody>
     </table>
   </div>
-  <p class="sub rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
+  <p class="sub rv" set:html={shop.outside} />
   <div class="note rv"><h3>What is not part of XpertRank</h3><p>Not included: your domain name (it stays registered in your name), hosting for a website built elsewhere, and new websites or redesigns, which are <a href="/packages/">XpertForge packages</a>. See <a href="/blog/website-maintenance-malaysia/#what-it-costs">what the monthly fee covers</a>.</p></div>
   <p class="sub rv" style="margin-top:28px">Websites we build and manage with XpertRank are published as static files, with no database and no admin login, so there is no WordPress-style plugin to keep updated. Have a WordPress website built elsewhere? Our guide explains <a href="/blog/website-maintenance-malaysia/#wordpress">what a WordPress website needs</a>.</p>
 </div></section>
