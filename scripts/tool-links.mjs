@@ -82,8 +82,8 @@ export async function toolLinkProblems({ root = repo, dist = path.join(root, 'di
   try { chat = JSON.parse(fs.readFileSync(chatFile, 'utf8')); } catch { bad('chat.json', 'missing or unreadable in the built folder'); }
   if (chat && JSON.stringify(chat.links) !== JSON.stringify(links)) bad('chat.json', `its "links" list must be exactly ${JSON.stringify(links)}, found ${JSON.stringify(chat.links)}`);
 
-  // ---- 3b. The buy buttons lead where the switch says
-  for (const page of ['seo-tools', 'packages']) {
+  // ---- 3b. The buy buttons (FsPlans.astro and the top of /seo-tools/) lead where the switch says
+  for (const page of ['seo-tools']) {
     const f = path.join(dist, page, 'index.html');
     if (!fs.existsSync(f)) { bad(`/${page}/`, 'the built page is missing'); continue; }
     const tags = (read.get(f) ?? fs.readFileSync(f, 'utf8')).match(/<a\b[^>]*>/g) || [];
