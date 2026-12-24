@@ -19,7 +19,7 @@ export const updated: Record<string, string> = {
   '/seo-packages-malaysia/': '2026-12-22',
   '/seo-services-malaysia/': '2026-12-24',
   '/web-app-development-malaysia/': '2026-12-24',
-  '/website-design/': '2026-12-21',
+  '/website-design/': '2026-12-24',
   '/website-development/': '2026-12-24',
   '/website-maintenance/': '2026-12-21',
   '/website-report-dashboard/': '2026-12-19',

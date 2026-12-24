@@ -1422,6 +1422,13 @@ for (const pg of ['privacy', 'privasi']) {
     if (!(code.includes("['push']") && code.includes("['shift']"))) fail('js/' + f, 'script does not look obfuscated (did scripts/obfuscate.mjs run?)');
   }
 }
+// 2026-12-24: the message to copy needs its own script and its line breaks (the build folds line breaks everywhere outside <pre>), and no other page should download it.
+for (const file of pages) {
+  const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');
+  const guide = name === 'blog/freelance-web-designer-or-company-malaysia/index.html', text = html.match(/<pre[^>]* id="?askm-t"?[^>]*>([\s\S]*?)<\/pre>/)?.[1], script = /<script[^>]* src="?\/js\/askcopy\.js(?:\?[^"\s>]*)?["\s>]/.test(html);
+  if (!!text !== guide || script !== guide) fail(name, 'the message to copy (#askm-t) and its script /js/askcopy.js belong on the freelancer guide, both of them, and on no other page');
+  if (text && text.split('\n').length !== 15) fail(name, `the message to copy has ${text.split('\n').length} lines, not 15: its line breaks were lost or its words changed`);
+}
 console.log(`${pages.length} page(s) checked, ${errors} problem(s), ${placeholders} placeholder(s).`);
 if (process.env.STRICT && placeholders) { console.log('STRICT: placeholders must be filled before going live.'); process.exit(1); }
 process.exit(errors ? 1 : 0);
