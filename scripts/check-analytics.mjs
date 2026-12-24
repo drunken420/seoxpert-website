@@ -15,6 +15,10 @@
 // Nothing real is sent, ever: every Google Analytics request is caught and stopped inside the test browser after its
 // event names are read; the form's and the chat's own requests are answered here; the spam check is a stand-in; the jump
 // to WhatsApp is stopped; and every other request that is not for this PC's own copy of the site is stopped too.
+//
+// How a Google Analytics request is stopped: the test browser answers it itself with an empty "204" (what Google answers)
+// and the request never leaves this PC. It is NOT aborted: when a hit fails, Google's tag sends the same hit again to its
+// spare address (www.google.com/g/collect), so every event would be seen twice and "once" could not be checked.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -103,8 +107,9 @@ async function onRequest({ requestId, request }) {
     const body = request.postData || '', names = [];
     if (u.searchParams.get('en')) names.push(u.searchParams.get('en'));
     for (const line of body.split(/\r?\n/)) { const n = new URLSearchParams(line).get('en'); if (n) names.push(n); }
-    hits.push({ names, text: request.url + '\n' + body + '\n' + plain(request.url) + '\n' + plain(body), unread: request.hasPostData && request.postData === undefined });
-    return send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+    hits.push({ names, to: u.hostname + u.pathname, text: request.url + '\n' + body + '\n' + plain(request.url) + '\n' + plain(body), unread: request.hasPostData && request.postData === undefined });
+    const from = request.headers.Origin || request.headers.origin; // answered here (see the top of this file); never sent on
+    return send('Fetch.fulfillRequest', { requestId, responseCode: 204, responseHeaders: from ? [{ name: 'access-control-allow-origin', value: from }, { name: 'access-control-allow-credentials', value: 'true' }] : [] });
   }
   if (u.hostname === 'challenges.cloudflare.com') return reply(requestId, 200, 'text/javascript', spamCheck);
   if (/(^|\.)wa\.me$/.test(u.hostname)) { jumps.push(request.url); return send('Fetch.failRequest', { requestId, errorReason: 'Aborted' }); }
@@ -246,7 +251,9 @@ try {
   if (paid.gtag !== 'undefined' || paid.layer !== 'undefined') fail(`/paid/: analytics is set up there (gtag ${paid.gtag}, dataLayer ${paid.layer})`);
   await tap('footer a[href^="https://wa.me/"]', 'WhatsApp button in the footer of /paid/');
   await sleep(1500);
-  if ((await run(`typeof window.dataLayer`)) !== 'undefined' || hits.length !== hitsBeforePaid || tagAsked !== tagBeforePaid) fail('/paid/: a tap there reached Google Analytics');
+  // The page before this one may still send its own goodbye hit (user_engagement) as it closes: that one names the old page.
+  const fromPaid = hits.slice(hitsBeforePaid).filter((h) => h.text.includes('/paid/') || h.text.includes('session_id'));
+  if ((await run(`typeof window.dataLayer`)) !== 'undefined' || fromPaid.length || tagAsked !== tagBeforePaid) fail('/paid/: a tap there reached Google Analytics');
   notes.push('/paid/: no gtag, no tag file, and a WhatsApp tap there sent nothing');
   if (/googletagmanager|gtag\(/.test(fs.readFileSync(path.join(dist, 'paid', 'index.html'), 'utf8'))) fail('/paid/: the built page contains the Google tag');
 
@@ -254,7 +261,7 @@ try {
   for (const hit of hits) if (hit.unread) fail('a Google Analytics request had a body this test could not read');
   for (const word of secrets) if (hits.some((h) => h.text.includes(word))) fail(`"${word}" (typed in this test) is inside a request to Google Analytics`);
   const sent = hits.flatMap((h) => h.names), mine = sent.filter((n) => OWN.includes(n)).length, auto = [...new Set(sent.filter((n) => !OWN.includes(n)))].sort();
-  notes.push(`${hits.length} Google Analytics request(s) caught and stopped, carrying ${mine} of our own events` + (auto.length ? ` and Google's automatic ones (${auto.join(', ')})` : '') +
+  notes.push(`${hits.length} Google Analytics request(s) caught and stopped (to ${[...new Set(hits.map((h) => h.to))].join(', ') || 'nowhere'}), carrying ${mine} of our own events` + (auto.length ? ` and Google's automatic ones (${auto.join(', ')})` : '') +
     (others.length ? `; ${others.length} other outside request(s) stopped (${[...new Set(others)].slice(0, 4).join(', ')})` : ''));
 } catch (e) {
   fail('the check stopped: ' + e.message);
