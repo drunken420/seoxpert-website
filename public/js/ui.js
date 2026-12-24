@@ -261,7 +261,15 @@
 })();
 /* Google Analytics: every link and button press is sent as a "button_click" event with its words (button), where it sits
    on the page (place), where it goes (link) and the page it was pressed on (page). Give an element data-track="name" to
-   name it yourself. Nothing is sent when analytics is not set up. */
+   name it yourself. Nothing is sent when analytics is not set up.
+   Leads (2026-12-24): a tap on a link to OUR WhatsApp number also sends "whatsapp_click" and a tap on a link to OUR phone
+   number also sends "call_click", once per tap. Our dashboard counts these two names as leads. Our numbers are read from
+   the page (<body data-wa data-tel>, from src/config.ts), and these two events carry only the place.
+   Nothing a visitor typed may leave with an event (2026-12-24, when the events first really reached Google):
+   - "link" never has the part after "?". Phone, WhatsApp and email links send only their kind (tel:, https://wa.me/, mailto:).
+   - Words that hold an email address or a phone number are not sent; the tag name goes instead.
+   - Chat answers and question chips are written by the AI or come from what the visitor asked, so their words are replaced
+     by a fixed name, and a chat answer's address is sent only when our own menus link to that same page. */
 (function () {
   function place(el) {
     var s = el.closest('header,footer,nav,.chatpanel,section[id],section[class],aside,form'); if (!s) return 'page';
@@ -269,11 +277,34 @@
     if (s.tagName === 'NAV' && s.closest('.mmenu')) return 'phone_menu'; if (s.tagName === 'NAV') return s.getAttribute('aria-label') || 'nav';
     return s.id || (s.className.split(' ').filter(function (c) { return c && c !== 'band' && c !== 'solid' && c !== 'tint' && c !== 'rv'; })[0]) || 'section';
   }
+  var WA = /^wa\.me\.?$/;
+  function digits(t) { return (t || '').replace(/\D/g, ''); }
+  // A lead is a link to our own number. The browser's reading of the link (protocol, hostname, pathname) is used, so
+  // capitals, spaces or a ready message in the address do not matter.
+  function lead(a) {
+    var own = document.body.dataset; if (!a) return '';
+    if (a.protocol === 'tel:') return own.tel && digits(a.pathname) === digits(own.tel) ? 'call_click' : '';
+    return WA.test(a.hostname) && own.wa && digits(a.pathname) === digits(own.wa) ? 'whatsapp_click' : '';
+  }
+  function menus(path) { return [].some.call(document.querySelectorAll('header a[href],footer a[href]'), function (x) { return x.getAttribute('href') === path; }); }
+  // Where a press goes, without anything a visitor could have typed. ai: the link sits in a chat answer.
+  function address(el, ai) {
+    var h = el.getAttribute('href') || '', p = el.protocol; if (!h) return '';
+    if (p && p !== location.protocol && !/^https?:$/.test(p)) return p; // tel:, mailto: and the like: never the number or address
+    if (WA.test(el.hostname)) return 'https://wa.me/';
+    h = h.split('?')[0]; var i = h.indexOf('#');
+    if (i > -1 && (ai || !/^#[\w-]*$/.test(h.slice(i)))) h = h.slice(0, i); // "#section" stays, "#code=..." does not
+    return /@/.test(h) || (ai && !menus(h)) ? '' : h.slice(0, 200);
+  }
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('a,button,summary,[data-track]'); if (!el || !window.gtag) return;
     var head = el.querySelector('h3,b,strong'), words = (el.getAttribute('data-track') || el.getAttribute('aria-label') || (head ? head.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-    var href = el.getAttribute('href') || '';
-    gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: href.slice(0, 200), page: location.pathname });
+    // our own chat controls (Topics, Talk to a person, Back, All questions) carry the class "tp" and keep their words
+    var chat = el.classList.contains('tp') ? null : el.closest('.cp-log,.cp-chips'), log = !!chat && chat.classList.contains('cp-log');
+    if (chat) words = log ? 'chat link' : 'chat question';
+    else if (/@|\d(?:[\s().+\u2010-\u2015-]*\d){6}/.test(words)) words = '';
+    gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: address(el, log), page: location.pathname });
+    var a = e.target.closest('a[href]'), kind = lead(a); if (kind) gtag('event', kind, { place: place(a) });
   }, true);
 })();
 

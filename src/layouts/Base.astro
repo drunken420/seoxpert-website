@@ -116,7 +116,9 @@ const ld = {
 {/* The Checkout Session ID in /paid/'s URL grants access to the transaction details. */}
 {site.ga4 && path !== '/paid/' && <script is:inline define:vars={{ ga: site.ga4 }}>
 // Google Analytics, fetched only after the page has shown, so it never slows the first view.
-window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); var gtm = ga.indexOf('GTM-') === 0; if (gtm) dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); else gtag('config', ga);
+// Astro wraps this script in a function of its own (define:vars), so gtag is put on window by hand. ui.js and contact.js
+// send their events through window.gtag; without this line it did not exist and none of them reached Google (2026-12-24).
+window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag; gtag('js', new Date()); var gtm = ga.indexOf('GTM-') === 0; if (gtm) dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); else gtag('config', ga);
 (function () { var go = function () { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/' + (gtm ? 'gtm.js' : 'gtag/js') + '?id=' + ga; document.head.appendChild(s); };
   if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', function () { setTimeout(go, 1500); }); })();
 </script>}
@@ -135,7 +137,8 @@ window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(argu
 <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
 <slot name="head" />
 </head>
-<body>
+<body data-wa={site.whatsapp || undefined} data-tel={site.phone.tel}>
+{/* data-wa and data-tel are our own WhatsApp and phone number, for ui.js: only a tap on a link to these counts as a lead. */}
 <Fragment set:html="<!--email_off-->" />
 <a class="skip" href="#main" lang={en}>Skip to content</a>
 <header class="site-head band" lang={en}><i class="prog" aria-hidden="true"></i><div class="wrap"><a class="brand" href="/" aria-label="SEOXpert home" set:html={logo}></a>
