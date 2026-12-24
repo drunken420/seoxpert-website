@@ -442,19 +442,24 @@ for (const p of pages) {
     if (!shown || shown !== sent) fail(page, `the sitemap picture (${sent}) must be the guide's own picture (${shown})`);
   }
 }
-// 2026-12-24: a guide's picture got a new name before it was drawn, and every check still passed. Every picture a page or the sitemap names must exist.
-{
-  const lost = new Map();
-  for (const file of [...pages, ...fs.readdirSync(dist).filter((x) => /^sitemap.*\.xml$/.test(x)).map((x) => path.join(dist, x))])
-    for (const m of fs.readFileSync(file, 'utf8').matchAll(/(?:https:\/\/seoxpert\.my|["'\s=(,])(\/(?:img|work)\/[^"'\s<>?#),]+\.(?:webp|jpe?g|png|svg|avif))/g))
-      if (!fs.existsSync(path.join(dist, m[1]))) lost.set(m[1], path.relative(dist, file).replace(/\\/g, '/'));
-  for (const [img, where] of lost) fail(where, `the picture ${img} does not exist`);
-}
 // 2026-12-23: the WhatsApp link maker needs its own script, and no other page should download it.
 for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');
   const guide = name === 'blog/whatsapp-link-malaysia/index.html', maker = /<div[^>]* id="?wam"?[\s>]/.test(html), script = /<script[^>]* src="?\/js\/walink\.js(?:\?[^"\s>]*)?["\s>]/.test(html);
   if (maker !== guide || script !== guide) fail(name, 'the link maker (#wam) and its script /js/walink.js belong on the WhatsApp link guide, both of them, and on no other page');
+}
+// 2026-12-24: a guide's picture got a new name before it was drawn, and every check still passed. Every picture of ours that a page, a style file
+// or the sitemap names must exist, spelled exactly the same (Cloudflare minds capitals, Windows does not). GPT review of #103: any folder, any capitals, brackets too.
+const pictureRefs = (text) => [...text.matchAll(/(?:https:\/\/seoxpert\.my|(?<=["'\s=(,>;]))(\/(?!\/)[^"'\s<>?#,]*?\.(?:webp|jpe?g|png|svg|avif|gif|ico))(?=["'\s<>?#,)\\&]|$)/gi)].map((m) => { try { return decodeURIComponent(m[1]); } catch { return m[1]; } });
+for (const [text, want] of [
+  ['<meta property=og:image content=https://seoxpert.my/og.png>', '/og.png'], ['<img src="/logo.svg" alt="">', '/logo.svg'], ['<link rel=apple-touch-icon href=/apple-touch-icon.png>', '/apple-touch-icon.png'],
+  ['<img src="/img/Team.WEBP">', '/img/Team.WEBP'], ['<img src="/img/shop%20(1).jpg?v=2">', '/img/shop (1).jpg'], ['<img srcset="/img/a-640.webp 640w,/img/a.webp 900w">', '/img/a-640.webp /img/a.webp'],
+  ['a{background:url(/img/b.webp),url("/img/c.png")}', '/img/b.webp /img/c.png'], ['<image:loc>https://seoxpert.my/img/d.webp</image:loc>', '/img/d.webp'], ['<img src="https://example.com/x.png"><img src="//example.com/y.png">', ''],
+]) if (pictureRefs(text).join(' ') !== want) fail('check-site.mjs', `pictureRefs read "${pictureRefs(text).join(' ')}" from ${text}`);
+{
+  const all = fs.readdirSync(dist, { recursive: true }).map((x) => String(x).replace(/\\/g, '/')), have = new Set(all.map((x) => '/' + x)), lost = new Map();
+  for (const file of all.filter((x) => /\.(html|css)$|^sitemap.*\.xml$/.test(x))) for (const img of pictureRefs(fs.readFileSync(path.join(dist, file), 'utf8'))) if (!have.has(img)) lost.set(img, file);
+  for (const [img, where] of lost) fail(where, `the picture ${img} does not exist`);
 }
 // llms.txt and chat.json also feed the AI chat (functions/api/chat.js)
 for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'llms.txt', 'chat.json']) if (!fs.existsSync(path.join(dist, f))) fail(f, 'missing');
