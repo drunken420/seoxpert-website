@@ -4,7 +4,8 @@
 // beside it, the chat rules, the chat link rule and the AI ranking file point to our own sign-up pages.
 //   buyserpOn = false : our own sign-up pages.
 //   buyserpOn = true  : BuySERP again, in the exact wording of 10 Dec 2026, when Suhen restarts it.
-// To switch back: change the one word below, run `npm test`, then go live. Nothing else needs an edit.
+// To switch back, set the flag to true. Set the affected dates in src/data/updated.ts and the guide in src/data/blog.ts
+// to the go-live day, then run the tests and follow the usual review and release process.
 //
 // Who reads this file: FsPlans, Packages and Suite, the pages, faq-more.ts, blog.ts, the home page (the {{tools:outside}}
 // marker in home-lower.html, filled by fillTools below), src/lib/chat-ai.js (chat rules and facts), src/pages/llms.txt.ts

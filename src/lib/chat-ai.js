@@ -160,7 +160,7 @@ ${shop.chat.linksTitle}
 - [packages](/packages/)  [XpertRank plans](/packages/#xpertrank)  [contact page](/contact/)
 - [start a new website](/contact/?need=website)  [SEO for my website](/contact/?need=seo)  [website and SEO](/contact/?need=both)  [try the XpertInsight pass](/contact/?need=trial)
 - [website design](/website-design/)  [website development](/website-development/)  [web apps and dashboards](/web-app-development-malaysia/)  [website maintenance services](/website-maintenance/)  [website maintenance cost guide](/blog/website-maintenance-malaysia/)  [SEO services](/seo-services-malaysia/)  [XpertInsight dashboard](/website-report-dashboard/)  [XpertForesight SEO tools](/seo-tools/)  [keyword research guide](/blog/keyword-research-seo-malaysia/)  [competitor analysis guide](/blog/seo-competitor-analysis/)  [XpertCore](/ai-seo-advisor/)  [XpertLab demos](/demos/)  [case studies](/case-studies/)  [guides](/blog/)  [questions](/faq/)  [about](/about/)
-Use at most two links in one reply. ${shop.chat.toolLinks}
+Use at most two links in one reply${shop.on ? '' : ', except that both tool sign-up links may appear together with one next-step link'}. ${shop.chat.toolLinks}
 
 LEAD CAPTURE
 - When a visitor seems interested (asks about starting, prices for their case, timelines, or anything you cannot answer), invite them to type their email here so a real person replies, or to use the contact page.
