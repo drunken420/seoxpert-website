@@ -442,6 +442,14 @@ for (const p of pages) {
     if (!shown || shown !== sent) fail(page, `the sitemap picture (${sent}) must be the guide's own picture (${shown})`);
   }
 }
+// 2026-12-24: a guide's picture got a new name before it was drawn, and every check still passed. Every picture a page or the sitemap names must exist.
+{
+  const lost = new Map();
+  for (const file of [...pages, ...fs.readdirSync(dist).filter((x) => /^sitemap.*\.xml$/.test(x)).map((x) => path.join(dist, x))])
+    for (const m of fs.readFileSync(file, 'utf8').matchAll(/(?:https:\/\/seoxpert\.my|["'\s=(,])(\/(?:img|work)\/[^"'\s<>?#),]+\.(?:webp|jpe?g|png|svg|avif))/g))
+      if (!fs.existsSync(path.join(dist, m[1]))) lost.set(m[1], path.relative(dist, file).replace(/\\/g, '/'));
+  for (const [img, where] of lost) fail(where, `the picture ${img} does not exist`);
+}
 // 2026-12-23: the WhatsApp link maker needs its own script, and no other page should download it.
 for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');
