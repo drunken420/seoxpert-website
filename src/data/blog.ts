@@ -187,14 +187,16 @@ export const posts: Post[] = [
 <li>You want terms made to suit you, such as evening calls or payment in stages.</li>
 <li>You or your staff can handle small updates later.</li></ul>
 <div class="btip"><b>Example</b>A tuition centre in Petaling Jaya is happy with its website. It needs one new page for holiday classes and a repair to the enquiry form. The owner has the words and photos, and a clerk who can update the fees later. She likes two websites a freelancer built. She should hire the freelancer. A team would add people this job does not need.</div>` },
-      { id: 'choose-company', h: 'When is a company the better choice?', html: `<ul class="bcheck"><li>You need several skills at once, such as writing, design, code and setting the website up for Google Search.</li>
+      { id: 'choose-company', h: 'When is a company the better choice?', html: `<p>Pick a company when most of these are true:</p>
+<ul class="bcheck"><li>You need several skills at once, such as writing, design, code and setting the website up for Google Search.</li>
 <li>The website brings in enquiries every week, so a long gap in help would cost you.</li>
 <li>You want one place to call for changes and fixes after launch.</li>
 <li>There are many pages to plan.</li>
 <li>Your office needs a formal quote, an invoice and written terms.</li></ul>
 <div class="btip"><b>Example</b>A clinic with three branches needs a page for each branch and treatment, a booking form, and someone to update the doctors’ hours after launch.</div>
 <p>If this sounds like you, use our <a href="/blog/choose-web-design-company-malaysia/#questions-to-ask">ten questions to ask</a> before you choose one.</p>` },
-      { id: 'before-you-pay', h: 'What should you check before you pay a freelancer?', html: `<ol><li><b>Live work.</b> Open two of their websites on your phone. Ask which parts they did: the design, the words or the code.</li>
+      { id: 'before-you-pay', h: 'What should you check before you pay a freelancer?', html: `<p>Check these seven things first:</p>
+<ol><li><b>Live work.</b> Open two of their websites on your phone. Ask which parts they did: the design, the words or the code.</li>
 <li><b>A written scope.</b> This is a list of what you will get: pages, words, photos, rounds of changes, dates, the price and what costs extra. One page is enough.</li>
 <li><b>Payment in stages.</b> Tie each payment to something you can see, as in the example below.</li>
 <li><b>Your website address.</b> Have the <a href="/blog/register-domain-name-malaysia/">domain name in your own name</a>, and keep the login.</li>
