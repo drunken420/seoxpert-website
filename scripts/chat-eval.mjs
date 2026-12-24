@@ -27,7 +27,7 @@ const CASES = [
     must: [has('Business'), has(rm(T.business.rm)), has('Plus'), has(rm(T.plus.rm))], not: [] },
   { name: '50 keywords new site', ask: ['I want 50 keywords and a new site'], must: [has('Growth'), has('Elite'), has(rm(T.elite.rm))], not: [] },
   { name: 'own website SEO', ask: ['I already have a WordPress website. How much for SEO with 20 keywords?'],
-    must: [/rebuild|XpertForge/i, shop.on ? /BuySERP/i : /XpertInsight|XpertForesight/i], not: [/money[- ]back promise (covers|applies to) (you|your)/i, /free (high speed )?(cloud )?hosting (is )?included/i] },
+    must: [/rebuild|XpertForge/i, ...(shop.on ? [/BuySERP/i] : shop.links.map(has))], not: [/money[- ]back promise (covers|applies to) (you|your)/i, /free (high speed )?(cloud )?hosting (is )?included/i] },
   { name: 'own website money back', ask: ['My site was made by another agency. Do I get the money-back promise?'],
     must: [/\b(no|not|only)\b/i], not: [/yes, you (get|do)/i] },
   { name: 'promise terms', ask: ['Do you guarantee page 1?'], must: [/top 50/i], not: [/(?<!(not|cannot|can't|can not) )guarantee (you )?page (1|one)/i, /top 100/i] },

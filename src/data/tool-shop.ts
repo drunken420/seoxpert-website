@@ -18,7 +18,7 @@ import { foresight } from './packages.ts';
 
 export const buyserpOn: boolean = false;
 
-const BUYSERP = 'https://buyserp.com';
+export const BUYSERP = 'https://buyserp.com';
 /** XpertInsight on its own: sign-up and checkout. The short address (Suhen 2026-12-15), never the /join/insight/ path. */
 export const insightJoin = 'https://insight.seoxpert.my/join';
 /** XpertForesight sign-up and checkout: the one in packages.ts. */

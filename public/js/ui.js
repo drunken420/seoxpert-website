@@ -76,15 +76,14 @@
   function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
   function plain(html) { var d = document.createElement('div'); d.innerHTML = html; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   // The AI writes a little Markdown: **bold**, [links](/path/), short lists. Everything else is shown as plain text,
-  // and links may only point at this website or an email address.
+  // and links may only point at this website, an email address or an approved tool page.
   function md(t) {
     var h = esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (all, txt, url) {
-      url = url.replace(/^https?:\/\/(www\.)?seoxpert\.my/, '') || '/';
-      // only our own pages or an email address, and never a quote, bracket or backslash inside the address (2026-11-17)
-      // One exception: an outside address that is, letter for letter, in the "links" list of /chat.json (the standalone tool
-      // links from src/data/tool-shop.ts). Never "starts with": a longer or changed address, or no list, stays plain text.
+      // Compare the whole outside address with /chat.json before shortening any local link.
       var ok = data && Array.isArray(data.links) ? data.links : [], i = ok.length;
       while (i--) if (ok[i] === url && /^https:\/\/[^\s"'<>\\]+$/.test(url)) return '<a href="' + url + '">' + txt + '</a>';
+      // Only our own pages or an email address, and never a quote, bracket or backslash inside the address.
+      url = url.replace(/^https?:\/\/(www\.)?seoxpert\.my(?=\/|$)/, '') || '/';
       return /^(\/(?![\/\\])|mailto:)[^"'<>\\]*$/.test(url) ? '<a href="' + url + '">' + txt + '</a>' : txt;
     });
     var out = [], list = false;
