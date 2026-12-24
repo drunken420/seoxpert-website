@@ -82,9 +82,9 @@
       // Compare the whole outside address with /chat.json before shortening any local link.
       var ok = data && Array.isArray(data.links) ? data.links : [], i = ok.length;
       while (i--) if (ok[i] === url && /^https:\/\/[^\s"'<>\\]+$/.test(url)) return '<a href="' + url + '">' + txt + '</a>';
-      // Only our own pages or an email address, and never a quote, bracket or backslash inside the address.
+      // Reject double slashes, quotes, backslashes and brackets (esc already encoded < and >).
       url = url.replace(/^https?:\/\/(www\.)?seoxpert\.my(?=\/|$)/, '') || '/';
-      return /^(\/(?![\/\\])|mailto:)[^"'<>\\]*$/.test(url) ? '<a href="' + url + '">' + txt + '</a>' : txt;
+      return /^(?!.*(?:\/\/|&(?:lt|gt);))(\/|mailto:)[^"'<>\\]*$/.test(url) ? '<a href="' + url + '">' + txt + '</a>' : txt;
     });
     var out = [], list = false;
     h.split(/\n/).forEach(function (l) {

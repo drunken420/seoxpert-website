@@ -1,11 +1,11 @@
 // Tool buy links check (2026-12-24). The buy buttons for XpertInsight and XpertForesight once led to a website that did
 // not answer. Where they lead is now ONE switch, `buyserpOn` in src/data/tool-shop.ts, and this check follows it:
-//   1. Switch off: no built file (pages, llms.txt, chat.json, scripts) and no chat rule may say BuySERP at all.
+//   1. Switch off: check built text, chat rules and public/js before obfuscation (ignore source comments).
 //   2. Both positions: the BuySERP address is typed in the switch file only, never on a page, in a script or in a function.
 //   3. Both positions: the buy buttons, chat.json and the chat rules hold exactly the links of the switch, and the chat
 //      script (the real md() from public/js/ui.js, run here) shows an outside link only when it is, letter for letter,
 //      one of those links. A longer or changed address, another website, or no list stays plain text.
-//   4. Both positions: every XpertInsight sign-up link in the built pages, llms.txt and chat.json is the one short address.
+//   4. Both positions: only canonical sign-up links in built pages, llms.txt and chat.json. XpertForesight allows #plans and #trial.
 // Run it alone after a build:  node scripts/tool-links.mjs            (this repo and its dist folder)
 //                              node scripts/tool-links.mjs <repo folder> <built folder>
 // `npm test` runs it too: scripts/check-site.mjs calls toolLinkProblems().
@@ -14,6 +14,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BUYSERP } from '../src/data/tool-shop.ts';
+import { foresight } from '../src/data/packages.ts';
+import { parseSync } from 'rolldown/utils';
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SWITCH = 'src/data/tool-shop.ts';
@@ -72,7 +74,16 @@ export async function toolLinkProblems({ root = repo, dist = path.join(root, 'di
   for (const dir of ['src', 'functions', 'public/js', 'scripts']) {
     for (const f of walk(path.join(root, dir))) {
       if (!TEXT.test(f) || rel(f, root) === SWITCH) continue;
-      const n = count(fs.readFileSync(f, 'utf8'), /buyserp\.com/gi);
+      const source = fs.readFileSync(f, 'utf8');
+      const n = count(source, /buyserp\.com/gi);
+      if (!on && dir === 'public/js' && /buyserp/i.test(source)) {
+        const { comments } = parseSync(f, source);
+        for (const { index } of source.matchAll(/buyserp/gi)) {
+          if (comments.some(({ start, end }) => start <= index && index < end)) continue;
+          bad(rel(f, root), 'says BuySERP outside a comment while the switch is off');
+          break;
+        }
+      }
       if (n) bad(rel(f, root), `types the ${new URL(BUYSERP).hostname} address ${n} time(s): read it from ${SWITCH} instead`);
     }
   }
@@ -130,17 +141,31 @@ export async function toolLinkProblems({ root = repo, dist = path.join(root, 'di
       want('https://seoxpert.my/packages/', list, link('/packages/'), 'our own page must stay a link');
       want('mailto:example@seoxpert.my', list, link('mailto:example@seoxpert.my'), 'an email link must stay a link');
       want('/packages/', null, link('/packages/'), 'our own page must stay a link without chat.json');
+      for (const prefix of ['/packages', 'mailto:example@seoxpert.my']) {
+        for (const mark of ['"', "'", '<', '>', '\\', '//']) {
+          want(prefix + mark + 'extra', list, text, 'invalid character or double slash in a local or email link');
+        }
+      }
+      want('mailto://example@seoxpert.my', list, text, 'an email link must not start with two slashes');
     }
   }
 
-  // ---- 4. One XpertInsight sign-up address (pages, llms.txt, chat.json; scripts are not covered here)
+  // ---- 4. Canonical sign-up addresses (pages, llms.txt, chat.json; scripts are not covered here)
   const short = insightJoin.replace(/^https:\/\//, '');
+  const fsLinks = [foresight.join, foresight.join + '#plans', foresight.join + '#trial'];
   for (const f of [...pages, path.join(dist, 'llms.txt'), chatFile]) {
     const text = read.get(f);
     if (!text) continue;
     for (const m of text.matchAll(/(https?:\/\/)?insight\.seoxpert\.my\/join[^\s"'<>()\\]*/g)) {
       const found = m[0].replace(/[.,;:!?]+$/, '');
       if (found !== insightJoin && found !== short) bad(rel(f, dist), `XpertInsight sign-up link ${found} must be exactly ${insightJoin}`);
+    }
+    // Legal pages print the bare host and path as the link label. Keep punctuation inside quoted URLs.
+    const plain = f === chatFile ? text.replace(/\\"/g, '"') : text;
+    for (const m of plain.matchAll(/(["']?)(?:https?:)?(?:\/\/)?foresight\.seoxpert\.my\/join[^\s"'<>]*/gi)) {
+      const found = m[1] ? m[0].slice(1) : m[0].replace(/[).,;:!]+$/, '');
+      if (plain[m.index - 1] === '>' && found === foresight.join.slice('https://'.length)) continue;
+      if (!fsLinks.includes(found)) bad(rel(f, dist), `XpertForesight sign-up link ${found} must be ${foresight.join} with no fragment, #plans or #trial`);
     }
   }
   return problems;
