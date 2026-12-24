@@ -52,6 +52,8 @@
 .bbody code{font:500 .86em/1.5 var(--f-m);overflow-wrap:anywhere;word-break:break-all;background:var(--bg);border-radius:6px;padding:2px 6px}.bbody ol li::marker{font-weight:600}
 .btip{border-left:4px solid var(--acc);background:#f7f2fc;border-radius:0 16px 16px 0;padding:16px 20px;margin:0 0 20px;color:var(--ink);font-size:17px}
 .btip code{display:inline-block;max-width:100%;background:#fff;word-break:normal}/* a short address in an example moves to the next line whole (2026-12-23) */
+/* four short columns fit a small tablet without a swipe; under 541px the table slides and its hint shows (2026-12-24) */
+@media (min-width:541px) and (max-width:640px){.btable.four table,.btable.four :is(td,thead th){min-width:0}}
 .btable.fit code{word-break:normal;overflow-wrap:normal}/* a page address in a table breaks at its hyphen, never inside a word (2026-12-24) */
 .btip>b:first-child{display:block;font:600 12.5px/1 var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
 .bbody ul.bcheck{list-style:none;padding-left:0}.bcheck li{position:relative;padding-left:32px}
@@ -85,6 +87,10 @@
 .bfaq summary::-webkit-details-marker{display:none}.bfaq summary::after{content:"+";position:absolute;right:0;top:12px;font-size:24px;color:var(--acc);transition:rotate .2s}
 .bfaq details[open] summary::after{rotate:45deg}.bfaq details p{margin:0 0 16px}
 .baside{position:sticky;top:calc(var(--head-h,70px) + 24px);display:grid;gap:14px}
+/* On a low screen the contents list scrolls inside its box, so the button under it always shows, also when you tab to it (2026-12-24, check-fluid.mjs) */
+@media (min-width:981px){.baside{display:flex;flex-direction:column;max-height:calc(100vh - var(--head-h,70px) - 48px)}.baside>*{flex:none}.baside .toc{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}}
+.baside a{scroll-margin:calc(var(--head-h,70px) + 30px) 0 24px}
+@media (min-width:981px) and (max-height:520px){.baside{position:static;max-height:none}}
 .bbox{border:1px solid var(--line);border-radius:20px;padding:20px;background:#fbf8ff;display:grid;gap:10px}
 .bbox>b{font:600 13px/1 var(--f-m);color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
 .bbox ol.nonum{list-style:none;padding-left:0}.bbox ol{margin:0;padding-left:20px;display:grid;gap:9px;font-size:15.5px}.bbox ol a{color:var(--soft);text-decoration:none}.bbox ol a:hover{color:var(--acc)}
