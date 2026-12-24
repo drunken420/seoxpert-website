@@ -1447,12 +1447,14 @@ ${careTable}
     related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-21',
+    // Timings come only from Google's own help pages, read on 24 Dec 2026. Google removed its "four months to a year" line in 2026: never quote it as current.
+    // The 30 days is about a new profile showing consistently, never about its position.
+    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
-    description: 'Local SEO in Malaysia, step by step: say where you work, complete your Google Business Profile, keep your details the same, earn real reviews and make contact easy.',
+    description: 'Local SEO in Malaysia in six steps: what you can do for free, what Google says about timing, and when it makes sense to hire someone.',
     card: 'A step by step guide to help people near you find your business on Google and Google Maps.',
-    short: 'Local SEO is the work of helping people near you find your business when they search with a place in mind, such as a service in Kuala Lumpur, Selangor or Petaling Jaya, or simply "near me". It comes down to six steps: say clearly where you work, complete your Google Business Profile, keep your details the same everywhere, earn real reviews, give each service something useful to say, and make it easy to get in touch.',
+    short: 'Local SEO is the work of helping people near you find your business when they search with a place in mind, such as a service in Kuala Lumpur, Selangor or Petaling Jaya, or simply "near me". It comes down to six steps: say clearly where you work, complete your Google Business Profile, keep your details the same everywhere, earn real reviews, give each service something useful to say, and make it easy to get in touch. A small local business can probably do much of this itself. There is no fixed time for it to work, so think in months, not days.',
     sections: [
       { id: 'what-is-local-seo', h: 'What local SEO means, and who needs it', html: `<p>Some searches are about a topic, like "how to clean an air conditioner". Others are about a place: "aircon service Petaling Jaya", "tuition centre near me", "dentist open now". For the second kind, Google shows results in two places: a map with a short list of businesses, and the normal list of websites below it. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the place words your customers search with.</p>
 <p>Local SEO is the work that helps your business appear in both. It matters most if customers come to you, or you go to them:</p>
@@ -1462,7 +1464,7 @@ ${careTable}
 <h3>Relevance</h3><p>How well your business matches what was searched. If someone searches "wedding cake" and your profile and website only say "bakery", Google has less to go on. Describe what you actually offer, in the words customers use.</p>
 <h3>Distance</h3><p>How far your business is from the person searching, or from the place they named. You cannot change where you are, but you can say clearly which areas you cover.</p>
 <h3>Prominence</h3><p>How well known and trusted your business looks. Reviews, mentions on other websites and a website with real, useful content all add to it.</p>
-<div class="btip"><b>Good to know</b>Nobody can pay Google to rank higher in the free local results. Anyone who sells a guaranteed spot on the map is selling something they do not control.</div>` },
+<div class="btip"><b>Good to know</b>Nobody can pay Google to rank higher in the free local results.</div>` },
       { id: 'say-where-you-work', h: '1. Say clearly where you work', html: `<p>Google cannot guess your area, and neither can a customer who lands on your website. Write it in plain words, in the places people look:</p>
 <ul><li><b>Your home page.</b> One clear sentence near the top: what you do and where.</li>
 <li><b>Each service page.</b> Mention the areas that service covers, naturally, once or twice.</li>
@@ -1482,7 +1484,7 @@ ${careTable}
 <li><b>Phone number and website,</b> the same as on your website.</li>
 <li><b>Services or products,</b> listed one by one with short descriptions.</li>
 <li><b>Real photos</b> of your work, your team and your premises. Customers trust real pictures far more than stock images.</li>
-<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>Google Business Profile setup comes with the <a href="/packages/">Starter, Business and Growth packages</a>. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
+<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>The <a href="/packages/">Starter, Business and Growth packages</a> include help setting up your Google Business Profile, if your business qualifies. Not sure about the rest? See <a href="#diy-or-hire">what to do yourself and when to hire someone</a>.</p>` },
       { id: 'same-details-everywhere', h: '3. Keep your details the same everywhere', html: `<p>Your business name, address and phone number appear in many places: your website, your Google profile, your Facebook page, map apps, directories and old listings you may have forgotten about. When they disagree, both customers and search engines become less sure which one is right.</p>
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
@@ -1503,10 +1505,37 @@ ${careTable}
       { id: 'make-contact-easy', h: '6. Make it easy to get in touch', html: `<p>A local search usually ends with a call, a message or directions. Every extra step between a search and a conversation loses customers.</p>
 <ul class="bcheck"><li>A phone number people can tap to call on a phone</li><li>A WhatsApp button, since that is how many people prefer to reach a business</li><li>A short contact form for people who would rather write</li><li>Your opening hours, near the contact details</li><li>A website that loads quickly on mobile data</li></ul>
 <p>Starter, Business and Growth include a WhatsApp button and a contact page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'how-long', h: 'How long does local SEO take?', html: `<p>There is no fixed time. On help pages we checked on 24 December 2026, Google gives times for single steps, not for local SEO as a whole. They range from minutes for most changes to your profile to several months for some changes to a website.</p>
+<div class="btable" tabindex="0" role="region" aria-label="The six local SEO steps: who can do them, cost and timing"><table><thead><tr><th scope="col">Step</th><th scope="col">What you do</th><th scope="col">Who can do it</th><th scope="col">Cost in money</th><th scope="col">When you may notice something</th></tr></thead><tbody>
+<tr><th scope="row">1. Your area</th><td>Write where you work on your home, service and contact pages</td><td>You, or whoever looks after your website</td><td>Google charges nothing. Your web person may charge</td><td>A few hours to several months, <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's range for website changes</a></td></tr>
+<tr><th scope="row">2. Google profile</th><td>Create or claim it, verify it and fill it in</td><td>You</td><td>Free</td><td><a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Verification reviews</a> take up to 5 business days, rarely longer. A new profile can take <a href="https://support.google.com/business/answer/2911778?hl=en" rel="noopener">up to 30 days to show consistently</a></td></tr>
+<tr><th scope="row">3. Same details</th><td>Correct your name, address and phone number wherever they appear</td><td>You</td><td>Free on your Google profile. Other listings set their own terms</td><td>Google usually reviews <a href="https://support.google.com/business/answer/3038311?hl=en" rel="noopener">profile changes</a> within 10 minutes, but it can take up to 30 days</td></tr>
+<tr><th scope="row">4. Reviews</th><td>Send your review link and reply to what people write</td><td>You or your staff</td><td>Free. Never pay for a review</td><td>Google's checks can hold a new review back for <a href="https://support.google.com/business/answer/10313341?hl=en" rel="noopener">a few days</a>. <a href="https://support.google.com/business/answer/3474050?hl=en" rel="noopener">Your replies</a> are usually checked within 10 minutes, but it can take up to 30 days</td></tr>
+<tr><th scope="row">5. Service pages</th><td>Write a useful page for each main service</td><td>You, a writer or an SEO company</td><td>Nothing if you write and add them yourself. Otherwise, ask for a price</td><td>The same range as step 1</td></tr>
+<tr><th scope="row">6. Easy contact</th><td>Add a tap to call number, a WhatsApp button and your hours</td><td>You, or whoever looks after your website</td><td>Google charges nothing. Your web person may charge</td><td>The buttons work as soon as they are live on your website</td></tr>
+</tbody></table></div>
+<p>A new profile can take up to 30 days to appear consistently. That does not tell you how high it will show, which still depends on <a href="#how-google-picks">relevance, distance and prominence</a>.</p>
+<p>For website changes, Google suggests waiting a few weeks before you judge them. It also says some changes make no noticeable difference. If that happens, improve the page and try again.</p>` },
+      { id: 'diy-or-hire', h: 'Do it yourself or hire someone?', html: `<p>Google says that if you run a small local business, you can <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">probably do much of the work yourself</a>. Start by <a href="/blog/google-business-profile-malaysia/">setting up your Google Business Profile</a>, because it is free and nobody knows your business better than you do.</p>
+<h3>Do it yourself if</h3><ul><li>You can set aside time to ask for reviews, reply to them and keep your hours and photos current.</li>
+<li>You are happy to write about your own services.</li>
+<li>You can change the words on your website, or someone already does that for you.</li></ul>
+<h3>Hire someone if</h3><ul><li>You do not have the time.</li>
+<li>Your website needs technical fixes, keyword research or more writing than you can do yourself.</li>
+<li>You are planning a new website or a redesign. Google calls that a great time to hire and says that, for a redesign, the earlier the better.</li></ul>
+<h3>Before you pay anyone</h3>
+<ul class="bcheck"><li>Ask what they will change and why, and ask to see every change.</li>
+<li>Ask what results they expect, by when, and how they will measure them. Expect an estimate, not a guarantee.</li>
+<li>Get <a href="https://support.google.com/business/answer/7163406?hl=en" rel="noopener">the services and their costs in writing</a>.</li>
+<li>Walk away if they guarantee first place. Google says no one can.</li></ul>
+<h3>What we do, and for whom</h3>
+<p>Our <a href="/seo-services-malaysia/">monthly SEO services in Malaysia</a>, called XpertRank, are only for websites and landing pages we build. They cost ${px(basic)} to ${px(elite)} a month${rankNote(true)}. Which plan fits depends on the size of your website, and your plan renews monthly or yearly until you cancel.</p>
+<p>XpertRank covers your website: target keywords, on-page edits, new blog posts and a weekly technical audit.</p>
+<p>Have a website we did not build? We can <a href="/website-design/">rebuild it with XpertForge</a>, or you can use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>` },
       { id: 'is-it-working', h: 'How to tell if it is working', html: `<p>You do not need expensive tools to see whether local SEO is helping. Two free tools from Google cover most of it:</p>
 <ul><li><b>Google Business Profile performance</b> shows how many people found your profile, and how often people tapped Call, requested directions or clicked through to your website. See <a href="/blog/google-business-profile-malaysia/#performance">what the Business Profile Performance numbers mean</a>.</li>
 <li><b>Google Search Console</b> shows which searches your website appeared for and how often people clicked.</li></ul>
-<p>The simplest check of all: ask every new customer how they found you, and keep a note. Local SEO builds slowly, so look at the trend over several months rather than week to week.</p>` },
+<p>The simplest check of all: ask every new customer how they found you, and keep a note. Then compare the numbers month by month, not day by day.</p>` },
       { id: 'mistakes', h: 'Common local SEO mistakes to avoid', html: `<ul><li><b>A half finished Google profile</b> with no hours, no photos and the wrong category.</li>
 <li><b>Different phone numbers</b> on the website, Google and Facebook.</li>
 <li><b>Stuffing town names</b> into every sentence, or making copies of one page for many towns.</li>
@@ -1515,7 +1544,8 @@ ${careTable}
 <li><b>Never updating anything,</b> so holiday hours, prices and photos go out of date.</li></ul>` },
     ],
     faqs: [
-      { q: 'Is a Google Business Profile free?', a: 'Yes. Google does not charge for a Business Profile.' },
+      { q: 'If I hire someone, who should own my Google Business Profile?', a: 'You should. Add the person or company as a manager with their own Google Account, so you never share your password. <a href="https://support.google.com/business/answer/3403100?hl=en" rel="noopener">Google says</a> managers can do most jobs, but only owners can add or remove users or remove the profile.' },
+      { q: 'Can I ask Google to look at my changed page sooner?', a: 'You can ask, but it may not be quick. If you are an owner or full user of your website in Google Search Console, use its URL Inspection tool. <a href="https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl" rel="noopener">Google says</a> a visit can take from a few days to a few weeks, asking again for the same page does not speed it up, and a visit does not guarantee the page will show.' },
       { q: 'Do I need a website for local SEO?', a: 'A Google Business Profile can work alone, but a clear website gives Google and customers far more to go on: what you do, where you work and how to reach you.' },
       { q: 'Should I list every town on my website?', a: 'No. Name the places you really serve, and give each page something useful to say. A long list of towns with nothing behind it does not help.' },
       { q: 'Can I show on Google Maps without a shop address?', a: 'Yes. If you travel to your customers, you can set a service area in your Google Business Profile and hide your address.' },
@@ -1524,50 +1554,61 @@ ${careTable}
     cta: { pill: 'XpertForge', title: 'A website that says clearly where you work', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-24',
-    h1: 'Website design in Kuala Lumpur and Selangor: a checklist',
-    title: 'Website Design in Kuala Lumpur and Selangor: A Checklist',
-    description: 'Getting a website designed for a business in Kuala Lumpur, Selangor or Petaling Jaya? Use this checklist before you choose a designer and before you pay.',
-    card: 'A practical checklist for businesses in Kuala Lumpur, Selangor and Petaling Jaya before they pay for a website.',
-    short: `Before you pay for website design in Kuala Lumpur, Selangor or Petaling Jaya, check seven things: the website will say where you work, the price is clear and in ringgit, the writing is included, it works well on a phone, it is planned for Google and AI search, you know what you will own, and someone looks after it after launch. With SEOXpert a website costs from ${px(starter)}, paid once.`,
+    slug: 'website-design-kuala-lumpur-selangor', pic: 'guide-website-design-kuala-lumpur-selangor-2', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-24',
+    h1: 'Website design in Kuala Lumpur and Selangor',
+    title: 'Website Design in Kuala Lumpur and Selangor | SEOXpert',
+    description: `Website design for businesses in Kuala Lumpur, Selangor and Petaling Jaya, from ${fmt(starter)} paid once. See what you get, websites we have built and a checklist.`,
+    card: 'What a business in Kuala Lumpur, Selangor or Petaling Jaya gets from us, what it costs, websites we have built, and a checklist to use before you pay.',
+    short: `SEOXpert designs, writes and builds websites for businesses in Kuala Lumpur, Selangor and Petaling Jaya. A website costs ${px(starter)} for up to 5 pages, ${px(business)} for up to 10 or ${px(growth)} for up to 20, paid once. The writing, the keyword research and the Google and AI search setup are included, and the price is the same wherever you are.`,
     sections: [
-      { id: 'before-you-start', h: 'Before you start: decide what the website is for', html: `<p>The best websites have one main job. Decide yours before you talk to any designer, because it shapes every page:</p>
+      { id: 'what-you-get', h: 'What does a business in KL or Selangor get?', html: `<p>You get a complete website. We are a founder led <a href="/">website design company in Malaysia</a>. We plan your pages, write the words, design every page by hand and code it in house, with no outsourcing. Starter, Business and Growth all include:</p>
+<ul class="bcheck"><li><b>The writing.</b> <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts it from full keyword research, and our experts check and refine every page.</li>
+<li><b>Google and AI search setup</b> on every page, planned before the design starts.</li>
+<li><b>Light pages that load quickly on phones.</b> See what goes into our <a href="/website-development/">website development</a>.</li>
+<li><b>Easy ways to reach you:</b> a WhatsApp button, a contact page and a business email address on your domain, forwarded to your inbox.</li>
+<li><b>Google tools:</b> Search Console and Analytics set up for you, and help setting up your Google Business Profile if your business qualifies.</li>
+<li><b>Your own blog,</b> with 2, 5 or 10 posts written at launch.</li>
+<li><b>${buyer.fixes}.</b></li></ul>
+<p>Not sure how many pages you need? <a href="/contact/">Describe your business to us</a> and we will count them with you.</p>` },
+      { id: 'clear-price', h: 'Our packages are the same in KL and Selangor', html: `<p>Our website builds are called XpertForge. What changes the price is the work, not where you are:</p>${buildTable}
+<p>Pages and blog posts together, that is ${parseInt(starter.short, 10)}, ${parseInt(business.short, 10)} or ${parseInt(growth.short, 10)} pages in total. You pay once, in full, before we start, and website builds are not refunded. See our <a href="/refunds/">refund policy</a>. Only need one page for a campaign? The landing page costs ${px(landing)}, paid once. It includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
+${offerOn() ? `<p><b>These are launch prices until ${offer.endsText}.</b> After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')}, ${growth.name} ${px(growth, 'new')} and the landing page ${px(landing, 'new')}.</p>` : ''}
+<p>Your domain name (your website address) is not included. You pay for it, and it is registered in your name. We guide you to buy it, or we buy it for you and transfer it to you.</p>
+<p>See <a href="/blog/website-design-packages-malaysia/">which web design package fits</a>, or read the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.</p>` },
+      { id: 'our-work', h: 'Can you see websites we have built?', html: `<p>Yes. Open these on your own phone and judge for yourself:</p>
+<ul><li><b><a href="https://cosmolinkos.com/" rel="noopener">CosmolinkOS</a>:</b> a product website with an animated 3D home page, guides, a glossary and a waitlist.</li>
+<li><b><a href="https://xpertstocks.com/" rel="noopener">XpertStocks</a>:</b> a web app with free Bursa Malaysia stock tools, guides and a glossary, built as fast static pages.</li>
+<li><b>seoxpert.my:</b> the website you are reading now, built the same way.</li></ul>
+<p>All three are our own projects, designed and built by us. See pictures of the <a href="/website-design/#work">website design we have built</a>, or read how seoxpert.my is doing on Google in our <a href="/case-studies/">SEO case study</a>.</p>` },
+      { id: 'how-it-works', h: 'How does it work, and how long does it take?', html: `<ol><li><b>Send us a message</b> by WhatsApp, email, chat or the <a href="/contact/">contact form</a>. Tell us what your business does and what your website should help with.</li>
+<li><b>Choose your package.</b> We suggest the size that fits. Once your payment is confirmed, we email you within one working day to plan your website with you.</li>
+<li><b>Give us your details</b> in a short call or a simple form: your business information, your logo and your photos. No photos yet? We use good stock photos.</li>
+<li><b>Check your first draft.</b> We refine it in your revision rounds (${buyer.rounds}). ${buyer.revision}</li>
+<li><b>Launch.</b> Your website goes live with the Google and AI setup in place.</li></ol>
+<p>${buyer.times}, counted from the day we have your details. These are usual times, not a promise. See <a href="/packages/#after-pay">what happens after you pay</a>.</p>` },
+      { id: 'do-you-need-to-meet', h: 'Do you need to meet in person?', html: `<p>No. We are based in Malaysia and work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia. You can do everything by WhatsApp, email or chat, with a short call if you would rather talk than fill in a form.</p>` },
+      { id: 'before-you-start', h: 'What should a local business website do?', html: `<p>Give it one main job, because that shapes every page:</p>
 <ul><li><b>Calls and WhatsApp messages,</b> for services people need soon, like repairs.</li>
 <li><b>Bookings or enquiries,</b> for clinics, studios, tuition and professional services.</li>
 <li><b>Trust,</b> for businesses where customers check you out before they call, like contractors and consultants.</li>
 <li><b>Visits,</b> for shops, cafes and restaurants.</li></ul>
-<p>Then gather what you already have: your logo, real photos, a list of your services, your prices if you show them, and the questions customers ask you most. A designer who receives this on day one can do far better work.</p>` },
-      { id: 'say-where-you-work', h: '1. The website will say where you work', html: `<p>People search with a place in mind: a service in Kuala Lumpur, in Selangor or in Petaling Jaya. Your website should name the areas you serve in plain words, on the home page, the service pages and the contact page, so both customers and Google know you are a match.</p>
-<p>Ask the designer how they will show your location and service area. More on this in <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</p>` },
-      { id: 'clear-price', h: '2. The price is clear, and in ringgit', html: `<p>You should know the full price, and what it includes, before you agree to anything. Ask for it in writing. Our website builds are called XpertForge, and each one is a single price, paid once:</p>${buildTable}
-<p>Whoever you choose, ask these questions about the price:</p>
-<ul class="bcheck"><li>Is this the full price, or are there extras later?</li><li>How many pages and how many rounds of changes are included?</li><li>Is anything charged every month or every year, and is it optional?</li><li>When do I pay, and how much up front?</li></ul>
-<p>See <a href="/blog/website-design-packages-malaysia/">which web design package fits</a>, or read the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.</p>` },
-      { id: 'writing-included', h: '3. The writing is included, and written to rank', html: `<p>Many quotes leave the words to you. Writing is usually the slowest part of a new website, and it is the part that decides whether people understand you and whether search engines can find you. A beautiful design with thin words does not bring customers.</p>
-<p>Ask who writes the pages, and how. Good website writing:</p>
-<ul><li>starts each page with a short, direct answer to what the visitor wants to know,</li><li>uses the words customers actually search for, found through keyword research,</li><li>sounds like your business, not like a template.</li></ul>
-<p>Starter, Business and Growth include highly rankable content. XpertCore drafts it from full keyword research, and our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
-      { id: 'works-on-phones', h: '4. It works well on a phone', html: `<p>Many of your customers will meet your business on a phone, often on mobile data. Before you choose a designer, open some of the websites they have built on your own phone and check:</p>
-<ul class="bcheck"><li>Does it load quickly, even away from Wi-Fi?</li><li>Can you read the text without zooming in?</li><li>Are buttons big enough to tap easily?</li><li>Can you call or message the business in one or two taps?</li></ul>
-<p>Google also offers a free tool called PageSpeed Insights that tests any page and explains what slows it down. Speed is part of <a href="/website-development/">website development</a>, and it is easiest to get right when a website is built for it from the start.</p>` },
-      { id: 'planned-for-search', h: '5. It is planned for Google and AI search', html: `<p>A website nobody can find does not help your business. Ask how each page is planned: which searches it answers, what the title and headings say, and how the facts about your business are labelled for search engines and AI tools.</p>
-<p>If the answer is "we can do SEO later", be careful. Adding search after the design is finished often means rewriting pages and paying twice. We plan every page for Google and AI search before it is designed, guided by <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>.</p><p>This is how we work as a <a href="/">website design company in Malaysia</a>.</p>` },
-      { id: 'what-you-own', h: '6. You know what you will own', html: `<p>Ask these before you sign, whoever you work with:</p>
-<ul><li><b>The domain name:</b> whose name is it registered in, and who pays to renew it each year?</li>
-<li><b>Your content:</b> the words and photos made for your website.</li>
-<li><b>Accounts:</b> who has access to things like Google Search Console and Google Analytics for your website?</li></ul>
-<p>Clear answers now save a lot of trouble later, for example if you ever want to change providers.</p>` },
-      { id: 'after-launch', h: '7. Someone looks after it after launch', html: `<p>A website needs updates, backups and fixes once it is live, and it needs new content to keep growing. Ask who does this work, what it costs, and how you ask for a change.</p>
-<p>With us that is <a href="/website-maintenance/">XpertRank</a>, our optional expert SEO service, from ${px(basic)} a month${rankNote()}, with free high speed cloud hosting for websites we build. We actively check your website every few days, fix what we find and make SEO and AI search improvements when they are needed.</p>` },
-      { id: 'do-you-need-to-meet', h: 'Do you need to meet in person?', html: `<p>No. We work remotely, with businesses in Kuala Lumpur, Selangor, Petaling Jaya, across Malaysia and all around the world. Everything starts with a friendly conversation by email or chat: tell us a little about your business and what you would love your website to do, and we take it from there.</p>` },
-      { id: 'the-checklist', h: 'The whole checklist on one screen', html: `<ul class="bcheck"><li>I know the one main job of my website</li><li>The website will say clearly where I work</li><li>I have the full price in writing, in ringgit</li><li>I know what is paid once and what is paid every month</li><li>The writing is included and planned around real searches</li><li>Their websites load quickly and work well on my phone</li><li>Every page is planned for Google and AI search before design</li><li>I know who owns the domain name, the content and the accounts</li><li>I know who looks after the website after launch</li></ul>` },
+<p>Then get three local details right:</p>
+<ul><li><b>Say where you work.</b> Name the areas you really serve on your home page, service pages and contact page. You do not need a copy of the same page for every town. See our guide to <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</li>
+<li><b>Get your Google Maps details right.</b> If customers come to you, show your address; Google asks for a permanent sign there. If you only go to them, hide it and list the areas you serve. Check <a href="/blog/google-business-profile-malaysia/#qualify">whether your business qualifies</a>, then <a href="/blog/google-business-profile-malaysia/">set up a Google Business Profile</a>.</li>
+<li><b>Show your registered details.</b> A company (Sdn. Bhd. or Bhd.) or an LLP (PLT) must show its registered name and number on its website. See <a href="/blog/company-website-malaysia/#company-details">which company details to show</a>.</li></ul>` },
+      { id: 'after-launch', h: 'Who looks after your website after launch?', html: `<p>You choose. <a href="/website-maintenance/">XpertRank</a>, our expert SEO service, is optional. It costs from ${px(basic)} a month for websites we build${rankNote()}.${offerOn() ? ' With the launch offer, Starter, Business and Growth include free months of XpertRank.' : ''} We check your website every few days, fix what we find, and add on-page SEO edits and new SEO blog posts every month.</p>
+<p>${buyer.hosting} ${buyer.handover}</p>
+<p>${buyer.edits} Your content and your data are yours either way.</p>` },
+      { id: 'the-checklist', h: 'Checklist: before you pay any web designer', html: `<p>Use it with every quote you get, including ours:</p>
+<ul class="bcheck"><li>I know the one main job of my website</li><li>The website will say clearly where I work</li><li>I have the full price in writing, in ringgit, and I know when I pay</li><li>I know what is paid once and what is paid every month or year</li><li>The writing is included and planned around real searches</li><li>Their websites load quickly and work well on my phone</li><li>Every page is planned for Google and AI search before design</li><li>I know whose name the domain is registered in, and who has the content and the accounts</li><li>I know who looks after the website after launch</li></ul>
+<p>For questions to ask and warning signs to watch for, read <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a>.</p>` },
     ],
     faqs: [
       { q: 'Do you charge more for website design in Kuala Lumpur?', a: `No. With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, wherever you are. See the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.` },
-      { q: 'Do you only work with businesses in Kuala Lumpur and Selangor?', a: 'No. We work remotely, so we work with businesses across Malaysia and all around the world.' },
-      { q: 'Is the writing included?', a: 'Starter, Business and Growth include highly rankable content, written for you from keyword research and checked by our experts. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
-      { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services and the questions customers ask you most.' },
-      { q: 'How do I start?', a: 'Just send us a message. Tell us a little about your business and what you would love your website to do, and we will happily suggest the package that fits you best.' },
+      { q: 'My business has an old website. Can you rebuild it?', a: 'Yes. Send us the address and tell us what is not working. Our redesign guide shows <a href="/blog/website-redesign-malaysia/#fix-or-redesign">whether to fix or redesign your website</a>. If it needs more than a fix, we build you a new one with XpertForge.' },
+      { q: 'Do you build online shops and booking websites?', a: 'Yes. They get their own quote. We agree the plan and the dates with you before we start.' },
+      { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services, the areas you serve and the questions customers ask you most.' },
+      { q: 'How do I start?', a: 'Just <a href="/contact/">send us a message</a>. Tell us a little about your business and what you would love your website to do, and we will happily suggest the package that fits you best.' },
     ],
     cta: { pill: 'XpertForge', title: `Website design from ${px(starter)}, paid once`, href: '/packages/', label: 'See packages' },
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
@@ -1612,7 +1653,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>The <a href="/packages/#plan">plan picker</a> on the packages page adds it up for you.</p><p>See what the monthly <a href="/website-maintenance/">website maintenance and SEO service</a> includes, or see every <a href="/packages/">web design and SEO package, with prices</a>.</p>` },
       { id: 'still-not-sure', h: 'Between two sizes?', html: `<p>Think about the next year, not only launch day. If you plan to add services, or want a page for each type of job you do, the bigger size gives you room.</p>
 <p>If you are still unsure, <a href="/contact/">tell us about your business</a> and we will say honestly which size fits. If a smaller package is enough, we will tell you.</p>
-<p>We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, at the same prices. Comparing designers in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a>, and read what affects the <a href="/blog/website-design-price-malaysia/">web design price in Malaysia and Kuala Lumpur</a>.</p>` },
+<p>We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, at the same prices. See what our <a href="/blog/website-design-kuala-lumpur-selangor/">website design in Kuala Lumpur and Selangor</a> includes, and read what affects the <a href="/blog/website-design-price-malaysia/">web design price in Malaysia and Kuala Lumpur</a>.</p>` },
     ],
     faqs: [
       { q: 'What is the cheapest website design package?', a: `${landing.name} is the cheapest at ${px(landing)}, paid once. ${starter.name} is our cheapest multi-page build at ${px(starter)}.` },
@@ -1646,7 +1687,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
 <p>You can compare them on the <a href="/packages/">packages and prices</a> page, where prices show in ringgit (RM) first, with US dollars as an option.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
       { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
-<p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
+<p>Choosing a designer in KL? See our <a href="/blog/website-design-kuala-lumpur-selangor/">website design in Kuala Lumpur and Selangor</a>, with a short checklist to use before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
 <ul><li><b>Domain name.</b> Your address on the web is renewed every year with a registrar. Ask who pays, and make sure it is registered in your name.</li>
 <li><b>Hosting.</b> Where the website lives, and what it costs each month or year.</li>

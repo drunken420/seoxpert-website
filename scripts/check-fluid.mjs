@@ -649,6 +649,29 @@ try {
       }
     }
   }
+  // Links in guide tables (GPT review of #103): the header, the chat button or the fixed first column must not cover a link you tab to, forwards or backwards.
+  const tableLinks = pages.filter((page) => /class="?btable[\s\S]*?<td[^>]*>(?:(?!<\/table>)[\s\S])*?<a /.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
+  if (!tableLinks.length) throw new Error('No guide table with links found.');
+  await motion('reduce');
+  for (const [width, height] of [[360, 740], [360, 760], [360, 780], [600, 760], [640, 760], [700, 760], [768, 900], [1280, 900], [1920, 900]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
+    for (const page of tableLinks) await check(page + '?fluid=table' + width + 'x' + height, width, `(async () => {
+      await document.fonts.ready;
+      const problems = [], frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const links = [...document.querySelectorAll('.btable td a')];
+      const after = [...document.querySelectorAll('main a[href], main summary, footer a[href]')].find((x) => x.getClientRects().length && !links.includes(x) && links.at(-1).compareDocumentPosition(x) & 4);
+      if (!after) problems.push('Nothing to come back from after the tables');
+      for (const link of [...links, after, ...links.slice().reverse()]) {
+        if (link === after) { link?.focus(); await frame(); continue; }
+        link.focus(); await frame();
+        for (const r of link.getClientRects()) for (const x of [r.left + 1, r.right - 1]) {
+          const top = document.elementFromPoint(x, r.top + r.height / 2);
+          if (!link.contains(top) && top !== link.closest('td')) { problems.push('Table link "' + link.textContent + '" is covered at ${height} px high by ' + (top ? top.tagName + '.' + top.className : 'the screen edge')); break; }
+        }
+      }
+      return [...new Set(problems)];
+    })()`);
+  }
   console.log(`${pages.length} page(s) checked for fluid layout at ${widths.join('/')}px, ${errors} problem(s).`);
   process.exitCode = errors ? 1 : 0;
 } finally {

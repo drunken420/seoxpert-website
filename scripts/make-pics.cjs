@@ -14,10 +14,13 @@ for (const part of blog.split(/\r?\n  \{\r?\n/).slice(1)) {
   const h1 = part.match(/h1: '([^']+)'/)[1], tag = part.match(/tag: '([^']+)'/)[1];
   const items = [...part.split('faqs:')[0].matchAll(/ h: '([^']+)'/g)].map((m) => m[1].replace(/^\d+\.\s*/, '')).slice(0, 6);
   const file = (part.match(/ pic: '([^']+)'/) || [])[1] || 'guide-' + slug; // a redrawn picture has its own name
-  list.push({ file, kicker: tag, title: h1, items });
+  list.push({ file, by: 'guide-' + slug, kicker: tag, title: h1, items });
 }
 const only = process.argv.slice(2);
-if (only.length) { const keep = list.filter((x) => only.includes(x.file)); list.length = 0; list.push(...keep); }
+// A guide can be named by its slug (guide-<slug>) or by its picture's own name (`pic` in blog.ts). A name that matches nothing stops here.
+const wanted = (x) => only.includes(x.file) || only.includes(x.by);
+const lost = only.filter((n) => !list.some((x) => x.file === n || x.by === n)); if (lost.length) { console.error('No picture is called', lost.join(', ')); process.exit(1); }
+if (only.length) { const keep = list.filter(wanted); list.length = 0; list.push(...keep); }
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 (async () => {
   const icon = fs.readFileSync('src/fragments/icon.svg', 'utf8');
@@ -37,8 +40,7 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   .p{position:absolute;border-radius:0 100% 0 0;background:#b06cff;opacity:.8}
   </style>`;
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH }); const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-  const requested = process.argv.slice(2);
-  const selected = requested.length ? list.filter(it => requested.includes(it.file)) : list;
+  const selected = list; // already cut down to the names asked for
   for (const it of selected) {
     const few = it.items.length <= 4 && it.title.length <= 38;
     const html = css + `<body class="${few ? 'few' : ''}"><div class="top">${icon}<b>SEOXpert</b><span class="k">${esc(it.kicker)}</span></div><h1>${esc(it.title)}</h1>
