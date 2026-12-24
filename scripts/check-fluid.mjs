@@ -611,6 +611,27 @@ try {
     }
   }
 
+  // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
+  const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
+  if (!guides.length) throw new Error('No guide with a box beside it found.');
+  for (const [width, height] of [[1280, 640], [1280, 768]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    for (const page of guides) await check(page + '?fluid=aside' + width + 'x' + height, width, `(async () => {
+      await document.fonts.ready;
+      const problems = [], box = document.querySelector('.baside'), frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const links = [...box.querySelectorAll('a')], before = [...document.querySelectorAll('.bbody summary')].at(-1); // the last stop before the box
+      for (const link of [before, ...links, ...links.slice().reverse()]) {
+        link.focus({ preventScroll: true }); link.scrollIntoView({ block: link === before ? 'start' : 'nearest', behavior: 'instant' }); await frame(); // start at the end of the guide, then the least scrolling, as the Tab key does
+        if (link === before) continue;
+        const r = link.getBoundingClientRect();
+        for (const y of [r.top + 2, r.bottom - 2]) {
+          const top = document.elementFromPoint(r.left + 4, y);
+          if (!link.contains(top)) { problems.push('"' + link.textContent + '" beside the guide is not in full view at ${height} px high'); break; }
+        }
+      }
+      return [...new Set(problems)];
+    })()`);
+  }
   for (const width of widths) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     await motion('reduce');
@@ -667,27 +688,6 @@ try {
         for (const r of link.getClientRects()) for (const x of [r.left + 1, r.right - 1]) {
           const top = document.elementFromPoint(x, r.top + r.height / 2);
           if (!link.contains(top) && top !== link.closest('td')) { problems.push('Table link "' + link.textContent + '" is covered at ${height} px high by ' + (top ? top.tagName + '.' + top.className : 'the screen edge')); break; }
-        }
-      }
-      return [...new Set(problems)];
-    })()`);
-  }
-  // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
-  const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
-  if (!guides.length) throw new Error('No guide with a box beside it found.');
-  for (const [width, height] of [[1280, 640], [1280, 768]]) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-    for (const page of guides) await check(page + '?fluid=aside' + width + 'x' + height, width, `(async () => {
-      await document.fonts.ready;
-      const problems = [], box = document.querySelector('.baside'), frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const links = [...box.querySelectorAll('a')], before = [...document.querySelectorAll('.bbody summary')].at(-1); // the last stop before the box
-      for (const link of [before, ...links, ...links.slice().reverse()]) {
-        link.focus({ preventScroll: true }); link.scrollIntoView({ block: link === before ? 'start' : 'nearest', behavior: 'instant' }); await frame(); // start at the end of the guide, then the least scrolling, as the Tab key does
-        if (link === before) continue;
-        const r = link.getBoundingClientRect();
-        for (const y of [r.top + 2, r.bottom - 2]) {
-          const top = document.elementFromPoint(r.left + 4, y);
-          if (!link.contains(top)) { problems.push('"' + link.textContent + '" beside the guide is not in full view at ${height} px high'); break; }
         }
       }
       return [...new Set(problems)];
