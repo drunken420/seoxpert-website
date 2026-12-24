@@ -460,13 +460,14 @@ const pictureRefs = (text, file = 'index.html') => {
     if (url.origin !== 'https://seoxpert.my') return;
     try { found.push(decodeURIComponent(url.pathname)); } catch { found.push(url.pathname); }
   };
-  for (const m of text.matchAll(/\s(src|href|poster|srcset|imagesrcset)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+  for (const m of text.matchAll(/\s(src|href|poster|srcset|imagesrcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
     const value = m[2] ?? m[3] ?? m[4];
     if (/srcset/i.test(m[1])) for (const part of value.split(/,\s+|(?<=\s[\d.]+[wx]),/)) add(part.trim().replace(/\s+[\d.]+[wx]$/, ''));
     else add(value);
   }
   for (const m of text.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')]*))\s*\)/gi)) add(m[1] ?? m[2] ?? m[3]);
   for (const m of text.matchAll(/https:\/\/seoxpert\.my\/[^"'\s<>]*/g)) add(m[0]);
+  for (const m of text.matchAll(/(?:[:[,]\s*|\scontent\s*=\s*)(?:"(\/(?!\/)[^"<>]*)"|'(\/(?!\/)[^'<>]*)'|(?<==\s*)(\/(?!\/)[^\s>"']+))/g)) add(m[1] ?? m[2] ?? m[3]); // meta tags and structured data
   return [...new Set(found)];
 };
 for (const [text, want, file] of [
@@ -474,7 +475,8 @@ for (const [text, want, file] of [
   ['<img src="/img/Team.WEBP">', '/img/Team.WEBP'], ['<img src="/img/shop%20(1).jpg?v=2">', '/img/shop (1).jpg'], ['<img src="/img/shop (1).jpg">', '/img/shop (1).jpg'],
   ['<img srcset="/img/a-640.webp 640w,/img/a.webp 900w">', '/img/a-640.webp /img/a.webp'], ['<img srcset="/img/a-640.webp 640w, /img/a.webp 900w">', '/img/a-640.webp /img/a.webp'],
   ['a{background:url(/img/b.webp),url("/img/c.png")}', '/img/b.webp /img/c.png'], ['a{background:url(../img/c.webp)}', '/img/c.webp', '_astro/x.css'], ['<img src="img/e.png">', '/blog/img/e.png', 'blog/index.html'],
-  ['{"image":"https://seoxpert.my/img/f.jpg"}', '/img/f.jpg'], ['<image:loc>https://seoxpert.my/img/d.webp</image:loc>', '/img/d.webp'],
+  ['{"image":"https://seoxpert.my/img/f.jpg"}', '/img/f.jpg'], ['{"image":"/img/g.png"}', '/img/g.png'], ['{"image":["/img/g.png", "/img/h.png"]}', '/img/g.png /img/h.png'],
+  ['<meta property="og:image" content="/img/i.jpg">', '/img/i.jpg'], ['<meta property=og:image content=/img/i.jpg>', '/img/i.jpg'], ['<img src = "/img/j.png">', '/img/j.png'], ['<image:loc>https://seoxpert.my/img/d.webp</image:loc>', '/img/d.webp'],
   ['<img src="https://example.com/x.png"><img src="//example.com/y.png"><img src="data:image/svg+xml,a.svg">', ''],
 ]) if (pictureRefs(text, file).join(' ') !== want) fail('check-site.mjs', `pictureRefs read "${pictureRefs(text, file).join(' ')}" from ${text}`);
 {

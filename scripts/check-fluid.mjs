@@ -649,7 +649,7 @@ try {
       }
     }
   }
-  // Links in guide tables on short phones (GPT review of #103): the chat button or the fixed first column must not cover a link you tab to.
+  // Links in guide tables on short phones (GPT review of #103): the header, the chat button or the fixed first column must not cover a link you tab to, forwards or backwards.
   const tableLinks = pages.filter((page) => /class="?btable[\s\S]*?<td[^>]*>(?:(?!<\/table>)[\s\S])*?<a /.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
   if (!tableLinks.length) throw new Error('No guide table with links found.');
   await motion('reduce');
@@ -658,11 +658,12 @@ try {
     for (const page of tableLinks) await check(page + '?fluid=table' + height, 360, `(async () => {
       await document.fonts.ready;
       const problems = [], frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      for (const link of document.querySelectorAll('.btable td a')) {
+      const links = [...document.querySelectorAll('.btable td a')];
+      for (const link of [...links, ...links.slice().reverse()]) {
         link.focus(); await frame();
-        for (const r of link.getClientRects()) for (const x of [r.left + 3, r.right - 3]) {
+        for (const r of link.getClientRects()) for (const x of [r.left + 1, r.right - 1]) {
           const top = document.elementFromPoint(x, r.top + r.height / 2);
-          if (!link.contains(top)) { problems.push('Table link "' + link.textContent + '" is covered at ${height} px high by ' + (top ? top.tagName + '.' + top.className : 'the screen edge')); break; }
+          if (!link.contains(top) && top !== link.closest('td')) { problems.push('Table link "' + link.textContent + '" is covered at ${height} px high by ' + (top ? top.tagName + '.' + top.className : 'the screen edge')); break; }
         }
       }
       return [...new Set(problems)];
