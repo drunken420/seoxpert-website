@@ -61,6 +61,117 @@ const emailRow = build.all.find((x) => /email address/i.test(x)) ?? '';
 const emailLine = emailRow[0].toLowerCase() + emailRow.slice(1);
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): google ads price 170 / 23,
+  // price of google ads 210 / 22, google ads pricing 140 / 29, google ads price malaysia 50 / 18. No numbers are shown on the page.
+  // We do not run ads. The landing page package includes Google Ads ACCOUNT setup; the client makes the campaign and pays Google (Suhen, 25 Dec 2026).
+  // Every Google fact was read on Google's own pages on 25 Dec 2026. No Malaysian click price is given: no dated public source was found,
+  // so the reader gets their own figure in Keyword Planner. The Example budget uses labelled example figures only; its sums are 30 x 2 = 60,
+  // 30 x 30.4 = 912, 912 / 3 = 304, 304 / 20 = 15 (rounded down from 15.2), 15 / 5 = 3 and 912 / 3 = 304. Change one, redo all.
+  // Tax: one sentence only, from Google's own tax page (manager, 25 Dec). google-keyword-planner-malaysia owns the Keyword Planner steps: link, never repeat.
+  // Picture: art 'planner' is borrowed until this guide gets its own scene in BlogArt.astro and its own summary picture (make-pics.cjs).
+  {
+    slug: 'google-ads-price-malaysia', tag: 'Google Ads', art: 'planner', date: '2026-12-25',
+    h1: 'Google Ads Price in Malaysia: What You Pay and How to Set a Budget',
+    title: 'Google Ads Price in Malaysia: What You Pay and How to Budget',
+    description: 'Google Ads has no fixed price in Malaysia: you pay for each click. See how the daily budget and monthly limit work, the three bills to plan for and an Example budget.',
+    card: 'There is no fixed price: you pay for each click. See how the daily budget and monthly limit work, the three bills to plan for and an Example budget in ringgit.',
+    short: `Google Ads has no fixed price. You set an average daily budget and pay for each click on your ad, and Google says you will never pay more than 30.4 times that daily budget in a month. Plan for three separate bills: Google for the clicks, a person to manage the ads if you want one, and the page the clicks land on. SEOXpert does not run ads. We build the page.`,
+    sections: [
+      { id: 'what-google-ads-cost', h: 'How much do Google Ads cost in Malaysia?', html: `<p>There is no price list. Google says: "There is no single price tag for Google advertising costs because the platform does not use a flat fee or monthly subscription" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>). You choose the amount: "With Google Ads, you decide how much you spend on your campaigns" (<a href="https://business.google.com/en-all/google-ads/campaign-budget/" rel="noopener">Google Ads: budget and cost</a>).</p>
+<p>For ads on Google Search, most businesses pay by the click. In Google's words, "Cost-per-click (CPC) bidding means that you pay for each click on your ads" (<a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click</a>). Other ways to pay exist, such as paying for views of a video ad (<a href="https://support.google.com/google-ads/answer/2459326?hl=en" rel="noopener">bidding basics</a>). This guide covers clicks.</p>
+<p><b>SEOXpert does not run ads.</b> Our ${landing.name} package includes Google Ads setup, which means we set up your Google Ads account. You make the campaign yourself and you pay Google directly. What we build is the page your clicks land on.</p>` },
+      { id: 'daily-budget-monthly-limit', h: 'How do the daily budget and the monthly limit work?', html: `<p>You give each campaign an average daily budget. Google does not spend exactly that amount every day. It spends more on busy days and less on quiet ones, inside two limits. Its help page says "you will never pay more than":</p>
+<ul><li><b>On one day:</b> "Your daily spending limit (two times your average daily budget for most campaigns) on any particular day."</li>
+<li><b>In one month:</b> "Your monthly spending limit (30.4 times your average daily budget for most campaigns) in any particular month."</li></ul>
+<p>The 30.4 is the average number of days in a month (<a href="https://support.google.com/google-ads/answer/6385083?hl=en" rel="noopener">Google Ads Help: about average daily budgets</a>). The limits apply to each campaign, not to your whole account.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example of the daily and monthly limits in ringgit"><table><thead><tr><th scope="col">Example</th><th scope="col">Sum</th><th scope="col">Amount</th></tr></thead><tbody>
+<tr><th scope="row">Average daily budget you set</th><td>Your choice</td><td>RM30</td></tr>
+<tr><th scope="row">The most on any one day</th><td>RM30 x 2</td><td>RM60</td></tr>
+<tr><th scope="row">The most in a month</th><td>RM30 x 30.4</td><td>RM912</td></tr>
+</tbody></table></div>
+<p>If the ads are shown so much that the cost goes past a limit, you do not pay the extra: "Google will cover the difference" (<a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">Google Ads Help: about spending limits</a>).</p>
+<h3>Can you change it or stop?</h3>
+<p>Yes. "You can set and edit your average daily budget at any time." You can also pause a campaign, and "Pausing or removing a campaign will stop its ads from showing" (<a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: pause a campaign</a>).</p>
+<h3>When does Google charge you?</h3>
+<p>It depends on the payment setting in your account. With postpay, "After your ads run, Google Ads automatically charges your payment method", on the first day of each month or when your costs reach an amount called your payment threshold. With prepay, you pay first and the ads stop when the money is used up (<a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: payment settings</a>).</p>
+<p>Google's tax page says Google Ads sales in Malaysia are subject to a sales and services tax (SST) of 8%, for accounts with a Malaysian business address (<a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a>).</p>` },
+      { id: 'what-moves-click-price', h: 'What moves the price of a click?', html: `<p>Each search runs an auction, so the price of a click is not fixed either. Your bid is the most you are willing to pay, and Google says "you'll often be charged less - sometimes much less".</p>
+<p>Google lists six things that decide which ads show and in what order (<a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a>):</p>
+<ol><li><b>Your bid</b></li>
+<li><b>The quality of your ads and landing page</b></li>
+<li><b>The Ad Rank thresholds,</b> a minimum an ad must reach to show</li>
+<li><b>The competitiveness of an auction</b></li>
+<li><b>The context of the person's search,</b> such as their words, location, device and the time</li>
+<li><b>The expected impact from your ad assets,</b> such as a phone number or extra links</li></ol>
+<p>Two of these are in your hands every day: the words you bid on and the quality of your ad and page. Google says: "By focusing on quality, you can often pay less to win your auction compared to competitors" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>).</p>
+<h3>What you can control</h3>
+<ul class="bcheck"><li><b>The keywords you choose.</b> Competition moves the price. Google's example: "Industries with high value customers, like legal services or real estate, often see higher bids."</li>
+<li><b>How wide each keyword matches.</b> With broad match, "Ads may show on searches that are related to your keyword", so you pay for more kinds of searches (<a href="https://support.google.com/google-ads/answer/7478529?hl=en" rel="noopener">Google Ads Help: keyword matching</a>).</li>
+<li><b>The searches you block.</b> "Negative keywords let you exclude search terms from your campaigns" (<a href="https://support.google.com/google-ads/answer/2453972?hl=en" rel="noopener">Google Ads Help: negative keywords</a>).</li>
+<li><b>Where and when your ads show.</b> Google says targeting choices "(like location or audience) also play a significant role in determining final costs".</li>
+<li><b>The page the click lands on.</b> Google scores "How relevant and useful your landing page is to people who click your ad" as one of the three parts of Quality Score, with expected clickthrough rate and ad relevance (<a href="https://support.google.com/google-ads/answer/6167118?hl=en" rel="noopener">Google Ads Help: Quality Score</a>).</li></ul>
+<p>Quality Score itself is a report from 1 to 10 that helps you spot weak ads. Google says it "is not an input in the ad auction": the auction measures quality fresh each time. To make the page stronger, read our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a>.</p>` },
+      { id: 'three-bills', h: 'What are the three separate bills?', html: `<p>Owners often budget for Google and forget the other two. Advertising on Google can mean three bills, paid to three different people.</p>
+<div class="btable" tabindex="0" role="region" aria-label="The three bills of advertising on Google"><table><thead><tr><th scope="col">Bill</th><th scope="col">Who you pay</th><th scope="col">What it covers</th><th scope="col">How it is charged</th></tr></thead><tbody>
+<tr><th scope="row">1. The clicks</th><td>Google</td><td>Each click on your ad</td><td>To your card or bank, up to your monthly limit</td></tr>
+<tr><th scope="row">2. Running the ads</th><td>Yourself in time, or a freelancer or agency</td><td>Setting up campaigns, choosing keywords, checking results</td><td>Set by that person. Ask for the fee in writing</td></tr>
+<tr><th scope="row">3. The page</th><td>Whoever builds it</td><td>The page the click lands on</td><td>Usually paid once</td></tr>
+</tbody></table></div>
+<p>For bill 2, ask two questions before you sign: is the fee a fixed amount or a share of what you spend, and is Google's bill inside the quote or on top of it? We do not run ads, so we do not charge this bill.</p>
+<p>For bill 3, our ${landing.name} package is ${px(landing)}: ${landingList}.</p>` },
+      { id: 'example-budget', h: 'What does an Example budget look like in ringgit?', html: `<p>This sum shows how to check whether ads are worth it for you. Every figure in it is an Example, not a market price. Put your own figures in.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example Google Ads budget in ringgit"><table><thead><tr><th scope="col">Step</th><th scope="col">Example figure</th><th scope="col">Sum</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><th scope="row">Average daily budget</th><td>RM30</td><td>RM30 x 30.4</td><td>At most RM912 a month to Google</td></tr>
+<tr><th scope="row">Price of a click</th><td>RM3</td><td>RM912 ÷ RM3</td><td>304 clicks</td></tr>
+<tr><th scope="row">Clicks that become enquiries</th><td>1 in 20</td><td>304 ÷ 20</td><td>About 15 enquiries</td></tr>
+<tr><th scope="row">Enquiries that become customers</th><td>1 in 5</td><td>15 ÷ 5</td><td>3 customers</td></tr>
+<tr><th scope="row">Cost of each customer</th><td>From the rows above</td><td>RM912 ÷ 3</td><td>RM304</td></tr>
+</tbody></table></div>
+<p>Now compare RM304 with the profit one customer brings you. If a job leaves you RM150, these Example ads lose money. If it leaves you RM1,000, they pay for themselves. The page and any management fee come on top, so add them before you decide.</p>
+<div class="btip"><b>Where your own figures come from</b>The click price comes from Keyword Planner, as the next section shows. The other two come from your own records: count your enquiries, and count how many became customers.</div>` },
+      { id: 'keyword-planner-estimates', h: 'How do you see price estimates for your own keywords?', html: `<p>Use Keyword Planner, the planning tool inside Google Ads. Google says it "will give you suggested bid estimates for each keyword to help you determine your advertising budget" (<a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Google Ads: Keyword Planner</a>). Set the location to Malaysia, then read two columns:</p>
+<ul><li><b>Top of page bid (low range):</b> "The lower range bid" that advertisers have historically paid to show at the top of the page.</li>
+<li><b>Top of page bid (high range):</b> "The higher range bid" for the same keyword.</li></ul>
+<p>Google bases both on your location and Search Network settings (<a href="https://support.google.com/google-ads/answer/3022575?hl=en" rel="noopener">Google Ads Help: Keyword Planner forecasts</a>). Use a figure between the two as the click price in your own sum.</p>
+<p>We give no average click price for Malaysia here. On 25 December 2026 we found no dated public study of Malaysian click prices, and your own keywords will tell you more than an average would. Our <a href="/blog/google-keyword-planner-malaysia/">Google Keyword Planner guide</a> shows how to get access and read the numbers.</p>` },
+      { id: 'seo-or-ads', h: 'Should you start with SEO or with Google Ads?', html: `<p>Ads buy visits now and stop when the budget stops. SEO earns visits from the normal search results: it takes longer, nobody can promise a place on Google, and the clicks themselves are not billed.</p>
+<div class="btable" tabindex="0" role="region" aria-label="When to start with Google Ads and when to start with SEO"><table><thead><tr><th scope="col">Start with Google Ads when</th><th scope="col">Start with SEO when</th></tr></thead><tbody>
+<tr><td>You need enquiries this month</td><td>You can wait for results to build</td></tr>
+<tr><td>You have one clear offer, a season or a launch</td><td>People search for your service all year</td></tr>
+<tr><td>You want to test whether an offer sells before you build more</td><td>You already know what sells and want steady visits</td></tr>
+<tr><td>The profit on one customer is well above your cost for each customer</td><td>Your margins are too thin to pay for each click</td></tr>
+</tbody></table></div>
+<p>Many businesses do both: ads for the first enquiries, and SEO so that fewer visits have to be paid for later. Either way, the page decides how many visitors get in touch. Read <a href="/blog/seo-malaysia-guide/">how SEO works in Malaysia</a> for the slower route.</p>` },
+      { id: 'before-you-spend', h: 'What should you have ready before you spend?', html: `<ul class="bcheck"><li><b>One page for one offer,</b> with a clear way to get in touch</li>
+<li><b>A way to count enquiries,</b> so you can do the sum above with real figures</li>
+<li><b>A daily budget you can keep up for a full month.</b> Multiply it by 30.4 to see the most you can pay</li>
+<li><b>A Google Ads account in your business's own name,</b> with your own payment method</li>
+<li><b>A short list of searches you do not want,</b> to add as negative keywords</li></ul>
+<p>Need the page? Our ${landing.name} package is ${px(landing)}: ${landingList}. We set up the Google Ads account with you. You make the campaign and pay Google. See it on our <a href="/packages/">XpertForge packages</a> page.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Google Ads come from Google's own pages, read on 25 December 2026. Google's examples are in US dollars. The ringgit examples and the checklists are our own, and every Example figure is there to show the sum, not a market price. Rules and screens change, so follow what Google shows on the day.</p>
+<ul><li><a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a></li>
+<li><a href="https://business.google.com/en-all/google-ads/campaign-budget/" rel="noopener">Google Ads: budget and cost</a></li>
+<li><a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click (CPC)</a> and <a href="https://support.google.com/google-ads/answer/2459326?hl=en" rel="noopener">bidding basics</a></li>
+<li><a href="https://support.google.com/google-ads/answer/6385083?hl=en" rel="noopener">Google Ads Help: about average daily budgets</a></li>
+<li><a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">Google Ads Help: about spending limits</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: enable, pause or remove a campaign</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: about payment settings</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a></li>
+<li><a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a></li>
+<li><a href="https://support.google.com/google-ads/answer/6167118?hl=en" rel="noopener">Google Ads Help: about Quality Score</a></li>
+<li><a href="https://support.google.com/google-ads/answer/7478529?hl=en" rel="noopener">Google Ads Help: keyword matching options</a> and <a href="https://support.google.com/google-ads/answer/2453972?hl=en" rel="noopener">negative keywords</a></li>
+<li><a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Google Ads: Keyword Planner</a> and <a href="https://support.google.com/google-ads/answer/3022575?hl=en" rel="noopener">Keyword Planner forecasts</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is there a fixed price for Google Ads in Malaysia?', a: 'No. Google says there is no single price tag, because Google Ads does not use a flat fee or monthly subscription. You set an average daily budget and pay for each click on your ad.' },
+      { q: 'Can Google charge more than my daily budget?', a: 'On a single day, yes: for most campaigns up to two times your average daily budget. Over a month, Google says you will never pay more than 30.4 times your average daily budget.' },
+      { q: 'How much is one click on Google Ads in Malaysia?', a: 'It differs for every keyword, and each search runs its own auction. Read your own keywords in Keyword Planner with the location set to Malaysia: it shows a low and a high top of page bid for each one.' },
+      { q: 'Does SEOXpert run Google Ads campaigns?', a: `No, we do not run ads. Our ${landing.name} package includes Google Ads setup, which means we set up your Google Ads account. You make the campaign and pay Google directly.` },
+      { q: 'Can I stop Google Ads when I want?', a: 'Yes. You can edit your average daily budget at any time, and pausing a campaign stops its ads from showing. Clicks you already received are still charged.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'One focused page for your Google Ads clicks', href: '/packages/', label: 'See the Landing page package' },
+    related: ['google-keyword-planner-malaysia', 'landing-page-lead-generation', 'landing-page-examples-malaysia'],
+  },
   // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): email hosting malaysia 260 / 26,
   // malaysia email hosting 320 / 39, business email service 320 / 28. No numbers are shown on the page.
   // We do not sell mailboxes on their own: Starter, Business and Growth include one forwarded address (packages.ts), the landing page does not.
@@ -625,7 +736,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-25',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -681,6 +792,7 @@ ${buildTable}
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
       { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
+<p>Still working out the ad budget? Read <a href="/blog/google-ads-price-malaysia/">what Google Ads cost in Malaysia</a> first.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 22 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
