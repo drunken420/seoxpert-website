@@ -54,6 +54,8 @@ const fixtures = new Map([
     'ctx.fillStyle = "purple"; ctx.fillRect(40, 30, 160, 180); ctx.fillStyle = "orange"; ctx.fillRect(275, 30, 160, 180);'
   ) }],
   ['/__fluid-test__/real-art', { art: '<svg viewBox="0 0 240 240" style="width:40%;height:240px"><circle cx="85" cy="100" r="72" fill="purple"/><path d="M20 210 170 60 235 215Z" fill="orange"/></svg>' }],
+  ['/__fluid-test__/drawn-page', { html: '<div class="wrap" style="width:96%;max-width:1200px"><div style="width:64%"><div class="glay-pg" style="padding:16px"><div>Part of a drawn page</div></div></div></div>' }],
+  ['/__fluid-test__/narrow-drawn-page', { html: '<div class="wrap" style="width:96%;max-width:1200px"><div style="width:32%"><div class="glay-pg"><div>Part of a drawn page</div></div></div></div>', expected: 'lone text column' }],
   ['/__fluid-test__/stylesheet', { html: '<link rel="stylesheet" href="/__fluid-test__/missing.css">', expected: 'Stylesheet HTTP 404' }],
   ['/__fluid-test__/document', { html: '<p>Missing page</p>', status: 404, expected: 'Document HTTP 404' }],
 ]);
@@ -220,6 +222,8 @@ function probe() {
       const columns = [];
       for (const el of wrap.querySelectorAll('div, section, article, aside, ul, ol, dl, form, blockquote, p')) {
         if (el.closest(nonContent) || el.matches('[role="group"]') || !visible(el) || columns.some((parent) => parent.contains(el))) continue;
+        // 2026-12-23: the parts inside a drawn example page (company website guide) are a picture, not page columns. Its frame is still measured.
+        if (el.parentElement.closest('.glay-pg')) continue;
         const box = el.getBoundingClientRect();
         if (box.width <= 0 || box.width >= bounds.width * 0.62 || box.height <= 0) continue;
         const leftGap = box.left - bounds.left;

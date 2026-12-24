@@ -4,9 +4,11 @@
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
 import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { waMaker } from './wa-maker';
+import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -54,6 +56,358 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
+  // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
+  // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
+  // WhatsApp, Google, Instagram and MDN facts read on their own help pages on 23 Dec 2026 (full list with links: whatsapp-link-malaysia-notes.md).
+  // Google does not say whether the Chat option is on in Malaysia: never write that it is, or that it is not.
+  // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
+  // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
+  {
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24',
+    h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
+    title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
+    description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
+    card: 'Type your number, copy your link. Then see how to add a ready message, where to put the link and what to check before you share it.',
+    short: `To create a WhatsApp link, type https://wa.me/ followed by your full number, with the country code and without the first 0. For a Malaysian number that gives https://wa.me/60XXXXXXXXX, with no plus sign, spaces or dashes. The free link maker below does this for you and can add a ready message.`,
+    sections: [
+      { id: 'link-maker', h: 'How do you create a WhatsApp link for your number?', html: `<p>Type your number the way you normally write it, add a message if you want one, then copy your link.</p>
+${waMaker}
+<p>The link maker works in your own browser. We do not save your number or your message.</p>` },
+      { id: 'by-hand', h: 'How do you write the link by hand?', html: `<p>WhatsApp calls this feature click to chat. The link opens a chat with you, even if the customer has not saved your number. Your number needs an active WhatsApp account (<a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp's click to chat guide</a>).</p>
+<ol><li><b>Start with the address:</b> <code class="wam-c">https://wa.me/</code></li>
+<li><b>Add the country code.</b> For Malaysia, that is 60.</li>
+<li><b>Add your number without its first 0.</b></li>
+<li><b>Take out everything that is not a digit:</b> the plus sign, spaces, dashes and brackets.</li></ol>
+<p>The finished link looks like this:</p>
+<p><code>https://wa.me/60XXXXXXXXX</code></p>
+<div class="btable fit" tabindex="0" role="region" aria-label="How Malaysian phone numbers change inside a WhatsApp link"><table><thead><tr><th scope="col">Your number</th><th scope="col">In the link</th></tr></thead><tbody>
+<tr><th scope="row">012-XXX XXXX</th><td>6012XXXXXXX</td></tr>
+<tr><th scope="row">011-XXXX XXXX</th><td>6011XXXXXXXX</td></tr>
+<tr><th scope="row">03-XXXX XXXX</th><td>603XXXXXXXX</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Good to know</b>WhatsApp's guide says to "omit any zeroes". That means the zeros at the start: its page on number formats says to remove "any leading 0s" (<a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">WhatsApp's number format guide</a>). Keep every other 0 in your number.</div>` },
+      { id: 'ready-message', h: 'How do you add a ready message to the link?', html: `<p>Add <code class="wam-c">?text=</code> after your number, then the message. It appears in the customer's text box, and they press send. A web address cannot hold a normal space, so each space is written as <code class="wam-c">%20</code>.</p>
+<p>For the message "Hi, is this still available?", the link is:</p>
+<p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20is%20this%20still%20available%3F</code></p>
+<p>Some other characters need a code too (<a href="https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding" rel="noopener">MDN's list of codes</a>). The link maker adds them for you.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Codes for spaces and punctuation in a WhatsApp link"><table><thead><tr><th scope="col">In your message</th><th scope="col">In the link</th></tr></thead><tbody>
+<tr><th scope="row">Space</th><td>%20</td></tr>
+<tr><th scope="row">Comma ,</th><td>%2C</td></tr>
+<tr><th scope="row">Question mark ?</th><td>%3F</td></tr>
+<tr><th scope="row">And sign &amp;</th><td>%26</td></tr>
+<tr><th scope="row">Hash #</th><td>%23</td></tr>
+</tbody></table></div>
+<h3>What makes a good first message?</h3>
+<p>Write it in the customer's voice, because they are the one sending it. A useful message does three things:</p>
+<ul class="bcheck"><li><b>Says what they want,</b> so you know which service to talk about.</li>
+<li><b>Leaves a gap for the details you always ask for,</b> such as a date, an area or a size.</li>
+<li><b>Stays short,</b> so they can read it before they press send.</li></ul>
+<div class="btip"><b>Example: aircon service</b>Hi, I need aircon cleaning in Petaling Jaya. Number of units:</div>
+<div class="btip"><b>Example: cake shop</b>Hi, I would like to order a birthday cake. Date needed:</div>
+<p>Do not put private details in the message. Anyone who has the link can read it.</p>` },
+      { id: 'short-link-and-qr', h: 'How do you get a short link or QR code in WhatsApp Business?', html: `<p>If you use the WhatsApp Business app, it has already made a short link for you. You can copy it from the app and set its default message there (<a href="https://faq.whatsapp.com/502291734918768" rel="noopener">WhatsApp's short link guide</a>).</p>
+<ol><li><b>Open the Tools tab.</b> On Android, tap the three dots, then <b>Short link</b>. On an iPhone, tap <b>Short link</b>.</li>
+<li><b>Copy the link,</b> or share it straight to a customer.</li>
+<li><b>Set the default message</b> if you want one. It can have up to 140 characters, and customers can edit it before they send it (<a href="https://faq.whatsapp.com/626715729240313" rel="noopener">WhatsApp's default message guide</a>).</li>
+<li><b>Open the QR code</b> from the same screen: <b>View QR Code</b> on Android, <b>QR Code</b> on an iPhone.</li></ol>
+<p>The QR code does not expire unless you reset it or delete your WhatsApp Business account (<a href="https://faq.whatsapp.com/888878128766436" rel="noopener">WhatsApp's QR code guide</a>). If you reset it, the old code stops working, so replace every printed copy (<a href="https://faq.whatsapp.com/3287862334786958" rel="noopener">WhatsApp's reset guide</a>).</p>
+<h3>Which link should you use?</h3>
+<div class="btable fit" tabindex="0" role="region" aria-label="wa.me link and WhatsApp Business short link compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">wa.me link with your number</th><th scope="col">Business short link</th></tr></thead><tbody>
+<tr><th scope="row">Works with</th><td>Any active WhatsApp account</td><td>The WhatsApp Business app</td></tr>
+<tr><th scope="row">Ready message</th><td>Written inside the link, so each place can have its own</td><td>Set in the app, and you can edit it there</td></tr>
+<tr><th scope="row">Good for</th><td>Different buttons for different services</td><td>One link and one QR code for everything</td></tr>
+</tbody></table></div>` },
+      { id: 'where-to-put-it', h: 'Where should you put your WhatsApp link?', html: `<p>Put it where people already look for your phone number.</p>
+<ul><li><b>Your website.</b> Link a button to your WhatsApp link. WhatsApp offers official Chat on WhatsApp button designs to download, and asks you not to change them (<a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">button rules</a>).</li>
+<li><b>Google Business Profile.</b> In a verified profile, open <b>Edit profile</b>, then <b>Contact</b>. Next to <b>Chat</b>, select <b>Edit</b>, choose <b>WhatsApp</b> and paste your wa.me link. WhatsApp says the number should be a WhatsApp Business number (<a href="https://faq.whatsapp.com/712818078160617" rel="noopener">WhatsApp's Google guide</a>). Google says chat is available "for select regions" and does not list them, so check whether your own profile shows Chat (<a href="https://support.google.com/business/answer/15013580?hl=en-MY" rel="noopener">Google's chat guide</a>). No profile yet? Start with our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</li>
+<li><b>Facebook Page.</b> In WhatsApp Business, open <b>Tools</b>, then <b>Facebook &amp; Instagram</b>, and connect your Page. A WhatsApp button then shows on the Page. You must be an admin of it (<a href="https://faq.whatsapp.com/696845041357696" rel="noopener">WhatsApp's Facebook guide</a>).</li>
+<li><b>Instagram.</b> A professional account can be connected from the same screen, which adds a WhatsApp button to your profile (<a href="https://faq.whatsapp.com/647574060315065" rel="noopener">WhatsApp's Instagram guide</a>). You can also add web links to your bio: tap <b>Edit profile</b>, <b>Links</b>, then <b>Add link</b>. Instagram allows up to 5 (<a href="https://help.instagram.com/362497417173378" rel="noopener">Instagram's links guide</a>).</li>
+<li><b>Email signature.</b> Link a few plain words, such as "Chat with us on WhatsApp". Someone reading on a phone can tap them.</li>
+<li><b>Printed QR code.</b> Use it on your counter, business cards, packaging or shop window. Print a line beside it that says what happens, such as "Scan to ask about today's menu".</li></ul>
+<div class="btip"><b>Tip</b>The camera inside WhatsApp only reads official WhatsApp QR codes (<a href="https://faq.whatsapp.com/5146068842165793" rel="noopener">WhatsApp's note</a>). If you made a QR code from your wa.me link with another tool, ask people to scan it with their phone's normal camera.</div>` },
+      { id: 'test-the-link', h: 'How do you test the link, and what if it does not work?', html: `<p>Test it before you print or post it. Use someone else's phone, so you see what a customer sees.</p>
+<ol><li><b>On a phone,</b> tap the link. A chat with your business should open.</li>
+<li><b>Check the name and photo</b> at the top of the chat. This is how you know the number is right.</li>
+<li><b>Read the ready message.</b> Look for missing words or odd symbols.</li>
+<li><b>Send it,</b> and check that it arrives on your phone.</li>
+<li><b>On a computer,</b> open the same link. It works with WhatsApp Web, and a web page may open first with a button to continue to the chat.</li>
+<li><b>For a QR code,</b> scan a printed copy at its real size, from where a customer would stand.</li></ol>
+<h3>Common mistakes and how to fix them</h3>
+<div class="btable fit" tabindex="0" role="region" aria-label="Common WhatsApp link mistakes and fixes"><table><thead><tr><th scope="col">Mistake</th><th scope="col">Fix</th></tr></thead><tbody>
+<tr><th scope="row">The first 0 is still there</th><td>Write 6012, not 60012</td></tr>
+<tr><th scope="row">No country code</th><td>Put 60 in front of the number</td></tr>
+<tr><th scope="row">Plus sign, spaces or dashes</th><td>Use digits only</td></tr>
+<tr><th scope="row">Message is cut short</th><td>Write &amp; as %26 and # as %23</td></tr>
+<tr><th scope="row">Number is not on WhatsApp</th><td>Set up WhatsApp on that number first</td></tr>
+<tr><th scope="row">Old QR code after a reset</th><td>Print and post the new one</td></tr>
+</tbody></table></div>` },
+      { id: 'privacy', h: 'What should you check before your number goes public?', html: `<p>A wa.me link has your number in it, so everyone who sees the link can read the number and message you. Check these first:</p>
+<ul class="bcheck"><li><b>Use a number the business keeps,</b> not a staff member's own number. You can register a mobile or a landline number that you own on WhatsApp Business (<a href="https://faq.whatsapp.com/1344487902959714" rel="noopener">WhatsApp's registration guide</a>).</li>
+<li><b>Look at your profile photo.</b> By default, any WhatsApp user can see it. You can change this under <b>Settings</b>, then <b>Privacy</b> (<a href="https://faq.whatsapp.com/3307102709559968" rel="noopener">WhatsApp's privacy settings</a>).</li>
+<li><b>Check your business profile.</b> Customers can see the business name, description, address, hours and category you enter. If you work from home, think about whether to show the address (<a href="https://faq.whatsapp.com/577829787429875" rel="noopener">what a business profile shows</a>).</li>
+<li><b>Never share your 6-digit registration code,</b> whoever asks for it.</li>
+<li><b>Block and report</b> people who send spam. If they are using a QR code you posted online, you can reset it.</li>
+<li><b>Set an away message</b> for the hours you are closed, so customers know when to expect a reply (<a href="https://faq.whatsapp.com/2565868990219715" rel="noopener">WhatsApp's away message guide</a>).</li></ul>` },
+      { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries.</p>
+<p>Already have a website? Ask whoever looks after it to link a button to the address you made above.</p>
+<p>Planning a new one? Our XpertForge Starter, Business and Growth builds include a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
+<ul><li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp: how to use click to chat</a> and <a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">international phone number format</a></li>
+<li><a href="https://faq.whatsapp.com/502291734918768" rel="noopener">WhatsApp Business: short links</a> and <a href="https://faq.whatsapp.com/888878128766436" rel="noopener">QR codes</a></li>
+<li><a href="https://faq.whatsapp.com/3307102709559968" rel="noopener">WhatsApp: privacy settings</a> and <a href="https://faq.whatsapp.com/1131753190029163" rel="noopener">usernames on WhatsApp Business</a></li>
+<li><a href="https://support.google.com/business/answer/15013580?hl=en-MY" rel="noopener">Google Business Profile: chat with customers</a></li>
+<li><a href="https://help.instagram.com/362497417173378" rel="noopener">Instagram: add a website to your profile</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding" rel="noopener">MDN: codes for characters in web addresses</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Do customers need to save my number first?', a: 'No. A WhatsApp link opens a chat with you even if your number is not in their contacts.' },
+      { q: 'Do I need WhatsApp Business to make a WhatsApp link?', a: 'No. A wa.me link works with any active WhatsApp account. The short link and its default message come with the WhatsApp Business app.' },
+      { q: 'Is the ready message sent automatically?', a: 'No. It appears in the text box of the chat. The customer can change it, and nothing is sent until they press send.' },
+      { q: 'Can I change the ready message later?', a: 'With a wa.me link, the message is part of the link, so make a new link and replace the old one wherever you used it. With a WhatsApp Business short link, you can edit the default message in the app.' },
+      { q: 'Can I use a landline number for a WhatsApp link?', a: 'Yes, once the landline is registered on WhatsApp Business. You receive the registration code through a phone call. A number with an extension cannot be used to register.' },
+      { q: 'Can I use a WhatsApp username instead of my number?', a: 'WhatsApp says business usernames are rolling out gradually, so you may not have one yet. Your phone number still shows on your business profile, even with a username.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Need a website with a WhatsApp button?', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['landing-page-lead-generation', 'google-business-profile-malaysia', 'local-seo-malaysia'],
+  },
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): company website 210 / 29, corporate website 170 / 21,
+  // company website examples 70 / 27, corporate website design 70 / 20. No numbers are shown on the page.
+  // "company website design malaysia" (390 / 15) and every "website design company" keyword stay with /website-design/ and Home: one line and a link here.
+  // Read on the official pages, 23 Dec 2026: Companies Act 2016 section 30 (SSM copy, as at 31 January 2025), Limited Liability Partnerships Act 2012 section 20
+  // (SSM copy, as at 1 March 2017), SSM owner responsibilities (registered businesses), SSM notice on the 12-digit number (2019), SSM Annual Report 2023 (enforcement),
+  // the Personal Data Protection Commissioner's notice guidance (January 2022) and quick guide (2017), Google's SEO Starter Guide (updated 1 Dec 2026).
+  // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
+  // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
+  {
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
+    h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
+    title: 'Company Website in Malaysia: What to Include, with Examples',
+    description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
+    card: 'The pages to include, what goes on the home page, four example layouts and the company details a Malaysian website should show.',
+    short: `A company website should say what you do, who you do it for, where you work and how to reach you. Start with a home page, an about page, a page for each main service or product and a contact page, then add your registered company details and a privacy notice. Below you can compare four example layouts and pick the one closest to your business.`,
+    sections: [
+      { id: 'what-it-is-for', h: 'What is a company website for?', html: `<p>A company website, also called a corporate website, is the official place to check who you are and what you offer. A stranger should be able to answer three questions there without calling you:</p>
+<ul><li>Do they do what I need?</li>
+<li>Do they work in my area or my industry?</li>
+<li>Is this a real company, and how do I reach it?</li></ul>
+<p>Choose one main action for the site, such as a call, a quote request or a branch visit. That choice decides what goes at the top of the home page.</p>
+<p>To have one made for you, see our <a href="/website-design/">company website design in Malaysia</a>.</p>` },
+      { id: 'pages', h: 'Which pages does a company website need?', html: `<p>Give each page one question to answer. If two pages answer the same question, join them.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Company website pages"><table><thead><tr><th scope="col">Page</th><th scope="col">What goes on it</th><th scope="col">Question it answers</th></tr></thead><tbody>
+<tr><th scope="row">Home</th><td>What you do, for whom, where, and one main button</td><td>Am I in the right place?</td></tr>
+<tr><th scope="row">About</th><td>Your story, your people, the year you started, licences you hold</td><td>Who am I dealing with?</td></tr>
+<tr><th scope="row">Each service or product</th><td>What is included, who it suits, how it works, the next step</td><td>Can they do my job?</td></tr>
+<tr><th scope="row">Projects</th><td>Photos of finished work, with the type of job and the area</td><td>Have they done this before?</td></tr>
+<tr><th scope="row">Questions</th><td>Short answers on time, payment, areas and warranty</td><td>What happens if I say yes?</td></tr>
+<tr><th scope="row">Contact</th><td>Phone, WhatsApp, email, address, map and opening hours</td><td>How do I reach them today?</td></tr>
+<tr><th scope="row">Careers</th><td>Open roles, where the job is based and how to apply</td><td>Can I work there?</td></tr>
+<tr><th scope="row">Privacy notice</th><td>What personal data you collect, why, and who sees it</td><td>What happens to my details?</td></tr>
+</tbody></table></div>
+<p>Leave out Projects or Careers until you have something real to put there. An empty page answers nothing.</p>` },
+      { id: 'home-page', h: 'What goes on the home page, and in what order?', html: `<p>Put the answers in the order a new customer needs them. This order is a good starting point:</p>
+<ol><li><b>One clear line.</b> Say what you do and where. "Office cleaning in Petaling Jaya" says more than "Your trusted partner".</li>
+<li><b>One main button.</b> Use the action you chose, such as <b>Request a quote</b>. Keep the phone number close to it.</li>
+<li><b>Your main services or products.</b> A short line for each, linked to its own page.</li>
+<li><b>Proof.</b> Photos of your own work, reviews you have permission to use, or licences people can check.</li>
+<li><b>How it works.</b> Three or four steps, from the first message to the finished job.</li>
+<li><b>Where you work.</b> The areas, branches or countries you serve.</li>
+<li><b>Common questions.</b> The three or four you answer most often on the phone.</li>
+<li><b>Contact details and the footer.</b> Repeat the main button, then show your registered name, registration number and privacy notice link.</li></ol>
+<p>Look at the finished page on a phone. You should see the first line and the main button before you scroll.</p>` },
+      { id: 'examples', h: 'Which of these company website examples fits you?', html: `<p>These four example layouts show a home page from top to bottom. They were drawn for this guide. Start from the one closest to how your customers buy.</p>
+<h3>Example 1: a local service business</h3>
+<p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come.</p>
+${companyLayouts.local}
+<h3>Example 2: a professional firm</h3>
+<p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation.</p>
+${companyLayouts.firm}
+<h3>Example 3: a supplier or manufacturer</h3>
+<p>This suits a company that sells to other businesses. The product range comes first, so a buyer can go straight to the right item and its specifications. The main button is <b>Request a quote</b>, with minimum order, delivery areas and certificates close by.</p>
+${companyLayouts.supplier}
+<h3>Example 4: a business with several branches</h3>
+<p>This suits clinics, tuition centres, restaurants and shops with more than one location. Finding the nearest branch comes first, because each has its own address, hours and phone number. Give every branch its own page.</p>
+${companyLayouts.branches}
+<p>Promoting a single offer? You may only need one page: see our <a href="/blog/landing-page-examples-malaysia/">landing page examples from Malaysia</a>.</p>` },
+      { id: 'who-reads-it', h: 'What should buyers, banks, suppliers and job seekers find?', html: `<p>Customers aren't your only readers. Check that each of these people could find an answer in a minute or two:</p>
+<ul class="bcheck"><li><b>A buyer at another company:</b> what you supply, the areas you deliver to, your certificates and a named team or person to contact.</li>
+<li><b>A bank officer:</b> the same registered name, address and business activity as in your documents. If you trade under another name, show both together.</li>
+<li><b>A supplier:</b> your registered name, your office or delivery address and an email for accounts.</li>
+<li><b>A job seeker:</b> what the company does, where the job is based, which roles are open and how to apply.</li></ul>
+<div class="btip"><b>Example</b>A visitor sees the brand name on your signboard but a different name on your invoice. One line on the About page fixes it: "Example Kitchen is a brand of Example Sdn. Bhd."</div>` },
+      { id: 'company-details', h: 'Which company details must you show in Malaysia?', html: `<h3>Your registered name and number</h3>
+<p>It depends on how you are registered with the Companies Commission of Malaysia (SSM).</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Company details to show by type of registration"><table><thead><tr><th scope="col">Registered as</th><th scope="col">What to show on the website</th></tr></thead><tbody>
+<tr><th scope="row">Company (Sdn. Bhd. or Bhd.)</th><td>Registered name and company registration number. Required.</td></tr>
+<tr><th scope="row">LLP (PLT)</th><td>Name and registration number. Required.</td></tr>
+<tr><th scope="row">Sole owner or partnership</th><td>Business name. SSM's list doesn't mention websites, so adding the number is your choice.</td></tr>
+</tbody></table></div>
+<p>For companies, the rule is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/Companies%20Act%202016_as%20at%2031%20January%202025.pdf" rel="noopener">section 30 of the Companies Act 2016</a>, which names websites as well as letters, invoices and receipts. For LLPs, it is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/LLPA%202012_Act%20743_as%20at%201%20March%202017.pdf" rel="noopener">section 20 of the Limited Liability Partnerships Act 2012</a>. After a name change, the former name must also appear under the new one: for at least 12 months for a company, and for 12 months for an LLP.</p>
+<p>For sole owners and partnerships, <a href="https://www.ssm.com.my/Pages/Legal_Framework/PDF%20Tab%204/OWNER%20RESPONSIBILITY_new.pdf" rel="noopener">SSM's list of owner responsibilities</a> asks for the name and number on every letterhead, invoice, bill or other document. It doesn't mention websites. Adding them there is your choice, and it helps people check who you are.</p>
+<p>Copy the number exactly as SSM shows it. SSM moved to a <a href="https://www.ssm.com.my/Lists/Announcement/AnnouncementDetails.aspx?ID=134" rel="noopener">12-digit number in October 2019</a>, and its notice shows the older number in brackets after the new one. The footer is a good place, because it appears on every page.</p>
+<div class="btip"><b>Example</b>Example Sdn. Bhd. · Registration No. [12-digit number] ([older number])</div>
+<h3>Your privacy notice</h3>
+<p>A contact form that asks for a name and phone number collects personal data. The Personal Data Protection Commissioner says a <a href="https://www.pdp.gov.my/ppdpv1/en/akta/guidance-on-the-preparation-of-personal-data-protection-notices/" rel="noopener">written notice is mandatory</a> for those who process personal data, whatever the type or size of the business.</p>
+<p>The Commissioner's <a href="https://www.pdp.gov.my/wp-content/uploads/2024/07/Panduan-Penyediaan-Notis-PDP-2022-compressed.pdf" rel="noopener">notice guide (in Malay)</a> covers what to write:</p>
+<ul class="bcheck"><li>What data you collect, where it comes from and why you need it.</li>
+<li>Which details people must give, which are optional, and what happens if they leave out a required one.</li>
+<li>How long you keep it, how you protect it and who else receives it.</li>
+<li>How people can see their data, correct it or withdraw their consent.</li>
+<li>Whom to contact with a question or complaint, and any cookies the website uses.</li></ul>
+<p>The notice must be in both Malay and English. The guide also says to keep it easy to find, not hidden behind many links. Link it in the footer and beside every form.</p>` },
+      { id: 'prepare', h: 'What words and photos should you prepare?', html: `<p>Clear notes and real photos are enough to start. The text doesn't have to be finished.</p>
+<h3>Words</h3>
+<ul class="bcheck"><li>One sentence that says what you do, for whom and where.</li>
+<li>A list of services or products, with what is included in each.</li>
+<li>The areas you serve, your opening hours and every contact detail.</li>
+<li>Five questions customers ask before they buy, with your honest answers.</li>
+<li>Your registered name, registration number, licences and certificates, copied from the documents.</li></ul>
+<h3>Photos</h3>
+<ul class="bcheck"><li>Your logo, in the original file from the designer if you have it.</li>
+<li>Your team at work, your shop, office or vehicles, and finished jobs.</li>
+<li>Permission from anyone whose face, home or premises can be seen.</li></ul>
+<p>Write a short caption for each photo now, while you remember what it shows. <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's SEO Starter Guide</a> advises placing good photos near the text they belong to, with a short description of each one.</p>` },
+      { id: 'launch-and-update', h: 'What should you check before launch and later?', html: `<h3>Before launch</h3>
+<ul class="bcheck"><li>Every phone number, WhatsApp button, email and map link works from a phone.</li>
+<li>A test message from each form reaches the right person.</li>
+<li>The registered name and number match your SSM documents, letter by letter.</li>
+<li>The privacy notice opens from every page, in both languages.</li>
+<li>Names, prices, hours and licence dates have been read by someone who didn't write them.</li>
+<li>The domain name is registered in your company's name, and you know when it renews.</li></ul>
+<h3>After launch</h3>
+<ul><li><b>The same day something changes:</b> update hours, phone numbers, prices, branches and staff.</li>
+<li><b>Every month:</b> send yourself a test message and add one finished job or new photo.</li>
+<li><b>Every three months:</b> read the service pages as a customer and add any question you keep answering by phone.</li>
+<li><b>Every year:</b> check licences, certificates, the About page and the privacy notice.</li></ul>
+<p>Choose one person to own this list. Is it a website we built? ${buyer.edits} See what our optional <a href="/website-maintenance/">XpertRank™ service</a> includes, such as a weekly <a href="/seo-audit-malaysia/">technical SEO audit</a>.</p>` },
+      { id: 'size-and-cost', h: 'How many pages do you need, and what decides the cost?', html: `<p>Start with the pages a customer needs before they contact you. Count Home, About and Contact, then add one page for each main service, product group or branch. Our <a href="/blog/website-design-packages-malaysia/">website design packages guide</a> has worked examples of the counting.</p>
+<p>The cost depends mostly on the number of pages, who writes the words and any extra features, such as bookings or online payment. Our <a href="/blog/website-design-price-malaysia/">website design price guide</a> explains each part.</p>
+<p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
+${buildTable}
+<p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. ` : ''}Compare everything included on the <a href="/packages/">packages page</a>.</p>` },
+    ],
+    faqs: [
+      { q: 'Is a corporate website the same as a company website?', a: 'Yes. In this guide both mean the official website of a business. A larger company may need extra pages, such as news, investor information or a page for each division.' },
+      { q: 'Do I still need a company profile PDF?', a: 'Keep one if buyers or tender forms ask for it. Put the same facts on normal web pages too, because a page is easier to read on a phone and quicker to correct.' },
+      { q: 'Should a company website show prices?', a: 'Show them if they are fixed. If every job is different, give a "from" price or list what changes the price, then explain how to get a quote and what details you need.' },
+      { q: 'Should the website be in English or Malay?', a: 'Use the language your customers use when they contact you. If you need both, give each language its own full pages. The privacy notice needs both Malay and English either way.' },
+      { q: 'Can I use stock photos on a company website?', a: 'Yes, for general scenes, if your licence allows it. Use your own photos for your team, premises, products and finished work, so visitors see what they will really get.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Ready to plan your company website?', href: '/contact/', label: 'Tell us about your business' },
+    related: ['website-design-packages-malaysia', 'website-design-price-malaysia', 'landing-page-examples-malaysia'],
+  },
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): website builder malaysia 320 / 21,
+  // website builder in malaysia 320 / 31, create website malaysia 390 / 35. No numbers are shown on the page.
+  // "web designer malaysia" stays with /website-design/. "ai website builder" is not a target, and XpertCore is never called one.
+  // Fair comparison (Coordinator, 23 Dec 2026): say plainly when a builder is the better choice, and what our own way costs the reader.
+  // No product names in the title, H1, headings, description or short answer. A product is named only beside a fact from its own page.
+  // Sources, all opened on 23 Dec 2026: Wix (export article, updated 7 Dec; Studio Two export article, updated 15 Dec; plans page),
+  // Squarespace (export article, 10 Dec), WordPress.com (export guide, 2 Dec; whole-site guide, 21 Dec; pricing page), Google Search Central
+  // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
+  // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
+  {
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24',
+    h1: 'Website builder or web designer in Malaysia: which suits your business?',
+    title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
+    description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
+    card: 'When doing it yourself is the better choice, when paying someone is, and a worksheet to compare the first-year cost of both.',
+    short: 'Choose a website builder if your site is small, money is tight and you are happy to do the work yourself. Choose a web designer if you are short of time, need the words and Google setup done for you, or need something the builder cannot do. Both can look good, and both can be found on Google.',
+    sections: [
+      { id: 'difference', h: 'What is the difference between the two?', html: `<p>A <b>website builder</b> is an online tool. You pick a template, drag in text and photos, and publish. The company behind it runs the hosting, and you pay for a plan.</p>
+<p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work.</p>
+<p>There is a middle way too: some companies design the site for you on a builder. Ask which one your quote covers, because it affects who can change the site and how easily it moves.</p>` },
+      { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable fit" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
+<tr><th scope="row">Who does the work</th><td>You</td><td>The designer, using your details and feedback</td></tr>
+<tr><th scope="row">Your time</th><td>Learning the tool, building the pages, testing</td><td>Answering questions, checking drafts</td></tr>
+<tr><th scope="row">The words</th><td>You write them, or edit a draft from the tool</td><td>Ask if writing is included</td></tr>
+<tr><th scope="row">How you pay</th><td>A plan, by the month or the year</td><td>A build price, then any running costs</td></tr>
+<tr><th scope="row">Changes later</th><td>You, whenever you like</td><td>Agree who makes them and the cost</td></tr>
+<tr><th scope="row">Google setup</th><td>You do it, with the settings in the tool</td><td>Ask what is done for you</td></tr>
+<tr><th scope="row">Moving away</th><td>Depends on the tool</td><td>Ask what is handed over</td></tr>
+</tbody></table></div>
+<p>If you want an online shop, start with our guide to <a href="/blog/ecommerce-website-malaysia/">ecommerce website options and costs</a> instead.</p>` },
+      { id: 'choose-builder', h: 'When is a website builder the better choice?', html: `<p>Pick the builder, and keep your money, when most of these are true:</p>
+<ul class="bcheck"><li>You are testing an idea and may change it or stop in a few months.</li>
+<li>One simple page is enough: what you do, where you are and how to reach you.</li>
+<li>You enjoy this kind of work and have the evenings for it.</li>
+<li>You change things often, such as a weekly menu or class times, and want to do it yourself.</li>
+<li>A build price would leave you short of money for stock, rent or ads.</li></ul>
+<div class="btip"><b>Example</b>A home baker in Petaling Jaya posts a new menu every Friday and takes orders on WhatsApp. One page with photos, prices and a WhatsApp button does the job, and the baker can change it in minutes.</div>
+<p>You can learn the Google side too. Google says: “If you run a small local business, you can probably do much of the work yourself.” (<a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Google Search Central</a>)</p>` },
+      { id: 'choose-designer', h: 'When is a web designer the better choice?', html: `<ul class="bcheck"><li>The site has been “almost ready” for months because nobody has time to finish it.</li>
+<li>You need someone to plan the pages and write the words.</li>
+<li>You have several services or areas, and each needs its own clear page.</li>
+<li>You are replacing an old site and want to keep the pages people already find. Our <a href="/blog/website-redesign-malaysia/">website redesign guide</a> shows what to protect.</li>
+<li>You need something your chosen builder does not offer, such as a price calculator or a customer login.</li></ul>
+<p>Google also calls a planned new site or a redesign “a great time to hire” help with search, so the site is set up well from the start (<a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">same page</a>).</p>
+<h3>What does our own way cost you?</h3>
+<p>We are web designers, so weigh our side with the same care. With <a href="/website-design/">XpertForge™ website design</a>, you give up three things a builder gives you:</p>
+<ul><li><b>Speed.</b> You wait for the build. ${buyer.times}, ${buyer.from}.</li>
+<li><b>A small first payment.</b> You pay for the whole build once, instead of a little each month.</li>
+<li><b>Changing it yourself on a screen.</b> We write the site in code, so there is no drag-and-drop screen. XpertRank™ is our optional monthly SEO service. ${buyer.edits} ${basic.name} covers ${basic.short.split(',')[0]} a month, so a menu that changes every week suits a builder better.</li></ul>` },
+      { id: 'malaysian-hosts', h: 'Do Malaysian hosts include a website builder?', html: `<p>Some do, so check your hosting account before you pay for a separate tool. These three list one on their own pages (checked on 23 December 2026):</p>
+<ul><li><b><a href="https://www.mercumaya.net/" rel="noopener">MercuMaya</a></b> says its drag-and-drop builder, with more than 200 templates, comes free with every hosting plan.</li>
+<li><b><a href="https://www.exabytes.my/web-hosting/business-web-hosting" rel="noopener">Exabytes</a></b> lists a step-by-step AI builder with its AI business hosting, and shows page blocks for WordPress. Check that the plan you pick includes it.</li>
+<li><b><a href="https://www.shinjiru.com.my/web-design/web-builder-malaysia/" rel="noopener">Shinjiru</a></b> sells its builder as its own plan. U-Build Pro covers one website of 10 pages, with hosting.</li></ul>
+<p>We did not find steps on these pages for moving a finished builder site to another company, so ask first. For what the hosting should include, read our <a href="/blog/cloud-hosting-malaysia/">cloud hosting guide</a>.</p>` },
+      { id: 'first-year-cost', h: 'How do you work out the first-year cost?', html: `<p>Copy this table and fill in the same lines for both. Write 0 where something is included.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="First-year cost worksheet to fill in"><table><thead><tr><th scope="col">First-year cost</th><th scope="col">Builder</th><th scope="col">Designer</th></tr></thead><tbody>
+<tr><th scope="row">Build or setup</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Plan or hosting, 12 months</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Domain name</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Business email</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Paid extras</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Words and photos</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Changes in the year</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Tax, if added</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Total to pay</th><td>RM ____</td><td>RM ____</td></tr>
+<tr><th scope="row">Your own hours</th><td>____ hours</td><td>____ hours</td></tr>
+<tr><th scope="row">Same lines, year two</th><td>RM ____</td><td>RM ____</td></tr>
+</tbody></table></div>
+<h3>What should you look up on a builder page?</h3>
+<ul><li>The renewal price, and how many months you must pay for today.</li>
+<li>Whether the price is in ringgit, and whether tax is added.</li>
+<li>Whether you can use your own domain name, and what it costs after a free first year.</li>
+<li>Whether the plan removes the ads or logo of the builder from your site.</li></ul>
+<div class="btip"><b>Example</b>A plan is shown at RM8 a month. The lines under the price say that you pay for 48 months today, which is RM384, and that it renews at RM23 a month. Write RM384 in the first-year column, not RM96.</div>
+<h3>What goes in the designer column if you choose us?</h3>
+<p>${terms.build} These are our website builds:</p>
+${buildTable}
+<p>${offerOn() ? `These are launch prices until ${offer.endsText}. The <a href="/packages/">packages page</a> shows what each build costs after that, and has a smaller landing page option.` : 'The <a href="/packages/">packages page</a> has the full list, with a smaller landing page option.'}</p>
+<p>${buyer.hosting} The domain name is a separate cost, paid by you. All three builds include the writing, and a business email address on your domain that forwards to your inbox.</p>` },
+      { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
+<ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
+<li><b>Squarespace</b> <a href="https://support.squarespace.com/hc/en-us/articles/206566687-Exporting-your-site" rel="noopener">exports some content</a> as a file for WordPress, such as layout pages, one blog, text and images. Style settings, store pages and drafts stay behind.</li>
+<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>.</li></ul>
+<p>Ask a designer the same question. Our answer: ${buyer.owner} It is code, so the next person to look after it must be able to work with code.</p>
+<div class="btip"><b>Tip</b>Whichever way you go, register the domain name in the name of your business and keep the login. Then you can point it at a new site later. See <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</div>` },
+      { id: 'google', h: 'Can a website made with a builder rank on Google?', html: `<p>Yes. Google’s <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a> gives the same advice whichever way you build. It also says no secret will put a site first automatically. Check these on either kind of site:</p>
+<ul class="bcheck"><li>Each main service has its own page, in the words customers use.</li>
+<li>Every page has its own clear title and a short description.</li>
+<li>The text is your own, and answers what people ask before they buy.</li>
+<li>Pages link to each other, so people and Google can find them.</li>
+<li>The site is easy to use on a phone.</li></ul>
+<p>With a builder, you do this work. With a designer, ask which parts are included. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains each step. If we build your site, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> can cover the monthly work after launch.</p>` },
+      { id: 'questions-first', h: 'Which seven questions should you answer first?', html: `<ol><li>What is the one thing a visitor should do: call, message, book or buy?</li>
+<li>How many pages do you need on day one?</li>
+<li>Who will write the words, and by what date?</li>
+<li>How many hours a week can you really give this?</li>
+<li>How often will the site change, and who will change it?</li>
+<li>What can you pay now, and what can you pay each year after that?</li>
+<li>If you leave in two years, what do you need to take with you?</li></ol>
+<p>If your answers are simple and you have the time, try a builder this week. <a href="https://www.wix.com/plans" rel="noopener">Wix</a> and <a href="https://wordpress.com/pricing/" rel="noopener">WordPress.com</a> both let you start free (checked on 23 December 2026), so build one page and see how it feels.</p>
+<p>If the answers point to a designer, use our checklist on <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a>, and send every company the same brief.</p>` },
+    ],
+    faqs: [
+      { q: 'Is a website builder free?', a: 'Some have a free plan with limits. On 23 December 2026, WordPress.com said its free sites show its ads to visitors, and Wix said you need a paid plan to connect your own domain name and remove its branding.' },
+      { q: 'Can I start with a builder and hire a designer later?', a: 'Yes, and it is a sensible way to test an idea. Keep the domain name in the name of your business, and save your words and original photos outside the builder. Expect the design to be built again.' },
+      { q: 'Do I need to know how to code to use a website builder?', a: 'No. You work with templates and blocks. You do need time to choose the photos, write the words and check every page on a phone.' },
+      { q: 'Can a designer build my website on a website builder?', a: 'Yes, some do. Ask whose account it is in, who pays for the plan and whether you can change the pages yourself. We write our websites in code instead.' },
+      { q: 'What happens to my website if I stop paying for the builder?', a: 'It depends on the company, so read its cancellation page before you sign up. Look for how long your pages and content are kept, and how to move your domain name.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Rather have it built for you?', href: '/website-design/', label: 'See how we design websites' },
+    related: ['choose-web-design-company-malaysia', 'register-domain-name-malaysia', 'ecommerce-website-malaysia'],
+  },
   // Google Malaysia, 19 Dec 2026: website redesign services, 110 monthly searches, difficulty 21.
   // Google sources checked 23 Dec 2026. Package details come from packages.ts and the shared build table.
   {
@@ -136,7 +490,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -170,6 +524,7 @@ ${buildTable}
 <p><code>https://wa.me/60XXXXXXXXX</code></p>
 <p>WhatsApp says to "omit any zeroes, brackets, or dashes" in the number. For a Malaysian number, that usually means 60 followed by your number without its first 0. You can also add a message that appears in the chat for the visitor, for example:</p>
 <p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20I%20would%20like%20a%20quote</code></p>
+<p>Our guide shows how to <a href="/blog/whatsapp-link-malaysia/">create a WhatsApp link</a>, with a free link maker.</p>
 <div class="btip"><b>Tip</b>Use a different pre-filled message on each landing page, such as "Hi, I saw your move-out cleaning page". The visitor can change the message, so if you cannot tell which page they came from, mark the source as unknown.</div>` },
       { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for "useful, original information" and to "be clear about your product or service and what it does".</p>
 <ul class="bcheck"><li><b>Real reviews,</b> with the customer's permission, or a link to your Google reviews.</li>
@@ -306,7 +661,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-24',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -368,7 +723,7 @@ ${buildTable}
 <li><b>Both:</b> a business website for everything you do, plus separate pages for particular offers.</li></ul>
 <p>You can use the same approach on your own website: keep your main pages for general information, and add a focused page for each offer that needs one.</p>
 <div class="btip"><b>Example</b>A bakery in Petaling Jaya has a website with its menu, story and location. For festive cookie orders, it adds one page with the order form and collection dates.</div>
-<p>If you decide on a full website, our guide on <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a> lists what to check and what to ask.</p>` },
+<p>If you decide on a full website, our guide on <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a> lists what to check and what to ask. To plan the pages first, see our <a href="/blog/company-website-malaysia/">company website examples and page list</a>.</p>` },
       { id: 'check-first-pages', h: 'How can you check which pages visitors reach first?', html: `<p>These steps are for readers who already use Google Analytics on their website.</p>
 <ol><li>Open Google Analytics.</li>
 <li>From the left menu, select <b>Reports</b>.</li>
@@ -540,7 +895,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-24',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -576,7 +931,7 @@ ${buildTable}
 <li>Postcards are not offered to every business. If Google offers mail verification, most codes arrive within 14 days, and the code expires after 30 days. While you wait, leave your business name, address and category unchanged, because editing them invalidates the code.</li>
 <li>If <b>Get verified</b> shows again later, follow the prompt and verify again.</li></ul>` },
       { id: 'optimise', h: 'How do you optimise the profile after verification?', html: `<p>Open <b>Edit profile</b> and read it the way a customer would. Change what is wrong, save, then check the public listing on Google Search and Maps (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>).</p>
-<ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy.</li>
+<ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy. If your profile shows a Chat option, you can also <a href="/blog/whatsapp-link-malaysia/">add a WhatsApp link</a>.</li>
 <li><b>Location or service area.</b> The pin sits where customers arrive, or the areas you really serve.</li>
 <li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are.</li>
 <li><b>Photos.</b> Clear pictures of your shop entrance, or of the work you do at customers' premises, so customers know what to expect.</li>
@@ -1213,7 +1568,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-21',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
@@ -1233,6 +1588,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>One page for each main service or product.</b></li>
 <li><b>Contact:</b> every way to reach you, with your hours.</li>
 <li><b>Questions:</b> the answers customers ask for before they buy.</li></ul>
+<p>For what to put on each one, see our guide to <a href="/blog/company-website-malaysia/">what goes on a company website</a>.</p>
 <p>Starter, Business and Growth include a blog, with 2, 5 and 10 posts at launch respectively. Those posts are in addition to the website pages. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'count-your-pages', h: 'Which website design package do I need? Three examples', html: `<p>These are examples, to show how the counting works.</p>
 <h3>A home tuition service: ${starter.name}</h3>
@@ -1268,7 +1624,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-10',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1279,7 +1635,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
 <h3>Who writes the words</h3><p>Many quotes leave the writing to you. Writing is slow, and a website with thin writing is hard to find. A quote that includes proper writing will look higher, but it saves you weeks.</p>
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
-<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content.</p>
+<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
@@ -1520,7 +1876,7 @@ ${maintTable}
     card: 'What to check, what to ask and which warning signs to watch for before you pick a web design company.',
     short: 'Choose a web design company in Malaysia by checking six things: live work you can visit, a clear price with the writing included, a plan for Google and AI search from the start, who actually does the work, what you will own, and who looks after the website after launch. Then ask the same questions to every company you talk to.',
     sections: [
-      { id: 'write-a-brief', h: 'Before you start: write a short brief', html: `<p>A short brief makes every conversation faster and every quote easier to compare. Half a page is enough:</p>
+      { id: 'write-a-brief', h: 'Before you start: write a short brief', html: `<p>Still deciding whether to build it yourself? Read <a href="/blog/website-builder-or-web-designer-malaysia/">website builder or web designer</a> first. A short brief makes every conversation faster and every quote easier to compare. Half a page is enough:</p>
 <ul><li>What your business does, and what makes it different.</li><li>The one main job of the website: calls, bookings, enquiries or trust.</li><li>The pages you think you need.</li><li>What you already have: logo, photos, text.</li><li>Your budget and when you would like to launch.</li></ul>
 <p>Replacing a site? Include a list of old pages to keep, using our <a href="/blog/website-redesign-malaysia/">website redesign checklist</a>.</p>
 <p>Send the same brief to every company you talk to, so you are comparing like with like.</p>` },

@@ -59,6 +59,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Keep "Build your website", "Grow it", Explore, FAQ, mobile Company (About and FAQ) and one fixed phone Contact button. Ban menu labels "Monthly care", "AI builder" and "Website building".
 - Date go-live edits in `src/data/updated.ts`. 2026-12-23: move `/blog/` with every new guide. Sync schema/sitemap. Show "Updated <date>". Date case studies in copy.
 - 2026-12-22: Every guide has its own picture (Suhen: "we also need more images some looks smillar and the bar is clipping out of the frame"). Draw a new `art` scene in `BlogArt.astro` for each new guide, never reuse one, and keep it inside the canvas. Both are checked.
+- 2026-12-23: A guide's own tool or drawing gets its own files (`src/data/wa-maker.ts`, `src/styles/wa-maker.css`, `public/js/walink.js`), so one guide can be taken out alone. Its script loads only on that guide. The link maker never sends or saves what is typed.
 - Match FAQ picks to exact wording. Use true, finished answers in schema (only Home's ten on Home). Update AI ranking facts. Add guides atop `blog.ts` with Malaysia terms and links to the four SEO pages.
 - Keep "At a glance" art except on legal pages. Rerun `make-pics.cjs` on text, title or heading changes. No prices in art. Compare builds in HTML.
 - Case studies need permission, real numbers and dates. SEOXpert uses all-country Search Console, never Google Malaysia or Analytics visitor totals. Label Rank Guard "Example" and refresh its still on edits.

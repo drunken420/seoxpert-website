@@ -4,6 +4,8 @@ import Cta from '../../components/Cta.astro';
 import BlogArt from '../../components/BlogArt.astro';
 import '../../styles/page.css';
 import '../../styles/blog.css';
+import '../../styles/wa-maker.css';
+import '../../styles/company-layouts.css';
 import { site } from '../../config';
 import { posts, postUrl, niceDate, type Post } from '../../data/blog';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
@@ -58,6 +60,7 @@ const extraLd = [
 </div></section>
 <Cta />
 </main>
+{post.art === 'walink' && <script slot="scripts" is:inline src="/js/walink.js" defer></script>}
 <script slot="scripts" is:inline>
 /* Guides: a thin bar under the menu shows how far through the guide you are, and the phone jump menu closes after a tap */
 (function () {

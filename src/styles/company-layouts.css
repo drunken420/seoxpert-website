@@ -1,0 +1,114 @@
+/* Four example home page layouts in the guide /blog/company-website-malaysia/ (W-334, 23 Dec 2026). Uses the variables in site.css. Nothing here moves. */
+/* ---------- glay: example layouts, drawn as small pages inside a browser frame ---------- */
+.glay{margin:6px 0 30px}
+.glay-win{border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line),0 20px 44px rgba(74,14,120,.13);overflow:hidden}
+.glay-top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.glay-dots{display:flex;gap:5px;flex:none}
+.glay-dots i{width:9px;height:9px;border-radius:50%;background:#d3b3f7}.glay-dots i:first-child{background:var(--acc2)}
+.glay-ex{flex:1;min-width:0;font:600 12.5px/1.3 var(--f-b);color:var(--acc);background:#fff;border-radius:99px;padding:6px 13px;box-shadow:inset 0 0 0 1px var(--line)}
+.glay-pg{display:grid;gap:12px;padding:16px;font:600 13px/1.3 var(--f-b);color:var(--ink)}
+.glay figcaption{font-size:14.5px;line-height:1.5;color:var(--mute);margin-top:12px}
+/* shared pieces */
+.glay-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.glay-logo{font:700 14px/1 var(--f-d);padding:10px 13px;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.glay-menu{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--soft);font-weight:500}
+.glay-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 14px;border-radius:99px;background:var(--acc);color:#fff;white-space:nowrap}
+.glay-btn.inv{background:#fff;color:#4a0e78}
+.glay-btn.ring{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8)}
+.glay-h{display:block;font:700 15px/1.2 var(--f-d);letter-spacing:-.02em;margin-top:4px}
+.glay-hl{display:block;font:700 17px/1.2 var(--f-d);letter-spacing:-.02em}
+/* two grey bars that stand for a sentence of text */
+.glay-t{display:block;height:17px;opacity:.32;background:linear-gradient(currentColor,currentColor) 0 0/100% 5px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/64% 5px no-repeat}
+.glay-row{display:grid;gap:10px}
+.glay-row.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.glay-row.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.glay-row.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.glay-b{display:flex;align-items:center;min-height:48px;padding:10px 12px;border-radius:11px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.glay-b.tint{background:#f1e4fc;box-shadow:none;color:#4a0e78}
+.glay-b.dk{min-height:56px;padding-inline:16px;background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);box-shadow:none;color:#fff}
+.glay-b.top{display:block;min-height:0;padding:46px 12px 11px;background:linear-gradient(#f1e4fc,#f1e4fc) 0 0/100% 36px no-repeat,var(--bg)}
+.glay-chip{display:flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px #d3b3f7;color:#4a0e78}
+.glay-cols{display:grid;gap:14px}
+/* the quote form at the end of a page */
+.glay-ask{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);color:#fff}
+.glay-ask.wide{background:linear-gradient(160deg,#6a12ad,#7b18c1)}
+.glay-field{display:flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:9px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);color:#f1e4fc;font-weight:500}
+
+/* 1. local service business: purple call-first top, and a phone bar that stays at the bottom */
+.glay-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:linear-gradient(160deg,#6a12ad,#7b18c1);color:#fff}
+.glay-say{display:grid;gap:11px;align-content:center}
+.glay-acts{display:flex;flex-wrap:wrap;gap:8px}
+.glay-ph{display:flex;align-items:flex-end;min-height:116px;padding:10px 12px;border-radius:10px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 10px,rgba(255,255,255,.07) 10px 20px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.glay-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border-radius:14px;overflow:hidden;background:var(--line);box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(74,14,120,.12)}
+.glay-dock span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:6px;background:#fff;color:var(--acc)}
+.glay-dock span:first-child{background:var(--acc);color:#fff}
+
+/* 2. professional firm: centred and word-led, services as a list, people as a column */
+.glay-nav.mid{flex-direction:column;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.glay-nav.mid .glay-menu{justify-content:center}
+.glay-intro{display:grid;justify-items:center;text-align:center;gap:13px;padding:18px 10px 12px}
+.glay-intro .glay-hl{font-size:21px;max-width:15em}
+.glay-intro .glay-t{width:min(280px,78%);opacity:.2;background-position:50% 0,50% 100%}
+.glay-row.marks{gap:0;border-block:1px solid var(--line)}
+.glay-mark{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:8px;color:var(--soft);font-weight:500}
+.glay-mark+.glay-mark{border-left:1px solid var(--line)}
+.glay-cols.firm{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px}
+.glay-col{display:grid;gap:6px;align-content:start}
+.glay-list{display:grid}
+.glay-list span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:8px 4px 8px 0;border-bottom:1px solid var(--line)}
+.glay-list span::after{content:"";flex:none;width:7px;height:7px;border-top:2px solid var(--acc);border-right:2px solid var(--acc);rotate:45deg}
+.glay-people{display:grid;gap:9px;padding-top:6px}
+.glay-people span{display:flex;align-items:center;gap:10px;color:var(--soft);font-weight:500}
+.glay-people i{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#d3b3f7,#b06cff)}
+.glay-quote{position:relative;padding:16px 16px 16px 54px;border-radius:14px;background:#f1e4fc;color:#4a0e78;font:600 14px/1.35 var(--f-d)}
+.glay-quote::before{content:"\201C";position:absolute;left:14px;top:6px;font:700 48px/1 var(--f-d);color:var(--acc)}
+
+/* 3. supplier or manufacturer: a catalogue, ranges down the side and products in a grid */
+.glay-band{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:14px;background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);color:#fff}
+.glay-stats{display:flex;flex-wrap:wrap;gap:8px}
+.glay-stats span{flex:1 1 auto;padding:9px 11px;border-radius:9px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32);color:#e9d8ff;font-weight:500;text-align:center}
+.glay-cols.side{grid-template-columns:minmax(0,1fr) minmax(0,2.7fr)}
+.glay-side{display:grid;align-content:start;padding:13px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.glay-side .glay-h{margin:0 0 9px}
+.glay-side span:not(.glay-h){padding:9px 0;border-top:1px solid var(--line);color:var(--soft);font-weight:500}
+.glay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.glay-prod{display:grid;gap:8px;align-content:start;padding:8px 8px 10px;border-radius:11px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.glay-prod i{height:42px;border-radius:7px;background:#f1e4fc}
+.glay-certs,.glay-pages{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.glay-certs{padding:12px 0;border-block:1px solid var(--line)}
+.glay-certs .glay-h,.glay-pages .glay-h{margin:0}
+.glay-seals,.glay-links{display:flex;flex-wrap:wrap;gap:8px}
+.glay-seals span{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 7px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #d3b3f7;color:#4a0e78}
+.glay-seals span::before{content:"";width:18px;height:18px;border-radius:50%;background:#ffc857;box-shadow:inset 0 0 0 3px var(--acc)}
+
+/* 4. business with several branches: a finder, then a map beside the list of branches */
+.glay-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:14px;background:#f1e4fc;color:#2a0d47}
+.glay-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:8px 16px 8px 14px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--soft);font-weight:500}
+.glay-pick::after{content:"";flex:none;width:7px;height:7px;margin-top:-4px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);rotate:45deg}
+.glay-cols.map{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.glay-map{position:relative;min-height:196px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:linear-gradient(118deg,transparent 43%,#fff 43% 50%,transparent 50%),linear-gradient(28deg,transparent 60%,#fff 60% 65%,transparent 65%),linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/34px 100%,var(--bg)}
+.glay-map i{position:absolute;width:20px;height:20px;border-radius:50% 50% 50% 0;rotate:-45deg;background:radial-gradient(circle,#fff 0 3.5px,var(--acc) 4.5px);box-shadow:0 3px 6px rgba(74,14,120,.3)}
+.glay-map i:nth-child(1){left:20%;top:24%;background:radial-gradient(circle,#fff 0 3.5px,#2a0d47 4.5px)}.glay-map i:nth-child(2){left:60%;top:14%}.glay-map i:nth-child(3){left:70%;top:50%}
+.glay-map span{position:absolute;left:10px;bottom:10px;padding:7px 11px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.glay-brs{display:grid;gap:8px}
+.glay-br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:10px 12px;border-radius:11px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.glay-br span:nth-child(2){grid-column:1;color:var(--soft);font-weight:500}
+.glay-br .glay-btn{grid-column:2;grid-row:1/3}
+.glay-links span{padding:7px 13px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #d3b3f7;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+
+/* phones: each page becomes one column, the way the real page would. Text stays 12.5 px. */
+@media (max-width:640px){
+  .glay-top{padding:9px 11px;gap:9px}
+  .glay-pg{padding:12px;gap:10px;font-size:12.5px}
+  .glay-b{padding:9px}.glay-b.top{padding:42px 9px 10px}.glay-b.dk{padding-inline:13px}
+  .glay-hero,.glay-find,.glay-band,.glay-cols.firm,.glay-cols.side,.glay-cols.map{grid-template-columns:minmax(0,1fr)}
+  .glay-hero,.glay-find,.glay-band{padding:14px}
+  .glay-ph{min-height:78px}
+  .glay-row.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .glay-row.c3{gap:8px}.glay-chip{padding:6px}
+  .glay-ask{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px}.glay-ask .glay-hl,.glay-ask .glay-btn{grid-column:1/-1}
+  .glay-intro{padding:12px 4px 8px}.glay-intro .glay-hl{font-size:18px}
+  .glay-supplier .glay-menu{order:3;flex-basis:100%}
+  .glay-side{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.glay-side .glay-h{grid-column:1/-1}
+  .glay-grid{gap:8px}.glay-prod{padding:7px 7px 9px}
+  .glay-map{min-height:150px}
+  .glay-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.glay-stats span{display:flex;align-items:center;justify-content:center;padding:8px 6px}
+}
