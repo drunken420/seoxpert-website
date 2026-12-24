@@ -25,7 +25,7 @@ export const updated: Record<string, string> = {
   '/website-report-dashboard/': '2026-12-19',
   '/seo-tools/': '2026-12-19',
   '/terms/': '2026-12-22',
-  '/blog/': '2026-12-24', // the guides page: move it with every new guide (check-site.mjs fails if a guide is newer)
+  '/blog/': '2026-12-25', // the guides page: move it with every new guide (check-site.mjs fails if a guide is newer)
   '/website-security/': '2026-12-21',
 };
 

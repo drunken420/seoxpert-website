@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'service';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -23,6 +23,8 @@ export interface Post {
   /** The summary picture's file name, when it isn't guide-<slug>. A redrawn picture gets a new name, because browsers keep /img/ files for a week. */
   pic?: string;
 }
+// Example layouts drawn for one guide each (kept apart from the imports above, which other open branches also add to).
+import { serviceLayouts } from './service-layouts';
 
 const [starter, business, growth] = build.tiers;
 const [basic, plus, pro, elite] = care.tiers;
@@ -58,6 +60,178 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 24 Dec 2026, monthly searches / difficulty): website design for services 110 / 17,
+  // seo for service providers 20 / 15, landing page for service business 10 / 5, seo for service business 10 / 5. No numbers are shown on the page.
+  // For businesses that sell a job by enquiry and often travel to the customer (aircond, cleaning, repairs, consultants). One owner page per search:
+  // company-website-malaysia keeps what a company website includes, landing-page-lead-generation keeps "form or WhatsApp button" in general,
+  // google-business-profile-malaysia keeps creating and verifying the profile, local-seo-malaysia keeps local searches. This guide links to them.
+  // Google facts read on Google's own pages on 25 Dec 2026 (service areas 9157481, guidelines 3038177, services 9455399, spam policies, SEO Starter Guide).
+  // Malaysian registers: only those whose official page was opened on 25 Dec 2026. Full list with the exact sentences: business folder,
+  // release/guides-service-restaurants-2026-12-25/research-notes.md. The forms and the page layout are our own drawings (serviceLayouts), always called "Example".
+  // No figure is typed for an example price: RMXX stands for the reader's own figure. Our prices and package sizes come from packages.ts, never typed.
+  {
+    slug: 'website-design-for-service-businesses', tag: 'Service businesses', art: 'service', date: '2026-12-25',
+    h1: 'Website Design for Service Businesses in Malaysia: Pages and Prices',
+    title: 'Website Design for Service Businesses in Malaysia: A Guide',
+    description: 'Website design for services in Malaysia: one page per service, areas without copied pages, a clear "from" price, a short quote form and photos of real jobs.',
+    card: 'One page per service, your real areas, a "from" price and a quote form that asks only what you need: a plan for businesses that work by enquiry.',
+    short: `Website design for services starts with three answers a customer needs before they contact you: do you do this job, do you come to my area, and roughly what will it cost. Give each main service its own page, list the areas you really cover once, show a "from" price with what changes it, and end every page with a short quote form or a WhatsApp button. This guide is for businesses in Malaysia that work by enquiry and often travel to the customer, such as aircond servicing, cleaning, repairs and consultants.`,
+    sections: [
+      { id: 'what-it-must-do', h: 'What must a service business website do?', html: `<p>A service business sells a job that has not happened yet. The customer cannot pick it off a shelf, so the website has one task: turn a search into an enquiry you can quote.</p>
+<p>Before they contact you, a customer needs three answers:</p>
+<ul><li><b>Do you do my job?</b> Not "aircond services", but servicing, a repair or a new unit.</li>
+<li><b>Do you come to me?</b> The towns or districts you really travel to.</li>
+<li><b>Roughly how much, and how soon?</b> A starting price, and when you can come.</li></ul>
+<p>The rest of this guide takes those answers one at a time. For the pages every business needs, such as About, Contact and your registered company details, see <a href="/blog/company-website-malaysia/">what to put on a company website</a>.</p>` },
+      { id: 'service-pages', h: 'Should every service have its own page?', html: `<p>Yes, for each service a customer asks for by its own name. Someone who needs an aircond repair and someone planning a new unit have different questions, different prices and a different hurry. One long page called Services answers neither of them well.</p>
+<p>Use this test before you add or join a page:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="When a service gets its own page"><table><thead><tr><th scope="col">Check</th><th scope="col">Give it its own page</th><th scope="col">Keep it on the same page</th></tr></thead><tbody>
+<tr><th scope="row">What customers ask for</th><td>They ask for it by name</td><td>It is a step inside another job</td></tr>
+<tr><th scope="row">Price</th><td>It is priced in its own way</td><td>Same price list, same visit</td></tr>
+<tr><th scope="row">Buyer</th><td>A different customer, such as offices</td><td>The same customer, in one booking</td></tr>
+<tr><th scope="row">What you can say</th><td>Its own steps, time, photos and questions</td><td>Two lines at most</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Example</b>An aircond company gives Servicing, Repairs and Installation a page each. Chemical wash stays on the Servicing page, because customers book it as a kind of servicing and the same team does it. Maintenance contracts for offices get their own page, because the buyer and the price are different.</div>
+<p>This is an example of one service page, from top to bottom:</p>
+${serviceLayouts.page}
+<p>For the questions a good service page answers, see <a href="/blog/local-seo-malaysia/#useful-content">step 5 of our local SEO guide</a>.</p>` },
+      { id: 'areas', h: 'How do you show your areas without copying pages?', html: `<p>List the areas you really travel to once, in plain words, and repeat a short version on each service page. Do not copy the same page for every town.</p>
+<p>Google names this pattern in its spam policies. Its examples of doorway abuse include "Having multiple domain names or pages targeted at specific regions or cities that funnel users to one page" (<a href="https://developers.google.com/search/docs/essentials/spam-policies#doorways" rel="noopener">Google's spam policies</a>).</p>
+<h3>What to do instead</h3>
+<ul class="bcheck"><li><b>One areas section</b> on the home page and the contact page: the towns or districts you cover, named the way customers say them, such as Petaling Jaya or Kuala Lumpur.</li>
+<li><b>One line on each service page:</b> where that service is offered, and any area with a different call-out charge.</li>
+<li><b>A limit, stated plainly.</b> "We do not travel outside Kuala Lumpur and Selangor" saves both sides a wasted call.</li></ul>
+<h3>When is an area page worth making?</h3>
+<p>Only when something on it is true for that area alone:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="When an area page is worth making"><table><thead><tr><th scope="col">Worth a page</th><th scope="col">Not worth a page</th></tr></thead><tbody>
+<tr><td>You have a branch or a team based there</td><td>Only the town name changes</td></tr>
+<tr><td>The price, call-out charge or hours are different there</td><td>The same words under a new heading</td></tr>
+<tr><td>You can show jobs you did there, with photos</td><td>A list of postcodes and nothing else</td></tr>
+</tbody></table></div>
+<p>For where to write your areas so customers and Google both see them, read <a href="/blog/local-seo-malaysia/#say-where-you-work">step 1 of our local SEO guide</a>.</p>` },
+      { id: 'prices', h: 'How do you show a price when every job is different?', html: `<p>Show a starting price for your most common job, say exactly what it covers, then list what makes it go up. A page with no price at all leaves the customer guessing.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="How to show a price for a service"><table><thead><tr><th scope="col">What to show</th><th scope="col">What it tells the customer</th><th scope="col">Example wording</th></tr></thead><tbody>
+<tr><th scope="row">A "from" price</th><td>The lowest price for a normal job</td><td>Servicing from RMXX for one wall unit</td></tr>
+<tr><th scope="row">What it covers</th><td>What they get for that price</td><td>Includes the visit, the labour and a written report</td></tr>
+<tr><th scope="row">Call-out charge</th><td>What a visit costs if they do not go ahead</td><td>Inspection RMXX, taken off the bill if you proceed</td></tr>
+<tr><th scope="row">What changes it</th><td>Why their own quote may be higher</td><td>More for cassette units, high ceilings and parts</td></tr>
+<tr><th scope="row">The date</th><td>That the price is current</td><td>Prices last checked: the month and year</td></tr>
+</tbody></table></div>
+<p>RMXX stands for your own figure. Use a real one: a "from" price that no customer ever pays costs you their trust on the first call.</p>
+<h3>If you charge by the hour or by the project</h3>
+<p>A consultant can show a price the same way. Give a fixed fee for a first review, a day rate, or the usual range for a common project, and say what decides where a client lands in that range. If you cannot give any figure, explain how the fee is worked out and how long a written proposal takes.</p>
+<div class="btip"><b>Tip</b>Write the price list once and use the same figures on your website, your Google Business Profile and your WhatsApp replies. A customer who sees two prices trusts neither.</div>` },
+      { id: 'quote-form', h: 'What should a quote form ask?', html: `<p>Ask only for what you need to give a first price. Work it out backwards: write down what you ask on the phone before you can quote, and make those your fields.</p>
+<p>These two examples show the idea. One is for an aircond job, the other for a consultant.</p>
+${serviceLayouts.forms}
+<h3>What both forms leave out</h3>
+<ul><li><b>The full address.</b> The area is enough for a price. Ask for the address when you confirm the visit.</li>
+<li><b>An email address, for a home job.</b> If you reply on WhatsApp, the number is enough.</li>
+<li><b>"How did you hear about us?"</b> Ask it in the conversation afterwards.</li>
+<li><b>Anything you would not use to quote.</b> If an answer never changes your price, the question can go.</li></ul>
+<h3>What every quote form needs</h3>
+<ul class="bcheck"><li><b>Choices to tap</b> instead of boxes to type in, wherever you already know the possible answers: the kind of job, the kind of property, the timing.</li>
+<li><b>A label above every field,</b> so it stays in view after the customer starts typing.</li>
+<li><b>One line on what happens next,</b> and when you reply. Then keep to it.</li>
+<li><b>A test from your own phone</b> every month, to check that the message still reaches the right person.</li></ul>` },
+      { id: 'whatsapp-or-form', h: 'WhatsApp or a form: which one, and when?', html: `<p>Offer both, and lead with the one that fits the job. Our <a href="/blog/landing-page-lead-generation/#form-or-whatsapp">lead generation guide</a> compares the two in general. For service work, the kind of job decides:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Which contact button to lead with, by kind of service job"><table><thead><tr><th scope="col">Kind of job</th><th scope="col">Lead with</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><th scope="row">Something is broken today</th><td>Call and WhatsApp</td><td>The customer wants an answer now, and can send a photo</td></tr>
+<tr><th scope="row">Routine work that can wait</th><td>A short form, or WhatsApp with a ready message</td><td>You get the same details every time</td></tr>
+<tr><th scope="row">Large or regular work</th><td>A form, then a site visit</td><td>Nobody can price it before seeing it</td></tr>
+<tr><th scope="row">Advice or consulting</th><td>A form that asks for a first call</td><td>The client wants to explain in their own words, at a set time</td></tr>
+</tbody></table></div>
+<p>A WhatsApp button can open the chat with the first words already typed, such as "Hi, I need aircond servicing. Number of units:". Make yours with the free link maker in our <a href="/blog/whatsapp-link-malaysia/">WhatsApp link guide</a>.</p>
+<div class="btip"><b>Tip</b>Show your reply hours beside the button. A message sent at 11 pm can wait until morning if the page said so.</div>` },
+      { id: 'photos', h: 'Which photos of real jobs should you show?', html: `<p>Show your own work: the job before and after, your team doing it, and the van or tools the customer will see arrive. Google's SEO Starter Guide says to use images that are "sharp and clear" and to "place them near text that's relevant to the image" (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's SEO Starter Guide</a>). So each photo belongs on the page for that service, with a caption.</p>
+<h3>What should you ask the customer first?</h3>
+<p>The job was in someone's home or office. Ask before you take the photo, and again before you publish it. Keep the reply.</p>
+<ul class="bcheck"><li><b>May we photograph the work?</b> Say what you will photograph: the unit, the room or the finished floor.</li>
+<li><b>May we show it on our website and social media?</b> A photo for your records and a photo for the public are two different requests.</li>
+<li><b>May we name the area?</b> "A condo in Petaling Jaya" is enough. Leave out unit numbers, house numbers and car plates.</li>
+<li><b>Is anyone in the picture?</b> Keep the customer, their family and their staff out of the shot unless they agree to be in it.</li>
+<li><b>May we use your words?</b> Ask separately before you publish what they said about the job, or their name.</li></ul>
+<p>Write the caption while you remember the job: the kind of work, the kind of property and the area. "Chemical wash of two wall units, condo in Petaling Jaya" tells the next customer you have done their job before.</p>` },
+      { id: 'google-profile', h: 'How does Google Business Profile work for a business that travels?', html: `<p>Google calls it a service-area business: one that "visits or delivers to customers directly but doesn’t serve customers at their business address". These are Google's own rules, read on 25 December 2026.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Google's rules for a service-area business"><table><thead><tr><th scope="col">Topic</th><th scope="col">What Google says</th></tr></thead><tbody>
+<tr><th scope="row">Your address</th><td>"If you’re a service-area business, you should hide your business address from customers."</td></tr>
+<tr><th scope="row">How many profiles</th><td>One for the whole area you serve. A second location with its own staff and its own service area may have its own profile.</td></tr>
+<tr><th scope="row">How many areas</th><td>"You can set up to 20 service areas based on the cities, postal codes, or other areas you serve."</td></tr>
+<tr><th scope="row">How far</th><td>The overall area "shouldn’t extend farther than about 2 hours of driving time from where your business is based", though Google adds that larger areas may suit some businesses.</td></tr>
+<tr><th scope="row">A circle on the map</th><td>Not possible: "You can’t set your service area as a radius distance around your business."</td></tr>
+<tr><th scope="row">A virtual office</th><td>Cannot be listed "unless that office is staffed during business hours".</td></tr>
+<tr><th scope="row">Customers also come to you</th><td>You may show the address and a service area, if the location is staffed and can receive customers during its stated hours.</td></tr>
+</tbody></table></div>
+<p>The number of areas and the rule on circles are in <a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>. The other rows are in <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines for representing your business</a>.</p>
+<p>Your profile may also list your services. Google says businesses in certain categories "might have the option" to add them, and that you can include "descriptions and prices" (<a href="https://support.google.com/business/answer/9455399?hl=en" rel="noopener">Google's services guide</a>). Use the same service names on your profile and on your website.</p>
+<p>To create, claim or verify the profile, follow our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
+      { id: 'licences', h: 'Which licences and registrations can a customer check?', html: `<p>Show the number of each licence or registration you hold for the work you do, and link to the official page where a customer can check it. A customer who is about to let a stranger into their home wants proof they can test for themselves.</p>
+<p>We opened each official page below on 25 December 2026. They cover the kinds of work used as examples in this guide. Your trade may have others: SSM tells registered businesses to obtain "the appropriate license, permit, or letter of authorization from the relevant authorities" for the type of business, "even if the business has been registered with SSM".</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Licences and registrations a customer can check, by kind of work"><table><thead><tr><th scope="col">Kind of work</th><th scope="col">What the official page says</th><th scope="col">Where a customer can check</th></tr></thead><tbody>
+<tr><th scope="row">Aircond servicing or repair that uses refrigerant</th><td>The Environmental Quality (Refrigerant Management) Regulations 2020 say no person shall do it "unless he is a trained person who has attended any course for refrigerant handling certified by the Director General".</td><td>The <a href="https://ecstp.doe.gov.my/technician" rel="noopener">technician search</a> on the Department of Environment's e-CSTP website.</td></tr>
+<tr><th scope="row">Wiring in a home</th><td>The Energy Commission says: "Consumers need to contact any electrical contractor registered with the Energy Commission to carry out inspection and internal house wiring work."</td><td>The <a href="https://www.st.gov.my/i-intend-carry-out-new-wiring-modification-wiring-upgrade-rewiring-additional-wiring-my-residence" rel="noopener">same Energy Commission page</a> says where it keeps its list of registered electrical contractors.</td></tr>
+<tr><th scope="row">Water pipes and fittings fed from the public main</th><td>SPAN, the water regulator for Peninsular Malaysia and Labuan, says a separate permit is needed to build, connect, alter or repair them. Its IPA Type A permit is the one for water plumbers.</td><td>SPAN's <a href="https://www.span.gov.my/article/view/permit-ipa-jenis-a1-a2-2" rel="noopener">list of Type A1 and A2 permit holders</a>, by state, with each permit's number and end date.</td></tr>
+<tr><th scope="row">Construction work</th><td>CIDB says it is "mandatory for all contractors whether local or foreign to register" with CIDB "before undertaking and completing any construction work in Malaysia", except those the Act exempts.</td><td>CIDB's <a href="https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml" rel="noopener">contractor search</a>, by name or registration number, with a filter for valid or expired.</td></tr>
+<tr><th scope="row">Accounting</th><td>The Malaysian Institute of Accountants says "no one can hold himself out or practise as an Accountant unless he is registered as a member of the Malaysian Institute of Accountants".</td><td>The institute's <a href="https://mia.org.my/members-firm-search/" rel="noopener">Members/Firm Search</a>.</td></tr>
+<tr><th scope="row">Acting as a tax agent</th><td>The Inland Revenue Board says taxpayers "are responsible to ensure that the tax agent appointed is approved by the Ministry of Finance Malaysia (MOF) and that the approval remains valid and in force".</td><td>The Ministry of Finance's <a href="https://mycukai.treasury.gov.my/portal/web/guest/carian-lhdn-public" rel="noopener">search for approved tax agents</a>.</td></tr>
+</tbody></table></div>
+<p>The sources for each row are listed at the end of this guide. Each regulator decides which jobs its rule covers, so ask the regulator when you are not sure about yours. For your SSM registration number, see <a href="/blog/company-website-malaysia/#company-details">which company details to show</a>.</p>
+<h3>How to show a licence on your website</h3>
+<ul class="bcheck"><li><b>The number and the register it belongs to,</b> on the page for that service and in the footer.</li>
+<li><b>The name it is under.</b> If a technician holds the certificate, name the technician. Do not present it as the company's.</li>
+<li><b>A link to the regulator's own search page,</b> so the customer checks it there.</li>
+<li><b>The end date,</b> if it has one. Update the page on the day you renew.</li>
+<li><b>Only what you hold today.</b> Take a number down when it lapses.</li></ul>` },
+      { id: 'found-on-google', h: 'How does a service business get found on Google?', html: `<p>SEO for a service business is mostly the work in this guide: a page for each service, your real areas in plain words, and proof that you do the job. Three things add to it:</p>
+<ul><li><b>Use the words customers use.</b> If they search for "aircond servicing", do not call the page "Climate solutions". Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find those words.</li>
+<li><b>Keep your Google Business Profile complete,</b> and matching your website: the same name, phone number, services and areas.</li>
+<li><b>Invite every customer to leave a review</b> after the job. Our <a href="/blog/local-seo-malaysia/#real-reviews">local SEO guide</a> covers how to ask and how to reply.</li></ul>
+<p>Nobody can promise a place on Google. For websites and landing pages we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, called XpertRank™, carry this work on every month.</p>` },
+      { id: 'how-many-pages', h: 'How many pages does a service business need?', html: `<p>Count one page for each service that passes the test above, then add the pages every business needs. This plan is a starting point:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="A page plan by size of service business"><table><thead><tr><th scope="col">Your business</th><th scope="col">Pages to start with</th></tr></thead><tbody>
+<tr><th scope="row">One person, one or two services</th><td>Home, a page for each service, Contact. With ads for one service, a single landing page can be enough.</td></tr>
+<tr><th scope="row">A small team, three to six services</th><td>Home, a page for each service, Areas, Our work, About, Questions, Contact.</td></tr>
+<tr><th scope="row">Several teams, or homes and offices</th><td>All of the above, plus a page for each kind of customer, a page for each branch, and guides that answer the questions you hear every week.</td></tr>
+</tbody></table></div>
+<p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
+${buildTable}
+<p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. ` : ''}Compare everything included on the <a href="/packages/">packages page</a>.</p>
+<p>Promoting one service with ads? The XpertForge™ Landing page package gives you ${landingList}. Google Ads setup means we set up your Google Ads account. You create the campaign and pay Google for the ads. Our <a href="/blog/landing-page-examples-malaysia/">landing page examples</a> show what one page can hold.</p>` },
+      { id: 'before-launch', h: 'What should you check before the website goes live?', html: `<ul class="bcheck"><li>Each service a customer asks for by name has its own page.</li>
+<li>Every service page says what is included, what is not, and which areas it covers.</li>
+<li>A "from" price, or the way the fee is worked out, is on every service page.</li>
+<li>The quote form asks only what you need to quote, and says what happens next.</li>
+<li>The call button and the WhatsApp button work from a phone, and a test enquiry reached the right person.</li>
+<li>Every photo is your own work, and the customer agreed to it.</li>
+<li>Your areas are listed once in plain words, with no copied page for each town.</li>
+<li>Your Google Business Profile shows a service area, and the same phone number and service names as the website.</li>
+<li>Licence and registration numbers match your documents, letter by letter.</li></ul>
+<p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read these official pages on 25 December 2026. The tests, tables, example forms and example wording are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
+<ul><li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google Business Profile Help: manage your service areas</a></li>
+<li><a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google Business Profile Help: guidelines for representing your business</a></li>
+<li><a href="https://support.google.com/business/answer/9455399?hl=en" rel="noopener">Google Business Profile Help: manage your services</a></li>
+<li><a href="https://developers.google.com/search/docs/essentials/spam-policies#doorways" rel="noopener">Google Search Central: spam policies, doorway abuse</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google Search Central: SEO Starter Guide</a></li>
+<li><a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Registration/Responsibilities%20of%20Owners%20and%20Business%20Partners.pdf" rel="noopener">SSM: responsibilities of owners and business partners</a></li>
+<li><a href="https://www.doe.gov.my/2021/10/01/peraturan-peraturan-kualiti-alam-sekeliling-pengurusan-refrigeran-2020/" rel="noopener">Department of Environment: Environmental Quality (Refrigerant Management) Regulations 2020</a>, regulation 5(1), and its <a href="https://ecstp.doe.gov.my/about" rel="noopener">e-CSTP technician programme</a></li>
+<li><a href="https://www.st.gov.my/i-intend-carry-out-new-wiring-modification-wiring-upgrade-rewiring-additional-wiring-my-residence" rel="noopener">Energy Commission: wiring work at a residence</a></li>
+<li><a href="https://www.span.gov.my/article/view/permit-structure" rel="noopener">SPAN: permit structure</a> and its <a href="https://www.span.gov.my/article/view/permit-ipa-jenis-a1-a2-2" rel="noopener">list of Type A1 and A2 permit holders</a></li>
+<li><a href="https://www.cidb.gov.my/eng/contractor-registration/" rel="noopener">CIDB: contractor registration</a> and its <a href="https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml" rel="noopener">contractor search</a></li>
+<li><a href="https://mia.org.my/members-firm-search/" rel="noopener">Malaysian Institute of Accountants: Members/Firm Search</a></li>
+<li><a href="https://www.hasil.gov.my/en/ejen-cukai/pelantikan-ejen-cukai-oleh-pembayar-cukai/pelantikan-ejen-cukai-secara-dalam-talian/" rel="noopener">Inland Revenue Board: appointing a tax agent</a> and the Ministry of Finance's <a href="https://mycukai.treasury.gov.my/portal/web/guest/carian-lhdn-public" rel="noopener">search for approved tax agents</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is a landing page enough for a service business?', a: 'It can be, if you offer one service and send people to the page from ads or social media. Once you offer several services, give each one its own page, so every customer lands on the answer to their own job.' },
+      { q: 'Can one page cover two services?', a: 'Yes, when the same customer books both in one visit and they share a price list. Give a service its own page when customers ask for it by name, or when its price or its buyer is different.' },
+      { q: 'Should a service business show prices on its website?', a: 'Yes, where you can. Show a "from" price for your most common job, what it covers and what makes it higher. If every job is quoted, explain how the fee is worked out and how soon you send a quote.' },
+      { q: 'Should I make a page for every town I serve?', a: 'No. List your areas once in plain words. Make a page for one area only when something on it is true for that area alone, such as a branch, a different price or jobs you did there.' },
+      { q: 'Do I have to show my home address if I work from home?', a: 'Not on Google Business Profile: Google says a service-area business should hide its address and show the areas it serves. On your website, show your areas and a way to reach you.' },
+      { q: 'What is SEO for a service business?', a: 'It is the work of helping people find your service on Google: a clear page for each service, the areas you cover in plain words, a complete Google Business Profile and real reviews. Nobody can promise a place on Google.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning a website for your service business?', href: '/contact/', label: 'Tell us what you do' },
+    related: ['company-website-malaysia', 'google-business-profile-malaysia', 'landing-page-lead-generation'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -182,7 +356,7 @@ ${waMaker}
   // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-25',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -219,7 +393,7 @@ ${waMaker}
 <p>Look at the finished page on a phone. You should see the first line and the main button before you scroll.</p>` },
       { id: 'examples', h: 'Which of these company website examples fits you?', html: `<p>These four example layouts show a home page from top to bottom. They were drawn for this guide. Start from the one closest to how your customers buy.</p>
 <h3>Example 1: a local service business</h3>
-<p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come.</p>
+<p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come. Our guide to <a href="/blog/website-design-for-service-businesses/">website design for service businesses</a> goes further into service pages, prices and quote forms.</p>
 ${companyLayouts.local}
 <h3>Example 2: a professional firm</h3>
 <p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation.</p>
@@ -492,7 +666,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-25',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -520,7 +694,7 @@ ${buildTable}
 <tr><th scope="row">Keep in mind</th><td>Every extra field is one more thing to fill in</td><td>Someone has to reply, and chats are harder to count without tracking</td></tr>
 </tbody></table></div>
 <h3>A short form</h3>
-<p>Ask only for what you need to reply, such as <b>Name</b>, <b>Phone number</b> and <b>Area</b>. Label every field clearly.</p>
+<p>Ask only for what you need to reply, such as <b>Name</b>, <b>Phone number</b> and <b>Area</b>. Label every field clearly. Our guide to <a href="/blog/website-design-for-service-businesses/#quote-form">website design for service businesses</a> shows two example quote forms.</p>
 <h3>A WhatsApp button</h3>
 <p>WhatsApp explains that a click to chat link opens a chat with you without the visitor saving your number. The link looks like this, with your full number in international format:</p>
 <p><code>https://wa.me/60XXXXXXXXX</code></p>
@@ -897,7 +1071,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-24',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-25',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -911,7 +1085,8 @@ ${buildTable}
 <tr><th scope="row">Service area</th><td>An aircon service that visits homes in Selangor</td><td>Hide your address from customers. List the areas you really serve, up to 20, by city or postcode.</td></tr>
 <tr><th scope="row">Hybrid</th><td>A bakery with a shop that also delivers</td><td>The shop address and a service area.</td></tr>
 </tbody></table></div>
-<div class="btip"><b>Good to know</b>If you visit or deliver directly to customers, you can list the areas you serve. If customers never visit your premises, hide the address (<a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>).</div>` },
+<div class="btip"><b>Good to know</b>If you visit or deliver directly to customers, you can list the areas you serve. If customers never visit your premises, hide the address (<a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>).</div>
+<p>Do you travel to your customers? Our guide to <a href="/blog/website-design-for-service-businesses/">website design for service businesses</a> covers the website side: service pages, areas and quote forms.</p>` },
       { id: 'create-or-claim', h: 'Should you create a profile, claim it or request access?', html: `<p>Check for an existing profile for this location before creating one. A business with several eligible locations can have a profile for each. Then pick one of three paths (<a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Google's add or claim guide</a>):</p>
 <ol><li><b>Search Google Maps</b> for your business name and city.</li>
 <li><b>Found it, and it says "Claim this business":</b> on a computer, select <b>Claim this business</b>, then <b>Manage now</b>. In the Maps app, tap <b>About</b> first.</li>
