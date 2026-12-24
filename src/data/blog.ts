@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'service';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'service' | 'restaurant';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -25,6 +25,7 @@ export interface Post {
 }
 // Example layouts drawn for one guide each (kept apart from the imports above, which other open branches also add to).
 import { serviceLayouts } from './service-layouts';
+import { restaurantLayouts } from './restaurant-layouts';
 
 const [starter, business, growth] = build.tiers;
 const [basic, plus, pro, elite] = care.tiers;
@@ -60,6 +61,185 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 24 Dec 2026, monthly searches / difficulty): restaurant website 170 / 33, restaurant website design 30 / 23,
+  // web design for restaurants 40 / 18, website design for food 260 / 36, seo for restaurants 10 / 28. No numbers are shown on the page.
+  // WE HAVE NO RESTAURANT CLIENT: never suggest we do, and never name a client. The four layouts are our own drawings (restaurantLayouts), always called "Example".
+  // One owner page per search: google-business-profile-malaysia keeps creating and verifying the profile, whatsapp-link-malaysia keeps the link maker,
+  // ecommerce-website-malaysia and payment-gateway-malaysia keep online ordering and payment. This guide links to them.
+  // Google facts read on Google's own pages on 25 Dec 2026 (guidelines 3038177, menu editor 9455840, special hours 6303076, business links 6218037,
+  // photo tips 6123536, LocalBusiness structured data, Google Images, file types). Halal: only what the Trade Descriptions (Certification and Marking of Halal)
+  // Order 2011 and its 2012 amendment say, read on the Attorney General's Chambers site on 25 Dec 2026, and JAKIM's portal home page. Quote, never widen.
+  // LEFT OUT ON PURPOSE: SST, service charge and price display. No official Malaysian page that states a rule for a restaurant's website was found, so the guide says nothing.
+  // Full list with the exact sentences: business folder, release/guides-service-restaurants-2026-12-25/research-notes.md. Delivery apps are never named.
+  {
+    slug: 'restaurant-website-malaysia', tag: 'Restaurants and cafes', art: 'restaurant', date: '2026-12-25',
+    h1: 'Restaurant Website Design in Malaysia: Menu, Hours and Bookings',
+    title: 'Restaurant Website in Malaysia: Menu, Hours and Example Layouts',
+    description: 'What a restaurant website in Malaysia needs: a menu as real text with prices, hours for holidays and Ramadan, a map, WhatsApp bookings and example layouts.',
+    card: 'A menu people can read on a phone, hours that are right on public holidays, a map and a way to book a table, with four example layouts.',
+    short: `A restaurant website has to answer five things fast: are you open, what do you serve and for how much, where are you, can I book, and can I get it delivered. Put those on the first phone screen, write the menu as real text with prices, and keep the hours right on every public holiday and through Ramadan. This guide covers restaurant website design for restaurants and cafes in Malaysia, with four example layouts.`,
+    sections: [
+      { id: 'what-it-is-for', h: 'What is a restaurant website for?', html: `<p>It answers a hungry person, fast. Picture the visitor: on a phone, deciding where to eat tonight. They check the same five things:</p>
+<ul><li><b>Are you open now?</b> Today's hours, and whether the kitchen still takes orders.</li>
+<li><b>What do you serve, and what does it cost?</b> The menu, with prices.</li>
+<li><b>Where are you?</b> The address, a map and where to park.</li>
+<li><b>Can I get a table?</b> A way to book, or a clear "walk-ins only".</li>
+<li><b>Can I have it delivered?</b> Links to the delivery apps you are on.</li></ul>
+<p>Your story, your chef and your events come after those five. The same order works as website design for food businesses of other kinds, such as bakeries, stalls and caterers.</p>
+<p>The layouts in this guide are examples we drew for it. They are not client work.</p>` },
+      { id: 'first-screen', h: 'What should the first phone screen show?', html: `<p>Whether you are open, what you serve, where you are, and the buttons to act on it. All of it should show before the first scroll.</p>
+${restaurantLayouts.phone}
+<ul class="bcheck"><li><b>Open or closed, in words.</b> "Open now, until 10 pm" is faster to read than a table of hours.</li>
+<li><b>One line that says what you are:</b> the kind of food and the area, such as "Nasi lemak and kopi in Petaling Jaya".</li>
+<li><b>One photo of the dish you are known for.</b> Your own photo, of your own plate.</li>
+<li><b>Four buttons a thumb can reach:</b> the menu, book a table, directions and delivery.</li>
+<li><b>Nothing to close first.</b> No pop-up between the visitor and the menu.</li></ul>` },
+      { id: 'menu', h: 'Why should the menu be text, not a picture or PDF?', html: `<p>Because text fits a small screen, can be found by a search and takes a minute to change. A photo of the printed menu, or a PDF, makes a phone user pinch and zoom, and every price change means making the file again.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="A menu as text compared with a menu as a picture or PDF"><table><thead><tr><th scope="col">Check</th><th scope="col">Menu as text</th><th scope="col">Menu as a picture or PDF</th></tr></thead><tbody>
+<tr><th scope="row">Reading on a phone</th><td>Fits the screen at a readable size</td><td>Needs zooming and sideways scrolling</td></tr>
+<tr><th scope="row">Finding a dish</th><td>The dish names are words on your page</td><td>The words sit inside a picture, or in a separate file</td></tr>
+<tr><th scope="row">Changing a price</th><td>Type the new price and save</td><td>Edit the design, export it and upload it again</td></tr>
+<tr><th scope="row">Screen readers</th><td>Read every dish aloud</td><td>Cannot read a picture that has no written description</td></tr>
+<tr><th scope="row">Mobile data</th><td>Loads like any other text</td><td>A large file to download first</td></tr>
+</tbody></table></div>
+<p>Google lists PDF among the <a href="https://developers.google.com/search/docs/crawling-indexing/indexable-file-types" rel="noopener">file types it can index</a>. But a PDF opens as a separate document, away from your booking button, your hours and your map.</p>
+<h3>What every dish needs</h3>
+<ul class="bcheck"><li><b>The name,</b> as your customers say it, with a short translation where it helps.</li>
+<li><b>A price in ringgit,</b> for every size or option.</li>
+<li><b>One line on what is in it,</b> and the labels customers look for, such as spicy, vegetarian or contains nuts.</li>
+<li><b>A section,</b> such as mains, sides, drinks and desserts, with links to jump between them.</li></ul>
+${restaurantLayouts.menu}
+<h3>How do you keep the menu up to date?</h3>
+<ul><li><b>One person owns it.</b> Decide who changes the website when the kitchen changes a price or drops a dish.</li>
+<li><b>Change every copy on the same day:</b> the website, your Google Business Profile, the delivery apps and the printed menu.</li>
+<li><b>Show a "last updated" date</b> under the menu, so customers know the prices are current.</li>
+<li><b>Mark what is seasonal or sold out,</b> so nobody orders it at the table and hears "finished".</li></ul>
+<div class="btip"><b>Tip</b>Keep the printed menu's design for the table. On the website, the same dishes and prices as plain text do the job better.</div>` },
+      { id: 'hours', h: 'How do you show hours, holidays and Ramadan?', html: `<p>Write your hours as text near the top of every page, and change them before each holiday, not after. One wrong hour costs you the visit and the customer's trust.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Which opening hours to show on a restaurant website"><table><thead><tr><th scope="col">What to show</th><th scope="col">Example wording</th></tr></thead><tbody>
+<tr><th scope="row">Regular hours</th><td>Tuesday to Sunday, 11 am to 10 pm. Closed on Mondays.</td></tr>
+<tr><th scope="row">Last orders</th><td>The kitchen takes last orders at 9.30 pm.</td></tr>
+<tr><th scope="row">A break in the day</th><td>Closed from 3 pm to 5.30 pm.</td></tr>
+<tr><th scope="row">Public holidays</th><td>Open on public holidays, even when one falls on a Monday.</td></tr>
+<tr><th scope="row">Festive closures</th><td>Closed on the first two days of Hari Raya Aidilfitri. We reopen on the third day.</td></tr>
+<tr><th scope="row">Ramadan</th><td>During Ramadan: open from 4 pm to midnight. Buka puasa bookings from 6.30 pm.</td></tr>
+<tr><th scope="row">Delivery hours</th><td>Delivery orders from 11.30 am to 9 pm.</td></tr>
+</tbody></table></div>
+<p>These hours are examples. Use your own.</p>
+<h3>The same hours on your Google Business Profile</h3>
+<p>Google has a setting for exceptions, called special hours. Its help page says: "It's a good idea to confirm your hours for official holidays, even if they’re the same as your regular hours." Special hours cover a change or a closure of "up to 6 days in a row". For a closure of 7 days or more, Google says to mark the business as temporarily closed. For delivery or takeaway times that differ from your dining hours, it has a setting called more hours (<a href="https://support.google.com/business/answer/6303076?hl=en" rel="noopener">Google's special hours guide</a>).</p>
+<p>Change the website and the profile on the same day. For the rest of the profile, see our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
+      { id: 'find-you', h: 'How do you help people find you and park?', html: `<p>Give the full address as text, a button that opens the map, and the details a map does not show: the floor, the nearest landmark and where to park.</p>
+<ul class="bcheck"><li><b>The address as text,</b> written the same way on your website, your Google Business Profile and your delivery app pages.</li>
+<li><b>A "Directions" button</b> that opens the map app on the customer's phone.</li>
+<li><b>The last 50 metres:</b> which floor, which row of shops, what you are next to, and a photo of your entrance.</li>
+<li><b>Parking:</b> where to park, whether it is paid, and where to go when it is full.</li>
+<li><b>Public transport:</b> the nearest station and how long the walk takes.</li>
+<li><b>Access:</b> steps, a lift or a ramp, and whether a wheelchair or a pushchair fits.</li></ul>
+<p>More than one outlet? Give each outlet its own page with its own address, hours, map and phone number. Our <a href="/blog/company-website-malaysia/">company website guide</a> has an example layout for a business with several branches.</p>` },
+      { id: 'bookings', h: 'How do you take table bookings by WhatsApp?', html: `<p>Put a "Book a table" button on every page. It opens WhatsApp with the booking details already laid out, so the customer fills in the blanks and sends it. You reply to confirm.</p>
+<div class="btip"><b>Example</b>Hi, I would like to book a table. Date: . Time: . Number of people: . Name: .</div>
+<p>Make the link with the free link maker in our <a href="/blog/whatsapp-link-malaysia/">WhatsApp link guide</a>: enter your number and this message, then copy the link onto your button.</p>
+<h3>What should you say beside the button?</h3>
+<ul><li><b>When you reply,</b> such as "We confirm bookings between 10 am and 9 pm".</li>
+<li><b>That a table is booked only when you confirm it.</b></li>
+<li><b>How long you hold a table,</b> and the largest group you take.</li>
+<li><b>A phone number,</b> for a table in the next hour.</li></ul>
+<p>WhatsApp suits a place that confirms each booking by hand. If you take walk-ins only, say so near the top of the page, and name your quieter hours.</p>` },
+      { id: 'delivery', h: 'Should you link to delivery apps?', html: `<p>Yes. Add a button marked "Order delivery" that links to your own page on each delivery app you are on. Then keep your own website as the place every other link points to.</p>
+<h3>Why does your own page still matter?</h3>
+<ul><li><b>It is yours.</b> The menu, the hours, the photos and the words are in your control.</li>
+<li><b>It holds what an app page does not:</b> table bookings, parking, events, catering and your story.</li>
+<li><b>Google's menu link needs it.</b> For the menu link on a Business Profile, Google's guidelines say: "Menu URLs can’t be direct links to third-party ordering or delivery services" (<a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>). A menu page on your own website can be that link.</li>
+<li><b>One address to print.</b> One web address on the signboard, the receipt and the takeaway bag leads to everything.</li></ul>
+<p>Keep the dish names the same on your website and on the apps. If a price is different on an app, say so on your menu page.</p>
+<p>Taking orders and payment on your own website is a bigger step. See our guides to <a href="/blog/ecommerce-website-malaysia/">online shops</a> and <a href="/blog/payment-gateway-malaysia/">payment gateways in Malaysia</a>.</p>` },
+      { id: 'photos', h: 'Which photos does a restaurant website need?', html: `<p>Your own photos, of your own food and your own place. Google's photo tips for a Business Profile make a good list for the website too:</p>
+<ul><li>"Add at least three photos of the food or drinks you serve."</li>
+<li>"Add at least three great exterior photos to help customers recognize your business."</li>
+<li>At least three interior photos, to show customers "what your business feels like inside".</li></ul>
+<p>The same page says a photo should be "in focus, well lit", without "excessive use of filters or AI": "the image should represent reality" (<a href="https://support.google.com/business/answer/6123536?hl=en" rel="noopener">Google's photo tips</a>).</p>
+<ul class="bcheck"><li><b>The dishes you sell most,</b> as they are served, on your own plates.</li>
+<li><b>The entrance from the street,</b> by day and by night, so people recognise it.</li>
+<li><b>The room,</b> with the tables as a customer sees them.</li>
+<li><b>Only food you serve.</b> The plate that arrives should look like the picture.</li>
+<li><b>People only with their agreement.</b> Ask before a customer or a staff member appears in a photo.</li></ul>
+<p>Put each photo beside the words about it, and describe it in its alt text. Google's image guide tells site owners to "Use descriptive filenames, titles, and alt text" (<a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Images best practices</a>).</p>` },
+      { id: 'markup', h: 'Which restaurant markup does Google document?', html: `<p>Google documents LocalBusiness structured data, and Restaurant is one of its types. It is a short block of code on the page that states your details in a form Google reads. Customers do not see it. Google says to use "the most specific LocalBusiness sub-type possible", and gives Restaurant as an example.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="LocalBusiness structured data properties for a restaurant"><table><thead><tr><th scope="col">Property</th><th scope="col">What it holds</th><th scope="col">On Google's page</th></tr></thead><tbody>
+<tr><th scope="row">name</th><td>The name of your restaurant</td><td>Required</td></tr>
+<tr><th scope="row">address</th><td>Your street address</td><td>Required</td></tr>
+<tr><th scope="row">openingHoursSpecification</th><td>Your opening hours. Seasonal hours take a start date and an end date</td><td>Recommended</td></tr>
+<tr><th scope="row">menu</th><td>"For food establishments, the fully-qualified URL of the menu."</td><td>Recommended</td></tr>
+<tr><th scope="row">servesCuisine</th><td>"The type of cuisine the restaurant serves."</td><td>Recommended</td></tr>
+<tr><th scope="row">telephone, url, geo, priceRange</th><td>Your phone number, web address, map position and price range</td><td>Recommended</td></tr>
+</tbody></table></div>
+<p>The table follows <a href="https://developers.google.com/search/docs/appearance/structured-data/local-business" rel="noopener">Google's LocalBusiness structured data page</a>, read on 25 December 2026. The same page says Google "does not guarantee that features that consume structured data will show up in search results".</p>
+<p>For the menu, the property on that page is a link to your menu. That is one more use for a menu page of text on your own website. Keep the code and the page the same: when the hours change, change both. Every XpertForge™ website we build includes structured data.</p>` },
+      { id: 'google-profile', h: 'What should your Google Business Profile menu show?', html: `<p>Your whole menu, matching your website. Google gives food and drink businesses several menu settings on a Business Profile. It marks the menu editor "limited availability" (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>), so you may not see every one.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Menu settings on a Google Business Profile"><table><thead><tr><th scope="col">Setting</th><th scope="col">What Google says</th></tr></thead><tbody>
+<tr><th scope="row">Menu editor</th><td>"In your Business Profile, you may find an option to add menu items, along with their descriptions and prices." Changes can take 24 to 48 hours to show.</td></tr>
+<tr><th scope="row">Menu link</th><td>"Enter the URL link to where your menu can be found." It cannot be a direct link to a third-party ordering or delivery service.</td></tr>
+<tr><th scope="row">Photos of the menu</th><td>"You can also upload your own menu photo or a PDF that contains your menu." If a customer's photo shows an old menu, Google says to "flag it for removal and upload a new, accurate menu photo yourself".</td></tr>
+<tr><th scope="row">The whole menu</th><td>"Sample menus that only list “popular items” (or similar excerpts) should not be submitted."</td></tr>
+<tr><th scope="row">Booking and ordering links</th><td>A profile can carry links that help customers "Make a reservation" and "Place a food order". Links from third-party ordering services can appear by themselves, and Google lets you hide a provider.</td></tr>
+</tbody></table></div>
+<p>The first three rows are in <a href="https://support.google.com/business/answer/9455840?hl=en" rel="noopener">Google's menu editor guide</a>. The whole-menu rule and the limit on menu links are in <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>. The last row is in <a href="https://support.google.com/business/answer/6218037?hl=en" rel="noopener">Google's guide to business links</a>.</p>
+<p>To create, claim or verify the profile, follow our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
+      { id: 'halal', h: 'What may a restaurant website say about halal?', html: `<p>Describe your food as halal on your website only if you hold a halal certificate from JAKIM or your state Islamic Religious Council.</p>
+<p>The rule is in the Trade Descriptions (Certification and Marking of Halal) Order 2011. Food "shall not be described as halal" unless it is "certified as halal by the competent authority" and marked with the official logo. The order names the Department of Islamic Development Malaysia (JAKIM) and the Islamic Religious Council in each state as the competent authorities. It applies to "services in relation to the food" as well, and says these include serving.</p>
+<p>The order also covers any "other expression to indicate that the food or goods can be consumed or used by a Muslim". So take the same care with other wording that suggests it.</p>
+<ul class="bcheck"><li><b>Certified?</b> Show the name on the certificate, who issued it and its end date, on your home page and your menu page.</li>
+<li><b>Tell customers where to check.</b> JAKIM's <a href="https://www.halal.gov.my/" rel="noopener">Halal Malaysia Portal</a> has a "Verify Halal Status" search, with a category for food premises.</li>
+<li><b>No certificate in hand?</b> Leave the wording out until you have one, and take it down when one ends.</li></ul>
+<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 25 December 2026. For your own case, ask JAKIM or your state Islamic Religious Council.</p>` },
+      { id: 'found-on-google', h: 'How does a restaurant get found on Google?', html: `<p>SEO for restaurants is mostly the work in this guide, kept up to date: a menu of real text, the right hours everywhere, a complete Google Business Profile and real reviews. Three things add to it:</p>
+<ul><li><b>Say the food and the area in words,</b> in the page title and the first line. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the words customers use.</li>
+<li><b>Keep your name, address and phone number the same</b> on the website, the profile and the delivery apps. Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> covers the rest.</li>
+<li><b>Invite every customer to leave a review,</b> and reply to each one.</li></ul>
+<p>Nobody can promise a place on Google. For websites and landing pages we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, called XpertRank™, carry this work on every month.</p>` },
+      { id: 'one-or-five', h: 'Do you need one page or five?', html: `<p>One page is enough for a cafe or a stall with one outlet and a short menu. Move to about five pages when the menu is long, when you take events or catering, or when you have more than one outlet.</p>
+${restaurantLayouts.one}
+${restaurantLayouts.five}
+<p>These are our XpertForge™ website builds. All three include the writing, keyword research, structured data, a contact page and a WhatsApp button.</p>
+${buildTable}
+<p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. ` : ''}Compare everything included on the <a href="/packages/">packages page</a>.</p>
+<p>A five-page restaurant website fits ${starter.name} in the table above: its pages, plus the blog posts written at launch. For a single page, the XpertForge™ Landing page package gives you ${landingList}. Google Ads setup means we set up your Google Ads account. You create the campaign and pay Google for the ads.</p>` },
+      { id: 'monthly-check', h: 'What should you check every month?', html: `<ul class="bcheck"><li>The hours on the website, the Google Business Profile and the delivery apps match, including the next public holiday.</li>
+<li>Every price on the website menu matches the printed menu.</li>
+<li>Dishes you stopped serving are gone, and new ones are in.</li>
+<li>The "Book a table" button opens WhatsApp on a phone, and a test message reached the right person.</li>
+<li>The "Directions" button opens the right pin on the map.</li>
+<li>Each delivery link opens your own page on that app.</li>
+<li>The photos are your own, and none shows a dish you no longer serve.</li>
+<li>The "last updated" date under the menu is recent.</li>
+<li>A halal certificate shown on the website is still valid.</li></ul>
+<p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read these official pages on 25 December 2026. The layouts, tables, example wording and checklists are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
+<ul><li><a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google Business Profile Help: guidelines for representing your business</a></li>
+<li><a href="https://support.google.com/business/answer/9455840?hl=en" rel="noopener">Google Business Profile Help: about the menu editor</a></li>
+<li><a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google Business Profile Help: edit your Business Profile</a></li>
+<li><a href="https://support.google.com/business/answer/6303076?hl=en" rel="noopener">Google Business Profile Help: how to set special hours</a></li>
+<li><a href="https://support.google.com/business/answer/6218037?hl=en" rel="noopener">Google Business Profile Help: manage your local business links</a></li>
+<li><a href="https://support.google.com/business/answer/6123536?hl=en" rel="noopener">Google Business Profile Help: tips for business-specific photos</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/structured-data/local-business" rel="noopener">Google Search Central: LocalBusiness structured data</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Search Central: Google Images best practices</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/indexable-file-types" rel="noopener">Google Search Central: file types indexable by Google</a></li>
+<li>Attorney General's Chambers of Malaysia: the Trade Descriptions (Certification and Marking of Halal) Order 2011 and its 2012 amendment, linked in the halal section above</li>
+<li><a href="https://www.halal.gov.my/" rel="noopener">JAKIM: Halal Malaysia Portal</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Does a restaurant need a website if it is on delivery apps and social media?', a: 'A website of your own gives customers one place for your menu, hours, map and bookings, in your control. Google also says the menu link on a Business Profile cannot be a direct link to a third-party ordering or delivery service, so a menu page of your own can fill that link.' },
+      { q: 'Can I put my menu on the website as a PDF?', a: 'You can, but text is better. A menu typed as text fits a phone screen, can be searched and takes a minute to change. Keep a PDF as an extra download at most, never as the only menu.' },
+      { q: 'Is one page enough for a restaurant website?', a: 'Yes, for a cafe or a stall with one outlet and a short menu. Move to about five pages when the menu is long, when you take events or catering, or when you have more than one outlet.' },
+      { q: 'What should a restaurant website show first?', a: 'Whether you are open now, what kind of food you serve and where, one photo of the dish you are known for, and four buttons: the menu, book a table, directions and delivery.' },
+      { q: 'Can customers book a table by WhatsApp?', a: 'Yes. Add a "Book a table" button that opens WhatsApp with the date, time, number of people and name ready to fill in. Say when you reply, and that a table is booked only when you confirm it.' },
+      { q: 'Can I write halal on my restaurant website?', a: 'Only if you hold a halal certificate from JAKIM or your state Islamic Religious Council. The Trade Descriptions (Certification and Marking of Halal) Order 2011 says food shall not be described as halal unless it is certified as halal by the competent authority and marked with the logo.' },
+      { q: 'What is SEO for restaurants?', a: 'It is the work of helping people find your restaurant on Google: a menu written as text, correct hours everywhere, a complete Google Business Profile, your own photos and real reviews. Nobody can promise a place on Google.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning a website for your restaurant or cafe?', href: '/contact/', label: 'Tell us about your place' },
+    related: ['google-business-profile-malaysia', 'whatsapp-link-malaysia', 'local-seo-malaysia'],
+  },
   // Keyword research (Google Malaysia, 24 Dec 2026, monthly searches / difficulty): website design for services 110 / 17,
   // seo for service providers 20 / 15, landing page for service business 10 / 5, seo for service business 10 / 5. No numbers are shown on the page.
   // For businesses that sell a job by enquiry and often travel to the customer (aircond, cleaning, repairs, consultants). One owner page per search:
@@ -240,7 +420,7 @@ ${buildTable}
   // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
   // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
   {
-    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24',
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-25',
     h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
     title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
     description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
@@ -325,7 +505,7 @@ ${waMaker}
 <li><b>Never share your 6-digit registration code,</b> whoever asks for it.</li>
 <li><b>Block and report</b> people who send spam. If they are using a QR code you posted online, you can reset it.</li>
 <li><b>Set an away message</b> for the hours you are closed, so customers know when to expect a reply (<a href="https://faq.whatsapp.com/2565868990219715" rel="noopener">WhatsApp's away message guide</a>).</li></ul>` },
-      { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries.</p>
+      { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries. For table bookings, our <a href="/blog/restaurant-website-malaysia/#bookings">restaurant website guide</a> has a message you can copy.</p>
 <p>Already have a website? Ask whoever looks after it to link a button to the address you made above.</p>
 <p>Planning a new one? Our XpertForge Starter, Business and Growth builds include a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
@@ -1110,7 +1290,7 @@ ${buildTable}
       { id: 'optimise', h: 'How do you optimise the profile after verification?', html: `<p>Open <b>Edit profile</b> and read it the way a customer would. Change what is wrong, save, then check the public listing on Google Search and Maps (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>).</p>
 <ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy. If your profile shows a Chat option, you can also <a href="/blog/whatsapp-link-malaysia/">add a WhatsApp link</a>.</li>
 <li><b>Location or service area.</b> The pin sits where customers arrive, or the areas you really serve.</li>
-<li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are.</li>
+<li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are. Our <a href="/blog/restaurant-website-malaysia/#hours">restaurant website guide</a> shows which hours a restaurant should list.</li>
 <li><b>Photos.</b> Clear pictures of your shop entrance, or of the work you do at customers' premises, so customers know what to expect.</li>
 <li><b>Reviews.</b> Share your review link or QR code with customers and invite honest feedback. Give every customer the same invitation, whether their experience was good or bad. Never offer a gift or discount for a review (<a href="https://support.google.com/business/answer/3474122?hl=en" rel="noopener">Google's tips to get more reviews</a> and <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=en" rel="noopener">Google Maps review policy</a>).</li></ul>
 <div class="btip"><b>Good to know</b>Google ranks local results mainly by relevance, distance and prominence, and nobody can pay for a better place (<a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">how Google ranks local results</a>). A complete, correct profile helps, but nobody can promise where it shows on Maps.</div>` },
