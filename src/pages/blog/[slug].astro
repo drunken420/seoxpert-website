@@ -62,6 +62,13 @@ const extraLd = [
 </main>
 {post.art === 'walink' && <script slot="scripts" is:inline src="/js/walink.js" defer></script>}
 <script slot="scripts" is:inline>
+// A link you tab to in a wide table: slide the table until the whole link shows (Chrome leaves it past the right edge at about 600 to 640px).
+document.addEventListener('focusin', function (e) {
+  var box = e.target.closest && e.target.closest('.btable');
+  if (!box || box === e.target || !e.target.matches(':focus-visible')) return; // keyboard only: a click must not move under the mouse
+  var over = e.target.getBoundingClientRect().right + 6 - box.getBoundingClientRect().right;
+  if (over > 0) box.scrollLeft += over;
+});
 /* Guides: a thin bar under the menu shows how far through the guide you are, and the phone jump menu closes after a tap */
 (function () {
   var bar = document.querySelector('.bprog i'), art = document.querySelector('.bbody'), toc = document.querySelector('.btoc'), raf = 0;
