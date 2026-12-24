@@ -59,12 +59,11 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-// Names this browser may never find: where Google Analytics collects, its spare address, and WhatsApp. Google's tag file
-// (www.googletagmanager.com) is not in the list: it is only a script to download and counts nothing.
-const NOWHERE = ['*.google-analytics.com', 'analytics.google.com', '*.analytics.google.com', '*.doubleclick.net', 'www.google.com', 'wa.me', '*.whatsapp.com'].map((h) => 'MAP ' + h + ' ~NOTFOUND').join(', ');
+// Default deny, including popups and any new collection host. Only the build and the tag script need DNS.
+const NOWHERE = 'MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE www.googletagmanager.com';
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'sx-analytics-'));
 const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu',
-  '--disable-background-networking', '--disable-component-update', '--disable-sync', '--host-resolver-rules=' + NOWHERE, ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-proxy-server', '--host-resolver-rules=' + NOWHERE, ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const wsUrl = await new Promise((resolve, reject) => {
   let buf = ''; const t = setTimeout(() => reject(new Error('Chrome did not start')), 20000);
   proc.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); resolve(m[1]); } });
@@ -191,7 +190,7 @@ async function action(label, want, act) {
 }
 
 await send('Page.enable');
-await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+const interception = await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 // A phone link would ask the computer to start a call. The page's own click handling has finished by the time this runs,
@@ -199,6 +198,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, dev
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.protocol === 'tel:') e.preventDefault(); });` });
 
 try {
+  if (interception.error) throw new Error('Could not intercept requests: ' + interception.error.message);
   // ---- The contact page: the tag, our two links, the form and the chat ----
   await open('/contact/');
   const own = await run(`({ wa: document.body.dataset.wa || '', tel: document.body.dataset.tel || '', gtag: typeof window.gtag })`);
