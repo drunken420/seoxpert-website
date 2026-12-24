@@ -192,8 +192,8 @@ export const posts: Post[] = [
       { id: 'how-we-work', h: 'How does SEOXpert work with a law firm?', html: `<p>We plan, write and build the website, and the firm decides what is published.</p>
 <ul class="bcheck"><li>Keyword research with XpertCore first, so each area of practice gets a page in the words clients use</li>
 <li>Plain, factual wording, written for a partner to check against the rules</li>
-<li>Nothing goes live until the firm has approved it</li>
-<li>A price for the work, paid for the work: never a fee for each enquiry or each client</li>
+<li>You review the draft and the words before launch</li>
+<li>Our prices are for the work itself, not for each enquiry or each client</li>
 <li>No promise of a place on Google. Nobody controls Google</li></ul>
 <p>We will not write a fee page, a page that calls the firm the best or its lawyers experts, or a promise about results, because the firm's rules do not allow them.</p>
 <p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, the <a href="/packages/">packages and prices</a>, and our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>. For what any company website needs, read <a href="/blog/company-website-malaysia/">what to put on a company website</a>.</p>` },
