@@ -735,10 +735,10 @@ try {
     return { search: location.search, shown: ${planShown}, stored: localStorage.length + sessionStorage.length - stored };
   })()`;
   const planCases = [
-    [['[data-pick-set="build"] [data-id="landing"]'], 'plan=build:landing&', ['XpertForge Landing page | ', ' | No SEO plan | RM0 | month']],
+    [['[data-pick-set="build"] [data-id="landing"]'], 'plan=build:landing&', ['XpertForge Landing page | ', ' | No SEO plan | ', '0 | month']],
     [['[data-pick-set="build"] [data-id="landing"]', '[data-pick-set="care"] [data-i="0"]'], 'plan=build:landing,care:0&', ['XpertForge Landing page | ', ' | XpertRank Basic', ' | month']],
     [['[data-pick-set="build"] [data-id="growth"]', '[data-pick-set="care"] [data-i="2"]', '[data-pk-bill] [data-b="year"]'], 'plan=build:2,care:2,bill:year&', ['XpertForge Growth | ', ' | XpertRank Pro', ' | year']],
-    [['[data-pick-set="build"] [data-id="starter"]', '[data-pick-set="care"] [data-i="-1"]'], 'plan=build:0,care:none&', ['XpertForge Starter | ', ' | No SEO plan | RM0 | month']],
+    [['[data-pick-set="build"] [data-id="starter"]', '[data-pick-set="care"] [data-i="-1"]'], 'plan=build:0,care:none&', ['XpertForge Starter | ', ' | No SEO plan | ', '0 | month']],
   ];
   await sized(1280, 800);
   let firstPlan;
@@ -829,6 +829,7 @@ try {
 
   // After 31 January 2027 the landing page must not show the launch offer, even when the site was not rebuilt (GPT review round 1, 2026-12-25).
   // The browser clock is set to 2 February 2027, and every price and hosting sentence on the page is read. The prices come from the order step's own data.
+  // An earlier check may have left the prices in USD, so a price may show in RM or in USD; its USD value is read from the page either way.
   let offerPrices;
   await check('/packages/?fluid=offer-prices', 1280, async () => {
     offerPrices = await evaluate(`(() => Object.fromEntries(['landing', 'starter', 'business', 'basic'].map((id) => { const b = document.querySelector('#planpicker button[data-id="' + id + '"]');
@@ -857,7 +858,7 @@ try {
     }
     const priceIn = (where) => [...main.querySelectorAll(where + ' span[data-rm]')].filter(open).map((s) => s.textContent.trim() + ' ' + s.dataset.usd).join(' + ');
     for (const [where, t] of [['.la-a2', p.landing], ['.la-buy .la-price', p.landing], ['#order .la-price', p.landing], ['.la-bigp', p.landing], ['.la-tcost thead', p.landing], ['.la-tfit tr.la-this', p.landing], ['#la-bar .la-price', p.landing], ['.la-rp', p.basic]]) {
-      if (priceIn(where) !== t.rmN + ' ' + t.usdN) problems.add('After 31 January the price in ' + where + ' must be ' + t.rmN + ' (' + t.usdN + '), not ' + priceIn(where));
+      if (![t.rmN, t.usdN].some((shown) => priceIn(where) === shown + ' ' + t.usdN)) problems.add('After 31 January the price in ' + where + ' must be ' + t.rmN + ' (' + t.usdN + '), not ' + priceIn(where));
     }
     for (const need of ['The ads, the domain name and hosting are separate.', 'We charge no monthly fee for the page. Hosting is separate: see the table.', 'Free while you keep a paid XpertRank plan', 'Hosting is free while you keep a paid XpertRank plan. Without one, we hand the page over']) {
       if (!text.includes(need)) problems.add('After 31 January the after-offer words are missing: ' + need);
