@@ -9,7 +9,7 @@ import net from 'node:net';
 import tls from 'node:tls';
 import zlib from 'node:zlib';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { globSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, sep } from 'node:path';
 import { cleanTyped, checkAddress, blockedIp } from '../src/lib/site-address.js';
@@ -84,6 +84,7 @@ test('website check: real website addresses pass, cut down to the home page, and
   // On an address that many owners share, the folder is the website
   assert.equal(home('sites.google.com/view/Example-Bakery/home?a=1'), 'https://sites.google.com/view/Example-Bakery'); assert.equal(home('sites.google.com/example.com/bakery/x'), 'https://sites.google.com/example.com/bakery'); assert.equal(home('sites.google.com/view'), 'https://sites.google.com/');
   assert.equal(home('one.wixsite.com/example/about'), 'https://one.wixsite.com/example'); assert.equal(home('one.github.io/example/'), 'https://one.github.io/example'); assert.equal(home('one.github.io/index.html'), 'https://one.github.io/'); assert.equal(home('one.my.canva.site/example'), 'https://one.my.canva.site/example');
+  assert.equal(home('sites.google.com/u/0/view/example'), 'https://sites.google.com/view/example'); assert.equal(home('one.github.io/next.js'), 'https://one.github.io/next.js', 'a folder may have a dot in its name'); for (const h of ['one.wixstudio.com', 'one.notion.site']) assert.equal(home(h + '/example/x'), `https://${h}/example`);
   assert.deepEqual(checkAddress('/en/?a=1#top', 'https://www.example.com/x'), { ok: true, host: 'www.example.com', url: 'https://www.example.com/en/?a=1' });
   assert.equal(checkAddress('//www.example.com/', 'http://example.com/').url, 'http://www.example.com/');
   assert.equal(checkAddress('https://example.com/' + 'a'.repeat(2000)).ok, false);
@@ -300,7 +301,7 @@ test('website check: a good home page has no finding, and nothing is said about 
   assert.ok(r.passed.every((x) => x.text && !/[{}]|undefined/.test(x.text)));
   assert.match(r.passed.find((x) => x.id === 'heading').text, /"Fresh bread in Malaysia"/);
   assert.equal(headline(r)[0], 'Your home page passes the basics');
-  assert.deepEqual(r.asked, ['https://example.com/robots.txt', 'https://example.com/', 'http://example.com/', 'https://example.com/llms.txt', 'https://example.com/sitemap.xml'], 'robots.txt first, one request each, no second page');
+  assert.deepEqual(r.asked, ['https://example.com/robots.txt', 'https://example.com/', 'http://example.com/robots.txt', 'http://example.com/', 'https://example.com/llms.txt', 'https://example.com/sitemap.xml'], 'robots.txt first, one request each, no second page');
 });
 
 // One Example website for every outcome in the rule table: [outcome, points, website]. The finding must come alone, with the value it saw.
@@ -358,7 +359,7 @@ const CASES = [
   ['sitemap_missing', 0.7, () => check({ 'https://example.com/sitemap.xml': text('', 404) }), /robots\.txt names https:\/\/example\.com\/sitemap\.xml, but no sitemap opened there/],
   ['ai_blocked', 1.4, () => check({ 'https://example.com/robots.txt': text(ROBOTS + '\nUser-agent: OAI-SearchBot\nUser-agent: PerplexityBot\nDisallow: /') }), /OAI-SearchBot, PerplexityBot\./],
   ['canonical_missing', 1, () => page({ canonical: '' })],
-  ['canonical_broken', 1.4, () => page({ canonical: '<link rel=canonical href="www.example.com/">' }), /says "www\.example\.com\/", without https:\/\/ in front\. Google then reads it as https:\/\/example\.com\/www\.example\.com\/\./],
+  ['canonical_broken', 1.4, () => page({ canonical: '<link rel=canonical href="www.example.com/">' }), /says "www\.example\.com\/"\. That does not start with https:\/\/, so it is read as https:\/\/example\.com\/www\.example\.com\/\./],
   ['canonical_http', 1, () => page({ canonical: '<link rel=canonical href="http://example.com/">' }), /points to http:\/\/example\.com\/, but the page opens on the secure address/],
   ['lang_missing', 1, () => page({ lang: '' })],
   ['lang_wrong', 1, () => page({ lang: ' lang="zxx"' }), /says "zxx"\. That means "no language"/],
@@ -543,7 +544,7 @@ test('website check: what the review of the rules found (2026-12-25), each on it
   const loose = await check({ 'https://example.com/': () => Object.assign(html(bakery())(), { chain: 'incomplete' }) }); assert.deepEqual([both(loose), loose.passed.some((x) => x.id === 'secure')], [[[], ['chain']], false]);
   // The tag for Google: other rules hold the word "none" too, and what we did not read we do not praise
   assert.deepEqual(ids(await page({ robots: '<meta name="robots" content="index, follow, max-image-preview: none">' })), []);
-  const late = await page({ head: `<style>${'x'.repeat(1100000)}</style><meta name="robots" content="noindex">` }); assert.ok(late.unchecked.some((x) => x.id === 'google_tag' && / We stopped reading at 1 MB\.$/.test(x.text)));
+  const late = await page({ head: `<style>${'x'.repeat(1100000)}</style><meta name="robots" content="noindex">` }); assert.ok(late.unchecked.some((x) => x.id === 'google_tag' && / \(we stopped reading at 1 MB\)$/.test(x.text)));
   // Phones: a header about browsers proves no second version
   assert.deepEqual(ids(await check({ 'https://example.com/': html(bakery({ viewport: '' }), { vary: 'Accept-Encoding, User-Agent' }) })), ['phone_none']);
   // Languages: the first tag counts, a wrong code is named with the right one, and a real language is left alone
@@ -587,32 +588,38 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   const shared = { 'https://sites.google.com/robots.txt': text('User-agent: *\nDisallow: /search'), 'https://sites.google.com/view/example-bakery': html(bakery({ canonical: '<link rel=canonical href="https://sites.google.com/view/example-bakery">' })), 'http://sites.google.com/view/example-bakery': to('https://sites.google.com/view/example-bakery') };
   const inside = await check(shared, {}, 'https://sites.google.com/view/example-bakery/home?x=1');
   assert.deepEqual([both(inside), inside.final, inside.unchecked.map((x) => x.id)], [[[], []], 'https://sites.google.com/view/example-bakery', ['sitemap', 'llms']]);
-  assert.deepEqual(inside.asked, ['https://sites.google.com/robots.txt', 'https://sites.google.com/view/example-bakery', 'http://sites.google.com/view/example-bakery']);
+  assert.deepEqual(inside.asked, ['https://sites.google.com/robots.txt', 'https://sites.google.com/view/example-bakery', 'http://sites.google.com/robots.txt', 'http://sites.google.com/view/example-bakery']);
   assert.deepEqual(ids(await check({ ...shared, 'https://sites.google.com/view/example-bakery': html(bakery({ title: '<title>Example Bakery</title>', canonical: '<link rel=canonical href="https://sites.google.com/view/example-bakery">' })) }, {}, 'sites.google.com/view/example-bakery')), ['title_name_only'], 'the folder is where the name stands');
   assert.match((await check({ 'https://one.wixsite.com/example': broken('ECONNREFUSED'), 'http://one.wixsite.com/example': html(bakery({ canonical: '' })) }, {}, 'one.wixsite.com/example')).final, /^http:\/\/one\.wixsite\.com\/example$/, 'the plain address keeps the folder too');
   // Words in a page full of posters, a member box in a full page, and a page that talks about being blocked
   const posters = pics(4, ' alt="Bread"'), nothing = { title: '<title>Bread and cakes in Petaling Jaya</title>', h1: '<h1>Bread</h1>', contact: '' };
   assert.equal((await page({ ...nothing, body: '<p>New shop coming soon</p>', pictures: posters })).kind, 'report');
   assert.equal((await page({ ...nothing, body: '<p>New shop coming soon</p>', pictures: '<img src=logo.png>' })).why, 'holding');
-  assert.equal((await page({ ...nothing, h1: '<h1>We are coming soon</h1>', body: '', pictures: posters })).why, 'holding', 'the main heading says it');
+  for (const h of ['We are coming soon', 'Our new website is under construction!', 'Laman web kami akan datang', '敬请期待']) assert.equal((await page({ ...nothing, h1: `<h1>${h}</h1>`, body: '', pictures: posters })).why, 'holding', 'the main heading says it, and nothing else: ' + h);
+  for (const h of ['Our menu</h1><h1>Coming soon', 'Coming soon: another shop', 'Acara Akan Datang', '产品即将推出']) assert.equal((await page({ ...nothing, h1: `<h1>${h}</h1>`, body: `<p>${words(20)}</p>`, pictures: posters })).kind, 'report', h);
   for (const when of ['hari', 'minggu', 'bulan', 'tahun']) assert.equal((await page({ ...nothing, h1: `<h1>Kek ${when} akan datang</h1>`, body: `<p>${words(20)}</p>`, pictures: posters })).kind, 'report', when);
   const member = '<form><input name=u><input type=password></form>', links = (n) => Array.from({ length: n }, (_, i) => `<a href="/${i}">Bread</a>`).join('');
   assert.equal((await page({ ...nothing, body: member + links(4), pictures: pics(2) })).why, 'login'); assert.equal((await page({ ...nothing, body: member + links(5), pictures: '' })).kind, 'report'); assert.equal((await page({ ...nothing, body: member, pictures: pics(3) })).kind, 'report');
+  assert.equal((await page({ ...nothing, h1: '<h1>Example Bakery is coming soon</h1>', body: links(5) + '<script src=/a.js></script>', pictures: '' })).why, 'holding', 'a menu, no pictures, and a heading that says it');
+  for (const h of ['Our menu</h1><h1>Coming soon', 'Acara akan datang']) assert.equal((await page({ ...nothing, h1: `<h1>${h}</h1>`, body: `<p>${words(20)}</p>` + links(5), pictures: '' })).kind, 'report', h);
   const wall = '<p>Your request was blocked</p>';
   assert.equal((await page({ ...nothing, body: wall + links(3) })).why, 'blocked'); assert.equal((await page({ ...nothing, body: wall + links(4) })).kind, 'report'); assert.equal((await page({ ...nothing, body: wall, contact: '<a href="tel:+60000000000">Call</a>' })).kind, 'report');
   assert.equal((await check({ 'https://example.com/': html('<html><iframe src="/_Incapsula_Resource?x=1"></iframe></html>') })).why, 'blocked');
   // A box called "root" with a real menu or pictures in it is not an empty page
   const box = (more) => page({ h1: '<h1>Bread</h1>', contact: '', pictures: '', body: `<div id="root"></div><script src=/a.js></script>${more}` });
-  assert.deepEqual(ids(await box(`<p>${words(20)}</p>` + links(2))), ['no_text']); assert.deepEqual(ids(await box(`<p>${words(20)}</p>` + links(3))), ['thin_text']); assert.deepEqual(ids(await box(`<p>${words(20)}</p>` + pics(2, ' alt="Bread"'))), ['thin_text']);
+  assert.deepEqual(ids(await box(`<p>${words(20)}</p>` + links(2))), ['no_text']); assert.deepEqual(ids(await box(`<p>${words(20)}</p>` + links(3))), ['thin_text']); assert.deepEqual(ids(await box(links(4))), ['no_text']); assert.match((await box('<img src=logo.png alt=Bread>' + links(4))).top[0].how, /If you see more words than that in your browser, a script adds them\./); assert.deepEqual(ids(await box(`<p>${words(20)}</p>` + pics(2, ' alt="Bread"'))), ['thin_text']);
   // http:// that moves people on without a real redirect
   const door = async (body) => { const r = await check({ 'http://example.com/': html(body) }); return ids(r).includes('http_open') ? 'open' : r.unchecked.some((x) => x.id === 'secure') ? 'unknown' : 'forwards'; };
   assert.equal(await door('<meta http-equiv="refresh" content="0; url=https://example.com/">'), 'forwards'); assert.equal(await door('<meta http-equiv="refresh" content="60; url=https://example.com/">' + bakery()), 'open');
   assert.equal(await door('<script>location.href = "/home"</script>'), 'unknown');
-  for (const script of ['if (location.protocol !== "https:") location.replace("https:" + location.href.substring(5));', 'if (window.location.protocol == "http:") window.location.protocol = "https:";']) assert.equal(await door(bakery({ head: `<script>${script}</script>` })), 'unknown', script);
+  const toSafe = "if (location.href.indexOf('https://') == -1) { location.href = location.href.replace('http://', 'https://'); }";
+  assert.equal(readPage(`<script>${toSafe}</script>`).forwards, false, 'on the secure address this script does nothing');
+  assert.equal(await door('<title>One moment, please...</title>'), 'unknown'); assert.equal(await door(''), 'unknown');
+  for (const script of [toSafe + ' '.repeat(40000), 'function lock() { if (location.protocol !== "https:") { location.href = "https://" + location.host; } } lock();', 'if (location.protocol !== "https:") location.replace("https:" + location.href.substring(5));', 'if (window.location.protocol == "http:") window.location.protocol = "https:";']) assert.equal(await door(bakery({ head: `<script>${script}</script>` })), 'unknown', script);
   const shut = await check({ 'http://example.com/': to('http://www.example.com/'), 'http://www.example.com/robots.txt': text('User-agent: *\nDisallow: /'), 'http://www.example.com/': html(bakery()) }); assert.deepEqual([shut.unchecked.map((x) => x.id), shut.asked.includes('http://www.example.com/')], [['secure'], false], 'robots.txt counts on this way too');
   // Titles: more towns, the country, and a title that is the website's own name for itself
   for (const t of ['Example Bakery Kepong', 'Example Bakery Batu Caves', 'Example Bakery Malaysia']) assert.equal(titleKind(t, 'examplebakerykepongbatucavesmalaysia.example'), 'says', t);
-  assert.equal(titleKind('Example Bakery Malaysia Sdn Bhd', 'example.com'), 'name', 'the country is a part of the name');
+  assert.equal(titleKind('Example Bakery Malaysia Sdn Bhd', 'example.com'), 'name', 'the country is a part of the name'); assert.equal(titleKind('Fresh Bread Sdn Bhd (000000-T)', 'example.com'), 'name', 'so is the number behind it');
   const own = await page({ title: '<title>Fresh Halal Bread and Cakes</title>', head: '<meta property="og:site_name" content="Fresh Halal Bread and Cakes">' }); assert.deepEqual(both(own), [[], ['title_same']]); assert.match(line(own, 'title_same'), /"Fresh Halal Bread and Cakes"\. If that does not say what you sell and where, add it\./);
   // The number we count stands where it is explained
   const wide = await page({ title: `<title>${'面包'.repeat(17)}</title>` }); assert.deepEqual(both(wide), [[], ['title_over']]); assert.match(line(wide, 'title_over'), /has 34 characters: "[^"]+"\. A Chinese, .*we count this as 68\. That is just over 65/);
@@ -622,10 +629,25 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   assert.match(await heavy(''), /code alone/); assert.doesNotMatch(await heavy('<svg><path d="M0"/></svg>'), /code alone/); assert.doesNotMatch(await heavy('<div style="background:url(data:image/png;base64,AAAA)"></div>'), /code alone/);
   const photo = (n) => `<img alt="Bread" src="data:image/jpeg;base64,${'A'.repeat(n)}">`; assert.match(await heavy(photo(262200)), /pasted into the code itself: 1 picture, and they take up 25%/); assert.doesNotMatch(await heavy(photo(262000)), /pasted|code alone/);
   // The main-version tag, written without https:// or naming another page
-  for (const c of ['example.com/', 'www.example.com', 'WWW.example.com/home']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.ok(r.top[0].saw.includes(`reads it as https://example.com/${c}.`), r.top[0].saw); }
+  for (const c of ['example.com/', 'www.example.com', 'WWW.example.com/home']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.ok(r.top[0].saw.includes(`is read as https://example.com/${c}.`), r.top[0].saw); }
+  for (const c of ['https://example.com:80/', 'https://example.com:8443/']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.match(r.top[0].saw, /number behind the colon/); }
+  assert.deepEqual(ids(await page({ canonical: '<link rel=canonical href="example.html">' })), [], 'a page that is called like the website');
+  for (const c of ['example.com.my/', 'https//www.example.com/', 'http//example.com', 'https:/www.example.com/', 'https:www.example.com', 'undefined', 'null']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.match(r.top[0].saw, /does not start with https/); }
+  for (const c of ['www.example.com:443/', 'htttps://www.example.com/', 'localhost:4321/', 'http://']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.match(r.top[0].saw, /That is not a web address\.$/); }
+  // On a shared address the sentences name the folder, and another folder is another owner
+  const lone = await check({ 'https://one.wixsite.com/example': broken('ECONNREFUSED'), 'https://one.wixsite.com/robots.txt': broken('ECONNREFUSED'), 'http://one.wixsite.com/example': html(bakery({ canonical: '' })) }, {}, 'one.wixsite.com/example'); assert.match(lone.top[0].saw, /^https:\/\/one\.wixsite\.com\/example\/ did not open/);
+  const dead = await check({ 'https://one.wixsite.com/example': broken('ECONNREFUSED'), 'http://one.wixsite.com/example': to('https://one.wixsite.com/example') }, {}, 'one.wixsite.com/example'); assert.deepEqual([dead.kind, /one\.wixsite\.com\/example/.test(dead.top[0].saw)], ['fix_first', true]);
+  const other = html(bakery({ canonical: '<link rel=canonical href="https://sites.google.com/view/other">' })); assert.deepEqual(both(await check({ ...shared, 'https://sites.google.com/view/example-bakery': other }, {}, 'sites.google.com/view/example-bakery')), [['canonical_other'], []]);
+  assert.deepEqual(hintIds(await check({ ...shared, 'https://sites.google.com/view/example-bakery': to('/view/other'), 'https://sites.google.com/view/other': other }, {}, 'sites.google.com/view/example-bakery')), ['other_address']);
+  // The main-version tag may name the address that was typed, also when that one forwards
+  assert.deepEqual(both(await check({ 'https://example.com/': to('https://www.example.net/'), 'https://www.example.net/robots.txt': text(ROBOTS), 'https://www.example.net/': html(bakery()), 'https://www.example.net/sitemap.xml': text(MAP) })), [[], ['other_address']]);
+  // http:// was the home page itself: it is not opened a second time
+  const plainHome = await check({ 'https://example.com/': to('http://example.com/'), 'http://example.com/': html(bakery({ canonical: '' })) }); assert.deepEqual([ids(plainHome)[0], plainHome.asked.filter((u) => u === 'http://example.com/').length], ['https_back', 1]);
+  // First the lock, then the tag: the advice never names the address without it
+  const noLock = await check({ ...cert('ECONNREFUSED'), ...plainSite, 'http://example.com/': html(bakery({ canonical: '' })) }); assert.deepEqual(ids(noLock), ['no_https', 'canonical_missing']); assert.match(noLock.top[1].how, /Add the tag with https:\/\/example\.com\/ \(once that address works\) as the address/);
   for (const c of ['https://example.com/home', '/cakes']) assert.deepEqual(both(await page({ canonical: `<link rel=canonical href="${c}">` })), [[], ['canonical_inner']], c);
   for (const c of ['https://example.com', '/index.php', 'https://www.example.com/?a=1', '//example.com/']) assert.deepEqual(both(await page({ canonical: `<link rel=canonical href="${c}">` })), [[], []], c);
-  const english = { 'https://example.com/': to('/en/'), 'http://example.com/': to('https://example.com/en/') }; for (const c of ['/en', '/']) assert.deepEqual(both(await check({ ...english, 'https://example.com/en/': html(bakery({ canonical: `<link rel=canonical href="${c}">` })) })), [[], []], c);
+  const english = { 'https://example.com/': to('/en/'), 'http://example.com/': to('https://example.com/en/') }; for (const c of ['/en', '/', '/EN/']) assert.deepEqual(both(await check({ ...english, 'https://example.com/en/': html(bakery({ canonical: `<link rel=canonical href="${c}">` })) })), [[], []], c);
   // Edges, on both sides
   assert.deepEqual(ids(await page({ pictures: pics(5) + pics(5, ' alt=""', 'b') })), [], 'half is not "most"'); assert.deepEqual(ids(await page({ pictures: pics(6) + pics(4, ' alt=""', 'b') })), ['alt_missing']);
   const cakes = (n) => Array.from({ length: n }, (_, i) => `<img src="c${i}.jpg" alt="Birthday cake number ${i}">`).join('');
@@ -637,7 +659,7 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   assert.deepEqual([speaks('中'.repeat(49)), speaks('中'.repeat(50))], [null, 'zh']);
   assert.deepEqual(hintIds(await check({ ...onWww, 'https://example.com/': to('https://www.example.com/') })), [], 'from example.com to www.example.com is no news');
   // Over 1 MB: what we did not get to see is listed, not blamed
-  const cut = await page({ og: '', ld: '', contact: '', body: `<p>${words(80)}</p>${big}` }); assert.deepEqual([cut.extras.map((x) => x.id), cut.unchecked.map((x) => x.id), hintIds(cut)], [['share_none'], ['pictures', 'contact', 'facts'], []]); assert.match(line(cut, 'contact'), /one tap\? We stopped reading at 1 MB\.$/);
+  const cut = await page({ og: '', ld: '', contact: '', body: `<p>${words(80)}</p>${big}` }); assert.deepEqual([cut.extras.map((x) => x.id), cut.unchecked.map((x) => x.id), hintIds(cut)], [['share_none'], ['pictures', 'contact', 'facts'], []]); assert.match(line(cut, 'contact'), /one tap\? \(we stopped reading at 1 MB\)$/);
   // Certificates for two different names, long language codes, the same heading twice
   const moved = await check({ ...cert('ERR_TLS_CERT_ALTNAME_INVALID'), 'http://example.com/robots.txt': to('https://www.example.net/robots.txt'), 'http://example.com/': to('https://www.example.net/'), 'https://www.example.net/robots.txt': text(ROBOTS), 'https://www.example.net/': html(bakery({ canonical: '' })), 'https://www.example.net/sitemap.xml': text(MAP) });
   assert.match(moved.top[0].how, /covers example\.com as well, and to keep the forward to https:\/\/www\.example\.net\/\.$/); assert.match((await check({ ...cert('ERR_TLS_CERT_ALTNAME_INVALID'), ...onWww })).top[0].how, /covers both addresses, with www\. and without/);
@@ -648,7 +670,21 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   const four = await check({ 'https://example.com/robots.txt': text('User-agent: *\nDisallow:\n' + ['a', 'b', 'c'].map((n) => `Sitemap: https://example.com/${n}.xml`).join('\n')), 'https://example.com/sitemap.xml': text('', 404) }); assert.deepEqual([ids(four), four.unchecked.map((x) => x.id)], [[], ['sitemap']]);
   assert.deepEqual(ids(await check({ 'https://example.com/sitemap.xml': text('<?xml version="1.0"?><sm:urlset xmlns:sm="http://www.sitemaps.org/schemas/sitemap/0.9"></sm:urlset>') })), []);
   const builder = await check({ 'https://example.com/': html(bakery({ desc: '', canonical: '', head: '<link href="https://lh3.googleusercontent.com/sitesv/a">' })), 'https://example.com/robots.txt': text('', 404), 'https://example.com/sitemap.xml': text('', 404) });
-  assert.deepEqual(both(builder), [[], ['builder_fields']]); assert.match(line(builder, 'builder_fields'), /^We found no description for Google, no main-version tag \(canonical\) and no list of your pages \(a sitemap\)\. .* no place for those\./); assert.ok(!builder.passed.some((x) => x.id === 'sitemap'));
+  assert.deepEqual(both(builder), [[], ['builder_fields']]); assert.match(line(builder, 'builder_fields'), /^We found no description for Google, no main-version tag \(canonical\) and no list of your pages \(a sitemap\)\. .* no place for those, so there is nothing for you to fix there\.$/); assert.ok(!builder.passed.some((x) => x.id === 'sitemap'));
+  assert.deepEqual(headline(await check({ 'https://example.com/': html(bakery({ desc: '', canonical: '', lang: '', head: '<link href="https://lh3.googleusercontent.com/sitesv/a">' })) })), ['We found 1 thing to fix', 'Nothing else we checked needs fixing, but there is something under "Worth a look".'], 'not "in good shape" without a description');
+  // Nor when Google's part could not be seen
+  const blind = (p) => check({ 'https://example.com/robots.txt': text('', 500), 'https://example.com/': html(bakery(p)) }, { gentle: false });
+  assert.deepEqual(headline(await blind({ lang: '' })), ['We found 1 thing to fix', 'Some important things could not be checked this time. They are at the end of this report.']); assert.match(headline(await blind({ lang: '', contact: '' }))[1], /end of this report\. There is something under "Worth a look"\.$/);
+  assert.match(headline(await blind({ lang: '', canonical: '', h1: '<h1>a</h1><h1>b</h1>' })).join(), /^3 things to fix first,We read your home page\. .*Some important things could not be checked/);
+  // The description nearest to a good length is the one that counts, and Chinese gets its own number
+  const told2 = (...n) => page({ desc: n.map((x) => `<meta name="description" content="${'Fresh bread. '.repeat(60).slice(0, x - 1)}!">`).join('') });
+  for (const [a, b, want] of [[172, 607, []], [607, 68, ['desc_short']], [30, 200, ['desc_long']], [60, 175, []]]) for (const r of [await told2(a, b), await told2(b, a)]) assert.deepEqual(ids(r), want, `${a} and ${b}`);
+  assert.match((await page({ desc: `<meta name=description content="${'面包'.repeat(50)}">` })).top[0].how, /under 170 characters \(about 85 Chinese characters\)\.$/);
+  // A chat box, or a button to WhatsApp behind an address of the website's own, is a way to reach the owner
+  for (const c of ['<iframe title="Example Chat" src="https://example.net/box"></iframe>', '<a href="/redirect-whatsapp-1">Order</a>', '<a href="/go/1"><span>WhatsApp</span> us now</a>', '<a href="/go/1" aria-label="Whats App"><img src=l.png alt=""></a>']) assert.deepEqual(hintIds(await page({ contact: c })), [], c);
+  assert.deepEqual(hintIds(await page({ contact: '<a href="/a">Cakes</a><p>We are not on WhatsApp</p>' })), ['contact_none']);
+  // A forward to an address that is written wrong
+  for (const bad of ['https://exam_ple.com/', 'http://']) assert.equal((await check({ 'https://example.com/': to(bad) })).why, 'bad_forward', bad);
   // Two descriptions: the report says which one is the good one. Three small things and a hint: both are named.
   assert.match(line(await page({ desc: `<meta name=description content="Example Shop"><meta name=description content="${DESC}">` }), 'desc_two'), /starts with "Example Bakery bakes fresh bread/);
   assert.match(headline(await page({ lang: '', canonical: '', h1: '<h1>a</h1><h1>b</h1>', contact: '' }))[1], /small things to polish\. There is something under "Worth a look"\.$/);
@@ -759,6 +795,19 @@ test('website check: a website that shuts readers out is left alone after one re
   assert.deepEqual([ids(asked), hintIds(asked), asked.unchecked], [['robots_google', 'sitemap_missing'].slice(0, 1), ['ai_with_google'], []]);
   assert.equal(asked.asked[0], 'https://example.com/');
   assert.deepEqual((await check({}, { gentle: false })).asked.sort(), ['http://example.com/', 'https://example.com/', 'https://example.com/llms.txt', 'https://example.com/robots.txt', 'https://example.com/sitemap.xml'], 'no address is asked for twice');
+  // robots.txt itself may stand somewhere else, up to five forwards away: what it says there counts here (RFC 9309). Never on a private address.
+  const far = (n, last) => Object.fromEntries([...Array(n)].map((_, i) => [`https://example.com/${i ? i + '/' : ''}robots.txt`, to(i === n - 1 ? last : `/${i + 1}/robots.txt`)]));
+  for (const n of [1, 5]) { const r = await check({ ...far(n, 'https://other.example.net/r.txt'), 'https://other.example.net/r.txt': text('User-agent: *\nDisallow: /') }); assert.deepEqual([r.why, r.asked.includes('https://example.com/')], ['keeps_out', false], `${n} forwards`); }
+  const inward = await check(far(2, 'http://10.0.0.1/robots.txt')); assert.deepEqual([inward.asked.some((u) => u.includes('10.0')), inward.unchecked.map((x) => x.id)], [false, ['google_robots', 'ai']]);
+  // Other letters in the file and in the address are the same letters, however they are written
+  for (const [rule, path] of [['/首页/', '/首页/'], ['/%e9%a6%96/', '/%E9%A6%96/'], ['/%E9%A6%96/', '/%e9%a6%96/']]) assert.equal((await check({ 'https://example.com/robots.txt': text(`User-agent: *\nDisallow: ${rule}`), 'https://example.com/': to(encodeURI(path).replace(/%25/g, '%')) })).why, 'keeps_out', rule);
+  // It leads to a page: there is no such file, and that page is only opened after its own website was asked (the breaker's find)
+  const lost = await check({ 'https://example.com/robots.txt': to('https://www.example.com/'), 'https://example.com/': to('https://www.example.com/'), 'https://www.example.com/robots.txt': text('User-agent: *\nDisallow: /') }); assert.deepEqual([lost.why, lost.asked], ['keeps_out', ['https://example.com/robots.txt', 'https://example.com/', 'https://www.example.com/robots.txt']]);
+  const soft = await check({ 'https://example.com/robots.txt': to('/') }); assert.deepEqual([soft.unchecked, soft.asked.filter((u) => u === 'https://example.com/').length], [[], 1]);
+  // http:// has a robots.txt of its own, and one that both share is asked for once
+  const two = await check({ 'http://example.com/robots.txt': text('User-agent: *\nDisallow: /') }); assert.deepEqual([two.asked.includes('http://example.com/'), two.unchecked.map((x) => x.id)], [false, ['secure']]);
+  const both1 = await check({ 'http://example.com/robots.txt': to('https://example.com/robots.txt') }); assert.equal(both1.asked.filter((u) => u === 'https://example.com/robots.txt').length, 1); assert.deepEqual(both1.unchecked, []);
+  const closed = await check({ 'http://example.com/robots.txt': broken('ECONNREFUSED'), 'http://example.com/': broken('ECONNREFUSED') }); assert.deepEqual([closed.asked.includes('http://example.com/'), closed.unchecked], [false, []], 'no plain door at all is fine');
   // A small file that moved to another website is not followed there
   const gone = await check({ 'https://example.com/llms.txt': to('https://other.example.net/llms.txt') }); assert.deepEqual([gone.asked.some((u) => u.includes('example.net')), gone.unchecked.map((x) => x.id)], [false, ['llms']]);
 });
@@ -774,9 +823,11 @@ test('website check: the limits hold: 20 requests, the total time, 1 MB of page'
   let clock = 0;
   const slow = website(); const tick = async (...a) => { clock += 4500; return slow.fetch(...a); };
   const late = await runCheck('example.com', { fetch: tick, now: () => clock, wait: async () => { clock += 60000; } });
-  assert.deepEqual([late.kind, slow.asked.length, late.unchecked.map((x) => x.id)], ['report', 5, []]);
+  assert.deepEqual([late.kind, slow.asked.length, late.unchecked.map((x) => x.id)], ['report', 5, ['sitemap']]);
   clock = 0; const slower = website(); const r2 = await runCheck('example.com', { fetch: async (...a) => { clock += 7000; return slower.fetch(...a); }, now: () => clock });
-  assert.deepEqual([slower.asked.length, r2.unchecked.map((x) => x.id)], [3, ['sitemap', 'llms']]);
+  assert.deepEqual([slower.asked.length, r2.unchecked.map((x) => x.id)], [3, ['secure', 'sitemap', 'llms']]);
+  // The last request only gets the time that is left, not 8 seconds of its own
+  const began = Date.now(), hang = website(); await runCheck('example.com', { fetch: (u, init) => (u.endsWith('/llms.txt') ? new Promise((_, no) => { init.signal.addEventListener('abort', () => no(init.signal.reason)); }) : hang.fetch(u, init)), limits: { total: 400, each: 6000 } }); assert.ok(Date.now() - began < 3000);
   // A page without an end: the reader stops at 1 MB and hangs up
   let sent = 0, hungUp = false;
   const endless = () => new Response(new ReadableStream({ pull(c) { sent += 65536; c.enqueue(new Uint8Array(65536).fill(97)); }, cancel() { hungUp = true; } }), { headers: { 'content-type': 'text/html' } });
@@ -805,6 +856,8 @@ test('website check: robots.txt is read the way Google describes it', () => {
   // The same slips that Google's own reader forgives, and no others
   for (const slip of ['Useragent: *\nDisallow: /', 'User agent: *\nDisallow: /', 'User-agent *\nDisallow /', 'User-agent: * all\nDisallow: /', 'User-agents: *\nDisallowed: /', ...['Dissallow', 'Dissalow', 'Disalow', 'Diasllow', 'Disallaw'].map((w) => `User-agent: *\n${w}: /`)]) assert.equal(say(slip), false, slip);
   for (const slip of ['User-agent: *\nDisalllow: /', 'User-agent: *\nDisallow / all', 'Agent: *\nDisallow: /', 'User-agent: *\nNoindex: /', 'User-agent: *all\nDisallow: /']) assert.equal(say(slip), true, slip);
+  assert.equal(say('User-agent: *\nDisallow: /\nAllow: /index.html'), true, 'that names the home page'); assert.equal(say('User-agent: *\nDisallow: /\nAllow: /index.html', 'Googlebot', '/a'), false);
+  assert.equal(robotsSay(readRobots('User-agent: *\nDisallow: /首页/'), 'Googlebot', '/首页/').rule, 'Disallow: /首页/', 'quoted as it stands there');
   assert.equal(say('User-agent: *\nDisallow: /\nAlow: /'), false); assert.deepEqual(readRobots('Site-map: /a.xml\nSitemap /b.xml').sitemaps, ['/a.xml', '/b.xml']);
   assert.equal(say('User-agent: googlebot\nNoindex: /x\nSitemap: /a.xml\nUser-agent: a\nDisallow: /'), false, 'a line that is no rule does not end the list of names');
   const t = Date.now(); say('User-agent: *\nDisallow: /' + '*a'.repeat(100000), 'Googlebot', '/' + 'a'.repeat(2000)); assert.ok(Date.now() - t < 500);
@@ -816,7 +869,7 @@ test('website check: files built to be slow are read in one pass', async () => {
   t = Date.now(); readPage(Array.from({ length: 20000 }, (_, i) => `<meta name=description content="${i}">`).join('')); assert.ok(Date.now() - t < 1000, '20,000 descriptions');
 });
 
-test('website check: the page reader copes with untidy, odd and hostile pages', () => {
+test('website check: the page reader copes with untidy, odd and hostile pages', async () => {
   const p = readPage('<!DOCTYPE html><HTML LANG=ms><!-- <title>no</title> --><HEAD><svg><title>icon</title></svg><TITLE>\n Roti &amp; Kek\u200b &#8211; Contoh </TITLE><title>second</title><META CONTENT=\'a > b "c"\' NAME=Description><link href=/x rel="shortcut canonical"></HEAD><body><style>p{content:"words words"}</style><noscript>turn scripts on</noscript><template>hidden words</template><h1 class="a>b">Roti <b>segar</b></h1><p>Satu<br>dua</p><a href=\'tel:1\'>x</a><textarea>typed</textarea>1 < 2');
   assert.deepEqual([p.title, p.description, p.lang, p.canonical, p.h1, p.contact], ['Roti & Kek – Contoh', 'a > b "c"', 'ms', '/x', ['Roti segar'], true]);
   assert.deepEqual([p.words, p.text.replace(/\s+/g, ' ').trim()], [7, 'Roti segar Satu dua x 1 < 2']);
@@ -827,6 +880,11 @@ test('website check: the page reader copes with untidy, odd and hostile pages', 
   // Pages built to make a reader slow: each is read in one pass
   for (const bad of ['<title>', '<!--', '<svg>', '<script>', '<a b="', "<a '", '</', '<h1>', '<a ' + 'b=c '.repeat(20), '<select>', '</svg x', '<p =', '&#', '<form><input>', `<iframe src="${'google.a'.repeat(100000)}">`, `<iframe src="${'google.'.repeat(60)}">`]) {
     const t = Date.now(); readPage(bad.repeat(Math.floor(1000000 / bad.length))); assert.ok(Date.now() - t < 3000, bad);
+  }
+  // The same for the whole check: a main-version tag as long as the page (the breaker's find: this took minutes)
+  for (const long of ['https://example.com' + '/'.repeat(900000) + 'a', 'https://' + 'blogspot.'.repeat(100000) + 'a1/', '/'.repeat(900000) + 'a', 'a.'.repeat(400000), 'https://example.com' + '/'.repeat(1900) + 'a']) {
+    const t = Date.now(), r = await page({ canonical: `<link rel=canonical href="${long}">` }); assert.ok(Date.now() - t < 2000, long.slice(0, 40));
+    assert.equal(r.unchecked.some((x) => x.id === 'main_version'), long.length > 2000); assert.deepEqual(ids(r), []);
   }
 });
 
@@ -879,11 +937,17 @@ test('website check: a saved visit gives the same report again without the inter
     assert.match(await main([host, '--from', base]), /The website was not opened again/);
   }
   assert.equal(readVisit(base, { host: 'example.net' }), null);
+  // An address that was asked for twice gives its answers in the same order, and a folder is only read for its own website
+  const row = join(base, 'row'); saveVisit(row, { host: 'example.com' }, { typed: 'example.com' }, [1, 2].map((n) => ({ url: 'https://example.com/', status: 200, headers: {}, bytes: Buffer.from('x'.repeat(n)) })));
+  const twice = readVisit(row, { host: 'example.com' }); for (const n of [1, 2, 2]) assert.equal((await (await twice.fetch('https://example.com/')).text()).length, n);
+  renameSync(join(row, 'site-example.com'), join(row, 'site-example.net')); assert.equal(readVisit(row, { host: 'example.net' }), null);
+  const names = ['a', 'b'].map((x) => `/view/example-bakery-and-example-cakes-${x}`); for (const path of names) saveVisit(row, { host: 'sites.google.com', path }, { typed: path }, []);
+  assert.deepEqual(names.map((path) => readVisit(row, { host: 'sites.google.com', path }).typed), names);
   // The whole command, with a stand-in website: robots.txt first, a second of rest between two requests, and a certificate that was only half followed stays marked
   const slept = [], shop = website({ 'https://example.com/': () => Object.assign(html(bakery())(), { chain: 'incomplete' }) }), two = join(base, 'two'), hands = { fetch: shop.fetch, sleep: async (ms) => { slept.push(ms); } };
-  const said = await main(['example.com', '--save', two], hands); assert.deepEqual([shop.asked.length, slept], [5, [PAUSE, PAUSE, PAUSE, PAUSE]]); assert.ok(PAUSE >= 1000);
+  const said = await main(['example.com', '--save', two], hands); assert.deepEqual([shop.asked.length, slept], [6, Array(5).fill(PAUSE)]); assert.ok(PAUSE >= 1000);
   assert.match(said, /could not follow the security certificate to its end/);
-  const later = await main(['example.com', '--save', two], hands); assert.equal(shop.asked.length, 5, 'saved already: not visited again'); assert.ok(later.startsWith(said), 'and the same report');
+  const later = await main(['example.com', '--save', two], hands); assert.equal(shop.asked.length, 6, 'saved already: not visited again'); assert.ok(later.startsWith(said), 'and the same report');
   // Two websites in folders of one address never share a saved copy
   const mine = (n) => ({ fetch: website({ [`https://sites.google.com/view/${n}`]: html(bakery({ title: `<title>${n === 'one' ? 'Bread' : 'Cakes'}</title>` })) }).fetch, sleep: async () => {} });
   for (const [n, title] of [['one', 'Bread'], ['two', 'Cakes'], ['One', 'Cakes']]) { const t2 = 'sites.google.com/view/' + n; const live = await main([t2, '--save', two], mine(n)); assert.match(live, new RegExp(`The title is "${title}"`)); assert.ok((await main([t2, '--from', two])).startsWith(live), t2); }

@@ -38,7 +38,7 @@ export function outside(target) {
 }
 /** The folder of one website. The host comes out of the address filter, so it holds only letters, digits, dots and hyphens. A website in a folder of a shared
     address (path) gets a name of its own: its letters and digits, and a short sum of the whole path, so two of them never share a folder. */
-const folderOf = (base, { host, path: at = '/' }) => path.join(base, 'site-' + host + (at === '/' ? '' : `${at.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}-${createHash('sha256').update(at).digest('hex').slice(0, 8)}`));
+const folderOf = (base, { host, path: at = '/' }) => path.join(base, 'site-' + host + (at === '/' ? '' : `${at.replace(/[^a-z0-9]+/gi, '-').slice(0, 24)}-${createHash('sha256').update(at).digest('hex').slice(0, 32)}`));
 
 export function saveVisit(base, site, visit, answers) {
   const dir = folderOf(base, site);
@@ -49,17 +49,19 @@ export function saveVisit(base, site, visit, answers) {
     fs.writeFileSync(path.join(dir, body), bytes);
     return { ...a, body };
   });
-  fs.writeFileSync(path.join(dir, 'visit.json'), JSON.stringify({ ...visit, host: site.host, requests }, null, 1));
+  fs.writeFileSync(path.join(dir, 'visit.json'), JSON.stringify({ ...visit, host: site.host, path: site.path || '/', requests }, null, 1));
 }
 export function readVisit(base, site) {
   const file = path.join(folderOf(base, site), 'visit.json');
   if (!fs.existsSync(file)) return null;
   const visit = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const answers = new Map(visit.requests.map((r) => [r.url, r]));
+  if (visit.host !== site.host || (visit.path || '/') !== (site.path || '/')) return null; // somebody renamed a folder: never another website's report
+  const answers = new Map();
+  for (const r of visit.requests) answers.set(r.url, [...(answers.get(r.url) || []), r]);
   return {
     ...visit,
     async fetch(url) { // the same answers as on the day of the visit. Something we never asked for is "not checked", not a new visit.
-      const r = answers.get(url);
+      const all = answers.get(url), r = all?.length > 1 ? all.shift() : all?.[0]; // asked twice that day: the answers in the same order
       if (!r) throw Object.assign(new Error('not saved'), { code: 'NOT_SAVED' });
       if (r.why) throw Object.assign(new Error(r.why), { code: { slow: 'SLOW', private: 'ADDRESS_REFUSED', unreadable: 'ODD_CODING' }[r.why] || r.code });
       const bytes = r.body ? fs.readFileSync(path.join(folderOf(base, site), path.basename(r.body))) : Buffer.alloc(0);
@@ -88,12 +90,14 @@ export function builtSite(dist, own = 'https://seoxpert.my') {
 export function headline(r) {
   if (r.kind === 'stopped') return [r.title, r.text];
   if (r.kind === 'fix_first') return [heads.first, heads.firstText];
-  const n = r.top.length;
-  if (n === 3) return r.top.every((t) => t.small) ? [heads.polish, heads.polishText + (r.looks.length ? ' ' + heads.noneLooks : '')] : [heads.three, heads.threeText];
-  if (!n && r.unchecked.some((x) => ['secure', 'google_tag', 'google_robots'].includes(x.id))) return [heads.partly, heads.partlyText];
+  const n = r.top.length, unsure = r.unchecked.some((x) => ['secure', 'google_tag', 'google_robots'].includes(x.id));
+  // "In good shape" only when the important things were seen, and when the page has all its parts (a builder may have no place for a description, but it is missed all the same)
+  const polish = r.top.every((t) => t.small) && !unsure && !r.looks.some((x) => x.id === 'builder_fields');
+  if (n === 3) return polish ? [heads.polish, heads.polishText + (r.looks.length ? ' ' + heads.noneLooks : '')] : [heads.three, heads.threeText + (unsure ? ' ' + heads.partlyText : '')];
+  if (!n && unsure) return [heads.partly, heads.partlyText];
   if (!n) return [heads.none, (r.looks.length ? heads.noneLooks + ' ' : '') + heads.noneText];
-  const rest = r.looks.length ? heads.fewLooks : r.unchecked.length ? heads.fewPartly : heads.fewText;
-  if (r.top.every((t) => t.small)) return [heads.polish, `${heads.polishText} ${rest}`];
+  const rest = unsure ? heads.partlyText + (r.looks.length ? ' ' + heads.noneLooks : '') : r.looks.length ? heads.fewLooks : r.unchecked.length ? heads.fewPartly : heads.fewText;
+  if (polish) return [heads.polish, `${heads.polishText} ${rest}`];
   return [n === 2 ? heads.two : heads.one, rest];
 }
 

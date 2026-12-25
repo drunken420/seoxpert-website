@@ -24,18 +24,18 @@ const ALLOWED = {
     static.wixstatic.com static.parastorage.com cdn.shopify.com static1.squarespace.com easystore.co www.blogger.com googleusercontent.com
     developers.cloudflare.com developers.openai.com support.claude.com developers.facebook.com developer.amazon.com duckduckgo.com developers.google.com docs.perplexity.ai docs.mistral.ai support.apple.com www.bing.com www.sitemaps.org www.w3.org schema.org
     www.rfc-editor.org www.iana.org www.loc.gov
-    sites.google.com wixsite.com one.wixsite.com github.io one.github.io github.com my.canva.site one.my.canva.site`), // Example names, our own, the public platforms the address filter knows, and official help pages
+    sites.google.com wixsite.com one.wixsite.com github.io one.github.io github.com my.canva.site one.my.canva.site wixstudio.com one.wixstudio.com notion.site one.notion.site site-example.com site-example.net`), // Example names, our own, the public platforms the address filter knows, and official help pages
   ips: words(`
     0.0.0.0 0.1.2.3 1.1.1.1 1.2.3.4 1.2.3.256 8.8.8.8 9.255.255.255 10.0.0.0 10.0.0.1 010.0.0.1 10.0.0.5 10.1.2.3 10.255.255.255 11.0.0.1 37.0.0.1 93.184.215.14 100.63.255.255 100.64.0.0 100.64.0.1 100.64.1.1
     100.127.255.255 100.128.0.1 126.255.255.255 127.0.0.0 127.0.0.1 0177.0.0.1 127.255.255.254 128.0.0.1 169.253.0.1 169.254.0.0 169.254.0.1 169.254.169.254 172.15.255.255 172.16.0.0 172.16.0.1 172.16.5.5
     172.31.255.255 172.32.0.1 192.0.0.0 192.0.0.1 192.0.2.0 192.0.2.1 192.31.196.0 192.52.193.0 192.88.99.0 192.88.99.1 192.167.255.255 192.168.0.0 192.168.0.1 192.168.1.1 192.168.255.255 192.169.0.1
     192.175.48.0 192.31.195.1 192.31.196.1 192.31.197.1 192.52.192.1 192.52.193.1 192.52.194.1 192.175.47.1 192.175.48.1 192.175.49.1 198.17.255.255 198.18.0.0 198.18.0.1 198.19.255.255 198.20.0.1 198.51.100.0 198.51.100.1 203.0.113.0 203.0.113.9 223.255.255.255 224.0.0.0 224.0.0.1 239.255.255.250 240.0.0.0 240.0.0.1 255.255.255.255 168.63.129.15 168.63.129.16 168.63.129.17`),
   numbers: words('0000000000 60000000000 0100000000 0300000000 600000000000 2130706433 134744072 2852039166 017700000001 1000000 1048576 1100000 000000000 1400000 8896518'), // Example phone numbers are all zeros; the rest are sizes, IP addresses as one number, and the number of a help page
-  five: words('12345 17000 20000 30000 60000 65536'),
+  five: words('12345 17000 20000 30000 40000 60000 65536'),
   streets: phrases('Lot 1234'),
   pictures: phrases('IMG_2041.jpg | a.jpg | big picture.jpg | l.png | line.png | logo.png | menu.png | photo.JPG | share.jpg | spacer.gif | report.png | picture.png | menu.pdf | a.pdf'),
   writing: words(`
-    首页 首頁 主页 主頁 欢迎 歡迎 欢迎光临 官网 官方网站 最新消息 关于我们 關於我們 联系我们 聯絡我們 产品 產品 即将推出 即將推出 建设中 建設中 敬请期待 敬請期待
+    本站 首页 首頁 主页 主頁 欢迎 歡迎 欢迎光临 官网 官方网站 最新消息 关于我们 關於我們 联系我们 聯絡我們 产品 產品 即将推出 产品即将推出 即將推出 建设中 建設中 敬请期待 敬請期待
     我们 我們 本公司 公司 的 官方 官網 网站 網站 网页 網頁 光临 光臨 来到 來到 您 有限公司 吉隆坡 雪兰莪 雪蘭莪 槟城 檳城 怡保 新山 柔佛 马六甲 馬六甲 沙巴 砂拉越 古晋 古晉 马来西亚 馬來西亞
     例子 示例 示例面包店 面包店 面包 中 你 欢迎来到例子面包店 每天早上新鲜出炉的面包和蛋糕 每天早上新鲜出炉的面包 每天新鲜出炉 吉隆坡新鲜面包与生日蛋糕 示例面包店每天早上新鲜出炉面包和生日蛋糕 欢迎来电订购 当天即可取货 欢迎光临我们的公司网站首页 全马来西亚`), // words every website uses (home, about us, coming soon), the names of large areas in Malaysia, and the Example bakery
   // Words with a capital letter in the middle of a sentence, and every word in the title, heading, description or picture text of an Example page.
@@ -43,7 +43,7 @@ const ALLOWED = {
     example bakery shop tea sdn bhd bread cake cakes birthday buns roti kek kedai contoh segar hari jadi satu setiap fresh daily halal loaf something delivery day buy order now just your you the and for this that not one two our
     home index welcome untitled document page pages site website websites official title description heading latest news coming soon parking parked domain sale registered loading login log verify verified human moment wait
     laman utama halaman rasmi akan datang dan kami hubungi telefon malay malaysia petaling jaya penang kepong batu caves kuala lumpur selangor chinese english indonesian japanese korean tamil burmese selamat datang homepage web opening hans thai
-    google googlebot bing bingbot applebot facebook instagram linktree lazada shopee carousell mudah telegram threads tiktok whatsapp xiaohongshu youtube maps cloudflare wordpress wix shopify blogger easystore perplexity claude chrome suhen
+    google googlebot bing bingbot applebot facebook instagram linktree lazada shopee carousell mudah telegram threads tiktok whatsapp whats app chat xiaohongshu youtube maps cloudflare wordpress wix shopify blogger easystore perplexity claude chrome suhen
     west central africa gptbot claudebot perplexitybot searchbot amazonbot petalbot ccbot baiduspider issuers begin end certificate seoxpertsitecheck crawl search program files ipv meta content my ai an every lot www another date
     agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml oslash ugrave uacute ucirc uuml yacute thorn
     accept encoding early hints menu img jpg tel robots allow disallow sitemap sitemaps user agent node image logo icon extended dns error resolution second outside easy agent evil went wrong while title true txt xml url same photo picture`),
@@ -96,11 +96,11 @@ export function strangers(source, { strict = false, allowed = ALLOWED } = {}) {
   return [...new Set(out)];
 }
 // How sentences and code start in the test file, and little words on the Example pages. No names.
-const START = words(`Another Answers Array Awkward Buffer Call Chat Copy Counts Date Every Everything Fix From Function Good Hints Ignore Mail Math Message Most Mum Names Object Only Options Phones Please Since Start Tag Tel Tests There These They Turned Typed
+const START = words(`Acara Never Other Another Answers Array Awkward Buffer Call Chat Copy Counts Date Every Everything Fix From Function Good Hints Ignore Mail Math Message Most Mum Names Object Only Options Phones Please Since Start Tag Tel Tests There These They Turned Typed
   Unknown Whatever Whatsapp When Worth Pieces Not Nothing Same All Browsers Certificates Drawn Greetings Headings Languages Open Pictures Ways Response Promise Reading Saved Two
-  Early Edges New Over Three Titles Words Useragent Noindex Disallowed Dissallow Dissalow Disalow Diasllow Disallaw Disalllow Alow`);
+  Early Edges New Over Three Titles Words First Add Nor Some Useragent Noindex Disallowed Dissallow Dissalow Disalow Diasllow Disallaw Disalllow Alow`);
 const PLAIN = words(`are assert being code com const deepequal equal every how https make ndisallow new nbsp nsitemap number offer park please readpage readrobots repeat replace request say vans web yourwebsite its was has have can all
-  since away call here more with from out about into when what blocked slip slips own reader forgives others
+  since away call here more with from out about into when what blocked slip slips own reader forgives others nothing await acara
   useragent agents disallowed dissallow dissalow disalow diasllow disallaw map`);
 
 const root = new URL('../', import.meta.url);

@@ -42,7 +42,7 @@ const SOCIAL = {
 };
 
 /** Website builders that keep many owners on one address, each in a folder of their own. There the folder is the website: [address, how many folders deep]. */
-const IN_A_FOLDER = [['sites.google.com', 2], ['wixsite.com', 1], ['github.io', 1], ['my.canva.site', 1]];
+const IN_A_FOLDER = [['sites.google.com', 2], ['wixsite.com', 1], ['wixstudio.com', 1], ['github.io', 1], ['notion.site', 1], ['my.canva.site', 1]];
 
 const FILE = /\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|bmp|tiff?|docx?|xlsx?|pptx?|csv|txt|rtf|odt|zip|rar|7z|gz|exe|msi|apk|dmg|mp3|mp4|mov|avi|wav|webm)$/i;
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
@@ -85,8 +85,8 @@ export function checkAddress(address, base) {
 /** "/view/example" when this address is a website in a folder of a shared address, else "". */
 export function websiteFolder(host, path) {
   const deep = IN_A_FOLDER.find(([name]) => under(host, name))?.[1] || 0;
-  const dirs = path.split('/').filter(Boolean).slice(0, deep);
-  return deep && dirs.length === deep && !/\.[a-z]{2,5}$/i.test(dirs.at(-1)) ? '/' + dirs.join('/') : '';
+  const dirs = path.replace(/^\/u\/\d+(?=\/)/, '').split('/').filter(Boolean).slice(0, deep); // Google puts "/u/0" in front for people with two accounts
+  return deep && dirs.length === deep && !/\.(html?|php|aspx?|jsp)$/i.test(dirs.at(-1)) ? '/' + dirs.join('/') : '';
 }
 
 /** What a person typed, cut down to the home page's address. A "www." stays: many small websites only answer with it. */

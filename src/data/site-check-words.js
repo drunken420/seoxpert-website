@@ -127,7 +127,7 @@ export const findings = {
     title: 'Your home page has no description for Google',
     saw: 'The description (the meta description) is empty or missing.',
     why: 'Google can show it as the text under your title. Without one, Google always picks words from the page by itself.',
-    how: 'Write 70 to 170 characters that say what you offer, where, and why people choose you. It goes in the SEO settings of your home page. If your website builder has no place for it, leave it and work on the title.',
+    how: 'Write 70 to 170 characters that say what you offer, where, and why people choose you. It goes in the SEO settings of your home page. If your website builder has no place for it, leave it.',
   },
   desc_short: {
     title: 'Your description for Google is very short', small: true,
@@ -139,7 +139,7 @@ export const findings = {
     title: 'Your description for Google is too long', small: true,
     saw: 'The description has {n} characters. It starts with "{value}". A good length is 70 to 170.{wide}',
     why: 'Google usually cuts long descriptions, so people may not see the end of yours.',
-    how: 'Put the most important words first and cut it to under 170 characters.',
+    how: 'Put the most important words first and cut it to under 170 characters{half}.',
   },
   no_text: {
     title: 'Your words only appear after scripts run',
@@ -163,7 +163,7 @@ export const findings = {
     title: 'We found almost no words in your home page',
     saw: 'We counted {n} in the page itself, before any scripts run.',
     why: 'Google and AI search tools need words to understand what you offer. Words inside a picture are much harder for them to read.',
-    how: 'Add a few short paragraphs as real text: what you sell, who it is for, where you are and how to order.',
+    how: 'Add a few short paragraphs as real text: what you sell, who it is for, where you are and how to order.{script}',
   },
   html_heavy: {
     title: 'The code of your home page is very big',
@@ -209,8 +209,8 @@ export const findings = {
   },
   canonical_broken: {
     title: 'The main address in your page code is written wrong',
-    saw: 'The main-version tag (canonical) says "{value}", without https:// in front. Google then reads it as {means}.',
-    why: 'The tag tells Google which address to show. This one most likely points to a page that does not exist.',
+    saw: 'The main-version tag (canonical) says "{value}". {means}',
+    why: 'The tag tells Google which address to show. Written like this, it most likely leads nowhere.',
     how: 'Write the whole address in the tag: {main}. It is usually in the SEO settings of your home page.',
   },
   canonical_missing: {
@@ -276,14 +276,14 @@ export const fixFirst = {
 /** Lines that are only a hint. They can never be a top problem. */
 export const looks = {
   other_address: '{host} forwards to {final}. This report is about the page that opened there.',
-  contact_none: 'We did not see a phone, WhatsApp or email link, or a contact form, in the page itself. If you want people to reach you from this page, add a link they can tap.',
+  contact_none: 'We did not see a phone, WhatsApp or email link, or a contact form, in the page itself. A chat box or a button that opens WhatsApp is fine too. If your page has none of these, add a link that people can tap.',
   contact_text: 'We saw {value} on the page, but only as text. Make it a link, so people can tap it instead of typing it over.',
-  desc_two: 'Your home page has {n} descriptions for Google. We judged the better one, which starts with "{value}". Keep that one and remove the rest.',
+  desc_two: 'Your home page has {n} descriptions for Google. We judged the best one, which starts with "{value}". Keep that one and remove the rest.',
   h1_long: 'Your main heading (H1) is a whole paragraph: "{value}". One short line works better.',
-  title_same: 'Your page title is the same as the name of your website: "{value}". If that does not say what you sell and where, add it.',
+  title_same: 'Your page title holds little more than the name of your website: "{value}". If that does not say what you sell and where, add it.',
   title_over: 'Your page title has {n} characters: "{value}".{wide} That is just over 65, so Google may cut the last few. It is fine as long as the important words are in front.',
   desc_over: 'Your description for Google has {n} characters.{wide} That is just over 170, so Google may cut the last few. It is fine as long as the important words are in front.',
-  builder_fields: 'We found no {value}. As far as we know, your website builder has no place for {those}. Leave it, and work on the title.',
+  builder_fields: 'We found no {value}. As far as we know, your website builder has no place for {those}, so there is nothing for you to fix there.',
   alt_empty: '{count} have no description (alt text). That is fine for decoration. Give the photos of your work or products a few words.{vague}',
   alt_none: 'None of the {all} pictures has a description (alt text). Give the photos of your work or products a few words.',
   alt_vague: '{count} have a description that says nothing, such as "{value}". Your website may fill that in by itself. If you can change it, say what the picture shows.',
@@ -292,7 +292,7 @@ export const looks = {
   heavy_builder: 'The code of this page is over 1 MB. Your website builder writes most of it, so you cannot shorten it by hand. Fewer sections, galleries and add-ons on the home page help.',
   chain: 'Our reader could not follow the security certificate to its end. Often only its middle part is missing: most browsers fill that in, but some apps and older phones show a warning. It can also mean that browsers do not trust it. Your hosting company can check it.',
   canonical_sister: 'The main-version tag points to {value}, an address with a similar name. That is fine if it is the one you want Google to show.',
-  canonical_inner: 'The main-version tag points to {value}, another page of your website. That is fine if Google should show that page instead of this one.',
+  canonical_inner: 'The main-version tag points to {value}, another address on your website. That is fine if Google should show that one instead of this one. If you do not know that address, change the tag to {main}.',
   phone_other: 'We saw no phone-screen setting on this version of the page, but its code suggests that there is a separate version for phones. Open your website on a phone and check that it fits and has the lock (https://).',
   phone_sent: 'We saw no phone-screen setting on this version of the page. Its code sends phones to {value}{lock}. Open your website on a phone and check that everything fits.',
   ai_with_google: 'The same line in robots.txt also shuts out AI search tools.',
@@ -348,7 +348,7 @@ export const unchecked = {
   pictures: 'Do the pictures have descriptions?',
   llms: 'Is there an AI ranking file (llms.txt)?',
   contact: 'Can people reach you from this page with one tap?',
-  facts: 'Facts for search engines (structured data)',
+  facts: 'Are there facts for search engines (structured data)?',
 };
 
 const byHand = 'Message us and we will look at your website by hand.'; // Suhen, 2026-12-25 (card W-381): "Yes, offer it (recommended)"
@@ -371,6 +371,7 @@ export const stops = {
   login: { title: 'This page asks for a login', text: 'This page asks for a login, so we cannot see what your visitors see. Please enter your public home page.' },
   holding: { title: 'There is almost nothing here yet', text: 'This is a "coming soon" page or an almost empty one, so there is little to check. If your website should be open by now, switch that page off.' },
   parked: { title: 'There is no website at this address yet', text: 'This page comes from the company that holds the web address, not from a website. If you have a website, have your web address (your domain) connected to it.' },
+  bad_forward: { title: 'Your address forwards to a wrong address', text: 'Your website sends people on to an address that is not written correctly, so no page can open there. Ask whoever looks after your website to look at that forward.' },
   cookie: { title: 'Your website kept sending our reader around', text: 'Your website seems to want a cookie before it shows the page. Our reader keeps none, so we could not see what your visitors see. They usually notice nothing. ' + byHand },
   unreadable: { title: 'We could not read the answer', text: 'Your website answered, but our reader could not read the page it sent. That may be over in a few minutes. ' + byHand },
   stopped_here: { title: 'This computer blocked the visit', text: 'The protection on this computer blocked the website. Leave it alone: do not look for another way to it.' }, // the team command only
@@ -417,12 +418,18 @@ export const heads = {
   anyLanguage: 'Examples are "en" for English, "ms" for Malay and "zh" for Chinese.',
   sameWords: ' Those are the same words as in your web address or your website name.',
   twice: ' It holds the same words twice.',
+  half: ' (about 85 Chinese characters)',
+  readAs: 'That does not start with https://, so it is read as {value}.',
+  noAddress: 'That is not a web address.',
+  oddPort: 'The number behind the colon makes it another address than the one your website opens at.',
+  byScript: ' If you see more words than that in your browser, a script adds them. Then ask whoever built your website to send the finished page from the server instead.',
+  onceSafe: ' (once that address works)',
   coverBoth: 'both addresses, with www. and without, and to forward one to the other.',
   coverToo: '{host} as well, and to keep the forward to {final}.',
   tryOther: 'Try {value} too: one of the two may work.',
   noLock: ', an address without the lock (https://)',
   vague: ' Others only say something like "{value}".',
-  cutOff: ' We stopped reading at 1 MB.',
+  cutOff: ' (we stopped reading at 1 MB)',
   maybe: ' A script may still change this, so check what your browser shows.',
   // Headings of the report
   three: '3 things to fix first',
