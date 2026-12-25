@@ -461,7 +461,7 @@ for (const p of pages) {
     'We set up Google Ads for you.', 'Your campaign is built by our team.', 'We handle your Google Ads.', 'We look after your ads for you.', 'Your ads are run by SEOXpert.', 'We advertise your offer on Google.', 'The price covers your first campaign.', 'We optimise your Google Ads every week.'];
   for (const bad of mustCatch) if (!campaignClaims.some((r) => r.test(bad))) fail('check-site.mjs', 'the campaign check no longer catches: ' + bad);
   const mustPass = ['We set up your Google Ads account. You make the campaign, and you pay Google for the ads.', 'Your page goes live, and we finish setting up your Google Ads account, so it counts presses on your WhatsApp button or sent forms. You make the campaign in it when you are ready.', 'The account only, not a campaign', 'What does "Google Ads setup" cover?',
-    'For Google Ads, you sign in with your own Google account, enter your payment details and give us access, so we can set up the account and the counting.', 'We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes.',
+    'For Google Ads, you open the account with your own Google account, enter your payment details and give us access, so we can set up the account and the counting. You stay the owner.', 'We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes.',
     'Your Google Ads account is set up by us.', 'The RM599 does not cover the campaign or the ads.', 'The price covers the account, not the campaign.'];
   for (const good of mustPass) if (campaignClaims.some((r) => r.test(good))) fail('check-site.mjs', 'the campaign check wrongly fails our own approved words: ' + good);
   const lp = '/landing-page-design/';
@@ -473,7 +473,16 @@ for (const p of pages) {
     const hit = text.match(r);
     if (hit) fail(where, 'must never say we make, run or manage a campaign or the ads (we set up the account only): "' + hit[0].slice(0, 120) + '"');
   }
-  for (const need of ['You make the campaign', 'pay Google for the ads', 'it counts the press, not whether the message was sent', 'https://support.google.com/google-ads/answer/6366720?hl=en']) {
+  // The client opens the Google Ads account and stays its owner: no page and no line in llms.txt says that we open it or own it (2026-12-25).
+  const ownerClaims = [new RegExp(doer + String.raw`(?:open|opens|opening|create|creates|creating|register|registers|own|owns|keep|keeps)\b[^.?!]{0,40}?\bads account\b`, 'i'),
+    /\bads account\b[^.?!]{0,30}?\b(?:opened|created|registered|owned|kept) (?:for you|by (?:us|our|seoxpert))\b/i, /\bour (?:google )?ads account\b/i];
+  for (const bad of ['We open your Google Ads account.', 'Our team creates a Google Ads account for you.', 'SEOXpert owns the ads account.', 'Your Google Ads account is opened for you.', 'Your ads run in our Google Ads account.']) if (!ownerClaims.some((r) => r.test(bad))) fail('check-site.mjs', 'the Google Ads owner check no longer catches: ' + bad);
+  for (const good of mustPass) if (ownerClaims.some((r) => r.test(good))) fail('check-site.mjs', 'the Google Ads owner check wrongly fails our own approved words: ' + good);
+  for (const file of [...pages, path.join(dist, 'llms.txt')]) {
+    const text = decodeHTML(fs.readFileSync(file, 'utf8').replace(/<(style|script)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+    for (const r of ownerClaims) if (r.test(text)) fail(path.relative(dist, file), 'must not say we open or own the Google Ads account: "' + text.match(r)[0].slice(0, 120) + '"');
+  }
+  for (const need of ['you open the account with your own Google account', 'You stay the owner.', 'You make the campaign', 'pay Google for the ads', 'it counts the press, not whether the message was sent', 'https://support.google.com/google-ads/answer/6366720?hl=en']) {
     if (!(need.startsWith('https') ? html : said).includes(need)) fail(lp, 'must keep: ' + need);
   }
   // "Not refunded" stands before the first order button and in the order card (where it shows on screen is checked in check-fluid.mjs).
