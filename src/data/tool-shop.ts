@@ -42,11 +42,11 @@ export const shop = {
 
   // ---- XpertForesight page (/seo-tools/) and its plan cards (FsPlans.astro)
   plan: {
-    /** One plan's own sign-up address; `id` is basic, plus, pro or elite. Without scripts it asks for monthly. packages.js
-        keeps bill in step with the page and adds cur=RM or USD once the visitor has chosen a currency. The sign-up page reads
-        bill, cur and #plans today and ignores plan until it can open one card, so no text here may promise that.
+    /** One plan's own sign-up address; `id` is basic, plus, pro or elite. It holds no bill or cur: the sign-up page remembers
+        both, so packages.js adds bill=month or year only after a press on the monthly / yearly switch of the same page, and
+        cur=RM or USD only once the visitor has chosen a currency on our site. The sign-up page ignores plan until it can open one card, so no text here may promise that.
         Never add go=1: a sign-up page that knows it opens the payment page at once. */
-    href: (id: string) => pick(`${F}?plan=${id}&bill=month#plans`, BUYSERP),
+    href: (id: string) => pick(`${F}?plan=${id}#plans`, BUYSERP),
     label: (name: string) => pick(`Choose ${name}`, `See ${name} on BuySERP`),
   },
   /** The trial button: the same words in both positions. */

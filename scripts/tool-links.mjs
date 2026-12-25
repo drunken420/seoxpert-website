@@ -41,8 +41,9 @@ const count = (text, re) => (text.match(re) || []).length;
 /** The XpertForesight plans that are sold, read from packages.ts so a new plan is covered by itself: [id, short name], like ["pro", "Pro"]. */
 export const plans = foresight.tiers.map((t) => [t.id.replace('fs-', ''), t.name.replace('XpertForesight ', '')]);
 /** Where the button of one plan must lead on our own sign-up page. Written out here on purpose, not read from the switch file,
-    so a mistake there is caught too. Every plan has its own address, so no two buttons can share one. */
-export const planAddress = (id, bill = 'month', cur = '') => `${foresight.join}?plan=${id}&bill=${bill}${cur ? `&cur=${cur}` : ''}#plans`;
+    so a mistake there is caught too. Every plan has its own address, so no two buttons can share one. A built page holds no
+    bill or cur: the sign-up page remembers them, so they are only there once the visitor has pressed that switch. */
+export const planAddress = (id, bill = '', cur = '') => `${foresight.join}?plan=${id}${bill && `&bill=${bill}`}${cur && `&cur=${cur}`}#plans`;
 /** Any plan button in built HTML; the first group is the plan it says it is for in Analytics. */
 export const planButton = /\sdata-track="?foresight-plan-([\w-]+)/;
 

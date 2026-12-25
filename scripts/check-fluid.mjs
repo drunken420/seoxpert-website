@@ -479,7 +479,7 @@ try {
   const { shop: { links: toolLinks, on: buyserpOn } } = await import('../src/data/tool-shop.ts');
 
   // XpertForesight plan buttons (2026-12-25: every button opened the same place). On every page that has them, each button keeps
-  // its own plan and follows the switches; the currency goes along only once the visitor has chosen one. BuySERP has one address for all.
+  // its own plan; the billing and the currency go along only once the visitor has pressed that switch. BuySERP has one address for all.
   const planPages = pages.filter((page) => page.endsWith('/') && planButton.test(fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8')));
   if (!planPages.length) { errors++; console.log('FAIL no page with XpertForesight plan buttons found'); }
   if (!billRow) { errors++; console.log('FAIL /packages/ has no monthly / yearly switch to test the plan buttons with'); }
@@ -495,17 +495,19 @@ try {
     const forget = () => evaluate('localStorage.clear()');
     await check(page + '?fluid=plan-first', 390, async () => { await forget(); return []; });
     await check(page + '?fluid=plan-links', 390, async () => {
-      await expectPlans('No choice made', 'month');
+      await expectPlans('No choice made', '');
       await press('[data-cur-switch] [aria-pressed="true"]');
-      await expectPlans('The currency already shown is pressed', 'month', await evaluate('document.documentElement.dataset.cur'));
-      for (const cur of ['USD', 'RM', 'USD']) { await press(shown(cur)); await expectPlans(cur + ' pressed', 'month', cur); }
+      await expectPlans('The currency already shown is pressed', '', await evaluate('document.documentElement.dataset.cur'));
+      for (const cur of ['USD', 'RM', 'USD']) { await press(shown(cur)); await expectPlans(cur + ' pressed', '', cur); }
       return problems.splice(0);
     });
     await check(page + '?fluid=plan-switch', 390, async () => {
-      await expectPlans('USD chosen on an earlier page', 'month', 'USD');
+      await expectPlans('USD chosen on an earlier page', '', 'USD');
+      let billed = ''; // nobody has pressed the monthly / yearly switch yet; the first press is on Monthly, which is already on
       for (const cur of ['RM', 'USD']) {
         await press(shown(cur));
-        for (const bill of ['year', 'month']) { await press(`[data-pk-bill] [data-b="${bill}"]`); await expectPlans(`${bill} and ${cur} pressed`, bill, cur); }
+        await expectPlans(`${cur} pressed, ${billed || 'no'} billing chosen`, billed, cur);
+        for (const bill of ['month', 'year']) { billed = bill; await press(`[data-pk-bill] [data-b="${bill}"]`); await expectPlans(`${bill} and ${cur} pressed`, bill, cur); }
       }
       return problems.splice(0);
     });
@@ -523,10 +525,10 @@ try {
       await go(`void setTimeout(() => location.assign('/packages/?fluid=plan-away'))`, '/packages/?fluid=plan-away');
       await press('[data-pk-cur] [data-c="USD"]');
       await go('void setTimeout(() => history.back())', page + '?fluid=plan-back');
-      await expectPlans('Back after USD was chosen on /packages/', 'month', 'USD');
+      await expectPlans('Back after USD was chosen on /packages/', '', 'USD');
       // The same when the browser kept the page as it was left (Chrome does not under this checker, so its event is sent by hand).
       await evaluate(`localStorage.setItem('sx-cur', 'RM'); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
-      await expectPlans('Back to a kept page after RM was chosen elsewhere', 'month', 'RM');
+      await expectPlans('Back to a kept page after RM was chosen elsewhere', '', 'RM');
       return problems.splice(0);
     });
     await forget(); // also when a step above stopped early, so the checks below start without a saved currency

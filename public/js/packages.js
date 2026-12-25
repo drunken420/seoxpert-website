@@ -163,16 +163,17 @@
     linkPlans();
     if (save && window.sxCur) window.sxCur.set(c, true); // remembered, and the footer switch and other prices follow
   }
-  // The XpertForesight plan buttons (FsPlans.astro). Their addresses come ready from src/data/tool-shop.ts, each with its own plan
-  // and monthly billing; here they only follow the switches on this page. The sign-up page remembers the currency it is given,
-  // so that goes along only when the visitor chose the one on screen, not when their country decided it.
-  var planLinks = all('.fscards a[href*="?plan="]'), chosenCur = savedCur();
+  // The XpertForesight plan buttons (FsPlans.astro). Their addresses come ready from src/data/tool-shop.ts, each with its own plan.
+  // The sign-up page remembers the billing and the currency it is given, so they go along only when the visitor chose them here:
+  // the billing after a press on the monthly / yearly switch, the currency when it was not just their country that decided it.
+  var planLinks = all('.fscards a[href*="?plan="]'), chosenCur = savedCur(), billChosen = false;
   function savedCur() { try { var c = localStorage.getItem('sx-cur'); return c === 'RM' || c === 'USD' ? c : ''; } catch (e) { return ''; } }
   function linkPlans() {
     planLinks.forEach(function (a) {
       var u = new URL(a.href);
-      u.searchParams.set('bill', bill);
-      if (chosenCur === cur) u.searchParams.set('cur', cur); else u.searchParams.delete('cur');
+      u.searchParams.delete('bill'); u.searchParams.delete('cur');
+      if (billChosen) u.searchParams.set('bill', bill);
+      if (chosenCur === cur) u.searchParams.set('cur', cur);
       a.href = u.href;
     });
   }
@@ -195,7 +196,7 @@
   // Pay monthly or yearly (XpertRank)
   var billBtns = all('[data-pk-bill] button');
   all('[data-pk-bill]').forEach(function (el) { el.hidden = false; });
-  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); setCur(cur); }); });
+  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billChosen = true; billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); setCur(cur); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
   setCur(cur, false);
 
