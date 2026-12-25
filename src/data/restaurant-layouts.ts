@@ -30,11 +30,10 @@ export const restaurantLayouts = {
 </figure>`,
 
   // A menu written as text: sections, dish names, a short description and a price for every dish.
-  menu: frame('menu', 'a menu written as text', `<div class="grs-tabs"><span class="on">Mains</span><span>Sides</span><span>Drinks</span><span>Desserts</span></div>
-<span class="glay-h">Mains</span>
-<div class="grs-list">${dish('Dish name', 'What is in it, in one line')}${dish('Dish name', 'Spicy · Contains nuts')}${dish('Dish name', 'Vegetarian')}</div>
-<span class="glay-h">Drinks</span>
-<div class="grs-list">${dish('Drink name', 'Hot or iced')}${dish('Drink name', 'Size')}</div>
+  // Not called "menu": the class glay-menu is the small navigation row inside the drawings, and it squeezed the whole figure.
+  menu: frame('dishes', 'a menu written as text', `<div class="grs-tabs"><span class="on">Mains</span><span>Sides</span><span>Drinks</span><span>Desserts</span></div>
+<div class="grs-cols"><div class="glay-col"><span class="glay-h">Mains</span><div class="grs-list">${dish('Dish name', 'What is in it, in one line')}${dish('Dish name', 'Spicy · Contains nuts')}${dish('Dish name', 'Vegetarian')}</div></div>
+<div class="glay-col"><span class="glay-h">Drinks</span><div class="grs-list">${dish('Drink name', 'Hot or iced')}${dish('Drink name', 'Size')}</div></div></div>
 <div class="glay-b tint">Menu last updated: the date · Prices in ringgit</div>`,
     'Example of a menu page. Every dish has a name, a short description and a price as typed text, in sections a customer can jump between.'),
 

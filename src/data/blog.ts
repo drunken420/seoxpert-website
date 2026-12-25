@@ -88,12 +88,12 @@ export const posts: Post[] = [
 <p>Your story, your chef and your events come after those five. The same order works as website design for food businesses of other kinds, such as bakeries, stalls and caterers.</p>
 <p>The layouts in this guide are examples we drew for it. They are not client work.</p>` },
       { id: 'first-screen', h: 'What should the first phone screen show?', html: `<p>Whether you are open, what you serve, where you are, and the buttons to act on it. All of it should show before the first scroll.</p>
-${restaurantLayouts.phone}
+<div class="grs-side">${restaurantLayouts.phone}
 <ul class="bcheck"><li><b>Open or closed, in words.</b> "Open now, until 10 pm" is faster to read than a table of hours. It must change by itself with the time of day. If yours cannot, write today's hours instead.</li>
 <li><b>One line that says what you are:</b> the kind of food and the area, such as "Nasi lemak and kopi in Petaling Jaya".</li>
 <li><b>One photo of the dish you are known for.</b> Your own photo, of your own plate.</li>
 <li><b>Four buttons a thumb can reach:</b> the menu, book a table, directions and delivery.</li>
-<li><b>Nothing to close first.</b> No pop-up between the visitor and the menu.</li></ul>` },
+<li><b>Nothing to close first.</b> No pop-up between the visitor and the menu.</li></ul></div>` },
       { id: 'menu', h: 'Why should the menu be text, not a picture or PDF?', html: `<p>Because text fits a small screen, can be found by a search and is quick to change. A photo of the printed menu, or a PDF, makes a phone user pinch and zoom, and every price change means making the file again.</p>
 <div class="btable fit" tabindex="0" role="region" aria-label="A menu as text compared with a menu as a picture or PDF"><table><thead><tr><th scope="col">Check</th><th scope="col">Menu as text</th><th scope="col">Menu as a picture or PDF</th></tr></thead><tbody>
 <tr><th scope="row">Reading on a phone</th><td>Fits the screen at a readable size</td><td>Needs zooming and sideways scrolling</td></tr>
