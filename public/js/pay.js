@@ -21,7 +21,7 @@
 
   function payment(el) {
     var cur = window.__sxCur; if (!cur) try { cur = localStorage.getItem('sx-cur'); } catch (x) {}
-    return { item: el.dataset.pay, bill: el.dataset.bill || 'month', cur: cur === 'USD' ? 'USD' : 'RM' };
+    return { item: el.dataset.pay, care: el.dataset.care, bill: el.dataset.bill || 'month', cur: cur === 'USD' ? 'USD' : 'RM' };
   }
 
   function post(path, body, signal) {

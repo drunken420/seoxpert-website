@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
-import { build } from '../src/data/packages.ts';
+import { build, care } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestPost as checkout } from '../functions/api/checkout.js';
 
@@ -610,6 +610,53 @@ for (const [item, expected] of Object.entries(buildReturns)) {
   }
 }
 
+// Read every plan in picker order. A new tier must also have a working server mapping.
+const planChoices = [['none', 'none'], ...care.tiers.map(({ id }, i) => [id, String(i)])];
+function checkBuildForm(body, item, cur, suffix) {
+  const expected = buildReturns[item];
+  assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/?plan=build:' + expected.plan + suffix + '#plan']);
+  body.set('cancel_url', origin + '/packages/#plan');
+  assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected[cur]);
+}
+
+for (const cur of ['RM', 'USD']) {
+  test('every build and SEO choice keeps the original Stripe form in ' + cur, async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T12:00:00+08:00') });
+    const f = fixture(t);
+    for (const { id: item } of build.tiers) {
+      for (const [choice, index] of planChoices) {
+        const body = await f.checkout({ item, cur, care: choice });
+        checkBuildForm(body, item, cur, ',care:' + index);
+      }
+    }
+    assert.equal(f.calls.length, build.tiers.length * planChoices.length);
+  });
+
+  test('pass ignores return preferences in ' + cur, async (t) => {
+    const f = fixture(t);
+    // Unmodified pass forms captured on 26e6f10.
+    const expected = cur === 'RM' ? '98a62e85e327fa2ab6d2cd3202235551e99fbccec740172760e5300e8de08a0f'
+      : '08ef35578ed970629ab2c2a041cdac675aded09cc21a44522435fdaa854d0e77';
+    for (const choice of [undefined, 'none', 'plus']) {
+      const body = await f.checkout({ item: 'trial', cur, care: choice });
+      assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected);
+    }
+  });
+}
+
+for (const [kind, value] of Object.entries({
+  unknown: 'other', range: '99', query: 'none&x', combined: '0,bill:year', comma: 'basic,', colon: 'care:1',
+  array: ['basic'], object: { id: 'plus' }, null: null, number: 0, constructor: 'constructor',
+  prototype: '__proto__', inherited: 'toString', long: 'x'.repeat(10000), lookalike: 'bаsic', empty: '',
+})) {
+  test('ignore invalid checkout preference: ' + kind, async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T12:00:00+08:00') });
+    const f = fixture(t);
+    const body = await f.checkout({ item: 'growth', cur: 'RM', care: value });
+    checkBuildForm(body, 'growth', 'RM', '');
+  });
+}
+
 test('every catalogue build has a checkout return covered by the picker tests', async (t) => {
   const f = fixture(t);
   for (const { id } of build.tiers) {
@@ -627,7 +674,7 @@ test('unmapped builds return to the picker without a plan parameter', async (t) 
   t.after(() => { build.tiers = tiers; });
   for (const id of ['example-build', 'constructor']) {
     build.tiers = [...tiers, { ...tiers[0], id }];
-    const body = await f.checkout({ item: id });
+    const body = await f.checkout({ item: id, care: 'plus' });
     assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/#plan']);
   }
 });
@@ -723,6 +770,7 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   pay.click();
   equal(requests[0].cur, cur, 'currency sent');
   equal(requests[0].item, pass ? 'trial' : 'business', 'item sent');
+  equal(requests[0].care, pass ? undefined : 'plus', 'selected SEO plan sent for builds only');
   if (scenario === 'pending item' || scenario === 'pending currency') {
     if (scenario === 'pending item') {
       box.querySelector('[data-id="starter"]').click();

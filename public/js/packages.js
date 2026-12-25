@@ -98,6 +98,7 @@
     var pay = sum('pay');
     if (pay) {
       pay.dataset.pay = b.dataset.id;
+      pay.dataset.care = c ? c.dataset.id : 'none';
       pay.dataset.launch = String(live);
       delete pay.dataset.bill;
       pay.previousElementSibling.textContent = '';
@@ -143,14 +144,22 @@
     if (pick(a.dataset.pick)) { e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   });
   // Arriving from another page: /packages/?plan=care:2#plan
-  var requestedPlan = new URLSearchParams(location.search).get('plan');
+  var plans = new URLSearchParams(location.search).getAll('plan');
+  var requestedPlan = plans.length === 1 && plans[0];
   if (requestedPlan === 'build:3') {
     var explanation = document.getElementById('rebuild-tools');
     if (explanation) {
       explanation.closest('[data-pk]').showKind('care');
       location.replace('#rebuild-tools');
     }
-  } else if (requestedPlan) pick(requestedPlan);
+  } else if (requestedPlan) {
+    // A return keeps the website fixed. draw() caps the SEO plan for that website.
+    var returned = /^(build:(?:landing|[0-2])),care:(none|[0-3])$/.exec(requestedPlan);
+    if (returned && box) {
+      pick(returned[1]);
+      sel.care = returned[2] === 'none' ? -1 : Number(returned[2]);
+    } else pick(requestedPlan);
+  }
 
   // Currency
   var curBtns = all('[data-pk-cur] button');

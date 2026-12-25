@@ -94,8 +94,8 @@ export async function onRequestPost({ request, env }) {
   if (!ready(env, request.url)) return json({ ok: false, error: 'not_set_up' }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
-  const { item, cur } = body ?? {};
-  const result = await createCheckout(env, new URL(request.url).origin, { item, cur });
+  const { item, cur, care } = body ?? {};
+  const result = await createCheckout(env, new URL(request.url).origin, { item, cur, care });
   return json(result, result.ok ? 200 : result.error === 'unknown_item' ? 400 : 502);
 }
 
@@ -113,9 +113,12 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   const it = item(id, cur);
   if (!it || promotion) return { ok: false, error: 'unknown_item' };
 
-  const buildPlan = { landing: 'build:landing', starter: 'build:0', business: 'build:1', growth: 'build:2' };
-  const plan = Object.hasOwn(buildPlan, id) ? buildPlan[id] : null;
-  const back = it.kind === 'build' ? `/packages/${plan ? '?plan=' + plan : ''}#plan` : '/packages/#prices';
+  // Restore picker choices only. The payment is always for the quoted item alone.
+  const choice = (list, key) => typeof key === 'string' && Object.hasOwn(list, key) ? list[key] : null;
+  const website = choice({ landing: 'build:landing', starter: 'build:0', business: 'build:1', growth: 'build:2' }, id);
+  const seo = choice({ none: 'care:none', basic: 'care:0', plus: 'care:1', pro: 'care:2', elite: 'care:3' }, selection.care);
+  const query = website ? '?plan=' + [website, seo].filter(Boolean).join(',') : '';
+  const back = it.kind === 'build' ? `/packages/${query}#plan` : '/packages/#prices';
   const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
   const session = {
     mode: it.mode,

@@ -6,7 +6,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { mock } from 'node:test';
 import { createCheckout } from '../functions/api/checkout.js';
-import { build } from '../src/data/packages.ts';
+import { build, care } from '../src/data/packages.ts';
 
 const widths = [360, 768, 1280, 1920];
 
@@ -471,29 +471,60 @@ try {
 
   await viewport(390);
   await motion('reduce');
-  // Follow the actual checkout return through the built picker, including Landing's non-numeric choice.
-  for (const tier of build.tiers) {
+  // Capture the server's return, then read the real picker and intercept the next Pay click in Chrome.
+  async function checkoutReturn(selection) {
     let back;
     const stripe = mock.method(globalThis, 'fetch', async (_, { body }) => {
       back = new URL(body.get('cancel_url'));
       return Response.json({ url: 'https://checkout.example/' });
     });
     try {
-      await createCheckout({ STRIPE_API: 'https://stripe.example' }, base, { item: tier.id });
+      await createCheckout({ STRIPE_API: 'https://stripe.example' }, base, selection);
     } finally {
       stripe.mock.restore();
     }
-    await check(back.pathname + back.search + back.hash, 390, async () => {
-      // Compare with the real card as an invalid choice could still show the default Business summary.
-      const { summary, id, pick } = await evaluate(`(() => {
-        const chosen = document.querySelector('[data-pick-set="build"] [aria-pressed="true"]');
-        const card = document.querySelectorAll('[data-set="build"] a[data-pick]')[chosen.dataset.i];
-        return { summary: document.querySelector('#planpicker [data-sum=bn]').textContent,
-          id: chosen.dataset.id, pick: card.dataset.pick };
-      })()`);
-      return back.searchParams.get('plan') === pick && id === tier.id && summary === tier.name
-        ? [] : [`Expected a return to ${tier.name}, saw ${summary} with card choice ${pick}`];
+    return back.pathname + back.search + back.hash;
+  }
+  function probeReturn() {
+    const box = document.querySelector('#planpicker');
+    const pressed = group => {
+      const buttons = box.querySelectorAll(group + ' [aria-pressed="true"]');
+      if (buttons.length !== 1) throw new Error('Expected one selection in ' + group);
+      return buttons[0].dataset;
+    };
+    const website = pressed('[data-pick-set=build]');
+    const seo = pressed('[data-pick-set=care]');
+    const sum = key => box.querySelector('[data-sum=' + key + ']');
+    const pick = document.querySelectorAll('[data-set=build] a[data-pick]')[website.i].dataset.pick;
+    let sent;
+    window.fetch = (path, options) => {
+      if (path === '/api/checkout') sent = JSON.parse(options.body);
+      return new Promise(() => {});
+    };
+    sum('pay').click();
+    return { pick, item: website.id, care: seo.id || 'none', website: sum('bn').textContent,
+      plan: sum('cn').firstChild.textContent, sent };
+  }
+  const caps = { landing: 0, starter: 0, business: 1, growth: 3 };
+  async function checkReturn(tier, index) {
+    const choice = index === undefined ? undefined : care.tiers[index]?.id || 'none';
+    const page = await checkoutReturn({ item: tier.id, care: choice });
+    await check(page, 390, async () => {
+      const actual = await evaluate('(' + probeReturn + ')()');
+      const allowed = care.tiers[Math.min(index ?? 1, caps[tier.id])];
+      const id = allowed?.id || 'none';
+      const suffix = choice ? ',care:' + (index < 0 ? 'none' : index) : '';
+      const problems = [];
+      if (page !== '/packages/?plan=' + actual.pick + suffix + '#plan') problems.push('Return does not match picker choices');
+      if (actual.item !== tier.id || actual.website !== tier.name) problems.push('Expected ' + tier.name);
+      if (actual.care !== id || actual.plan !== (allowed?.name || 'No SEO plan')) problems.push('Expected SEO choice ' + id);
+      if (actual.sent?.item !== tier.id || actual.sent.care !== id) problems.push('Pay sent the wrong selection');
+      return problems;
     });
+  }
+  for (const tier of build.tiers) {
+    await checkReturn(tier);
+    for (let i = -1; i < care.tiers.length; i++) await checkReturn(tier, i);
   }
 
   // An unrecognised choice must leave the normal website and SEO plan in place.
@@ -508,11 +539,19 @@ try {
     defaults = await evaluate(pickerState);
     return defaults.build === 'business' && defaults.care === 'plus' ? [] : ['Unexpected default package'];
   });
-  for (const value of ['build:9', 'build:landing2', '<script>', '']) {
+  for (const value of ['build:9', 'build:landing2', '<script>', '', 'build:0,care:4', 'build:2,care:none&x',
+    'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,']) {
     await check('/packages/?plan=' + encodeURIComponent(value) + '#plan', 390, async () => {
       const state = await evaluate(pickerState);
       const echoed = value && await evaluate(`document.body.innerText.includes(${JSON.stringify(value)})`);
       return !echoed && JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Invalid plan changed the page'];
+    });
+  }
+  for (const [i, tier] of care.tiers.entries()) {
+    await check('/packages/?plan=care:' + i + '#plan', 390, async () => {
+      const selected = await evaluate(pickerState);
+      return selected.care === tier.id && selected.build === (i > 1 ? 'growth' : 'business')
+        ? [] : ['Old SEO link no longer selects ' + tier.name];
     });
   }
 
