@@ -27,6 +27,7 @@ export const updated: Record<string, string> = {
   '/terms/': '2026-12-22',
   '/blog/': '2026-12-24', // the guides page: move it with every new guide (check-site.mjs fails if a guide is newer)
   '/website-security/': '2026-12-21',
+  '/landing-page-design/': '2026-12-25',
 };
 
 // What kind of page it is, for structured data (default WebPage).

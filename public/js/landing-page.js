@@ -1,0 +1,64 @@
+/* /landing-page-design/ only (2026-12-25). Plain script, no modules; it loads on no other page.
+   It sends nothing anywhere: it only shows the slim order bar on phones, keeps the order card clear of the chat button,
+   and turns the phone picture a little toward the pointer. The page reads and works in full without it. */
+(function () {
+  var d = document, root = d.documentElement;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. Phones and tablets: the slim order bar shows once the order card has gone up out of view,
+        and steps aside again when the footer arrives. */
+  var bar = d.getElementById('la-bar'), card = d.getElementById('order'), foot = d.querySelector('footer.foot');
+  if (bar && card) {
+    var queued = false;
+    var check = function () {
+      queued = false;
+      if (getComputedStyle(bar).display === 'none') return;
+      var on = card.getBoundingClientRect().bottom < 0 && (!foot || foot.getBoundingClientRect().top > innerHeight - 40);
+      bar.classList.toggle('on', on);
+    };
+    var ask = function () { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    check();
+  }
+
+  /* 1b. Computers: while the order card rides up into place it would pass the chat button (bottom right) on screens
+        narrower than about 1400px. It waits out of sight for that moment and fades in once it is clear. */
+  var fab = d.querySelector('.chatfab'), wide = window.matchMedia ? matchMedia('(min-width: 1000px)') : null;
+  if (card && fab) {
+    var dodge = function () {
+      if (getComputedStyle(card).position !== 'sticky') { card.classList.remove('la-away'); return; }
+      var c = card.getBoundingClientRect(), f = fab.getBoundingClientRect();
+      var hit = f.width > 0 && c.left < f.right + 8 && c.right > f.left - 8 && c.top < f.bottom + 8 && c.bottom > f.top - 8;
+      card.classList.toggle('la-away', hit);
+    };
+    addEventListener('scroll', dodge, { passive: true });
+    addEventListener('resize', dodge);
+    dodge();
+    /* a slow browser can deliver the scroll news late; a light look four times a second keeps the two apart anyway */
+    setInterval(function () { if (!d.hidden && (!wide || wide.matches)) dodge(); }, 250);
+  }
+
+  /* 2. The product on its stand: it rests when it is off screen, and on a computer it turns a little toward the pointer. */
+  var stage = d.querySelector('.la-stage'), tilt = d.querySelector('.la-tilt'), hero = d.querySelector('.la-hero');
+  if (stage && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) { stage.classList.toggle('la-off', !e.isIntersecting); }); }).observe(stage);
+  }
+  if (stage && tilt && hero && !calm && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var bx = 5, by = -15, tx = bx, ty = by, cx = bx, cy = by, run = false;
+    var step = function () {
+      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+      tilt.style.setProperty('--rx', cx.toFixed(2) + 'deg');
+      tilt.style.setProperty('--ry', cy.toFixed(2) + 'deg');
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.02 && !d.hidden && !stage.classList.contains('la-off')) requestAnimationFrame(step); else run = false;
+    };
+    var go = function () { if (!run) { run = true; requestAnimationFrame(step); } };
+    hero.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect();
+      var px = Math.max(-1.6, Math.min(1.6, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+      var py = Math.max(-1.2, Math.min(1.2, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+      ty = by + px * 7; tx = bx - py * 5; go();
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function () { tx = bx; ty = by; go(); });
+  }
+})();

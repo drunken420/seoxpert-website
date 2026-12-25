@@ -1,0 +1,317 @@
+---
+// /landing-page-design/ (2026-12-25): the XpertForge Landing page, in look A ("The order page").
+// Words: business/plans/draft-landing-page-design-2026-12-24.md (Suhen's answers of 25 Dec 2026 are in it).
+// RULES for this page:
+// - Every price, date, page count and hosting line comes from src/data/packages.ts. Launch words show only while offerOn() or
+//   rankLaunch(), so the page still reads right after 31 January 2027.
+// - Google Ads: we set up the client's ACCOUNT. The client makes the campaign and pays Google. Never say we make, run or manage a
+//   campaign (check-site.mjs fails on it). Text only: no ads code on our own site.
+// - Its own styles and script (styles/landing-page.css, public/js/landing-page.js), so it can be taken out alone.
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { pageFaq } from '../lib/faq';
+import '../styles/landing-page.css';
+import { build, landing, care, px, fmt, offer, offerOn, rankLaunch, rankFirst, hostMonths, roundsOf, offersLd } from '../data/packages';
+import { site, whatsappLink, talkLabel, areaLd } from '../config';
+import { updated, niceDate } from '../data/updated';
+
+const path = '/landing-page-design/';
+const order = '/packages/?plan=build:landing#plan';
+const [starter, business] = build.tiers, basic = care.tiers[0];
+const on = offerOn(), rankOn = rankLaunch();
+const P = px(landing);
+const upd = updated[path];
+const plain = (s: string) => s.replace(/<[^>]+>/g, '');
+const pagesOf = (t: typeof starter) => t.short.match(/up to (\d+)/i)?.[1];
+const postsOf = (t: typeof starter) => t.short.match(/(\d+) blog posts/)?.[1];
+const freeOf = (t: typeof starter) => t.free?.match(/^\d+ months?/)?.[0] ?? '';
+const rounds = roundsOf(landing);
+
+// Google's own help pages, opened and read on 25 December 2026. Quote only their own words.
+const g = {
+  account: 'https://support.google.com/google-ads/answer/6366720?hl=en',
+  domain: 'https://support.google.com/google-ads/answer/14086?hl=en',
+  budget: 'https://support.google.com/google-ads/answer/1704424?hl=en',
+  tax: 'https://support.google.com/google-ads/answer/2375370?hl=en',
+  third: 'https://support.google.com/adspolicy/answer/6086450?hl=en',
+  rank: 'https://developers.google.com/search/docs/fundamentals/do-i-need-seo',
+};
+
+const includes = `1 page with the words written for you, one way for customers to contact you, ${rounds} round of changes, the setup of your Google Ads account and 7 days of fixes after launch`;
+const offerLd = offersLd(build).find((o) => o.name === landing.name);
+const extraLd = [{ '@type': 'Service', name: 'Landing page design', serviceType: 'Landing page design', provider: { '@id': `${site.url}/#org` }, url: `${site.url}${path}`, areaServed: areaLd,
+  description: `Landing page design in Malaysia: ${includes}. The ad campaign, the ads and the domain name are separate.`,
+  offers: { ...offerLd, description: includes, url: `${site.url}${path}` } }];
+const pf = pageFaq(['Is landing page design the same as a landing page template?', 'Can a landing page take bookings or online payments?', 'Can I turn a landing page into a full website later?', 'Can I change text or photos after launch?', 'Which areas do you work in?']);
+
+// "What do you get": a small picture, the bold words and the sentence after them.
+const gets: { d: string; b: string; t: string; wide?: boolean }[] = [
+  { d: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', b: '1 page,', t: 'designed for you' },
+  { d: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', b: 'The words.', t: 'We write them from the facts you send us, and you approve them' },
+  { d: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12ZM9 11h6M9 14h4', b: 'One way to contact you:', t: 'a WhatsApp button or a short form' },
+  { d: 'M4 12a8 8 0 0 1 13.7-5.7L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.700L4 15.500M4 20v-4.500h4.500', b: `${rounds} round of changes`, t: 'on the first draft' },
+  { d: 'M4 10v4h3l6 4V6l-6 4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11', b: 'Google Ads account setup.', t: `We set up your Google Ads account. You make the campaign, and you pay Google for the ads. You sign in and enter your own payment details, because Google <a href="${g.account}">asks for them when an account is opened</a>. It may also ask for a small prepayment, which goes towards your ads.`, wide: true },
+  { d: 'M4 20V10M10 20V4M16 20v-7M22 20H2', b: 'Counting the one action.', t: 'Google Ads shows how often people press your WhatsApp button or send your form after they click your ad. For WhatsApp it counts the press, not whether the message was sent' },
+  { d: 'M15 5.500a4.200 4.200 0 0 0-5.300 5.300L4 16.500 7.500 20l5.700-5.700a4.200 4.200 0 0 0 5.300-5.300l-2.800 2.800-2.500-2.500z', b: '7 days of fixes', t: 'after launch' },
+];
+const yes = '<span class="la-mark la-yes">Yes</span>', no = '<span class="la-mark la-no">No</span>';
+// The hosting row changes when the launch offer ends: after it, hosting is free only while a paid XpertRank plan runs.
+const costs: [string, string, string][] = [
+  [`1 page with the words, a WhatsApp button or short form, and ${rounds} round of changes`, yes, 'Paid once'],
+  ['Setup of your Google Ads account, with counting for the one action', yes, 'The account only, not a campaign'],
+  ['7 days of fixes', yes, 'Counted from launch'],
+  on ? ['Hosting (where the page lives online)', `<span class="la-mark la-part">First ${hostMonths} months</span>`, `Part of the launch offer, for orders by ${offer.endsText}`]
+     : ['Hosting (where the page lives online)', no, 'Free while you keep a paid XpertRank plan'],
+  ['Domain name (your web address)', no, 'You pay for it, and it is registered in your name'],
+  ['The ad campaign and the ads', no, 'You make the campaign, choose the daily budget and pay Google'],
+  ['XpertRank, our monthly SEO service', no, 'Optional'],
+];
+const steps: [string, string][] = [
+  ['You tell us about the offer.', 'Message us with what you want to promote and when. If one page is not the right fit, it is better to find out now.'],
+  ['You order and pay.', 'You pay the full price now, and it is not refunded. If you need the page by a certain date, ask us about that date before you order. We email you within one working day after your payment is confirmed.'],
+  ['We agree the plan.', 'In a short call or a simple form, you give us your details and the facts for the words. We agree the launch date with you before we start building.'],
+  ['You check the first draft.', `We write the words, design the page by hand and show you a draft. Open it on your own phone and read it as a customer would. You have ${rounds} round of changes, so send us all your points together. You approve the words before the page goes live.`],
+  ['We launch.', 'Your page goes live, and we finish setting up your Google Ads account, so it counts presses on your WhatsApp button or sent forms. You make the campaign in it when you are ready.'],
+  ['We fix.', 'You have 7 days after launch to tell us what needs fixing. Send yourself a test enquiry on the first day.'],
+];
+const send: [string, string][] = [
+  ['The offer:', 'what you are selling, and what is included'],
+  ['The price,', 'or how you work out a quote'],
+  ['The customer:', 'who it is for and which areas you serve'],
+  ['The one action you want:', 'a WhatsApp message or a short form'],
+  ['Real proof you may use:', 'customer reviews, photos of your work or your registration number'],
+  ['Your logo and photos.', 'No photos yet? We can use good stock photos'],
+  ['Dates:', 'when you want to start your ads and when the offer ends'],
+];
+const brief: [string, string][] = [
+  ['Offer:', 'mattress cleaning at home.'],
+  ['Price:', 'by mattress size.'],
+  ['Customer:', 'families in Petaling Jaya and nearby parts of Selangor.'],
+  ['Action:', 'send a WhatsApp message with the number of mattresses.'],
+  ['Proof:', 'six photos of our own jobs and our Google reviews.'],
+  ['Dates:', 'we start our ads on the first Monday of next month.'],
+];
+const fits: [string, string, string, boolean?][] = [
+  ['One offer, one action, one campaign', 'Landing page', P, true],
+  [`Up to ${pagesOf(starter)} pages, such as services, about and contact, with ${postsOf(starter)} blog posts`, starter.name, px(starter)],
+  [`A page for each service, up to ${pagesOf(business)} pages, with ${postsOf(business)} blog posts`, business.name, px(business)],
+  ['An online shop, bookings or a login area', 'Priced on what you need', '<a href="/contact/">Ask us</a>'],
+];
+const asks: [string, string][] = [
+  ['Who writes the words?', 'Writing takes time. If it is left to you, the quote may be lower but the work is yours'],
+  ['How many rounds of changes are included?', 'Each extra round is more work'],
+  ['What does "Google Ads setup" cover?', 'It can mean only the account, or the campaign too. With us it is the account and counting your one action: you make the campaign, and Google charges you for the ads'],
+  ['Is there a yearly fee?', 'A low first price can come with a yearly bill for hosting or the domain'],
+  ['Whose name is on the domain?', 'If it is not yours, moving later can be difficult'],
+  ['What happens after launch?', 'Check how many days of fixes you get, and what a change costs later'],
+];
+const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290, .34], [27, 54, 92, 20, .16], [33, 14, 40, 200, .3], [38.5, 68, 64, 110, .2], [44, 30, 30, 20, .34], [49.5, 48, 88, 290, .16], [55, 74, 36, 200, .3], [60.5, 16, 60, 110, .22], [66, 58, 28, 20, .34], [71.5, 36, 96, 200, .15], [77, 12, 40, 290, .3], [82.5, 66, 56, 110, .22], [88, 30, 30, 20, .34], [93, 56, 72, 200, .18]];
+---
+<Base title="Landing Page Design in Malaysia: What You Get and Pay For" description={`Landing page design in Malaysia for ${fmt(landing)}, paid once: 1 page, your Google Ads account set up and 7 days of fixes. See what is not included and when a website fits better.`} path={path} crumb="Landing page design" extraLd={[...extraLd, pf.ld]}>
+<main id="main">
+<section class="la-hero band">
+  <div class="la-hfx" aria-hidden="true"><i class="la-aur"></i><i class="la-aur b"></i><i class="la-pet" style="--x:-1%;--y:90%;--s:40px;--r:200deg"></i><i class="la-pet" style="--x:47%;--y:9%;--s:22px;--r:20deg"></i><i class="la-pet" style="--x:96%;--y:62%;--s:46px;--r:110deg"></i></div>
+  <div class="wrap la-hgrid">
+    <div class="la-hhead">
+      <div class="la-meta">
+        <nav class="la-crumbs" aria-label="Breadcrumb"><p><a href="/">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Landing page design</span></p></nav>
+        {upd && <p class="la-upd">Updated <time datetime={upd}>{niceDate(upd)}</time></p>}
+      </div>
+      <h1>Landing page design in Malaysia for one offer and one clear action</h1>
+    </div>
+
+    <div class="la-hbody">
+      <p class="la-answer"><b><span class="la-a1">Landing page design means planning and building one web page around one offer and one action, such as asking for a quote.</span> <span class="la-a2" set:html={`At SEOXpert, the XpertForge Landing page costs ${P}, paid once. It includes ${includes}. The ads and the domain name are separate. You pay in full when you order, and it is not refunded. We agree the launch date after that, before we start building, so ask us first if you need the page by a certain date.`} /></b></p>
+      <div class="la-buy">
+        <p class="la-buy-p"><span class="la-price" set:html={P} /> <span class="la-once">paid once</span></p>
+        {on && <p class="la-card-n">launch price until {offer.endsText}</p>}
+      </div>
+      <ul class="la-acts">
+        <li><a class="btn" href={order}>Order the landing page</a></li>
+        <li><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></li>
+        <li><a class="la-more" href="#cost">See what it costs</a></li>
+      </ul>
+    </div>
+
+    <figure class="la-stage" role="img" aria-label="At a glance: an ad card, one phone-shaped page with a single purple button, and an enquiry arriving. One offer, one page, one action.">
+      <div class="la-scene">
+        <i class="la-halo"></i>
+        <i class="la-ring"></i>
+        <div class="la-stand"><i class="la-st-glow"></i><i class="la-st-side"></i><i class="la-st-top"></i></div>
+        <div class="la-tilt">
+          <div class="la-phone">
+            <i class="la-ph-back"></i>
+            <div class="la-ph-body">
+              <div class="la-scr">
+                <i class="la-notch"></i>
+                <span class="la-ex">Example</span>
+                <b class="la-scr-h">Mattress cleaning at home</b>
+                <span class="la-scr-s">Families in Petaling Jaya and nearby parts of Selangor</span>
+                <span class="la-scr-pic"><i></i><i></i><i></i><span>Photos of our own jobs</span></span>
+                <span class="la-scr-p">Price: by mattress size</span>
+                <span class="la-scr-btn">Send a WhatsApp message</span>
+              </div>
+              <i class="la-glare"></i>
+            </div>
+          </div>
+          <div class="la-ad">
+            <span class="la-chip">Your ad</span>
+            <b>Mattress cleaning at home</b>
+            <i class="la-ln"></i><i class="la-ln s"></i>
+          </div>
+          <div class="la-enq">
+            <span class="la-enq-ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="m8.6 12.2 2.3 2.3 4.6-4.8"/></svg></span>
+            <span class="la-enq-t"><span class="la-chip">Enquiry</span><i class="la-ln"></i><i class="la-ln s"></i></span>
+          </div>
+          <span class="la-pg la-chip">Page</span>
+        </div>
+      </div>
+      <figcaption class="la-cap"><span>One offer,</span> <span>one page,</span> <span>one action</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="la-shop band">
+  <div class="wrap la-shopgrid">
+
+    <aside class="la-rail" aria-label="Order the landing page">
+      <div class="la-lane" aria-hidden="true">{pets.map((p) => <i class="la-pet" style={`--y:${p[0]}%;--x:${p[1]}%;--s:${p[2]}px;--r:${p[3]}deg;--o:${p[4]}`}></i>)}</div>
+      <div class="la-card" id="order">
+        <p class="la-card-k"><span class="la-tag">XpertForge</span> <span class="la-card-t">Landing page</span></p>
+        <p class="la-card-p"><span class="la-price" set:html={P} /> <span class="la-once">paid once</span></p>
+        {on && <p class="la-card-n">launch price until {offer.endsText}</p>}
+        <ul class="la-ticks">{landing.rows.map((r) => <li>{plain(r)}</li>)}</ul>
+        <div class="la-card-b">
+          <a class="btn" href={order}>Order the landing page</a>
+          <a class="btn ghost" href={whatsappLink}>{talkLabel}</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="la-read">
+
+      <section class="la-sec" id="get">
+        <h2>What do you get with our landing page design service?</h2>
+        <p>You get one page, made for you, for one offer. The XpertForge™ Landing page includes:</p>
+        <ul class="la-box">
+          {gets.map((x) => <li class={x.wide ? 'la-wide' : undefined}><i class="la-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={x.d}/></svg></i><span><b>{x.b}</b> <Fragment set:html={x.t} /></span></li>)}
+        </ul>
+        <p>Still deciding what to put on the page? See four <a href="/blog/landing-page-examples-malaysia/">landing page examples from Malaysia</a> first. Our other guide explains <a href="/blog/landing-page-lead-generation/">how a landing page gets enquiries</a>.</p>
+      </section>
+
+      <section class="la-sec" id="cost">
+        <h2>How much does landing page design cost?</h2>
+        <p class="la-lead"><b><span class="la-bigp" set:html={P} />, paid once.</b> Landing page design and development are covered by that one price, and there is no monthly fee for the page.{on && <Fragment set:html={` This is a launch price until ${offer.endsText}. From 1 February 2027 it is ${px(landing, 'new')}.`} />}</p>
+        <p>You pay in full before we start, and website builds are not refunded. If you are unsure about anything, ask us before you order. Our <a href="/refunds/">refund policy</a> has the details.</p>
+        <table class="la-tbl la-tcost">
+          <thead><tr><th scope="col">Cost</th><th scope="col">In the <Fragment set:html={P} />?</th><th scope="col">What to know</th></tr></thead>
+          <tbody>
+            {costs.map((c) => <tr><td>{c[0]}</td><td set:html={c[1]} /><td>{c[2]}</td></tr>)}
+          </tbody>
+        </table>
+        {on
+          ? <p>After the {hostMonths} months, hosting stays free while you keep a paid XpertRank plan. Without one, we hand the page over and guide you through the move to the hosting of your choice, at your own cost.</p>
+          : <p>Hosting is free while you keep a paid XpertRank plan. Without one, we hand the page over and guide you through the move to the hosting of your choice, at your own cost.</p>}
+        <p>No domain name yet? Read how to <a href="/blog/register-domain-name-malaysia/">register a domain name in Malaysia</a>. If you plan to run ads, choose the name before you make your campaign. People see a web address in your ad, and Google says that address and your landing page <a href={g.domain}>"must share the same domain"</a>.</p>
+        <div class="la-ads">
+          <h3>What could the ads cost?</h3>
+          <p>The ads are not part of the <Fragment set:html={P} />. You pay Google for them, and how much is up to you. Google says the amount of your budget is <a href={g.budget}>"entirely up to you"</a>, and you can change it whenever you like. You set an average amount per day. Some days can cost up to twice that amount, but over a month Google will not charge more than 30.4 times it.</p>
+          <div class="la-ex-note">
+            <p><b>Example:</b> a budget of RM20 a day, left the same all month, means Google charges at most RM608 for that campaign before tax (RM20 x 30.4). Google says its ads sales in Malaysia are <a href={g.tax}>subject to 8% sales and services tax (SST)</a>, so allow for that too.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="la-sec" id="how">
+        <h2>How does landing page building work with us?</h2>
+        <ol class="la-steps">
+          {steps.map((s) => <li><b>{s[0]}</b> {s[1]}</li>)}
+        </ol>
+      </section>
+
+      <section class="la-sec" id="send">
+        <h2>What should you send us before we start?</h2>
+        <p>You do not need a long document. These seven things are enough to write and plan the page:</p>
+        <div class="la-sendgrid">
+          <ul class="la-check">
+            {send.map((s) => <li><b>{s[0]}</b> {s[1]}</li>)}
+          </ul>
+          <div class="la-brief">
+            <p class="la-brief-h"><b>Example brief: a mattress cleaning company in Selangor</b></p>
+            <ul>
+              {brief.map((s) => <li><b>{s[0]}</b> {s[1]}</li>)}
+            </ul>
+          </div>
+        </div>
+        <p>If you want a WhatsApp message as the action, you can <a href="/blog/whatsapp-link-malaysia/">create a WhatsApp link</a> with a message already typed in.</p>
+      </section>
+
+      <section class="la-sec" id="enough">
+        <h2>When is one page the wrong choice?</h2>
+        <p>One page works when every visitor wants the same thing. If they need to look around first, a full website usually fits better.</p>
+        <table class="la-tbl la-tfit">
+          <thead><tr><th scope="col">What you need</th><th scope="col">Better choice</th><th scope="col">Price, paid once</th></tr></thead>
+          <tbody>
+            {fits.map((f) => <tr class={f[3] ? 'la-this' : undefined}><td>{f[0]}</td><td>{f[1]}</td><td set:html={f[2]} /></tr>)}
+          </tbody>
+        </table>
+        <p>We write the words in all three. Starter and Business also include keyword research (finding the words customers type into Google) and search setup on every page, and more rounds of changes: {roundsOf(starter)} with Starter and {roundsOf(business)} with Business.{on && ` For orders by ${offer.endsText}, Starter comes with ${freeOf(starter)} of XpertRank Basic free and Business with ${freeOf(business)}. The landing page has no free XpertRank months.`} If you will need more pages soon, look at Starter first. See <a href="/website-design/">website design in Malaysia</a>, or <a href="/packages/">compare the packages</a>.</p>
+      </section>
+
+      <section class="la-sec" id="quotes">
+        <h2>How do you compare two landing page quotes?</h2>
+        <p>A lower price can be fair, and so can a higher one. Put both quotes beside the same list and ask about every blank.</p>
+        <table class="la-tbl la-task">
+          <thead><tr><th scope="col">Ask this</th><th scope="col">Why it matters</th></tr></thead>
+          <tbody>
+            {asks.map((a) => <tr><td>{a[0]}</td><td>{a[1]}</td></tr>)}
+          </tbody>
+        </table>
+        <p>If another company will run your ads, ask for a Google Ads account used only for your business. Google tells companies that run ads for others to <a href={g.third}>"use a separate account for each end-advertiser"</a>, which means one account per client. It also says they should be "honest and transparent" about "associated costs, and expected results".</p>
+      </section>
+
+      <section class="la-sec" id="seo">
+        <h2>Can we help you with SEO after launch?</h2>
+        <p>Yes, if we built the page. SEO is the work that helps a page show up in Google's unpaid results. Our monthly SEO service, XpertRank™, is optional and only for websites and landing pages we build.</p>
+        <div class="la-rank">
+          <span class="la-tag">XpertRank</span>
+          <p>A landing page takes the XpertRank Basic plan, at <span class="la-rp" set:html={px(basic)} /> a month.{rankOn && <Fragment set:html={` That is a launch price for our first ${rankFirst} XpertRank clients. After those ${rankFirst} clients, or from 1 February 2027 if that comes first, it is ${px(basic, 'new')} a month.`} />} The plan renews until you cancel. You can cancel any time, and it stays on until the end of the time you paid for.</p>
+        </div>
+        <p>Nobody can promise you a place on Google. Google says so itself: <a href={g.rank}>"No one can guarantee a #1 ranking on Google."</a> One page about one offer usually has less for people to find than a full website. If being found in search is your main goal, look at a full website first, and read about our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
+      </section>
+
+      <section class="la-sec" id="questions">
+        <h2>Landing page design questions, answered</h2>
+        <div class="la-faq">
+          {pf.items.map((f, i) => <details open={i === 0}><summary><h3>{f.q}</h3><i aria-hidden="true"></i></summary><p set:html={f.html} /></details>)}
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<section class="la-end band">
+  <div class="wrap">
+    <div class="la-endp">
+      <i class="la-end-g" aria-hidden="true"></i>
+      <div class="la-end-t">
+        <h2>Have one offer in mind?</h2>
+        <p>Tell us what it is, who it is for and when you want to start. We will tell you honestly whether one page is enough.</p>
+      </div>
+      <ul class="la-acts la-end-a">
+        <li><a class="btn la-btn-w" href="/contact/">Tell us about your offer</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<Related skip="/landing-page-design/" />
+
+<div class="la-bar" id="la-bar">
+  <p class="la-bar-p"><span class="la-price" set:html={P} /> <span class="la-once">paid once</span></p>
+  <a class="btn" href={order}>Order the landing page</a>
+</div>
+</main>
+<script slot="scripts" is:inline src="/js/landing-page.js" defer></script>
+</Base>
