@@ -131,7 +131,7 @@
       draw();
     });
     box.hidden = false;
-    var sec = box.closest('section'); if (sec) sec.hidden = false;
+    var sec = box.closest('[data-planbody]') || box.closest('section'); if (sec) sec.hidden = false;
     box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; (b.parentNode.getAttribute('data-pick-set') === 'build' ? chooseBuild : chooseCare)(+b.dataset.i); draw(); keep(); });
   }
   // The visitor's choice is kept in the page address (the ?plan= form), so coming Back, or opening the page again, shows the same

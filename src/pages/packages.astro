@@ -47,11 +47,16 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
   <p class="sub rv" style="margin-top:22px">Not sure which size you need? Read <a href="/blog/website-design-packages-malaysia/">website design packages compared, with examples</a>, or see how our <a href="/website-development/">website development packages</a> are built.</p>
 </div></section>
 
-<section id="plan" class="solid band" hidden><div class="wrap">
+{/* The order step needs scripts. Its address (/packages/#plan, where every order button leads) must still show something without them
+     (GPT review round 1, 2026-12-25): the section itself is never hidden, only its inside is, until packages.js opens it. */}
+<section id="plan" class="solid band"><div class="wrap">
+  <noscript><p class="sub pknojs">To order without JavaScript, <a href="/contact/">contact us about your order</a>.</p></noscript>
+  <div data-planbody hidden>
   <span class="eyebrow rv">Build your plan</span>
   <h2 class="rv">Pick a website and an SEO plan. See your total.</h2>
   <div class="pkbar rv"><div class="pkcur" hidden data-pk-curbar><span>Show prices in</span><div class="pkseg sm" role="group" aria-label="Currency" data-pk-cur><button type="button" aria-pressed="true" data-c="RM">RM</button><button type="button" aria-pressed="false" data-c="USD">USD</button></div></div></div>
   <PlanPicker />
+  </div>
 </div></section>
 
 <section id="included" class="solid tint band"><div class="wrap">

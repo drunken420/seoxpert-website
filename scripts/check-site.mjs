@@ -408,6 +408,20 @@ for (const p of pages) {
   const n = (text.match(/\[(PLACEHOLDER|DRAFT)\]/g) || []).length; placeholders += n;
   if (n) console.log(`NOTE ${p}: ${n} placeholder(s) still to fill in`);
 }
+// /packages/#plan is where every order button leads. Without JavaScript the order step cannot work, so that address must show a way to
+// order anyway (GPT review round 1, 2026-12-25): the section is never hidden itself, and it holds the sentence with a link to /contact/.
+{
+  const noScriptOrder = (html) => {
+    const section = (html.match(/<section\b[^>]*\bid="?plan"?[^>]*>[\s\S]*?<\/section>/) || [''])[0];
+    return /^<section\b[^>]*\shidden\b/.test(section) || !/<noscript>\s*<p\b[^>]*>To order without JavaScript, <a href="?\/contact\/"?>contact us about your order<\/a>\.(?:<\/p>)?\s*<\/noscript>/.test(section);
+  };
+  if (noScriptOrder(packageHtml)) fail('/packages/', 'the order step (#plan) must show "To order without JavaScript, contact us about your order." with a link to /contact/ when scripts are off');
+  const line = '<noscript><p>To order without JavaScript, <a href="/contact/">contact us about your order</a>.</p></noscript>';
+  for (const bad of ['<section id="plan" class="band" hidden><div>' + line + '</div></section>', '<section id="plan" class="band"><div><p>Build your plan</p></div></section>']) {
+    if (!noScriptOrder(bad)) fail('check-site.mjs', 'the no-JavaScript order check no longer catches: ' + bad.slice(0, 60));
+  }
+  if (noScriptOrder('<section id="plan" class="band"><div>' + line + '<div hidden></div></div></section>')) fail('check-site.mjs', 'the no-JavaScript order check wrongly fails a good page');
+}
 // Visible date, schema and sitemap must match the page revision.
 {
   const page = '/website-maintenance/';

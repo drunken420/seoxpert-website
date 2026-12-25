@@ -184,6 +184,9 @@ pre.codecard{margin:0;overflow-x:auto}
 .pkall li{font:600 13.5px/1.2 var(--f-b);padding:9px 12px;border-radius:99px;background:var(--bg);color:var(--soft)}
 .pkbuilder{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start;margin-top:28px}
 .pkbuilder[hidden]{display:none}
+/* /packages/#plan: until packages.js opens the order step, the section takes no room. Without scripts one sentence shows in its place. */
+#plan:has(>.wrap>[data-planbody][hidden]){padding-block:0;border:0}
+#plan .pknojs{margin:0;padding-block:44px;max-width:none}
 .pkstep{background:#fff;border-radius:26px;padding:26px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
 .pkstep h3{font-size:22px;margin-bottom:4px}
 .pkstep>p{margin:0 0 16px;color:var(--soft);font-size:15px}

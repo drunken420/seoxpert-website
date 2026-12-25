@@ -760,6 +760,18 @@ try {
     return back === firstPlan.shown ? [] : ['Coming back to the order step must show the same choice: ' + firstPlan.shown + ' became ' + back];
   }, { expected: 'must show the same choice' });
 
+  // With JavaScript off, the order address (/packages/#plan, where every order button leads) shows a way to order (GPT review round 1, 2026-12-25).
+  const orderNoScript = (breakIt = '') => `(() => { ${breakIt}
+    const line = [...document.querySelectorAll('#plan noscript p, #plan p')].find((p) => p.textContent.trim() === 'To order without JavaScript, contact us about your order.');
+    const link = line?.querySelector('a[href="/contact/"]'), r = line?.getBoundingClientRect();
+    const seen = link && line.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.height > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+    return seen ? [] : ['The order address must show a way to order without JavaScript'];
+  })()`;
+  await send('Emulation.setScriptExecutionDisabled', { value: true });
+  for (const [width, height] of [[360, 740], [1280, 800]]) { await sized(width, height); await check('/packages/?plan=build:landing&fluid=no-js-' + width + '#plan', width, orderNoScript()); }
+  await check('/packages/?plan=build:landing&fluid=no-js-bad#plan', 1280, orderNoScript("document.querySelector('#plan').hidden = true;"), { expected: 'must show a way to order without JavaScript' });
+  await send('Emulation.setScriptExecutionDisabled', { value: false });
+
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
     '/seo-packages-malaysia/', '/seo-services-malaysia/'];
   const desktopGeometry = `(async () => {
