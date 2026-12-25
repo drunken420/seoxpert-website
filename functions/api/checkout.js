@@ -1,5 +1,6 @@
 // Online payments (Cloudflare Pages Function, runs at /api/checkout). Suhen asked 2026-11-15; Stripe picked 2026-11-16.
-// The browser says WHAT to buy (an id and RM or USD); the price always comes from src/data/packages.ts
+// The browser sends the SEO plan and monthly or yearly choice only for the return address. They never affect the charge.
+// The browser identifies the item and currency (RM or USD). The price always comes from src/data/packages.ts
 // here on the server, so nobody can change it in their browser. We open a Stripe Checkout page and send the visitor there.
 // Stripe shows the card and FPX online banking choices (GrabPay is off in Stripe, Suhen 1 Dec 2026 "Not now"), takes the payment and emails the receipt.
 //
@@ -67,13 +68,15 @@ export function ready(env, url) {
   const key = keyOf(env);
   if (!key || env.PAYMENTS === 'off') return false;
   const live = /(^|\.)seoxpert\.my$/.test(new URL(url).hostname);
-  return !live || key.startsWith('sk_live_') || key.startsWith('rk_live_');
+  const liveKey = kindOf(key) === 'live';
+  return live === liveKey;
 }
 
 /** The key as pasted into Cloudflare, without stray spaces or line breaks around it. */
 const keyOf = (env) => String(env.STRIPE_SECRET_KEY || '').trim();
 /** Which kind of key is set (never the key itself), so a wrong paste is easy to spot: live, test, publishable, other or none. */
 const kindOf = (k) => (!k ? 'none' : /^[sr]k_live_/.test(k) ? 'live' : /^[sr]k_test_/.test(k) ? 'test' : /^pk_/.test(k) ? 'publishable' : 'other');
+export { kindOf };
 
 /** The pay buttons ask this once per visit (pay.js) and show themselves only when it says on. */
 export function onRequestGet({ request, env }) {
@@ -94,8 +97,8 @@ export async function onRequestPost({ request, env }) {
   if (!ready(env, request.url)) return json({ ok: false, error: 'not_set_up' }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
-  const { item, cur } = body ?? {};
-  const result = await createCheckout(env, new URL(request.url).origin, { item, cur });
+  const { item, cur, care, bill } = body ?? {};
+  const result = await createCheckout(env, new URL(request.url).origin, { item, cur, care, bill });
   return json(result, result.ok ? 200 : result.error === 'unknown_item' ? 400 : 502);
 }
 
@@ -113,7 +116,14 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   const it = item(id, cur);
   if (!it || promotion) return { ok: false, error: 'unknown_item' };
 
-  const back = it.kind === 'build' ? '/packages/#plan' : '/packages/#prices';
+  // Restore picker choices only. The payment is always for the quoted item alone.
+  const choice = (list, key) => typeof key === 'string' && Object.hasOwn(list, key) ? list[key] : null;
+  // PlanPicker.astro uses build.tiers and care.tiers positions (build:0/1/2 and care:0..3). Use Landing by name, never build:3 (rebuild explanation).
+  const website = choice({ landing: 'build:landing', starter: 'build:0', business: 'build:1', growth: 'build:2' }, id);
+  const seo = choice({ none: 'care:none', basic: 'care:0', plus: 'care:1', pro: 'care:2', elite: 'care:3' }, selection.care);
+  const term = choice({ month: 'bill:month', year: 'bill:year' }, selection.bill);
+  const query = website ? '?plan=' + [website, seo, term].filter(Boolean).join(',') : '';
+  const back = it.kind === 'build' ? `/packages/${query}#plan` : '/packages/#prices';
   const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
   const session = {
     mode: it.mode,
