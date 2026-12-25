@@ -1654,7 +1654,7 @@ ${offerOn() ? `<p>These, and the landing page price below, are launch prices unt
       { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)} for a multi-page website, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
 <p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
-<ul><li><b>Domain name.</b> Your address on the web is renewed every year with a registrar. Ask who pays, and make sure it is registered in your name.</li>
+<ul><li><b>Domain name.</b> Your address on the web is registered for one or more years, then renewed with a registrar. Ask who pays, and make sure it is registered in your name.</li>
 <li><b>Hosting.</b> Where the website lives, and what it costs each month or year.</li>
 <li><b>Business email.</b> Email addresses on your own domain are often a separate service.</li>
 <li><b>Changes after launch.</b> What it costs to update a price, a photo or a page later.</li>
@@ -1674,8 +1674,8 @@ ${offerOn() ? `<p>These, and the landing page price below, are launch prices unt
       { q: 'Is the price paid once or every month?', a: 'Our website builds are paid once. XpertRank, our monthly SEO service, is separate and optional: <a href="/seo-packages-malaysia/#compare">compare the SEO packages</a>.' },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
-      { q: 'Are the prices in ringgit?', a: 'Yes, in Malaysia. Outside Malaysia, prices can show in US dollars. The switch at the foot of the page changes them.' },
-      { q: 'How much does a website cost per year in Malaysia?', a: 'With us there is no yearly fee for the website itself. You pay for your domain name, which renews every year, and, without a paid XpertRank plan, for your own hosting once any free hosting included with your website ends. See <a href="#costs-to-ask-about">the costs to ask about</a>.' },
+      { q: 'Are the prices in ringgit?', a: 'Yes, in Malaysia. Outside Malaysia, our prices can show in US dollars, and the switch at the foot of the page changes them. Where we compare with other companies, every price stays in ringgit.' },
+      { q: 'How much does a website cost per year in Malaysia?', a: 'With us there is no yearly fee for the website itself. You pay to register and renew your domain name, and, without a paid XpertRank plan, for your own hosting once any free hosting included with your website ends. See <a href="#costs-to-ask-about">the costs to ask about</a>.' },
       { q: 'How long does a website take?', a: `${buyer.times}, from the day we have your details. For a landing page, we agree the launch date with you before we start. See <a href="/website-design/#how">how a website project runs</a>.` },
     ],
     cta: { pill: 'XpertForge', title: `Get a website from ${px(starter)}`, href: '/packages/', label: 'See packages' },
