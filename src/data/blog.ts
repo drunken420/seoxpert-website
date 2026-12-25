@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'bridge';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -58,6 +58,127 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): website design johor bahru 720 / 11, website design johor 720 / 13,
+  // web design johor bahru 720 / 7, web design jb 720 / 24. No numbers are shown on the page. General web design stays with /website-design/.
+  // THE ONE PLACE EXCEPTION (AGENTS.md, 2026-12-25): only this guide may name Johor. It must keep the sentence "SEOXpert works online and is not based in Johor."
+  // (check-site.mjs fails without it) and at least half of its words must be about Johor or about selling from Johor to people from Singapore, and change something on
+  // the reader's website (our own check against doorway pages). Keep general parts short and link to the guide that owns them. No Johor address, no local team, no areaServed.
+  // Facts read on 25 Dec 2026 at LTA, ICA, MAS, the Association of Banks in Singapore, MOM (Singapore), the Prime Minister's Department (BKPP) holiday list,
+  // EDB, Tourism Johor, RTM, JPJ, WhatsApp and Google. DATED FACTS: the RTS Link opening (February 2027 is a target), the PayNow list and the 2027 holidays.
+  // Never give an exchange rate. Never write that a price must be shown in ringgit by law: we could not open that order.
+  {
+    slug: 'website-design-johor-bahru', tag: 'Johor Bahru', art: 'bridge', date: '2026-12-25',
+    h1: 'Website Design in Johor Bahru: Prices and Selling to Singapore',
+    title: 'Website Design in Johor Bahru, Malaysia: Prices and What to Ask',
+    description: 'What a website costs for a Johor Bahru business, what to ask a web designer, and how one website can sell to customers in Johor and Singapore.',
+    card: 'Prices, fair questions for any web designer, and how one website can serve customers from Johor and Singapore. We work online and are not based in Johor.',
+    short: `With SEOXpert, website design for a Johor Bahru business costs from ${px(starter)}, paid once. SEOXpert works online and is not based in Johor. If you want to meet every week or need photos taken at your premises, a studio in Johor Bahru is the better choice. If you also sell to people from Singapore, your website should show a rough Singapore dollar price, the ways they can pay, hours that allow for border queues, and directions from the checkpoints.`,
+    sections: [
+      { id: 'based-in-johor', h: 'Do you need a web designer in Johor Bahru?', html: `<p>Not always. We plan, write and build websites from elsewhere in Malaysia, by WhatsApp, email and chat. We have no office in Johor.</p>
+<p><b>Choose a studio in Johor Bahru if</b> you want regular meetings in person, photos taken on site, or one supplier for your signboard, printing and website.</p>
+<p><b>Working online is enough if</b> you can send your own photos and you are happy to decide by message.</p>
+<p><b>Do you sell only to people in Johor?</b> Then skip the Singapore parts. Check <a href="#hours-and-border">your weekend and holidays</a>, read <a href="#what-to-ask">what to ask a web designer</a> and see <a href="#cost">the cost</a>.</p>` },
+      { id: 'cost', h: 'How much does website design in Johor Bahru cost?', html: `<p>With us it costs the same as anywhere else in Malaysia. Our <a href="/website-design/">website design</a> builds are called XpertForge. You pay once for the build:</p>${buildTable}
+${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="/packages/">packages page</a> shows what each build costs after that.</p>` : ''}
+<p>For a Johor Bahru business with Singapore customers, five pages could be Home, Services and prices, Visiting from Singapore, About, and Contact. That fits ${starter.name}, which also has 2 blog posts. A second language means more pages, so count those before you choose.</p>
+<p>Online shops, booking systems and card payments are quoted on their own.</p>
+<p><b>Costs after launch, with or without XpertRank, our optional monthly SEO service.</b> The domain name is not included, and it renews at its own price. ${buyer.hosting} ${buyer.handover}</p>
+<p>Compare everything on our <a href="/packages/">packages page</a>, or read <a href="/blog/website-design-price-malaysia/">what changes the price of a website in Malaysia</a>.</p>` },
+      { id: 'what-is-different', h: 'What makes a Johor Bahru website different?', html: `<p>Your next customer may live in another country. From January to March 2026, more than 4.7 million of the 6.08 million visitor arrivals in Johor came from Singapore (<a href="https://tourism.johor.gov.my/singaporeans-top-johor-arrivals-as-visit-johor-2026-gathers-pace/" rel="noopener">Tourism Johor</a>).</p>
+<p>So the website of a Johor Bahru shop, salon or workshop often has two readers. One lives nearby and knows the road. The other is on a phone in Singapore, deciding whether you are worth the trip. They ask the same questions, but they do not need the same answers:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="What customers from Johor and from Singapore need to see"><table><thead><tr><th scope="col">Question</th><th scope="col">Customer in Johor</th><th scope="col">Customer from Singapore</th></tr></thead><tbody>
+<tr><th scope="row">What does it cost?</th><td>The price in ringgit</td><td>The price in ringgit, with a rough Singapore dollar figure</td></tr>
+<tr><th scope="row">How do I pay?</th><td>Cash, card or DuitNow QR</td><td>Whether a Singapore bank app works at your counter</td></tr>
+<tr><th scope="row">When can I come?</th><td>Your hours and Johor's public holidays</td><td>The last time you accept someone who was held up at the checkpoint</td></tr>
+<tr><th scope="row">How do I get there?</th><td>Your area and where to park</td><td>Which checkpoint is closer, and the way from there</td></tr>
+</tbody></table></div>` },
+      { id: 'ringgit-or-dollars', h: 'Prices in ringgit or Singapore dollars?', html: `<p>Show ringgit first, because that is what you charge in Johor. If many customers come from Singapore, add a rough Singapore dollar figure beside it. Write "about" and the date you checked the rate, and say that the ringgit price is the one they pay. Check the rate at least once a month, and take the dollar figure off if nobody will keep it up to date.</p>
+<div class="btip"><b>Example</b>Full car polish: RM300 (about S$[amount], rate checked on [date])</div>
+<h3>Say how a Singapore customer can pay</h3>
+<ul><li><b>By QR code at your counter.</b> Since 31 March 2023, customers of participating banks and payment apps can <a href="https://www.mas.gov.sg/news/media-releases/2023/launch-of-cross-border-qr-code-payments-connectivity-between-singapore-and-malaysia" rel="noopener">pay across the border by scanning NETS QR and DuitNow QR codes</a>. Ask your payment provider which Singapore apps your own code accepts, then name them on your website.</li>
+<li><b>By PayNow to a DuitNow mobile number.</b> The <a href="https://abs.org.sg/docs/library/paynow---malaysia-duitnow-faq-for-customers-information-24-nov-2026.pdf?sfvrsn=eb84d86f_1" rel="noopener">Singapore banks' FAQ of 24 November 2026</a> names four banks and e-wallets on the Malaysian side: CIMB Bank, Hong Leong Bank, Maybank and Touch 'n Go Digital. The sender types a mobile number that is registered for DuitNow with one of them, and can send up to S$1,000 a day. Ask your bank whether your business account can be paid this way before you offer it, and have another way ready for a bigger deposit.</li>
+<li><b>By card on your website.</b> Ask whether the payment page accepts cards issued in Singapore. Our <a href="/blog/payment-gateway-malaysia/">payment gateway guide</a> compares the choices.</li></ul>` },
+      { id: 'reach-you', h: 'How should Singapore customers reach you?', html: `<p>Start your phone number with +60 and leave out the first 0, so a customer can tap it on either side of the Causeway. <a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp links need the full number</a> too: our <a href="/blog/whatsapp-link-malaysia/">free WhatsApp link maker</a> writes the link and can add a ready message, such as this one:</p>
+<div class="btip"><b>Example message</b>Hi, I am coming from Singapore on [day]. Do you have a slot after [time]?</div>
+<p>That one line tells your staff that the customer has a border to cross, before they offer a time.</p>` },
+      { id: 'hours-and-border', h: 'Which hours should you show?', html: `<p>Closing time alone is not enough when a customer has a checkpoint to clear first. From 20 to 26 November 2026, the first week of Singapore's year-end school holidays, more than 3.8 million travellers crossed Woodlands and Tuas. At peak hours, car travellers waited up to three hours to clear immigration (<a href="https://www.ica.gov.sg/about-ica/news-and-publications/media-room/continuous-heavy-traffic-expected-at-land-checkpoints-over-the-upcoming-festive-holidays" rel="noopener">Singapore's checkpoint authority, ICA</a>).</p>
+<p>Put these on the page where people book or plan a visit:</p>
+<ul class="bcheck"><li>The last order or last appointment, not only the time you close.</li>
+<li>How long you hold a slot for someone stuck at the checkpoint, and the number to message.</li>
+<li>How long the job takes, so they can plan the drive back to Singapore.</li>
+<li>Any early or late hours. ICA names early mornings and late evenings as quieter times to cross.</li></ul>
+<h3>Check that your weekend is right</h3>
+<p>Johor's weekend moved from Friday and Saturday to <a href="https://berita.rtm.gov.my/highlights/senarai-berita-highlights/senarai-artikel/johor-to-revert-weekend-to-saturday-and-sunday-in-2025/" rel="noopener">Saturday and Sunday on 1 January 2025</a>. If your website or your Google profile is older than that, look for old lines such as "closed on Fridays".</p>
+<h3>Follow two holiday calendars</h3>
+<p>Some days are a holiday on one side of the Causeway only. These are examples for 2027, not the full list:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Public holidays in Johor and Singapore in 2027, examples"><table><thead><tr><th scope="col">Date in 2027</th><th scope="col">Johor</th><th scope="col">Singapore</th></tr></thead><tbody>
+<tr><th scope="row">Tue 23 March</th><td>Birthday of the Sultan of Johor</td><td>Not a holiday</td></tr>
+<tr><th scope="row">Fri 26 March</th><td>Not a holiday</td><td>Good Friday</td></tr>
+<tr><th scope="row">Mon 7 June</th><td>Birthday of the Yang di-Pertuan Agong</td><td>Not a holiday</td></tr>
+<tr><th scope="row">Sun 11 July</th><td>Hari Hol Almarhum Sultan Iskandar</td><td>Not a holiday</td></tr>
+<tr><th scope="row">Mon 9 August</th><td>Not a holiday</td><td>National Day</td></tr>
+<tr><th scope="row">Tue 31 August</th><td>National Day (Hari Kebangsaan)</td><td>Not a holiday</td></tr>
+<tr><th scope="row">Thu 16 September</th><td>Malaysia Day</td><td>Not a holiday</td></tr>
+</tbody></table></div>
+<p>The full lists are on the <a href="https://www.kabinet.gov.my/storage/2026/08/HKA_2027.pdf" rel="noopener">Prime Minister's Department list for Malaysia (PDF, in Malay)</a> and <a href="https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027" rel="noopener">Singapore's Ministry of Manpower page</a>. Decide early whether you open on Good Friday and 9 August, when Singapore is off and Johor is at work. 1 January is another one: the 2027 lists make it a public holiday in Singapore, but not in Johor.</p>
+<p>Give the same hours on Google. You can add <a href="https://support.google.com/business/answer/6303076?hl=en" rel="noopener">special hours for holidays</a> in your <a href="/blog/google-business-profile-malaysia/">Google Business Profile</a>.</p>` },
+      { id: 'directions', h: 'How do visitors find your door?', html: `<p>Start where the Singapore customer starts. Write one set of directions from the Woodlands side, over the Causeway, and one from the Tuas side, over the Second Link. Say which is closer to you, name the last landmark before your door and say where to park.</p>
+<p>Not everyone drives. For customers who come by bus, add the way from the Johor Bahru checkpoint to your door, on foot or by taxi.</p>
+<p>Coming by car needs paperwork too. Owners of all foreign registered vehicles entering Peninsular Malaysia must register for a Vehicle Entry Permit, says the <a href="https://vep.jpj.gov.my/" rel="noopener">Road Transport Department's VEP website</a>. Link to that page instead of copying the rules, because they can change.</p>
+<h3>What about the RTS Link?</h3>
+<p>The RTS Link is a new rail line between Johor Bahru and Singapore. It was not open when we checked on 25 December 2026. Passenger service is <a href="https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/10/news-releases/grantors-informed-rts-link-service-targeted-feb-2027.html" rel="noopener">expected to start in February 2027</a>, once it has its safety certificate and final approvals. It will run from Woodlands North to Bukit Chagar in <a href="https://www.lta.gov.sg/content/ltagov/en/upcoming_projects/rail_expansion/JB-Singapore_RTS_link.html" rel="noopener">about five minutes</a>, and passengers will clear both countries' immigration before they board.</p>
+<p>Until it opens, do not promise "five minutes from Singapore". On opening day, add one line: how far Bukit Chagar station is from your door, and how to cover that last part.</p>` },
+      { id: 'google-two-countries', h: 'Can one website be found on Google in Malaysia and Singapore?', html: `<p>Yes, it can. If you sell the same thing at the same price to both, keep one website with your real Johor address, and give it one good page for visitors from Singapore. A copy of the whole website for Singapore adds work and tells customers nothing new.</p>
+<ul><li><b>A new website for both sides of the Causeway?</b> Ask about a .com. Google treats a country ending such as .my as <a href="https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites" rel="noopener">a strong sign</a> that a website is meant for that country. If your .my website already works, do not move it only for this. Our <a href="/blog/register-domain-name-malaysia/">domain name guide</a> has the rest.</li>
+<li><b>Other prices in Singapore,</b> for example because you deliver over the border? Then make a second version with its own web addresses, and <a href="https://developers.google.com/search/docs/specialty/international/localized-versions" rel="noopener">a tag called hreflang</a> that tells Google which page is for which country.</li>
+<li><b>No real office in Singapore?</b> A mailing address that you rent there but do not work from <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">cannot have a Google Business Profile</a>.</li></ul>` },
+      { id: 'kind-of-business', h: 'What does your kind of Johor business need?', html: `<p>A salon near the Causeway and a factory in Pasir Gudang need different websites:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="What different Johor businesses need on a website"><table><thead><tr><th scope="col">Business in Johor</th><th scope="col">What to put on the website</th></tr></thead><tbody>
+<tr><th scope="row">Shop, cafe, salon or workshop</th><td>The last time slot, parking, and a page called "Visiting from Singapore" with your prices, ways to pay and directions</td></tr>
+<tr><th scope="row">Factory or supplier</th><td>Product details, minimum order, the industrial areas you deliver to, whether you deliver to Singapore, and a quote form that asks for the country and the currency</td></tr>
+<tr><th scope="row">Contractor or furniture maker with Singapore jobs</th><td>Which jobs you take in Singapore, who arranges transport over the border, and photos marked Johor or Singapore</td></tr>
+<tr><th scope="row">Holiday stay in Desaru or Mersing</th><td>The drive from each checkpoint, late check-in for guests held up at the border, and how to pay the deposit from Singapore</td></tr>
+</tbody></table></div>
+<p>For the other pages, see our <a href="/blog/company-website-malaysia/#examples">four example layouts</a> or our <a href="/blog/ecommerce-website-malaysia/">online shop guide</a>.</p>
+<h3>Should you mention the special economic zone?</h3>
+<p>Only if it helps a buyer. If you supply companies in the <a href="https://www.edb.gov.sg/en/how-we-help/scale-across-southeast-asia/johor-singapore-special-economic-zone" rel="noopener">Johor-Singapore Special Economic Zone</a>, name the zones you deliver to, such as Senai-Skudai or Pasir Gudang. Do not hint at an official status or a tax benefit that you do not have.</p>` },
+      { id: 'what-to-ask', h: 'What should you ask a web designer, wherever they are?', html: `<p>You can hire in three places, and good designers work in all of them:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Web designers in Johor Bahru, elsewhere in Malaysia and in Singapore"><table><thead><tr><th scope="col">Where they are</th><th scope="col">Strong side</th><th scope="col">Check first</th></tr></thead><tbody>
+<tr><th scope="row">Johor Bahru</th><td>They can visit you, take photos and see how customers arrive</td><td>Whether visits and photos are in the price</td></tr>
+<tr><th scope="row">Elsewhere in Malaysia (this is us)</th><td>More designers to choose from, and no meetings to travel to</td><td>How they get your photos and directions right without a visit</td></tr>
+<tr><th scope="row">Singapore</th><td>They live among the customers you want from across the Causeway</td><td>Whether the quote is in Singapore dollars</td></tr>
+</tbody></table></div>
+<p>Ask all three these Johor questions:</p>
+<ul class="bcheck"><li>Who updates the Singapore dollar figures, and how often?</li>
+<li>Who changes the hours before a Johor or a Singapore holiday?</li>
+<li>What will it cost to add the RTS Link directions after it opens?</li>
+<li>How will I see which enquiries come from Singapore and which from Johor?</li></ul>
+<p><b>Our own answer:</b> you send your photos, or we use good stock photos, and you check the directions from the checkpoints before launch. If you have no photos of your place and cannot take any, someone who can visit is the better choice.</p>
+<p>After launch, someone has to keep the dollar figures, the holiday hours and the train directions up to date. ${buyer.edits} Each XpertRank plan has a set number of edits a month.</p>
+<p>For the general questions, use our guide to <a href="/blog/choose-web-design-company-malaysia/">choosing a web design company in Malaysia</a>.</p>` },
+      { id: 'example-home-page', h: 'What could the home page look like?', html: `<p><b>Before you ask for a quote, write down:</b> your price list in ringgit, the last time you take a customer, how you accept payment, and the way from each checkpoint. Those four answers fill most of the page below.</p>
+<p>This is an example for a car workshop called Example Auto Care, in Johor Bahru, with customers from both sides of the Causeway. Read it from top to bottom, as on a phone:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Example home page for a Johor Bahru car workshop"><table><thead><tr><th scope="col">Part of the page</th><th scope="col">Example words</th></tr></thead><tbody>
+<tr><th scope="row">Headline</th><td>Car servicing in Johor Bahru. Book your slot before you cross.</td></tr>
+<tr><th scope="row">Main button</th><td>WhatsApp us your car model and the day you are coming</td></tr>
+<tr><th scope="row">Prices</th><td>Basic service RM180 (about S$[amount], rate checked on [date]). Takes about 2 hours.</td></tr>
+<tr><th scope="row">Hours</th><td>Open 9am to 8pm, last slot at 5pm. Stuck at the checkpoint? Message us and we hold your slot for one hour.</td></tr>
+<tr><th scope="row">Getting here</th><td>From Woodlands: [directions]. From Tuas: [directions]. Free parking in front. While you wait: [cafe or mall nearby].</td></tr>
+<tr><th scope="row">Payment</th><td>Cash, cards and DuitNow QR. Singapore apps we accept: [names your provider confirms].</td></tr>
+<tr><th scope="row">Holidays</th><td>2027: open on Good Friday (26 March) and 9 August. Closed on 23 March, the Sultan of Johor's birthday.</td></tr>
+<tr><th scope="row">Footer</th><td>Registered name and number, Johor Bahru address, phone number starting with +60</td></tr>
+</tbody></table></div>
+<p>Nothing here is clever design. It answers what a Singapore driver asks before leaving home, and a customer from Johor Bahru can still find the price and the button in seconds.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We opened every official page linked above on 25 December 2026. The examples and the questions to ask are our own advice. Train, payment and holiday details can change, so check the linked page before you copy a date onto your website.</p>` },
+    ],
+    faqs: [
+      { q: 'Is SEOXpert a website design company in Johor Bahru?', a: 'No. SEOXpert works online and is not based in Johor. We are based in Malaysia and build websites for businesses anywhere, by WhatsApp, email and chat.' },
+      { q: 'How much does a website cost in Johor Bahru?', a: `Our multi-page builds are ${px(starter)} to ${px(growth)}${offerOn() ? ` until ${offer.endsText}` : ''}, the same as anywhere else in Malaysia. A one-page landing page costs less. Other companies set their own prices, so ask for the full price in writing.` },
+      { q: 'Do I need a .sg website to sell to Singapore customers?', a: 'No, not to begin with. One website for your Johor business can serve both countries, with one page made for visitors from Singapore.' },
+    ],
+    cta: { pill: 'XpertForge', title: `Website design from ${px(starter)}, paid once`, href: '/packages/', label: 'See packages' },
+    related: ['website-design-price-malaysia', 'google-business-profile-malaysia', 'whatsapp-link-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -1629,7 +1750,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-25',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1645,7 +1766,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
 <p>You can compare them on the <a href="/packages/">packages and prices</a> page, where prices show in ringgit (RM) first, with US dollars as an option.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
-      { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
+      { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are. If many of your customers come over from Singapore, read our guide to <a href="/blog/website-design-johor-bahru/">website design in Johor Bahru</a>.</p>
 <p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
 <ul><li><b>Domain name.</b> Your address on the web is renewed every year with a registrar. Ask who pays, and make sure it is registered in your name.</li>

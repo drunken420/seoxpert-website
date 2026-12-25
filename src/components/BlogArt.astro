@@ -152,6 +152,15 @@ const tick = 'M-7 0l5 5 9-10';
       <path class="a-w" d="M92 158v-28h22v28z" /><path class="a-s a-l" d="M98 138h10M98 146h10" stroke-width="2.500" />
       <rect class="a-d" x="80" y="156" width="160" height="6" rx="3" />
     </>}
+    {kind === 'bridge' && <>
+      {/* a train on a bridge between two shores, and a website open above it */}
+      <path fill={f} d="M80 134h160v16a12 12 0 0 1-12 12H92a12 12 0 0 1-12-12z" /><path class="a-s a-w" d="M92 148q7-6 14 0t14 0M147 155q7-6 14 0t14 0M202 148q7-6 14 0t14 0" stroke-width="2.600" opacity=".6" />
+      <path class="a-g2" d="M80 122h24l5 12H80zM240 122h-24l-5 12h29z" />
+      {[126, 160, 194].map((x) => <path class="a-d" d={`M${x - 5} 124h10l3 24h-16z`} />)}
+      <rect class="a-d" x="80" y="116" width="160" height="9" rx="3" />
+      <g class="a-sh"><path class="a-w" d="M92 88h108c17 0 26 10 28 27H92a7 7 0 0 1-7-7V95a7 7 0 0 1 7-7z" /><path class="a-p" d="M85 105h139.500q3 5 3.500 10H92a7 7 0 0 1-7-7z" />{[93, 116, 139, 162].map((x) => <rect class="a-d" x={x} y="93" width="17" height="9" rx="2.500" />)}<path class="a-d" d="M186 93h15c8 0 14 3 18 9h-33z" /></g>
+      <g class="a-fl a-sh"><rect class="a-w" x="114" y="16" width="92" height="58" rx="9" /><path class="a-d" d="M123 16h74a9 9 0 0 1 9 9v5h-92v-5a9 9 0 0 1 9-9z" /><circle class="a-l" cx="123" cy="23" r="2.600" /><circle class="a-w" cx="131" cy="23" r="2.600" opacity=".5" /><rect class="a-k" x="123" y="38" width="42" height="6" rx="3" /><rect class="a-g" x="123" y="49" width="34" height="5" rx="2.500" /><rect class="a-o" x="123" y="59" width="28" height="8" rx="4" /><path class="a-p" d="M185 66c-8-9-12-14-12-19a12 12 0 0 1 24 0c0 5-4 10-12 19z" /><circle class="a-w" cx="185" cy="47" r="4.600" /></g>
+    </>}
     {kind === 'packages' && <>
       {/* three parcels, small, medium and large, one on top of the other */}
       {[[166, 46, 'a-w', 'a-g2', 'a-g'], [110, 31, 'a-d', 'a-p', 'a-l'], [70, 18, 'a-o2', 'a-o3', 'a-o']].map(([y, z, left, right, top], n) => { const s = Number(z), b = Number(y), h = s * 1.05; return <g class={n === 2 ? 'a-fl' : 'a-sh'}><path class={left} d={`M160 ${b}l${-s} ${-s * .5}v${-h}l${s} ${s * .5}z`} /><path class={right} d={`M160 ${b}l${s} ${-s * .5}v${-h}l${-s} ${s * .5}z`} /><path class={top} d={`M160 ${b - h}l${-s} ${-s * .5} ${s} ${-s * .5} ${s} ${s * .5}z`} /></g>; })}
