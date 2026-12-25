@@ -274,7 +274,7 @@ ${companyLayouts.branches}
       // Two sections added 25 Dec 2026: corporate website (corporate website examples 70 / 20) and contact page (contact us page examples 40 / 6), Google Malaysia.
       // The page plan and the contact page words are our own, always called "Example". "Form or WhatsApp button" stays with landing-page-lead-generation.
       { id: 'corporate-website', h: 'What does a corporate website hold?', html: `<p>It holds the same core pages as any company website, plus pages for the people who check a larger company before they sign: its divisions, leaders, certificates and news. This <b>Example</b> shows what an engineering group with three divisions adds.</p>
-<div class="btable fit" tabindex="0" role="region" aria-label="Example: pages a corporate website adds"><table><thead><tr><th scope="col">Page</th><th scope="col">What it holds</th><th scope="col">Pages</th></tr></thead><tbody>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="Example: pages a corporate website adds"><table><thead><tr><th scope="col">Page</th><th scope="col">What it holds</th><th scope="col">Pages</th></tr></thead><tbody>
 <tr><th scope="row">Divisions</th><td>One page each: services, industries, and who to ask</td><td>3</td></tr>
 <tr><th scope="row">Leadership</th><td>Names, roles and photos of the people in charge</td><td>1</td></tr>
 <tr><th scope="row">Certificates</th><td>Licences, certificates and policies, each with its expiry or review date</td><td>1</td></tr>
