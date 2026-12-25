@@ -273,24 +273,19 @@ ${companyLayouts.branches}
 <p>The notice must be in both Malay and English. The guide also says to keep it easy to find, not hidden behind many links. Link it in the footer and beside every form.</p>` },
       // Two sections added 25 Dec 2026: corporate website (corporate website examples 70 / 20) and contact page (contact us page examples 40 / 6), Google Malaysia.
       // The page plan and the contact page words are our own, always called "Example". "Form or WhatsApp button" stays with landing-page-lead-generation.
-      { id: 'corporate-website', h: 'What does a corporate website hold?', html: `<p>It holds the same core pages as any company website, plus pages for the people who check a larger company before they sign: its divisions, leaders, certificates, news and jobs. Here is an <b>Example</b> page plan for an engineering group with three divisions.</p>
-<div class="btable fit" tabindex="0" role="region" aria-label="Example: page plan for a corporate website"><table><thead><tr><th scope="col">Page</th><th scope="col">What it holds</th><th scope="col">Pages</th></tr></thead><tbody>
-<tr><th scope="row">Home</th><td>What the group does, the three divisions and one main button</td><td>1</td></tr>
-<tr><th scope="row">About the group</th><td>Its story, which company does what, and where it works</td><td>1</td></tr>
-<tr><th scope="row">Leadership</th><td>Names, roles and photos of the people in charge</td><td>1</td></tr>
+      { id: 'corporate-website', h: 'What does a corporate website hold?', html: `<p>It holds the same core pages as any company website, plus pages for the people who check a larger company before they sign: its divisions, leaders, certificates and news. This <b>Example</b> shows what an engineering group with three divisions adds.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Example: pages a corporate website adds"><table><thead><tr><th scope="col">Page</th><th scope="col">What it holds</th><th scope="col">Pages</th></tr></thead><tbody>
 <tr><th scope="row">Divisions</th><td>One page each: services, industries, and who to ask</td><td>3</td></tr>
-<tr><th scope="row">Projects</th><td>Finished jobs you have permission to show, sorted by division</td><td>1</td></tr>
+<tr><th scope="row">Leadership</th><td>Names, roles and photos of the people in charge</td><td>1</td></tr>
 <tr><th scope="row">Certificates</th><td>Licences, certificates and policies, each with its expiry or review date</td><td>1</td></tr>
 <tr><th scope="row">News</th><td>Dated announcements</td><td>1</td></tr>
-<tr><th scope="row">Careers</th><td>Open roles and how to apply</td><td>1</td></tr>
-<tr><th scope="row">Contact</th><td>A route for sales, suppliers, jobs and the media</td><td>1</td></tr>
-<tr><th scope="row">Privacy notice</th><td>What you collect and why, in Malay and English</td><td>1</td></tr>
 </tbody></table></div>
-<p>That makes 12 pages. Three rules keep a plan like this useful:</p>
+<p>That is 6 extra pages. With one page each for Home, About, Projects, Careers, Contact and the privacy notice (Malay and English on one page), the plan comes to 12.</p>
+<p>Three rules keep it useful:</p>
 <ul class="bcheck"><li><b>Give every page an owner.</b> If nobody will write news, leave News out. An old last date looks worse than no page.</li>
-<li><b>Let people pick a division on the home page,</b> so a buyer reaches the right team in one tap.</li>
+<li><b>Let people pick a division on the home page and a team on the contact page,</b> so they reach the right person in one tap.</li>
 <li><b>Show the registered company name and number on every division page,</b> so readers know which company they are signing with.</li></ul>
-<p>To see what this many pages costs, go to <a href="#size-and-cost">how many pages you need</a>.</p>` },
+<p>Twelve website pages is more than our ${business.name} build covers and fits ${growth.name}: see <a href="#size-and-cost">how many pages you need</a>.</p>` },
       { id: 'contact-page', h: 'What makes a contact page work?', html: `<p>A contact page works when people can reach the right person in one tap, know when you will answer, and their message really arrives. Put these on it:</p>
 <ul class="bcheck"><li><b>Phone, WhatsApp and email at the top.</b> Ask for the number to be a <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#linking_to_telephone_numbers" rel="noopener">telephone link</a>, so a tap on a phone starts the call.</li>
 <li><b>A short form:</b> name, phone or email, and what they need. Our guide helps you choose between <a href="/blog/landing-page-lead-generation/#form-or-whatsapp">a form and a WhatsApp button</a>.</li>
