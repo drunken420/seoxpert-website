@@ -33,7 +33,7 @@ export const areaLd = [{ '@type': 'Country', name: site.country }, ...site.areas
 export const whatsappLink = site.whatsapp ? `https://wa.me/${site.whatsapp}` : '/contact/';
 /** The one honest line wherever we explain the AI ranking file: Google Search does not use such files (Google's AI optimization guide,
  *  developers.google.com/search/docs/fundamentals/ai-optimization-guide, updated 2026-12-02). Only where it is explained, not on every mention. */
-export const aiFileNote = 'Google says its search does not use files like this, so it is an extra for other AI tools, not a way to rank higher on Google.';
+export const aiFileNote = 'Google says its search does not use AI text files like this one, so it is only for AI tools that do read them, not a way to rank higher on Google.';
 /** Words for the main contact button and for lists of ways to reach us. */
 export const talkLabel = site.whatsapp ? 'WhatsApp us' : 'Contact us';
 export const ways = site.whatsapp ? 'WhatsApp, email or chat' : 'Email or chat';
