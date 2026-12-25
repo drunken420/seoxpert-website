@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -6,9 +7,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
-import { build } from '../src/data/packages.ts';
+import { build, care } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
-import { createCheckout, item as checkoutItem, onRequestPost as checkout } from '../functions/api/checkout.js';
+import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
+import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
@@ -56,7 +58,7 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
     return new Request(host + path, { method, headers, body: method === 'POST' ? new TextEncoder().encode(JSON.stringify(body)) : undefined });
   };
   return {
-    calls, logs, env,
+    calls, logs, env, request,
     async redeem(body, headers, method, host) {
       assert.equal(typeof codeModule.onRequest, 'function', 'the code endpoint must exist');
       const response = await codeModule.onRequest({ request: request('/api/code', body, headers, method, host), env });
@@ -78,6 +80,77 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
     },
   };
 }
+
+function paymentKeys(name, check) {
+  test('payment keys for ' + name, async (t) => {
+    let row = 0;
+    const f = fixture(t, undefined, ({ url, method }) => method === 'POST' ? Response.json(paidSession) : Response.json({
+      id: url.pathname.split('/').at(-1), created: 1700000000, amount_total: 2500, currency: 'myr', payment_status: 'paid',
+    }));
+    for (const [host, production] of [
+      [origin, false], ['https://branch.example.pages.dev', false],
+      ['https://seoxpert.my.example.com', false], ['https://notseoxpert.my', false],
+      ['http://127.0.0.1:8788', false], ['http://localhost:8788', false],
+      ['https://seoxpert.my', true], ['https://www.seoxpert.my', true],
+    ]) {
+      for (const [key, kind, allowed] of [
+        ['sk_live_example', 'live', production], ['rk_live_example', 'live', production],
+        ['sk_test_example', 'test', !production], ['rk_test_example', 'test', !production],
+        [undefined, 'none', false],
+      ]) {
+        for (const payments of [undefined, 'off']) {
+          f.env.STRIPE_SECRET_KEY = key;
+          f.env.PAYMENTS = payments;
+          f.calls.length = 0;
+          // Each row has its own IP so a rate limit cannot hide a wrong key decision.
+          const headers = { 'CF-Connecting-IP': '198.51.100.' + ++row };
+          const request = (path, body) => f.request(path, body, headers, body ? 'POST' : 'GET', host);
+          const label = [host, key ?? 'none', payments ?? 'default'].join(' ');
+          await check({ ...f, request, host, headers, production, kind, label, on: allowed && payments !== 'off' });
+        }
+      }
+    }
+  });
+}
+
+paymentKeys('pay buttons', async ({ request, env, calls, kind, on, label }) => {
+  const response = payButtons({ request: request('/api/checkout'), env });
+  assert.deepEqual(await response.json(), { on, key: kind }, label);
+  assert.equal(calls.length, 0, label);
+});
+
+paymentKeys('starting checkout', async ({ request, env, calls, on, label }) => {
+  const response = await checkout({ request: request('/api/checkout', { item: 'trial' }), env });
+  assert.equal(calls.length, on ? 1 : 0, label);
+  assert.equal(response.status, on ? 200 : 503, label);
+  const body = await response.json();
+  if (on) assert.equal(body.url, checkoutUrl, label);
+  else assert.deepEqual(body, { ok: false, error: 'not_set_up' }, label);
+});
+
+paymentKeys('the code box', async ({ redeem, headers, host, calls, on, label }) => {
+  const result = await redeem({ code: 'EXAMPLE' }, headers, 'POST', host);
+  assert.equal(calls.length, on ? 1 : 0, label);
+  assert.deepEqual(result, on ? { status: 200, body: { ok: true, go: 'https://foresight.seoxpert.my/join/#vip-code=EXAMPLE' } } : rejected, label);
+});
+
+paymentKeys('paid details', async ({ request, env, calls, production, kind, label }) => {
+  // A buyer can return after new payments have been switched off.
+  const lookup = kind === 'test' || (production && kind === 'live');
+  const store = [];
+  const CHAT_KV = {
+    async get() { store.push('get'); return null; },
+    async put() { store.push('put'); },
+  };
+  const id = kind === 'live' ? 'cs_live_example1234' : 'cs_test_example1234';
+  const response = await paidDetails({ request: request('/api/paid-details?session_id=' + id), env: { ...env, CHAT_KV } });
+  assert.equal(calls.length, lookup ? 1 : 0, label);
+  assert.deepEqual(store, lookup ? ['get', 'put'] : [], label);
+  assert.equal(response.status, lookup ? 200 : 503, label);
+  const body = await response.json();
+  if (lookup) assert.equal(body.status, 'Payment confirmed', label);
+  else assert.deepEqual(body, { error: 'Payment details unavailable' }, label);
+});
 
 for (const code of ['', 'ABC', 'FREE-ABC123!', '-AHSAN14', 'AHSAN14-', 'ABCDEFGHIJKLMNOPQRSTU', null]) {
   test('rejects invalid format before Stripe: ' + JSON.stringify(code), async (t) => {
@@ -205,19 +278,23 @@ test('a rejected fixed pass product returns a generic error after one Stripe req
 test('builds can still retry a rejected product with inline pricing', async (t) => {
   let attempts = 0;
   const f = fixture(t, undefined, () => ++attempts === 1 ? new Response(null, { status: 400 }) : Response.json(paidSession));
-  const body = await f.checkout({ item: 'landing' });
+  const body = await f.checkout({ item: 'landing', care: 'basic', bill: 'year' });
   assert.equal(attempts, 2);
   assert.equal(body.has('line_items[0][price_data][product]'), false);
   assert.ok(body.get('line_items[0][price_data][product_data][name]'));
   assert.equal(body.get('line_items[0][price_data][unit_amount]'), String(checkoutItem('landing', 'RM').amount));
   // Builds keep the Dashboard currency setting; only the pass turns Adaptive Pricing off.
-  for (const call of f.calls) assert.equal(call.body.has('adaptive_pricing[enabled]'), false);
+  for (const call of f.calls) {
+    assert.equal(call.body.has('adaptive_pricing[enabled]'), false);
+    assert.deepEqual(call.body.getAll('cancel_url'), [origin + '/packages/?plan=build:landing,care:0,bill:year#plan']);
+  }
 });
 
 for (const cur of ['RM', 'USD']) {
   test('full-price fixed pass and fulfilment metadata in ' + cur, async (t) => {
     const f = fixture(t);
     const body = await f.checkout({ item: 'trial', cur });
+    assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/#prices']);
     const expected = { kind: 'trial', item: 'trial', product: 'seoxpert-insight-trial', bill: 'once', cur };
     assert.equal(body.get('mode'), 'payment');
     assert.equal(body.get('line_items[0][quantity]'), '1');
@@ -323,7 +400,7 @@ for (const [name, headers, host] of [
 ]) {
   test('rejects ' + name + ' before KV and Stripe', async (t) => {
     const f = fixture(t);
-    f.env.STRIPE_SECRET_KEY = 'sk_live_example';
+    if (host === 'https://seoxpert.my') f.env.STRIPE_SECRET_KEY = 'sk_live_example';
     const list = t.mock.method(f.env.CHAT_KV, 'list');
     const put = t.mock.method(f.env.CHAT_KV, 'put');
     assert.deepEqual(await f.redeem({ code: 'AHSAN14' }, headers, 'POST', host), rejected);
@@ -572,7 +649,7 @@ test('public catalogue sells the landing page and dashboard pass as one-time pay
 
 test('a malformed item cannot select a build or a pass', async (t) => {
   const f = fixture(t);
-  for (const item of [['trial'], ['landing'], null, { id: 'starter' }, 'unknown']) {
+  for (const item of [['trial'], ['landing'], null, { id: 'starter' }, 'unknown', 'starter?plan=build:2#plan', 'landing&extra=1']) {
     const request = new Request(origin + '/api/checkout', { method: 'POST', body: JSON.stringify({ item }) });
     assert.equal((await checkout({ request, env: f.env })).status, 400);
   }
@@ -581,6 +658,126 @@ test('a malformed item cannot select a build or a pass', async (t) => {
 
 const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
 const amountField = 'line_items[0][price_data][unit_amount]';
+
+// SHA-256 of each complete Stripe form before build returns changed (9413d51), at the fixed time below.
+// For an intentional price or wording change, re-record from the preceding commit and verify the intended fields before updating hashes.
+const buildReturns = {
+  landing: { plan: 'landing', RM: 'dad6fd2860cd8d5ec5d387ebcc78e186c14e5483a9b5dd99b4ab6950268cab74',
+    USD: '181d1d64ac8c9a1e13fa8f220d3e46b3345e4f781190b8ba6e55fac2fcfe5a55' },
+  starter: { plan: '0', RM: 'f3deebd6dc6fc6bae2c6d1c8d53b6e65d737020a389ae6671b689ebf6fb3cc9e',
+    USD: '42fcaeb23cc8bc051e8f522534dc7673283a6c6dccf6f787a4268edd26d1ccf9' },
+  business: { plan: '1', RM: 'ead59a8ecfb6b97a4ee07a814413d8e59e26424ab370017ad6a6fcda9f8460a7',
+    USD: 'cbb56a550ce7a81a5fd2c8abd3b79f94dc8d0a040a0d8bb4f842abe47e82d9f4' },
+  growth: { plan: '2', RM: '0774fb9b2bb517705dad1728338dd6ab4da51a601831cc1a27a3cc71efba2884',
+    USD: '4377f061f3ebaff67b62d1372ae36073b7d696c09472d2040d6b17df1e082186' },
+};
+for (const [item, expected] of Object.entries(buildReturns)) {
+  for (const cur of ['RM', 'USD']) {
+    test('only the checkout return changes for ' + item + ' in ' + cur, async (t) => {
+      t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T12:00:00+08:00') });
+      const f = fixture(t);
+      const body = await f.checkout({ item, cur, plan: 'care:3', cancel_url: 'https://example.invalid/', extra: '#other' });
+      assert.equal(f.calls.length, 1);
+      assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/?plan=build:' + expected.plan + '#plan']);
+      // Restore just the old address and compare every encoded byte, including order and duplicate fields.
+      body.set('cancel_url', origin + '/packages/#plan');
+      assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected[cur]);
+    });
+  }
+}
+
+// Read every plan in picker order. A new tier must also have a working server mapping.
+const planChoices = [['none', 'none'], ...care.tiers.map(({ id }, i) => [id, String(i)])];
+function withoutProduct(body) {
+  const form = new URLSearchParams(body);
+  for (const field of ['[product]', '[product_data][name]', '[product_data][description]']) {
+    form.delete('line_items[0][price_data]' + field);
+  }
+  return form.toString();
+}
+
+function checkBuildForm(body, item, cur, suffix) {
+  const expected = buildReturns[item];
+  assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/?plan=build:' + expected.plan + suffix + '#plan']);
+  body.set('cancel_url', origin + '/packages/#plan');
+  assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected[cur]);
+}
+
+for (const cur of ['RM', 'USD']) {
+  test('every build, SEO choice and billing term keeps the original Stripe form in ' + cur, async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T12:00:00+08:00') });
+    let attempts = 0;
+    const f = fixture(t, undefined, () => ++attempts % 2 ? new Response(null, { status: 400 }) : Response.json(paidSession));
+    for (const { id: item } of build.tiers) {
+      for (const [choice, index] of [[undefined], ...planChoices]) {
+        for (const bill of [undefined, 'month', 'year']) {
+          const retry = await f.checkout({ item, cur, care: choice, bill });
+          const first = f.calls.at(-2).body;
+          const suffix = (choice ? ',care:' + index : '') + (bill ? ',bill:' + bill : '');
+          assert.equal(withoutProduct(retry), withoutProduct(first), 'Only the product fields may change on retry');
+          checkBuildForm(first, item, cur, suffix);
+        }
+      }
+    }
+    assert.equal(f.calls.length, build.tiers.length * (planChoices.length + 1) * 3 * 2);
+  });
+
+  test('pass ignores return preferences in ' + cur, async (t) => {
+    const f = fixture(t);
+    // Unmodified pass forms captured on 26e6f10.
+    const expected = cur === 'RM' ? '98a62e85e327fa2ab6d2cd3202235551e99fbccec740172760e5300e8de08a0f'
+      : '08ef35578ed970629ab2c2a041cdac675aded09cc21a44522435fdaa854d0e77';
+    for (const [choice] of [[undefined], ...planChoices]) {
+      for (const bill of [undefined, 'month', 'year']) {
+        const body = await f.checkout({ item: 'trial', cur, care: choice, bill });
+        assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected);
+      }
+    }
+  });
+}
+
+for (const [kind, value] of Object.entries({
+  unknown: 'other', range: '99', query: 'none&x', combined: '0,bill:year', comma: 'basic,', colon: 'care:1',
+  array: ['basic'], termArray: ['year'], object: { id: 'plus' }, null: null, number: 0, constructor: 'constructor',
+  prototype: '__proto__', inherited: 'toString', long: 'x'.repeat(10000), lookalike: 'bаsic', termLookalike: 'yеar', empty: '',
+})) {
+  test('ignore invalid checkout preference: ' + kind, async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T12:00:00+08:00') });
+    const f = fixture(t);
+    const selection = { item: 'growth', cur: 'RM' };
+    checkBuildForm(await f.checkout({ ...selection, care: value, bill: value }), 'growth', 'RM', '');
+    checkBuildForm(await f.checkout({ ...selection, care: value, bill: 'year' }), 'growth', 'RM', ',bill:year');
+    checkBuildForm(await f.checkout({ ...selection, care: 'basic', bill: value }), 'growth', 'RM', ',care:0');
+  });
+}
+
+test('numbered checkout returns match the website picker order', () => {
+  for (const [id, { plan }] of Object.entries(buildReturns)) {
+    if (id !== 'landing') assert.equal(build.tiers[Number(plan)]?.id, id, 'build:' + plan);
+  }
+});
+
+test('every catalogue build has a checkout return covered by the picker tests', async (t) => {
+  const f = fixture(t);
+  for (const { id } of build.tiers) {
+    const body = await f.checkout({ item: id });
+    const back = body.get('cancel_url');
+    assert.ok(new URL(back).searchParams.get('plan'), `Missing checkout return choice for ${id}`);
+    assert.ok(Object.hasOwn(buildReturns, id), `No picker test for ${id} returning to ${back}`);
+    assert.equal(back, origin + '/packages/?plan=build:' + buildReturns[id].plan + '#plan', id);
+  }
+});
+
+test('unmapped builds return to the picker without a plan parameter', async (t) => {
+  const f = fixture(t);
+  const tiers = build.tiers;
+  t.after(() => { build.tiers = tiers; });
+  for (const id of ['example-build', 'constructor']) {
+    build.tiers = [...tiers, { ...tiers[0], id }];
+    const body = await f.checkout({ item: id, care: 'plus', bill: 'year' });
+    assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/#plan']);
+  }
+});
 
 for (const [minutes, expiry] of [[1500, -3600], [1440, 0], [120, 0], [31, 0], [10, 1260], [0, null], [-1, null]]) {
   test('build checkout ' + minutes + ' minutes before the launch cutoff', async (t) => {
@@ -655,6 +852,7 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   tickCurrency(cur);
   const box = find('#planpicker');
   const pass = scenario === 'pass';
+  if (!pass) box.querySelector('[data-pk-bill] [data-b=year]').click();
   const pay = pass ? find('.pktrial [data-pay]') : box.querySelector('[data-sum="pay"]');
   const currentPrice = () => pay.querySelector('[data-pay-price]').textContent;
   const before = currentPrice();
@@ -673,6 +871,8 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   pay.click();
   equal(requests[0].cur, cur, 'currency sent');
   equal(requests[0].item, pass ? 'trial' : 'business', 'item sent');
+  equal(requests[0].care, pass ? undefined : 'plus', 'selected SEO plan sent for builds only');
+  equal(requests[0].bill, pass ? 'month' : 'year', 'billing switch sent for builds only');
   if (scenario === 'pending item' || scenario === 'pending currency') {
     if (scenario === 'pending item') {
       box.querySelector('[data-id="starter"]').click();

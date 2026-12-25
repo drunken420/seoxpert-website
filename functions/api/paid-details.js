@@ -1,5 +1,6 @@
 import { money } from '../../src/data/packages.ts';
 import { myt } from '../../src/lib/team-mail.js';
+import { kindOf } from './checkout.js';
 
 const SESSION_ID = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/;
 const PER_HOUR = 30;
@@ -105,6 +106,7 @@ export async function onRequestGet({ request, env }) {
   if (!SESSION_ID.test(id)) return notFound();
   const key = String(env.STRIPE_SECRET_KEY || '').trim();
   if (!key) return unavailable();
+  if (kindOf(key) === 'live' && !/(^|\.)seoxpert\.my$/.test(url.hostname)) return unavailable();
 
   try {
     if (!(await allowLookup(request, env.CHAT_KV))) return json({ error: 'Payment details unavailable' }, 429);
