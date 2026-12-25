@@ -1427,6 +1427,14 @@ for (const pg of ['privacy', 'privasi']) {
     if (!(code.includes("['push']") && code.includes("['shift']"))) fail('js/' + f, 'script does not look obfuscated (did scripts/obfuscate.mjs run?)');
   }
 }
+// The website check (src/lib/site-check.js, 2026-12-25) reads our own built home page as a stranger's: it must find nothing to fix on it.
+{
+  const { runCheck } = await import('../src/lib/site-check.js');
+  const { builtSite } = await import('./site-check.mjs');
+  const report = await runCheck('example.com', { fetch: builtSite(dist) });
+  if (report.kind !== 'report') fail('index.html', `the website check could not read our own home page: ${report.title || report.kind}`);
+  else for (const found of [...report.top, ...report.more]) fail('index.html', `the website check finds something to fix on our own home page: ${found.title} ${found.saw}`);
+}
 console.log(`${pages.length} page(s) checked, ${errors} problem(s), ${placeholders} placeholder(s).`);
 if (process.env.STRICT && placeholders) { console.log('STRICT: placeholders must be filled before going live.'); process.exit(1); }
 process.exit(errors ? 1 : 0);
