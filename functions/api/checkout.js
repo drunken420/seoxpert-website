@@ -113,7 +113,8 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   const it = item(id, cur);
   if (!it || promotion) return { ok: false, error: 'unknown_item' };
 
-  const back = it.kind === 'build' ? '/packages/#plan' : '/packages/#prices';
+  const buildPlan = { landing: 'build:landing', starter: 'build:0', business: 'build:1', growth: 'build:2' };
+  const back = it.kind === 'build' ? `/packages/?plan=${buildPlan[id]}#plan` : '/packages/#prices';
   const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
   const session = {
     mode: it.mode,

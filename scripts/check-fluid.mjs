@@ -4,6 +4,9 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
+import { mock } from 'node:test';
+import { createCheckout } from '../functions/api/checkout.js';
+import { build } from '../src/data/packages.ts';
 
 const widths = [360, 768, 1280, 1920];
 
@@ -468,6 +471,44 @@ try {
 
   await viewport(390);
   await motion('reduce');
+  // Follow the actual checkout return through the built picker, including Landing's non-numeric choice.
+  for (const tier of build.tiers) {
+    let back;
+    const stripe = mock.method(globalThis, 'fetch', async (_, { body }) => {
+      back = new URL(body.get('cancel_url'));
+      return Response.json({ url: 'https://checkout.example/' });
+    });
+    try {
+      await createCheckout({ STRIPE_API: 'https://stripe.example' }, base, { item: tier.id });
+    } finally {
+      stripe.mock.restore();
+    }
+    await check(back.pathname + back.search + back.hash, 390, async () => {
+      const summary = await evaluate('document.querySelector("#planpicker [data-sum=bn]").textContent');
+      return back.searchParams.has('plan') && summary === tier.name ? [] : [`Expected a return to ${tier.name}, saw ${summary}`];
+    });
+  }
+
+  // An unrecognised choice must leave the normal website and SEO plan in place.
+  const pickerState = `(() => ({
+    build: document.querySelector('[data-pick-set="build"] [aria-pressed="true"]').dataset.id,
+    care: document.querySelector('[data-pick-set="care"] [aria-pressed="true"]').dataset.id,
+    summary: document.querySelector('.pksum').innerText,
+    scripts: document.scripts.length
+  }))()`;
+  let defaults;
+  await check('/packages/#plan', 390, async () => {
+    defaults = await evaluate(pickerState);
+    return defaults.build === 'business' && defaults.care === 'plus' ? [] : ['Unexpected default package'];
+  });
+  for (const value of ['build:9', 'build:landing2', '<script>', '']) {
+    await check('/packages/?plan=' + encodeURIComponent(value) + '#plan', 390, async () => {
+      const state = await evaluate(pickerState);
+      const echoed = value && await evaluate(`document.body.innerText.includes(${JSON.stringify(value)})`);
+      return !echoed && JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Invalid plan changed the page'];
+    });
+  }
+
   // The tool links in that explanation follow the one switch in src/data/tool-shop.ts (our sign-up pages, or BuySERP when on).
   const { shop: { links: toolLinks } } = await import('../src/data/tool-shop.ts');
   await check('/packages/?plan=build:3#plan', 390, `(() => {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -218,6 +219,7 @@ for (const cur of ['RM', 'USD']) {
   test('full-price fixed pass and fulfilment metadata in ' + cur, async (t) => {
     const f = fixture(t);
     const body = await f.checkout({ item: 'trial', cur });
+    assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/#prices']);
     const expected = { kind: 'trial', item: 'trial', product: 'seoxpert-insight-trial', bill: 'once', cur };
     assert.equal(body.get('mode'), 'payment');
     assert.equal(body.get('line_items[0][quantity]'), '1');
@@ -572,7 +574,7 @@ test('public catalogue sells the landing page and dashboard pass as one-time pay
 
 test('a malformed item cannot select a build or a pass', async (t) => {
   const f = fixture(t);
-  for (const item of [['trial'], ['landing'], null, { id: 'starter' }, 'unknown']) {
+  for (const item of [['trial'], ['landing'], null, { id: 'starter' }, 'unknown', 'starter?plan=build:2#plan', 'landing&extra=1']) {
     const request = new Request(origin + '/api/checkout', { method: 'POST', body: JSON.stringify({ item }) });
     assert.equal((await checkout({ request, env: f.env })).status, 400);
   }
@@ -581,6 +583,32 @@ test('a malformed item cannot select a build or a pass', async (t) => {
 
 const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
 const amountField = 'line_items[0][price_data][unit_amount]';
+
+// SHA-256 of each complete Stripe form before build returns changed (9413d51), at the fixed time below.
+const buildReturns = {
+  landing: { plan: 'landing', RM: 'dad6fd2860cd8d5ec5d387ebcc78e186c14e5483a9b5dd99b4ab6950268cab74',
+    USD: '181d1d64ac8c9a1e13fa8f220d3e46b3345e4f781190b8ba6e55fac2fcfe5a55' },
+  starter: { plan: '0', RM: 'f3deebd6dc6fc6bae2c6d1c8d53b6e65d737020a389ae6671b689ebf6fb3cc9e',
+    USD: '42fcaeb23cc8bc051e8f522534dc7673283a6c6dccf6f787a4268edd26d1ccf9' },
+  business: { plan: '1', RM: 'ead59a8ecfb6b97a4ee07a814413d8e59e26424ab370017ad6a6fcda9f8460a7',
+    USD: 'cbb56a550ce7a81a5fd2c8abd3b79f94dc8d0a040a0d8bb4f842abe47e82d9f4' },
+  growth: { plan: '2', RM: '0774fb9b2bb517705dad1728338dd6ab4da51a601831cc1a27a3cc71efba2884',
+    USD: '4377f061f3ebaff67b62d1372ae36073b7d696c09472d2040d6b17df1e082186' },
+};
+for (const [item, expected] of Object.entries(buildReturns)) {
+  for (const cur of ['RM', 'USD']) {
+    test('only the checkout return changes for ' + item + ' in ' + cur, async (t) => {
+      t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T12:00:00+08:00') });
+      const f = fixture(t);
+      const body = await f.checkout({ item, cur, plan: 'care:3', cancel_url: 'https://example.invalid/', extra: '#other' });
+      assert.equal(f.calls.length, 1);
+      assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/?plan=build:' + expected.plan + '#plan']);
+      // Restore just the old address and compare every encoded byte, including order and duplicate fields.
+      body.set('cancel_url', origin + '/packages/#plan');
+      assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected[cur]);
+    });
+  }
+}
 
 for (const [minutes, expiry] of [[1500, -3600], [1440, 0], [120, 0], [31, 0], [10, 1260], [0, null], [-1, null]]) {
   test('build checkout ' + minutes + ' minutes before the launch cutoff', async (t) => {
