@@ -853,6 +853,8 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   const box = find('#planpicker');
   const pass = scenario === 'pass';
   if (!pass) box.querySelector('[data-pk-bill] [data-b=year]').click();
+  const ownPlan = scenario === 'pending item'; // here the visitor clicks a plan; in the other cases the website's usual plan stays
+  if (ownPlan) box.querySelector('[data-pick-set="care"] [data-id="plus"]').click();
   const pay = pass ? find('.pktrial [data-pay]') : box.querySelector('[data-sum="pay"]');
   const currentPrice = () => pay.querySelector('[data-pay-price]').textContent;
   const before = currentPrice();
@@ -871,7 +873,7 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   pay.click();
   equal(requests[0].cur, cur, 'currency sent');
   equal(requests[0].item, pass ? 'trial' : 'business', 'item sent');
-  equal(requests[0].care, pass ? undefined : 'plus', 'selected SEO plan sent for builds only');
+  equal(requests[0].care, ownPlan ? 'plus' : undefined, 'SEO plan sent only when the visitor chose it');
   equal(requests[0].bill, pass ? 'month' : 'year', 'billing switch sent for builds only');
   if (scenario === 'pending item' || scenario === 'pending currency') {
     if (scenario === 'pending item') {
