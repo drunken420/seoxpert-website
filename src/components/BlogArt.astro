@@ -55,6 +55,29 @@ const tick = 'M-7 0l5 5 9-10';
       <g class="a-s" transform="translate(80 70) scale(3.900)" stroke-width="2.700"><path stroke={f} d="M14 11a5 5 0 0 0-7.540-.540l-3 3a5 5 0 0 0 7.070 7.070l1.710-1.710" /><path class="a-s a-d" d="M10 13a5 5 0 0 0 7.540.540l3-3a5 5 0 0 0-7.070-7.070l-1.720 1.710" /></g>
       <g class="a-fl a-sh"><path class="a-w" d="M170 18h54a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14h-36l-18 15V76a14 14 0 0 1-14-14V32a14 14 0 0 1 14-14z" /><rect class="a-k" x="170" y="32" width="54" height="7" rx="3.500" /><rect class="a-g" x="170" y="46" width="38" height="7" rx="3.500" /><rect class="a-p" x="212" y="45" width="3" height="16" rx="1.500" /><circle class="a-o" cx="229" cy="24" r="7.500" /></g>
     </>}
+    {kind === 'service' && <>
+      {/* a service van on its way to a customer's house, with the route and the pin: the business goes to the customer */}
+      <path class="a-s a-l" d="M140 92q16-44 46-48" stroke-width="3.200" stroke-dasharray="2 8" />
+      <g class="a-sh"><path class="a-w" d="M180 154v-48h52v48z" /></g>
+      <path class="a-d" d="M172 108l34-28 34 28z" />
+      <rect class="a-l" x="199" y="126" width="15" height="28" rx="3" /><rect class="a-g" x="185" y="116" width="10" height="10" rx="2.500" /><rect class="a-g" x="218" y="116" width="10" height="10" rx="2.500" />
+      <g class="a-sh"><path fill={f} d="M88 96h46a6 6 0 0 1 6 6v6h13l15 18v20H82v-44a6 6 0 0 1 6-6z" /></g>
+      <path class="a-w" d="M145 114h6l10 12h-16z" />
+      <g class="a-s a-w" stroke-width="4.600"><path d="M97 133l15-15" /><circle cx="116" cy="114" r="5.500" /></g>
+      <circle class="a-d" cx="104" cy="147" r="10.500" /><circle class="a-w" cx="104" cy="147" r="4" /><circle class="a-d" cx="149" cy="147" r="10.500" /><circle class="a-w" cx="149" cy="147" r="4" />
+      <rect class="a-d" x="80" y="156" width="160" height="5" rx="2.500" />
+      <g class="a-fl"><path class="a-d" d="M206 72c-11-14-17-21-17-30a17 17 0 0 1 34 0c0 9-6 16-17 30z" /><circle class="a-o" cx="206" cy="42" r="7" /></g>
+    </>}
+    {kind === 'restaurant' && <>
+      {/* a serving dome lifted off its tray, and under it the menu written out line by line, each dish with its price dot */}
+      <g class="a-sh"><rect class="a-w" x="122" y="80" width="76" height="68" rx="10" /></g>
+      <rect class="a-k" x="134" y="90" width="34" height="7" rx="3.500" />
+      <rect class="a-g" x="134" y="106" width="40" height="6" rx="3" /><circle class="a-o" cx="184" cy="109" r="4" />
+      <rect class="a-g" x="134" y="119" width="32" height="6" rx="3" /><circle class="a-o" cx="184" cy="122" r="4" />
+      <rect class="a-g" x="134" y="132" width="44" height="6" rx="3" /><circle class="a-o" cx="184" cy="135" r="4" />
+      <rect class="a-d" x="92" y="146" width="136" height="9" rx="4.500" />
+      <g class="a-fl a-sh"><path fill={f} d="M104 68a56 44 0 0 1 112 0z" /><rect class="a-d" x="98" y="66" width="124" height="7" rx="3.500" /><circle class="a-d" cx="160" cy="22" r="6" /></g>
+    </>}
     {kind === 'redesign' && <>
       {/* one website, old on the left and new on the right, with a slider between them */}
       <g class="a-sh"><rect class="a-w" x="84" y="30" width="152" height="122" rx="12" /></g>
