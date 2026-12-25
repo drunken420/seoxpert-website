@@ -487,7 +487,7 @@ test('website check: what the second look at real websites found (2026-12-25), e
   const zh = (await page({ title: '<title>示例面包店</title>' })).top[0]; assert.match(zh.saw, /\(5 characters\).*we count this as 10\./); assert.doesNotMatch((await page({ title: '<title>Fresh bread daily</title>' })).top[0].saw, /Chinese/);
   // A secure address that stays silent is "no answer", not "no certificate"
   const never = () => new Promise(() => {});
-  assert.match((await check({ 'https://example.com/': never, ...plainSite }, { limits: { each: 40 } })).top[0].saw, /did not answer our reader within 8 seconds/);
+  assert.match((await check({ 'https://example.com/': never, ...plainSite }, { gentle: false, limits: { each: 40 } })).top[0].saw, /did not answer our reader within 8 seconds/);
   // Another address than the one that was typed
   const moved = await check({ 'https://example.com/': to('https://new-bakery.example.net/'), 'https://new-bakery.example.net/robots.txt': text(ROBOTS), 'https://new-bakery.example.net/': html(bakery({ canonical: '' })), 'https://new-bakery.example.net/sitemap.xml': text(MAP) }); assert.ok(hintIds(moved).includes('other_address')); assert.match(text1(moved, 'looks', 'other_address'), /^example\.com forwards to https:\/\/new-bakery\.example\.net\//);
 });
@@ -606,6 +606,12 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   const shop = { ...nothing, body: `<p>${words(20)}</p>` + links(5), pictures: pics(2), contact: '<a href="tel:+60000000000">Call</a>' };
   for (const h of ['Example outlet opening tomorrow, akan datang', 'Our new kitchen is coming soon']) for (const pictures of [pics(2), '']) assert.equal((await page({ ...shop, h1: `<h1>${h}</h1>`, pictures })).kind, 'report', h);
   for (const h of ['Produk akan datang', 'Menu baru akan datang', 'New outlet opening soon', 'New menu coming soon', '新品即将推出']) assert.equal((await page({ ...nothing, h1: `<h1>${h}</h1>`, body: `<p>${words(20)}</p>` + links(4), pictures: '' })).kind, 'report', h);
+  // An open shop with few words may announce things; a line about the website itself is another matter
+  const open3 = (more, h = 'Fresh bread daily') => page({ ...shop, h1: `<h1>${h}</h1>`, body: `<p>${words(12)}</p>${more}` + links(3) });
+  for (const line of ['Our second outlet is opening soon!', 'Delivery coming soon.', 'New bread coming soon.', 'Kek baharu akan datang.', '新品即将推出，敬请期待']) assert.equal((await open3(`<p>${line}</p>`)).kind, 'report', line);
+  assert.equal((await open3('', '新品即将推出，敬请期待')).kind, 'report');
+  for (const line of ['Our website is coming soon!', 'Coming soon', 'Laman web baharu kami akan datang']) assert.equal((await open3(`<p>${line}</p>`)).why, 'holding', line);
+  assert.equal((await page({ ...shop, title: '<title>Example Bakery - Coming Soon</title>', h1: '', body: links(5), pictures: '<img src=logo.png>' })).why, 'holding', 'the title says it');
   for (const h of ['Our menu</h1><h1>Coming soon', 'Acara akan datang']) assert.equal((await page({ ...nothing, h1: `<h1>${h}</h1>`, body: `<p>${words(20)}</p>` + links(5), pictures: '' })).kind, 'report', h);
   const wall = '<p>Your request was blocked</p>';
   assert.equal((await page({ ...nothing, body: wall + links(3) })).why, 'blocked'); assert.equal((await page({ ...nothing, body: wall + links(4) })).kind, 'report'); assert.equal((await page({ ...nothing, body: wall, contact: '<a href="tel:+60000000000">Call</a>' })).kind, 'report');
@@ -619,7 +625,8 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   assert.equal(await door('<script>location.href = "/home"</script>'), 'unknown');
   const toSafe = "if (location.href.indexOf('https://') == -1) { location.href = location.href.replace('http://', 'https://'); }";
   for (const s of [toSafe, 'if (location.protocol != "https:") location.href = "https://example.com/";', 'if ("https:" !== document.location.protocol) location.replace("https://example.com/");', 'if (/^http:/.test(location.href)) location.href = "https://example.com/";', 'if (location.href.startsWith("http:")) location.href = "https://example.com/";']) assert.equal(readPage(`<script>${s}</script>`).forwards, false, 'on the secure address this script does nothing: ' + s);
-  for (const s of ['window.location.href = "https://" + window.location.hostname + "/shop/";', 'location.href = location.protocol + "//" + location.host + "/shop/";']) assert.deepEqual(ids(await check({ 'https://example.com/': html(`<title>Fresh bread and cakes in Malaysia</title><script>${s}</script>`) }))[0], 'script_forward', s);
+  assert.equal(await door('<script>window.location.replace("https://example.com/");</script>'), 'unknown'); assert.equal(readPage('<script>if (location.href.indexOf("http:") === 0) location.href = location.href.replace("http://", "https://");</script>').forwards, false);
+  for (const s of ['window.location.replace("https://www.example.com/shop/");', "top.location.replace('http://example.com/index.php')", 'window.location.href = "https://" + window.location.hostname + "/shop/";', 'location.href = location.protocol + "//" + location.host + "/shop/";']) assert.deepEqual(ids(await check({ 'https://example.com/': html(`<title>Fresh bread and cakes in Malaysia</title><script>${s}</script>`) }))[0], 'script_forward', s);
   assert.equal(await door('<title>One moment, please...</title>'), 'unknown'); assert.equal(await door(''), 'unknown');
   for (const script of [toSafe + ' '.repeat(40000), 'function lock() { if (location.protocol !== "https:") { location.href = "https://" + location.host; } } lock();', 'if (location.protocol !== "https:") location.replace("https:" + location.href.substring(5));', 'if (window.location.protocol == "http:") window.location.protocol = "https:";']) assert.equal(await door(bakery({ head: `<script>${script}</script>` })), 'unknown', script);
   const shut = await check({ 'http://example.com/': to('http://www.example.com/'), 'http://www.example.com/robots.txt': text('User-agent: *\nDisallow: /'), 'http://www.example.com/': html(bakery()) }); assert.deepEqual([shut.unchecked.map((x) => x.id), shut.asked.includes('http://www.example.com/')], [['secure'], false], 'robots.txt counts on this way too');
@@ -639,7 +646,7 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   for (const c of ['example.com/', 'www.example.com', 'WWW.example.com/home']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.ok(r.top[0].saw.includes(`is read as https://example.com/${c}.`), r.top[0].saw); }
   for (const c of ['https://example.com:80/', 'https://example.com:8443/']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.match(r.top[0].saw, /number behind the colon/); }
   assert.deepEqual(ids(await page({ canonical: '<link rel=canonical href="example.html">' })), [], 'a page that is called like the website');
-  for (const c of ['example.com.my/', 'https://https://example.com/', 'http://https//example.com/', 'https//www.example.com/', 'http//example.com', 'https:/www.example.com/', 'https:www.example.com', 'undefined', 'null']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.match(r.top[0].saw, /does not start with https/); }
+  for (const c of ['example.com.my/', 'https://https://example.com/', 'http://https//example.com/', 'https//www.example.com/', 'http//example.com', 'https:/www.example.com/', 'https:www.example.com', 'undefined', 'null']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.match(r.top[0].saw, /\/\/https/.test(c) ? /It names https twice/ : /does not start with https/); }
   for (const c of ['www.example.com:443/', 'htttps://www.example.com/', 'localhost:4321/', 'http://']) { const r = await page({ canonical: `<link rel=canonical href="${c}">` }); assert.deepEqual(both(r), [['canonical_broken'], []], c); assert.match(r.top[0].saw, /That is not a web address\.$/); }
   // On a shared address the sentences name the folder, and another folder is another owner
   const lone = await check({ 'https://one.wixsite.com/example': broken('ECONNREFUSED'), 'https://one.wixsite.com/robots.txt': broken('ECONNREFUSED'), 'http://one.wixsite.com/example': html(bakery({ canonical: '' })) }, {}, 'one.wixsite.com/example'); assert.match(lone.top[0].saw, /^https:\/\/one\.wixsite\.com\/example\/ did not open/);
@@ -650,6 +657,7 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   // robots.txt there belongs to the company behind the address
   const their = async (rules) => check({ ...shared, 'https://sites.google.com/robots.txt': text(rules) }, { gentle: false }, 'sites.google.com/view/example-bakery');
   const theirs = await their('User-agent: PerplexityBot\nDisallow: /'); assert.deepEqual(both(theirs), [[], ['ai_host']]); assert.equal(theirs.passed.find((x) => x.id === 'google_robots').text, passes.google_robots_host); assert.doesNotMatch(asText(theirs), /[Yy]our robots\.txt/);
+  assert.equal((await check({ ...shared, 'https://sites.google.com/robots.txt': text('', 404) }, {}, 'sites.google.com/view/example-bakery')).passed.find((x) => x.id === 'google_robots').text, passes.google_robots_bare);
   const closedThere = await their('User-agent: *\nDisallow: /'); assert.deepEqual(both(closedThere), [['google_host'], ['ai_host']]); assert.match(closedThere.top[0].how, /^That file belongs to the company behind the address/);
   // The main-version tag may name the address that was typed, also when that one forwards
   assert.deepEqual(both(await check({ 'https://example.com/': to('https://www.example.net/'), 'https://www.example.net/robots.txt': text(ROBOTS), 'https://www.example.net/': html(bakery()), 'https://www.example.net/sitemap.xml': text(MAP) })), [[], ['other_address']]);
@@ -724,6 +732,13 @@ test('website check: every awkward website gets its one honest answer, and no to
   await stop('no_answer', { 'https://example.com/': broken('ECONNRESET'), 'http://example.com/': broken('ECONNRESET') });
   await stop('stopped_here', { 'https://example.com/robots.txt': broken('EACCES') });
   await stop('slow', { 'https://example.com/': never, 'http://example.com/': never }, quick);
+  // A slow website that forwards to its secure address is slow, not dead
+  for (const gentle of [true, false]) assert.equal((await check({ 'https://example.com/': never }, { ...quick, gentle })).why, 'slow');
+  assert.equal((await check({ 'https://example.com/': broken('ECONNRESET') })).top[0].id, 'https_dead');
+  // The lock works when robots.txt came through it, even if the page itself hung once
+  for (const code of ['SLOW', 'ECONNRESET']) { const r = await check({ ...plainSite, 'https://example.com/': broken(code) }); assert.deepEqual([ids(r), r.unchecked.map((x) => x.id)], [[], ['secure']], code); assert.match(r.unchecked[0].text, /open on a secure address.*read the plain http:\/\/ page/); }
+  // The hosting company switched it off
+  await stop('suspended', { 'https://example.com/': to('/cgi-sys/off.cgi'), 'https://example.com/cgi-sys/off.cgi': html('<title>Account suspended</title><p>This account has been suspended.</p>') });
   // Only robots.txt is known not to answer: nothing is said about the home page, and nobody opened it
   const plainWay = { 'http://example.com/robots.txt': to('https://example.com/robots.txt') };
   for (const [code, more] of [['ECONNRESET', plainWay], ['SLOW', plainWay], ['ODD_CODING', {}], ['ECONNRESET', { 'http://example.com/robots.txt': broken('ECONNRESET') }]]) { const r = await stop('robots_silent', { 'https://example.com/robots.txt': broken(code), ...more }); assert.ok(r.asked.every((u) => u.endsWith('/robots.txt')), r.asked.join()); }
@@ -968,6 +983,8 @@ test('website check: a saved visit gives the same report again without the inter
   saveVisit(slowBase, { host: 'example.com' }, { typed: 'example.com' }, met); const relived = await runCheck('example.com', { fetch: readVisit(slowBase, { host: 'example.com' }).fetch }); assert.deepEqual([lived.why, relived.why], ['robots_silent', 'robots_silent']);
   const older = []; await runCheck('example.com', { fetch: website({ 'https://example.com/robots.txt': to('https://files.example.net/robots.txt'), 'https://files.example.net/robots.txt': text(ROBOTS) }).fetch, note: (a) => { if (!a.url.includes('files.')) older.push(a); } });
   saveVisit(join(base, 'older'), { host: 'example.com' }, { typed: 'example.com' }, older); const o = await runCheck('example.com', { fetch: readVisit(join(base, 'older'), { host: 'example.com' }).fetch }); assert.deepEqual([o.kind, o.unchecked.map((x) => x.id)], ['report', ['google_robots', 'ai']]);
+  const same = []; await runCheck('example.com', { fetch: website({ 'https://example.com/robots.txt': to('/files'), 'https://example.com/files': text(ROBOTS) }).fetch, note: (a) => { if (!a.url.endsWith('/files')) same.push(a); } });
+  saveVisit(join(base, 'same'), { host: 'example.com' }, { typed: 'example.com' }, same); assert.equal((await runCheck('example.com', { fetch: readVisit(join(base, 'same'), { host: 'example.com' }).fetch })).kind, 'report');
   // An address that was asked for twice gives its answers in the same order, and a folder is only read for its own website
   const row = join(base, 'row'); saveVisit(row, { host: 'example.com' }, { typed: 'example.com' }, [1, 2].map((n) => ({ url: 'https://example.com/', status: 200, headers: {}, bytes: Buffer.from('x'.repeat(n)) })));
   const twice = readVisit(row, { host: 'example.com' }); for (const n of [1, 2, 2]) assert.equal((await (await twice.fetch('https://example.com/')).text()).length, n);
