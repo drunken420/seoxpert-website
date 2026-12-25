@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'signpost';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -58,6 +58,127 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // This guide owns "where to sell". Building and shop costs stay in ecommerce-website-malaysia, payment fees in payment-gateway-malaysia.
+  // Fair to every platform: no platform is called best. A fee or rule is only here if the platform shows it on an open page of its own.
+  // Sources, all opened on 25 Dec 2026: Shopee (fees 3503; commission 6799, 31 Jul 2026; chat rules 29023, 14 Dec 2026; free returns 20127;
+  // Terms of Service, 9 Oct 2026), TikTok Shop (commission, 16 Oct 2026; transaction fee, 10 Aug 2026; support fee; enforcement policy, 24 Dec 2026;
+  // seller terms, 26 Oct 2026; returns), Lazada (commission, 4 Nov 2026; seller home page; terms), P.U. (A) 449/2024, SSM, HASiL (e-Invoice Guideline 4.8,
+  // Specific Guideline 4.10), Bernama 27 Nov 2026. The fees change often: check them again before moving the date.
+  // The dress example: Women Clothes / Women's Dresses / Women's Clothing rates, a seller in no paid programme, RM100 dress, RM5 delivery paid by the buyer.
+  {
+    slug: 'ecommerce-platforms-malaysia', tag: 'Where to sell', art: 'signpost', date: '2026-12-25',
+    h1: 'E-commerce platforms in Malaysia: marketplace or your own website?',
+    title: 'E-commerce Platforms in Malaysia: Marketplace or Own Website?',
+    description: 'Compare ecommerce platforms in Malaysia: Shopee, Lazada, TikTok Shop and your own website. See the fees, who keeps the customer list and the seller rules.',
+    card: 'Where to sell online: the fees from each platform’s own page, who keeps the customer list, and what happens if a shop is closed.',
+    short: 'Start on a marketplace such as Shopee or Lazada to test products in front of people who are already shopping. Pick TikTok Shop if your product is easy to show on video. Pick your own website when you have repeat buyers and want your own customer list. You can also use two together: a marketplace to meet new buyers, and a website for people who look for you by name.',
+    sections: [
+      { id: 'which-platform', h: 'Which e-commerce platform suits your business?', html: `<p>Start with how people will find you, because that is the biggest difference between the choices.</p>
+<h3>Choose Shopee or Lazada when</h3>
+<ul class="bcheck"><li>You are new, and want to see if a product sells before you spend on a shop of your own.</li>
+<li>People already search for your kind of product and compare it by price.</li>
+<li>You want the payment page and the delivery booking to be there on day one.</li></ul>
+<h3>Choose TikTok Shop when</h3>
+<ul class="bcheck"><li>Your product makes sense in a short video, such as clothes, snacks or a kitchen tool.</li>
+<li>You, or someone on your team, will make videos or go live every week.</li></ul>
+<h3>Choose your own website when</h3>
+<ul class="bcheck"><li>Buyers come back, or already know your name.</li>
+<li>Your orders are large, made to measure or need questions answered first.</li>
+<li>You want your own customer list, your own look and your own shop terms.</li>
+<li>You are ready to bring the visitors yourself, through Google, ads or social media.</li></ul>
+<p>We build online shops, so weigh our view with that in mind. If you have not made your first sale yet, a marketplace is usually the cheaper test.</p>` },
+      { id: 'compare', h: 'How do the choices compare side by side?', html: `<p>Save this table. The fees and platform rules behind it are in the next two sections, with a link to each source.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Marketplace, TikTok Shop and your own website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Shopee or Lazada</th><th scope="col">TikTok Shop</th><th scope="col">Your own website</th></tr></thead><tbody>
+<tr><th scope="row">Good for</th><td>Testing products and meeting new buyers</td><td>Products that are easy to show on video</td><td>Repeat buyers, bigger orders, your own brand</td></tr>
+<tr><th scope="row">Customer list</th><td>Buyers have their account with the platform</td><td>The same. Buyer details are only for that order</td><td>Buyers give their details to your shop</td></tr>
+<tr><th scope="row">Fees</th><td>A share of each sale, plus other fees</td><td>A share of each sale, plus other fees</td><td>A payment fee on each sale, plus the cost to build and run it</td></tr>
+<tr><th scope="row">Rules</th><td>Set by the platform, and they can change</td><td>Set by the platform, and they can change</td><td>You write your own shop terms, within the law</td></tr>
+<tr><th scope="row">Looks</th><td>A shop page inside the platform</td><td>Videos, lives and a shop page inside the app</td><td>Your own design and address</td></tr>
+<tr><th scope="row">Being found</th><td>Shoppers search in the app and see many sellers</td><td>Videos, lives and search in the app</td><td>Google, ads, social media and people who know your name</td></tr>
+<tr><th scope="row">If it is closed</th><td>Sales there stop. Shopee can also hold your money</td><td>Sales there stop, and your money can be held</td><td>With a backup and your domain name, you can move to another host</td></tr>
+</tbody></table></div>
+<p>Decided on your own website? Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> compares the ways to build it and what the first year can cost.</p>` },
+      { id: 'fees', h: 'What do the marketplaces charge in Malaysia?', html: `<p>Each one takes a commission that depends on the category. To compare them fairly, here is one <b>Example</b>: a dress sold at RM100, with RM5 delivery paid by the buyer, from a seller who has joined no paid programme. We read the rates on 25 December 2026.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Marketplace fees on a RM100 dress"><table><thead><tr><th scope="col">Fee</th><th scope="col">Shopee</th><th scope="col">TikTok Shop</th><th scope="col">Lazada</th></tr></thead><tbody>
+<tr><th scope="row">Commission</th><td>14% plus 8% SST: RM15.12</td><td>14.91%, SST included: RM14.91</td><td>19.5% plus 8% SST: RM21.06</td></tr>
+<tr><th scope="row">Transaction fee</th><td>3.78%, SST included: RM3.97</td><td>3.78%, SST included: RM3.97</td><td>Charged too. See the amount in Seller Center</td></tr>
+<tr><th scope="row">Fee per order</th><td>RM0.54</td><td>RM0.54</td><td>No platform support fee</td></tr>
+<tr><th scope="row">Total</th><td>RM19.63</td><td>RM19.42</td><td>RM21.06 plus the transaction fee</td></tr>
+<tr><th scope="row">New sellers</th><td>No commission until day 120 or order 200, whichever comes first</td><td>120 days without commission, after set tasks</td><td>No commission for the first 120 days</td></tr>
+</tbody></table></div>
+<p>The rates are for ordinary sellers, not Shopee Mall, LazMall or TikTok Shop Mall. Read these three points before you compare the totals:</p>
+<ul><li><b>Lazada’s rate covers more.</b> Lazada calls it an all-inclusive rate, with its campaign voucher, basic LazCoins and free shipping in it. On Shopee and TikTok Shop, the cashback and bonus programmes have their own fee, and sellers who join them pay a lower commission.</li>
+<li><b>The category changes everything.</b> Some basic foods have no commission at all, while phones and beauty products each have their own rate.</li>
+<li><b>Paying later can cost you more.</b> TikTok Shop charges 4.86% instead of 3.78% when the buyer uses TikTok PayLater. Shopee has different rates for SPayLater and card instalments.</li></ul>
+<p><b>Sources:</b> Shopee’s <a href="https://seller.shopee.com.my/edu/article/6799" rel="noopener">commission rates</a> and <a href="https://seller.shopee.com.my/edu/article/3503" rel="noopener">list of seller fees</a>; TikTok Shop’s <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=6907739532281602&amp;lang=en" rel="noopener">commission rates</a>, <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7753792938985218&amp;lang=en" rel="noopener">transaction fee</a> and <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7992113007347457&amp;lang=en" rel="noopener">support fee</a>; Lazada’s <a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027814&amp;m_station=faq&amp;questionId=1000148698" rel="noopener">commission rates</a>. Lazada says its transaction fee stays the same, but that page does not give the amount. Sellers can see what was taken from each order in Seller Center, under Finance, My Income.</p>
+<p>On your own website there is no commission. You pay a payment fee instead, and our <a href="/blog/payment-gateway-malaysia/">payment gateway guide</a> compares those.</p>` },
+      { id: 'customers', h: 'Who keeps the customer list, and what if your shop is closed?', html: `<p>On a marketplace, the buyer is the platform’s customer first. You see what you need to send the order, but you cannot treat it as your own mailing list.</p>
+<ul><li><b>TikTok Shop</b> lists “contacting buyers outside TTS-Supported Channels” and “sending unsolicited marketing” as violations. It also says buyer details “must be deleted or anonymized without undue delay once the transaction and any applicable return/dispute window has closed” (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=4090650572162818&amp;lang=en" rel="noopener">Seller Enforcement Policy</a>).</li>
+<li><b>Shopee</b> lists “Directing transactions outside of the Shopee platform” as a chat violation. The penalty is an account freeze or ban (<a href="https://seller.shopee.com.my/edu/article/29023" rel="noopener">Shopee chat violations</a>).</li>
+<li><b>Lazada:</b> we found no open page on this. Check the seller agreement when you sign up.</li></ul>
+<h3>What can happen to a closed account?</h3>
+<ul><li><b>Shopee’s</b> terms say it may suspend, freeze or terminate an account, and “temporarily or in more serious cases permanently withhold any sale proceeds or refunds” (<a href="https://help.shopee.com.my/portal/4/article/77215" rel="noopener">Terms of Service, 5.4</a>).</li>
+<li><b>TikTok Shop</b> closes a shop for 28 days when its account health points fall below 50, and for good at 0. A serious violation can close one sooner. The balance may be held for 180 days, or until the investigation ends if that takes longer. A seller can appeal twice, and the first appeal must be made within 30 days (same policy).</li>
+<li><b>Lazada</b> deactivates a seller at 48 non-compliance points or more, and in some cases immediately (<a href="https://sellercenter.lazada.com.my/" rel="noopener">Lazada Seller Center</a>).</li></ul>
+<p>Your own website has house rules too: your hosting company and payment provider each have terms. The difference is what you can take with you. Keep the domain name registered to your business, and keep your own copy of the products, photos and orders.</p>
+<div class="btip"><b>Tip</b>Whichever platform you use, save your product photos, descriptions and sales reports outside it every month. If a shop is ever closed, you can start again from your own files.</div>` },
+      { id: 'returns', h: 'Who pays when a buyer returns something?', html: `<p>On a marketplace, the platform’s return rules apply to your shop, even if you would have chosen different ones.</p>
+<ul><li><b>Shopee</b> gives buyers 15 days from delivery to send back an item in its original or sealed condition. Some categories are left out. When a buyer picks this reason, the seller bears the shipping both ways. Shopee has a shipping fee saver programme that can lower the cost. The item must come back unused, with its tags or seals (<a href="https://seller.shopee.com.my/edu/article/20127" rel="noopener">15 Days Free Return</a>).</li>
+<li><b>TikTok Shop</b> gives buyers 15 calendar days to ask, for products outside its Mall. When a request needs your review, you have 1 working day. After that, it is approved automatically. If the reason counts as the seller’s fault, such as a wrong or defective product, the seller pays the return shipping (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7253367840671489&amp;lang=en" rel="noopener">return and refund timelines</a>).</li>
+<li><b>Lazada</b> has 7-day or 14-day returns. The product page shows which one applies (<a href="https://pages.lazada.com.my/wow/i/my/corp/terms-conditions/" rel="noopener">Terms and Conditions of Sale, 7.1</a>).</li></ul>
+<p>On your own website, you write the return policy. The law still sets a floor: a seller who has agreed to take payment must “bear the cost of re-delivery to the purchaser if the goods received by the purchaser is materially different or contained defects” (regulation 5 of the <a href="#what-to-show">2024 online trade rules</a>).</p>
+<p>Add a line for returns when you set a price. Shipping both ways on one returned dress can use up the profit on several others.</p>` },
+      { id: 'two-together', h: 'When should you use two together?', html: `<p>Use two when each one has its own job: the marketplace brings strangers, and your website serves people who already want you. Here is how that can go.</p>
+<div class="btip"><b>Example</b>A shop in Petaling Jaya sells dresses.
+<ol><li><b>Months 1 to 4: marketplace only.</b> It lists 20 designs and learns that three of them bring most of the orders, and that buyers keep asking about sizes.</li>
+<li><b>Month 5: it adds a website.</b> The website starts with those three designs, a clear size guide and the return policy. The shop’s social media pages now point to the website.</li>
+<li><b>Month 6 onwards: both run.</b> New designs go on the marketplace first. Regular customers who search for the shop’s name find the website.</li></ol></div>
+<h3>When does the website pay for itself?</h3>
+<p>Divide what the website costs you in a month by what you save on each order. <b>Example:</b> the website costs RM200 a month to run, and an order there costs RM15 less in fees. RM200 divided by RM15 is 13.3, so it covers its running cost from the 14th order each month. Add the build cost and any ads before you decide.</p>
+<h3>What should you be careful about?</h3>
+<ul><li><b>Do not move marketplace buyers across.</b> TikTok Shop counts contact details or web addresses in messages, listings and parcels as redirecting buyers. Bring people to your website from Google, your social media pages and your shop instead.</li>
+<li><b>Keep one stock count.</b> If the last dress sells on both, one buyer is let down. Ask for stock to update in both places, or hold a few pieces back.</li>
+<li><b>Answer in both places.</b> Two shops mean two inboxes. Decide who checks each one, every day.</li></ul>
+<p>Ready for the second step? We build <a href="/web-app-development-malaysia/">online shops with checkout and customer dashboards</a>, and quote each one on what it needs to do.</p>` },
+      { id: 'ssm', h: 'Do you need to register an online business with SSM?', html: `<p>Selling online for profit is still running a business. SSM tells owners to <a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Registration/Responsibilities%20of%20Owners%20and%20Business%20Partners.pdf" rel="noopener">register within 30 days from the day the business starts</a>. Its online form even asks if you are an online seller.</p>
+<ul><li><b>Who can register:</b> a Malaysian citizen or permanent resident, aged 18 or above.</li>
+<li><b>Price:</b> RM30 a year under your personal name, or RM60 a year under a trade name.</li>
+<li><b>Time:</b> within 1 working day after SSM receives the application (<a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-%28ROB%29/EzBiz-Online.aspx" rel="noopener">SSM EzBiz Online</a>, checked on 25 December 2026).</li>
+<li><b>Where it applies:</b> Peninsular Malaysia, Kuala Lumpur, Putrajaya and Labuan. In Sabah and Sarawak, <a href="https://www.malaysia.gov.my/en/topics/registering-a-business-" rel="noopener">sole proprietors register with the local authority</a>.</li></ul>
+<p>Registration is not a licence for everything you sell. SSM also tells owners to get the right licence, permit or approval for “the type of business requiring prior approval”, even when the business is already registered. Food, cosmetics and medicine are worth checking before you list them.</p>` },
+      { id: 'what-to-show', h: 'What must an online seller show by law?', html: `<p>The rules are the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/2587477/PUA%20449%20(2024).pdf" rel="noopener">Consumer Protection (Electronic Trade Transaction) Regulations 2024</a>, in force since 25 December 2024. They define an online marketplace as “any electronic trade platform that is conducted through electronic means by any supplier”. That is wide enough to cover your own website as well as a marketplace shop.</p>
+<p>A seller must show these ten things:</p>
+<ol><li>The name of the seller or company.</li>
+<li>The website address, if there is one.</li>
+<li>An email address and a telephone number.</li>
+<li>The address the trade is run from.</li>
+<li>The main characteristics of the goods or services.</li>
+<li>The full price, including delivery, taxes and any other cost.</li>
+<li>How the buyer can pay.</li>
+<li>The terms and conditions of the sale.</li>
+<li>The estimated delivery time.</li>
+<li>The certificate for the safety and health standard, if the authority sets one.</li></ol>
+<p>The rules also say that sellers must:</p>
+<ul><li>show this information in the national language. Other languages can be added beside it;</li>
+<li>let buyers correct a mistake in an order, and confirm that the order was received without undue delay;</li>
+<li>take reasonable steps to keep a record of their online sales and advertisements for three years.</li></ul>
+<p>On the language rule, TikTok Shop tells its sellers that the ministry “has postponed enforcement of the Bahasa Melayu requirement, and it may be enforced at a later date” (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=755956737378065&amp;lang=en" rel="noopener">page updated on 24 December 2026</a>). The regulation itself still asks for it, so writing in Bahasa Melayu and English is the easy way to be ready.</p>
+<p>A new e-Commerce Bill is on the way. On 27 November 2026, the ministry said it was still being finalised, and that the 2024 rules currently apply (<a href="https://www.bernama.com/en/general/news.php?id=2640307" rel="noopener">Bernama</a>).</p>` },
+      { id: 'e-invoice', h: 'Do online sellers need e-Invoice?', html: `<p>Not every seller. The Inland Revenue Board says “Taxpayers with an annual turnover or revenue of less than RM3,000,000 are exempted from e-Invoice implementation” (<a href="https://www.hasil.gov.my/en/e-invois/pelaksanaan-e-invois-di-malaysia/garis-masa-pelaksanaan-e-invois/" rel="noopener">HASiL timeline</a>, checked on 25 December 2026).</p>
+<p>The exemption does not cover a business under RM3 million if one of these reaches at least RM3 million a year: a shareholder that is not an individual, its holding company, or a related company or joint venture (<a href="https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Guideline.pdf" rel="noopener">e-Invoice Guideline 4.8, 1.6.10</a>). The board also says it reviews the exemptions from time to time.</p>
+<h3>Is it different on a marketplace?</h3>
+<p>Yes. For sales on a local e-commerce platform, the platform gives the buyer the e-Invoice or receipt. The guideline says sellers there “are not required to issue e-Invoice or receipt to the Purchaser” (<a href="https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Specific-Guideline.pdf" rel="noopener">Specific Guideline 4.10, 14.4</a>). On your own website, no platform does this for you, so plan how receipts will work before you open.</p>` },
+    ],
+    faqs: [
+      { q: 'Can I sell on a marketplace and my own website at the same time?', a: 'Yes. Give each one a job: the marketplace for new buyers, the website for people who look for you by name. Keep one stock count, and do not send marketplace buyers to your website, because Shopee and TikTok Shop both list that as a violation.' },
+      { q: 'Is it free to open a shop on Shopee, Lazada or TikTok Shop?', a: 'Shopee lists 0% registration and listing fees for local sellers outside Shopee Mall. TikTok Shop says there are no flat, listing or monthly charges in its commission rates. Lazada gives new sellers their first 120 days without commission. Selling still costs you a share of each sale (checked on 25 December 2026).' },
+      { q: 'Which e-commerce platform has the lowest fees in Malaysia?', a: 'It depends on what you sell. On a RM100 dress, Shopee and TikTok Shop were within RM1 of each other on 25 December 2026. Lazada’s rate was higher, but it includes programmes that cost extra on the other two. Look up your own category on all three.' },
+      { q: 'Can I send WhatsApp messages to people who bought from my marketplace shop?', a: 'TikTok Shop lists contacting buyers outside its own channels as a violation. Shopee lists directing transactions outside its platform as one. Answer buyers in the platform’s own chat, and build your own list from people who contact you directly.' },
+      { q: 'Do I need a company to start selling online?', a: 'No. SSM also registers a business under one person’s name or a trade name, for RM30 or RM60 a year. Setting up a company is a separate registration.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Ready for a shop of your own? Tell us what you sell', href: '/contact/', label: 'Get a quote' },
+    related: ['ecommerce-website-malaysia', 'payment-gateway-malaysia', 'landing-page-lead-generation'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -984,7 +1105,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-25',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -997,6 +1118,7 @@ ${buildTable}
 <p>WooCommerce adds a shop to a WordPress website. The core is free, with no monthly subscription. You choose your own host, and paid extensions are optional (<a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>). It suits a business that already runs WordPress.</p>
 <h3>A shop built for you</h3>
 <p>Consider a custom build if your shop needs a workflow your chosen platform cannot handle, such as orders that need approval from two people. Ask the builder to show which of your needs the standard platform already covers. We quote work like this on its scope. See <a href="/web-app-development-malaysia/">custom checkout and customer dashboards</a>.</p>
+<p>Not sure you need your own shop yet? Compare <a href="/blog/ecommerce-platforms-malaysia/">e-commerce platforms in Malaysia</a> first: marketplaces, TikTok Shop and your own website.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Three ways to build an online shop compared"><table><thead><tr><td></td><th scope="col">Hosted builder</th><th scope="col">WordPress shop</th><th scope="col">Built for you</th></tr></thead><tbody>
 <tr><th scope="row">Who hosts it</th><td>The platform</td><td>A host you choose</td><td>Agree in the quote</td></tr>
 <tr><th scope="row">Who sets up checkout</th><td>You, in the platform</td><td>You or your developer</td><td>The builder</td></tr>
