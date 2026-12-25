@@ -657,6 +657,27 @@ try {
     await sized(width, 800); await check(lp + '?fluid=text-200-bad', width, bigText(breakWith(css)), { expected });
   }
 
+  // The order step on /packages/ says next to its pay button that a website build is not refunded: for all four builds, with the pay button on or off
+  // (it is off on a preview), without opening anything, and also with text enlarged to 200% (decided 2026-12-25).
+  const paidInFull = (breakIt = '', size = '100%') => `(async () => {
+    await document.fonts.ready; ${breakIt}
+    document.documentElement.style.fontSize = '${size}';
+    const problems = new Set(), box = document.querySelector('#planpicker .pksum'), pay = box.querySelector('[data-sum="pay"]');
+    for (const id of ['landing', 'starter', 'business', 'growth']) for (const on of [true, false]) {
+      document.documentElement.classList.toggle('payon', on);
+      document.querySelector('#planpicker [data-pick-set="build"] [data-id="' + id + '"]').click();
+      const line = [...box.querySelectorAll('p')].find((p) => p.textContent.trim() === 'Website builds are paid in full and are not refunded.');
+      const r = line?.getBoundingClientRect(), b = pay.getBoundingClientRect(), edge = box.getBoundingClientRect(), css = line && getComputedStyle(line);
+      const seen = r && line.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.left >= edge.left && r.right <= Math.min(edge.right, innerWidth) && line.scrollWidth <= line.clientWidth + 1 && parseFloat(css.fontSize) >= 13;
+      if (!seen || pay.dataset.pay !== id || pay.nextElementSibling !== line || on && !(b.height && r.top >= b.bottom && r.top - b.bottom <= 40)) problems.add('"Not refunded" must stand right under the pay button: ' + id);
+    }
+    return [...problems];
+  })()`;
+  for (const [width, size] of [[360, '100%'], [360, '200%'], [1280, '100%']]) { await sized(width, 800); await check('/packages/?fluid=paid-in-full', width, paidInFull('', size)); }
+  for (const bad of [breakWith('.pkfull{display:none!important}'), "{ const line = document.querySelector('.pkfull'); line.closest('.pksum').append(line); }"]) {
+    await check('/packages/?fluid=paid-in-full-bad', 1280, paidInFull(bad), { expected: 'must stand right under the pay button' });
+  }
+
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
     '/seo-packages-malaysia/', '/seo-services-malaysia/'];
   const desktopGeometry = `(async () => {

@@ -692,6 +692,8 @@ a.pkmbadge:hover,a.pkmbadge:focus-visible{transform:translateY(-1px);box-shadow:
 /* Online payments (Stripe, Suhen 2026-11-16): pay buttons in the plan picker and the Trial box, and the thank-you page */
 .pksum .btn+.btn{margin-top:12px}
 .pksum .pkmb{margin-top:20px}
+.pksum .pkfull{color:#fff;font-weight:600}
+.pksum .pknote+.btn{margin-top:16px}
 
 .pktpay{margin:0;font-size:12.5px;color:var(--mute)}
 .btn.busy{opacity:.75;pointer-events:none}
