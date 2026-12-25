@@ -66,7 +66,7 @@ export const posts: Post[] = [
   // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
   // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
   {
-    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24',
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-25',
     h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
     title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
     description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
@@ -151,10 +151,24 @@ ${waMaker}
 <li><b>Never share your 6-digit registration code,</b> whoever asks for it.</li>
 <li><b>Block and report</b> people who send spam. If they are using a QR code you posted online, you can reset it.</li>
 <li><b>Set an away message</b> for the hours you are closed, so customers know when to expect a reply (<a href="https://faq.whatsapp.com/2565868990219715" rel="noopener">WhatsApp's away message guide</a>).</li></ul>` },
+      // Added 25 Dec 2026 (whatsapp blast 880 / 16, Google Malaysia: people look for a sending tool, we sell none). WhatsApp's own pages, read that day; the law is section 43 only,
+      // from the official reprint of Act 709 as at 15 September 2026 (printed pages 47 and 48). Never write it wider than "by notice in writing" and "direct marketing".
+      { id: 'broadcasts', h: 'Can you send broadcast messages to your customers?', html: `<p>Yes, to people who said yes first. WhatsApp's policy says you may only contact people who gave you their number or username, and from whom "you have received opt-in permission" for further messages or calls (<a href="https://business.whatsapp.com/policy" rel="noopener">WhatsApp Business Messaging Policy</a>). An old invoice with a phone number on it is not that permission.</p>
+<h3>What does the WhatsApp Business app offer?</h3>
+<ul><li><b>Broadcast list.</b> One message goes to many customers as separate chats. Only people who saved your number receive it (<a href="https://faq.whatsapp.com/653415899610349" rel="noopener">WhatsApp's guide</a>).</li>
+<li><b>Paid business broadcast.</b> You pay for each message delivered after any free ones, and Meta can review it before it goes out. WhatsApp says it is only in some countries for now. Both kinds can sit under <b>Tools</b> with almost the same name, so check the price before you send (<a href="https://faq.whatsapp.com/1711086883148106" rel="noopener">WhatsApp's guide</a>).</li></ul>
+<p>Be careful with "WhatsApp blast" tools that don't use WhatsApp's own Business Platform. WhatsApp says its products "are not intended for bulk or automated messaging, both of which have always been a violation of our Terms of Service" (<a href="https://faq.whatsapp.com/5957850900902049" rel="noopener">WhatsApp's notice</a>). WhatsApp can ban the account, and then customers can't reach you there on the number they know.</p>
+<h3>How do you ask for permission?</h3>
+<ol><li><b>Ask in a chat the customer started,</b> at your counter or on a form. Say what you will send.</li>
+<li><b>Ask separately</b> for offers and for order updates.</li>
+<li><b>Write down</b> who agreed, when and how.</li>
+<li><b>Stop when someone asks,</b> on WhatsApp or anywhere else. Take them off the list and out of your contacts.</li></ol>
+<div class="btip"><b>Example</b>May we send you our new menu and offers on WhatsApp, about twice a month? Reply YES to join. You can reply STOP at any time.</div>
+<p>Malaysian law gives people a say too. Under section 43 of the <a href="https://www.pdp.gov.my/wp-content/uploads/2026/10/Akta-709-cetakan-semula-2026-BI.pdf" rel="noopener">Personal Data Protection Act 2010</a>, a person can tell a business in writing to stop using their personal data for direct marketing, and the business must be given a reasonable time to do it. WhatsApp also requires businesses to publish a privacy policy: see <a href="/blog/company-website-malaysia/#company-details">what a privacy notice covers</a>.</p>` },
       { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries.</p>
 <p>Already have a website? Ask whoever looks after it to link a button to the address you made above.</p>
 <p>Planning a new one? Our XpertForge Starter, Business and Growth builds include a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026, and the pages linked in the part on broadcast messages on 25 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
 <ul><li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp: how to use click to chat</a> and <a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">international phone number format</a></li>
 <li><a href="https://faq.whatsapp.com/502291734918768" rel="noopener">WhatsApp Business: short links</a> and <a href="https://faq.whatsapp.com/888878128766436" rel="noopener">QR codes</a></li>
 <li><a href="https://faq.whatsapp.com/3307102709559968" rel="noopener">WhatsApp: privacy settings</a> and <a href="https://faq.whatsapp.com/1131753190029163" rel="noopener">usernames on WhatsApp Business</a></li>
