@@ -194,7 +194,7 @@ export const posts: Post[] = [
     title: 'WordPress Web Design in Malaysia: When Does It Suit You?',
     description: 'WordPress web design in Malaysia, explained by a team that builds custom websites. See when WordPress is better, what to ask a designer and how to leave.',
     card: 'We don’t build on WordPress, and it is still the better choice for some businesses. See if yours is one, and what to ask first.',
-    short: 'We don’t build WordPress websites: we write websites in code. WordPress is still the better choice if you want to change pages yourself on a screen, publish often, or have many designers to choose from later. A custom website suits you better if you want fewer parts to keep updated, someone else to make the changes, or a function that no plugin does well.',
+    short: 'We don’t build WordPress websites: we write websites in code. WordPress is still the better choice if you want to change pages yourself on a screen, publish often, or have many designers to choose from later. A custom website suits you better if you want fewer parts to keep updated, do not need to edit pages yourself, or need a function that no plugin does well.',
     sections: [
       { id: 'choose-wordpress', h: 'When is WordPress the better choice?', html: `<p>When you or your staff want to change pages yourselves, often, on a screen. WordPress is free software for building and running a website. You log in, write a page and publish it, without touching code. It says it <a href="https://wordpress.org/about/features/" rel="noopener">powers more than 43% of the web</a>, so it is a normal, proven choice.</p>
 <p>Two words come up in every quote. A <b>theme</b> is the design template the pages use. A <b>plugin</b> is an add-on that gives the website a new function, such as a contact form or a booking calendar.</p>
@@ -207,14 +207,14 @@ export const posts: Post[] = [
 <div class="btip"><b>Example</b>A training centre in Kuala Lumpur adds new course dates every week. Three staff members write the pages. WordPress lets each of them log in and publish without waiting for a developer. That is worth more to them than a site with fewer parts.</div>
 <p>A WordPress website can be fast, secure and private when it is built with care and kept up to date. If a company tells you that WordPress is slow or unsafe by nature, ask them to show you why.</p>` },
       { id: 'choose-custom', h: 'When is a custom website the better choice?', html: `<p>When your pages change rarely, and you would rather hand each change to someone. A custom website is written for you in code, with no theme to buy and no plugins to add. Pick it when most of these are true:</p>
-<ul class="bcheck"><li>Your pages change a few times a month or less, and you would rather send the change to someone.</li>
-<li>Nobody in your business wants to look after updates, plugins and backups.</li>
-<li>You need something unusual, such as a price calculator with your own rules or a customer area that follows your own steps.</li>
-<li>You want control over every part of each page, including how much it has to load.</li></ul>
+<ul class="bcheck"><li>Your pages change once or twice a month or less, and you would rather send the change to someone.</li>
+<li>You want fewer parts that need updates at all. (If you only want someone else to do them, WordPress.com or a WordPress designer can too.)</li>
+<li>You need something unusual, such as a price calculator with your own rules, and no plugin does it well. A developer can write one for WordPress too, so ask for both prices.</li>
+<li>You want only the code your pages need, with no theme and no plugins.</li></ul>
 <div class="btable fit" tabindex="0" role="region" aria-label="WordPress and a custom website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress</th><th scope="col">Custom website, the way we build it</th></tr></thead><tbody>
 <tr><th scope="row">Changing pages</th><td>You edit them yourself, on a screen</td><td>In code. No drag-and-drop screen</td></tr>
 <tr><th scope="row">Adding a function</th><td>Often a plugin, free or paid</td><td>Written for you, and quoted</td></tr>
-<tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
+<tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates. WordPress.com does them for you</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
 <tr><th scope="row">Next person</th><td>Many people know WordPress</td><td>Must be able to work with code</td></tr>
 <tr><th scope="row">Start-up cost</th><td>Free software, plus hosting, domain name, design and any paid theme or plugins</td><td>A build price, then hosting and domain name</td></tr>
 </tbody></table></div>
@@ -231,14 +231,14 @@ export const posts: Post[] = [
 <p>This comes from WordPress.com’s own <a href="https://wordpress.com/support/com-vs-org/" rel="noopener">comparison guide</a>, reviewed on 23 December 2026. It sells one of the two, so read it with that in mind. It also says you can move a site from one to the other.</p>
 <h3>What does WordPress cost?</h3>
 <p>The WordPress.org software costs nothing. You pay for what goes around it: hosting, a domain name, the design work, and any paid theme or plugins. For WordPress.com, see today’s plans on its <a href="https://wordpress.com/pricing/" rel="noopener">pricing page</a>.</p>
-<p>For a shop, WooCommerce is a free plugin, but hosting and any paid extensions cost extra. Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> has the figures, and compares other ways to build a shop.</p>` },
+<p>For a shop, WooCommerce is a free plugin, but hosting and any paid extensions cost extra. Its <a href="https://woocommerce.com/pricing/" rel="noopener">pricing page</a> puts hosting at “$25 – $350/month for most stores”, in US dollars, and says it grows with traffic (checked on 25 December 2026). A small website without a shop may need less, so ask for the renewal price too. Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> has more figures, and compares other ways to build a shop.</p>` },
       { id: 'look-after', h: 'What will you look after yourself?', html: `<p>With WordPress.org, somebody has to do these five jobs. Agree on a name for each one before the website goes live.</p>
 <ul><li><b>Backups</b>, and a test that one can be put back.</li>
 <li><b>Updates</b> to WordPress, the theme and every plugin. Most sites install small and security updates to WordPress by themselves. For a bigger one, WordPress says to <a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">back up first, and check that your theme and plugins work with the new version</a>.</li>
 <li><b>Logins:</b> a strong password for each person, and old accounts removed.</li>
-<li><b>Hosting</b> that keeps up. WordPress recommends <a href="https://wordpress.org/about/requirements/" rel="noopener">PHP 8.3 or greater</a> (the language it runs on), a current database version and HTTPS (a secure connection). Ask your host if your plan has all three.</li>
+<li><b>Hosting</b> that keeps up. WordPress publishes <a href="https://wordpress.org/about/requirements/" rel="noopener">what it recommends</a>: a version of PHP (the language it runs on), a database version and HTTPS (a secure connection). Ask your host if your plan meets all three.</li>
 <li><b>Renewals</b> for the hosting, the domain name and any paid plugins.</li></ul>
-<p>Our maintenance guide explains <a href="/blog/website-maintenance-malaysia/#wordpress">what a WordPress website needs</a> and why. If nobody on your side can take this on, pay your designer or host to do it, or choose a website with fewer parts.</p>` },
+<p>Our maintenance guide explains <a href="/blog/website-maintenance-malaysia/#wordpress">what a WordPress website needs</a> and why. If nobody on your side can take this on, pay your designer or host to do it, use WordPress.com, or choose a website with fewer parts.</p>` },
       { id: 'take-over', h: 'Who can take over your WordPress website later?', html: `<p>Almost any WordPress developer can, if you hold the right things. The licence helps you here: WordPress gives everyone the <a href="https://wordpress.org/about/" rel="noopener">freedom to run, study, change and share the software</a>, so no single company controls it.</p>
 <p>What makes a take-over hard is a missing login, a paid plugin in someone else’s name, or a theme that only its maker understands. Ask for this list on launch day:</p>
 <ul class="bcheck"><li>Your own login with the Administrator role. WordPress <a href="https://wordpress.org/documentation/article/roles-and-capabilities/" rel="noopener">describes it</a> as “somebody who has access to all the administration features within a single site”.</li>
@@ -265,7 +265,7 @@ export const posts: Post[] = [
 <li><b>Check where your domain name and business email live.</b> If the <a href="/blog/register-domain-name-malaysia/">domain name</a> is registered through the old hosting account or in your designer’s name, have it moved into your business’s name first, and keep renewing it. If your mailboxes are on the same hosting as the website, set them up with an email service and copy the old messages across first. When that hosting is closed, the mailboxes go too.</li>
 <li><b>Leave the old website running until the new one is checked.</b> Open the pages, send a test enquiry and compare the photos before you close the old hosting.</li></ol>
 <p>Keep your page addresses the same where you can. If one has to change, a permanent redirect sends visitors and Google to the new page. Google says to keep redirects “for as long as possible, generally at least 1 year” (<a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google Search Central</a>). Our <a href="/blog/website-redesign-malaysia/#google">website redesign guide</a> shows how to protect your Google rankings, step by step.</p>
-<div class="btip"><b>Tip</b>Do the export today, even if you are staying. It takes minutes, and you will have your own copy of every page you have written.</div>` },
+<div class="btip"><b>Tip</b>Do the export today, even if you are staying. It takes minutes, and you will have your own copy of the words on every page you have written.</div>` },
     ],
     faqs: [
       { q: 'Do you build WordPress websites?', a: 'No. We write websites in code, with no WordPress and no plugins. If WordPress suits you better, choose a designer who works with it every day, and use the eight questions in this guide.' },
