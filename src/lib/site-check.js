@@ -12,7 +12,7 @@
 import { cleanTyped, checkAddress, websiteFolder } from './site-address.js';
 import { aiReaders, knownRobots, findings, fixFirst, looks, extras, passes, unchecked, stops, certReasons, tongues, longCodes, langMistakes, heads } from '../data/site-check-words.js';
 
-export const RULES = '2026-12-25.6';
+export const RULES = '2026-12-25.7';
 export const READER = 'SEOXpertSiteCheck/1.0 (+https://seoxpert.my/)';
 const OUR_NAME = 'seoxpertsitecheck';
 
@@ -39,7 +39,7 @@ export function plain(text, max = 160) {
   return (all[max - 1] !== ' ' && space > cut.length * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:|–—-]+$/, '') + '…';
 }
 
-const fill = (sentence, values = {}) => sentence.replace(/\{(\w+)\}/g, (all, key) => (key in values ? String(values[key]) : ''));
+const fill = (sentence, values = {}) => sentence.replace(/\{(\w+)\}/g, (all, key) => (key in values ? String(values[key]) : '')).replace(/([.!?\u3002\uff01\uff1f\u2026]")\.(?=\s|$)/g, '$1'); // a quoted text that ends with a full stop needs no second one
 
 const NAMED = new Map(Object.entries({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', bull: '•', trade: '™', euro: '€', ensp: ' ', emsp: ' ', thinsp: ' ', zwnj: '', zwj: '' }));
 // The accents and signs of western languages, in the order of their numbers from 160 on.
@@ -78,6 +78,8 @@ const DOOR = 30000; // a page that only sends people on is small: a big page wit
 
 const LATER = /\bfunction\s+[\w$]+\s*\(|addEventListener\s*\(\s*["'](?!load|DOMContentLoaded)|\.on(?:click|submit|change|touchstart)?\s*\(|\.on(?:click|submit|change)\s*=|\.click\s*\(/; // a line for later, after a click
 const TO_THE_LOCK = /location\.protocol|["']https?:(?:\/\/)?["']/; // a script that only moves http:// to https://
+// the same, for the page itself: it asks first whether the lock is there. "https://" alone may also be a part of where people are sent
+const ASKS_FOR_LOCK = /location\.protocol\s*[!=]=|[!=]=\s*(?:(?:window|document|self)\.)?location\.protocol|[!=]=\s*["']https?:?(?:\/\/)?["']|["']https?:?(?:\/\/)?["']\s*[!=]=|(?:indexOf|startsWith|includes|match|search|replace)\s*\(\s*["'\/^]{1,3}https?\b|\/\^?https?:?[\\\/]{0,4}\/i?\.test/;
 const LOCKS = /location\.protocol\s*=\s*["']https/;
 
 const PHONES = /screen\.width|innerWidth|iphone|ipod|android/i; // together with FORWARDS in one small script: phones are sent to another address
@@ -223,7 +225,7 @@ export function readPage(html) {
         else {
           const code = inside.slice(0, 5000), goes = FORWARDS.test(code) && !LATER.test(code);
           if (goes && PHONES.test(code)) { page.mobileTwin = true; const m = SENT_TO.exec(code); if (m) page.phonesTo = page.phonesTo || plain(m[1] || m[2], 300); }
-          else if (goes && !TO_THE_LOCK.test(code) && html.length < DOOR) page.forwards = true;
+          else if (goes && !ASKS_FOR_LOCK.test(code) && html.length < DOOR) page.forwards = true;
           if ((FORWARDS.test(code) && TO_THE_LOCK.test(code)) || LOCKS.test(code)) page.toLock = true;
           if (/'isMobileRequest': false/.test(inside)) page.mobileTwin = true; // the page says itself that phones get their own version
         }
@@ -453,7 +455,7 @@ const HOSTED = /\b(easystore|shopify|wix(\.com)?|squarespace|sitegiant|shopline|
 const LOGIN = /\/(log-?in|sign-?in|wp-login\.php|auth|account\/login)(\/|\.\w+)?$/i;
 const NOT_OPEN = /\/password\/?$/i; // where a shop builder sends everybody until the shop is opened
 // Two kinds of "nothing here yet": the owner's own "coming soon" page, and a page from the company that holds the name or the server.
-const SOON = /\b(coming soon|launching soon|opening soon|under construction|site is being (built|updated)|(?<!\b(hari|minggu|bulan|tahun|musim|acara|kelas|program|majlis|jualan) )akan datang|dalam pembinaan|sedang dibina)\b|即将推出|即將推出|建设中|建設中|敬请期待|敬請期待/i;
+const SOON = /\b((?<!\b(branch|branches|outlet|outlets|menu|collection|collections|product|products|arrivals|promotion|promotions|event|events|class|classes) (is |are )?)(coming|launching|opening) soon|under construction|site is being (built|updated)|(?<!\b(hari|minggu|bulan|tahun|musim|acara|kelas|program|majlis|jualan|promosi|produk|tawaran|cawangan|menu|koleksi)( baru| baharu)? )akan datang|dalam pembinaan|sedang dibina)\b|(?<!新品|产品|產品|分店)(即将推出|即將推出)|建设中|建設中|敬请期待|敬請期待/i;
 // A heading that says this and nothing else
 const SOON_HEADING = /^[\s\p{P}\p{S}]*(?:(?:we|we're|our|this|the|new|website|web|site|page|shop|store|is|are|laman|kami)\s+)*(?:(?:coming|launching|opening) soon|under construction|akan datang|dalam pembinaan|sedang dibina|(?:网站|網站|本站)?(?:即将推出|即將推出|建设中|建設中|敬请期待|敬請期待))[\s\p{P}\p{S}]*$/iu;
 const PARKED = /\b(domain (name )?(is )?(for sale|parked|registered)|buy this domain|parked (free|domain)|default web ?page|default (plesk )?page|welcome to nginx|it works!|future home of|account (has been )?suspended|website (is )?expired)\b/i;
@@ -524,10 +526,18 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   async function readFile(origin) {
     const r = await follow(origin + '/robots.txt', { hops: limits.hops, max: limits.robots, // five forwards, also to another website: what stands there counts here (RFC 9309, "Redirects")
       turn(u) {
-        if (!/robots|\.txt$/i.test(u.pathname)) return { why: 'page' }; // it leads to a page: there is no such file, and that page is not opened here
-        return u.pathname === '/robots.txt' && read.has(u.origin) ? { why: 'known', file: read.get(u.origin) } : null;
+        const last = u.pathname.split('/').at(-1);
+        if (u.pathname === '/robots.txt' && read.has(u.origin)) return { why: 'known', file: read.get(u.origin) };
+        if (/robot|\.txt$/i.test(last)) return null;
+        if (!last || /\.html?$|^(404|home|index|error|not-?found)$/i.test(last) || LOGIN.test(u.pathname)) return { why: 'page' }; // it leads to a page: there is no such file, and that page is not opened here
+        return u.origin === origin ? null : { why: 'elsewhere', url: u.href }; // an odd name: on the same website it may still be the file
       } });
     if (r.why === 'known') return r.file;
+    const file = meaning(r), at = r.why ? null : new URL(r.url);
+    if (at && at.origin !== origin && at.pathname === '/robots.txt' && !files.has(at.origin)) { files.set(at.origin, Promise.resolve(file)); read.set(at.origin, file); } // read on the way: not asked for again
+    return file;
+  }
+  function meaning(r) {
     if (r.why === 'page') return { state: 'none', robots: readRobots('') };
     if (r.why) return { state: 'unknown', why: r.why, code: r.code, reason: r.reason, at: r.url };
     if (r.status === 200) { const robots = readRobots(readText(r.bytes, r.headers['content-type'])); return { state: robots.groups.length || robots.sitemaps.length ? 'read' : 'none', robots }; }
@@ -539,8 +549,12 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   async function gate(a) {
     if (!gentle) return null;
     const u = new URL(a.url);
-    const file = await robotsOf(u.origin);
-    if (file.why && !(file.why === 'not_saved' && u.protocol === 'http:') && !['circle', 'cookie', 'private', 'ours', 'social', 'not_address'].includes(file.why)) return { why: file.why, code: file.code, reason: file.reason, url: a.url, at: file.at }; // it didn't answer: no second knock (not_saved: a visit from before http:// was asked for its own)
+    const file = await robotsOf(u.origin), at = file.at ? new URL(file.at).hostname : u.hostname;
+    if (file.why === 'not_saved' && (u.protocol === 'http:' || at !== u.hostname)) return null; // a visit from before this file was asked for
+    if (file.why && !['circle', 'cookie', 'elsewhere', 'private', 'ours', 'social', 'not_address'].includes(file.why)) { // it didn't answer: no second knock. Without any connection the whole address is dead; in all other cases only this file is known not to answer
+      const whole = ((['refused', 'cert', 'dns'].includes(file.why) || file.code === 'EAI_AGAIN') && at === u.hostname) || ['time', 'limit', 'not_saved', 'stopped_here'].includes(file.why);
+      return { why: whole ? file.why : 'robots_silent', only: file.why, code: file.code, reason: file.reason, url: a.url, at: file.at };
+    }
     if (file.state === 'unknown' && file.status) return { why: file.status === 429 ? 'blocked' : 'robots_error', url: a.url }; // an error on robots.txt means "stay out" (RFC 9309)
     if (file.robots && !robotsSay(file.robots, OUR_NAME, u.pathname + u.search).allowed) return { why: 'keeps_out', url: a.url };
     return null;
@@ -559,14 +573,15 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   });
   let home = await openHome(first.url);
   let https = 'ok', certReason = null;
-  if (['refused', 'reset', 'slow', 'cert'].includes(home.why) && home.url === first.url) { // the secure address did not open: the plain one, once
+  const silent = home.why === 'robots_silent' && ['reset', 'slow'].includes(home.only) && (home.at || '').startsWith(new URL(first.url).origin + '/');
+  if ((silent || ['refused', 'reset', 'slow', 'cert'].includes(home.why)) && home.url === first.url) { // the secure address did not open: the plain one, once
     const secure = home;
-    https = secure.why; certReason = secure.reason || null;
+    https = silent ? 'unsure' : secure.why; certReason = secure.reason || null;
     files.clear(); // that one didn't answer: it may be asked for again when http:// leads back to it
     home = await openHome(`http://${host}${path}`);
-    if (['refused', 'reset', 'slow', 'cert', 'time', 'limit'].includes(home.why)) {
-      if (https !== 'cert' && (home.at || home.url || '').startsWith('https:')) return ended('https_dead', 'https_dead', { host: site });
-      home = secure.why === 'slow' && home.why !== 'slow' ? home : secure; // nothing opened: say why the first one didn't, unless the second one says more
+    if (['refused', 'reset', 'slow', 'cert', 'time', 'limit', 'not_saved', 'robots_silent'].includes(home.why)) {
+      if (https !== 'cert' && !['robots_silent', 'not_saved'].includes(home.why) && (home.at || home.url || '').startsWith('https:')) return ended('https_dead', 'https_dead', { host: site });
+      home = ['slow', 'robots_silent'].includes(secure.why) && !['slow', 'time', 'limit', 'not_saved', 'robots_silent'].includes(home.why) ? home : secure; // nothing opened: say why the first one didn't, unless the second one says more
     }
   }
 
@@ -685,7 +700,7 @@ function ended(why, id, values) {
 /** [how serious: 3 blocks Google or visitors, 2 costs clicks or trust, 1 polish; how sure: 1 proven by one read, 0.7 likely, 0.4 a hint].
     The order of this list breaks a tie. `check` says which line it belongs to: one check takes one place, with its worst result. */
 export const OUTCOMES = {
-  no_https: ['secure', 3, 1], https_back: ['secure', 3, 1], cert_bad: ['secure', 3, 1], noindex: ['google_tag', 3, 1], robots_google: ['google_robots', 3, 1], canonical_other: ['main_version', 3, 1], phone_none: ['phone', 3, 1],
+  no_https: ['secure', 3, 1], https_back: ['secure', 3, 1], cert_bad: ['secure', 3, 1], noindex: ['google_tag', 3, 1], robots_google: ['google_robots', 3, 1], google_host: ['google_robots', 3, 1], canonical_other: ['main_version', 3, 1], phone_none: ['phone', 3, 1],
   http_open: ['secure', 2, 1], title_missing: ['title', 2, 1], title_filler: ['title', 2, 1], https_typed: ['secure', 2, 1], no_text: ['words', 2, 1], framed: ['words', 2, 1], html_heavy: ['weight', 2, 1],
   title_name_only: ['title', 2, 0.7], script_forward: ['words', 2, 0.7], thin_text: ['words', 2, 0.7], title_tiny: ['title', 2, 0.7], desc_missing: ['description', 2, 0.7], h1_none: ['heading', 2, 0.7], canonical_broken: ['main_version', 2, 0.7], ai_blocked: ['ai', 2, 0.7], cert_name: ['secure', 2, 0.7],
   title_short: ['title', 1, 1], title_long: ['title', 1, 1], h1_filler: ['heading', 1, 1], canonical_http: ['main_version', 1, 1], desc_short: ['description', 1, 1], desc_long: ['description', 1, 1], canonical_missing: ['main_version', 1, 1], lang_missing: ['language', 1, 1], lang_wrong: ['language', 1, 1],
@@ -706,7 +721,7 @@ const ownName = (host) => bare(host).replace(SUFFIX, '').split('.').at(-1);
 const FILLER_ZH = /^(我们|我們|本公司|公司|的|官方|官网|官網|网站|網站|网页|網頁|首页|首頁|主页|主頁|欢迎|歡迎|光临|光臨|来到|來到|您)+$/;
 const WELCOME = /^(welcome to|selamat datang ke)\s+/;
 // The number a company is registered under, behind its name
-const NUMBER = /\s*\(?\d{5,12}(-[a-z]{1,2})?\)?$/;
+const NUMBER = /[\s([.]+(?:(?:company|co|reg|registration)\.?\s*no\.?\s*:?\s*)?[a-z]{0,3}\d{5,12}(?:-[a-z]{1,3})?[\s)\]]*$/i;
 const COMPANY = /(^|\s)(sdn\.?\s?bhd|bhd|berhad|enterprise|enterprises|plt)$|有限公司$/;
 // Areas people search with. A title that holds one says more than a name.
 const PLACES = /\b(kuala lumpur|kl|selangor|petaling jaya|pj|shah alam|subang|klang|puchong|cheras|ampang|kajang|bangi|rawang|sepang|cyberjaya|putrajaya|penang|pulau pinang|george ?town|butterworth|bukit mertajam|ipoh|perak|taiping|johor|johor bahru|jb|batu pahat|muar|kluang|melaka|malacca|seremban|negeri sembilan|port dickson|kuantan|pahang|cameron highlands|terengganu|kelantan|kota bharu|kedah|alor setar|sungai petani|langkawi|perlis|sabah|kota kinabalu|sandakan|tawau|sarawak|kuching|miri|sibu|bintulu|labuan|batu caves|seri kembangan|damansara|bayan lepas|kulai|skudai|pasir gudang|nilai|kepong|setapak|segamat|kulim|teluk intan|sitiawan|manjung|kemaman|dungun|bentong|genting|banting|semenyih|balakong|bangsar|mont kiara|gombak|iskandar puteri|bukit jalil|sri petaling)\b|吉隆坡|雪兰莪|雪蘭莪|槟城|檳城|怡保|新山|柔佛|马六甲|馬六甲|沙巴|砂拉越|古晋|古晉/;
@@ -715,10 +730,13 @@ const COUNTRY = /\bmalaysia\b|马来西亚|馬來西亞/; // says where, but in 
 /** What does this title hold? kind: `filler` (it could stand on any website), `name` (only the name), `same` (the same few words as the page's own name for
     the website, og:site_name, which may say what it sells) or `says`. It is the name when every word of it is in the web address, or when it ends like a
     company name. `known`: we know that because the words are the same. */
-export function readTitle(title, host, name = '') {
+export function readTitle(whole, host, name = '') {
   const [top, ...dirs] = host.split('/'), address = (dirs.length ? dirs.join('') : bare(top).replace(SUFFIX, '')).toLowerCase().replace(/[^a-z0-9]/g, '');
   const called = (t) => t.toLowerCase().replace(/[!.,:…]+$/, '').trim();
   const given = name && width(name) <= 40 && (name.match(/[\p{L}\p{N}\p{M}]+/gu) || []).length <= 5 ? called(name) : null;
+  let title = whole;
+  for (let i = 0; i < 3; i++) title = title.replace(NUMBER, ''); // the new number, the old one and a stray one
+  if (!COMPANY.test(called(title))) title = whole;
   const small = title.toLowerCase();
   if (PLACES.test(small) || (COUNTRY.test(small) && !COMPANY.test(called(title)))) return { kind: 'says' };
   let parts = 0, known = 0, self = 0, company = false;
@@ -731,7 +749,7 @@ export function readTitle(title, host, name = '') {
     const own = words.filter((w) => !SMALL_WORDS.has(w));
     if (!own.length || (own.join('').length >= 3 && own.every((w) => address.includes(w)))) known++;
     else if (part === given && !COMPANY.test(part)) self++;
-    else company = COMPANY.test(part.replace(NUMBER, '')) && words.length <= 9;
+    else company = COMPANY.test(part) && words.length <= 8;
   }
   if (!parts) return { kind: 'filler' };
   if (known === parts) return { kind: 'name', known: true };
@@ -797,13 +815,14 @@ export function judge(f) {
     const t = page.title || '', little = page.words < 250;
     if (PARKED_PAGE.test(t) || (little && (PARKED_TITLE.test(t) || PARKED_NAME.test(wordsOf))) || (emptyish && PARKED.test(wordsOf))) return stopped('parked', { host, final });
     const only = page.h1.length === 1 ? page.h1[0] : '';
-    const soon = SOON_HEADING.test(only) || (page.images <= 2 && (SOON.test(`${t} ${only}`) || (SOON.test(page.text) && page.links <= 4))); // "New products coming soon" on a page of posters is no closed website
+    const soon = SOON_HEADING.test(only) || (page.images <= 2 && SOON.test(`${wordsOf} ${only}`) && (page.links <= 4 || (page.images === 0 && !page.contact && SOON.test(`${t} ${only}`)))); // "New products coming soon" on a page of posters is no closed website
     if ((little && SOON_TITLE.test(t)) || (emptyish && (soon || (!drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !page.contact && page.scripts === 0)))) return stopped('holding', { host, final });
   }
 
   // 1. Secure address
   if (f.https === 'cert') {
     if (final.startsWith('https:')) put('cert_name', { reason: certReasons[f.certReason || 'other'], advice: bare(home) === bare(host) ? heads.coverBoth : fill(heads.coverToo, { host: site, final }) }); else put('cert_bad', { reason: certReasons[f.certReason || 'other'] });
+  } else if (f.https === 'unsure') { if (final.startsWith('http:')) skipped.add('secure'); // only its robots.txt is known not to answer
   } else if (f.https !== 'ok' && (final.startsWith('http:') || home !== host)) { // on the same address it did open in the end
     put(final.startsWith('http:') ? 'no_https' : 'https_typed', { value: f.https === 'slow' ? 'did not answer our reader within 8 seconds' : 'did not open for our reader' }, f.https === 'refused' ? 1 : 0.7);
   }
@@ -811,7 +830,7 @@ export function judge(f) {
   else if (f.door === 'open') put('http_open');
   else if (f.door === 'unknown') skipped.add('secure');
   if (!f.chain) hint('chain', {}, 'secure');
-  if (bare(home) !== bare(host) || (folder && folder !== typed.toLowerCase())) hint('other_address', { host: site, final });
+  if (bare(home) !== bare(host) || (folder && typed !== '/' && folder !== typed.toLowerCase())) hint('other_address', { host: site, final });
 
   // 2. Is Google allowed in?
   const tag = page.robots.some(hides);
@@ -822,15 +841,16 @@ export function judge(f) {
   else {
     const { pathname, search } = new URL(final), path = pathname + search;
     const google = robotsSay(robots, 'Googlebot', path);
-    if (!google.allowed) put('robots_google', { rule: plain(google.rule, 80), agent: google.own ? 'Google' : 'all robots' });
+    if (!google.allowed) put(folder ? 'google_host' : 'robots_google', { rule: plain(google.rule, 80), agent: google.own ? 'Google' : 'all robots' });
     const shut = aiReaders.names.filter((n) => !robotsSay(robots, n, path).allowed);
-    if (shut.length && !google.allowed) {
+    if (shut.length && folder) hint('ai_host', { value: shut.join(', ') }, 'ai');
+    else if (shut.length && !google.allowed) {
       if (!google.own && !shut.some((n) => robotsSay(robots, n, path).own)) hint('ai_with_google', {}, 'ai'); else hint('ai_too', { value: shut.join(', ') }, 'ai');
     } else if (shut.length) put('ai_blocked', { value: shut.join(', ') });
-    if (!robots.groups.length) fine.google_robots = passes.google_robots_none;
+    if (folder) fine.google_robots = passes.google_robots_host; else if (!robots.groups.length) fine.google_robots = passes.google_robots_none;
     const mine = new Set([...aiReaders.names.map((n) => n.toLowerCase()), 'googlebot', '*', '']);
     const others = [...robots.by.keys()].filter((n) => !mine.has(n) && !robotsSay(robots, n, path).allowed);
-    if (others.length && !shut.length) {
+    if (others.length && !shut.length && !folder) {
       const known = knownRobots.map((n) => n.toLowerCase()).filter((n) => others.includes(n));
       const names = [...known, ...others.filter((n) => !known.includes(n)).slice(0, 3)].slice(0, 3).map((n) => plain(robots.spelled.get(n), 40)).join(', ');
       fine.ai = fill(passes.ai_others, { value: others.length === 1 ? `1 other robot: ${names}` : `${others.length} other robots by name, such as ${names}` });
@@ -845,7 +865,7 @@ export function judge(f) {
   if (canonical && !tooLong) { try { target = new URL(canonical, final); } catch { /* not an address: the same as none */ } }
   const start = /^[^/?#:]+/.exec((canonical || '').slice(0, 300))?.[0].toLowerCase() || ''; // "www.example.com/" without https:// in front is read as a page of that name
   const lookalike = start.includes('.') && !/\.(html?|php|aspx?|jsp)$/.test(start) && ownName(start) === ownName(home); // "example.com.my/" on example.com
-  const slip = !!canonical && !/^(https?:)?\/\//i.test(canonical) && (/^https?(:|\/\/)/i.test(canonical) || /^(undefined|null)$/i.test(canonical) || start.startsWith('www.') || lookalike || [bare(home), bare(host)].includes(bare(start)));
+  const slip = !!canonical && (/^(https?:)?\/\/https?(:|\/)/i.test(canonical) || (!/^(https?:)?\/\//i.test(canonical) && (/^https?(:|\/\/)/i.test(canonical) || /^(undefined|null)$/i.test(canonical) || start.startsWith('www.') || lookalike || [bare(home), bare(host)].includes(bare(start)))));
   const usable = !!target && /^https?:$/.test(target.protocol);
   if (tooLong) skipped.add('main_version');
   else if (canonical && (slip || !usable)) put('canonical_broken', { value: plain(canonical, 120), means: usable ? fill(heads.readAs, { value: plain(target.href, 160) }) : heads.noAddress }, softer);
@@ -856,7 +876,7 @@ export function judge(f) {
       if (sisters(there, home)) hint('canonical_sister', { value }, 'main_version');
       else put('canonical_other', { value }, softer);
     } else if (target.port) put('canonical_broken', { value: plain(canonical, 120), means: heads.oddPort }, softer);
-    else if (folder && websiteFolder(there, target.pathname).toLowerCase() !== folder) { // another owner's folder on the same address
+    else if (folder && typed !== '/' && ![folder, typed.toLowerCase()].includes(websiteFolder(there, target.pathname).toLowerCase())) { // another owner's folder on the same address
       put('canonical_other', { value: plain(target.href, 120) }, softer);
     } else if (target.protocol === 'http:' && final.startsWith('https:')) put('canonical_http', { value: plain(target.href, 120) }, softer);
     else if (its && its !== here) hint('canonical_inner', { value: plain(target.href, 120), main }, 'main_version');

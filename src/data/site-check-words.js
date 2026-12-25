@@ -75,6 +75,12 @@ export const findings = {
     why: 'Google is not allowed to read your home page, so it cannot see what you offer.',
     how: 'Change that line in robots.txt so it only covers parts you really want to keep out, such as an admin area. An empty "Disallow:" line lets Google read everything.',
   },
+  google_host: {
+    title: 'The rules at this address keep Google out',
+    saw: 'The robots.txt file there has the line "{rule}" for {agent}, and that covers your home page.',
+    why: 'Google is not allowed to read your home page, so it cannot see what you offer.',
+    how: 'That file belongs to the company behind the address, not to you. Ask that company whether Google can read your page, or use a web address of your own.',
+  },
   canonical_other: {
     title: 'Your home page names another website as the main version',
     saw: 'The main-version tag (canonical) points to {value}.',
@@ -296,6 +302,7 @@ export const looks = {
   phone_other: 'We saw no phone-screen setting on this version of the page, but its code suggests that there is a separate version for phones. Open your website on a phone and check that it fits and has the lock (https://).',
   phone_sent: 'We saw no phone-screen setting on this version of the page. Its code sends phones to {value}{lock}. Open your website on a phone and check that everything fits.',
   ai_with_google: 'The same line in robots.txt also shuts out AI search tools.',
+  ai_host: 'The rules at this address (robots.txt) shut out AI search tools: {value}. They belong to the company behind the address, so you cannot change them yourself.',
   ai_too: 'Your robots.txt file also shuts out AI search tools: {value}.',
 };
 
@@ -312,6 +319,7 @@ export const passes = {
   secure: 'It opens on a secure address (https)',
   google_tag: 'Nothing on the page hides it from Google',
   google_robots: 'Your robots.txt file lets Google in',
+  google_robots_host: 'The rules at this address (robots.txt) let Google in',
   google_robots_none: 'You have no robots.txt file with rules. That is fine: Google may read everything',
   main_version: 'Your page names its main address: {value}',
   phone: 'The page has the setting that fits it to a phone screen',
@@ -368,6 +376,7 @@ export const stops = {
   blocked: { title: 'Your website turned our reader away', text: "Your website's security blocked our check, so we could not see the page. Real visitors and Google are usually let through. We do not guess, so there is no top 3 to show. " + byHand },
   keeps_out: { title: 'This website asks readers to stay out', text: 'This website asks our checker to stay out, so we stopped.' },
   robots_error: { title: 'We left this website alone', text: 'Its robots.txt file answered with an error. For a reader that nobody asked to come, that means "please stay out for now".' }, // the team command only
+  robots_silent: { title: 'We left this website alone', text: 'Its robots.txt file did not answer. For a reader that nobody asked to come, that means "please stay out for now", so we did not open the home page.' }, // the team command only
   login: { title: 'This page asks for a login', text: 'This page asks for a login, so we cannot see what your visitors see. Please enter your public home page.' },
   holding: { title: 'There is almost nothing here yet', text: 'This is a "coming soon" page or an almost empty one, so there is little to check. If your website should be open by now, switch that page off.' },
   parked: { title: 'There is no website at this address yet', text: 'This page comes from the company that holds the web address, not from a website. If you have a website, have your web address (your domain) connected to it.' },
