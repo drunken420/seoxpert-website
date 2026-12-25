@@ -24,7 +24,7 @@ const ALLOWED = {
     static.wixstatic.com static.parastorage.com cdn.shopify.com static1.squarespace.com easystore.co www.blogger.com googleusercontent.com
     developers.cloudflare.com developers.openai.com support.claude.com developers.facebook.com developer.amazon.com duckduckgo.com developers.google.com docs.perplexity.ai docs.mistral.ai support.apple.com www.bing.com www.sitemaps.org www.w3.org schema.org
     www.rfc-editor.org www.iana.org www.loc.gov
-    sites.google.com wixsite.com one.wixsite.com github.io one.github.io github.com my.canva.site one.my.canva.site wixstudio.com one.wixstudio.com notion.site one.notion.site site-example.com site-example.net old.example.net files.example.net staging.example.com dev2.example.com test.example.com shop.example.com devon.example.com`), // Example names, our own, the public platforms the address filter knows, and official help pages
+    sites.google.com wixsite.com one.wixsite.com github.io one.github.io github.com my.canva.site one.my.canva.site wixstudio.com one.wixstudio.com notion.site one.notion.site site-example.com site-example.net old.example.net files.example.net staging.example.com dev2.example.com test.example.com shop.example.com devon.example.com cakes.example.net bread.example.net`), // Example names, our own, the public platforms the address filter knows, and official help pages
   ips: words(`
     0.0.0.0 0.1.2.3 1.1.1.1 1.2.3.4 1.2.3.256 8.8.8.8 9.255.255.255 10.0.0.0 10.0.0.1 010.0.0.1 10.0.0.5 10.1.2.3 10.255.255.255 11.0.0.1 37.0.0.1 93.184.215.14 100.63.255.255 100.64.0.0 100.64.0.1 100.64.1.1
     100.127.255.255 100.128.0.1 126.255.255.255 127.0.0.0 127.0.0.1 0177.0.0.1 127.255.255.254 128.0.0.1 169.253.0.1 169.254.0.0 169.254.0.1 169.254.169.254 172.15.255.255 172.16.0.0 172.16.0.1 172.16.5.5
@@ -55,7 +55,8 @@ const ALLOWED = {
     flowers studio december check email launching car classes holiday online bina aktiviti then default few maintenance built updated friday days updating price outlet dogs needs ask
     weekly make congratulations upload server windows briefly thank harap private switched akaun digantung bandwidth limit exceeded baucar very too bootstrap template goes here company name vite react slide banner lorem
     software running but added yet turn office hours names become free courtesy net today ini untuk dijual harga quite cool public html folder delete file there address nginx hello usual down three working come weeks see made
-    unavailable scheduled minute maaf sedang dinaik taraf currently machines telah owner renew tamat tempoh bantu anda`),
+    unavailable scheduled minute maaf sedang dinaik taraf currently machines telah owner renew tamat tempoh bantu anda
+    has build somebody told any other until ready shops premium may`),
 };
 
 /** Everything in this text that is not on the list. `strict`: a file with Example pages, where single names and the words of the pages count as well. */

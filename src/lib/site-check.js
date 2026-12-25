@@ -12,7 +12,7 @@
 import { cleanTyped, checkAddress, websiteFolder } from './site-address.js';
 import { aiReaders, knownRobots, findings, fixFirst, looks, extras, passes, unchecked, stops, certReasons, tongues, longCodes, langMistakes, heads } from '../data/site-check-words.js';
 
-export const RULES = '2026-12-25.10';
+export const RULES = '2026-12-25.11';
 export const READER = 'SEOXpertSiteCheck/1.0 (+https://seoxpert.my/)';
 const OUR_NAME = 'seoxpertsitecheck';
 
@@ -479,15 +479,19 @@ const SOON_WORDS = '(?:(?:coming|launching|opening) (?:very )?soon|under constru
 const SOON_HEADING = new RegExp(`^(?!.*\\bnew (?:shop|store)\\b)[\\s\\p{P}\\p{S}]*(?:(?:we|we['’]re|our|this|the|new|website|web|site|page|shop|store|is|are|will|be|currently|now|still|sorry|maaf|laman|ini|kami|baru|baharu|masih|kini)[\\s,:]+)*(?:我们的?|我們的?|全新|新)*(?:网站|網站|本站|官网|官網)?${SOON_WORDS}(?:[\\s\\p{P}\\p{S}]*(?:${SOON_WORDS}|stay tuned|check back (?:soon|later)))*[\\s\\p{P}\\p{S}]*$`, 'iu');
 // a sentence that says it about the website itself, not about what stands on it
 const OF_ITSELF = new RegExp(`(?<!\\b(?:on|at|in|via|visit|your|any|a|every|di|pada|dalam|melalui|lawati|construction|building)\\s+(?:(?:our|the|this|new)\\s+){0,3})\\b(?:web ?site|(?:our|this|the|new) (?:site|page)|laman(?: web| sesawang)?)(?:\\s+(?:is|will|be|being|has|currently|now|still|also|ini|kami|baru|baharu|masih|kini))*\\s+(?:${SOON_WORDS}|(?<=\\bbeing )(?:built|updated|redesigned)\\b)(?!\\s*\\?)|\\b(?:coming|launching) soon\\W{1,4}(?:our |the )?(?:brand )?(?:new )?web ?site\\b|\\b(?:building|working on|redesigning|preparing) our (?:brand )?(?:new )?(?:web ?site|site)\\b|\\bstore is in the works\\b|(?:网站|網站|本站|官网|官網|网店|網店)(?:目前|现在|現在|还在|還在|仍在|全新|[，,\\s])*${SOON_WORDS}(?=[\\s\\p{P}]|$)`, 'iu');
-// The words of a parking or start page. They count when a heading, a title or a sentence begins with them, never in the middle of one and never in a question: a web designer writes about parked domains too
-const ALONE = '[\\s\\p{P}\\p{S}]*$', A_NAME = '[\\w-]{1,63}(?:\\.[\\w-]{1,63}){1,4}', TAKEN = '(?:is|has been) (?:now |currently )?(?:for sale|parked|registered)\\b';
-const PARKED = new RegExp('^[\\s\\p{P}\\p{S}]*(?:(?:sorry|notice|congratulations|welcome)[\\s\\p{P}]+)?(?:' + [
-  `(?:(?:this |the )?domain(?: name)? )?${A_NAME} ${TAKEN}`, `this domain(?: name)? ${TAKEN}`, `(?:the )?domain(?: name)? (?:is |has been )?(?:for sale|parked)${ALONE}`, 'buy this domain\\b', `parked (?:free\\b|domain(?: name)?${ALONE})`,
-  '(?:this is )?(?:[\\w.\'’]{1,20} ){0,3}default (?:web ?|plesk |server )?page\\b', 'to nginx\\b', '(?:the )?future home of (?:\\S{1,60}\\.\\w{2,}|something)\\b', '(?:please )?upload your (?:web ?site|files)(?: files)? (?:in)?to (?:the )?public_html\\b',
+// The words of a hosting company's start page. They count when a heading, a title or a sentence begins with them, never in the middle of one and never in a question
+const ALONE = '[\\s\\p{P}\\p{S}]*$', A_NAME = '[\\w-]{1,63}(?:\\.[\\w-]{1,63}){0,3}\\.[a-z]{2,24}', FIRST = '^[\\s\\p{P}\\p{S}]*(?:(?:sorry|notice|congratulations|welcome)[\\s\\p{P}]+)?';
+const PARKED = new RegExp(FIRST + '(?:' + [
+  '(?:this is )?(?:[\\w.\'’]{1,20} ){0,3}default (?:web ?|plesk |server )?page\\b', 'to nginx\\b', '(?:the )?future home of (?:\\S{1,60}\\.\\w{2,}|something)\\b', '(?:please )?upload your (?:web ?site|files)(?: files)? (?:in)?to (?:the )?public_html\\b'].join('|') + ')', 'iu');
+// A domain that is for sale, parked or only registered. Web designers, hosting shops and people who sell domains write this too, so it also has to be about the address of the page itself: see `sale`
+const STATE = '(?:is|may be|has been) (?:now |currently )?(?:for sale|parked|available for purchase)\\b', DOMAIN = '(?:premium )?domain(?: name)?';
+const SALE = new RegExp(FIRST + '(?:' + [
+  `(?:(?:this |the )?${DOMAIN} )?(?<name>${A_NAME}) ${STATE}`, `th(?:is|e) (?:${DOMAIN}|web ?page|web ?site) ${STATE}(?:[\\s:–-]+(?<other>${A_NAME})(?![\\w-]))?`, `(?:the )?${DOMAIN} (?:for sale|parked)${ALONE}`,
+  `(?<only>this ${DOMAIN}(?: ${A_NAME})? (?:is|has been) (?:now |currently )?registered\\b|${DOMAIN} registered(?=${ALONE}))`, `buy this ${DOMAIN}(?: now| today)?${ALONE}`, `parked (?:free\\b|domain(?: name)?${ALONE})`,
   `domain (?:ini )?(?:untuk )?dijual${ALONE}`, `[此该該本]?(?:域名|網域|网域)(?:正在)?(?:出售|待售)${ALONE}`].join('|') + ')', 'iu');
 const SUSPENDED = /^[^\p{L}\p{N}?？]*(?:(?:sorry|notice|error|attention)[^\p{L}\p{N}?？]+)?(?:(?:this|your|the|hosting|web|website|site|domain|user|customer|cpanel) )*(?:(?:account|web ?site|site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been|currently|temporarily) )*suspended|(?:account|web ?site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been) )*expired|account (?:(?:has|is|was|been|currently|temporarily) )*(?:disabled|deactivated)|bandwidth limit exceeded|(?:akaun|laman web|laman|domain)(?: (?:web|hosting|ini|anda|telah|sudah|kini))* (?:digantung(?: buat sementara(?: waktu)?)?|tamat tempoh)|(?:您的|你的|[该該此本])?(?:网站|網站|账户|帳戶|账号|帳號|域名|網域|网域|主机|主機)(?:目前|现|現)?(?:已经|已經|已|被)+(?:暂停|暫停|停用|过期|過期|到期)(?:服务|服務|使用|访问|訪問)?)[^\p{L}\p{N}?？]*$/iu; // the hosting company switched it off: a title, heading or block that says this and nothing else
 const OF_THIS = /^[\s\p{P}\p{S}]*(?:(?:sorry|maaf|抱歉)[\s\p{P}]+)?(?:this |(?:akaun|laman web|laman|domain)(?: web)? ini |[该該此本])/iu; // a sentence that means the page it stands on
-const PARKED_AT = /\/cgi-sys\/defaultwebpage\.cgi$/i, SERVER_PAGE = /^\s*it works!?\s*$/i, SERVER_WORDS = /\b(apache|nginx|web ?server|default (web ?)?page)\b/i, JUST_A_NAME = /^\s*[\w-]+(?:\.[\w-]+)+\s*$/;
+const PARKED_AT = /\/cgi-sys\/defaultwebpage\.cgi$/i, SERVER_PAGE = /^\s*it works!?\s*$/i, SERVER_WORDS = /\b(apache|nginx|web ?server|default (web ?)?page)\b/i, NAMES = new RegExp(`(?<![\\w.@-])${A_NAME}(?![\\w@-])`, 'gi');
 // Opening hours, or words that say it: the business is open, whatever its website is
 const TRADES = /\b\d{1,2}(?:[.:]\d\d)? ?(?:am|pm|pagi|petang)? ?(?:to|-|–|until|till|hingga|sampai) ?\d{1,2}(?:[.:]\d\d)? ?(?:am|pm|pagi|tengah|petang|malam)\b|\bopen (?:as usual|daily|every ?day|24)\b|\bbuka (?:seperti biasa|setiap hari)\b|照常(?:营业|營業)|(?:营业|營業)(?:时间|時間)|每[天日](?:营业|營業)/i;
 const THE_SITE = /\b(?:web ?site|site|page|store|laman)\b|网站|網站|官网|官網|本站/i;
@@ -501,7 +505,6 @@ const SUSPENDED_AT = /\/suspended(?:[-_.]?page)?(?:\.\w+)?\/?$/i;
 const PARKED_PAGE = /^(parking page|(this )?(domain|page|site|website)( name)? (is )?(parked|for sale)|parked (page|domain|site)( name)?|default web ?site page|iis windows( server)?|此?域名(正在)?出售)[\s\p{P}\p{S}]*$/iu;
 const PARKED_TITLE = /^index of \//i;
 const SOON_TITLE = /^(our |this )?(new )?(website |site |page )?(is )?(coming soon|under construction)(?=\s*(?:$|[-–—|•·.!]))/i;
-const PARKED_NAME = /\b(this|the) domain (name )?(\S+ )?(is|may be) (for sale|parked|available for purchase)\b|\bis this your domain\?|\bbuy this domain\b/i;
 const WALL_TITLE = /^(just a moment|one moment, please|attention required|checking your browser|access denied|bot verification|security check|please wait|robot challenge|ddos-guard)\b/i;
 const WALL = /\b(verify(ing)? (that )?you are (a )?human|checking your browser before|request (has been|was) blocked|you have been blocked|enable javascript and cookies to continue|sucuri website firewall|request unsuccessful\. incapsula|your access to this (site|service) has been (limited|blocked))\b/i;
 
@@ -858,14 +861,17 @@ export function judge(f) {
   const soft = drawn || forwards || framed ? 0.4 : 1; // title, description, heading, pictures, contact
   const softer = forwards || framed ? 0.4 : 1; // and on a page that is only a door, everything else about it as well
   const softText = emptyish && page.scripts > 0 ? 0.4 : soft; // a script may add the heading and the ways to reach you as well as the words
-  const wordsOf = `${page.title || ''} ${page.text}`;
   if (!cut) {
     // Only on strong proof: a whole title, heading or line that says it, on a page with hardly anything else. Few words alone are no proof: that page gets the normal report
-    const t = page.title || '', only = page.h1.length === 1 ? page.h1[0] : '', parts = t.split(/\s[-–—]\s|[|•·»«]/), blocks = page.text.split(/\s{2,}/), lines = blocks.flatMap((x) => x.split(/(?<=[.!?。！？|])\s*/)).filter((x) => x.length < 300), sentences = emptyish ? blocks.flatMap((x) => x.split(/(?<=[.!?|])\s+|(?<=[。！？])/)).filter((x) => x.length < 300) : [];
+    const t = page.title || '', only = page.h1.length === 1 ? page.h1[0] : '', parts = t.split(/\s[-–—]\s|[|•·»«]/), blocks = page.text.split(/\s{2,}/), lines = blocks.flatMap((x) => x.split(/(?<=[.!?。！？|])\s*/)).filter((x) => x.length < 300), sentences = page.words < 250 ? blocks.flatMap((x) => x.split(/(?<=[.!?|])\s+|(?<=[。！？])/)).filter((x) => x.length < 300) : [];
     const little = page.words < 250, hardly = page.words < 20, small = page.images <= 2 && page.links <= 4, reached = !!(page.contact || page.reach);
     const open = reached && (page.images > 2 || page.links > 4), quiet = hardly || (emptyish && !reached); // who has something to say and a way to be reached is open, whatever one line says
     const path = new URL(final).pathname, asks = (x) => /[?？]\s*$/.test(x), itself = (x) => !asks(x) && OF_ITSELF.test(x), says = (x) => !asks(x) && SOON_HEADING.test(x), saysLine = (x) => says(x) && !ONLY_WAIT.test(x);
-    if (PARKED_AT.test(path) || (PARKED_PAGE.test(t) && !(reached && !hardly)) || (little && (PARKED_TITLE.test(t) || (PARKED_NAME.test(wordsOf) && (!reached || JUST_A_NAME.test(t))))) || (emptyish && !reached && ([...parts, only, ...sentences].some((x) => !asks(x) && PARKED.test(x)) || (SERVER_PAGE.test(only) && page.images === 0 && (page.words < 6 || SERVER_WORDS.test(page.text)))))) return stopped('parked', { host, final });
+    // For sale or parked: the page names its own address in that sentence, or in its title or heading, or its title says nothing else. Who shows several other names sells them
+    const own = [host, new URL(final).hostname].map((x) => bare(x.toLowerCase())), names = (x) => (x.match(NAMES) || []).map((n) => bare(n.toLowerCase())), mine = (x) => names(x).some((n) => own.includes(n));
+    const about = !t || mine(t) || mine(only) || (parts.length === 1 && SALE.test(t)), seller = little && new Set(names(page.text).filter((n) => !own.includes(n))).size > 1;
+    const sale = (x) => { const g = !asks(x) && SALE.exec(x)?.groups, named = g && (g.name || g.other); return !!g && (named ? mine(named) : about) && !(g.only && !(emptyish && !reached)) && (!reached || !!g.name || x === only); };
+    if (PARKED_AT.test(path) || (PARKED_PAGE.test(t) && !(reached && !hardly)) || (little && (PARKED_TITLE.test(t) || (!seller && [...parts, only, ...sentences].some(sale)))) || (emptyish && !reached && ([...parts, only, ...sentences].some((x) => !asks(x) && PARKED.test(x)) || (SERVER_PAGE.test(only) && page.images === 0 && (page.words < 6 || SERVER_WORDS.test(page.text)))))) return stopped('parked', { host, final });
     if ((little && (SUSPENDED_AT.test(path) || (!open && SUSPENDED.test(t)))) || (quiet && !reached && small && ([...parts, only, ...blocks].some((x) => SUSPENDED.test(x)) || sentences.some((x) => OF_THIS.test(x) && SUSPENDED.test(x))))) return stopped('suspended', { host, final });
     const named = /^(.{2,80}?)\s+(?:is |are |will be )?(?:coming|launching|opening) soon\W*$/i.exec(only)?.[1].trim().toLowerCase(); // "Example Bakery is coming soon"
     const itsName = !!named && [...parts, page.name || ''].some((x) => x.trim().toLowerCase() === named);
