@@ -68,13 +68,15 @@ export function ready(env, url) {
   const key = keyOf(env);
   if (!key || env.PAYMENTS === 'off') return false;
   const live = /(^|\.)seoxpert\.my$/.test(new URL(url).hostname);
-  return !live || key.startsWith('sk_live_') || key.startsWith('rk_live_');
+  const liveKey = kindOf(key) === 'live';
+  return live === liveKey;
 }
 
 /** The key as pasted into Cloudflare, without stray spaces or line breaks around it. */
 const keyOf = (env) => String(env.STRIPE_SECRET_KEY || '').trim();
 /** Which kind of key is set (never the key itself), so a wrong paste is easy to spot: live, test, publishable, other or none. */
 const kindOf = (k) => (!k ? 'none' : /^[sr]k_live_/.test(k) ? 'live' : /^[sr]k_test_/.test(k) ? 'test' : /^pk_/.test(k) ? 'publishable' : 'other');
+export { kindOf };
 
 /** The pay buttons ask this once per visit (pay.js) and show themselves only when it says on. */
 export function onRequestGet({ request, env }) {
