@@ -2,7 +2,7 @@ import { site, phoneLink, whatsappLink } from '../config';
 import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
-const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short}.`;
+const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short.replace(/\.$/, '')}.`;
 // The conditions on the prices travel with them (2026-11-19 review: AI tools quote this file on its own).
 const list = (ts: any[], f: (t: any, cur?: 'RM' | 'USD') => string) => ts.map((t) => `${t.name} ${f(t)} (${f(t, 'USD')})`).join(', ');
 const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (rankFull in packages.ts)

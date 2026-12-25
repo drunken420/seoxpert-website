@@ -513,7 +513,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 }
 
 // The XpertInsight pass says what it includes and leaves out (2026-12-25): once in every pass box, once in the AI ranking file and once in
-// the chat facts. Nowhere else, so /terms/ and /refunds/ keep their own words, and never in functions/ (Stripe texts and order emails).
+// the chat facts. Nowhere else: /terms/, /refunds/, the Stripe texts and the order emails keep their own words (trial.short and trial.rows).
 {
   const { trial, passLimits } = await import('../src/data/packages.ts');
   const { priceFacts } = await import('../src/lib/chat-ai.js');
@@ -528,6 +528,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (!boxes) fail('TrialBox.astro', 'no page shows the XpertInsight pass box');
   for (const [where, text] of [['llms.txt', fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8')], ['chat-ai.js', priceFacts()]]) if (times(text, passLimits) !== 1) fail(where, 'must say once what the XpertInsight pass includes');
   for (const f of fs.readdirSync('functions', { recursive: true })) if (/\.js$/.test(f) && fs.readFileSync(path.join('functions', f), 'utf8').includes('passLimits')) fail('functions/' + f, 'payment texts and order emails must not use passLimits');
+  if (/keyword|site check|refresh|watermark|AI answers|backlink|competitor/i.test([trial.short, ...trial.rows].join(' '))) fail('packages.ts', 'keep what the pass includes in passLimits: trial.short and trial.rows also go to the legal pages, the payment page and the order email');
 }
 
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
