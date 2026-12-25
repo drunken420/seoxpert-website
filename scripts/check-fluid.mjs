@@ -811,8 +811,8 @@ try {
     const { currentIndex, entries } = await send('Page.getNavigationHistory');
     await send('Page.navigateToHistoryEntry', { entryId: entries[currentIndex + by].id });
   };
-  const until = async (expression, what) => {
-    for (let i = 0; i < 100; i++) {
+  const until = async (expression, what, tries = 100) => {
+    for (let i = 0; i < tries; i++) {
       if (await evaluate(expression).catch(() => false)) return;
       await new Promise((done) => setTimeout(done, 50));
     }
@@ -1119,7 +1119,8 @@ try {
   // tested alone: the tab is shown again, the browser brings the page back, or only the timer fires. Each bad example takes one of them away.
   if (launchBuild) {
     const readBoth = async (after) => [...await evaluate(offerWords(after, 'RM')), ...await evaluate(offerWords(after, 'USD'))];
-    const waitFor = (moment) => until('Date.now() > ' + (moment + 200), 'the end of the offer');
+    // The offer ends about 5 seconds after the page opens. 100 looks take 6 seconds on Windows but only 5 on Linux, so this wait gets more of them.
+    const waitFor = (moment) => until('Date.now() > ' + (moment + 200), 'the end of the offer', 300);
     const tab = (state) => evaluate(`(() => { for (const [name, value] of [['visibilityState', '${state}'], ['hidden', ${state === 'hidden'}]]) Object.defineProperty(document, name, { configurable: true, get: () => value });
       document.dispatchEvent(new Event('visibilitychange')); })()`);
     // These two move the clock while nothing else happens, so the old words must still be there until the page is shown again.
