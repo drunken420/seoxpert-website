@@ -109,6 +109,8 @@
 
 /* Row names in a table are headers too (screen readers read them with each cell); they look like the first column */
 .btable tbody th{font:inherit;font-weight:600;color:var(--ink);background:none;white-space:nowrap}
+/* A table whose first column holds whole phrases: let them wrap from 641px up, so the other columns keep their room (law firm and online shop guides, 2026-12-25). */
+@media (min-width:641px){.btable.wrap tbody th{white-space:normal;width:30%}}
 .btable tr:last-child th{border-bottom:0}
 
 /* Wide tables (2026-11-19): the 8-column competitor template keeps readable columns and scrolls sideways on every screen, with the
