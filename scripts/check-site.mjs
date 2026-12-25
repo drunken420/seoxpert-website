@@ -442,6 +442,39 @@ for (const p of pages) {
   if (!terms.includes(termsLine)) fail('/terms/', 'the revision rounds line must stay as it was: ' + termsLine);
   if (/with the landing page/i.test(terms)) fail('/terms/', 'must not take the new rounds text (buyer.rounds): it keeps its own, buyer.roundsTerms');
 }
+// 2026-12-25 (landing page design, Suhen: "Only the account"): we set up the client's Google Ads ACCOUNT. The client makes the
+// campaign and pays Google. So the page, its structured data and its line in llms.txt never say we make, run or manage a campaign
+// or the ads, and no page carries Google Ads code (text only: we add no ads code to our own site).
+{
+  const doer = String.raw`\b(?:we|our team|seoxpert)\b[^.?!]{0,80}?\b`;
+  const campaignClaims = [
+    new RegExp(doer + String.raw`(?:make|makes|create|creates|build|builds|run|runs|manage|manages|launch|launches|set up|sets up|setting up|start|starts|write|writes|plan|plans|optimi[sz]e|optimi[sz]es)\b[^.?!]{0,40}?\b(?:campaigns?|your ads|the ads)\b`, 'i'),
+    /\bcampaign (?:set-?up|management|creation|optimi[sz]ation)\b|\bads? management\b/i,
+    /\b(?:campaign|ads) (?:is|are) (?:included|made for you|run for you|managed for you)\b/i,
+    /\b(?:includes?|including|comes with)\b[^.?!]{0,40}?\b(?:a |an |your |the )?(?:ad |ads |google ads )?campaign\b/i,
+  ];
+  const mustCatch = ['We set up your Google Ads campaign.', 'We create and run the campaign for you.', 'Our team manages your ads every month.', 'Campaign setup is part of the price.', 'It includes 1 page and a Google Ads campaign.', 'SEOXpert will launch the campaign on day one.'];
+  for (const bad of mustCatch) if (!campaignClaims.some((r) => r.test(bad))) fail('check-site.mjs', 'the campaign check no longer catches: ' + bad);
+  const mustPass = ['We set up your Google Ads account. You make the campaign, and you pay Google for the ads.', 'Your page goes live, and we finish setting up your Google Ads account, so it counts presses on your WhatsApp button or sent forms. You make the campaign in it when you are ready.', 'The account only, not a campaign', 'What does "Google Ads setup" cover?'];
+  for (const good of mustPass) if (campaignClaims.some((r) => r.test(good))) fail('check-site.mjs', 'the campaign check wrongly fails our own approved words: ' + good);
+  const lp = '/landing-page-design/';
+  const html = fs.readFileSync(path.join(dist, lp, 'index.html'), 'utf8');
+  const said = decodeHTML(html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const llms = (fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8').match(/^- \[Landing page design\].*$/m) || [''])[0];
+  if (!llms) fail('/llms.txt', 'the Landing page design line is missing');
+  for (const [where, text] of [[lp, said], ['/llms.txt', llms]]) for (const r of campaignClaims) {
+    const hit = text.match(r);
+    if (hit) fail(where, 'must never say we make, run or manage a campaign or the ads (we set up the account only): "' + hit[0].slice(0, 120) + '"');
+  }
+  for (const need of ['You make the campaign', 'pay Google for the ads', 'it counts the press, not whether the message was sent', 'https://support.google.com/google-ads/answer/6366720?hl=en']) {
+    if (!(need.startsWith('https') ? html : said).includes(need)) fail(lp, 'must keep: ' + need);
+  }
+  if (!html.includes('href="/packages/?plan=build:landing#plan"')) fail(lp, 'the order button must lead to the existing order step, /packages/?plan=build:landing#plan');
+  if (/checkout\.stripe\.com|\/api\/checkout|js\/pay\.js/.test(html)) fail(lp, 'must not start a checkout: it only links to the order step on /packages/');
+  for (const file of pages) {
+    if (/googleadservices\.com|googlesyndication\.com|googleads\.g\.doubleclick\.net|['"]AW-\d/.test(fs.readFileSync(file, 'utf8'))) fail(path.relative(dist, file), 'Google Ads code found: we add no ads code to our own site');
+  }
+}
 // 2026-12-23: the WhatsApp link maker needs its own script, and no other page should download it.
 for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');

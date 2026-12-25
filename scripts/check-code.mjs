@@ -879,3 +879,12 @@ test('landing page order email keeps its list of three lines', () => {
   const items = [...mail.html.matchAll(/Landing page setup and Google Ads setup/g)];
   assert.equal(items.length, 1);
 });
+
+test('landing page order email says who sets up the account and who makes the campaign', () => {
+  const mail = orderMail({ customer_email: 'buyer@example.com', metadata: { kind: 'build', item: 'landing' }, currency: 'myr', amount_subtotal: 59900, amount_total: 59900 }, new Date('2026-12-25T04:00:00Z'));
+  for (const body of [mail.text, mail.html]) {
+    assert.ok(body.includes('We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes. You make the ad campaign and pay Google for the ads.'));
+    assert.doesNotMatch(body, /set up Google Ads and provide/);
+    assert.ok(body.includes('We email you within one working day to agree the setup and launch date.'));
+  }
+});
