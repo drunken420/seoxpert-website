@@ -43,7 +43,7 @@ const includes = `1 page with the words written for you, one way for customers t
 // What is not in the price. Hosting is in it for the launch offer's months only, and not at all after the offer (fresh review, 2026-12-25).
 const alsoSeparate = on ? `the domain name and hosting after the first ${hostMonths} months` : 'the domain name and hosting';
 // "Not refunded" stands above the first order button and in the order card (check-fluid.mjs checks both).
-const payNote = 'You pay in full when you order. It is not refunded.';
+const payNote = 'You pay in full when you order. <span>It is not refunded.</span>';
 // The order step (/packages/) starts with XpertRank Basic chosen next to the landing page. Once it no longer does, make this line '' and it is gone everywhere.
 const nextNote = `The next page also suggests ${basic.name} (${px(basic)} a month), our monthly SEO plan. It is optional: choose "No SEO plan" if you only want the page.`;
 const offerLd = offersLd(build).find((o) => o.name === landing.name);
@@ -133,7 +133,7 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
       <div class="la-buy">
         <p class="la-buy-p"><span class="la-price" set:html={P} /> <span class="la-once">paid once</span></p>
         {on && <p class="la-card-n">Launch price until {offer.endsText}</p>}
-        <p class="la-full">{payNote}</p>
+        <p class="la-full" set:html={payNote} />
       </div>
       <ul class="la-acts">
         <li><a class="btn" href={order}>Order the landing page</a></li>
@@ -193,7 +193,7 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
         <p class="la-card-k"><span class="la-tag">XpertForge</span> <span class="la-card-t">Landing page</span></p>
         <p class="la-card-p"><span class="la-price" set:html={P} /> <span class="la-once">paid once</span></p>
         {on && <p class="la-card-n">Launch price until {offer.endsText}</p>}
-        <p class="la-full">{payNote}</p>
+        <p class="la-full" set:html={payNote} />
         <ul class="la-ticks">{landing.rows.map((r) => <li>{plain(r)}</li>)}</ul>
         <div class="la-card-b">
           <a class="btn" href={order}>Order the landing page</a>
@@ -216,7 +216,7 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
 
       <section class="la-sec" id="cost">
         <h2>How much does landing page design cost?</h2>
-        <p class="la-lead"><b><span class="la-bigp" set:html={P} />, paid once.</b> Landing page design and development are covered by that one price, and we charge no monthly fee for the page. {on ? `Hosting is free for the first ${hostMonths} months. Below the table you can read what happens after that.` : 'Hosting is separate: see the table.'}{on && <Fragment set:html={` This is a launch price until ${offer.endsText}. From 1 February 2027 it is ${px(landing, 'new')}.`} />}</p>
+        <p class="la-lead"><b><span class="la-bigp" set:html={P} />, paid once.</b> Landing page design and development are covered by that one price.{on && <Fragment set:html={` It is a launch price until ${offer.endsText}. From 1 February 2027 it is ${px(landing, 'new')}.`} />} We charge no monthly fee for the page. {on ? `Hosting is free for the first ${hostMonths} months. Below the table you can read what happens after that.` : 'Hosting is separate: see the table.'}</p>
         <p>You pay in full before we start, and website builds are not refunded. If you are unsure about anything, ask us before you order. Our <a href="/refunds/">refund policy</a> has the details. This is what the <Fragment set:html={P} /> pays for, and what it does not:</p>
         <table class="la-tbl la-tcost">
           <thead><tr><th scope="col">Cost</th><th scope="col">In the <Fragment set:html={P} />?</th><th scope="col">What to know</th></tr></thead>
@@ -275,12 +275,12 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
         <p>A lower price can be fair, and so can a higher one. Put both quotes beside the same list and ask about every blank.</p>
         <details class="la-fold">
           <summary><h3>Six questions to ask about every quote</h3><i aria-hidden="true"></i></summary>
-        <table class="la-tbl la-task">
-          <thead><tr><th scope="col">Ask this</th><th scope="col">Why it matters</th></tr></thead>
-          <tbody>
-            {asks.map((a) => <tr><td>{a[0]}</td><td>{a[1]}</td></tr>)}
-          </tbody>
-        </table>
+          <table class="la-tbl la-task">
+            <thead><tr><th scope="col">Ask this</th><th scope="col">Why it matters</th></tr></thead>
+            <tbody>
+              {asks.map((a) => <tr><td>{a[0]}</td><td>{a[1]}</td></tr>)}
+            </tbody>
+          </table>
         </details>
       </section>
 
@@ -300,7 +300,7 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
       <section class="la-sec" id="questions">
         <h2>Landing page design questions, answered</h2>
         <div class="la-faq">
-          {pf.items.map((f, i) => <details open={i === 0}><summary><h3>{f.q}</h3><i aria-hidden="true"></i></summary><p set:html={f.html} /></details>)}
+          {pf.items.map((f) => <details><summary><h3>{f.q}</h3><i aria-hidden="true"></i></summary><p set:html={f.html} /></details>)}
         </div>
       </section>
 

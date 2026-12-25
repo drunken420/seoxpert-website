@@ -27,7 +27,7 @@
   var fab = d.querySelector('.chatfab'), wide = window.matchMedia ? matchMedia('(min-width: 1000px)') : null;
   if (card && fab) {
     var dodge = function () {
-      if (getComputedStyle(card).position !== 'sticky') { fab.classList.remove('la-away'); return; }
+      if (wide && !wide.matches) { fab.classList.remove('la-away'); return; }
       var c = card.getBoundingClientRect(), f = fab.getBoundingClientRect();
       var hit = f.width > 0 && c.left < f.right + 8 && c.right > f.left - 8 && c.top < f.bottom + 8 && c.bottom > f.top - 8;
       fab.classList.toggle('la-away', hit && fab.getAttribute('aria-expanded') !== 'true');
