@@ -611,7 +611,7 @@ try {
     const rest = card.getBoundingClientRect();
     if (touch() || rest.bottom > innerHeight) problems.add('The order card must rest inside the window and clear of the chat button');
     if (!rest.height || rest.top < 0) problems.add('The order card must follow the reader');
-    if (chat.classList.contains('la-away') || getComputedStyle(chat).opacity !== '1') problems.add('The chat button must come back once the card rests');
+    if (!touch() && (chat.classList.contains('la-away') || getComputedStyle(chat).opacity !== '1')) problems.add('The chat button must come back once the card rests');
     return [...problems];
   })()`;
   for (const [width, height] of [[360, 740], [1280, 900], [1366, 650]]) { await sized(width, height); await check(lp + '?fluid=terms', width, termsFirst()); }
