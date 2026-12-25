@@ -790,7 +790,7 @@ try {
 
   // Narrow phones and enlarged text (GPT review round 1, 2026-12-25): every button holds its own words, the slim bar's button stays inside the bar, the
   // header stays inside the screen, and at normal text size the whole page (header and footer included) is no wider than the screen.
-  // 160px wide stands for a 320px phone zoomed to 200%; '200%' doubles the text size instead.
+  // 160px wide stands for a 320px phone zoomed to 200%; '200%' doubles the text size instead. Widths are the room left of this browser's scrollbar.
   const narrow = (size, breakIt = '') => `(async () => {
     await document.fonts.ready; document.documentElement.style.fontSize = '${size}'; ${breakIt}
     const bar = document.querySelector('#la-bar'); bar.classList.add('on'); dispatchEvent(new Event('resize'));
@@ -803,8 +803,8 @@ try {
       if (box && (r.right > box.right + 0.5 || r.left < box.left - 0.5)) problems.add('The order bar\\'s button runs out of the bar: ' + Math.round(r.right - box.right) + 'px');
     }
     for (const el of document.querySelectorAll('.site-head .wrap > *')) { const r = el.getBoundingClientRect(); if (r.width && (r.right > wide + 0.5 || r.left < -0.5)) problems.add('Wider than the screen: the header (' + (el.className || el.tagName) + ' reaches ' + Math.round(r.right) + 'px of ' + wide + ')'); }
-    if ('${size}' === '100%' && innerWidth >= 340 && !document.querySelector('.site-head .wrap > .btn').offsetWidth) problems.add('From 340px up at normal text size the header must keep its button');
-    if ('${size}' === '100%' && wide >= 320 && document.documentElement.scrollWidth > wide + 1) problems.add('Wider than the screen: the page (' + document.documentElement.scrollWidth + 'px of ' + wide + ')');
+    if ('${size}' === '100%' && wide >= 340 && !document.querySelector('.site-head .wrap > .btn').offsetWidth) problems.add('From 340px up at normal text size the header must keep its button');
+    if ('${size}' === '100%' && wide >= 300 && document.documentElement.scrollWidth > wide + 1) problems.add('Wider than the screen: the page (' + document.documentElement.scrollWidth + 'px of ' + wide + ')');
     return [...problems];
   })()`;
   for (const [width, size] of [[160, '100%'], [200, '100%'], [240, '100%'], [320, '100%'], [339, '100%'], [340, '100%'], [360, '100%'], [320, '200%'], [360, '200%'], [768, '200%']]) {
