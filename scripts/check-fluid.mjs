@@ -485,7 +485,16 @@ try {
     }
     return back.pathname + back.search + back.hash;
   }
-  function probeReturn() {
+  async function probeReturn() {
+    // This local page can remember the currency and whether Pay is available, but no picker choices.
+    function checkStorage(stage) {
+      if (Object.entries(localStorage).some(([k, v]) => k !== 'sx-cur' || !['RM', 'USD'].includes(v)))
+        throw new Error('Unexpected localStorage entry ' + stage);
+      if (Object.entries(sessionStorage).some(([k, v]) => k !== 'sx-payon' || !['0', '1'].includes(v)))
+        throw new Error('Unexpected sessionStorage entry ' + stage);
+      if (document.cookie) throw new Error('Unexpected cookie ' + stage);
+    }
+    checkStorage('after return');
     const box = document.querySelector('#planpicker');
     const pressed = group => {
       const buttons = box.querySelectorAll(group + ' [aria-pressed="true"]');
@@ -502,6 +511,8 @@ try {
       return new Promise(() => {});
     };
     sum('pay').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    checkStorage('after Pay');
     return { pick, item: website.id, pay: sum('pay').dataset.pay, care: seo.id || 'none', website: sum('bn').textContent,
       plan: sum('cn').firstChild.textContent, bill: pressed('[data-pk-bill]').b,
       period: sum('cp').querySelector('small')?.textContent, sent };
@@ -547,6 +558,10 @@ try {
   await check('/packages/#plan', 390, async () => {
     defaults = await evaluate(pickerState);
     return defaults.build === 'business' && defaults.care === 'plus' && defaults.bill === 'month' ? [] : ['Unexpected default package'];
+  });
+  await check('/packages/?plan=build:0&plan=build:2#plan', 390, async () => {
+    const state = await evaluate(pickerState);
+    return JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Repeated plan parameters changed the default selection'];
   });
   for (const value of ['build:9', 'build:landing2', '<script>', '', 'build:0,care:4', 'build:2,care:none&x',
     'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,',

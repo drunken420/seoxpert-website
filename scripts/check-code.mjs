@@ -616,6 +616,14 @@ for (const [item, expected] of Object.entries(buildReturns)) {
 
 // Read every plan in picker order. A new tier must also have a working server mapping.
 const planChoices = [['none', 'none'], ...care.tiers.map(({ id }, i) => [id, String(i)])];
+function withoutProduct(body) {
+  const form = new URLSearchParams(body);
+  for (const field of ['[product]', '[product_data][name]', '[product_data][description]']) {
+    form.delete('line_items[0][price_data]' + field);
+  }
+  return form.toString();
+}
+
 function checkBuildForm(body, item, cur, suffix) {
   const expected = buildReturns[item];
   assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/?plan=build:' + expected.plan + suffix + '#plan']);
@@ -634,7 +642,7 @@ for (const cur of ['RM', 'USD']) {
           const retry = await f.checkout({ item, cur, care: choice, bill });
           const first = f.calls.at(-2).body;
           const suffix = (choice ? ',care:' + index : '') + (bill ? ',bill:' + bill : '');
-          assert.deepEqual(retry.getAll('cancel_url'), first.getAll('cancel_url'));
+          assert.equal(withoutProduct(retry), withoutProduct(first), 'Only the product fields may change on retry');
           checkBuildForm(first, item, cur, suffix);
         }
       }
@@ -670,6 +678,12 @@ for (const [kind, value] of Object.entries({
     checkBuildForm(await f.checkout({ ...selection, care: 'basic', bill: value }), 'growth', 'RM', ',care:0');
   });
 }
+
+test('numbered checkout returns match the website picker order', () => {
+  for (const [id, { plan }] of Object.entries(buildReturns)) {
+    if (id !== 'landing') assert.equal(build.tiers[Number(plan)]?.id, id, 'build:' + plan);
+  }
+});
 
 test('every catalogue build has a checkout return covered by the picker tests', async (t) => {
   const f = fixture(t);
