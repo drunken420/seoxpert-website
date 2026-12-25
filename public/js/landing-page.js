@@ -30,8 +30,12 @@
     ask();
     /* The page keeps room at the bottom for the bar (scroll-padding-bottom in landing-page.css), so a control reached with the
        Tab key always ends up above the bar, never behind it. The room is the bar's own height, measured, so it also holds with enlarged text. */
+    /* The bar also steps aside when its button cannot hold its own words (a very narrow screen, or text enlarged a lot). The order buttons in the page stay. */
     var room = function () {
+      var btn = bar.querySelector('.btn');
+      bar.classList.remove('la-nofit');
       var shown = getComputedStyle(bar).display !== 'none';
+      if (shown && btn && (btn.scrollWidth > btn.clientWidth + 1 || bar.scrollWidth > bar.clientWidth + 1)) { bar.classList.add('la-nofit'); shown = false; }
       root.style.setProperty('--la-bar', shown ? Math.ceil(bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) + 12) + 'px' : '0px');
     };
     addEventListener('resize', room);

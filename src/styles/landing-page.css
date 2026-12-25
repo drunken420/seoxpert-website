@@ -455,6 +455,10 @@ section:has(.rgrid){container:la-more / inline-size}
   .la-rank{padding:14px 10px}
 }
 @container la-end (max-width:14rem){.la-endp{padding:24px 12px}.la-end-a .btn{padding-inline:12px}}
+/* Narrower than its price and one-line button together (phones from 320 to 359px): the button's label may wrap (GPT review round 1, 2026-12-25). */
+@container la-bar (max-width:16.24rem){.la-bar .btn{white-space:normal;padding:6px 10px;min-width:0;flex:0 1 auto}}
 @container la-bar (max-width:12rem){.la-bar p{display:none}.la-bar .btn{width:100%;padding:6px 4px;white-space:normal}}
+/* Set by landing-page.js when even the wrapped label does not fit its button: the bar steps aside. */
+.la-bar.la-nofit{display:none}
 @media (min-width:480px){@container la-bar (max-width:20rem){.la-bar .la-once{display:none}}}
 @media (min-width:480px){@container la-bar (max-width:16rem){.la-bar p{display:none}}}
