@@ -275,7 +275,9 @@ button.btn{font-family:var(--f-b)}
 .cp-x{margin-left:auto;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .cp-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:180px;overscroll-behavior:contain}
 .cp-log .bub{font-size:15px;max-width:90%}
-.cp-log .bub a{color:#e9d8ff;font-weight:600}
+.cp-log .bub a,.faqbox .bub.ai a:any-link,.faqbox .qa a:any-link{color:#e9d8ff;font-weight:600;text-decoration:underline}
+.faqbox :is(.bub.ai,.qa) a:hover{text-decoration-thickness:2px}
+.faqbox :is(.bub.ai,.qa) a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 /* one row of chips that scrolls sideways, with soft faded edges (Suhen 2026-11-16: the old wrapped topic area looked crowded) */
 .cp-chips{flex:none;display:flex;flex-wrap:nowrap;gap:6px;padding:2px 16px 10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;scroll-padding:0 16px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent)}
 .cp-chips::-webkit-scrollbar{display:none}

@@ -17,6 +17,8 @@ import { spawn } from 'node:child_process';
 const dist = 'dist';
 // The lightest point of each dark surface (site.css .dark: the radial glow rgba(176,108,255,.22) over #3d0a66; page.css .pshort ends at #3d0a66).
 const SURFACES = { '.dark': [86, 31, 136], '.pshort': [61, 10, 102], '.xb-pin .slist li.on': [143, 43, 217], '.xb-pin .clist li.on': [143, 43, 217] };
+// Home FAQ: the light end of the gradient is --plum2. Desktop adds an 8% white bubble.
+const FAQ = { '.chatlog .bub.ai': [59, 32, 86], '.qlist .qa': [42, 13, 71] };
 
 function findChrome() {
   const list = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -50,7 +52,9 @@ const pages = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name === 'index.html') pages.push('/' + path.relative(dist, d).split(path.sep).join('/') + (d === dist ? '' : '/')); } })(dist);
 
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'sx-contrast-'));
-const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--disable-gpu', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+// Only the local build may load. A slow page must never record an Analytics visit.
+const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--disable-gpu',
+  '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const wsUrl = await new Promise((resolve, reject) => {
   let buf = ''; const t = setTimeout(() => reject(new Error('Chrome did not start')), 20000);
   proc.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); resolve(m[1]); } });
@@ -90,7 +94,8 @@ const probe = (surfaces) => {
       const fg = rgba(cs.color); if (!fg || fg[3] === 0) continue;
       const mix = fg.slice(0, 3).map((v, i) => v * fg[3] + bg[i] * (1 - fg[3]));
       const size = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700;
-      const need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
+      const large = size >= 24 || (size >= 18.66 && bold);
+      const need = large && !el.closest('.faqbox a') ? 3 : 4.5;
       const r = ratio(mix, bg);
       if (r < need) out.push({ el: el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 60), ratio: Math.round(r * 100) / 100, need, color: cs.color });
     }
@@ -136,6 +141,24 @@ for (const p of pages) {
     if (!active.result?.result?.value) { errors++; console.log('FAIL XpertBastion: active card colours unavailable'); }
   }
   await checkSurfaces(p, SURFACES);
+  if (p === '/') {
+    // The desktop bubble appears after the typing dots. Both layouts must show the real answer.
+    await send('Runtime.evaluate', { expression: `document.querySelector('.qlist button[data-q="6"]').click()` });
+    for (const [selector, width] of [['.chatlog .bub.ai', 1366], ['.qlist .qa', 360]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      const ready = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+        for (let i = 0; i < 50; i++) {
+          const links = [...document.querySelectorAll('${selector} a')];
+          if (links.length >= 2 && links.every(a => a.checkVisibility({ visibilityProperty: true }))) return true;
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        return false;
+      })()` });
+      if (!ready.result?.result?.value) { errors++; console.log(`FAIL home FAQ ${width}px: answer links unavailable`); }
+      await checkSurfaces(`home FAQ ${width}px`, { [selector]: FAQ[selector] });
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+  }
 }
 ws.close(); proc.kill(); server.close();
 try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}

@@ -2,7 +2,7 @@
 // How our products fit together (Suhen 2026-11-19: "include more layers of our services on other pages wherever relevant").
 // Two groups:
 //   Done for you (services): XpertForge (we design and build the website) and XpertRank (our expert SEO service, for our builds),
-//     with XpertInsight, the live report dashboard, INCLUDED FREE with every XpertRank plan (also sold separately on BuySERP).
+//     with XpertInsight, the live report dashboard, INCLUDED FREE with every XpertRank plan (also sold separately: where is set in src/data/tool-shop.ts).
 //   Do it yourself (software): XpertForesight, our SEO research tool, sold on its own.
 // XpertCore is only named as what guides our team (customers never use it). No stand-alone XpertInsight price, no other dashboard website.
 // Prices come from packages.ts (px), so the browser can swap them to US$ like every other price.
@@ -14,6 +14,7 @@
 // Styles: "product suite" at the end of src/styles/site.css. The mouse light comes from ui.js (.stc).
 import icon from '../fragments/icon.svg?raw';
 import { build, landing, care, offer, offerOn, rankNote, hostMonths, px } from '../data/packages';
+import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 type Product = 'forge' | 'rank' | 'insight' | 'foresight';
 interface Props { here?: Product; title?: string; eyebrow?: string; intro?: string; tint?: boolean; compact?: boolean }
 const {
@@ -39,7 +40,7 @@ const cards = {
   insight: { name: 'XpertInsight', h: 'See your results, live', p: 'Your live report dashboard: visitors, keywords, AI answers and site health, plus a monthly XpertRecap PDF.',
     go: link([['/website-report-dashboard/', 'Look inside XpertInsight'], ['/website-maintenance/', 'What XpertRank covers']]) },
   foresight: { name: 'XpertForesight', h: 'Do your own SEO research', p: 'Our SEO tools for agencies, freelancers and business owners: keywords, competitors, AI questions, a weekly site audit and XpertBlueprint plans.',
-    from: 'If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment.', go: ['https://buyserp.com', 'See the tools on BuySERP'] },
+    from: 'If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment.', go: link(shop.suiteGo) },
 };
 const Here = (k: Product) => here === k;
 // The "You are here" card never repeats the price list its own page already shows: it gets the from-line instead.
@@ -98,7 +99,7 @@ const lists: Partial<Record<Product, { rows: [string, string, string][]; note: s
         <p class="stfrom">{cards.foresight.from}</p>
         <a class="more" href={cards.foresight.go[0]}>{cards.foresight.go[1]}</a>
       </div>
-      {!compact && <p class="stfoot">XpertInsight and XpertForesight are available separately on BuySERP.</p>}
+      {!compact && <p class="stfoot">{shop.suiteFoot}</p>}
     </div>
   </div>
   <slot />
