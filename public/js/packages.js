@@ -191,7 +191,8 @@
   // The one place that reads the choice from the page address. It runs when the page loads, when the browser brings the page back as it
   // was left (pageshow), and on Back or Forward between two addresses of this same page (popstate). It puts the picker back to its normal
   // start, applies the address, and only then draws the summary and the pay button, together.
-  // Forms: ?plan=build:0 (also build:landing), ?plan=care:2, or the longer one that keep() writes: build:0,care:2,bill:year. Anything else is ignored.
+  // Two forms: a plan alone (?plan=care:0 to care:3), or a website (?plan=build:0 to build:2, build:landing) with an optional care part and an optional
+  // bill part after it, as keep() and the payment page's back arrow write it: build:0,care:2,bill:year. Anything else is ignored.
   var shownPlan; // the ?plan= the picker shows now
   function addressPlan() { var plans = new URLSearchParams(location.search).getAll('plan'); return plans.length === 1 ? plans[0] : ''; }
   function showAddress(event) {
@@ -200,15 +201,14 @@
     if (event && !changed) { if (event.persisted) setCur(cur, false); return; }
     shownPlan = plan;
     if (box) { ownCare = false; chooseBuild(1); bill = 'month'; }
-    var asked = /^(?:build:(landing|[0-2]))?(?:(?:^|,)care:(none|[0-3]))?(?:(?:^|,)bill:(month|year))?$/.exec(plan);
-    if (asked) {
-      if (box && asked[1]) chooseBuild(buildIndex(asked[1]));
-      if (box && asked[2]) {
-        chooseCare(asked[2] === 'none' ? -1 : Number(asked[2]));
-        // A plan on its own takes a website big enough for it. A website named in the address stays, and draw() caps the plan to it.
-        if (!asked[1]) growBuild();
+    var asked = /^(?:care:([0-3])|build:(landing|[0-2])(?:,care:(none|[0-3]))?(?:,bill:(month|year))?)$/.exec(plan);
+    if (asked && box) {
+      if (asked[1]) { chooseCare(Number(asked[1])); growBuild(); } // a plan alone takes a website big enough for it
+      else {
+        chooseBuild(buildIndex(asked[2]));
+        if (asked[3]) chooseCare(asked[3] === 'none' ? -1 : Number(asked[3])); // the website stays, and draw() caps the plan to it
+        if (asked[4]) bill = asked[4];
       }
-      if (asked[3]) bill = asked[3];
     }
     showBill();
     setCur(cur, false);

@@ -567,7 +567,8 @@ try {
   for (const value of ['build:9', 'build:landing2', '<script>', '', 'build:0,care:4', 'build:2,care:none&x',
     'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,',
     'build:2,bill:weekly', 'build:0,care:none,bill:year,', 'build:2,bill:year,care:0', 'build:2,bill:year,bill:month',
-    'build:3,care:none,bill:year', 'build:landing,bill:yеar', 'build:2,care:0,bill:<script>']) {
+    'build:3,care:none,bill:year', 'build:landing,bill:yеar', 'build:2,care:0,bill:<script>',
+    ',care:3', ',care:none,bill:year', ',build:0', 'bill:year', 'care:none', 'care:3,bill:year', 'care:3,']) {
     await check('/packages/?plan=' + encodeURIComponent(value) + '#plan', 390, async () => {
       const state = await evaluate(pickerState);
       const echoed = value && await evaluate(`[...document.querySelectorAll('*')].some(el =>
