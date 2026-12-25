@@ -207,7 +207,7 @@ export const posts: Post[] = [
 <li>Nobody in your business wants to look after updates, plugins and backups.</li>
 <li>You need something unusual, such as a price calculator with your own rules or a customer area that follows your own steps.</li>
 <li>You want control over every part of each page, including how much it has to load.</li></ul>
-<div class="btable" tabindex="0" role="region" aria-label="WordPress and a custom website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress</th><th scope="col">Custom website, the way we build it</th></tr></thead><tbody>
+<div class="btable fit" tabindex="0" role="region" aria-label="WordPress and a custom website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress</th><th scope="col">Custom website, the way we build it</th></tr></thead><tbody>
 <tr><th scope="row">Changing pages</th><td>You log in and edit them yourself</td><td>In code. No drag-and-drop screen</td></tr>
 <tr><th scope="row">Adding a function</th><td>Often a plugin, free or paid</td><td>Written for you, and quoted</td></tr>
 <tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
@@ -217,7 +217,7 @@ export const posts: Post[] = [
 <p>So a custom website from us has two real costs: you cannot edit it on a screen, and the next person must know code. ${buyer.edits} If either point bothers you, choose WordPress. If not, see <a href="/website-development/">what our custom websites include</a> and the prices.</p>
 <p>Not sure you need a designer at all? Our guide to <a href="/blog/website-builder-or-web-designer-malaysia/">website builders and web designers</a> starts one step earlier.</p>` },
       { id: 'org-or-com', h: 'Is it WordPress.org or WordPress.com?', html: `<p>Both run on the same software. The difference is who runs the hosting. Ask your designer which one your quote is for, because it changes what you pay and what you look after.</p>
-<div class="btable" tabindex="0" role="region" aria-label="WordPress.org and WordPress.com compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress.org</th><th scope="col">WordPress.com</th></tr></thead><tbody>
+<div class="btable fit" tabindex="0" role="region" aria-label="WordPress.org and WordPress.com compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress.org</th><th scope="col">WordPress.com</th></tr></thead><tbody>
 <tr><th scope="row">What it is</th><td>Free software you put on hosting you choose</td><td>A company that hosts WordPress for you</td></tr>
 <tr><th scope="row">What you pay</th><td>Hosting and a domain name, each year</td><td>A free plan, or a paid plan with hosting in it</td></tr>
 <tr><th scope="row">Updates and backups</th><td>You, your designer or your host</td><td>Handled by WordPress.com</td></tr>
