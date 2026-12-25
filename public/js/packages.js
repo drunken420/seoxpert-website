@@ -149,20 +149,16 @@
     var other = new URLSearchParams(location.search); other.delete('plan');
     var rest = other.toString();
     try { history.replaceState(history.state, '', location.pathname + '?plan=' + planState() + (rest ? '&' + rest : '') + location.hash); } catch (e) {}
+    shownPlan = addressPlan();
   }
+  function buildIndex(name) { return name === 'landing' ? Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i) : Number(name); }
+  function growBuild() { if (sel.care > capFor(sel.build)) sel.build = Math.min(sel.care, 2); }
   // "Choose ..." buttons on the cards fill in the picker
   function pick(value) {
-    if (!box) return false;
-    if (value === 'build:landing') {
-      chooseBuild(Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i));
-      draw();
-      return true;
-    }
-    var choice = /^(build:[0-2]|care:[0-3]|care:none)$/.test(value) && value.split(':');
-    if (!choice) return false;
-    var set = choice[0], index = choice[1] === 'none' ? -1 : Number(choice[1]);
-    (set === 'build' ? chooseBuild : chooseCare)(index);
-    if (set === 'care' && index > capFor(sel.build)) sel.build = Math.min(index, 2);
+    var choice = /^(?:build:(landing|[0-2])|care:([0-3]))$/.exec(value);
+    if (!box || !choice) return false;
+    if (choice[1]) chooseBuild(buildIndex(choice[1]));
+    else { chooseCare(Number(choice[2])); growBuild(); }
     draw();
     return true;
   }
@@ -170,20 +166,6 @@
     var a = e.target.closest('a[data-pick]'); if (!a || !box) return;
     if (pick(a.dataset.pick)) { keep(); e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   });
-  // Arriving from another page, or coming back to this one: /packages/?plan=care:2#plan, or the longer form that keep() writes.
-  function readPlan() {
-    var requestedPlan = new URLSearchParams(location.search).get('plan');
-    if (requestedPlan === 'build:3') {
-      var explanation = document.getElementById('rebuild-tools');
-      if (explanation) {
-        explanation.closest('[data-pk]').showKind('care');
-        location.replace('#rebuild-tools');
-      }
-    } else if (requestedPlan) requestedPlan.split(',').forEach(function (part) {
-      if (part === 'bill:year' || part === 'bill:month') bill = part.slice(5);
-      else pick(part);
-    });
-  }
 
   // Currency
   var curBtns = all('[data-pk-cur] button');
@@ -203,10 +185,42 @@
   function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
   billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; showBill(); setCur(cur); keep(); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
-  readPlan(); showBill();
-  setCur(cur, false);
-  // Back can also bring the page back as it was left, without loading it again: read the address then too.
-  addEventListener('pageshow', function (e) { if (e.persisted) { readPlan(); showBill(); setCur(cur, false); } });
+
+  // The one place that reads the choice from the page address. It runs when the page loads, when the browser brings the page back as it
+  // was left (pageshow), and on Back or Forward between two addresses of this same page (popstate). It puts the picker back to its normal
+  // start, applies the address, and only then draws the summary and the pay button, together.
+  // Forms: ?plan=build:0 (also build:landing), ?plan=care:2, or the longer one that keep() writes: build:0,care:2,bill:year. Anything else is ignored.
+  var shownPlan; // the ?plan= the picker shows now
+  function addressPlan() { var plans = new URLSearchParams(location.search).getAll('plan'); return plans.length === 1 ? plans[0] : ''; }
+  function showAddress(event) {
+    var plan = addressPlan(), changed = plan !== shownPlan;
+    // A link to a part of this page (#plan) also sends popstate. The choice in the address is the same then, so nothing is touched.
+    if (event && !changed) { if (event.persisted) setCur(cur, false); return; }
+    shownPlan = plan;
+    if (box) { ownCare = false; usualCare = 1; sel = { build: 1, care: 1 }; bill = 'month'; }
+    var asked = /^(?:build:(landing|[0-2]))?(?:(?:^|,)care:(none|[0-3]))?(?:(?:^|,)bill:(month|year))?$/.exec(plan);
+    if (asked) {
+      if (box && asked[1]) chooseBuild(buildIndex(asked[1]));
+      if (box && asked[2]) {
+        chooseCare(asked[2] === 'none' ? -1 : Number(asked[2]));
+        // A plan on its own takes a website big enough for it. A website named in the address stays, and draw() caps the plan to it.
+        if (!asked[1]) growBuild();
+      }
+      if (asked[3]) bill = asked[3];
+    }
+    showBill();
+    setCur(cur, false);
+    if (plan === 'build:3' && !event) { // an old bookmark
+      var explanation = document.getElementById('rebuild-tools');
+      if (explanation) {
+        explanation.closest('[data-pk]').showKind('care');
+        location.replace('#rebuild-tools');
+      }
+    }
+  }
+  showAddress();
+  addEventListener('pageshow', function (e) { if (e.persisted) showAddress(e); });
+  addEventListener('popstate', showAddress);
 
   // Links that land in the right place (Suhen 2026-11-15): /packages/#xpertrank opens the XpertRank cards and scrolls to them,
   // and the "Backed by our money-back promise" chip shows the promise inside the plan summary. That summary is sticky on

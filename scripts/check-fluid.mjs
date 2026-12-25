@@ -516,7 +516,10 @@ try {
     plan(3); site('landing'); must('the landing page after Elite (size rule)', 'XpertRank Basic');
     return problems;
   })()`;
-  for (const [query, build, plan] of [['?plan=build:landing&fluid=start#plan', 'landing', 'No SEO plan'], ['?plan=build:0&fluid=start#plan', 'starter', 'XpertRank Basic'], ['?plan=build:1&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=build:2&fluid=start#plan', 'growth', 'XpertRank Plus'], ['?fluid=start#plan', 'business', 'XpertRank Plus']]) {
+  for (const [query, build, plan] of [['?plan=build:landing&fluid=start#plan', 'landing', 'No SEO plan'], ['?plan=build:0&fluid=start#plan', 'starter', 'XpertRank Basic'], ['?plan=build:1&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=build:2&fluid=start#plan', 'growth', 'XpertRank Plus'], ['?fluid=start#plan', 'business', 'XpertRank Plus'],
+    // a plan on its own takes a website big enough for it; a website named in the address stays, and the plan is capped to it; anything else is ignored
+    ['?plan=care:2&fluid=start#plan', 'growth', 'XpertRank Pro'], ['?plan=build:0,care:2,bill:year&fluid=start#plan', 'starter', 'XpertRank Basic'], ['?plan=build:landing,care:none,bill:month&fluid=start#plan', 'landing', 'No SEO plan'],
+    ['?plan=build:0,care:9&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=%3Cb%3Ebuild:0&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=build:0&plan=build:2&fluid=start#plan', 'business', 'XpertRank Plus']]) {
     await check('/packages/' + query, 390, orderStep(build, plan));
   }
   await check('/packages/?plan=build:landing&fluid=start-bad#plan', 390, orderStep('landing', 'No SEO plan', `q('[data-pick-set="care"] [data-i="0"]').click();`), { expected: 'must start with landing and No SEO plan' });
@@ -761,6 +764,72 @@ try {
     const back = await evaluate(planShown);
     return back === firstPlan.shown ? [] : ['Coming back to the order step must show the same choice: ' + firstPlan.shown + ' became ' + back];
   }, { expected: 'must show the same choice' });
+
+  // Back and Forward on /packages/ itself (GPT review round 2, 2026-12-25): choosing, following "Build your plan" and choosing again leaves two addresses
+  // of the same page. Each one must show its own order again: the address, the summary and the pay button always name the same website, in RM and in USD.
+  // These steps are the browser's own Back, Forward and reload. The bad example takes the page's popstate listener away.
+  const jump = async (by) => {
+    const { currentIndex, entries } = await send('Page.getNavigationHistory');
+    await send('Page.navigateToHistoryEntry', { entryId: entries[currentIndex + by].id });
+  };
+  const until = async (expression, what) => {
+    for (let i = 0; i < 100; i++) {
+      if (await evaluate(expression).catch(() => false)) return;
+      await new Promise((done) => setTimeout(done, 50));
+    }
+    throw new Error('Timed out: ' + what);
+  };
+  const orderNow = `(() => {
+    const box = document.querySelector('#planpicker'), q = (s) => box.querySelector(s), pay = q('[data-sum="pay"]'), text = (k) => q('[data-sum="' + k + '"]').textContent.trim();
+    const site = q('[data-pick-set="build"] [aria-pressed=true]'), price = site.querySelector(':scope > span').textContent, bill = q('[data-pk-bill] [aria-pressed=true]').dataset.b;
+    const agree = text('bn') === site.dataset.name && text('bp') === price && pay.dataset.pay === site.dataset.id && pay.textContent === 'Pay ' + price + ' and start';
+    const cur = document.querySelector('[data-pk-cur] [aria-pressed=true]').dataset.c;
+    return [site.dataset.id, q('[data-pick-set="care"] [aria-pressed=true] b').textContent, bill, cur, price.startsWith(cur === 'USD' ? 'US$' : 'RM') && window.__sxCur === cur ? 'price in ' + cur : 'price ' + price, agree ? 'agree' : 'summary ' + text('bn') + ' ' + text('bp') + ', button ' + pay.dataset.pay + ' ' + pay.textContent].join(' | ');
+  })()`;
+  // Runs before the page's own scripts, on every page opened until the returned function is called.
+  const beforeScripts = async (source) => {
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source });
+    return () => send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  };
+  const press = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const card = 'a[data-pick="build:landing"]', planLink = '[data-pk-planlink]', site = (id) => '#planpicker [data-pick-set="build"] [data-id="' + id + '"]';
+  const plan = (i) => '#planpicker [data-pick-set="care"] [data-i="' + i + '"]', inCur = (c) => '[data-pk-cur] [data-c="' + c + '"]', billed = (b) => '#planpicker [data-pk-bill] [data-b="' + b + '"]';
+  // Each step: what the visitor does (a click, or a number of steps back or forward), the ?plan= that must follow, and what the order step must show.
+  const orderWalk = (steps) => async () => {
+    const problems = new Set();
+    let shownCur = 'RM';
+    for (const [n, [action, address, shows]] of steps.entries()) {
+      if (action === 'reload') { await evaluate('window.beforeReload = true'); await send('Page.reload'); await until("!window.beforeReload && document.readyState === 'complete'", 'the reload'); }
+      else if (typeof action === 'number') await jump(action);
+      else await press(action);
+      shownCur = /data-c="(\w+)"/.exec(action)?.[1] ?? shownCur;
+      await until(`new URLSearchParams(location.search).get('plan') === ${JSON.stringify(address)}`, 'step ' + (n + 1) + ' must lead to ?plan=' + address);
+      await settled(60);
+      const now = await evaluate(orderNow), wanted = shows + ' | ' + shownCur + ' | price in ' + shownCur + ' | agree';
+      if (now !== wanted) problems.add('Back and Forward must show the order of that address: step ' + (n + 1) + ', ?plan=' + address + ' shows ' + now + ', not ' + wanted);
+    }
+    return [...problems];
+  };
+  const walkFrom = (cur) => [
+    [inCur(cur), null, 'business | XpertRank Plus | month'], [card, 'build:landing', 'landing | No SEO plan | month'], [planLink, 'build:landing', 'landing | No SEO plan | month'],
+    [site('business'), 'build:1,care:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1,care:1', 'business | XpertRank Plus | month'],
+  ];
+  const otherCur = (cur) => (cur === 'RM' ? 'USD' : 'RM');
+  const walks = (cur) => [
+    // the order GPT found, then a third address (yearly), Back twice, Forward twice, a reload, and a change of currency before Back
+    [...walkFrom(cur), ['a[href="#prices"]', 'build:1,care:1', 'business | XpertRank Plus | month'],
+      [site('growth'), 'build:2,care:1', 'growth | XpertRank Plus | month'], [plan(2), 'build:2,care:2', 'growth | XpertRank Pro | month'], [billed('year'), 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
+      [-1, 'build:1,care:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
+      ['reload', 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'], [-2, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1,care:1', 'business | XpertRank Plus | month'],
+      [inCur(otherCur(cur)), 'build:1,care:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year']],
+    // back to an address without a choice: the normal start
+    [[inCur(cur), null, 'business | XpertRank Plus | month'], [planLink, null, 'business | XpertRank Plus | month'], [site('landing'), 'build:landing', 'landing | No SEO plan | month'], [billed('year'), 'build:landing,bill:year', 'landing | No SEO plan | year'],
+      [-1, null, 'business | XpertRank Plus | month'], [1, 'build:landing,bill:year', 'landing | No SEO plan | year']],
+  ];
+  for (const cur of ['USD', 'RM']) for (const [n, steps] of walks(cur).entries()) await check('/packages/?fluid=back-forward-' + cur + n, 1280, orderWalk(steps));
+  const deafToBack = await beforeScripts("addEventListener('popstate', (e) => e.stopImmediatePropagation());");
+  await check('/packages/?fluid=back-forward-bad', 1280, orderWalk(walkFrom('RM')), { expected: 'Back and Forward must show the order of that address' });
+  await deafToBack();
 
   // Keyboard on phones: the slim order bar never covers the control that has the focus (GPT review round 1, 2026-12-25). Tab through every control
   // of the page at two phone sizes. The bad example takes the free room at the bottom away.
