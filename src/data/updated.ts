@@ -19,13 +19,13 @@ export const updated: Record<string, string> = {
   '/seo-packages-malaysia/': '2026-12-25',
   '/seo-services-malaysia/': '2026-12-25',
   '/web-app-development-malaysia/': '2026-12-25',
-  '/website-design/': '2026-12-25',
+  '/website-design/': '2026-12-28',
   '/website-development/': '2026-12-25',
   '/website-maintenance/': '2026-12-25',
   '/website-report-dashboard/': '2026-12-25',
   '/seo-tools/': '2026-12-25',
   '/terms/': '2026-12-25',
-  '/blog/': '2026-12-24', // the guides page: move it with every new guide (check-site.mjs fails if a guide is newer)
+  '/blog/': '2026-12-28', // the guides page: move it with every new guide (check-site.mjs fails if a guide is newer)
   '/website-security/': '2026-12-21',
 };
 
