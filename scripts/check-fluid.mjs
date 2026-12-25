@@ -422,6 +422,54 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'Layout check did not run');
     return result.result?.value;
   }
+  // A second tab of the same browser: it shares the saved RM / USD choice with the first one, like two tabs of a visitor (2026-12-25).
+  async function secondTab() {
+    const port = new URL(wsUrl).port;
+    const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+    const socket = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      socket.addEventListener('open', resolve, { once: true });
+      socket.addEventListener('error', reject, { once: true });
+    });
+    let calls = 0;
+    const waiting = new Map();
+    const call = (method, params = {}) => new Promise((resolve, reject) => {
+      const request = ++calls;
+      const timer = setTimeout(() => { waiting.delete(request); reject(new Error(`${method} timed out in the second tab`)); }, 15000);
+      waiting.set(request, ({ error, result }) => { clearTimeout(timer); waiting.delete(request); if (error) reject(new Error(error.message)); else resolve(result); });
+      socket.send(JSON.stringify({ id: request, method, params }));
+    });
+    socket.addEventListener('message', ({ data }) => {
+      const message = JSON.parse(data);
+      if (message.method === 'Fetch.requestPaused') { // only this checker's own pages, like the first tab
+        const { requestId, request } = message.params;
+        const local = request.url.startsWith(base + '/');
+        call(local ? 'Fetch.continueRequest' : 'Fetch.failRequest', local ? { requestId } : { requestId, errorReason: 'BlockedByClient' }).catch((error) => console.error(error.message));
+      }
+      waiting.get(message.id)?.(message);
+    });
+    await call('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
+    const run = async (expression) => {
+      const result = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'The second tab did not run');
+      return result.result?.value;
+    };
+    return {
+      run,
+      async open(address) {
+        await call('Page.navigate', { url: base + address });
+        for (let i = 0; i < 200; i++) { // 10 seconds, like every other page here
+          if (await run(`location.pathname + location.search === '${address}' && document.readyState === 'complete'`).catch(() => false)) return;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        throw new Error('The second tab did not arrive at ' + address);
+      },
+      async close() {
+        socket.close();
+        await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`).catch(() => {});
+      },
+    };
+  }
 
   let errors = 0;
   async function check(page, width, expression, { keyboard = false, expected } = {}) {
@@ -529,6 +577,90 @@ try {
       // The same when the browser kept the page as it was left (Chrome does not under this checker, so its event is sent by hand).
       await evaluate(`localStorage.setItem('sx-cur', 'RM'); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
       await expectPlans('Back to a kept page after RM was chosen elsewhere', '', 'RM');
+      return problems.splice(0);
+    });
+    // The saved choice changes outside this page (2026-12-25, review of #118: USD stayed on screen and in all four links after RM
+    // was chosen in a second tab). The page and its links follow the saved choice at once; a value that is not RM or USD,
+    // or no value, leaves the screen alone and takes the currency out of the links.
+    const first = plans[0][0];
+    const follows = async (when, cur, screen) => {
+      const want = planAddress(first, '', cur);
+      for (let i = 0; i < 60; i++) { // the other tab's news takes a moment: up to 3 seconds
+        if (await evaluate(`document.querySelector('a[data-track="foresight-plan-${first}"]').href === '${want}' && document.documentElement.dataset.cur === '${screen}'`)) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      await expectPlans(when, '', cur);
+      const seen = await evaluate(`(() => {
+        const prices = [...document.querySelectorAll('span[data-rm][data-usd]')].filter((el) => !el.hasAttribute('data-rm-y') && !el.closest('[data-pk],#planpicker'));
+        return [document.documentElement.dataset.cur, ...[...document.querySelectorAll('[data-cur-switch] [aria-pressed="true"]')].map((b) => b.dataset.c),
+          prices.every((el) => el.textContent === el.getAttribute('data-${screen.toLowerCase()}')) ? '${screen}' : 'other prices'].join(' ');
+      })()`);
+      if (seen !== [screen, screen, screen].join(' ')) problems.push(`${when}: the page, its footer switch and its prices must show ${screen}, they show ${seen}`);
+    };
+    const restored = () => evaluate(`void dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
+    let tab;
+    try {
+      await check(page + '?fluid=plan-tabs', 390, async () => {
+        await press(shown('USD'));
+        await follows('USD pressed', 'USD', 'USD');
+        tab = await secondTab();
+        await tab.open('/packages/?fluid=plan-other-tab');
+        const there = (cur) => tab.run(`document.querySelector('[data-pk-cur] [data-c="${cur}"]').click()`);
+        await there('RM');
+        await follows('RM chosen on /packages/ in another tab', 'RM', 'RM');
+        await there('USD');
+        await follows('USD chosen on /packages/ in another tab', 'USD', 'USD');
+        await tab.run(`localStorage.setItem('sx-cur', 'EUR')`);
+        await follows('A choice that is not RM or USD saved in another tab', '', 'USD');
+        await there('USD');
+        await follows('The currency already shown here chosen in another tab', 'USD', 'USD');
+        await tab.run(`localStorage.removeItem('sx-cur')`);
+        await follows('The saved choice removed in another tab', '', 'USD');
+        await there('RM');
+        await follows('RM chosen in another tab after the choice was removed', 'RM', 'RM');
+        await tab.run('localStorage.clear()');
+        await follows('Everything saved removed in another tab', '', 'RM');
+        return problems.splice(0);
+      });
+      // A page the browser kept as it was left, after the saved choice was removed (the review: USD stayed in the links).
+      await check(page + '?fluid=plan-restored', 390, async () => {
+        await press(shown('USD'));
+        await follows('USD pressed', 'USD', 'USD');
+        await evaluate(`localStorage.removeItem('sx-cur')`); // on this page itself, so only the restore can tell the links
+        await restored();
+        await follows('A kept page shown again after the saved choice was removed', '', 'USD');
+        await press(shown('USD'));
+        await follows('USD pressed again', 'USD', 'USD');
+        if (tab) {
+          await tab.run(`localStorage.removeItem('sx-cur')`);
+          await follows('The saved choice removed in another tab', '', 'USD');
+          await restored();
+          await follows('A kept page shown again after the choice was removed in another tab', '', 'USD');
+          await tab.run(`localStorage.setItem('sx-cur', 'RM')`);
+          await follows('RM saved in another tab', 'RM', 'RM');
+          await restored();
+          await follows('A kept page shown again after RM was saved in another tab', 'RM', 'RM');
+        } else problems.push('The second tab did not open, so the saved choice could not be changed from it');
+        return problems.splice(0);
+      });
+    } finally {
+      await tab?.close().catch(() => {});
+    }
+    // A browser that cannot keep the choice: a press on this page still counts, also when the page is shown again.
+    await forget();
+    await check(page + '?fluid=plan-no-store', 390, async () => {
+      const start = await evaluate('document.documentElement.dataset.cur'), other = start === 'USD' ? 'RM' : 'USD';
+      await expectPlans('No choice made', '');
+      await evaluate(`void (Storage.prototype.setItem = () => { throw new Error('The browser refused to save') })`);
+      await press(shown(start));
+      await follows('The currency already shown is pressed where nothing can be saved', start, start);
+      await restored();
+      await follows('A kept page shown again where nothing can be saved', start, start);
+      await evaluate(`void (Storage.prototype.getItem = () => { throw new Error('The browser refused to read') })`);
+      await press(shown(other));
+      await follows(other + ' pressed where the saved choice cannot be read', other, other);
+      await restored();
+      await follows('A kept page shown again where the saved choice cannot be read', other, other);
       return problems.splice(0);
     });
     await forget(); // also when a step above stopped early, so the checks below start without a saved currency

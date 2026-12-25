@@ -166,9 +166,16 @@
   // The XpertForesight plan buttons (FsPlans.astro). Their addresses come ready from src/data/tool-shop.ts, each with its own plan.
   // The sign-up page remembers the billing and the currency it is given, so they go along only when the visitor chose them here:
   // the billing after a press on the monthly / yearly switch, the currency when it was not just their country that decided it.
-  var planLinks = all('.fscards a[href*="?plan="]'), chosenCur = savedCur(), billChosen = false;
-  function savedCur() { try { var c = localStorage.getItem('sx-cur'); return c === 'RM' || c === 'USD' ? c : ''; } catch (e) { return ''; } }
+  // The chosen currency is the saved choice (sx-cur, read each time the links are written), so a choice that another tab or
+  // a later page changed or removed counts here at once. Only where the browser cannot keep it (the saved choice cannot be
+  // read, or did not take the press) a press on this page counts by itself (unsaved).
+  var planLinks = all('.fscards a[href*="?plan="]'), unsaved = '', billChosen = false;
+  // 'RM' or 'USD', '' when none is saved, null when this browser does not let us read it.
+  function savedCur() { try { var c = localStorage.getItem('sx-cur'); return c === 'RM' || c === 'USD' ? c : ''; } catch (e) { return null; } }
   function linkPlans() {
+    var s = savedCur();
+    if (s) unsaved = '';
+    var chosenCur = s || unsaved;
     planLinks.forEach(function (a) {
       var u = new URL(a.href);
       u.searchParams.delete('bill'); u.searchParams.delete('cur');
@@ -181,15 +188,11 @@
     // Runs after the switch itself, and also when the visitor presses the currency that is already on.
     document.addEventListener('click', function (e) {
       if (!e.target.closest('[data-cur-switch] button,[data-pk-cur] button')) return;
-      chosenCur = cur; linkPlans();
+      unsaved = savedCur() === cur ? '' : cur; linkPlans();
     });
-    // Going back can show this page as it was left: a currency chosen on another page since then counts here too.
-    window.addEventListener('pageshow', function (e) {
-      if (!e.persisted) return;
-      chosenCur = savedCur() || chosenCur;
-      if (chosenCur && window.sxCur) window.sxCur.set(chosenCur);
-      linkPlans();
-    });
+    // Another tab changed or removed the saved choice, or the browser shows this page again as it was left (going back):
+    // Base.astro has already switched the shown currency to a saved one, and the links follow here.
+    if (window.sxCur && window.sxCur.onSaved) window.sxCur.onSaved(linkPlans); // a page from before this change has no onSaved
   }
   if (window.sxCur) window.sxCur.on(function (c) { if (c !== cur) setCur(c, false); }); // the footer switch
   all('[data-pk-curbar]').forEach(function (el) { el.hidden = false; });

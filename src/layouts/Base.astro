@@ -192,7 +192,9 @@ if (location.hostname === live) (function () {
    localStorage sx-cur and always wins. Search engines keep RM, the same as the structured data. Without the cookie
    (dev, or Cloudflare did not say) the time zone decides, as before. packages.js and contact.js follow it through window.sxCur. */
 (function () {
-  var d = document, c = '', fns = [];
+  var d = document, c = '', fns = [], sfns = [];
+  // The saved choice: 'RM' or 'USD', '' when none is saved, null when this browser does not let us read it.
+  function saved() { try { var s = localStorage.getItem('sx-cur'); return s === 'RM' || s === 'USD' ? s : ''; } catch (e) { return null; } }
   try { c = localStorage.getItem('sx-cur') || ''; } catch (e) {}
   if (c !== 'RM' && c !== 'USD') {
     var cc = (d.cookie.match(/(?:^|; )sx-cc=([A-Z0-9]{2})/) || [])[1];
@@ -211,8 +213,16 @@ if (location.hostname === live) (function () {
     get: function () { return c; },
     set: function (n, save) { n = n === 'USD' ? 'USD' : 'RM'; if (save) try { localStorage.setItem('sx-cur', n); } catch (e) {} if (n === c) return; c = window.__sxCur = n; paint(); fns.forEach(function (f) { f(c); }); },
     on: function (f) { fns.push(f); },
-    paint: paint // for prices added later, like a chat answer
+    paint: paint, // for prices added later, like a chat answer
+    onSaved: function (f) { sfns.push(f); } // told when the saved choice may have changed outside this page
   };
+  /* The saved choice can change while this page is open (2026-12-25): in another tab (the browser's storage event), or
+     before the browser shows this page again as it was left (pageshow). The shown currency follows a saved RM or USD,
+     so the footer switch and every price stay in step; any other value changes nothing on screen. packages.js then
+     writes its plan links again, also when the choice was removed. Nothing is saved here. */
+  function follow() { var s = saved(); if (s) window.sxCur.set(s); sfns.forEach(function (f) { f(s); }); }
+  window.addEventListener('storage', function (e) { if (e.key === 'sx-cur' || e.key === null) follow(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) follow(); });
   d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cur-switch] button'); if (b) window.sxCur.set(b.getAttribute('data-c'), true); });
   [].forEach.call(d.querySelectorAll('[data-cur-switch]'), function (el) { el.hidden = false; });
   paint();
