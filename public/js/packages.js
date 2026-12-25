@@ -166,16 +166,11 @@
   // The XpertForesight plan buttons (FsPlans.astro). Their addresses come ready from src/data/tool-shop.ts, each with its own plan.
   // The sign-up page remembers the billing and the currency it is given, so they go along only when the visitor chose them here:
   // the billing after a press on the monthly / yearly switch, the currency when it was not just their country that decided it.
-  // The chosen currency is the saved choice (sx-cur, read each time the links are written), so a choice that another tab or
-  // a later page changed or removed counts here at once. Only where the browser cannot keep it (the saved choice cannot be
-  // read, or did not take the press) a press on this page counts by itself (unsaved).
-  var planLinks = all('.fscards a[href*="?plan="]'), unsaved = '', billChosen = false;
-  // 'RM' or 'USD', '' when none is saved, null when this browser does not let us read it.
-  function savedCur() { try { var c = localStorage.getItem('sx-cur'); return c === 'RM' || c === 'USD' ? c : ''; } catch (e) { return null; } }
+  // Base.astro knows the chosen currency (sxCur.chosen, asked each time the links are written): the saved choice, so one that
+  // another tab or a later page changed or removed counts here at once, or a press here that the browser could not save.
+  var planLinks = all('.fscards a[href*="?plan="]'), billChosen = false;
   function linkPlans() {
-    var s = savedCur();
-    if (s) unsaved = '';
-    var chosenCur = s || unsaved;
+    var chosenCur = window.sxCur && window.sxCur.chosen ? window.sxCur.chosen() : ''; // a page from before this change has no chosen
     planLinks.forEach(function (a) {
       var u = new URL(a.href);
       u.searchParams.delete('bill'); u.searchParams.delete('cur');
@@ -187,11 +182,10 @@
   if (planLinks.length) {
     // Runs after the switch itself, and also when the visitor presses the currency that is already on.
     document.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-cur-switch] button,[data-pk-cur] button')) return;
-      unsaved = savedCur() === cur ? '' : cur; linkPlans();
+      if (e.target.closest('[data-cur-switch] button,[data-pk-cur] button')) linkPlans();
     });
     // Another tab changed or removed the saved choice, or the browser shows this page again as it was left (going back):
-    // Base.astro has already switched the shown currency to a saved one, and the links follow here.
+    // Base.astro has already switched the shown currency to the chosen one, and the links follow here.
     if (window.sxCur && window.sxCur.onSaved) window.sxCur.onSaved(linkPlans); // a page from before this change has no onSaved
   }
   if (window.sxCur) window.sxCur.on(function (c) { if (c !== cur) setCur(c, false); }); // the footer switch

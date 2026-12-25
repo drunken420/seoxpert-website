@@ -81,7 +81,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
-  if (searchParams.get('fluid') === 'plan-switch') return res.end(billSwitch(fs.readFileSync(file, 'utf8')));
+  if (searchParams.get('fluid')?.startsWith('plan-switch')) return res.end(billSwitch(fs.readFileSync(file, 'utf8')));
   fs.createReadStream(file).pipe(res);
 });
 
@@ -583,13 +583,13 @@ try {
     // was chosen in a second tab). The page and its links follow the saved choice at once; a value that is not RM or USD,
     // or no value, leaves the screen alone and takes the currency out of the links.
     const first = plans[0][0];
-    const follows = async (when, cur, screen) => {
-      const want = planAddress(first, '', cur);
+    const follows = async (when, cur, screen, bill = '') => {
+      const want = planAddress(first, bill, cur);
       for (let i = 0; i < 60; i++) { // the other tab's news takes a moment: up to 3 seconds
         if (await evaluate(`document.querySelector('a[data-track="foresight-plan-${first}"]').href === '${want}' && document.documentElement.dataset.cur === '${screen}'`)) break;
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      await expectPlans(when, '', cur);
+      await expectPlans(when, bill, cur);
       const seen = await evaluate(`(() => {
         const prices = [...document.querySelectorAll('span[data-rm][data-usd]')].filter((el) => !el.hasAttribute('data-rm-y') && !el.closest('[data-pk],#planpicker'));
         return [document.documentElement.dataset.cur, ...[...document.querySelectorAll('[data-cur-switch] [aria-pressed="true"]')].map((b) => b.dataset.c),
@@ -663,7 +663,81 @@ try {
       await follows('A kept page shown again where the saved choice cannot be read', other, other);
       return problems.splice(0);
     });
-    await forget(); // also when a step above stopped early, so the checks below start without a saved currency
+    // A choice is saved and can be read, but the browser refuses to save the next press (2026-12-25, second review of #118: with
+    // RM saved, USD pressed showed USD on the page and lost it from all four links). The press counts on this page, on screen
+    // and in the links, until the saved choice itself changes.
+    const refused = `void (Storage.prototype.setItem = () => { throw new DOMException('The browser refused to save', 'QuotaExceededError') })`;
+    let other;
+    try {
+      other = await secondTab();
+      await other.open('/packages/?fluid=plan-other-tab');
+    } catch (error) { problems.push('The second tab did not open: ' + error.message); }
+    try {
+      for (const [saved, pressed] of [['RM', 'USD'], ['USD', 'RM']]) {
+        const having = `${saved} saved, saving refused, `;
+        // On a fresh page: the page before this one refuses to save.
+        await check(page + '?fluid=plan-save-' + saved, 390, async () => { await evaluate(`localStorage.setItem('sx-cur', '${saved}')`); return []; });
+        await check(page + '?fluid=plan-switch-refused-' + saved, 390, async () => {
+          await follows(saved + ' saved', saved, saved);
+          await evaluate(refused);
+          await press(shown(pressed));
+          await follows(having + pressed + ' pressed', pressed, pressed);
+          for (const bill of ['year', 'month']) {
+            await press(`[data-pk-bill] [data-b="${bill}"]`);
+            await follows(`${having}${pressed} and ${bill} pressed`, pressed, pressed, bill);
+          }
+          await restored();
+          await follows(having + pressed + ' pressed, a kept page shown again', pressed, pressed, 'month');
+          for (const cur of [pressed, saved, pressed]) {
+            await press(shown(cur));
+            await follows(`${having}then ${cur} pressed`, cur, cur, 'month');
+          }
+          const kept = await evaluate(`localStorage.getItem('sx-cur')`);
+          if (kept !== saved) problems.push(`${having}${pressed} pressed: the saved choice must still be ${saved}, it is ${kept}`);
+          // Later choices in another tab take effect.
+          await other.run(`localStorage.removeItem('sx-cur')`);
+          await follows(having + 'the saved choice removed in another tab', '', pressed, 'month');
+          await other.run(`localStorage.setItem('sx-cur', '${saved}')`);
+          await follows(`${having}${saved} saved in another tab after that`, saved, saved, 'month');
+          await press(shown(pressed));
+          await follows(`${having}${pressed} pressed once more`, pressed, pressed, 'month');
+          await other.run(`localStorage.setItem('sx-cur', '${pressed}'); localStorage.setItem('sx-cur', '${saved}')`);
+          await follows(`${having}${pressed} and then ${saved} saved in another tab`, saved, saved, 'month');
+          // A change this page was not told about, found when the kept page is shown again.
+          await press(shown(pressed));
+          await evaluate(`localStorage.removeItem('sx-cur')`);
+          await restored();
+          await follows(having + 'the choice removed before a kept page is shown again', '', pressed, 'month');
+          await other.run(`localStorage.setItem('sx-cur', '${saved}')`);
+          await follows(`${having}${saved} saved in another tab at the end`, saved, saved, 'month');
+          await press(shown(pressed));
+          await follows(having + pressed + ' pressed before the page is loaded again', pressed, pressed, 'month');
+          return problems.splice(0);
+        });
+        await check(page + '?fluid=plan-switch-again-' + saved, 390, async () => {
+          await follows(`${having}${pressed} pressed, the page loaded again`, saved, saved);
+          return problems.splice(0);
+        });
+      }
+    } finally {
+      await other?.close().catch(() => {});
+    }
+    // A browser that gives the page no storage at all, from the first moment.
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('No storage here', 'SecurityError'); } })` });
+    await check(page + '?fluid=plan-switch-no-storage', 390, async () => {
+      await expectPlans('No storage, no choice made', '');
+      for (const cur of ['USD', 'RM', 'USD']) {
+        await press(shown(cur));
+        await follows(`No storage, ${cur} pressed`, cur, cur);
+        await restored();
+        await follows(`No storage, ${cur} pressed, a kept page shown again`, cur, cur);
+      }
+      await press('[data-pk-bill] [data-b="year"]');
+      await follows('No storage, USD and year pressed', 'USD', 'USD', 'year');
+      return problems.splice(0);
+    });
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+    await check(page + '?fluid=plan-last', 390, async () => { await forget(); return problems.splice(0); }); // a page with storage again, and the checks below start without a saved currency
   }
 
   await check('/packages/?plan=build:3#plan', 390, `(() => {
