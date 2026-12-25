@@ -984,7 +984,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-25',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -1020,7 +1020,22 @@ ${buildTable}
 <ul><li><b>The payment provider's fee.</b> Stripe Malaysia lists 3% + RM1 for a successful domestic card payment on standard pricing. On a RM100 sale, that fee alone is RM4 (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe Malaysia pricing</a>).</li>
 <li><b>The platform's own fee.</b> Check it as a separate line. Shopify Basic lists a 2% fee when you use a third-party payment provider, which adds RM2 on that same RM100 sale (manual payments, such as a bank transfer you confirm yourself, are excluded). The provider's rate alone can understate your cost.</li></ul>
 <p>Fees differ a lot between providers and payment methods. Our <a href="/blog/payment-gateway-malaysia/">guide to Malaysian payment gateway fees and methods</a> compares published rates.</p>
-<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>` },
+<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>
+<h3 id="shopify-full-year">What does Shopify cost in a full year?</h3>
+<p>For a small shop, the payment fees can cost more than the plan. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Example: a full year of Shopify Basic with 240 orders"><table><thead><tr><th scope="col">Cost</th><th scope="col">How we counted it</th><th scope="col">One year</th></tr></thead><tbody>
+<tr><th scope="row">Plan</th><td>RM89 × 12 months</td><td>RM1,068</td></tr>
+<tr><th scope="row">Shopify's fee</th><td>2% of RM24,000 in sales</td><td>RM480</td></tr>
+<tr><th scope="row">Card fee</th><td>3% of RM24,000, plus RM1 × 240 orders</td><td>RM960</td></tr>
+<tr><th scope="row">Paid apps</th><td>None in this example</td><td>RM0</td></tr>
+<tr><th scope="row">Total</th><td>Before the domain and SST</td><td><b>RM2,508</b></td></tr>
+</tbody></table></div>
+<ul><li><b>Why Shopify's 2% applies.</b> It is charged when you use another company's payment provider. Malaysia is not on <a href="https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries" rel="noopener">Shopify's list of countries for its own Shopify Payments</a>. Cash on delivery and bank transfers you confirm yourself are <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/third-party-charges/third-party-transaction-fees" rel="noopener">not charged this fee</a>.</li>
+<li><b>The card fee</b> uses Stripe Malaysia's standard rate above. Your provider's rate can differ.</li>
+<li><b>Domain.</b> Shopify says its domains <a href="https://www.shopify.com/my/domains" rel="noopener">typically start at US$9 a year</a>. You can also connect one you already own.</li>
+<li><b>SST.</b> Shopify <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/taxes/billing-taxes-india-malaysia-singapore-thailand" rel="noopener">adds it to its fees</a> for shops in Malaysia, on your bill. Your payment provider may charge tax too.</li>
+<li><b>Apps.</b> Each RM50 a month you spend on apps adds RM600 a year.</li></ul>
+<p>With 40 orders a month the fees double, so the same sum comes to RM3,948. The next plan, Grow, is RM235 a month billed yearly and lowers Shopify's fee to 1%. On that fee alone, it only pays back once you sell more than RM175,200 a year. Prices were read on 25 December 2026, without the starting offer or any credits.</p>` },
       { id: 'quote', h: 'What should you put in a shop build quote?', html: `<p>A clear brief gets you clear, comparable quotes. Include these four things:</p>
 <ol><li><b>Products and variations.</b> Give the number of products and the number of choices on each. A shirt in three sizes can need its own stock count, photo or price for each size (<a href="https://woocommerce.com/document/variable-product/" rel="noopener">WooCommerce variable products</a>).</li>
 <li><b>Delivery areas and rates.</b> Say where you deliver and what buyers should see at checkout. For example, if you charge one rate for Selangor and another for Sabah, ask for a checkout test with an address in each. Shipping zones decide which methods and rates a buyer sees, based on their address (<a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">WooCommerce shipping zones</a>).</li>
@@ -1033,7 +1048,7 @@ ${buildTable}
 <li>Stripe checkout by card or FPX, with GrabPay on request</li>
 <li>Customer logins, staff order screens and payment links when you need them</li></ul>
 <p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, and the <a href="/packages/">packages and prices</a> for business websites. For a shop, <a href="/contact/">get a quote</a>.</p>` },
-      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
+      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026, and the full-year Shopify example on 25 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify pricing, Malaysia</a></li>
 <li><a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>, <a href="https://woocommerce.com/document/variable-product/" rel="noopener">variable products</a> and <a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">shipping zones</a></li>
 <li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a></li>
