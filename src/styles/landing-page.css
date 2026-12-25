@@ -4,6 +4,8 @@
 
 :root{--la-r:26px;--la-shadow:0 30px 60px -30px rgba(74,16,128,.42),0 8px 22px -12px rgba(74,16,128,.18);--la-lav:#f1e6fc;--la-lav2:#e9d9fb;--la-deep:#5a1196}
 main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
+/* The two versions of an offer-dependent text (launch, and after the offer): the hidden one stays hidden whatever its box is styled as. */
+[data-la-on][hidden],[data-la-off][hidden]{display:none!important}
 :is(.la-hero,.la-shop,.la-end) a:not(.btn){color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1.5px}
 :is(.la-hero,.la-shop,.la-end) a:not(.btn):hover{color:var(--la-deep)}
 .la-pet{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:100% 0 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));opacity:var(--o,.22);transform:rotate(var(--r));pointer-events:none}
