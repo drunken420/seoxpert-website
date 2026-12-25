@@ -1,11 +1,12 @@
 ---
-// XpertForesight plan cards (2026-11-19 polish of /seo-tools/ #plans; also used on /packages/ #xpertforesight so both match).
+// XpertForesight plan cards (2026-11-19 polish of /seo-tools/ #plans). Used on /seo-tools/ only: /packages/ #xpertforesight has no cards since 10 Dec 2026.
 // Built in the site's own pricing language (.pkcard, .pkkw meter, .pkup lines, .pkbillrow switch, .pkoffer band, .pktrial box),
 // but every number comes from `foresight` in packages.ts (a COPY of xpertinsight lib/fsplans.js). Never type a number here.
 // Left out on purpose: no money-back badge (there is no money-back promise on XpertForesight), no launch price, no gifts,
 // no locked rows (every plan has every tool). Badge: only "Recommended" (our own pick), never popularity words.
-// No data-pk on the wrapper: packages.js would take over same-page links (it scrolls them to [data-pk]). The RM / USD and
-// monthly / yearly switches still work, because packages.js repaints every span[data-rm][data-usd] on the page.
+// No data-pk on the wrapper: packages.js would take over same-page links (it scrolls them to [data-pk]). The RM / USD switch
+// still works, because packages.js repaints every span[data-rm][data-usd] on the page. /seo-tools/ has no monthly / yearly
+// switch today, so no button sends `bill`; if one is added, packages.js sends it only after a press.
 import { foresight, fsUp, fsTable, terms } from '../data/packages';
 import { shop } from '../data/tool-shop'; // where the buy buttons lead: one switch, never an address typed here
 const tiers = foresight.tiers, trial = foresight.trial;
