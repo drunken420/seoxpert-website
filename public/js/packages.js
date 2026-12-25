@@ -35,6 +35,9 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
+  // The landing page starts with "No SEO plan", the three websites with their usual plan (decided 2026-12-25).
+  // Once the visitor picks a plan (or "No SEO plan") with their own click, switching websites no longer changes it, except for the size rule.
+  var ownCare = false, usualCare = sel.care;
   var quotedLaunch, renderedLaunch;
   function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
   function refreshPickerPrices() {
@@ -63,6 +66,15 @@
   }
   function sum(k) { return box.querySelector('[data-sum="' + k + '"]'); }
   function chosen(set) { return box.querySelector('[data-pick-set="' + set + '"] button[data-i="' + sel[set] + '"]'); }
+  function isLanding() { return chosen('build').dataset.id === 'landing'; }
+  function chooseBuild(index) {
+    var before = isLanding();
+    sel.build = index;
+    if (ownCare || before === isLanding()) return;
+    if (before) sel.care = usualCare;
+    else { usualCare = sel.care; sel.care = -1; }
+  }
+  function chooseCare(index) { ownCare = true; sel.care = index; }
   function plain(h) { return h.replace(/<[^>]+>/g, ''); }
   function draw() {
     if (!box) return;
@@ -120,20 +132,20 @@
     });
     box.hidden = false;
     var sec = box.closest('section'); if (sec) sec.hidden = false;
-    box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; sel[b.parentNode.getAttribute('data-pick-set')] = +b.dataset.i; draw(); });
+    box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; (b.parentNode.getAttribute('data-pick-set') === 'build' ? chooseBuild : chooseCare)(+b.dataset.i); draw(); });
   }
   // "Choose ..." buttons on the cards fill in the picker
   function pick(value) {
     if (!box) return false;
     if (value === 'build:landing') {
-      sel.build = Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i);
+      chooseBuild(Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i));
       draw();
       return true;
     }
     var choice = /^(build:[0-2]|care:[0-3])$/.test(value) && value.split(':');
     if (!choice) return false;
     var set = choice[0], index = Number(choice[1]);
-    sel[set] = index;
+    (set === 'build' ? chooseBuild : chooseCare)(index);
     if (set === 'care' && index > capFor(sel.build)) sel.build = Math.min(index, 2);
     draw();
     return true;

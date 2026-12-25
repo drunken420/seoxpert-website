@@ -475,6 +475,53 @@ try {
   })()`);
   await check('/packages/?plan=build:landing#plan', 390, `document.querySelector('[data-sum="pay"]').dataset.pay === 'landing' &&
     document.querySelector('[data-pick="build:landing"]') ? [] : ['Landing bookmark must select the landing package']`);
+  // The order step: the landing page starts with "No SEO plan", the other three with their usual plan (decided 2026-12-25). And what goes to the checkout is
+  // what the summary shows: the website, the currency and nothing monthly. (XpertRank is never sent: it starts after launch.) The answer is held back, so nothing opens.
+  const orderStep = (build, plan, breakIt = '') => `(async () => {
+    const problems = new Set(), box = document.querySelector('#planpicker'), q = (s) => box.querySelector(s), text = (s) => q('[data-sum="' + s + '"]').textContent;
+    const pressed = (set) => q('[data-pick-set="' + set + '"] [aria-pressed="true"]'), pause = () => new Promise((done) => setTimeout(done, 0));
+    let sent = null, answer; window.fetch = (path, options) => { sent = JSON.parse(options.body); return new Promise((done) => { answer = () => done({ json: async () => ({}) }); }); };
+    document.documentElement.classList.add('payon');
+    ${breakIt}
+    if (pressed('build').dataset.id !== '${build}' || pressed('care').querySelector('b').textContent !== '${plan}') problems.add('The order step must start with ${build} and ${plan}');
+    for (const cur of ['USD', 'RM']) for (const bill of ['year', 'month']) {
+      document.querySelector('[data-pk-cur] [data-c="' + cur + '"]').click(); document.querySelector('#planpicker [data-pk-bill] [data-b="' + bill + '"]').click();
+      const site = pressed('build'), care = pressed('care'), none = care.dataset.i === '-1', price = (button) => button.querySelector(':scope > span').textContent;
+      const mail = decodeURIComponent(q('[data-sum="send"]').href), per = bill === 'year' ? ' a year' : ' a month';
+      const shown = text('bn') === site.dataset.name && text('bp') === price(site) && (none
+        ? text('cn') === 'No SEO plan' && text('cp') === (cur === 'USD' ? '$0' : 'RM0') && mail.includes(', no SEO plan.') && !/XpertRank/.test(text('terms') + text('later') + text('list')) && !/ a (month|year)/.test(text('later'))
+        : text('cn').startsWith(care.dataset.name) && text('cp') === price(care) + per && mail.includes(' with ' + care.dataset.name + ' (' + price(care) + per) && text('terms').includes(care.dataset.name));
+      const pay = q('[data-sum="pay"]'); sent = null; pay.click(); const got = sent;
+      if (!shown || !got || Object.keys(got).sort().join() !== 'bill,cur,item' || got.item !== site.dataset.id || got.cur !== cur || got.bill !== 'month' || pay.querySelector('[data-pay-price]').textContent !== price(site)) problems.add('The summary and the data sent must agree: ' + cur + ', ' + bill);
+      document.querySelector('[data-pk-cur] [data-c="' + (cur === 'USD' ? 'RM' : 'USD') + '"]').click(); answer?.(); await pause(); await pause(); /* another currency is on screen by now, so the late answer is dropped */
+    }
+    return [...problems];
+  })()`;
+  // Switching websites: the landing page takes nothing away from the others, and the visitor's own click stays.
+  const orderSwitch = (breakIt = '') => `(() => {
+    const problems = [], box = document.querySelector('#planpicker'), care = () => box.querySelector('[data-pick-set="care"] [aria-pressed="true"] b').textContent;
+    const site = (id) => box.querySelector('[data-pick-set="build"] [data-id="' + id + '"]').click(), plan = (i) => box.querySelector('[data-pick-set="care"] [data-i="' + i + '"]').click();
+    const must = (what, name) => { if (care() !== name) problems.push('Switching websites must keep the right plan: ' + what + ' has ' + care() + ', not ' + name); };
+    document.querySelector('a[data-pick="build:landing"]').click(); must('the landing page card', 'No SEO plan');
+    ${breakIt}
+    site('business'); must('Business after the landing page', 'XpertRank Plus');
+    site('landing'); must('the landing page again', 'No SEO plan');
+    site('starter'); must('Starter after the landing page', 'XpertRank Basic');
+    site('landing'); plan(0); must('the landing page with its own click', 'XpertRank Basic');
+    site('starter'); must('Starter after that click', 'XpertRank Basic');
+    site('landing'); must('the landing page after that click', 'XpertRank Basic');
+    plan(-1); site('growth'); must('Growth after a click on No SEO plan', 'No SEO plan');
+    plan(3); site('landing'); must('the landing page after Elite (size rule)', 'XpertRank Basic');
+    return problems;
+  })()`;
+  for (const [query, build, plan] of [['?plan=build:landing&fluid=start#plan', 'landing', 'No SEO plan'], ['?plan=build:0&fluid=start#plan', 'starter', 'XpertRank Basic'], ['?plan=build:1&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=build:2&fluid=start#plan', 'growth', 'XpertRank Plus'], ['?fluid=start#plan', 'business', 'XpertRank Plus']]) {
+    await check('/packages/' + query, 390, orderStep(build, plan));
+  }
+  await check('/packages/?plan=build:landing&fluid=start-bad#plan', 390, orderStep('landing', 'No SEO plan', `q('[data-pick-set="care"] [data-i="0"]').click();`), { expected: 'must start with landing and No SEO plan' });
+  await check('/packages/?plan=build:0&fluid=start-bad#plan', 390, orderStep('starter', 'XpertRank Basic', `q('[data-pick-set="care"] [data-i="-1"]').click();`), { expected: 'must start with starter and XpertRank Basic' });
+  await check('/packages/?plan=build:landing&fluid=sent-bad#plan', 390, orderStep('landing', 'No SEO plan', `const real = window.fetch; window.fetch = (path, options) => real(path, { body: JSON.stringify({ ...JSON.parse(options.body), item: 'starter' }) });`), { expected: 'The summary and the data sent must agree' });
+  await check('/packages/?fluid=order-switch', 390, orderSwitch());
+  await check('/packages/?fluid=order-switch-bad', 390, orderSwitch('plan(-1);'), { expected: 'Switching websites must keep the right plan' });
   await check('/packages/?fluid=switch', 390, async () => {
     await evaluate("document.querySelector('button[data-k=care]').click()");
     await settled();

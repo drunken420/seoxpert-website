@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
 import Related from '../components/Related.astro';
 import { pageFaq } from '../lib/faq';
 import '../styles/landing-page.css';
-import { build, landing, care, px, fmt, offer, offerOn, rankLaunch, rankFirst, rankNote, hostMonths, roundsOf, offersLd } from '../data/packages';
+import { build, landing, care, px, fmt, offer, offerOn, rankLaunch, rankFirst, hostMonths, roundsOf, offersLd } from '../data/packages';
 import { site, whatsappLink, talkLabel, areaLd } from '../config';
 import { updated, niceDate } from '../data/updated';
 import pictures from '../data/pictures.json';
@@ -44,8 +44,8 @@ const includes = `1 page with the words written for you, one way for customers t
 const alsoSeparate = on ? `the domain name and hosting after the first ${hostMonths} months` : 'the domain name and hosting';
 // "Not refunded" stands above the first order button and in the order card (check-fluid.mjs checks both).
 const payNote = 'You pay in full when you order. <span>It is not refunded.</span>';
-// The order step (/packages/) starts with XpertRank Basic chosen next to the landing page. Once it no longer does, make this line '' and it is gone everywhere.
-const nextNote = `The next page also suggests ${basic.name}, our monthly SEO plan, at ${px(basic)} a month${rankNote()}. It is optional: choose "No SEO plan" if you only want the page.`;
+// The order step (/packages/) starts with "No SEO plan" for the landing page (decided 2026-12-25), so there is nothing to warn about: ''. A line put here shows under both order buttons.
+const nextNote = '';
 const offerLd = offersLd(build).find((o) => o.name === landing.name);
 const extraLd = [{ '@type': 'Service', name: 'Landing page design', serviceType: 'Landing page design', provider: { '@id': `${site.url}/#org` }, url: `${site.url}${path}`, areaServed: areaLd,
   description: `Landing page design in Malaysia: ${includes}. The ad campaign, the ads, ${alsoSeparate} are separate.`,

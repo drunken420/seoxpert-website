@@ -495,7 +495,10 @@ for (const p of pages) {
   const buy = '<a class="btn" href="/packages/?plan=build:landing#plan">Order</a>', note = '<p>You pay in full. <span>It is not refunded.</span></p>';
   if (termsFirst(`<main>${note}${buy}<div class="la-card" id="order">${note}${buy}</div></main>`).length || termsFirst(`<main>${buy}${note}<div class="la-card" id="order">${buy}${note}</div></main>`).length !== 2) fail('check-site.mjs', 'the "not refunded" check no longer tells a good page from a bad one');
   // The line under the order button names a choice on /packages/: it must be there, in those words.
-  if (said.includes('choose "No SEO plan"') && !fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8').includes('<b>No SEO plan</b>')) fail(lp, 'tells the buyer to choose "No SEO plan", but /packages/ has no such choice');
+  // The order step starts with no monthly plan for the landing page (check-fluid.mjs clicks through it), so the page must not say that it suggests one.
+  const suggests = /next page[^.?!]{0,40}\b(?:suggests?|adds?|chooses|has)\b|choose "?no seo plan/i;
+  if (!suggests.test('The next page also suggests XpertRank Basic, our monthly SEO plan.')) fail('check-site.mjs', 'the next-page check no longer catches its bad example');
+  if (suggests.test(said)) fail(lp, 'must not say the next page suggests a monthly plan: the order step starts with "No SEO plan"');
   // One line says what the landing page includes (landing.short): the packages page and its picture text use it too.
   {
     const { landing } = await import('../src/data/packages.ts');
