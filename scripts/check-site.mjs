@@ -431,6 +431,17 @@ for (const p of pages) {
   if (!born.length) fail('/blog/', 'no guide with a datePublished was found');
   else if (updated['/blog/'] < born.at(-1)) fail('/blog/', `its date in updated.ts (${updated['/blog/']}) is older than the newest guide (${born.at(-1)})`);
 }
+// 2026-12-23 (GPT review of PR #102): a redrawn guide picture got a new name on the page, but the sitemap still sent Google the old one.
+{
+  const maps = fs.readdirSync(dist).filter((file) => /^sitemap.*\.xml$/.test(file)).map((file) => fs.readFileSync(path.join(dist, file), 'utf8')).join('');
+  const urls = maps.match(/<url>[\s\S]*?<\/url>/g) ?? [];
+  for (const d of fs.readdirSync(path.join(dist, 'blog'), { withFileTypes: true }).filter((x) => x.isDirectory())) {
+    const page = `/blog/${d.name}/`, html = fs.readFileSync(path.join(dist, 'blog', d.name, 'index.html'), 'utf8');
+    const shown = html.match(/<meta property="?og:image"? content="?[^"\s>]*\/img\/([^"\s>]+)\.jpg/)?.[1];
+    const sent = urls.find((u) => u.includes(`<loc>https://seoxpert.my${page}</loc>`))?.match(/<image:loc>[^<]*\/img\/([^<]+)\.webp<\/image:loc>/)?.[1];
+    if (!shown || shown !== sent) fail(page, `the sitemap picture (${sent}) must be the guide's own picture (${shown})`);
+  }
+}
 // 2026-12-23: the WhatsApp link maker needs its own script, and no other page should download it.
 for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');
