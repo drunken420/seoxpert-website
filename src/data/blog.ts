@@ -182,7 +182,7 @@ ${waMaker}
   // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-25',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -257,6 +257,39 @@ ${companyLayouts.branches}
 <li>How people can see their data, correct it or withdraw their consent.</li>
 <li>Whom to contact with a question or complaint, and any cookies the website uses.</li></ul>
 <p>The notice must be in both Malay and English. The guide also says to keep it easy to find, not hidden behind many links. Link it in the footer and beside every form.</p>` },
+      // Two sections added 25 Dec 2026: corporate website (corporate website examples 70 / 20) and contact page (contact us page examples 40 / 6), Google Malaysia.
+      // The page plan and the contact page words are our own, always called "Example". "Form or WhatsApp button" stays with landing-page-lead-generation.
+      { id: 'corporate-website', h: 'What does a corporate website hold?', html: `<p>It holds the same core pages as any company website, plus pages for the people who check a larger company before they sign: its divisions, leaders, certificates, news and jobs. Here is an <b>Example</b> page plan for an engineering group with three divisions.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Example: page plan for a corporate website"><table><thead><tr><th scope="col">Page</th><th scope="col">What it holds</th><th scope="col">Pages</th></tr></thead><tbody>
+<tr><th scope="row">Home</th><td>What the group does, the three divisions and one main button</td><td>1</td></tr>
+<tr><th scope="row">About the group</th><td>Its story, which company does what, and where it works</td><td>1</td></tr>
+<tr><th scope="row">Leadership</th><td>Names, roles and photos of the people in charge</td><td>1</td></tr>
+<tr><th scope="row">Divisions</th><td>One page each: services, industries, and who to ask</td><td>3</td></tr>
+<tr><th scope="row">Projects</th><td>Finished jobs you have permission to show, sorted by division</td><td>1</td></tr>
+<tr><th scope="row">Certificates</th><td>Licences, certificates and policies, each with its expiry or review date</td><td>1</td></tr>
+<tr><th scope="row">News</th><td>Dated announcements</td><td>1</td></tr>
+<tr><th scope="row">Careers</th><td>Open roles and how to apply</td><td>1</td></tr>
+<tr><th scope="row">Contact</th><td>A route for sales, suppliers, jobs and the media</td><td>1</td></tr>
+<tr><th scope="row">Privacy notice</th><td>What you collect and why, in Malay and English</td><td>1</td></tr>
+</tbody></table></div>
+<p>That makes 12 pages. Three rules keep a plan like this useful:</p>
+<ul class="bcheck"><li><b>Give every page an owner.</b> If nobody will write news, leave News out. An old last date looks worse than no page.</li>
+<li><b>Let people pick a division on the home page,</b> so a buyer reaches the right team in one tap.</li>
+<li><b>Show the registered company name and number on every division page,</b> so readers know which company they are signing with.</li></ul>
+<p>To see what this many pages costs, go to <a href="#size-and-cost">how many pages you need</a>.</p>` },
+      { id: 'contact-page', h: 'What makes a contact page work?', html: `<p>A contact page works when people can reach the right person in one tap, know when you will answer, and their message really arrives. Put these on it:</p>
+<ul class="bcheck"><li><b>Phone, WhatsApp and email at the top.</b> Ask for the number to be a <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#linking_to_telephone_numbers" rel="noopener">telephone link</a>, so a tap on a phone starts the call.</li>
+<li><b>A short form:</b> name, phone or email, and what they need. Our guide helps you choose between <a href="/blog/landing-page-lead-generation/#form-or-whatsapp">a form and a WhatsApp button</a>.</li>
+<li><b>Your address, a map link, opening hours and parking.</b> If customers don't come to you, name the areas you cover instead.</li>
+<li><b>The privacy notice,</b> linked beside the form.</li>
+<li><b>A clear message after they press send.</b></li></ul>
+<div class="btip"><b>Example: after sending</b>Thank you, we have your message. We reply within one working day, Monday to Friday, 9am to 6pm. Is it urgent? Call 03-XXXX XXXX.</div>
+<h3>How do you test it?</h3>
+<ol><li><b>Send a message from a phone,</b> using an email address outside your company.</li>
+<li><b>Look in the inbox and the spam folder.</b> If it went to spam, ask whoever runs your website to fix it.</li>
+<li><b>Press reply.</b> Your answer should go to the customer, not back to your own website.</li>
+<li><b>Make a mistake on purpose,</b> such as leaving out both phone and email. The page should say what is wrong and keep what you typed.</li>
+<li><b>Test again when staff change,</b> so enquiries don't go to someone who has left.</li></ol>` },
       { id: 'prepare', h: 'What words and photos should you prepare?', html: `<p>Clear notes and real photos are enough to start. The text doesn't have to be finished.</p>
 <h3>Words</h3>
 <ul class="bcheck"><li>One sentence that says what you do, for whom and where.</li>
