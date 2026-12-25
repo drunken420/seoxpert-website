@@ -24,6 +24,8 @@
 .gsv-ticks span{display:flex;align-items:center;gap:9px;min-height:38px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--soft);font-weight:500}
 .gsv-ticks span::before{content:"";flex:none;width:9px;height:5px;margin:0 3px 3px 2px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);rotate:-45deg}
 .gsv-ticks.plain span::before{width:7px;height:7px;margin:0 4px 0 3px;border:0;border-radius:50%;background:#d3b3f7;rotate:none}
+/* ---------- the licence table: long row names wrap, so the text beside them keeps its room ---------- */
+@media (min-width:641px){.btable.names tbody th{width:30%;white-space:normal}}
 @media (max-width:640px){
   .gsv-two{grid-template-columns:minmax(0,1fr)}
   .gsv-form{padding:14px}
