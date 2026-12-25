@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'signpost' | 'plugin';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -58,6 +58,225 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
+  // This guide owns "where to sell". Building and shop costs stay in ecommerce-website-malaysia, payment fees in payment-gateway-malaysia.
+  // Fair to every platform: no platform is called best. A fee or rule is only here if the platform shows it on an open page of its own.
+  // Sources, all opened on 25 Dec 2026: Shopee (fees 3503; commission 6799, 31 Jul 2026; chat rules 29023, 14 Dec 2026; free returns 20127;
+  // Terms of Service, 9 Oct 2026), TikTok Shop (commission, 16 Oct 2026; transaction fee, 10 Aug 2026; support fee; enforcement policy, 24 Dec 2026;
+  // seller terms, 26 Oct 2026; returns), Lazada (commission, 4 Nov 2026; seller home page; terms), P.U. (A) 449/2024, SSM, HASiL (e-Invoice Guideline 4.8,
+  // Specific Guideline 4.10), Shopify Malaysia pricing. Shopee support fee 25269; Cashback Programme 1096; Lazada seller policies: 1000159350, 1000148414, 1000148651, 1000148615, 1000148570,
+  // 1000148474 (its buyer terms still say 7 or 14 days for returns, its seller guide says 15 and 30: the guide is newer). The fees change often: check them again before moving the date.
+  // The dress example: Women Clothes / Women's Dresses / Women's Clothing rates, RM100 dress, RM5 delivery paid by the buyer. No programme: 15.12 + 3.97 + 0.54 and 14.91 + 3.97 + 0.54.
+  // With the voucher programme, ordinary day: Shopee Cashback Programme (1096) 12% + 5.5%, both plus 8% SST: 12.96 + 5.94 + 3.97 + 0.54 = 23.41; TikTok Shop Bonus Extra Program
+  // 12.74 + 4.86 + 3.97 + 0.54 = 22.11 (SST included). Campaign days: 7.5% and 7.02%, so RM2.16 more on each. Own shop: 3% + RM1 on RM105 = RM4.15 (payment-gateway-malaysia).
+  {
+    slug: 'ecommerce-platforms-malaysia', tag: 'Where to sell', art: 'signpost', date: '2026-12-25',
+    h1: 'E-commerce platforms in Malaysia: marketplace or your own website?',
+    title: 'E-commerce Platforms in Malaysia: Marketplace or Own Website?',
+    description: 'Compare ecommerce platforms in Malaysia: Shopee, Lazada, TikTok Shop and your own website. See the fees, who keeps the customer list and the seller rules.',
+    card: 'Where to sell online: the fees from each platform’s own page, who keeps the customer list, and what happens if a shop is closed.',
+    short: 'Start on a marketplace such as Shopee or Lazada to test products in front of people who are already shopping. Pick TikTok Shop if your product is easy to show on video. Pick your own website when you have repeat buyers and want your own customer list. You can also use two together: a marketplace to meet new buyers, and a website for people who look for you by name.',
+    sections: [
+      { id: 'which-platform', h: 'Which e-commerce platform suits your business?', html: `<p>A marketplace suits a new seller, TikTok Shop suits a product that shows well on video, and your own website suits a business with repeat buyers. The biggest difference is how people find you.</p>
+<h3>Choose Shopee or Lazada when</h3>
+<ul class="bcheck"><li>You are new, and want to see if a product sells before you spend on a shop of your own.</li>
+<li>People already search for your kind of product and compare it by price.</li>
+<li>You want the payment page and the delivery booking to be there on day one.</li></ul>
+<h3>Choose TikTok Shop when</h3>
+<ul class="bcheck"><li>Your product makes sense in a short video, such as clothes, snacks or a kitchen tool.</li>
+<li>You, or someone on your team, will make videos or go live every week.</li></ul>
+<h3>Choose your own website when</h3>
+<ul class="bcheck"><li>Buyers come back, or already know your name.</li>
+<li>Your orders are large, made to measure or need questions answered first.</li>
+<li>You want your own customer list, your own look and your own shop terms.</li>
+<li>You are ready to bring the visitors yourself, through Google, ads or social media.</li></ul>
+<p>We build online shops, so weigh our view with that in mind. If you have not made your first sale yet, a marketplace is usually the cheaper test.</p>` },
+      { id: 'compare', h: 'How do the choices compare side by side?', html: `<p>The big differences are who keeps the customer list, what you pay and who sets the rules.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Marketplace, TikTok Shop and your own website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Shopee or Lazada</th><th scope="col">TikTok Shop</th><th scope="col">Your own website</th></tr></thead><tbody>
+<tr><th scope="row">Good for</th><td>Testing products and meeting new buyers</td><td>Products that are easy to show on video</td><td>Repeat buyers, bigger orders, your own brand</td></tr>
+<tr><th scope="row">Customer list</th><td>Buyers have their account with the platform</td><td>The same. Buyer details are only for that order</td><td>Buyers give their details to your shop</td></tr>
+<tr><th scope="row">Fees</th><td>A share of each sale, plus other fees</td><td>A share of each sale, plus other fees</td><td>A payment fee, sometimes a shop builder’s fee, plus the cost to build and run it</td></tr>
+<tr><th scope="row">Rules</th><td>Set by the platform, and they can change</td><td>Set by the platform, and they can change</td><td>You write your own shop terms, within the law</td></tr>
+<tr><th scope="row">Looks</th><td>A shop page inside the platform</td><td>Videos, lives and a shop page inside the app</td><td>Your own design and address</td></tr>
+<tr><th scope="row">Being found</th><td>Shoppers search in the app and see many sellers</td><td>Videos, lives and search in the app</td><td>Google, ads, social media and people who know your name</td></tr>
+<tr><th scope="row">If it is closed</th><td>Sales there stop, and your money can be held</td><td>Sales there stop, and your money can be held</td><td>Your host has terms too. With your own copies and domain name, you can rebuild</td></tr>
+</tbody></table></div>
+<p>Decided on your own website? Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> compares the ways to build it and what the first year can cost.</p>` },
+      { id: 'fees', h: 'What do the marketplaces charge in Malaysia?', html: `<p>Each one takes a commission that depends on the category. To compare them fairly, here is one <b>Example</b>: a dress sold at RM100, with RM5 delivery paid by the buyer, from a seller who pays every standard fee. SST here is the 8% service tax on the platform’s fees. We read the rates on 25 December 2026.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Marketplace fees on a RM100 dress"><table><thead><tr><th scope="col">Fee</th><th scope="col">Shopee</th><th scope="col">TikTok Shop</th><th scope="col">Lazada</th></tr></thead><tbody>
+<tr><th scope="row">Commission</th><td>14% plus 8% SST: RM15.12</td><td>14.91%, SST included: RM14.91</td><td>19.5% plus 8% SST: RM21.06</td></tr>
+<tr><th scope="row">Transaction fee</th><td>3.78% of the RM105 the buyer pays, SST included: RM3.97</td><td>3.78% of the RM105 the buyer pays, SST included: RM3.97</td><td>Charged too. See the amount in Seller Center</td></tr>
+<tr><th scope="row">Fee per order</th><td>RM0.54</td><td>RM0.54</td><td>No platform support fee</td></tr>
+<tr><th scope="row">Total, no programme</th><td>RM19.63</td><td>RM19.42</td><td>RM21.06 plus the transaction fee</td></tr>
+<tr><th scope="row">Total, voucher programme</th><td>RM23.41 on an ordinary day</td><td>RM22.11 on an ordinary day</td><td>The same: vouchers are already in the rate</td></tr>
+<tr><th scope="row">New sellers</th><td>No commission for the first 120 days after you list your first product, or the first 200 completed orders, whichever ends first. No RM0.54 fee for the first 60 days after that listing</td><td>No commission for 120 days and no RM0.54 fee for 30 days, once you finish the new-seller mission in your first 30 days</td><td>No commission for the first 120 days. From 13 January 2027, on your first shop only</td></tr>
+</tbody></table></div>
+<p>The rates are for ordinary sellers, not Shopee Mall, LazMall or TikTok Shop Mall. Before you compare the totals:</p>
+<ul><li><b>Small sellers can get the RM0.54 waived.</b> Shopee and TikTok Shop both do this for a shop with 1 to 100 net orders in the last 30 days, or 101 to 200 net orders and sales of RM3,000 or less. On TikTok Shop, the shop must be at least 30 days old, and you claim the waiver each month in a Seller Center mission, open from the 3rd to the 7th. On Shopee, from February 2027, you get last month’s fee back if you send its form by the 7th.</li>
+<li><b>Lazada’s rate covers more.</b> Lazada calls it an all-inclusive rate, with its campaign voucher, basic LazCoins and free shipping in it. Shopee’s Cashback Programme and TikTok Shop’s Bonus Extra Program have their own fee, and sellers who join pay a lower commission. Both cost more on campaign days: RM2.16 more on this dress.</li>
+<li><b>The category changes everything.</b> Some basic foods have no commission at all, while phones and beauty products each have their own rate.</li>
+<li><b>Paying later can cost you more.</b> TikTok Shop charges 4.86% instead of 3.78% when the buyer uses TikTok PayLater. Shopee has different rates for SPayLater and card instalments.</li></ul>
+<p><b>Sources:</b> Shopee’s <a href="https://seller.shopee.com.my/edu/article/6799" rel="noopener">commission rates</a>, <a href="https://seller.shopee.com.my/edu/article/3503" rel="noopener">list of seller fees</a>, <a href="https://seller.shopee.com.my/edu/article/25269" rel="noopener">support fee</a> and <a href="https://seller.shopee.com.my/edu/article/1096" rel="noopener">Cashback Programme</a>; TikTok Shop’s <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=6907739532281602&amp;lang=en" rel="noopener">commission rates</a>, <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7753792938985218&amp;lang=en" rel="noopener">transaction fee</a>, <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7992113007347457&amp;lang=en" rel="noopener">support fee</a> and <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=8969995510564625&amp;lang=en" rel="noopener">Bonus Extra Program</a>; Lazada’s <a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027814&amp;m_station=faq&amp;questionId=1000148698" rel="noopener">commission rates</a>. That page does not give Lazada’s transaction fee. Sellers can see it in Seller Center, under Finance, My Income.</p>
+<p>On your own website, no marketplace takes a commission. You pay a payment fee, and some shop builders add a fee of their own: <a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify Basic</a> lists 2% when you use another company’s payment provider (checked on 25 December 2026). Our <a href="/blog/payment-gateway-malaysia/">payment gateway guide</a> compares the payment fees.</p>` },
+      { id: 'customers', h: 'Who keeps the customer list, and what if your shop is closed?', html: `<p>On a marketplace, the buyer is the platform’s customer first. You see what you need to send the order, but you cannot treat it as your own mailing list.</p>
+<ul><li><b>TikTok Shop</b> lists “contacting buyers outside TTS-Supported Channels” and “sending unsolicited marketing” as violations (TTS is TikTok Shop). It also says buyer details “must be deleted or anonymized without undue delay once the transaction and any applicable return/dispute window has closed” (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=4090650572162818&amp;lang=en" rel="noopener">Seller Enforcement Policy</a>).</li>
+<li><b>Shopee</b> lists “Directing transactions outside of the Shopee platform” as a chat violation. The penalty is an account freeze or ban (<a href="https://seller.shopee.com.my/edu/article/29023" rel="noopener">Shopee chat violations</a>).</li>
+<li><b>Lazada</b> says the buyer’s name, address, mobile number and email “will be hidden by default and will only be shown when it is needed to fulfill the order” (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027814&amp;m_station=faq&amp;questionId=1000159350" rel="noopener">Buyer Info Masking FAQs</a>). Using those details to contact the buyer outside Lazada can bring up to 48 non-compliance points, an immediate end to the account, or both (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027823&amp;m_station=faq&amp;questionId=1000148414" rel="noopener">Customer Information Abuse Policy</a>).</li></ul>
+<h3>What can happen to a closed account?</h3>
+<ul><li><b>Shopee’s</b> terms say it may suspend, freeze or terminate an account, and “temporarily or in more serious cases permanently withhold any sale proceeds or refunds” (<a href="https://help.shopee.com.my/portal/4/article/77215" rel="noopener">Terms of Service, 5.4</a>).</li>
+<li><b>TikTok Shop</b> takes points off a shop’s Account Health Rating for each violation. It closes the shop for 28 days when the rating falls below 50, and for good at 0. Points taken off come back after 90 days, unless the shop has already reached 0. A serious violation can close one sooner. The balance may be held for 180 days, or until the investigation ends if that takes longer. A seller can appeal twice, and the first appeal must be made within 30 days (same policy).</li>
+<li><b>Lazada</b> closes an account at 48 non-compliance points, and can do it sooner when a violation is serious. In most of these cases, it says it “will release payments after deduction of the required amounts to refund customers”. It holds the money while it investigates fraud, and can keep it for fraud or very serious banned items (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027815&amp;m_station=faq&amp;questionId=1000148615" rel="noopener">non-compliance points</a>).</li></ul>
+<p>Your own website has house rules too: your hosting company and payment provider each have terms. Keep the domain name registered to your business, and keep your own copy of the products, photos and orders.</p>
+<div class="btip"><b>Tip</b>Whichever marketplace you use, save your product photos, your descriptions and a record of each sale (order number, date, item and amount) outside it every month. Leave out buyer names, phone numbers and addresses. If a shop is ever closed, you can start again from your own files, and you have the <a href="#what-to-show">sales records the law asks for</a>.</div>` },
+      { id: 'returns', h: 'Who pays when a buyer returns something?', html: `<p>Often the seller does. On a marketplace, the platform’s return rules apply to your shop.</p>
+<ul><li><b>Shopee</b> gives buyers 15 days from delivery to send back an item in its original or sealed condition. Some categories are left out. When a buyer returns something this way, the seller bears the shipping both ways. Shopee has a shipping fee saver programme that can lower the cost (<a href="https://seller.shopee.com.my/edu/article/20127" rel="noopener">15 Days Free Return</a>).</li>
+<li><b>TikTok Shop</b> gives buyers 15 calendar days to ask, for products outside its Mall. When you need to review a request, you have 1 working day. To review the returned item, you have 1 working day after it reaches you. Miss either one, and the request is approved automatically. If the reason counts as the seller’s fault, such as a wrong or defective product, the seller pays the return shipping. A change of mind, or a buyer who ordered the wrong size, does not count as the seller’s fault (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7253367840671489&amp;lang=en" rel="noopener">return and refund timelines</a>).</li>
+<li><b>Lazada</b> gives buyers 15 days from the day they receive an item from an ordinary seller, and 30 days for LazMall and Choice. Buyers in its higher membership tiers may get longer (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027820&amp;m_station=faq&amp;questionId=1000148570" rel="noopener">seller’s guide to returns</a>). When the buyer simply changes their mind, Lazada does not charge the seller for return shipping. When the return is the seller’s fault, the seller pays it (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027820&amp;m_station=faq&amp;questionId=1000148474" rel="noopener">Change of Mind Return Policy</a>).</li></ul>
+<p>On your own website, you write the return policy. Wherever you sell online, the law still sets a floor: a seller who has agreed to take payment must “bear the cost of re-delivery to the purchaser if the goods received by the purchaser is materially different or contained defects” (regulation 5 of the <a href="#what-to-show">2024 online trade rules</a>). In plain words, if you send the wrong item or a faulty one, you pay to send the right one.</p>
+<p>Add a line for returns when you set a price.</p>` },
+      { id: 'two-together', h: 'When should you use two together?', html: `<p>Use two when each one has its own job: the marketplace brings strangers, and your website serves people who already want you.</p>
+<p><b>Example:</b> a shop in Petaling Jaya sells dresses.</p>
+<ol><li><b>Months 1 to 4: marketplace only.</b> It lists 20 designs and learns that three of them bring most of the orders, and that buyers keep asking about sizes.</li>
+<li><b>Month 5: it adds a website.</b> The website starts with those three designs, a clear size guide and the return policy. The shop’s Facebook and Instagram pages now point to the website.</li>
+<li><b>Month 6 onwards: both run.</b> New designs go on the marketplace first. Regular customers who search for the shop’s name find the website.</li></ol>
+<h3>When does the website pay for itself?</h3>
+<p>Divide what the website costs you in a month by what you save on each order. <b>Example:</b> the website costs RM200 a month to run, and an order there costs about RM15 less in fees (about RM19.50 on Shopee or TikTok Shop, against RM4.15 for a card payment at 3% + RM1). RM200 divided by RM15 is 13.3, so it covers its running cost from the 14th order each month. Add the build cost and any ads before you decide.</p>
+<h3>What should you be careful about?</h3>
+<ul><li><b>Do not move marketplace buyers across.</b> TikTok Shop counts contact details or web addresses in messages, listings and parcels as redirecting buyers. Lazada gives up to 2 points each time for sharing contact details in a listing or chat, and up to 48 for asking a buyer to order somewhere else (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027823&amp;m_station=faq&amp;questionId=1000148651" rel="noopener">Off Platform Transactions</a>). Bring people in from Google, ads and social media instead.</li>
+<li><b>Keep one stock count.</b> If the last dress sells on both, one buyer is let down. Update the count in both places after each sale, or hold a few pieces back.</li>
+<li><b>Answer in both places.</b> Two shops mean two inboxes. Decide who checks each one, every day.</li></ul>
+<p>Ready for the second step? We quote each online shop on what it needs to do. Our <a href="/web-app-development-malaysia/">web app development page</a> shows the logins, dashboards and card or FPX payments we build.</p>` },
+      { id: 'ssm', h: 'Do you need to register an online business with SSM?', html: `<p>Yes, in <a href="https://crmsv.ssm4u.com.my/ssmkb/SSM4UExternal?page=1&amp;language_id=2&amp;name=perniagaan" rel="noopener">Peninsular Malaysia and the Federal Territories</a>. SSM tells owners to <a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Registration/Responsibilities%20of%20Owners%20and%20Business%20Partners.pdf" rel="noopener">register within 30 days from the day the business starts</a>. Its <a href="https://www.ssm.com.my/Documents/Ezbiz%20Online%20User%20Guideline/GUIDELINE-FOR-REGISTRATION-OF-NEW-BUSINESS.pdf" rel="noopener">online form</a> even asks if you are an online seller.</p>
+<ul><li><b>Who can register:</b> a Malaysian citizen or permanent resident, aged 18 or above.</li>
+<li><b>Price:</b> RM30 a year under your personal name, or RM60 a year under a trade name. SSM has a <a href="https://www.malaysia.gov.my/en/topics/registering-a-business-" rel="noopener">free scheme</a> for some groups, such as full-time university and college students, B40 entrepreneurs and senior citizens.</li>
+<li><b>Time:</b> within 1 working day after SSM receives the application (<a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-%28ROB%29/EzBiz-Online.aspx" rel="noopener">SSM EzBiz Online</a>, checked on 25 December 2026).</li>
+<li><b>If you do not register:</b> it is an offence. The penalty is a fine of up to RM50,000, up to two years in prison, or both (<a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Registration/Responsibilities%20of%20Owners%20and%20Business%20Partners.pdf" rel="noopener">SSM’s list of offences</a>).</li>
+<li><b>In Sabah and Sarawak:</b> <a href="https://www.malaysia.gov.my/en/topics/registering-a-business-" rel="noopener">sole proprietors register with the local authority</a>.</li></ul>
+<p>Registration is not a licence for everything you sell. SSM also tells owners to get any licence, permit or approval their type of business needs, even when it is already registered. Food, cosmetics and medicine are worth checking before you list them.</p>` },
+      { id: 'what-to-show', h: 'What must an online seller show by law?', html: `<p>Ten things, from your name and contact details to the full price and the delivery time. They come from the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/2587477/PUA%20449%20(2024).pdf" rel="noopener">Consumer Protection (Electronic Trade Transaction) Regulations 2024</a>, in force since 25 December 2024. They define an online marketplace as “any electronic trade platform that is conducted through electronic means by any supplier”. That is wide enough to cover your own website as well as a marketplace shop. Breaking the rules is an offence (regulation 9).</p>
+<ol><li>The name of the seller or company.</li>
+<li>The website address, if there is one.</li>
+<li>An email address and a telephone number.</li>
+<li>The address the trade is run from.</li>
+<li>The main characteristics of the goods or services.</li>
+<li>The full price, including delivery, taxes and any other cost.</li>
+<li>How the buyer can pay.</li>
+<li>The terms and conditions of the sale.</li>
+<li>The estimated delivery time.</li>
+<li>The certificate for the safety and health standard, if the authority sets one.</li></ol>
+<p>The rules also say that sellers must:</p>
+<ul><li>show this information in the national language. Other languages can be added beside it;</li>
+<li>let buyers correct a mistake in an order, and confirm that the order was received without undue delay;</li>
+<li>take reasonable steps to keep a record of their online sales and advertisements for three years.</li></ul>
+<p>On the language rule, TikTok Shop tells its sellers that the ministry “has postponed enforcement of the Bahasa Melayu requirement, and it may be enforced at a later date” (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=755956737378065&amp;lang=en" rel="noopener">page updated on 24 December 2026</a>). The regulation itself still asks for it, so writing in Bahasa Melayu and English is the easy way to be ready.</p>` },
+      { id: 'e-invoice', h: 'Do online sellers need e-Invoice?', html: `<p>Not every seller. An e-Invoice is a digital record that replaces an ordinary invoice. The Inland Revenue Board says “Taxpayers with an annual turnover or revenue of less than RM3,000,000 are exempted from e-Invoice implementation” (<a href="https://www.hasil.gov.my/en/e-invois/pelaksanaan-e-invois-di-malaysia/garis-masa-pelaksanaan-e-invois/" rel="noopener">HASiL timeline</a>, checked on 25 December 2026).</p>
+<p>A smaller business is not exempt if a non-individual shareholder (such as a company) or its equivalent, its holding company, a related company or a joint venture has a turnover or revenue of at least RM3 million a year (<a href="https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Guideline.pdf" rel="noopener">e-Invoice Guideline 4.8</a>, 1.6.10). Close to RM3 million? Section 1.5 says when you must start.</p>
+<p>On a local marketplace, the platform gives the buyer an e-Invoice if they ask for one, or else a receipt, and issues a self-billed e-Invoice to you for the sale (<a href="https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Specific-Guideline.pdf" rel="noopener">Specific Guideline 4.10</a>, 14.4 and 14.5). On your own website, plan how receipts will work before you open.</p>` },
+    ],
+    faqs: [
+      { q: 'Can I sell on a marketplace and my own website at the same time?', a: 'Yes. Keep one stock count, and do not send marketplace buyers to your website to order, because Shopee, Lazada and TikTok Shop all list moving a sale off the platform as a violation.' },
+      { q: 'Is it free to open a shop on Shopee, Lazada or TikTok Shop?', a: 'Shopee lists 0% registration and listing fees for local sellers outside Shopee Mall. TikTok Shop says “You pay only when you make a sale”. Lazada takes no commission from new sellers for their first 120 days. Selling still costs you a share of each sale (checked on 25 December 2026).' },
+      { q: 'Which e-commerce platform has the lowest fees in Malaysia?', a: 'It depends on what you sell. On a RM100 dress with no paid programme, Shopee and TikTok Shop were within RM1 of each other on 25 December 2026. Lazada’s rate was higher, but it includes vouchers that cost extra on the other two. With their voucher programmes, Shopee takes RM23.41 and TikTok Shop RM22.11 on an ordinary day. Compare that with Lazada’s RM21.06 plus its transaction fee, which sellers can see in Seller Center. Look up your own category on all three.' },
+      { q: 'Can I send WhatsApp messages to people who bought from my marketplace shop?', a: 'No, not with the details from their order. TikTok Shop and Lazada list contacting buyers outside their own channels as a violation. Shopee lists directing transactions outside its platform as one. Answer buyers in the platform’s own chat, and build your own list from people who contact you directly.' },
+      { q: 'Do I need a company to start selling online?', a: 'No. SSM also registers a business under one person’s name or a trade name, for RM30 or RM60 a year. Setting up a company is a separate registration.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Ready for a shop of your own? Tell us what you sell', href: '/contact/', label: 'Get a quote' },
+    related: ['ecommerce-website-malaysia', 'payment-gateway-malaysia', 'landing-page-lead-generation'],
+  },
+  // We do not build WordPress websites, and the first lines say so. Fair to WordPress: it can be fast, safe and private, and is often the better choice.
+  // This guide owns "WordPress or custom", WordPress.org or WordPress.com, taking over and leaving. The upkeep steps stay in
+  // website-maintenance-malaysia (#wordpress), shop costs in ecommerce-website-malaysia, builders in website-builder-or-web-designer-malaysia.
+  // Sources, all opened on 25 Dec 2026: WordPress.org (about, licence, features, requirements, export screen, roles), WordPress.com (com-vs-org guide,
+  // reviewed 23 Dec 2026; export guide, 2 Dec 2026; plugins guide, 2 Dec 2026), WooCommerce pricing, Google Search Central (site moves).
+  // No WordPress.com plan price is quoted: link to its pricing page instead. What we do comes from packages.ts.
+  {
+    slug: 'wordpress-web-design-malaysia', tag: 'WordPress or custom', art: 'plugin', date: '2026-12-25',
+    h1: 'WordPress web design in Malaysia: when does it suit you?',
+    title: 'WordPress Web Design in Malaysia: When Does It Suit You?',
+    description: 'WordPress web design in Malaysia, explained by a team that builds custom websites. See when WordPress is better, what to ask a designer and how to leave.',
+    card: 'We don’t build on WordPress, and it is still the better choice for some businesses. See if yours is one, and what to ask first.',
+    short: 'We don’t build WordPress websites: we write websites in code. WordPress is still the better choice if you want to change pages yourself on a screen, publish often, or have many designers to choose from later. A custom website suits you better if you want fewer parts to keep updated, do not need to edit pages yourself, or need a function that no plugin does well.',
+    sections: [
+      { id: 'choose-wordpress', h: 'When is WordPress the better choice?', html: `<p>When you or your staff want to change pages yourselves, often, on a screen. WordPress is free software for building and running a website. You log in, write a page and publish it, without touching code. It says it <a href="https://wordpress.org/about/features/" rel="noopener">powers more than 43% of the web</a>, so it is a normal, proven choice.</p>
+<p>Two words come up in every quote. A <b>theme</b> is the design template the pages use. A <b>plugin</b> is an add-on that gives the website a new function, such as a contact form or a booking calendar.</p>
+<p>Pick WordPress when most of these are true:</p>
+<ul class="bcheck"><li>You or your staff will change pages every week, and want to do it on a screen.</li>
+<li>Several people write for the site, and each needs their own login. WordPress has <a href="https://wordpress.org/documentation/article/roles-and-capabilities/" rel="noopener">separate roles</a> for administrators, editors, authors and more.</li>
+<li>What you need is common, such as a blog, an events list or a members’ area, and a plugin already does it.</li>
+<li>You want many designers and developers to choose from if you change company.</li>
+<li>You already have a WordPress website that works, and someone looks after it.</li></ul>
+<div class="btip"><b>Example</b>A training centre in Kuala Lumpur adds new course dates every week. Three staff members write the pages. WordPress lets each of them log in and publish without waiting for a developer. That is worth more to them than a site with fewer parts.</div>
+<p>A WordPress website can be fast, secure and private when it is built with care and kept up to date. If a company tells you that WordPress is slow or unsafe by nature, ask them to show you why.</p>` },
+      { id: 'choose-custom', h: 'When is a custom website the better choice?', html: `<p>When your pages change rarely, and you would rather hand each change to someone. A custom website is written for you in code, with no theme to buy and no plugins to add. Pick it when most of these are true:</p>
+<ul class="bcheck"><li>Your pages change once or twice a month or less, and you would rather send the change to someone.</li>
+<li>You want fewer parts that need updates at all. (If you only want someone else to do them, WordPress.com or a WordPress designer can too.)</li>
+<li>You need something unusual, such as a price calculator with your own rules, and no plugin does it well. A developer can write one for WordPress too, so ask for both prices.</li>
+<li>You want only the code your pages need, with no theme and no plugins.</li></ul>
+<div class="btable fit" tabindex="0" role="region" aria-label="WordPress and a custom website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress</th><th scope="col">Custom website, the way we build it</th></tr></thead><tbody>
+<tr><th scope="row">Changing pages</th><td>You edit them yourself, on a screen</td><td>In code. No drag-and-drop screen</td></tr>
+<tr><th scope="row">Adding a function</th><td>Often a plugin, free or paid</td><td>Written for you, and quoted</td></tr>
+<tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates. WordPress<wbr>.com does them for you</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
+<tr><th scope="row">Next person</th><td>Many people know WordPress</td><td>Must be able to work with code</td></tr>
+<tr><th scope="row">Start-up cost</th><td>Free software, plus hosting, domain name, design and any paid theme or plugins</td><td>A build price, then hosting and domain name</td></tr>
+</tbody></table></div>
+<p>So a custom website from us has two real costs: you cannot edit it on a screen, and the next person must know code. XpertRank™ is our optional monthly SEO service. ${buyer.edits} ${basic.name} covers ${nEdits(basic)} on-page SEO edits a month, so pages that change every week suit WordPress better. If either point bothers you, choose WordPress. If not, see <a href="/website-development/">what our custom websites include</a> and the prices.</p>
+<p>Not sure you need a designer at all? Our guide to <a href="/blog/website-builder-or-web-designer-malaysia/">website builders and web designers</a> starts one step earlier.</p>` },
+      { id: 'org-or-com', h: 'Is it WordPress.org or WordPress.com?', html: `<p>Both run on the same software. The difference is who runs the hosting. Ask your designer which one your quote is for, because it changes what you pay and what you look after. Already have a WordPress website? Enter its address in WordPress.com’s <a href="https://wordpress.com/site-profiler" rel="noopener">Site Profiler</a> to see who hosts it.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="WordPress.org and WordPress.com compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress<wbr>.org</th><th scope="col">WordPress<wbr>.com</th></tr></thead><tbody>
+<tr><th scope="row">What it is</th><td>Free software you put on hosting you choose</td><td>A company that hosts WordPress for you</td></tr>
+<tr><th scope="row">What you pay</th><td>Hosting and a domain name, each year</td><td>A free plan, or a paid plan with hosting in it</td></tr>
+<tr><th scope="row">Updates and backups</th><td>You, your designer or your host</td><td>Handled for you</td></tr>
+<tr><th scope="row">Plugins</th><td>Any you like</td><td>On any paid plan. Some are blocked</td></tr>
+<tr><th scope="row">Support</th><td>Your host, your designer or a public forum</td><td>Its own team, on paid plans</td></tr>
+</tbody></table></div>
+<p>This comes from WordPress.com’s own <a href="https://wordpress.com/support/com-vs-org/" rel="noopener">comparison guide</a>, reviewed on 23 December 2026. It sells one of the two, so read it with that in mind. It also says you can move a site from one to the other.</p>
+<h3>What does WordPress cost?</h3>
+<p>The WordPress.org software costs nothing. You pay for what goes around it: hosting, a domain name, the design work, and any paid theme or plugins. For WordPress.com, see today’s plans on its <a href="https://wordpress.com/pricing/" rel="noopener">pricing page</a>.</p>
+<p>For a shop, WooCommerce is a free plugin, but hosting and any paid extensions cost extra. Its <a href="https://woocommerce.com/pricing/" rel="noopener">pricing page</a> puts hosting at “$25 – $350/month for most stores”, in US dollars, and says it grows with traffic (checked on 25 December 2026). A small website without a shop may need less, so ask for the renewal price too. Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> has more figures, and compares other ways to build a shop.</p>` },
+      { id: 'look-after', h: 'What will you look after yourself?', html: `<p>With WordPress.org, somebody has to do these five jobs. Agree on a name for each one before the website goes live.</p>
+<ul><li><b>Backups</b>, and a test that one can be put back.</li>
+<li><b>Updates</b> to WordPress, the theme and every plugin. Most sites install small and security updates to WordPress by themselves. For a bigger one, WordPress says to <a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">back up first, and check that your theme and plugins work with the new version</a>.</li>
+<li><b>Logins:</b> a strong password for each person, and old accounts removed.</li>
+<li><b>Hosting</b> that keeps up. WordPress publishes <a href="https://wordpress.org/about/requirements/" rel="noopener">what it recommends</a>: a version of PHP (the language it runs on), a database version and HTTPS (a secure connection). Ask your host if your plan meets all three.</li>
+<li><b>Renewals</b> for the hosting, the domain name and any paid plugins.</li></ul>
+<p>Our maintenance guide explains <a href="/blog/website-maintenance-malaysia/#wordpress">what a WordPress website needs</a> and why. If nobody on your side can take this on, pay your designer or host to do it, use WordPress.com, or choose a website with fewer parts.</p>` },
+      { id: 'take-over', h: 'Who can take over your WordPress website later?', html: `<p>Almost any WordPress developer can, if you hold the right things. The licence helps you here: WordPress gives everyone the <a href="https://wordpress.org/about/" rel="noopener">freedom to run, study, change and share the software</a>, so no single company controls it.</p>
+<p>What makes a take-over hard is a missing login, a paid plugin in someone else’s name, or a theme that only its maker understands. Ask for this list on launch day:</p>
+<ul class="bcheck"><li>Your own login with the Administrator role. WordPress <a href="https://wordpress.org/documentation/article/roles-and-capabilities/" rel="noopener">describes it</a> as “somebody who has access to all the administration features within a single site”.</li>
+<li>The hosting account and the domain name, both in the name of your business.</li>
+<li>The name of the theme, and whether it was bought or made for you.</li>
+<li>A list of every plugin, what it does, and who pays for its licence.</li>
+<li>A full backup, meaning the files and the database, saved somewhere outside the hosting account.</li></ul>
+<p>With these five, you can change designers without starting again. Without them, you may have to rebuild a website that you already paid for.</p>` },
+      { id: 'ask-a-designer', h: 'What should you ask a WordPress web designer?', html: `<p>Send the same eight questions to every WordPress designer on your list:</p>
+<ol><li>Is this WordPress.org or WordPress.com, and whose name is the account in?</li>
+<li>Will you use a bought theme, a page builder (a plugin for laying out pages) or a theme made for us?</li>
+<li>Which plugins will the site need, and what is each one for?</li>
+<li>Which of them are paid, what do they cost each year, and whose licence is it?</li>
+<li>Who installs the updates after launch, and how do you test them first?</li>
+<li>Where are the backups, and have you put one back before?</li>
+<li>Will I have an Administrator login from day one?</li>
+<li>If we stop working together, what exactly do you hand over?</li></ol>
+<p>Listen for clear answers in plain words. A long plugin list is not a bad sign by itself, but the designer should be able to say what each one does for you.</p>
+<p>For the questions that apply to any company, WordPress or not, use our checklist on <a href="/blog/choose-web-design-company-malaysia/">choosing a web design company in Malaysia</a>.</p>` },
+      { id: 'leaving', h: 'How do you move away from WordPress?', html: `<p>First ask if you need to. If the website works and someone looks after it, the money may be better spent on new pages. If you do move, take these five steps:</p>
+<ol><li><b>List your page addresses.</b> Write down every one before anything changes, so each page can keep its address or be sent to its new one.</li>
+<li><b>Export the words.</b> In WordPress, open Tools, then Export. The file holds your <a href="https://wordpress.org/documentation/article/tools-export-screen/" rel="noopener">posts, pages, comments, categories and tags</a>.</li>
+<li><b>Save the rest yourself.</b> WordPress.com says its export file has <a href="https://wordpress.com/support/export/" rel="noopener">links to your images, not the images themselves</a>, and leaves out the theme, the design and the plugins. On its Business and Commerce plans you can also download a full backup. Download your photos, and save form entries, orders and customer details separately.</li>
+<li><b>Check where your domain name and business email live.</b> If the <a href="/blog/register-domain-name-malaysia/">domain name</a> is registered through the old hosting account or in your designer’s name, have it moved into your business’s name first, and keep renewing it. If your mailboxes are on the same hosting as the website, set them up with an email service and copy the old messages across first. When that hosting is closed, the mailboxes go too.</li>
+<li><b>Leave the old website running until the new one is checked.</b> Open the pages, send a test enquiry and compare the photos before you close the old hosting.</li></ol>
+<p>Keep your page addresses the same where you can. If one has to change, a permanent redirect sends visitors and Google to the new page. Google says to keep redirects “for as long as possible, generally at least 1 year” (<a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google Search Central</a>). Our <a href="/blog/website-redesign-malaysia/#google">website redesign guide</a> shows how to protect your Google rankings, step by step.</p>
+<div class="btip"><b>Tip</b>Do the export today, even if you are staying. It takes minutes, and you will have your own copy of the words on every page you have written.</div>` },
+    ],
+    faqs: [
+      { q: 'Do you build WordPress websites?', a: 'No. We write websites in code, with no WordPress and no plugins. If WordPress suits you better, choose a designer who works with it every day, and use the eight questions in this guide.' },
+      { q: 'Is WordPress free?', a: 'The software is free. You still pay for hosting, a domain name, the design work and any paid theme or plugins. WordPress.com is a separate hosting service with a free plan and paid plans.' },
+      { q: 'Is WordPress good for SEO?', a: 'Yes, it can be. WordPress says it is optimized for search engines right out of the box, and plugins can add more control. Clear pages that answer what people search for matter on WordPress and on a custom website alike.' },
+      { q: 'Is a custom website safer than WordPress?', a: 'It has fewer parts to keep updated when it runs without a login page, a database or plugins. That does not make WordPress unsafe. A well-kept WordPress website is a better choice than a neglected custom one.' },
+      { q: 'Can I keep my Google position if I leave WordPress?', a: 'Nobody can promise that. You lower the risk by keeping your page addresses, titles and useful text, and by sending any changed address to its new page with a permanent redirect.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Is a custom website the better fit for you?', href: '/website-development/', label: 'See what is included' },
+    related: ['website-builder-or-web-designer-malaysia', 'website-maintenance-malaysia', 'choose-web-design-company-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -308,7 +527,7 @@ ${buildTable}
   // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
   // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
   {
-    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24',
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-25',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
     title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
@@ -380,7 +599,7 @@ ${buildTable}
       { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
 <ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
 <li><b>Squarespace</b> <a href="https://support.squarespace.com/hc/en-us/articles/206566687-Exporting-your-site" rel="noopener">exports some content</a> as a file for WordPress, such as layout pages, one blog, text and images. Style settings, store pages and drafts stay behind.</li>
-<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>.</li></ul>
+<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>. Thinking about WordPress? See <a href="/blog/wordpress-web-design-malaysia/">when WordPress suits you</a>.</li></ul>
 <p>Ask a designer the same question. Our answer: ${buyer.owner} It is code, so the next person to look after it must be able to work with code.</p>
 <div class="btip"><b>Tip</b>Whichever way you go, register the domain name in the name of your business and keep the login. Then you can point it at a new site later. See <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</div>` },
       { id: 'google', h: 'Can a website made with a builder rank on Google?', html: `<p>Yes. Google’s <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a> gives the same advice whichever way you build. It also says no secret will put a site first automatically. Check these on either kind of site:</p>
@@ -984,7 +1203,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-25',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -997,6 +1216,7 @@ ${buildTable}
 <p>WooCommerce adds a shop to a WordPress website. The core is free, with no monthly subscription. You choose your own host, and paid extensions are optional (<a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>). It suits a business that already runs WordPress.</p>
 <h3>A shop built for you</h3>
 <p>Consider a custom build if your shop needs a workflow your chosen platform cannot handle, such as orders that need approval from two people. Ask the builder to show which of your needs the standard platform already covers. We quote work like this on its scope. See <a href="/web-app-development-malaysia/">custom checkout and customer dashboards</a>.</p>
+<p>Not sure you need your own shop yet? Compare <a href="/blog/ecommerce-platforms-malaysia/">e-commerce platforms in Malaysia</a> first: marketplaces, TikTok Shop and your own website.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Three ways to build an online shop compared"><table><thead><tr><td></td><th scope="col">Hosted builder</th><th scope="col">WordPress shop</th><th scope="col">Built for you</th></tr></thead><tbody>
 <tr><th scope="row">Who hosts it</th><td>The platform</td><td>A host you choose</td><td>Agree in the quote</td></tr>
 <tr><th scope="row">Who sets up checkout</th><td>You, in the platform</td><td>You or your developer</td><td>The builder</td></tr>
