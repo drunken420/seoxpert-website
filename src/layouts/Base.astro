@@ -114,7 +114,7 @@ const ld = {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {site.googleVerify && <meta name="google-site-verification" content={site.googleVerify} />}
 {/* The Checkout Session ID in /paid/'s URL grants access to the transaction details. */}
-{site.ga4 && path !== '/paid/' && <script is:inline define:vars={{ ga: site.ga4, live: new URL(site.url).hostname }}>
+{site.ga4 && path !== '/paid/' && <script is:inline define:vars={{ ga: site.ga4, live: new URL(site.url).hostname, page: canonical }}>
 // Google Analytics, fetched only after the page has shown, so it never slows the first view.
 // Astro wraps this script in a function of its own (define:vars), so gtag is put on window by hand. ui.js and contact.js
 // send their events through window.gtag; without this line it did not exist and none of them reached Google (2026-12-24).
@@ -123,16 +123,15 @@ const ld = {
 if (location.hostname === live) (function () {
   window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag; gtag('js', new Date());
   // Google takes the page address and the page before it by itself, and a visitor's typed words can sit in both
-  // (/contact/?name=...). It is handed a clean copy: nothing after "?" or "#", so no name, email or phone number can be in
-  // it however it is written. The page before is cut the same way when it was one of ours; an outside one is left as the
-  // browser gives it. Campaign and ad codes (utm_..., gclid) still reach Google in its own page view, where it reads them;
-  // check-analytics.mjs fails if that ever stops. (A Tag Manager id would need the same done inside its container.)
+  // (/contact/?name=..., or a mistyped address that shows our 404 page). So it is handed this page's own address as we
+  // built it, never what is in the address bar, and our home page as the page before when that was one of ours; an outside
+  // one is left as the browser gives it. Campaign and ad codes (utm_..., gclid) still reach Google in its own page view,
+  // where it reads them; check-analytics.mjs fails if that ever stops. (A Tag Manager id would need the same done inside its container.)
   // OPEN (measured 2026-12-25): Google's tag takes the clean copy for scroll, click, engagement and all of our own events,
   // but its automatic page view, form start and site search events still go out with the browser's full address, and
   // it ignores the same values, and "send_page_view: false", on the config line. See AGENTS.md, 2026-12-25.
-  function clean(u) { return u.origin + u.pathname; }
-  var set = { page_location: clean(location) }, from = null; try { from = new URL(document.referrer); } catch (e) {}
-  if (from && (from.hostname === live || from.hostname === 'www.' + live)) set.page_referrer = clean(from);
+  var set = { page_location: page }, from = null; try { from = new URL(document.referrer); } catch (e) {}
+  if (from && (from.hostname === live || from.hostname === 'www.' + live)) set.page_referrer = 'https://' + live + '/';
   var gtm = ga.indexOf('GTM-') === 0; if (gtm) dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); else { gtag('set', set); gtag('config', ga); }
   // The file is asked for 1.5 s after load, or at once when a visitor presses a WhatsApp or phone link before that: this saved
   // about half of the very early taps (measured 2026-12-25: 6 of 12, against 0 of 12). Limit: a tap that leaves this page before

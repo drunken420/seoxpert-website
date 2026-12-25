@@ -296,6 +296,8 @@
     if (i > -1 && (ai || !/^#[\w-]*$/.test(h.slice(i)))) h = h.slice(0, i); // "#section" stays, "#code=..." does not
     return /@/.test(h) || (ai && !menus(h)) ? '' : h.slice(0, 200);
   }
+  // The page's own address as we built it, never the address bar: a mistyped address (our 404 page) can hold anything.
+  function here() { var c = document.querySelector('link[rel="canonical"]'); return c ? new URL(c.href).pathname : ''; }
   // One press. "click" is the normal one. "auxclick" is any other mouse button: the middle one on a link opens it in a new
   // tab, so it counts exactly like a normal press (2026-12-25); a right click only opens the browser's menu and counts nothing.
   function press(e) {
@@ -308,7 +310,7 @@
       if (chat) words = log ? 'chat link' : 'chat question';
       else if (/@|\d(?:[\s().+\u2010-\u2015-]*\d){6}/.test(words) ||
         (words.includes('?') && (WA.test(el.hostname) || /^(tel|mailto):$/.test(el.protocol)))) words = '';
-      gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: address(el, log), page: location.pathname });
+      gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: address(el, log), page: here() });
       if (kind) gtag('event', kind, { place: place(a) });
     }
     // Google's separate outbound-click listener reads the full href when the press bubbles back to document, for a

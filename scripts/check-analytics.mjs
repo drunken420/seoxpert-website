@@ -126,7 +126,7 @@ async function onRequest({ requestId, request }) {
   if (u.origin === live || u.origin === preview || u.origin === local) {
     if (!u.pathname.startsWith('/api/')) { // a file of the built site, answered here: the name is never looked up
       const f = request.method === 'GET' ? built(u.pathname) : null;
-      if (!f) return reply(requestId, 404, 'text/plain', '');
+      if (!f) return request.method === 'GET' && u.pathname.endsWith('/') ? reply(requestId, 404, 'text/html', fs.readFileSync(path.join(dist, '404.html'), 'utf8')) : reply(requestId, 404, 'text/plain', ''); // our 404 page, as Cloudflare answers
       return send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: types[path.extname(f)] || 'application/octet-stream' }], body: fs.readFileSync(f).toString('base64') });
     }
     posts.push({ path: u.pathname, method: request.method, body: request.postData || '' });
@@ -277,7 +277,7 @@ try {
   if (interception.error) throw new Error('Could not intercept requests: ' + interception.error.message);
   // ---- The contact page: the tag, our two links, the form and the chat ----
   // The address holds what a visitor could have typed (a name, an email, a phone number, words after "#") and normal
-  // campaign codes. After its page view Google may get none of it: the address ends where the "?" would start.
+  // campaign codes. After its page view Google may get none of it: only the page's own address as we built it.
   // OPEN (2026-12-25): Google's own page view, form start and site search events go out with the browser's full address
   // whatever the page hands them. So the typed word here is one of its own, checked in every request except the page
   // view, and the page views that still carry it are counted and printed. That page view is also where Google reads the
@@ -375,6 +375,7 @@ try {
   if (homeTags.tags.length !== 1 || homeTags.tags[0] - homeTags.load < 1400) fail(`home page: the tag file must be asked for once, 1.5 s after the page has loaded; saw ${homeTags.tags.length} script tag(s), the first ${Math.round(homeTags.tags[0] - homeTags.load)} ms after load`);
   await nothingTyped('the home page');
   if (online && !hits.slice(homeFrom).some((h) => h.names.includes('page_view') && h.befores.includes(outside))) fail(`home page: opened from ${outside}, but no page view named it as the page before`);
+  if (online && !hits.slice(homeFrom).some((h) => h.names.includes('whatsapp_click') && h.befores.includes(outside))) fail(`home page: opened from ${outside}, but the taps after the page view do not name it as the page before`);
 
   // ---- A visitor who really leaves for WhatsApp: the tap must have left for Google by then ----
   // (Above, every jump is stopped, so the page stays. Here a stand-in page answers in WhatsApp's place and the page is gone.)
@@ -389,22 +390,36 @@ try {
     notes.push(`home page, really leaving for WhatsApp: ${show(out)} left before the page was gone (caught and stopped)`);
   }
 
+  // ---- A mistyped address shows our 404 page: what was typed there never reaches Google in our own events ----
+  await open('/contact/ExampleTypedWord@example.net/');
+  await tagHere('the 404 page');
+  await action('404 page WhatsApp tap', { button_click: 1, whatsapp_click: 1 }, () => tap('footer a[href^="https://wa.me/"]', 'WhatsApp button in the footer of the 404 page'));
+  const lost = JSON.stringify(await handed());
+  if (lost.includes('ExampleTypedWord') || !lost.includes('"page":"/404/"')) fail(`404 page: the tap must name the page /404/ and nothing that was typed; handed over ${lost}`);
+  await follow('/about/');
+  await tagHere('the about page');
+  await action('phone tap after the 404 page', { button_click: 1, call_click: 1 }, () => tap('footer a[href^="tel:"]', 'phone link in the footer of the about page'));
+
   // ---- A press on a WhatsApp or phone link before the 1.5 seconds are over asks for the tag file at once, once; any other press doesn't ----
-  for (const link of ['header a[href^="https://wa.me/"]', 'footer a[href^="tel:"]']) {
+  for (const [link, lead] of [['header a[href^="https://wa.me/"]', 'whatsapp_click'], ['footer a[href^="tel:"]', 'call_click']]) {
     let r = null, hitsB = 0;
     for (let n = 0; n < 3 && !(r && r.at < 1200); n++) { // tried again if this PC was too slow to press in time
       await open('/packages/'); hitsB = hits.length;
       r = await run(`(() => { const tags = () => document.querySelectorAll('script[src*="googletagmanager"]').length, press = (e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-        const at = performance.now() - sxLoadAt, before = tags(), el = document.querySelector(${JSON.stringify(link)}); press(document.querySelector('main h1')); const other = tags(); press(el.firstElementChild || el); const first = tags(); press(el); return { at, before, other, first }; })()`);
+        const at = performance.now() - sxLoadAt, before = tags(), el = document.querySelector(${JSON.stringify(link)}); press(document.querySelector('main h1')); const other = tags(); press(el.firstElementChild || el); const first = tags(); press(el); (el.firstElementChild || el).click(); return { at, before, other, first }; })()`);
     }
     await sleep(2000);
     const all = (await loader()).tags.length;
     await tagHere('the packages page, early press');
     const viewed = () => hits.slice(hitsB).flatMap((h) => h.names).filter((n) => n === 'page_view').length;
-    if (online) { for (let i = 0; i < 100 && !viewed(); i++) await sleep(100); await sleep(1500); if (viewed() !== 1) fail(`early press on ${link}: ${viewed()} page view(s) left for Google Analytics; expected 1`); }
+    if (online) {
+      for (let i = 0; i < 100 && !viewed(); i++) await sleep(100);
+      await send('Page.navigate', { url: 'about:blank' }); await sleep(1500); // Google's tag can hold a second copy back for seconds; closing the page sends all it has
+      if (viewed() !== 1) fail(`early press on ${link}: ${viewed()} page view(s) left for Google Analytics; expected 1`);
+      const out = count(hits.slice(hitsB).flatMap((h) => h.names)); if (!same(out, { button_click: 1, [lead]: 1 })) fail(`early press on ${link}: the requests to Google Analytics carried ${show(out)}; expected button_click x1, ${lead} x1`); }
     if (r.at >= 1200) fail(`early press on ${link}: the test never managed to press within 1.2 s of the page load`);
     else if (r.before !== 0 || r.other !== 0 || r.first !== 1 || all !== 1) fail(`early press on ${link}: tag file asked for ${r.before} time(s) before it, ${r.other} after a press on the heading, ${r.first} after the press, ${all} in the end; expected 0, 0, 1, 1`);
-    else notes.push(`early press on ${link}, ${Math.round(r.at)} ms after load: tag file asked for at once, and only once`);
+    else notes.push(`early press on ${link}, ${Math.round(r.at)} ms after load: tag file asked for at once, and only once; one page view and one ${lead} left`);
   }
 
   // ---- A preview name and a copy on this PC: no tag, nothing sent, and the links still work ----
@@ -445,7 +460,14 @@ try {
   // Every page address Google got, in every request after its automatic page view (scroll, click, user_engagement and
   // our own events alike), and every "page before" of ours: no "?" part and no "#" part.
   const later = hits.filter((h) => !h.names.includes('page_view')), views = hits.filter((h) => h.names.includes('page_view'));
-  if (everOnline && !views.some((h) => h.pages.some((a) => ['utm_source=example', 'utm_campaign=sale', 'gclid=ExampleAdCode'].every((code) => a.includes(code))))) fail('no page view for Google Analytics carried the campaign and ad codes of the address any more: campaign links would no longer be counted');
+  // One page view for each visit, counted now that every page has been left (a second copy can be held back until then).
+  const viewsOf = (which) => views.filter((h) => h.pages.some(which)).flatMap((h) => h.names).filter((n) => n === 'page_view').length;
+  const campaign = viewsOf((a) => ['utm_source=example', 'utm_campaign=sale', 'gclid=ExampleAdCode'].every((code) => a.includes(code)));
+  if (everOnline && campaign !== 1) fail(`the page opened with campaign and ad codes gave ${campaign} page view(s) that carry them; expected 1: campaign links would be counted wrongly, or not at all`);
+  if (everOnline && allOnline) for (const p of ['/contact/', '/blog/whatsapp-link-malaysia/', '/', '/about/']) {
+    const n = viewsOf((a) => new URL(a).origin === live && new URL(a).pathname === p);
+    if (n !== 1) fail(`${p}: visited once, but ${n} page view(s) left for Google Analytics`);
+  }
   if (later.some((h) => h.text.includes('ExampleTypedWord'))) fail('"ExampleTypedWord" (typed into the page address in this test) is inside a request to Google Analytics that is not the automatic page view');
   const dirty = (address, ours) => {
     let u; try { u = new URL(address); } catch { return 'is not an address'; }
@@ -461,9 +483,9 @@ try {
     const fromContact = later.filter((h) => h.pages.some((a) => new URL(a).pathname === '/contact/'));
     if (!fromContact.length || fromContact.some((h) => h.pages.some((a) => a !== cleanAddress))) fail(`the contact page was opened as ${typedAddress}; every request must name it ${cleanAddress}; saw ${[...new Set(fromContact.flatMap((h) => h.pages))].join(', ') || 'none'}`);
     const maker = later.filter((h) => h.pages.some((a) => new URL(a).pathname === '/blog/whatsapp-link-malaysia/'));
-    if (makerOnline && !maker.some((h) => h.befores.length) || maker.some((h) => h.befores.some((a) => a !== cleanAddress))) fail(`the link maker was reached from the contact page; its "page before" must be ${cleanAddress}; saw ${[...new Set(maker.flatMap((h) => h.befores))].join(', ') || 'none'}`);
+    if (makerOnline && !maker.some((h) => h.befores.length) || maker.some((h) => h.befores.some((a) => a !== live + '/'))) fail(`the link maker was reached from the contact page; its "page before" must be ${live}/; saw ${[...new Set(maker.flatMap((h) => h.befores))].join(', ') || 'none'}`);
     const stillFull = views.filter((h) => [...h.pages, ...h.befores].some((a) => dirty(a, true) || a.includes('ExampleTypedWord')));
-    notes.push(`page addresses after the page view: ${new Set(later.flatMap((h) => h.pages)).size} different one(s) in ${later.length} request(s), all clean; the contact page went out as ${cleanAddress}, and as the "page before" of the next page the same way`);
+    notes.push(`page addresses after the page view: ${new Set(later.flatMap((h) => h.pages)).size} different one(s) in ${later.length} request(s), all clean; the contact page went out as ${cleanAddress}, and the "page before" of the next page as ${live}/`);
     notes.push(`OPEN, page views: ${stillFull.length} of ${views.length} automatic page view(s) still carried the browser's full address (${[...new Set(stillFull.flatMap((h) => h.pages))].join(', ') || 'none'}); Google's tag does not take the clean copy for that one event`);
   }
   const sent = hits.flatMap((h) => h.names), mine = sent.filter((n) => OWN.includes(n)).length, auto = [...new Set(sent.filter((n) => !OWN.includes(n)))].sort();
