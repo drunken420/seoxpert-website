@@ -83,6 +83,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 
 ## Checkout and build
 - Store secrets only in `.env`, `.dev.vars` or Cloudflare. Never print secrets or commit them or `ALERT_TO`. No live Stripe keys on previews. Require live key and readiness for production pay buttons. Show contact otherwise.
+- 2026-12-25: A live payment key works only on the production domain and its subdomains. On any other address, a live key keeps the pay buttons hidden and the site refuses to start checkout, check a code or show payment details. Test keys still work there. The paid page deliberately skips `ready()` so buyers can still see payment details when `PAYMENTS=off`.
 - Price on the server from `packages.ts`. Sell only fully prepaid builds (including the landing page) and the XpertInsight pass. Keep the pass kind trial and product seoxpert-insight-trial. Start XpertRank on our builds by team link after launch. Collect name, company and website (optional for builds).
 - 2026-12-11: The code box gives trial, any and retired XpertRank Basic–Elite codes the generic unavailable answer. Both open forms always show the XpertInsight sign-up help. Build selections also get the generic answer. Only VIP and XpertForesight codes redirect. The XpertInsight pass and builds are always full price, Stripe's code box stays off and code redemption requires the per-IP CHAT_KV limit.
 - 2026-12-04 accepted limit: The KV rate limit is best-effort across locations. Stripe enforces one use, and guessing codes of 4 to 20 characters at about ten attempts per IP per hour is impractical.
