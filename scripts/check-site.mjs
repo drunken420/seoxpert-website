@@ -448,14 +448,20 @@ for (const p of pages) {
 {
   const doer = String.raw`\b(?:we|our team|seoxpert)\b[^.?!]{0,80}?\b`;
   const campaignClaims = [
-    new RegExp(doer + String.raw`(?:make|makes|create|creates|build|builds|run|runs|manage|manages|launch|launches|set up|sets up|setting up|start|starts|write|writes|plan|plans|optimi[sz]e|optimi[sz]es)\b[^.?!]{0,40}?\b(?:campaigns?|your ads|the ads)\b`, 'i'),
+    new RegExp(doer + String.raw`(?:make|makes|create|creates|build|builds|run|runs|manage|manages|launch|launches|set up|sets up|setting up|start|starts|write|writes|plan|plans|optimi[sz]e|optimi[sz]es|handle|handles|look after|looks after|take care of|takes care of|advertise|advertises)\b[^.?!]{0,40}?\b(?:campaigns?|your ads|the ads|google ads(?! account))\b`, 'i'),
+    // "We advertise your offer on Google.", "Your campaign is built by our team.", "The price covers your first campaign." (fresh review, 2026-12-25)
+    new RegExp(doer + String.raw`(?:advertise|advertises|promote|promotes)\b[^.?!]{0,60}?\bon google\b`, 'i'),
+    /\b(?:campaigns?|ads)\b[^.?!]{0,30}?\b(?:is|are|gets?|will be) (?:\w+ )?(?:built|made|run|managed|created|set up|written|planned|handled|launched|optimi[sz]ed|looked after) (?:for you|by (?:us|our|seoxpert))\b/i,
+    /\b(?:covers?|pays for)\b[^.?!]{0,40}?\bcampaign\b/i,
     /\bcampaign (?:set-?up|management|creation|optimi[sz]ation)\b|\bads? management\b/i,
     /\b(?:campaign|ads) (?:is|are) (?:included|made for you|run for you|managed for you)\b/i,
     /\b(?:includes?|including|comes with)\b[^.?!]{0,40}?\b(?:a |an |your |the )?(?:ad |ads |google ads )?campaign\b/i,
   ];
-  const mustCatch = ['We set up your Google Ads campaign.', 'We create and run the campaign for you.', 'Our team manages your ads every month.', 'Campaign setup is part of the price.', 'It includes 1 page and a Google Ads campaign.', 'SEOXpert will launch the campaign on day one.'];
+  const mustCatch = ['We set up your Google Ads campaign.', 'We create and run the campaign for you.', 'Our team manages your ads every month.', 'Campaign setup is part of the price.', 'It includes 1 page and a Google Ads campaign.', 'SEOXpert will launch the campaign on day one.',
+    'We set up Google Ads for you.', 'Your campaign is built by our team.', 'We handle your Google Ads.', 'We look after your ads for you.', 'Your ads are run by SEOXpert.', 'We advertise your offer on Google.', 'The price covers your first campaign.', 'We optimise your Google Ads every week.'];
   for (const bad of mustCatch) if (!campaignClaims.some((r) => r.test(bad))) fail('check-site.mjs', 'the campaign check no longer catches: ' + bad);
-  const mustPass = ['We set up your Google Ads account. You make the campaign, and you pay Google for the ads.', 'Your page goes live, and we finish setting up your Google Ads account, so it counts presses on your WhatsApp button or sent forms. You make the campaign in it when you are ready.', 'The account only, not a campaign', 'What does "Google Ads setup" cover?'];
+  const mustPass = ['We set up your Google Ads account. You make the campaign, and you pay Google for the ads.', 'Your page goes live, and we finish setting up your Google Ads account, so it counts presses on your WhatsApp button or sent forms. You make the campaign in it when you are ready.', 'The account only, not a campaign', 'What does "Google Ads setup" cover?',
+    'For Google Ads, you sign in with your own Google account, enter your payment details and give us access, so we can set up the account and the counting.', 'We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes.'];
   for (const good of mustPass) if (campaignClaims.some((r) => r.test(good))) fail('check-site.mjs', 'the campaign check wrongly fails our own approved words: ' + good);
   const lp = '/landing-page-design/';
   const html = fs.readFileSync(path.join(dist, lp, 'index.html'), 'utf8');
@@ -468,6 +474,24 @@ for (const p of pages) {
   }
   for (const need of ['You make the campaign', 'pay Google for the ads', 'it counts the press, not whether the message was sent', 'https://support.google.com/google-ads/answer/6366720?hl=en']) {
     if (!(need.startsWith('https') ? html : said).includes(need)) fail(lp, 'must keep: ' + need);
+  }
+  // "Not refunded" stands before the first order button and in the order card (where it shows on screen is checked in check-fluid.mjs).
+  const termsFirst = (page) => {
+    const main = page.slice(page.search(/<main\b/)), card = main.slice(main.search(/<div[^>]*\bid="?order"?[\s>]/)), link = (part) => part.search(/<a\b[^>]*href="\/packages\/\?plan=build:landing#plan"/);
+    const said = (part) => /it is not refunded/i.test(part.slice(0, link(part)).replace(/<[^>]+>/g, ''));
+    return [link(main) > 0 && said(main) ? '' : 'the first order button', card !== main && link(card) > 0 && said(card) ? '' : 'the button in the order card'].filter(Boolean);
+  };
+  for (const place of termsFirst(html)) fail(lp, '"It is not refunded." must stand before ' + place);
+  const buy = '<a class="btn" href="/packages/?plan=build:landing#plan">Order</a>', note = '<p>You pay in full. <span>It is not refunded.</span></p>';
+  if (termsFirst(`<main>${note}${buy}<div class="la-card" id="order">${note}${buy}</div></main>`).length || termsFirst(`<main>${buy}${note}<div class="la-card" id="order">${buy}${note}</div></main>`).length !== 2) fail('check-site.mjs', 'the "not refunded" check no longer tells a good page from a bad one');
+  // The line under the order button names a choice on /packages/: it must be there, in those words.
+  if (said.includes('choose "No SEO plan"') && !fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8').includes('<b>No SEO plan</b>')) fail(lp, 'tells the buyer to choose "No SEO plan", but /packages/ has no such choice');
+  // One line says what the landing page includes (landing.short): the packages page and its picture text use it too.
+  {
+    const { landing } = await import('../src/data/packages.ts');
+    const packs = decodeHTML(fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+    const alt = JSON.parse(fs.readFileSync('src/data/pictures.json', 'utf8')).packages.alt;
+    for (const [where, text] of [['/packages/', packs], ['src/data/pictures.json (packages)', alt]]) if (!text.includes(`The landing page includes ${landing.short}.`)) fail(where, 'must say: The landing page includes ' + landing.short + '.');
   }
   if (!html.includes('href="/packages/?plan=build:landing#plan"')) fail(lp, 'the order button must lead to the existing order step, /packages/?plan=build:landing#plan');
   if (/checkout\.stripe\.com|\/api\/checkout|js\/pay\.js/.test(html)) fail(lp, 'must not start a checkout: it only links to the order step on /packages/');
