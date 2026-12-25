@@ -282,6 +282,8 @@ export const fixFirst = {
 /** Lines that are only a hint. They can never be a top problem. */
 export const looks = {
   other_address: '{host} forwards to {final}. This report is about the page that opened there.',
+  says_soon: 'Your page says "{value}". If that is about your website and it is open already, take it away.',
+  typed_silent: '{value} did not answer our reader this time, but your website opened at {final}. Open the first address yourself to see whether it works.',
   contact_none: 'We did not see a phone, WhatsApp or email link, or a contact form, in the page itself. A chat box or a button that opens WhatsApp is fine too. If your page has none of these, add a link that people can tap.',
   contact_text: 'We saw {value} on the page, but only as text. Make it a link, so people can tap it instead of typing it over.',
   desc_two: 'Your home page has {n} descriptions for Google. We judged the best one, which starts with "{value}". Keep that one and remove the rest.',
@@ -379,10 +381,11 @@ export const stops = {
   robots_error: { title: 'We left this website alone', text: 'Its robots.txt file answered with an error. For a reader that nobody asked to come, that means "please stay out for now".' }, // the team command only
   robots_silent: { title: 'We left this website alone', text: 'Its robots.txt file did not answer. For a reader that nobody asked to come, that means "please stay out for now", so we did not open the home page.' }, // the team command only
   login: { title: 'This page asks for a login', text: 'This page asks for a login, so we cannot see what your visitors see. Please enter your public home page.' },
-  holding: { title: 'There is almost nothing here yet', text: 'This is a "coming soon" page or an almost empty one, so there is little to check. If your website should be open by now, switch that page off.' },
-  suspended: { title: 'Your website is switched off right now', text: 'What opened is a page from the hosting company. It says that the account is suspended or that the website has expired. Ask the hosting company why, and check again when your website is back.' },
+  holding: { title: 'There is almost nothing here yet', text: 'This is a "coming soon" page or an almost empty one, so there is little to check. If your website should be open by now, switch that page off, or ask whoever looks after your website why it is there.' },
+  suspended: { title: 'Your website is switched off right now', text: 'What opened is a page from the hosting company. It says that the account is suspended, or that the website or its address has expired. Ask the hosting company why, and check again when your website is back.' },
   parked: { title: 'There is no website at this address yet', text: 'This page comes from the company that holds the web address, not from a website. If you have a website, have your web address (your domain) connected to it.' },
-  bad_forward: { title: 'Your address forwards to a wrong address', text: 'Your website sends people on to an address that is not written correctly, so no page can open there. Ask whoever looks after your website to look at that forward.' },
+  lost_forward: { title: 'Your address forwards to an address that does not exist', text: '{host} forwards to {value}, and we could not find that address. Ask whoever looks after your website to look at that forward.' },
+  bad_forward: { title: 'Your address forwards to a wrong address', text: 'Your website sends people on to an address that is not public or not written correctly, so no page can open there. Ask whoever looks after your website to look at that forward.' },
   cookie: { title: 'Your website kept sending our reader around', text: 'Your website seems to want a cookie before it shows the page. Our reader keeps none, so we could not see what your visitors see. They usually notice nothing. ' + byHand },
   unreadable: { title: 'We could not read the answer', text: 'Your website answered, but our reader could not read the page it sent. That may be over in a few minutes. ' + byHand },
   stopped_here: { title: 'This computer blocked the visit', text: 'The protection on this computer blocked the website. Leave it alone: do not look for another way to it.' }, // the team command only
@@ -431,7 +434,7 @@ export const heads = {
   twice: ' It holds the same words twice.',
   half: ' (about 85 Chinese characters)',
   readAs: 'That does not start with https://, so it is read as {value}.',
-  readTwice: 'It names https twice, so it is read as {value}.',
+  readTwice: 'It has a second http:// or https:// in it, so it is read as {value}.',
   noAddress: 'That is not a web address.',
   lockUnseen: 'Does your website open on a secure address (https)? Our reader got no answer there this time, and read the plain http:// page.',
   oddPort: 'The number behind the colon makes it another address than the one your website opens at.',

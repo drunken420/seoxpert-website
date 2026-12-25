@@ -12,7 +12,7 @@
 import { cleanTyped, checkAddress, websiteFolder } from './site-address.js';
 import { aiReaders, knownRobots, findings, fixFirst, looks, extras, passes, unchecked, stops, certReasons, tongues, longCodes, langMistakes, heads } from '../data/site-check-words.js';
 
-export const RULES = '2026-12-25.8';
+export const RULES = '2026-12-25.9';
 export const READER = 'SEOXpertSiteCheck/1.0 (+https://seoxpert.my/)';
 const OUR_NAME = 'seoxpertsitecheck';
 
@@ -80,6 +80,14 @@ const LATER = /\bfunction\s+[\w$]+\s*\(|addEventListener\s*\(\s*["'](?!load|DOMC
 const TO_THE_LOCK = /location\.protocol|["']https?:(?:\/\/)?["']/; // a script that only moves http:// to https://
 // the same, for the page itself: it asks first whether the lock is there. "https://" alone may also be a part of where people are sent
 const ASKS_FOR_LOCK = /location\.protocol\s*[!=]=|[!=]=\s*(?:(?:window|document|self)\.)?location\.protocol|[!=]=\s*["']https?:?(?:\/\/)?["']|["']https?:?(?:\/\/)?["']\s*[!=]=|(?:indexOf|startsWith|includes|match|search|(?<!location\.)replace)\s*\(\s*["'\/^]{1,3}https?\b|\/\^?https?:?[\\\/]{0,4}\/i?\.test/;
+// A line that asks something first (another name, a frame, an old browser, a phone) moves only some people. Taken out, up to four deep, it shows what is left for everybody
+const ASKS_FIRST = /\bif\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*(?:\{[^{}]*\}|[^;{}]{0,500};?)/g;
+function movesEverybody(code) {
+  let rest = code;
+  for (let i = 0; i < 4; i++) { const next = rest.replace(ASKS_FIRST, ';'); if (next === rest) break; rest = next; }
+  rest = rest.replace(/&&\s*\(?\s*(?:(?:window|document|self|top|parent)\.)?location[^;]*/g, '');
+  return FORWARDS.test(rest) && !ASKS_FOR_LOCK.test(rest);
+}
 const LOCKS = /location\.protocol\s*=\s*["']https/;
 
 const PHONES = /screen\.width|innerWidth|iphone|ipod|android/i; // together with FORWARDS in one small script: phones are sent to another address
@@ -158,7 +166,7 @@ export function speaks(text) {
 /** What the rules need from a page. One pass from start to end: it never looks back, so a strange page can't make it slow. */
 export function readPage(html) {
   const low = html.replace(/[A-Z]+/g, (s) => s.toLowerCase()); // only A-Z, so every position stays the same
-  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], h1Roles: 0, images: 0, bare: 0, told: 0, vague: 0, weak: null, same: null, links: 0, contact: false, reach: null, name: null, descriptions: 0, headDone: false, builder: false, noFields: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, toLock: false, drawings: false, frames: 0, frameSets: 0, password: false, refresh: null, mobileTwin: false, phonesTo: null, text: '', words: 0 };
+  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], h1Roles: 0, images: 0, bare: 0, told: 0, vague: 0, weak: null, same: null, links: 0, contact: false, reach: null, name: null, descriptions: 0, headDone: false, builder: false, noFields: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, moves: false, sends: false, toLock: false, drawings: false, frames: 0, frameSets: 0, password: false, refresh: null, mobileTwin: false, phonesTo: null, text: '', words: 0 };
   const text = [], described = new Set();
   const pictures = new Map(); // one entry for each different picture: the same file ten times is one picture
   const gone = new Set(); // end tags that do not come any more
@@ -225,8 +233,10 @@ export function readPage(html) {
         else {
           const code = inside.slice(0, 5000), goes = FORWARDS.test(code) && !LATER.test(code);
           if (goes && PHONES.test(code)) { page.mobileTwin = true; const m = SENT_TO.exec(code); if (m) page.phonesTo = page.phonesTo || plain(m[1] || m[2], 300); }
-          else if (goes && !ASKS_FOR_LOCK.test(code) && html.length < DOOR) page.forwards = true;
-          if ((FORWARDS.test(code) && TO_THE_LOCK.test(code)) || LOCKS.test(code)) page.toLock = true;
+          if (goes && html.length < DOOR && movesEverybody(code)) page.forwards = true;
+          if (FORWARDS.test(code)) page.moves = true;
+          if (goes) page.sends = true;
+          if ((FORWARDS.test(code) && (TO_THE_LOCK.test(code) || ASKS_FOR_LOCK.test(code) || (goes && /["'`]https:\/\//.test(code)))) || LOCKS.test(code)) page.toLock = true;
           if (/'isMobileRequest': false/.test(inside)) page.mobileTwin = true; // the page says itself that phones get their own version
         }
       }
@@ -234,6 +244,7 @@ export function readPage(html) {
       else if (RAW.has(name)) break;
       continue;
     }
+    if (name === 'body' && a.onload && FORWARDS.test(a.onload)) page.moves = page.toLock = true;
     if (name === 'html') { page.lang = page.lang || plain(decode(a.lang || a['xml:lang'] || ''), 40) || null; } // the first one counts, as in a browser
     else if (name === 'meta') {
       const key = (a.name || a.property || '').trim().toLowerCase();
@@ -453,18 +464,26 @@ const isHtml = (r) => /^\s*(text\/html|application\/xhtml\+xml)/i.test(r.headers
 const NOWHERE = /\bError(?: code)?:?\s*(1000|1001|1016|1018|1023)\b/i;
 const HOSTED = /\b(easystore|shopify|wix(\.com)?|squarespace|sitegiant|shopline|weebly|webflow|blogger|google sites)\b/i; // an error page with a website builder's own name in its title
 const LOGIN = /\/(log-?in|sign-?in|wp-login\.php|auth|account\/login)(\/|\.\w+)?$/i;
+const REPAIR = /\b(maintenance|back soon|diselenggara)\b|维护|維護/i;
 const NOT_OPEN = /\/password\/?$/i; // where a shop builder sends everybody until the shop is opened
 // Two kinds of "nothing here yet": the owner's own "coming soon" page, and a page from the company that holds the name or the server.
-const SOON = /\b((?<!\b(branch|branches|outlet|outlets|menu|collection|collections|product|products|arrivals|promotion|promotions|event|events|class|classes) (is |are )?)(coming|launching|opening) soon|under construction|site is being (built|updated)|(?<!\b(hari|minggu|bulan|tahun|musim|acara|kelas|program|majlis|jualan|promosi|produk|tawaran|cawangan|menu|koleksi)( baru| baharu)? )akan datang|dalam pembinaan|sedang dibina)\b|(即将推出|即將推出|敬请期待|敬請期待)(?<!(新品|产品|產品|分店|新店)[^。！？\n]{0,24})|建设中|建設中/i;
+const SOON = /\b((?<!\b(branch|branches|outlet|outlets|menu|collection|collections|product|products|arrivals|promotion|promotions|event|events|class|classes) (is |are )?)(coming|launching|opening) soon|under construction|site is being (built|updated)|(?<!\b(hari|minggu|bulan|tahun|musim|acara|kelas|tuisyen|sesi|generasi|raya|perayaan|cuti|pengambilan|kedai|program|majlis|jualan|promosi|produk|tawaran|cawangan|menu|koleksi)( baru| baharu)? )akan datang|dalam pembinaan|sedang dibina)\b|(即将推出|即將推出|敬请期待|敬請期待)(?<!(新品|产品|產品|分店|新店)[^\n]{0,24})|(?:建设中|建設中)(?![心国國])/i;
 // A heading that says this and nothing else
-const SOON_HEADING = /^[\s\p{P}\p{S}]*(?:(?:we|we're|our|this|the|new|website|web|site|page|shop|store|is|are|laman|kami|baru|baharu)\s+)*(?:(?:coming|launching|opening) soon|under construction|akan datang|dalam pembinaan|sedang dibina|(?:网站|網站|本站)?(?:即将推出|即將推出|建设中|建設中|敬请期待|敬請期待))[\s\p{P}\p{S}]*$/iu;
-const PARKED = /\b(domain (name )?(is )?(for sale|parked|registered)|buy this domain|parked (free|domain)|default web ?page|default (plesk )?page|welcome to nginx|it works!|future home of)\b/i;
-const SUSPENDED = /\b(account (has been |is )?suspended|website (has |is )?expired)\b/i; // the hosting company switched it off
+// Rules .9: the check stops only on strong proof. An open business that is told "you are closed" is the worst mistake; a closed website that gets the normal report still reads something true ("almost no words").
+const SOON_WORDS = '(?:(?:coming|launching|opening) (?:very )?soon|under construction|akan datang|dalam pembinaan|sedang dibina|(?:即将|即將)(?:推出|上线|上線)|正在(?:建设|建設)(?:中)?|(?:建设|建設)中(?!心)|敬请期待|敬請期待)';
+const SOON_HEADING = new RegExp(`^(?!.*\\bnew (?:shop|store)\\b)[\\s\\p{P}\\p{S}]*(?:(?:we|we['’]re|our|this|the|new|website|web|site|page|shop|store|is|are|will|be|currently|now|still|sorry|maaf|laman|ini|kami|baru|baharu|masih|kini)[\\s,:]+)*(?:我们的?|我們的?|全新|新)*(?:网站|網站|本站|官网|官網)?${SOON_WORDS}(?:[\\s\\p{P}\\p{S}]*(?:${SOON_WORDS}|stay tuned|check back (?:soon|later)))*[\\s\\p{P}\\p{S}]*$`, 'iu');
+// a sentence that says it about the website itself, not about what stands on it
+const OF_ITSELF = new RegExp(`(?<!\\b(?:on|at|in|via|visit|your|any|a|every|di|pada|dalam|melalui|lawati|construction|building)\\s+(?:(?:our|the|this|new)\\s+){0,3})\\b(?:web ?site|(?:our|this|the|new) (?:site|page)|laman(?: web| sesawang)?)(?:\\s+(?:is|will|be|being|has|currently|now|still|also|ini|kami|baru|baharu|masih|kini))*\\s+(?:${SOON_WORDS}|(?<=\\bbeing )(?:built|updated|redesigned)\\b)(?!\\s*\\?)|\\b(?:coming|launching) soon\\W{1,4}(?:our |the )?(?:brand )?(?:new )?web ?site\\b|\\b(?:building|working on|redesigning|preparing) our (?:brand )?(?:new )?(?:web ?site|site)\\b|\\bstore is in the works\\b|(?:网站|網站|本站|官网|官網|网店|網店)(?:目前|现在|現在|还在|還在|仍在|全新|[，,\\s])*${SOON_WORDS}(?=[\\s\\p{P}]|$)`, 'iu');
+const PARKED = /\b((this |the )?domain (name )?((is |has been )(for sale|parked|registered)|for sale(?!\s*\?)|parked)|buy this domain|parked (free|domain)|default web ?page|default (plesk )?page|welcome to nginx|future home of \S+\.\w{2,})\b/i;
+const SUSPENDED = /^[^\p{L}\p{N}?？]*(?:(?:sorry|notice|error|attention)[^\p{L}\p{N}?？]+)?(?:(?:this|your|the|hosting|web|website|site|domain|user|customer|cpanel) )*(?:(?:account|web ?site|site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been|currently|temporarily) )*suspended|(?:account|web ?site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been) )*expired|account (?:(?:has|is|was|been|currently|temporarily) )*(?:disabled|deactivated))[^\p{L}\p{N}?？]*$/iu; // the hosting company switched it off: a title, heading or block that says this and nothing else
+const PARKED_AT = /\/cgi-sys\/defaultwebpage\.cgi$/i, SERVER_PAGE = /^\s*it works!?\s*$/i, JUST_A_NAME = /^\s*[\w-]+(?:\.[\w-]+)+\s*$/;
+const ONLY_WAIT = /^[\s\p{P}\p{S}]*(?:敬请期待|敬請期待)[\s\p{P}\p{S}]*$/u; // "stay tuned" may stand behind anything
+const SUSPENDED_AT = /\/suspended(?:[-_.]?page)?(?:\.\w+)?\/?$/i;
 // The hosting company's own words around a parked name can be many, so these count on fuller pages too: a title that says nothing else, on any page; the rest under 250 words.
-const PARKED_PAGE = /^(parking page|(this )?(domain|page|site|website)( name)? (is )?(parked|for sale)|parked (page|domain|site)( name)?)\W*$/i;
+const PARKED_PAGE = /^(parking page|(this )?(domain|page|site|website)( name)? (is )?(parked|for sale)|parked (page|domain|site)( name)?|default web ?site page)\W*$/i;
 const PARKED_TITLE = /^index of \//i;
-const SOON_TITLE = /^(our |this )?(new )?(website |site |page )?(is )?(coming soon|under construction)/i;
-const PARKED_NAME = /\b(this|the|your) domain (name )?(\S+ )?(is|may be) (for sale|parked|available for purchase)\b|\bis this your domain\?|\bbuy this domain\b/i;
+const SOON_TITLE = /^(our |this )?(new )?(website |site |page )?(is )?(coming soon|under construction)(?=\s*(?:$|[-–—|•·.!]))/i;
+const PARKED_NAME = /\b(this|the) domain (name )?(\S+ )?(is|may be) (for sale|parked|available for purchase)\b|\bis this your domain\?|\bbuy this domain\b/i;
 const WALL_TITLE = /^(just a moment|one moment, please|attention required|checking your browser|access denied|bot verification|security check|please wait|robot challenge|ddos-guard)\b/i;
 const WALL = /\b(verify(ing)? (that )?you are (a )?human|checking your browser before|request (has been|was) blocked|you have been blocked|enable javascript and cookies to continue|sucuri website firewall|request unsuccessful\. incapsula|your access to this (site|service) has been (limited|blocked))\b/i;
 
@@ -577,11 +596,12 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   const silent = home.why === 'robots_silent' && ['reset', 'slow'].includes(home.only) && (home.at || '').startsWith(new URL(first.url).origin + '/');
   if ((silent || ['refused', 'reset', 'slow', 'cert'].includes(home.why)) && home.url === first.url) { // the secure address did not open: the plain one, once
     const secure = home;
-    https = silent || (['slow', 'reset'].includes(secure.why) && read.has(new URL(first.url).origin)) ? 'unsure' : secure.why; certReason = secure.reason || null; // when its robots.txt did answer there, the lock works
     files.clear(); // that one didn't answer: it may be asked for again when http:// leads back to it
-    home = await openHome(`http://${host}${path}`);
+    const lock = !gentle && ['slow', 'reset'].includes(secure.why) ? robotsOf(new URL(first.url).origin) : null; // is it only this page, or the whole secure address? The careful way knows it already
+    home = await openHome(`http://${host}${path}`); await lock;
+    https = silent || (['slow', 'reset'].includes(secure.why) && read.has(new URL(first.url).origin)) ? 'unsure' : secure.why; certReason = secure.reason || null; // when its robots.txt did answer there, the lock works
     if (['refused', 'reset', 'slow', 'cert', 'time', 'limit', 'not_saved', 'robots_silent'].includes(home.why)) {
-      if (https !== 'cert' && ['refused', 'reset', 'cert'].includes(home.why) && (home.at || home.url || '').startsWith('https:')) return ended('https_dead', 'https_dead', { host: site });
+      if (https !== 'cert' && (['refused', 'cert'].includes(home.why) || (home.why === 'reset' && https !== 'unsure')) && (home.at || home.url || '').startsWith('https:')) return ended('https_dead', 'https_dead', { host: site });
       home = ['slow', 'robots_silent'].includes(secure.why) && !['slow', 'time', 'limit', 'not_saved', 'robots_silent'].includes(home.why) ? home : secure; // nothing opened: say why the first one didn't, unless the second one says more
     }
   }
@@ -591,6 +611,9 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
     if (why === 'circle') return ended('circle', 'circle', { host: site });
     if (why === 'cookie') return stopped('cookie', { host: site });
     if (why === 'social') return stopped('social_forward', { name: home.name, host: site });
+    const there = home.at || home.url || '', to = /^https?:/.test(there) ? new URL(there).hostname : host; // where a forward led
+    if (why === 'dns' && to !== host) return stopped('lost_forward', { host: site, value: to });
+    if (why === 'private' && home.hop > 0) return stopped('bad_forward', { host });
     if (why === 'cert') return ended('https_dead', 'cert_bad', { host: new URL(home.at || home.url).hostname, reason: certReasons[home.reason] });
     return stopped({ dns: 'not_found', refused: 'no_answer', reset: 'no_answer', time: 'slow', limit: 'slow', not_address: 'bad_forward', not_saved: 'broken' }[why] || why, { host });
   }
@@ -607,7 +630,7 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   }
   if (!isHtml(home)) return stopped('file', { host, final });
   if (isWall(home, page, html)) return stopped('blocked', { host, final });
-  if ((NOT_OPEN.test(new URL(final).pathname) && page.words < 200) || (page.password && page.words < 60 && SOON.test(`${page.title || ''} ${page.text}`))) return stopped('holding', { host, final });
+  if ((NOT_OPEN.test(new URL(final).pathname) && page.words < 200) || (page.password && page.words < 60 && page.links <= 4 && page.images <= 2 && [SOON, REPAIR].some((x) => x.test(`${page.title || ''} ${page.text}`)))) return stopped('holding', { host, final });
   if ((LOGIN.test(new URL(final).pathname) && page.words < 200) || (page.password && page.words < 50 && page.links <= 4 && page.images <= 2)) return stopped('login', { host, final });
 
   /* 2. The small files */
@@ -623,14 +646,14 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
         if (!a.ok) return 'unknown';
         const shut = await gate(a);
         if (shut) return shut.why === 'refused' ? 'closed' : 'unknown';
-        const r = await ask(a.url, { max: limits.file, only: (x) => x.status === 200 && isHtml(x) });
+        const r = await ask(a.url, { max: limits.page, only: (x) => x.status === 200 && isHtml(x) });
         if (r.why) return r.why === 'refused' ? 'closed' : 'unknown';
         let next = isForward(r.status) ? r.headers.location : null;
         if (!next) {
           if (r.status !== 200 || !r.bytes.length) return 'unknown'; // without its text we can't know whether it moves people on
           const t = readText(r.bytes, r.headers['content-type']), p = readPage(t);
-          if (isWall(r, p, t) || p.toLock || p.forwards) return 'unknown'; // a script may still move people to the lock
-          if (!p.refresh || p.refresh.after > 5) return 'open';
+          if (isWall(r, p, t) || p.toLock || p.sends) return 'unknown'; // a script may still move people to the lock
+          if (!p.refresh || p.refresh.after > 5) return r.cut ? 'unknown' : 'open';
           next = p.refresh.to; // a page that only says "go there"
         }
         try { url = new URL(next, a.url).href; } catch { return 'unknown'; }
@@ -687,9 +710,9 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
 /* ---------- The rules ---------- */
 
 /** No report: one honest line. */
-function stopped(why, { host, final, name } = {}) {
+function stopped(why, { host, final, name, value } = {}) {
   const w = stops[why] || stops.broken;
-  return { rules: RULES, kind: 'stopped', why: stops[why] ? why : 'broken', host, final, title: w.title, text: fill(w.text, { host, name: name && (/^([AEIO]|X$)/.test(name) ? 'an ' : 'a ') + name }) };
+  return { rules: RULES, kind: 'stopped', why: stops[why] ? why : 'broken', host, final, title: w.title, text: fill(w.text, { host, value, name: name && (/^([AEIO]|X$)/.test(name) ? 'an ' : 'a ') + name }) };
 }
 /** One finding, and nothing else can be seen until it is fixed. */
 function ended(why, id, values) {
@@ -807,25 +830,34 @@ export function judge(f) {
   const nothingElse = page.images === 0 && headings === 0 && page.links < 3 && !page.contact; // only then is a frame or a forward all there is
   const forwards = page.words < 20 && page.forwards && !page.shell && nothingElse;
   const framed = !forwards && ((page.frameSets > 0 && emptyish) || (page.words < 20 && page.frames === 1 && nothingElse));
-  const drawn = emptyish && !forwards && !framed && page.scripts > 0 && ((page.shell && page.images <= 1 && page.links < 3) || (page.words < 10 && page.images === 0));
+  const drawn = emptyish && !forwards && !framed && page.scripts > 0 && ((page.shell && page.images <= 1 && page.links < 3) || (page.words < 10 && page.images === 0 && (headings === 0 || page.shell))); // words that stand there without a script are not "only after scripts"
   const soft = drawn || forwards || framed ? 0.4 : 1; // title, description, heading, pictures, contact
   const softer = forwards || framed ? 0.4 : 1; // and on a page that is only a door, everything else about it as well
   const softText = emptyish && page.scripts > 0 ? 0.4 : soft; // a script may add the heading and the ways to reach you as well as the words
   const wordsOf = `${page.title || ''} ${page.text}`;
   if (!cut) {
-    const t = page.title || '', little = page.words < 250;
-    if (PARKED_PAGE.test(t) || (little && (PARKED_TITLE.test(t) || PARKED_NAME.test(wordsOf))) || (emptyish && PARKED.test(wordsOf))) return stopped('parked', { host, final });
-    if (emptyish && SUSPENDED.test(wordsOf)) return stopped('suspended', { host, final });
-    const only = page.h1.length === 1 ? page.h1[0] : '', lead = SOON.test(`${t} ${only}`);
-    const alone = (text, cuts) => text.split(cuts).some((x) => SOON_HEADING.test(x)); // a line that says this and nothing else
-    const soon = emptyish && (SOON_HEADING.test(only) || alone(t, /\s[-–—:]\s|:\s|[|•·»«]/) || (page.images <= 2 && (lead || SOON.test(page.text)) && (page.links <= 4 ? lead || !page.contact || !page.images || alone(page.text, /\s{2,}|[.!?。！？|]+/) : lead && page.images === 0 && !page.contact))); // "New products coming soon" on a page of posters is no closed website
-    if ((little && SOON_TITLE.test(t)) || (emptyish && (soon || (!drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !page.contact && page.scripts === 0)))) return stopped('holding', { host, final });
+    // Only on strong proof: a whole title, heading or line that says it, on a page with hardly anything else. A word somewhere in the text never counts
+    const t = page.title || '', only = page.h1.length === 1 ? page.h1[0] : '', parts = t.split(/\s[-–—]\s|[|•·»«]/), blocks = page.text.split(/\s{2,}/), lines = blocks.flatMap((x) => x.split(/(?<=[.!?。！？|])\s*/)).filter((x) => x.length < 300);
+    const little = page.words < 250, hardly = page.words < 20, small = page.images <= 2 && page.links <= 4, reached = !!(page.contact || page.reach);
+    const open = reached && (page.images > 2 || page.links > 4), quiet = hardly || (emptyish && !reached); // who has something to say and a way to be reached is open, whatever one line says
+    const path = new URL(final).pathname, asks = (x) => /[?？]\s*$/.test(x), itself = (x) => !asks(x) && OF_ITSELF.test(x), says = (x) => !asks(x) && SOON_HEADING.test(x), saysLine = (x) => says(x) && !ONLY_WAIT.test(x);
+    if (PARKED_AT.test(path) || (PARKED_PAGE.test(t) && !(reached && !hardly)) || (little && (PARKED_TITLE.test(t) || (PARKED_NAME.test(wordsOf) && (!reached || JUST_A_NAME.test(t))))) || (emptyish && ((!reached && PARKED.test(wordsOf)) || SERVER_PAGE.test(only)))) return stopped('parked', { host, final });
+    if ((little && (SUSPENDED_AT.test(path) || (!open && SUSPENDED.test(t)))) || (quiet && !reached && small && [...parts, only, ...blocks].some((x) => SUSPENDED.test(x)))) return stopped('suspended', { host, final });
+    const named = /^(.{2,80}?)\s+(?:is |are |will be )?(?:coming|launching|opening) soon\W*$/i.exec(only)?.[1].trim().toLowerCase(); // "Example Bakery is coming soon"
+    const itsName = !!named && [...parts, page.name || ''].some((x) => x.trim().toLowerCase() === named);
+    const soon = (quiet && !open && (says(t) || says(only) || itsName)) || (hardly && page.images <= 2 && parts.length < 3 && parts.some(says))
+      || (small && ((hardly && lines.some(saysLine)) || (quiet && lines.some(itself)))) || (hardly && !reached && page.images === 0 && !!named && /\sis\s/i.test(only))
+      || (little && small && !reached && SOON_TITLE.test(t));
+    const nothing = hardly && !drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !reached && page.scripts === 0 && !page.moves;
+    if (soon || nothing) return stopped('holding', { host, final });
+    const quote = [t, only, ...parts].find((x) => says(x)) || lines.find(itself); // not sure: the report goes on, and only repeats what the page says
+    if (quote) hint('says_soon', { value: plain(quote, 100) });
   }
 
   // 1. Secure address
   if (f.https === 'cert') {
     if (final.startsWith('https:')) put('cert_name', { reason: certReasons[f.certReason || 'other'], advice: bare(home) === bare(host) ? heads.coverBoth : fill(heads.coverToo, { host: site, final }) }); else put('cert_bad', { reason: certReasons[f.certReason || 'other'] });
-  } else if (f.https === 'unsure') { if (final.startsWith('http:')) skipped.add('secure'); // only its robots.txt is known not to answer
+  } else if (f.https === 'unsure') { if (final.startsWith('http:')) skipped.add('secure'); else if (home !== host) hint('typed_silent', { value: 'https://' + site, final }); // that page did not answer, but the lock is not known to be broken
   } else if (f.https !== 'ok' && (final.startsWith('http:') || home !== host)) { // on the same address it did open in the end
     put(final.startsWith('http:') ? 'no_https' : 'https_typed', { value: f.https === 'slow' ? 'did not answer our reader within 8 seconds' : 'did not open for our reader' }, f.https === 'refused' ? 1 : 0.7);
   }
@@ -868,10 +900,10 @@ export function judge(f) {
   if (canonical && !tooLong) { try { target = new URL(canonical, final); } catch { /* not an address: the same as none */ } }
   const start = /^[^/?#:]+/.exec((canonical || '').slice(0, 300))?.[0].toLowerCase() || ''; // "www.example.com/" without https:// in front is read as a page of that name
   const lookalike = start.includes('.') && !/\.(html?|php|aspx?|jsp)$/.test(start) && ownName(start) === ownName(home); // "example.com.my/" on example.com
-  const slip = !!canonical && (/^(https?:)?\/\/https?(:|\/)/i.test(canonical) || (!/^(https?:)?\/\//i.test(canonical) && (/^https?(:|\/\/)/i.test(canonical) || /^(undefined|null)$/i.test(canonical) || start.startsWith('www.') || lookalike || [bare(home), bare(host)].includes(bare(start)))));
+  const slip = !!canonical && (/^(https?:)?\/\/([^/?#]*https?:\/\/|https?(:|\/))/i.test(canonical) || (!/^(https?:)?\/\//i.test(canonical) && (/^https?(:|\/\/)/i.test(canonical) || /^(undefined|null)$/i.test(canonical) || start.startsWith('www.') || lookalike || [bare(home), bare(host)].includes(bare(start)))));
   const usable = !!target && /^https?:$/.test(target.protocol);
   if (tooLong) skipped.add('main_version');
-  else if (canonical && (slip || !usable)) put('canonical_broken', { value: plain(canonical, 120), means: usable ? fill(/^(https?:)?\/\/https?(:|\/)/i.test(canonical) ? heads.readTwice : heads.readAs, { value: plain(target.href, 160) }) : heads.noAddress }, softer);
+  else if (canonical && (slip || !usable)) put('canonical_broken', { value: plain(canonical, 120), means: usable ? fill(/^(https?:)?\/\/([^/?#]*https?:\/\/|https?(:|\/))/i.test(canonical) ? heads.readTwice : heads.readAs, { value: plain(target.href, 160) }) : heads.noAddress }, softer);
   else if (usable) {
     const there = target.hostname.replace(/\.$/, ''), here = pathOf(final), its = pathOf(target.href);
     if (bare(there) !== bare(home) && bare(there) !== bare(host)) {

@@ -35,7 +35,8 @@ const ALLOWED = {
   streets: phrases('Lot 1234'),
   pictures: phrases('IMG_2041.jpg | a.jpg | big picture.jpg | l.png | line.png | logo.png | menu.png | photo.JPG | share.jpg | spacer.gif | report.png | picture.png | menu.pdf | a.pdf'),
   writing: words(`
-    本站 新店 新品即将推出，敬请期待 新品 新品即将推出 分店 首页 首頁 主页 主頁 欢迎 歡迎 欢迎光临 官网 官方网站 最新消息 关于我们 關於我們 联系我们 聯絡我們 产品 產品 即将推出 产品即将推出 即將推出 建设中 建設中 敬请期待 敬請期待
+    本站 新店 新品即将推出，敬请期待 新品 新品即将推出 分店 首页 首頁 主页 主頁 欢迎 歡迎 欢迎光临 官网 官方网站 最新消息 心国國 心 即将 即將 推出 上线 上線 正在 建设 建設 我们的 我們的 全新 新 网店 網店 目前 现在 現在 还在 還在 仍在 关于我们 關於我們 联系我们 聯絡我們 产品 產品 即将推出 产品即将推出 即將推出 建设中 建設中 维护 維護 敬请期待 敬請期待
+    示例建设中心 网站建设 网站建设中遇到问题 我们帮你 建设中的项目 我们的网站建设公司 网站建设中 网站正在建设中 我们的新网站即将推出
     我们 我們 本公司 公司 的 官方 官網 网站 網站 网页 網頁 光临 光臨 来到 來到 您 有限公司 吉隆坡 雪兰莪 雪蘭莪 槟城 檳城 怡保 新山 柔佛 马六甲 馬六甲 沙巴 砂拉越 古晋 古晉 马来西亚 馬來西亞
     例子 示例 示例面包店 面包店 面包 中 你 欢迎来到例子面包店 每天早上新鲜出炉的面包和蛋糕 每天早上新鲜出炉的面包 每天新鲜出炉 吉隆坡新鲜面包与生日蛋糕 示例面包店每天早上新鲜出炉面包和生日蛋糕 欢迎来电订购 当天即可取货 欢迎光临我们的公司网站首页 全马来西亚`), // words every website uses (home, about us, coming soon), the names of large areas in Malaysia, and the Example bakery
   // Words with a capital letter in the middle of a sentence, and every word in the title, heading, description or picture text of an Example page.
@@ -46,7 +47,10 @@ const ALLOWED = {
     google googlebot bing bingbot applebot facebook instagram linktree lazada shopee carousell mudah telegram threads tiktok whatsapp whats app chat xiaohongshu youtube maps cloudflare wordpress wix shopify blogger easystore perplexity claude chrome suhen
     west central africa gptbot claudebot perplexitybot searchbot amazonbot petalbot ccbot baiduspider issuers begin end certificate seoxpertsitecheck crawl search program files ipv meta content my ai an every lot www another date
     agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml oslash ugrave uacute ucirc uuml yacute thorn
-    accept encoding early hints menu img jpg tel robots allow disallow sitemap sitemaps user agent node image logo icon extended dns error resolution second outside easy agent evil went wrong while account been suspended title true txt xml url same photo picture`),
+    accept encoding early hints menu img jpg tel robots allow disallow sitemap sitemaps user agent node image logo icon extended dns error resolution second outside easy agent evil went wrong while account been suspended title true txt xml url same photo picture
+    open monday saturday ipoh klang homes under construction completed promosi hari raya rules bank mendidik sesi januari january kelas mooncakes cawangan family vaccination dental sorry stay contact trident
+    voucher expired next comes member help get back works promo hosting provider visit future
+    flowers studio december check email launching car classes holiday online bina aktiviti then default few maintenance built updated friday days updating price outlet dogs needs ask`),
 };
 
 /** Everything in this text that is not on the list. `strict`: a file with Example pages, where single names and the words of the pages count as well. */

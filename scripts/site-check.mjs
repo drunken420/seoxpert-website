@@ -92,7 +92,7 @@ export function headline(r) {
   if (r.kind === 'fix_first') return [heads.first, heads.firstText];
   const n = r.top.length, unsure = r.unchecked.some((x) => ['secure', 'google_tag', 'google_robots'].includes(x.id));
   // "In good shape" only when the important things were seen, and when the page has all its parts (a builder may have no place for a description, but it is missed all the same)
-  const polish = r.top.every((t) => t.small) && !unsure && !r.looks.some((x) => x.id === 'builder_fields');
+  const polish = r.top.every((t) => t.small) && !unsure && !r.looks.some((x) => ['builder_fields', 'says_soon'].includes(x.id));
   if (n === 3) return polish ? [heads.polish, heads.polishText + (r.looks.length ? ' ' + heads.noneLooks : '')] : [heads.three, heads.threeText + (unsure ? ' ' + heads.partlyText : '')];
   if (!n && unsure) return [heads.partly, heads.partlyText];
   if (!n) return [heads.none, (r.looks.length ? heads.noneLooks + ' ' : '') + heads.noneText];
