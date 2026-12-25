@@ -931,7 +931,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-24',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-25',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -989,7 +989,28 @@ ${buildTable}
 <li>You have a review link ready to send to every customer, with no gifts or discounts attached</li></ul>
 <p>A profile is one part of being found nearby. Your website, your service areas and your other listings matter too: read our <a href="/blog/local-seo-malaysia/">guide to local SEO in Malaysia</a>.</p>
 <p>Every <a href="/website-design/">website we design and build</a> with an XpertForge Starter, Business or Growth <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
+      // Added 25 Dec 2026 (google business profile verify 50 / 6, Google Malaysia). Google's own order and words, read that day. Never a way around Google's rules.
+      // The appeals steps are the ones for businesses outside the UK and the EEA.
+      { id: 'stuck-suspended-moved', h: 'What if verification is stuck, your profile is suspended or you move?', html: `<p>If your profile is stuck or suspended, fix the one you have. Google says not to create a second one while it is suspended.</p>
+<h3>Verification is stuck</h3>
+<ol><li><b>Less than 5 business days?</b> Wait for the review to finish.</li>
+<li><b>Waiting for a postcard?</b> Don't ask for a second code. That cancels the first one.</li>
+<li><b>Tried every method you were offered?</b> Contact support from <a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Google's verification page</a>.</li></ol>
+<h3>The profile is suspended</h3>
+<p>Can't add or claim other profiles either? Your Google account may be restricted. Appeal that first, on its My accounts page. Appeal the profile once that is lifted.</p>
+<ol><li><b>Read the guidelines and fix the profile first,</b> such as extra words in the name or a wrong address.</li>
+<li><b>Collect your proof:</b> business registration, licence, tax certificate or a utility bill. The name and address must match the profile.</li>
+<li><b>Open the appeals tool</b> from <a href="https://support.google.com/business/answer/4569145?hl=en" rel="noopener">Google's page on suspended profiles</a>, with the account that manages the profile.</li>
+<li><b>Attach everything before you submit.</b> You can only appeal once.</li>
+<li><b>Wait for the email.</b> It <a href="https://support.google.com/business/answer/13597551?hl=en" rel="noopener">can take up to 5 business days</a>. Refused? You can ask for an additional review and add new proof.</li></ol>
+<h3>The business moved</h3>
+<p>Restaurant, hotel, entertainment venue or similar? <a href="https://support.google.com/business/answer/13762416?hl=en" rel="noopener">Google rejects address changes for these</a>. Once you have moved, mark the old profile permanently closed and create a new one. Customers never visit you? Keep your address hidden and update your service area. For other businesses:</p>
+<ol><li><b>Wait until the new place is ready.</b> A shop needs its permanent sign, and must be able to serve customers there. Closed for more than 7 days in between? Set <b>Temporarily closed</b> under <b>Hours</b>, then mark it reopened when you open (<a href="https://support.google.com/business/answer/15300196?hl=en" rel="noopener">how to do it</a>).</li>
+<li><b>Change the address:</b> <b>Edit profile</b>, <b>Location</b>, then <b>Edit</b> next to Business location. Check the map pin, then <b>Save</b>.</li>
+<li><b>Verify again.</b> Google requires it after a move (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's editing guide</a>).</li>
+<li><b>Look again later.</b> Changes usually show in about 10 minutes, but can take up to 30 days (<a href="https://support.google.com/business/answer/2853879?hl=en" rel="noopener">Google's address guide</a>).</li>
+<li><b>Update your website</b> and other listings on the day you move.</li></ol>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. The part on stuck verification, suspended profiles and moving was checked on 25 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
 <ul><li><a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Business Profile eligibility</a></li>
 <li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Service-area businesses</a> and <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">guidelines for representing your business</a></li>
 <li><a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Add or claim your Business Profile</a> and <a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">request ownership of a profile</a></li>
