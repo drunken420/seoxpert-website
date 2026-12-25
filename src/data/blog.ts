@@ -1815,7 +1815,7 @@ ${maintTable}
 <li>Online shops, bookings and web apps, which are quoted on their scope.</li></ul>
 <h3>What makes website maintenance cost more or less?</h3>
 <p>Compare these five things before you compare the numbers:</p>
-<ul><li><b>How much is done each month.</b> Our own plans differ by this: the number of on-page SEO edits, new SEO blog posts and target keywords a month, as the table above shows.</li>
+<ul><li><b>How much is done each month.</b> Our own plans differ by this, as the table above shows: how many on-page SEO edits and new SEO blog posts we publish each month, and how many target keywords we track every week.</li>
 <li><b>What the website runs on.</b> A <a href="#wordpress">WordPress website</a> has WordPress itself, a theme and plugins to update and test. A website with none of these has less to look after.</li>
 <li><b>Whether it sells online.</b> An <a href="#online-shop">online shop</a> should get a test order after every update.</li>
 <li><b>What is inside the price.</b> Hosting, backups and SEO can be included or billed on top. With XpertRank on a website we build, all three are included.</li>
@@ -1849,7 +1849,7 @@ ${maintTable}
 <h3>What does WordPress maintenance include?</h3>
 <p>Six jobs. Each one comes from WordPress's own guides, which we read on 25 December 2026:</p>
 <div class="btable fit" role="region" aria-label="What WordPress maintenance includes"><table><thead><tr><th>Job</th><th>What WordPress says</th></tr></thead><tbody>
-<tr><td>WordPress updates</td><td>Small and security updates of WordPress itself install by themselves on most websites. Big new versions do too, by default, on websites first set up on WordPress 5.6 or later. On older websites someone usually has to click Update Now. The Updates screen in WordPress shows your setting.</td></tr>
+<tr><td>WordPress updates</td><td>Small and security updates of WordPress itself install by themselves on most websites. Big new versions usually do too on websites first set up on WordPress 5.6 or later. On older websites someone usually has to click Update Now. The Updates screen in WordPress shows your setting.</td></tr>
 <tr><td>Plugins and theme</td><td>Keep every plugin updated and delete the ones you no longer use. Before a WordPress update, check that your plugins and theme work with the new version.</td></tr>
 <tr><td>Backups</td><td>Your posts and comments sit in a database. Your pictures, theme and plugins sit in files. You need a copy of both to put a website back. WordPress suggests a backup once a week for a small website and every day for one with a lot of new posts, and "always before an upgrade".</td></tr>
 <tr><td>PHP and database</td><td>This is the software your hosting runs. On 25 December 2026, WordPress recommended PHP 8.3, MariaDB 10.11 or MySQL 8.4, or a newer version of each, plus HTTPS. It warns that older versions which have reached the end of their life "may expose your site to security vulnerabilities". Your hosting company provides these, so ask which versions you are on.</td></tr>
