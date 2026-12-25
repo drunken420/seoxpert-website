@@ -518,14 +518,52 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const { trial, passLimits } = await import('../src/data/packages.ts');
   const { priceFacts } = await import('../src/lib/chat-ai.js');
   const times = (text, words) => text.split(words).length - 1;
-  let boxes = 0;
+  // Every pass box of a page (TrialBox.astro: <div class="pktrial …"> up to its own closing </div>), then what is wrong with them.
+  // The XpertForesight Trial box on /seo-tools/ borrows the same look (class "pktrial fstrial") and is not a pass box.
+  // Counting the whole page was not enough: two copies in one box and none in the other still added up (review of #118).
+  const passBoxes = (html) => [...html.matchAll(/<div\b[^>]*\sclass=(?:"[^"]*\bpktrial\b[^"]*"|'[^']*\bpktrial\b[^']*'|pktrial\b)[^>]*>/g)].filter((open) => !/\bfstrial\b/.test(open[0])).map((open) => {
+    let depth = 0;
+    for (const tag of html.slice(open.index).matchAll(/<div\b|<\/div>/g)) {
+      depth += tag[0] === '</div>' ? -1 : 1;
+      if (!depth) return html.slice(open.index, open.index + tag.index + tag[0].length);
+    }
+    return html.slice(open.index); // never closed: the rest of the page
+  });
+  const passProblems = (page) => {
+    const html = decodeHTML(page), boxes = passBoxes(html), heading = `<h3>${trial.name}</h3>`, out = [];
+    boxes.forEach((box, i) => {
+      if (times(box, heading) !== 1) out.push(`pass box ${i + 1} of ${boxes.length} must have the heading "${trial.name}" once, found ${times(box, heading)}`);
+      if (times(box, passLimits) !== 1) out.push(`pass box ${i + 1} of ${boxes.length} must say once what the pass includes, found ${times(box, passLimits)} time(s)`);
+    });
+    const inBoxes = (words) => boxes.reduce((n, box) => n + times(box, words), 0);
+    if (times(html, passLimits) !== inBoxes(passLimits)) out.push(`says what the pass includes ${times(html, passLimits) - inBoxes(passLimits)} time(s) outside a pass box`);
+    if (times(html, heading) !== inBoxes(heading)) out.push(`has the heading "${trial.name}" ${times(html, heading) - inBoxes(heading)} time(s) outside a pass box`);
+    return [boxes.length, out];
+  };
+  // The pages that show the pass box today (read from the built pages on 2026-12-25; /packages/ shows it in both of its tabs).
+  const passPages = ['packages', 'seo-audit-malaysia', 'website-maintenance', 'seo-packages-malaysia', 'seo-services-malaysia', 'ai-seo-services-malaysia'];
+  const found = new Map();
   for (const f of pages) {
-    const html = decodeHTML(fs.readFileSync(f, 'utf8'));
-    const box = times(html, `<h3>${trial.name}</h3>`), said = times(html, passLimits);
-    boxes += box;
-    if (box !== said) fail(f, `shows ${box} XpertInsight pass box(es) but says ${said} time(s) what the pass includes`);
+    const [boxes, problems] = passProblems(fs.readFileSync(f, 'utf8'));
+    if (boxes) found.set(path.relative(dist, path.dirname(f)).split(path.sep).join('/'), boxes);
+    for (const problem of problems) fail(f, problem);
   }
-  if (!boxes) fail('TrialBox.astro', 'no page shows the XpertInsight pass box');
+  for (const page of passPages) if (!found.has(page)) fail(`/${page}/`, 'the XpertInsight pass box is missing');
+  // The check itself, on wrong copies of a real page with two boxes: each must be caught, and the real page must pass.
+  {
+    const real = fs.readFileSync(path.join(dist, 'packages', 'index.html'), 'utf8'), line = `<p>${passLimits}</p>`;
+    const cut = (html, nth) => { let i = -1; for (let n = 0; n <= nth; n++) i = html.indexOf(line, i + 1); return i < 0 ? html : html.slice(0, i) + html.slice(i + line.length); };
+    const wrong = [
+      ['two copies in the first box and none in the second', cut(real, 1).replace(line, line + line), 2],
+      ['a copy outside the boxes', real.replace('</main>', line + '</main>'), 1],
+      ['a copy moved out of its box', cut(real, 1).replace('</main>', line + '</main>'), 2],
+      ['a box without the words', cut(real, 0), 1],
+      ['a second heading in one box', real.replace(`<h3>${trial.name}</h3>`, `<h3>${trial.name}</h3><h3>${trial.name}</h3>`), 1],
+    ];
+    const [boxes, clean] = passProblems(real);
+    if (boxes !== 2 || clean.length || !real.includes(line) || !real.includes('</main>')) fail('check-site.mjs', `the pass box check needs /packages/ with two clean pass boxes to test itself, found ${boxes} box(es) and ${clean.length} problem(s)`);
+    else for (const [what, html, want] of wrong) if (passProblems(html)[1].length !== want) fail('check-site.mjs', `the pass box check must report ${want} problem(s) for ${what}, it reported ${JSON.stringify(passProblems(html)[1])}`);
+  }
   for (const [where, text] of [['llms.txt', fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8')], ['chat-ai.js', priceFacts()]]) if (times(text, passLimits) !== 1) fail(where, 'must say once what the XpertInsight pass includes');
   for (const f of fs.readdirSync('functions', { recursive: true })) if (/\.js$/.test(f) && fs.readFileSync(path.join('functions', f), 'utf8').includes('passLimits')) fail('functions/' + f, 'payment texts and order emails must not use passLimits');
   if (/keyword|site (check|audit)|refresh|watermark|AI answers|backlink|competitor/i.test([trial.short, ...trial.rows].join(' '))) fail('packages.ts', 'keep what the pass includes in passLimits: trial.short and trial.rows also go to the legal pages, the payment page and the order email');
