@@ -308,7 +308,7 @@ ${serviceLayouts.page}
 ${serviceLayouts.forms}
 <h3>What both forms leave out</h3>
 <ul><li><b>The full address.</b> The area is enough for a price. Ask for the address when you confirm the visit.</li>
-<li><b>An email address, for a home job.</b> If you reply on WhatsApp, the number is enough.</li>
+<li><b>An email address, for a home job.</b> If you call back, the phone number is enough.</li>
 <li><b>"How did you hear about us?"</b> Ask it in the conversation afterwards.</li>
 <li><b>Anything you would not use to quote.</b> If an answer never changes your price, the question can go.</li></ul>
 <h3>What every quote form needs</h3>

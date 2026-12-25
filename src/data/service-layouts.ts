@@ -23,8 +23,8 @@ ${form('aircond job', 'Get a quote', [
     pick('Type of unit', ['Wall', 'Cassette', 'Not sure'], 0),
     field('Area', 'Petaling Jaya'),
     pick('Where is it?', ['House', 'Condo', 'Office or shop'], 1),
-    field('Your name and WhatsApp number', 'Name, 01X-XXX XXXX'),
-  ].join('\n'), 'Send my request', 'What happens next: we reply on WhatsApp with a price and two time slots.')}
+    field('Your name and phone number', 'Name, 01X-XXX XXXX'),
+  ].join('\n'), 'Send my request', 'What happens next: we call you with a price and two time slots.')}
 ${form('consultant', 'Ask for a first call', [
     field('What do you need help with?', 'Our accounts are six months behind'),
     field('Your company, and what it does', 'Trading company, 12 staff'),
@@ -47,7 +47,7 @@ ${form('consultant', 'Ask for a first call', [
 <span class="glay-h">Photos of real jobs</span>
 <div class="glay-row c3"><span class="glay-b top">Before and after</span><span class="glay-b top">Type of job, area</span><span class="glay-b top">Type of job, area</span></div>
 <div class="glay-row c2"><span class="glay-b tint">Areas for this service</span><span class="glay-b tint">Licence or registration number</span></div>
-<div class="glay-ask"><span class="glay-hl">Request a quote</span><span class="glay-field">Service</span><span class="glay-field">Area</span><span class="glay-field">WhatsApp number</span><span class="glay-btn inv">Send</span></div>
+<div class="glay-ask"><span class="glay-hl">Request a quote</span><span class="glay-field">Service</span><span class="glay-field">Area</span><span class="glay-field">Phone number</span><span class="glay-btn inv">Send</span></div>
 </div></div>
 <figcaption>Example layout for one service page. The service and area come first, then the price, what is included, real photos, and a short quote form.</figcaption>
 </figure>`,
