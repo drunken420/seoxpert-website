@@ -101,8 +101,6 @@ for (const value of [typed.email, '+60123456789', '60123456789', '0123456789', t
   for (const [how, text] of [['sha256 in hex', sha.toString('hex')], ['sha256 in base64', sha.toString('base64').replace(/=+$/, '')], ['sha256 in base64url', sha.toString('base64url')],
     ['hex', raw.toString('hex')], ['base64', raw.toString('base64').replace(/=+$/, '')], ['base64url', raw.toString('base64url')]]) scrambled.push({ value, how, text });
 }
-// The only "?" parts Google may get in a page address of ours (the same list as the tag loader in Base.astro).
-const KEEP = /^(utm_\w+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|gad_source|gad_campaignid|_gl)$/;
 const OWN = ['button_click', 'whatsapp_click', 'call_click', 'generate_lead']; // the events our own scripts send
 
 const hits = [];    // Google Analytics requests caught and stopped: { names: [event names], text }
@@ -278,13 +276,13 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.sxTag = []
 try {
   if (interception.error) throw new Error('Could not intercept requests: ' + interception.error.message);
   // ---- The contact page: the tag, our two links, the form and the chat ----
-  // The address holds what a visitor could have typed (name, an email or a phone number in "need" and in campaign codes, words after "#") and
-  // normal campaign codes (one with a long number and one with a date). Google may only get those.
-  // OPEN (2026-12-25): Google's tag sends its own automatic page view with the browser's full address whatever the page
-  // hands it (it takes the clean copy for every event after that). So the typed word here is one of its own, checked
-  // in every request except the page view, and the page views that still carry it are counted and printed.
-  const typedAddress = '/contact/?name=ExampleTypedWord&need=ExampleTypedWord%40example.net&utm_term=ExampleTypedWord%40example.net&utm_content=ExampleTypedWord%2540example.net&utm_medium=019-876%205432&utm_id=%2B65+9876+5432&utm_source=example&utm_campaign=sale+2026-12-25&utm_source_platform=21234567890#ExampleHashWords',
-    cleanAddress = live + '/contact/?utm_source=example&utm_campaign=sale+2026-12-25&utm_source_platform=21234567890';
+  // The address holds what a visitor could have typed (a name, an email, a phone number, words after "#") and normal
+  // campaign codes. After its page view Google may get none of it: the address ends where the "?" would start.
+  // OPEN (2026-12-25): Google's own page view, form start and site search events go out with the browser's full address
+  // whatever the page hands them. So the typed word here is one of its own, checked in every request except the page
+  // view, and the page views that still carry it are counted and printed. That page view is also where Google reads the
+  // campaign, so it must still name it.
+  const typedAddress = '/contact/?name=ExampleTypedWord&need=ExampleTypedWord%40example.net&utm_term=019.876.5432&utm_source=example&utm_campaign=sale+2026&gclid=ExampleAdCode#ExampleHashWords', cleanAddress = live + '/contact/';
   await open(typedAddress);
   const own = await run(`({ wa: document.body.dataset.wa || '', tel: document.body.dataset.tel || '', gtag: typeof window.gtag })`);
   if (own.gtag !== 'function') fail(`/contact/: window.gtag is ${own.gtag}, not a function, so no event can reach Google Analytics`);
@@ -393,14 +391,17 @@ try {
 
   // ---- A press on a WhatsApp or phone link before the 1.5 seconds are over asks for the tag file at once, once; any other press doesn't ----
   for (const link of ['header a[href^="https://wa.me/"]', 'footer a[href^="tel:"]']) {
-    let r = null;
+    let r = null, hitsB = 0;
     for (let n = 0; n < 3 && !(r && r.at < 1200); n++) { // tried again if this PC was too slow to press in time
-      await open('/packages/');
+      await open('/packages/'); hitsB = hits.length;
       r = await run(`(() => { const tags = () => document.querySelectorAll('script[src*="googletagmanager"]').length, press = (e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
         const at = performance.now() - sxLoadAt, before = tags(), el = document.querySelector(${JSON.stringify(link)}); press(document.querySelector('main h1')); const other = tags(); press(el.firstElementChild || el); const first = tags(); press(el); return { at, before, other, first }; })()`);
     }
     await sleep(2000);
     const all = (await loader()).tags.length;
+    await tagHere('the packages page, early press');
+    const viewed = () => hits.slice(hitsB).flatMap((h) => h.names).filter((n) => n === 'page_view').length;
+    if (online) { for (let i = 0; i < 100 && !viewed(); i++) await sleep(100); await sleep(1500); if (viewed() !== 1) fail(`early press on ${link}: ${viewed()} page view(s) left for Google Analytics; expected 1`); }
     if (r.at >= 1200) fail(`early press on ${link}: the test never managed to press within 1.2 s of the page load`);
     else if (r.before !== 0 || r.other !== 0 || r.first !== 1 || all !== 1) fail(`early press on ${link}: tag file asked for ${r.before} time(s) before it, ${r.other} after a press on the heading, ${r.first} after the press, ${all} in the end; expected 0, 0, 1, 1`);
     else notes.push(`early press on ${link}, ${Math.round(r.at)} ms after load: tag file asked for at once, and only once`);
@@ -442,15 +443,15 @@ try {
   // ... nor in a scrambled form. Everything handed to gtag() on the pages above was read page by page; the requests are read here.
   for (const s of scrambled) if (hits.some((h) => h.text.toLowerCase().includes(s.text.toLowerCase()))) fail(`"${s.value}" (typed in this test) is inside a request to Google Analytics as ${s.how}`);
   // Every page address Google got, in every request after its automatic page view (scroll, click, user_engagement and
-  // our own events alike), and every "page before" of ours: no "#" part, and no "?" part outside the short list.
+  // our own events alike), and every "page before" of ours: no "?" part and no "#" part.
   const later = hits.filter((h) => !h.names.includes('page_view')), views = hits.filter((h) => h.names.includes('page_view'));
+  if (everOnline && !views.some((h) => h.pages.some((a) => ['utm_source=example', 'utm_campaign=sale', 'gclid=ExampleAdCode'].every((code) => a.includes(code))))) fail('no page view for Google Analytics carried the campaign and ad codes of the address any more: campaign links would no longer be counted');
   if (later.some((h) => h.text.includes('ExampleTypedWord'))) fail('"ExampleTypedWord" (typed into the page address in this test) is inside a request to Google Analytics that is not the automatic page view');
   const dirty = (address, ours) => {
     let u; try { u = new URL(address); } catch { return 'is not an address'; }
     if (ours && u.origin !== live) return '';
     if (u.hash) return 'has a "#" part';
-    const extra = [...u.searchParams.keys()].filter((k) => !KEEP.test(k));
-    return extra.length ? 'carries "' + extra.join('", "') + '"' : '';
+    return u.search ? 'has a "?" part' : '';
   };
   for (const h of later) {
     for (const a of h.pages) { const why = dirty(a, false); if (why) fail(`a request to Google Analytics (${h.names.join(', ') || 'no event'}) names the page ${a}, which ${why}`); }
