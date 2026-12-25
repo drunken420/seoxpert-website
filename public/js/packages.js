@@ -100,7 +100,7 @@
       pay.dataset.pay = b.dataset.id;
       pay.dataset.care = c ? c.dataset.id : 'none';
       pay.dataset.launch = String(live);
-      delete pay.dataset.bill;
+      pay.dataset.bill = bill;
       pay.previousElementSibling.textContent = '';
       pay.innerHTML = 'Pay <span data-pay-price>' + bp + '</span> and start';
     }
@@ -154,10 +154,11 @@
     }
   } else if (requestedPlan) {
     // A return keeps the website fixed. draw() caps the SEO plan for that website.
-    var returned = /^(build:(?:landing|[0-2])),care:(none|[0-3])$/.exec(requestedPlan);
+    var returned = /^(build:(?:landing|[0-2]))(?:,care:(none|[0-3]))?(?:,bill:(month|year))?$/.exec(requestedPlan);
     if (returned && box) {
       pick(returned[1]);
-      sel.care = returned[2] === 'none' ? -1 : Number(returned[2]);
+      if (returned[2]) sel.care = returned[2] === 'none' ? -1 : Number(returned[2]);
+      if (returned[3] === 'year') bill = 'year';
     } else pick(requestedPlan);
   }
 
@@ -176,8 +177,10 @@
   // Pay monthly or yearly (XpertRank)
   var billBtns = all('[data-pk-bill] button');
   all('[data-pk-bill]').forEach(function (el) { el.hidden = false; });
-  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); setCur(cur); }); });
+  function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
+  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; showBill(); setCur(cur); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
+  showBill();
   setCur(cur, false);
 
   // Links that land in the right place (Suhen 2026-11-15): /packages/#xpertrank opens the XpertRank cards and scrolls to them,

@@ -94,8 +94,8 @@ export async function onRequestPost({ request, env }) {
   if (!ready(env, request.url)) return json({ ok: false, error: 'not_set_up' }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
-  const { item, cur, care } = body ?? {};
-  const result = await createCheckout(env, new URL(request.url).origin, { item, cur, care });
+  const { item, cur, care, bill } = body ?? {};
+  const result = await createCheckout(env, new URL(request.url).origin, { item, cur, care, bill });
   return json(result, result.ok ? 200 : result.error === 'unknown_item' ? 400 : 502);
 }
 
@@ -115,9 +115,11 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
 
   // Restore picker choices only. The payment is always for the quoted item alone.
   const choice = (list, key) => typeof key === 'string' && Object.hasOwn(list, key) ? list[key] : null;
+  // PlanPicker.astro uses build.tiers and care.tiers positions (build:0/1/2 and care:0..3). Use Landing by name, never build:3 (rebuild explanation).
   const website = choice({ landing: 'build:landing', starter: 'build:0', business: 'build:1', growth: 'build:2' }, id);
   const seo = choice({ none: 'care:none', basic: 'care:0', plus: 'care:1', pro: 'care:2', elite: 'care:3' }, selection.care);
-  const query = website ? '?plan=' + [website, seo].filter(Boolean).join(',') : '';
+  const term = choice({ month: 'bill:month', year: 'bill:year' }, selection.bill);
+  const query = website ? '?plan=' + [website, seo, term].filter(Boolean).join(',') : '';
   const back = it.kind === 'build' ? `/packages/${query}#plan` : '/packages/#prices';
   const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
   const session = {

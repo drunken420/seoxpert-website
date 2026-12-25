@@ -502,48 +502,60 @@ try {
       return new Promise(() => {});
     };
     sum('pay').click();
-    return { pick, item: website.id, care: seo.id || 'none', website: sum('bn').textContent,
-      plan: sum('cn').firstChild.textContent, sent };
+    return { pick, item: website.id, pay: sum('pay').dataset.pay, care: seo.id || 'none', website: sum('bn').textContent,
+      plan: sum('cn').firstChild.textContent, bill: pressed('[data-pk-bill]').b,
+      period: sum('cp').querySelector('small')?.textContent, sent };
   }
   const caps = { landing: 0, starter: 0, business: 1, growth: 3 };
-  async function checkReturn(tier, index) {
+  async function checkReturn(tier, index, bill) {
     const choice = index === undefined ? undefined : care.tiers[index]?.id || 'none';
-    const page = await checkoutReturn({ item: tier.id, care: choice });
+    const page = await checkoutReturn({ item: tier.id, care: choice, bill });
     await check(page, 390, async () => {
       const actual = await evaluate('(' + probeReturn + ')()');
       const allowed = care.tiers[Math.min(index ?? 1, caps[tier.id])];
       const id = allowed?.id || 'none';
-      const suffix = choice ? ',care:' + (index < 0 ? 'none' : index) : '';
+      const suffix = (choice ? ',care:' + (index < 0 ? 'none' : index) : '') + (bill ? ',bill:' + bill : '');
+      const term = bill || 'month';
       const problems = [];
       if (page !== '/packages/?plan=' + actual.pick + suffix + '#plan') problems.push('Return does not match picker choices');
       if (actual.item !== tier.id || actual.website !== tier.name) problems.push('Expected ' + tier.name);
+      if (actual.pay !== tier.id) problems.push('Pay button must select ' + tier.id);
       if (actual.care !== id || actual.plan !== (allowed?.name || 'No SEO plan')) problems.push('Expected SEO choice ' + id);
-      if (actual.sent?.item !== tier.id || actual.sent.care !== id) problems.push('Pay sent the wrong selection');
+      if (actual.bill !== term || actual.period !== (allowed ? 'a ' + term : undefined)) problems.push('Expected billing by ' + term);
+      if (actual.sent?.item !== tier.id || actual.sent.care !== id || actual.sent.bill !== term) problems.push('Pay sent the wrong selection');
       return problems;
     });
   }
   for (const tier of build.tiers) {
     await checkReturn(tier);
-    for (let i = -1; i < care.tiers.length; i++) await checkReturn(tier, i);
+    for (let i = -1; i < care.tiers.length; i++) {
+      for (const bill of ['month', 'year']) await checkReturn(tier, i, bill);
+    }
   }
+  await checkReturn(build.tiers[2], undefined, 'year');
+  await checkReturn(build.tiers[2], 0);
 
   // An unrecognised choice must leave the normal website and SEO plan in place.
   const pickerState = `(() => ({
     build: document.querySelector('[data-pick-set="build"] [aria-pressed="true"]').dataset.id,
     care: document.querySelector('[data-pick-set="care"] [aria-pressed="true"]').dataset.id,
+    bill: document.querySelector('#planpicker [data-pk-bill] [aria-pressed="true"]').dataset.b,
     summary: document.querySelector('.pksum').innerText,
     scripts: document.scripts.length
   }))()`;
   let defaults;
   await check('/packages/#plan', 390, async () => {
     defaults = await evaluate(pickerState);
-    return defaults.build === 'business' && defaults.care === 'plus' ? [] : ['Unexpected default package'];
+    return defaults.build === 'business' && defaults.care === 'plus' && defaults.bill === 'month' ? [] : ['Unexpected default package'];
   });
   for (const value of ['build:9', 'build:landing2', '<script>', '', 'build:0,care:4', 'build:2,care:none&x',
-    'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,']) {
+    'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,',
+    'build:2,bill:weekly', 'build:0,care:none,bill:year,', 'build:2,bill:year,care:0', 'build:2,bill:year,bill:month',
+    'build:3,care:none,bill:year', 'build:landing,bill:yеar', 'build:2,care:0,bill:<script>']) {
     await check('/packages/?plan=' + encodeURIComponent(value) + '#plan', 390, async () => {
       const state = await evaluate(pickerState);
-      const echoed = value && await evaluate(`document.body.innerText.includes(${JSON.stringify(value)})`);
+      const echoed = value && await evaluate(`[...document.querySelectorAll('*')].some(el =>
+        [...el.attributes, ...el.childNodes].some(node => node.nodeValue?.includes(${JSON.stringify(value)})))`);
       return !echoed && JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Invalid plan changed the page'];
     });
   }
