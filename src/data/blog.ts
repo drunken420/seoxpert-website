@@ -94,7 +94,7 @@ export const posts: Post[] = [
 <div class="btable" tabindex="0" role="region" aria-label="Marketplace, TikTok Shop and your own website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Shopee or Lazada</th><th scope="col">TikTok Shop</th><th scope="col">Your own website</th></tr></thead><tbody>
 <tr><th scope="row">Good for</th><td>Testing products and meeting new buyers</td><td>Products that are easy to show on video</td><td>Repeat buyers, bigger orders, your own brand</td></tr>
 <tr><th scope="row">Customer list</th><td>Buyers have their account with the platform</td><td>The same. Buyer details are only for that order</td><td>Buyers give their details to your shop</td></tr>
-<tr><th scope="row">Fees</th><td>A share of each sale, plus other fees</td><td>A share of each sale, plus other fees</td><td>A payment fee on each sale, sometimes a shop builder’s fee, plus the cost to build and run it</td></tr>
+<tr><th scope="row">Fees</th><td>A share of each sale, plus other fees</td><td>A share of each sale, plus other fees</td><td>A payment fee, sometimes a shop builder’s fee, plus the cost to build and run it</td></tr>
 <tr><th scope="row">Rules</th><td>Set by the platform, and they can change</td><td>Set by the platform, and they can change</td><td>You write your own shop terms, within the law</td></tr>
 <tr><th scope="row">Looks</th><td>A shop page inside the platform</td><td>Videos, lives and a shop page inside the app</td><td>Your own design and address</td></tr>
 <tr><th scope="row">Being found</th><td>Shoppers search in the app and see many sellers</td><td>Videos, lives and search in the app</td><td>Google, ads, social media and people who know your name</td></tr>
@@ -107,7 +107,7 @@ export const posts: Post[] = [
 <tr><th scope="row">Transaction fee</th><td>3.78% of the RM105 the buyer pays, SST included: RM3.97</td><td>3.78% of the RM105 the buyer pays, SST included: RM3.97</td><td>Charged too. See the amount in Seller Center</td></tr>
 <tr><th scope="row">Fee per order</th><td>RM0.54</td><td>RM0.54</td><td>No platform support fee</td></tr>
 <tr><th scope="row">Total, no programme</th><td>RM19.63</td><td>RM19.42</td><td>RM21.06 plus the transaction fee</td></tr>
-<tr><th scope="row">Total with the voucher programme</th><td>RM23.41 on an ordinary day</td><td>RM22.11 on an ordinary day</td><td>The same: vouchers are already in the rate</td></tr>
+<tr><th scope="row">Total, voucher programme</th><td>RM23.41 on an ordinary day</td><td>RM22.11 on an ordinary day</td><td>The same: vouchers are already in the rate</td></tr>
 <tr><th scope="row">New sellers</th><td>No commission until day 120 or order 200, whichever comes first. No RM0.54 fee for the first 60 days</td><td>No commission for 120 days and no RM0.54 fee for 30 days, once you finish the new-seller mission in your first 30 days</td><td>No commission for the first 120 days. From 13 January 2027, on your first shop only</td></tr>
 </tbody></table></div>
 <p>The rates are for ordinary sellers, not Shopee Mall, LazMall or TikTok Shop Mall. Before you compare the totals:</p>
@@ -132,7 +132,7 @@ export const posts: Post[] = [
 <li><b>TikTok Shop</b> gives buyers 15 calendar days to ask, for products outside its Mall. When you need to review a request, you have 1 working day. To review the returned item, you have 1 working day after it reaches you. Miss either one, and the request is approved automatically. If the reason counts as the seller’s fault, such as a wrong or defective product, the seller pays the return shipping. A change of mind, or a buyer who ordered the wrong size, does not count as the seller’s fault (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7253367840671489&amp;lang=en" rel="noopener">return and refund timelines</a>).</li>
 <li><b>Lazada</b> gives buyers 15 days from the day they receive an item from an ordinary seller, and 30 days for LazMall and Choice. Buyers in its higher membership tiers may get longer (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027820&amp;m_station=faq&amp;questionId=1000148570" rel="noopener">seller’s guide to returns</a>). When the buyer simply changes their mind, Lazada does not charge the seller for return shipping. When the return is the seller’s fault, the seller pays it (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027820&amp;m_station=faq&amp;questionId=1000148474" rel="noopener">Change of Mind Return Policy</a>).</li></ul>
 <p>On your own website, you write the return policy. Wherever you sell online, the law still sets a floor: a seller who has agreed to take payment must “bear the cost of re-delivery to the purchaser if the goods received by the purchaser is materially different or contained defects” (regulation 5 of the <a href="#what-to-show">2024 online trade rules</a>). In plain words, if you send the wrong item or a faulty one, you pay to send the right one.</p>
-<p>Add a line for returns when you set a price. Shipping both ways on one returned dress can use up the profit on several others.</p>` },
+<p>Add a line for returns when you set a price.</p>` },
       { id: 'two-together', h: 'When should you use two together?', html: `<p>Use two when each one has its own job: the marketplace brings strangers, and your website serves people who already want you.</p>
 <p><b>Example:</b> a shop in Petaling Jaya sells dresses.</p>
 <ol><li><b>Months 1 to 4: marketplace only.</b> It lists 20 designs and learns that three of them bring most of the orders, and that buyers keep asking about sizes.</li>
@@ -214,7 +214,7 @@ export const posts: Post[] = [
 <div class="btable fit" tabindex="0" role="region" aria-label="WordPress and a custom website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress</th><th scope="col">Custom website, the way we build it</th></tr></thead><tbody>
 <tr><th scope="row">Changing pages</th><td>You edit them yourself, on a screen</td><td>In code. No drag-and-drop screen</td></tr>
 <tr><th scope="row">Adding a function</th><td>Often a plugin, free or paid</td><td>Written for you, and quoted</td></tr>
-<tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates. WordPress.com does them for you</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
+<tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates. WordPress<wbr>.com does them for you</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
 <tr><th scope="row">Next person</th><td>Many people know WordPress</td><td>Must be able to work with code</td></tr>
 <tr><th scope="row">Start-up cost</th><td>Free software, plus hosting, domain name, design and any paid theme or plugins</td><td>A build price, then hosting and domain name</td></tr>
 </tbody></table></div>
