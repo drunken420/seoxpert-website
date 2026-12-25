@@ -2,9 +2,12 @@
 // so pages stay light. Same source as the Questions page: src/lib/faq.ts.
 import { faqs, topics } from '../lib/faq';
 import { site, whatsappLink, phoneLink, emailLink } from '../config';
+import { shop } from '../data/tool-shop';
 
 export function GET() {
   const data = {
+    // The only outside links the chat may show as links (public/js/ui.js: an exact match of one of these, nothing else).
+    links: shop.links,
     whatsapp: site.whatsapp ? whatsappLink : '',
     email: emailLink,
     phone: { display: site.phone.display, href: phoneLink },

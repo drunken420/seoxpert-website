@@ -4,6 +4,7 @@
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
 import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
@@ -1781,7 +1782,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-25',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
     description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
@@ -1802,7 +1803,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { id: 'what-it-costs', h: 'How much does website maintenance cost in Malaysia?', html: `<p><b>Our four plans cost between ${px(basic)} and ${px(elite)} a month for a website we build.</b> Every plan includes expert SEO, not only upkeep. The table shows what each one does.</p>
 <h3>Website maintenance cost per month</h3>
 ${maintTable}
-<p>XpertRank includes free high speed cloud hosting for websites we build. For a website built elsewhere, we can <a href="/website-design/">rebuild it with XpertForge</a> before starting XpertRank. To keep your website and do your own SEO, get <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
+<p>XpertRank includes free high speed cloud hosting for websites we build. For a website built elsewhere, we can <a href="/website-design/">rebuild it with XpertForge</a> before starting XpertRank. ${shop.keepSite}</p>
 <h3>Website maintenance cost per year</h3>
 <p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}.</p>
 <h3>What is not in the monthly fee</h3>
@@ -1828,7 +1829,7 @@ ${maintTable}
 <p>Each of these costs customers. Regular checks catch them while they are small.</p>` },
       { id: 'wordpress', h: 'Does a WordPress website need maintenance?', html: `<p><b>Yes. A WordPress website needs regular updates to WordPress itself, its theme and its plugins, plus backups and security checks.</b> WordPress runs on a database, a login page and add-on plugins, and each part gets new versions. WordPress says so in its own guide: "You should always update WordPress to the latest version" (<a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">WordPress documentation</a>). So if your website runs on WordPress, make sure someone owns those updates: you, your developer or your hosting company.</p>
 <p>Websites we build work differently. Every XpertForge website is built into secure static files, with no database and no admin login on the live website when we build and manage it with XpertRank, so there is no password to guess and no plugin to fall out of date. Our team makes changes in the code and publishes them. <a href="/website-development/#secure">See how our websites are secured</a>.</p>
-<p>Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>` },
+<p>${shop.outside}</p>` },
       { id: 'hosting', h: 'Is website maintenance the same as hosting?', html: `<p><b>No. Hosting is the place your website lives; maintenance is the work done on it.</b> A hosting bill keeps the website online, but it does not check your forms, update your prices, write new content or improve your pages for search.</p>
 <p>We do not sell hosting on its own. ${buyer.hosting} Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
       { id: 'seo', h: 'Does website maintenance include SEO?', html: `<p><b>Not always, so ask before you pay.</b> Keeping a website running and helping it get found are two different jobs, and a plan can do one without the other. XpertRank is our expert SEO service and monthly website maintenance in one: keyword research and an SEO plan, target keywords optimised for Google and AI search (LLM) and tracked every week, on-page SEO edits, new SEO blog posts and a weekly technical SEO audit. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
@@ -1851,7 +1852,7 @@ ${maintTable}
 <li><b>Is SEO included?</b> Yes. It is the main part of XpertRank.</li>
 <li><b>How will I see what was done?</b> In your live XpertInsight dashboard, and in a monthly XpertRecap PDF.</li>
 <li><b>Is there a contract, and how do I cancel?</b> XpertRank is a subscription. ${terms.cancel}</li>
-<li><b>Do you look after websites you did not build?</b> Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</li>
+<li><b>Do you look after websites you did not build?</b> ${shop.outside}</li>
 <li><b>Who owns the website, the content and the domain?</b> ${buyer.owner}</li></ol>` },
       { id: 'choosing-a-plan', h: 'How do you choose a plan size?', html: `<p>Choose by how often your website needs to change and how fast you want it to grow:</p>
 <ul><li><b>${basic.name}</b> keeps the website healthy, with a few changes and a new blog post each month. It fits any XpertForge website.</li>

@@ -3,7 +3,7 @@ import BastionPiece from '../components/BastionPiece.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 import top from '../fragments/home-top.html?raw';
-import lower from '../fragments/home-lower.html?raw';
+import lowerRaw from '../fragments/home-lower.html?raw';
 import { site, whatsappLink } from '../config';
 import Cta from '../components/Cta.astro';
 import Trio from '../components/Trio.astro';
@@ -11,7 +11,10 @@ import Secure from '../components/Secure.astro';
 import Suite from '../components/Suite.astro';
 import { homeFaqLd } from '../lib/faq';
 import { fillPrices, build } from '../data/packages';
+import { fillTools } from '../data/tool-shop';
 import icon from '../fragments/icon.svg?raw';
+// The FAQ's {{tools:outside}} marker (where the standalone tools are bought) is filled from the one switch in tool-shop.ts.
+const lower = fillTools(lowerRaw);
 // The "Secure by design" layers sit between "What we do" and the XpertLab teaser (Suhen 2026-11-17).
 const cut = lower.indexOf('<section id="lab"');
 const fill = (h: string) => h.replace('<div class="poster" aria-hidden="true"></div>', '<div class="poster" aria-hidden="true">' + icon + '<i></i><i></i><i></i><i></i><i></i><i></i></div>').replace('<a href="#talk">WhatsApp us</a>, <a href="/contact/">email us</a>', site.whatsapp ? `<a href="${whatsappLink}">WhatsApp us</a>, <a href="/contact/">email us</a>` : '<a href="/contact/">Email us</a>');

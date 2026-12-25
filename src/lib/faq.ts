@@ -2,7 +2,8 @@
 // src/data/faq-more.ts. This reads them out so the Questions page, the chat helper and the structured data all say the same thing.
 import raw from '../fragments/home-lower.html?raw';
 import { fillPrices } from '../data/packages';
-const lower = fillPrices(raw);
+import { fillTools } from '../data/tool-shop';
+const lower = fillTools(fillPrices(raw));
 import { more, homeTopics, topics, type Topic } from '../data/faq-more';
 
 const strip = (t: string) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
