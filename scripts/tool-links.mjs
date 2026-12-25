@@ -8,7 +8,8 @@
 //   4. Both positions: only canonical sign-up links in built pages, llms.txt and chat.json. XpertForesight allows #plans, #trial
 //      and the plan addresses of 5.
 //   5. Every XpertForesight plan button carries its own plan (2026-12-25): on every page with plan buttons, each plan in
-//      packages.ts has exactly one, its words name that plan, and it leads to that plan's address. check-fluid.mjs presses
+//      packages.ts has exactly one, its words name that plan, and it leads to that plan's address. A link to the plans or to
+//      one plan without that button's Analytics name fails, so no button can slip past. check-fluid.mjs presses
 //      the monthly / yearly and RM / USD switches in Chrome and checks the same buttons again.
 // Run it alone after a build:  node scripts/tool-links.mjs            (this repo and its dist folder)
 //                              node scripts/tool-links.mjs <repo folder> <built folder>
@@ -125,6 +126,7 @@ export async function toolLinkProblems({ root = repo, dist = path.join(root, 'di
         if (words !== shop.plan.label(name)) bad(page, `the ${name} button says "${words}", it must say "${shop.plan.label(name)}"`);
       }
     }
+    for (const [, t] of tags) if (!planButton.test(t) && href(t).startsWith(foresight.join) && /[?&]plan=|#plans\b/.test(href(t))) bad(page, `a link to ${href(t)} is not a plan button with a foresight-plan-… name in data-track, so its plan can't be checked`);
     for (const [id] of plan) if (!plans.some(([known]) => known === id)) bad(page, `a plan button names "${id}", which is not a plan in packages.ts`);
     for (const h of trial) if (h !== shop.trial.href && h !== shop.hero.href) bad(page, `a trial button leads to ${h}, the switch says ${shop.trial.href}`);
   }

@@ -62,11 +62,8 @@ const fixtures = new Map([
 ]);
 
 // The monthly / yearly switch as /packages/ is built with, put above the XpertForesight plan cards of a page that has none (2026-12-25).
-const billSwitch = (html) => {
-  const [row] = fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8').match(/<div\b[^>]*\sdata-pk-bill\b[\s\S]*?<\/div>/) ?? [];
-  if (!row) throw new Error('No monthly / yearly switch found on /packages/.');
-  return html.replace(/<div\b[^>]*\sclass="?fsplans\b/, (cards) => row + cards);
-};
+const billRow = fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8').match(/<div\b[^>]*\sdata-pk-bill\b[\s\S]*?<\/div>/)?.[0] ?? '';
+const billSwitch = (html) => html.replace(/<div\b[^>]*\sclass="?fsplans\b/, (cards) => billRow + cards);
 
 const server = http.createServer((req, res) => {
   const { pathname: requested, searchParams } = new URL(req.url, 'http://localhost');
@@ -485,6 +482,7 @@ try {
   // its own plan and follows the switches; the currency goes along only once the visitor has chosen one. BuySERP has one address for all.
   const planPages = pages.filter((page) => page.endsWith('/') && planButton.test(fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8')));
   if (!planPages.length) { errors++; console.log('FAIL no page with XpertForesight plan buttons found'); }
+  if (!billRow) { errors++; console.log('FAIL /packages/ has no monthly / yearly switch to test the plan buttons with'); }
   if (!buyserpOn) for (const page of planPages) {
     const press = (selector) => evaluate(`document.querySelector('${selector}').click()`);
     const shown = (cur) => `[data-cur-switch] [data-c="${cur}"]`; // the footer switch is on every page
@@ -509,31 +507,29 @@ try {
         await press(shown(cur));
         for (const bill of ['year', 'month']) { await press(`[data-pk-bill] [data-b="${bill}"]`); await expectPlans(`${bill} and ${cur} pressed`, bill, cur); }
       }
-      await press('[data-pk-bill] [data-b="year"]');
-      await forget();
       return problems.splice(0);
     });
     // A currency chosen on another page, then the Back button.
     await check(page + '?fluid=plan-back', 390, async () => {
       await press(shown('RM'));
-      const go = async (step, path) => {
+      const go = async (step, address) => {
         await evaluate(step);
-        for (let i = 0; i < 100; i++) {
-          if (await evaluate(`location.pathname === '${path}' && document.readyState === 'complete'`).catch(() => false)) return;
+        for (let i = 0; i < 200; i++) { // 10 seconds, like every other page here
+          if (await evaluate(`location.pathname + location.search === '${address}' && document.readyState === 'complete'`).catch(() => false)) return;
           await new Promise((resolve) => setTimeout(resolve, 50));
         }
-        throw new Error('Did not arrive at ' + path);
+        throw new Error('Did not arrive at ' + address);
       };
-      await go(`void setTimeout(() => location.assign('/packages/'))`, '/packages/');
+      await go(`void setTimeout(() => location.assign('/packages/?fluid=plan-away'))`, '/packages/?fluid=plan-away');
       await press('[data-pk-cur] [data-c="USD"]');
-      await go('void setTimeout(() => history.back())', page);
+      await go('void setTimeout(() => history.back())', page + '?fluid=plan-back');
       await expectPlans('Back after USD was chosen on /packages/', 'month', 'USD');
       // The same when the browser kept the page as it was left (Chrome does not under this checker, so its event is sent by hand).
       await evaluate(`localStorage.setItem('sx-cur', 'RM'); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
       await expectPlans('Back to a kept page after RM was chosen elsewhere', 'month', 'RM');
-      await forget();
       return problems.splice(0);
     });
+    await forget(); // also when a step above stopped early, so the checks below start without a saved currency
   }
 
   await check('/packages/?plan=build:3#plan', 390, `(() => {
