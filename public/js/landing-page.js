@@ -39,6 +39,8 @@
       root.style.setProperty('--la-bar', shown ? Math.ceil(bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) + 12) + 'px' : '0px');
     };
     addEventListener('resize', room);
+    /* a change of text size moves no window edge, but it changes the page's height: measure again then too */
+    if ('ResizeObserver' in window) new ResizeObserver(room).observe(root);
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(room);
     room();
   }
