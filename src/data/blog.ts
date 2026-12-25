@@ -229,7 +229,7 @@ ${[starter, business, growth].map((t) => `<tr><th scope="row">${t.name}</th><td>
 <p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, they are ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}. ` : ''}The domain name is separate and stays registered in your name.</p>
 <p>Know these before you choose us:</p>
 <ul><li><b>You pay in full before we start, and website builds are not refunded.</b> We do not split the price into stages. Read our <a href="/refunds/">refund policy</a> and ask us anything you are unsure about before you order.</li>
-<li><b>There is no drag-and-drop screen.</b> We write the website in code. Later changes are made by you or a developer you choose, or by our team if you take XpertRank, our optional monthly SEO service, only for websites and landing pages we build.</li>
+<li><b>There is no drag-and-drop screen.</b> We write the website in code. Later changes are made by you or a developer you choose, or by our team if you take XpertRank, our optional monthly SEO service. It is only for websites and landing pages we build.</li>
 <li><b>Free fixes last ${fixDays} days after launch.</b></li>
 <li><b>Free hosting has conditions.</b> ${buyer.hosting} ${buyer.handover}</li></ul>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these pages on 24 December 2026. The comparison table, the examples and the payment split are our own advice.</p>
