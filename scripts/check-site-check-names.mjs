@@ -33,12 +33,15 @@ const ALLOWED = {
   numbers: words('0000000000 0000000000000000 60000000000 0100000000 0300000000 600000000000 2130706433 134744072 2852039166 017700000001 1000000 1048576 1100000 000000000 1400000 8896518'), // Example phone numbers are all zeros; the rest are sizes, IP addresses as one number, and the number of a help page
   five: words('12345 15000 17000 20000 30000 40000 60000 65536'),
   streets: phrases('Lot 1234'),
-  pictures: phrases('IMG_2041.jpg | a.jpg | big picture.jpg | l.png | line.png | logo.png | menu.png | photo.JPG | share.jpg | spacer.gif | report.png | picture.png | menu.pdf | a.pdf | a.png'),
+  pictures: phrases('IMG_2041.jpg | a.jpg | big picture.jpg | l.png | line.png | logo.png | menu.png | photo.JPG | share.jpg | spacer.gif | report.png | picture.png | menu.pdf | a.pdf | a.png | coming-soon-a.jpg | coming-soon.jpg | share-bg.jpg'),
   writing: words(`
     本站 新店 新品即将推出，敬请期待 新品 新品即将推出 分店 首页 首頁 主页 主頁 欢迎 歡迎 欢迎光临 官网 官方网站 最新消息 心国國 心 即将 即將 推出 上线 上線 正在 建设 建設 我们的 我們的 全新 新 网店 網店 目前 现在 現在 还在 還在 仍在 关于我们 關於我們 联系我们 聯絡我們 产品 產品 即将推出 产品即将推出 即將推出 建设中 建設中 维护 維護 敬请期待 敬請期待
     示例建设中心 网站建设 网站建设中遇到问题 我们帮你 建设中的项目 我们的网站建设公司 网站建设中 网站正在建设中 我们的新网站即将推出
     此该該本 该該此本 此 域名 網域 网域 出售 待售 您的 你的 账户 帳戶 账号 帳號 主机 主機 现 現 已经 已經 已 被 暂停 暫停 停用 过期 過期 到期 服务 服務 使用 访问 訪問 抱歉 照常 营业 營業 时间 時間 每 天日 升级 升級
     例子面包店 域名出售 此域名出售 新网站即将上线 网站维护中 网站已暂停 该网站已被暂停 எடுத்துக்காட்டு
+    天 小 时時 分 钟鐘 秒 还還仍 在 建 设設 施工 维維 护護 升 级級 更新 改版 制製 作 我 们們 本 网網 站 官 站页頁 即 将將 上 线線 敬 请請 期待 稍 后後 再 来來试試 访訪 问問 回 来來 感 谢謝 耐心 等 待候 支持 理解 谅諒 解 原 见見 关關 注 对對 不起 不便 造成
+    带帶 之 处處 联聯 系繫络絡 微信 脸臉 书書 红紅 很快 现現 尚未 完成 准 备備 欢歡 迎 光 临臨 版 权權 所有 请請您你的新了将將会會在还還与與和给給此该該再 首 页頁 主 于於 至 到 电话 電話 会 會 了 您你 我们回来了 全新推出 让您的网站即将上线 我们很快回来 我们的网站即将上线
+    示例电影 月 日 网站建设与维护 感谢您的支持
     我们 我們 本公司 公司 的 官方 官網 网站 網站 网页 網頁 光临 光臨 来到 來到 您 有限公司 吉隆坡 雪兰莪 雪蘭莪 槟城 檳城 怡保 新山 柔佛 马六甲 馬六甲 沙巴 砂拉越 古晋 古晉 马来西亚 馬來西亞
     例子 示例 示例面包店 面包店 面包 中 你 欢迎来到例子面包店 每天早上新鲜出炉的面包和蛋糕 每天早上新鲜出炉的面包 每天新鲜出炉 吉隆坡新鲜面包与生日蛋糕 示例面包店每天早上新鲜出炉面包和生日蛋糕 欢迎来电订购 当天即可取货 欢迎光临我们的公司网站首页 全马来西亚`), // words every website uses (home, about us, coming soon), the names of large areas in Malaysia, and the Example bakery
   // Words with a capital letter in the middle of a sentence, and every word in the title, heading, description or picture text of an Example page.
@@ -56,7 +59,8 @@ const ALLOWED = {
     weekly make congratulations upload server windows briefly thank harap private switched akaun digantung bandwidth limit exceeded baucar very too bootstrap template goes here company name vite react slide banner lorem
     software running but added yet turn office hours names become free courtesy net today ini untuk dijual harga quite cool public html folder delete file there address nginx hello usual down three working come weeks see made
     unavailable scheduled minute maaf sedang dinaik taraf currently machines telah owner renew tamat tempoh bantu anda
-    has build somebody told any other until ready shops premium may`),
+    has build somebody told any other until ready shops premium may
+    dear visitor visitors everyone enterprise cinema film films about cookies phone repair building partners notify terima kasih atas kesabaran tidak lama lagi semua houses what patience minutes first know`),
 };
 
 /** Everything in this text that is not on the list. `strict`: a file with Example pages, where single names and the words of the pages count as well. */

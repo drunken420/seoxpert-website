@@ -12,7 +12,7 @@
 import { cleanTyped, checkAddress, websiteFolder } from './site-address.js';
 import { aiReaders, knownRobots, findings, fixFirst, looks, extras, passes, unchecked, stops, certReasons, tongues, longCodes, langMistakes, heads } from '../data/site-check-words.js';
 
-export const RULES = '2026-12-25.11';
+export const RULES = '2026-12-25.12';
 export const READER = 'SEOXpertSiteCheck/1.0 (+https://seoxpert.my/)';
 const OUR_NAME = 'seoxpertsitecheck';
 
@@ -164,10 +164,14 @@ export function speaks(text) {
   return null;
 }
 
+// An empty place on the page that a script may fill: a list of films, a menu. Not the empty ones that only draw something
+const HOLDERS = new Set(['div', 'main', 'section', 'article', 'ul', 'ol', 'tbody', 'table']), AT_ONCE = /\s{0,200}<\//y;
+const SAYS_NOTHING = /logo|favicon|background|(?:^|[_-])bg[-_.\d]|^(?:coming-?_?soon|under-?_?construction|maintenance)[-_\d]*\./i; // file names
+const DECORATION = /count-?down|timer|clock|overlay|backdrop|background|(?:^|[\s_-])bg(?:$|[\s_-])|loader|loading|spinner|particle|shape|divider|spacer|separator|(?:^|[\s_-])line(?:$|[\s_-])|clear|icon|modal|popup|toast|fb-root|captcha|cookie|consent|anchor|slide-?show|animation|canvas|wave|star|snow|gradient|image|message|error|response|notice|alert/i;
 /** What the rules need from a page. One pass from start to end: it never looks back, so a strange page can't make it slow. */
 export function readPage(html) {
   const low = html.replace(/[A-Z]+/g, (s) => s.toLowerCase()); // only A-Z, so every position stays the same
-  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], h1Roles: 0, images: 0, bare: 0, told: 0, vague: 0, weak: null, same: null, links: 0, contact: false, reach: null, name: null, descriptions: 0, titles: 0, h1Unseen: false, files: [], headDone: false, builder: false, noFields: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, moves: false, sends: false, toLock: false, drawings: false, frames: 0, frameSets: 0, password: false, refresh: null, mobileTwin: false, phonesTo: null, text: '', words: 0 };
+  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], h1Roles: 0, images: 0, bare: 0, told: 0, vague: 0, weak: null, same: null, links: 0, contact: false, reach: null, name: null, descriptions: 0, titles: 0, h1Unseen: false, files: [], alts: [], embeds: 0, holes: 0, inline: 0, headDone: false, builder: false, noFields: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, moves: false, sends: false, toLock: false, drawings: false, frames: 0, frameSets: 0, password: false, refresh: null, mobileTwin: false, phonesTo: null, text: '', words: 0 };
   const text = [], described = new Set(), titled = new Set();
   const styles = [], shown = []; // a few files of the page, to see whether robots.txt keeps Google away from them. Only whole addresses: others could be read wrong
   const keep = (list, href) => { if (list.length < 6 && /^(\/|https?:\/\/)/i.test(href || '') && href.length < 1000) list.push(decode(href)); };
@@ -222,18 +226,20 @@ export function readPage(html) {
     const a = tag.attrs;
     if (a.id && SHELLS.has(a.id.toLowerCase()) || name === 'app-root') page.shell = true;
     if ('itemscope' in a) page.facts = true;
+    if (!tag.closed && (HOLDERS.has(name) || name.includes('-')) && !unseen(a) && !DECORATION.test(`${a.id || ''} ${a.class || ''}`) && (a.id || a.class || name.includes('-') || name === 'app-root')) { AT_ONCE.lastIndex = i; if (AT_ONCE.test(low)) page.holes++; }
     if ('data-cfemail' in a) page.contact = true; // an email address that a script puts together in the browser
 
     if (RAW.has(name) || (SKIP.has(name) && !tag.closed)) {
       const stop = endTag(name, i);
       const inside = stop < 0 ? html.slice(i) : html.slice(i, stop);
       if (name === 'title') { const t = plain(decode(inside), 1000); if (page.title === null) page.title = t; if (t && !page.headDone && titled.size < 20) titled.add(t); }
-      else if (name === 'iframe') { if (/\bchat\b/i.test(`${a.title || ''} ${a['aria-label'] || ''}`)) page.contact = true; if (!unseen(a) && !PART.test((a.src || a['data-src'] || '').slice(0, 500))) page.frames++; }
+      else if (name === 'iframe') { if (/\bchat\b/i.test(`${a.title || ''} ${a['aria-label'] || ''}`)) page.contact = true; if (!unseen(a)) { const src = (a.src || a['data-src'] || '').slice(0, 500); if (!PART.test(src)) page.frames++; else if (!/googletagmanager|doubleclick|recaptcha/i.test(src)) page.embeds++; } }
       else if (name === 'textarea') { if (form) form.area = true; }
       else if (name === 'script') {
         if (a.src) page.scripts++;
         else if (/ld\+json/i.test(a.type || '')) { try { if (JSON.parse(inside)) page.facts = true; } catch { /* a broken block helps nobody */ } }
         else {
+          page.inline++;
           const code = inside.slice(0, 5000), goes = FORWARDS.test(code) && !LATER.test(code);
           if (goes && PHONES.test(code)) { page.mobileTwin = true; const m = SENT_TO.exec(code); if (m) page.phonesTo = page.phonesTo || plain(m[1] || m[2], 300); }
           if (goes && html.length < DOOR && movesEverybody(code)) page.forwards = true;
@@ -267,7 +273,8 @@ export function readPage(html) {
       if (rel.includes('canonical') && href && page.canonical === null) page.canonical = href;
       if (rel.includes('alternate') && /max-width/i.test(a.media || '')) page.mobileTwin = true;
       if (rel.includes('stylesheet')) keep(styles, href);
-    } else if (name === 'h1') {
+    } else if (name === 'video' || name === 'audio') page.embeds++;
+    else if (name === 'h1') {
       if (h1 !== null) page.h1.push(plain(decode(h1)) || h1Alt);
       h1 = ''; h1Alt = '';
       if ('hidden' in a || /display\s*:\s*none/i.test(a.style || '') || (/(^|\s)d-none(\s|$)/.test(a.class || '') && !/(^|\s)d-\w+-/.test(a.class))) page.h1Unseen = true; // nobody sees it, or only after a script
@@ -300,6 +307,8 @@ export function readPage(html) {
   page.words = countWords(page.text);
   page.h1 = page.h1.filter(Boolean);
   // Two descriptions on one page happen (a theme and a plugin): the better one is judged, and the report says that there are two.
+  // What each picture shows, as far as its text or its file name says. Empty: nobody knows, so it may be a poster
+  page.alts = [...pictures].slice(0, 60).map(([key, x]) => (x.alt && !NOTHING.test(x.alt) ? x.alt : SAYS_NOTHING.test(key.slice(0, 500).split(/[?\s]/)[0].split('/').at(-1)) ? 'logo' : ''));
   page.descriptions = described.size; page.titles = titled.size; page.files = [...styles, ...shown];
   const off = (d) => { const w = width(d); return w < 70 ? 80 - w : w <= 170 ? 0 : w <= 180 ? 1 : w - 160; }; // how far from a good length: just over it is only a hint
   page.description = [...described].sort((a, b) => off(a) - off(b))[0] || null;
@@ -469,12 +478,9 @@ const isHtml = (r) => /^\s*(text\/html|application\/xhtml\+xml)/i.test(r.headers
 const NOWHERE = /\bError(?: code)?:?\s*(1000|1001|1016|1018|1023)\b/i;
 const HOSTED = /\b(easystore|shopify|wix(\.com)?|squarespace|sitegiant|shopline|weebly|webflow|blogger|google sites)\b/i; // an error page with a website builder's own name in its title
 const LOGIN = /\/(log-?in|sign-?in|wp-login\.php|auth|account\/login)(\/|\.\w+)?$/i;
-const REPAIR = /\b(maintenance|back soon|diselenggara)\b|维护|維護/i;
 const NOT_OPEN = /\/password\/?$/i; // where a shop builder sends everybody until the shop is opened
-// Two kinds of "nothing here yet": the owner's own "coming soon" page, and a page from the company that holds the name or the server.
-const SOON = /\b((?<!\b(branch|branches|outlet|outlets|menu|collection|collections|product|products|arrivals|promotion|promotions|event|events|class|classes) (is |are )?)(coming|launching|opening) soon|under construction|site is being (built|updated)|(?<!\b(hari|minggu|bulan|tahun|musim|acara|kelas|tuisyen|sesi|generasi|raya|perayaan|cuti|pengambilan|kedai|program|majlis|jualan|promosi|produk|tawaran|cawangan|menu|koleksi)( baru| baharu)? )akan datang|dalam pembinaan|sedang dibina)\b|(即将推出|即將推出|敬请期待|敬請期待)(?<!(新品|产品|產品|分店|新店)[^\n]{0,24})|(?:建设中|建設中)(?![心国國])/i;
 // A heading that says this and nothing else
-// Rules .9: the check stops only on strong proof. An open business that is told "you are closed" is the worst mistake; a closed website that gets the normal report still reads something true ("almost no words").
+// The check stops only on strong proof. An open business that is told "you are closed" is the worst mistake; a closed website that gets the normal report still reads something true ("almost no words").
 const SOON_WORDS = '(?:(?:coming|launching|opening) (?:very )?soon|under construction|akan datang|dalam pembinaan|sedang dibina|(?:即将|即將)(?:推出|上线|上線)|正在(?:建设|建設)(?:中)?|(?:建设|建設)中(?!心)|敬请期待|敬請期待)';
 const SOON_HEADING = new RegExp(`^(?!.*\\bnew (?:shop|store)\\b)[\\s\\p{P}\\p{S}]*(?:(?:we|we['’]re|our|this|the|new|website|web|site|page|shop|store|is|are|will|be|currently|now|still|sorry|maaf|laman|ini|kami|baru|baharu|masih|kini)[\\s,:]+)*(?:我们的?|我們的?|全新|新)*(?:网站|網站|本站|官网|官網)?${SOON_WORDS}(?:[\\s\\p{P}\\p{S}]*(?:${SOON_WORDS}|stay tuned|check back (?:soon|later)))*[\\s\\p{P}\\p{S}]*$`, 'iu');
 // a sentence that says it about the website itself, not about what stands on it
@@ -492,23 +498,71 @@ const SALE = new RegExp(FIRST + '(?:' + [
 const SUSPENDED = /^[^\p{L}\p{N}?？]*(?:(?:sorry|notice|error|attention)[^\p{L}\p{N}?？]+)?(?:(?:this|your|the|hosting|web|website|site|domain|user|customer|cpanel) )*(?:(?:account|web ?site|site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been|currently|temporarily) )*suspended|(?:account|web ?site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been) )*expired|account (?:(?:has|is|was|been|currently|temporarily) )*(?:disabled|deactivated)|bandwidth limit exceeded|(?:akaun|laman web|laman|domain)(?: (?:web|hosting|ini|anda|telah|sudah|kini))* (?:digantung(?: buat sementara(?: waktu)?)?|tamat tempoh)|(?:您的|你的|[该該此本])?(?:网站|網站|账户|帳戶|账号|帳號|域名|網域|网域|主机|主機)(?:目前|现|現)?(?:已经|已經|已|被)+(?:暂停|暫停|停用|过期|過期|到期)(?:服务|服務|使用|访问|訪問)?)[^\p{L}\p{N}?？]*$/iu; // the hosting company switched it off: a title, heading or block that says this and nothing else
 const OF_THIS = /^[\s\p{P}\p{S}]*(?:(?:sorry|maaf|抱歉)[\s\p{P}]+)?(?:this |(?:akaun|laman web|laman|domain)(?: web)? ini |[该該此本])/iu; // a sentence that means the page it stands on
 const PARKED_AT = /\/cgi-sys\/defaultwebpage\.cgi$/i, SERVER_PAGE = /^\s*it works!?\s*$/i, SERVER_WORDS = /\b(apache|nginx|web ?server|default (web ?)?page)\b/i, NAMES = new RegExp(`(?<![\\w.@-])${A_NAME}(?![\\w@-])`, 'gi');
-// Opening hours, or words that say it: the business is open, whatever its website is
-const TRADES = /\b\d{1,2}(?:[.:]\d\d)? ?(?:am|pm|pagi|petang)? ?(?:to|-|–|until|till|hingga|sampai) ?\d{1,2}(?:[.:]\d\d)? ?(?:am|pm|pagi|tengah|petang|malam)\b|\bopen (?:as usual|daily|every ?day|24)\b|\bbuka (?:seperti biasa|setiap hari)\b|照常(?:营业|營業)|(?:营业|營業)(?:时间|時間)|每[天日](?:营业|營業)/i;
-const THE_SITE = /\b(?:web ?site|site|page|store|laman)\b|网站|網站|官网|官網|本站/i;
 // A whole sentence that says the website itself is away for a while
 const AWAY = new RegExp('^[\\s\\p{P}\\p{S}]*(?:(?:sorry|maaf|harap maaf)[\\s\\p{P}]+)?(?:' + [
   '(?:(?:our|this|the) )?(?:new )?(?:web ?site|site|page|store) (?:is )?(?:currently |now |temporarily )?(?:(?:down )?(?:for|under|undergoing) (?:scheduled )?(?:maintenance|development)|private|disabled|unavailable|almost ready)',
   'under (?:scheduled )?maintenance|maintenance mode|briefly unavailable for scheduled maintenance', 'laman(?: web)?(?: ini| kami)? (?:sedang|dalam) (?:diselenggara|penyelenggaraan|dinaik ?taraf)', '(?:网站|網站|本站)(?:目前|正在)*(?:维护|維護|升级|升級)中?'].join('|') + ')' + ALONE, 'iu');
 const ONLY_WAIT = /^[\s\p{P}\p{S}]*(?:敬请期待|敬請期待)[\s\p{P}\p{S}]*$/u; // "stay tuned" may stand behind anything
+// "Coming soon" is about what stands on the page, not about its size (rules .12). The check stops only when EVERY word on the page is known to say nothing: that something comes soon, a thank you,
+// the name of the business, the ways to reach it. One word that is not known (a film, a price, a town, a day) is content, and the normal report goes on.
+// So a word that is missing here never tells an open business that it is closed. Never add a word that somebody can sell: "cookies", "home", "phone", "maintenance" and "building" say nothing only inside a phrase.
+const EMPTY = new Set(`a an the and or but to for of in on at by with from it its this that is are be been being will was we were weve well us our you your youre i im me my here there now then soon very really so still just currently temporarily right almost
+  nearly not yet quite all again later shortly while when until meanwhile meantime what have has had can if as up out into coming come comes launching launch opening making made getting get something some things thing great awesome amazing exciting excited big cool better new way
+  site website webpage homepage page unavailable private please thank thanks sorry apologise apologize apologies inconvenience caused any visit visiting return kindly notify notified know email message name submit enter whatsapp call contact enquiries inquiries enquiry questions
+  facebook instagram tiktok youtube twitter linkedin telegram wechat xiaohongshu follow like about login owner administrator admin user username password hello hi welcome dear visitors visitor everyone sdn bhd enterprise plt ltd
+  laman sesawang ini kami anda kita sedang akan datang baru baharu tidak lama lagi sila tunggu nantikan kemunculan lawati semula kembali sebentar nanti kemudian terima kasih atas maaf mohon harap segala sebarang kesulitan yang untuk di ke dan dengan adalah ialah pada oleh
+  hubungi ikuti emel selamat masih sesuatu hebat menarik melancarkan pelancaran segera`.trim().split(/\s+/));
+const UNIT = '(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|hari|jam|minit|saat|天|小?[时時]|分[钟鐘]?|秒)', OUR_SITE = '(?:our|this|the) (?:brand )?(?:new )?(?:web ?site|site|web ?page|home ?page|page)';
+const AWAY_NOW = '(?:under|undergoing|down for|(?:briefly )?unavailable for|performing) (?:some )?(?:scheduled |planned )?(?:maintenance|construction|development)|(?:in )?maintenance mode(?: is on)?|(?:sedang|masih|dalam)(?: dalam)? (?:pembinaan|dibina|diselenggara(?:kan)?|penyelenggaraan|di ?naik ?taraf(?:kan)?|di ?kemas ?kini)',
+  AWAY_ZH = '(?:正在|目前|[还還仍]在)*(?:建[设設]|施工|[维維][护護]|升[级級]|更新|改版|[制製]作)中|正在(?:建[设設]|[维維][护護]|升[级級]|更新|改版|[制製]作)(?:我[们們]的|本)?(?:新)?(?:[网網]站|官[网網])';
+const PHRASES = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[AWAY_NOW, `(?:\\d{1,3}\\s*${UNIT}[\\s:,]*){2,}`,
+  `(?:building|rebuilding|redesigning|updating|upgrading|improving|preparing|working (?:hard )?on|doing (?:some )?work on) ${OUR_SITE}`, '(?:still )?being (?:built|rebuilt|updated|upgraded|redesigned)', 'work(?:ing)? in progress', 'working (?:hard )?(?:on (?:it|this|something)|to bring you)', 'performing some',
+  '(?:will |to )?(?:be|check|come|visit(?: us)?) back(?: (?:very )?(?:soon|shortly|later|again|online))?', 'back (?:very )?(?:soon|shortly|later|online)', '(?:be|go|going|get|getting|come|coming) (?:back )?(?:online|live)', '(?:online|live|available) (?:very )?(?:soon|shortly)', '(?:be|become|not|not yet) available', '(?:almost|nearly|not|not yet|not quite|getting|get|be) ready', '(?:be|being) launched', 'akan (?:dibuka|dilancarkan)',
+  'brand new', 'something (?:very |really )?special', 'something (?:\\p{L}+ )?is (?:brewing|happening)', 'on the horizon', 'pardon our dust', '(?:our store is )?in the works', 'for being patient', '(?:for )?your (?:patience|support|understanding|interest)(?: and (?:patience|support|understanding))?',
+  'stay tuned', '(?:stay|keep|get) in touch', '(?:be the )?first to know', 'let (?:you|us) know', '(?:at|in) (?:the|a) (?:moment|minute)', 'in (?:a|the next|just a) few (?:days|weeks|months)', 'briefly unavailable', 'published soon', 'send us a message', 'write to us',
+  'log ?in', 'sign ?(?:in|up)', 'lost (?:your )?password', 'forgot(?:ten)? (?:your )?password', 'remember me', 'enter using password', 'to request access', 'e-?mail address', 'subscribe(?: to our newsletter)?', 'skip to (?:main )?content',
+  'privacy policy', 'terms (?:and|&|of) (?:conditions|use|service)', 'cookies? (?:policy|settings|notice)', '(?:we|this (?:web)?site) uses? cookies', 'accept (?:all )?cookies', 'all rights reserved', 'copyright', '(?:proudly )?powered by (?:wordpress|wix|shopify|squarespace|elementor|seedprod)', 'new wordpress (?:web)?site', 'wordpress\\.com',
+  'laman web', 'hampir siap', '(?:se)?suatu yang (?:hebat|istimewa|menarik)', 'atas (?:kesabaran|sokongan)(?: anda)?'].join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+const PHRASES_ZH = new RegExp(`${AWAY_ZH}|${'我[们們]的?|本[网網]?站|[网網][站页頁]|官[网網]|全新|即[将將]|(?<=(?:即|很快|会|會)[将將]?)(?:推出|上[线線])|敬[请請]|期待|稍[后後]|再[来來试試]|[访訪][问問]|回[来來](?!了)|感[谢謝]|[谢謝][谢謝]|耐心|等[待候]|支持|理解|[谅諒]解|原[谅諒]|[见見][谅諒]|[关關]注|抱歉|[对對]不起|不便|造成|[带帶][来來]|之[处處]|[联聯][系繫络絡]|微信|[脸臉][书書]|小[红紅][书書]|很快|目前|[现現]在|尚未|完成|准[备備]|[欢歡]迎|光[临臨]|版[权權]所有|[请請您你的新了将將会會在还還与與和给給此该該再]'}`, 'gu'); // Chinese has no spaces, so what is left behind these words counts
+const NAV = /^(?:(?:home|about(?: us)?|contact(?: us)?|laman utama|tentang kami|首[页頁]|主[页頁]|[关關][于於]我[们們])[\s|/·•]*)+$/i; // a small menu that names nothing
+const FIGURES = /\d[.,/]\d|\d\s*%|[$€£¥]\s*\d|\d[.:]\d\d\s*(?:-|–|—|~|to|hingga|至|到)\s*\d|\b24 ?(?:hours|hrs|jam|小)|\b7 ?(?:days|hari|天)/i; // a price, a date, opening hours
+const YOURS = /(?<!\bis this )\byour (?:[a-z]+ )?(?:web ?site|site|web ?page|page)\b|\blaman(?: web| sesawang)? anda\b|[您你]的(?:新)?(?:[网網][站页頁]|官[网網])/i; // who writes about "your website" makes websites
+const CALLS = /(?:(?:tel|phone|telephone|mobile|telefon|hp|电话|電話)(?: no| number)?\s*[:：.]?\s*)?(?<![\d.,])(?:\+?\d{1,3}[\s-]?)?\(?\d{2,4}\)?[\s-]?\d{3,4}[\s-]?\d{3,4}(?![\d.,]?\d)/gi, MAILS = /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{2,63}){1,4}/g;
+const WAITS = new RegExp(`\\b(?:(?:coming|launching|opening|launch|open|back|available|published|live|online) (?:very )?(?:soon|shortly)|stay tuned|on its way|(?:site|website|page) (?:is )?(?:still )?being (?:built|rebuilt|updated|upgraded|redesigned)|akan datang|nantikan|tidak lama lagi|sebentar lagi)\\b|即[将將]|敬[请請]期待|稍[后後]|\\b(?:${AWAY_NOW})\\b|${AWAY_ZH}`, 'iu');
+/** Does every word of this text say nothing? `store`: behind a password box "our store" is the online shop itself. */
+function empty(text, store) {
+  if (FIGURES.test(text) || YOURS.test(text)) return false;
+  const rest = text.split(/\s{2,}/).filter((x) => !NAV.test(x.trim())).join('  ').replace(MAILS, ' ').replace(CALLS, ' ').replace(PHRASES_ZH, ' ');
+  const words = rest.replace(PHRASES, ' ').replace(/['’]/g, '').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+  return words.every((w) => EMPTY.has(w) || /^(?:\d{1,3}|20\d\d)$/.test(w) || (store && w === 'store'));
+}
 const SUSPENDED_AT = /\/suspended(?:[-_.]?page)?(?:\.\w+)?\/?$/i;
 // The hosting company's own words around a parked name can be many, so these count on fuller pages too: a title that says nothing else, on any page; the rest under 250 words.
 const PARKED_PAGE = /^(parking page|(this )?(domain|page|site|website)( name)? (is )?(parked|for sale)|parked (page|domain|site)( name)?|default web ?site page|iis windows( server)?|此?域名(正在)?出售)[\s\p{P}\p{S}]*$/iu;
 const PARKED_TITLE = /^index of \//i;
-const SOON_TITLE = /^(our |this )?(new )?(website |site |page )?(is )?(coming soon|under construction)(?=\s*(?:$|[-–—|•·.!]))/i;
 const WALL_TITLE = /^(just a moment|one moment, please|attention required|checking your browser|access denied|bot verification|security check|please wait|robot challenge|ddos-guard)\b/i;
 const WALL = /\b(verify(ing)? (that )?you are (a )?human|checking your browser before|request (has been|was) blocked|you have been blocked|enable javascript and cookies to continue|sucuri website firewall|request unsuccessful\. incapsula|your access to this (site|service) has been (limited|blocked))\b/i;
 
 const bare = (host) => host.replace(/^www\./, '');
+
+const asks = (x) => /[?？]\s*$/.test(x), itself = (x) => !asks(x) && OF_ITSELF.test(x), says = (x) => !asks(x) && SOON_HEADING.test(x), away = (x) => !asks(x) && AWAY.test(x);
+const titleParts = (t) => t.split(/\s[-–—]\s|[|•·»«]/).map((x) => x.trim()).filter(Boolean);
+const sentencesOf = (text) => text.split(/\s{2,}/).flatMap((x) => x.split(/(?<=[.!?|])\s+|(?<=[。！？])/)).filter((x) => x.length < 300);
+/** The page says that it comes soon, or that the website is away, and nothing else of its own. */
+function onlySoon(page, hosts) {
+  if (page.words > 150 || page.text.length > 20000 || page.frames > 0 || page.embeds > 0 || (page.holes > 0 && page.scripts + page.inline > 0)) return false; // a place that a script may fill was not seen
+  const parts = titleParts(page.title || ''), soon = (x) => says(x) || itself(x) || away(x), short = (x) => !!x && !/\d/.test(x) && x.split(/\s+/).length <= 6 && !soon(x) && !empty(x);
+  // What the business may be called: its own name for itself, or ONE part of the title. When the title gives no name, the main heading may
+  const called = [page.name || '', ...parts].filter(short), names = called.length ? called : [page.h1.length === 1 ? page.h1[0] : ''].filter(short);
+  const plainText = hosts.flatMap((h) => ['www.' + bare(h), bare(h)]).reduce((t, h) => t.replaceAll(h, ' '), page.text);
+  return ['', ...names, ...names.map((x) => x.replace(/\s+(?:sdn\.? bhd|enterprise|plt|ltd)\.?$/i, ''))].some((name) => {
+    const without = (t) => (name ? t.toLowerCase().replaceAll(name.toLowerCase(), () => ' ') : t); // plain text, never a pattern: the name comes from a stranger's page
+    const text = without(plainText), logo = page.alts.findIndex((x) => /^(?:\S+\s+){1,6}logo$/i.test(x)), pictures = page.alts.filter((x, i) => i !== logo).map((x) => (x ? without(x).replace(/\b(?:logo|icon|background)\b/gi, ' ') : 'a picture without a word'));
+    if (page.scripts + page.inline > 0 && [...parts, page.description || ''].some((x) => { const w = without(x).trim(); return !NOTHING.test(w) && !soon(x) && !FILLER.has(w.toLowerCase()) && !empty(w); })) return false;
+    if (![text, ...pictures].every((x) => empty(x, page.password))) return false;
+    return parts.some(soon) || soon(page.title || '') || sentencesOf(text).some((x) => !asks(x) && [WAITS, OF_ITSELF, AWAY].some((re) => re.test(x)));
+  });
+}
 
 /** A page from a website's security instead of the website itself. Its words in the text only count when the page offers nothing else to do. */
 function isWall(r, page, html) {
@@ -651,7 +705,7 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   }
   if (!isHtml(home)) return stopped('file', { host, final });
   if (isWall(home, page, html)) return stopped('blocked', { host, final });
-  if ((NOT_OPEN.test(new URL(final).pathname) && page.words < 200) || (page.password && page.words < 60 && page.links <= 4 && page.images <= 2 && [SOON, REPAIR].some((x) => x.test(`${page.title || ''} ${page.text}`)))) return stopped('holding', { host, final });
+  if ((NOT_OPEN.test(new URL(final).pathname) && page.words < 200) || (page.password && onlySoon(page, [host, new URL(final).hostname]))) return stopped('holding', { host, final });
   if ((LOGIN.test(new URL(final).pathname) && page.words < 200) || (page.password && page.words < 50 && page.links <= 4 && page.images <= 2)) return stopped('login', { host, final });
 
   /* 2. The small files */
@@ -863,10 +917,10 @@ export function judge(f) {
   const softText = emptyish && page.scripts > 0 ? 0.4 : soft; // a script may add the heading and the ways to reach you as well as the words
   if (!cut) {
     // Only on strong proof: a whole title, heading or line that says it, on a page with hardly anything else. Few words alone are no proof: that page gets the normal report
-    const t = page.title || '', only = page.h1.length === 1 ? page.h1[0] : '', parts = t.split(/\s[-–—]\s|[|•·»«]/), blocks = page.text.split(/\s{2,}/), lines = blocks.flatMap((x) => x.split(/(?<=[.!?。！？|])\s*/)).filter((x) => x.length < 300), sentences = page.words < 250 ? blocks.flatMap((x) => x.split(/(?<=[.!?|])\s+|(?<=[。！？])/)).filter((x) => x.length < 300) : [];
+    const t = page.title || '', only = page.h1.length === 1 ? page.h1[0] : '', parts = titleParts(t), blocks = page.text.split(/\s{2,}/), lines = blocks.flatMap((x) => x.split(/(?<=[.!?。！？|])\s*/)).filter((x) => x.length < 300), sentences = page.words < 250 ? sentencesOf(page.text) : [];
     const little = page.words < 250, hardly = page.words < 20, small = page.images <= 2 && page.links <= 4, reached = !!(page.contact || page.reach);
     const open = reached && (page.images > 2 || page.links > 4), quiet = hardly || (emptyish && !reached); // who has something to say and a way to be reached is open, whatever one line says
-    const path = new URL(final).pathname, asks = (x) => /[?？]\s*$/.test(x), itself = (x) => !asks(x) && OF_ITSELF.test(x), says = (x) => !asks(x) && SOON_HEADING.test(x), saysLine = (x) => says(x) && !ONLY_WAIT.test(x);
+    const path = new URL(final).pathname, saysLine = (x) => says(x) && !ONLY_WAIT.test(x);
     // For sale or parked: the page names its own address in that sentence, or in its title or heading, or its title says nothing else. Who shows several other names sells them
     const own = [host, new URL(final).hostname].map((x) => bare(x.toLowerCase())), names = (x) => (x.match(NAMES) || []).map((n) => bare(n.toLowerCase())), mine = (x) => names(x).some((n) => own.includes(n));
     const about = !t || mine(t) || mine(only) || (parts.length === 1 && SALE.test(t)), seller = little && new Set(names(page.text).filter((n) => !own.includes(n))).size > 1;
@@ -874,15 +928,10 @@ export function judge(f) {
     if (PARKED_AT.test(path) || (PARKED_PAGE.test(t) && !(reached && !hardly)) || (little && (PARKED_TITLE.test(t) || (!seller && [...parts, only, ...sentences].some(sale)))) || (emptyish && !reached && ([...parts, only, ...sentences].some((x) => !asks(x) && PARKED.test(x)) || (SERVER_PAGE.test(only) && page.images === 0 && (page.words < 6 || SERVER_WORDS.test(page.text)))))) return stopped('parked', { host, final });
     if ((little && (SUSPENDED_AT.test(path) || (!open && SUSPENDED.test(t)))) || (quiet && !reached && small && ([...parts, only, ...blocks].some((x) => SUSPENDED.test(x)) || sentences.some((x) => OF_THIS.test(x) && SUSPENDED.test(x))))) return stopped('suspended', { host, final });
     const named = /^(.{2,80}?)\s+(?:is |are |will be )?(?:coming|launching|opening) soon\W*$/i.exec(only)?.[1].trim().toLowerCase(); // "Example Bakery is coming soon"
-    const itsName = !!named && [...parts, page.name || ''].some((x) => x.trim().toLowerCase() === named);
-    const trades = reached || (emptyish && TRADES.test(page.text)); // "our new website is coming soon, order by WhatsApp": the business is open
-    const soon = (quiet && !open && (says(t) || itsName || (says(only) && (hardly || itself(only) || (THE_SITE.test(page.text) && !trades))))) || (hardly && page.images <= 2 && parts.length < 3 && parts.some(says))
-      || (small && ((hardly && lines.some((x) => saysLine(x) && !(trades && itself(x)))) || (quiet && !trades && lines.some(itself)))) || (hardly && !reached && page.images === 0 && !!named && /\sis\s/i.test(only))
-      || (little && small && !reached && SOON_TITLE.test(t));
-    const away = (x) => !asks(x) && AWAY.test(x);
-    const nothing = hardly && !drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !reached && page.scripts === 0 && !page.moves && ((page.words === 0 && !page.drawings) || [t, only, ...sentences].some(away)); // an empty page, or one that says it is away
-    if (soon || nothing) return stopped('holding', { host, final });
-    const quote = [t, only, ...parts].find((x) => says(x)) || lines.find(itself) || (emptyish && sentences.find(away)); // not sure: the report goes on, and only repeats what the page says
+    const itsName = !!named && [...parts, page.name || ''].some((x) => x.toLowerCase() === named);
+    const nothing = page.words === 0 && !page.drawings && !drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !reached && page.scripts === 0 && !page.moves; // an empty page
+    if (nothing || onlySoon(page, own)) return stopped('holding', { host, final });
+    const quote = [t, only, ...parts].find((x) => says(x)) || (itsName && only) || lines.find(itself) || (emptyish && sentences.find((x) => away(x) || saysLine(x))); // not sure: the report goes on, and only repeats what the page says
     if (quote) hint('says_soon', { value: plain(quote, 100) });
   }
 
