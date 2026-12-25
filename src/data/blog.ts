@@ -1000,24 +1000,28 @@ ${buildTable}
 <p>Every <a href="/website-design/">website we design and build</a> with an XpertForge Starter, Business or Growth <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
       // Added 25 Dec 2026 (google business profile verify 50 / 6, Google Malaysia). Google's own order and words, read that day. Never a way around Google's rules.
       // The appeals steps are the ones for businesses outside the UK and the EEA.
-      { id: 'stuck-suspended-moved', h: 'What if verification is stuck, your profile is suspended or you move?', html: `<p>If your profile is stuck or suspended, fix the one you have. Google says not to create a second one while it is suspended.</p>
+      { id: 'stuck-suspended-moved', h: 'What if verification is stuck, your profile is suspended or you move?', html: `<p>If your profile is stuck or suspended, fix the one you have. Google says not to create a second one while it is suspended. Moved? Change the address on the same profile, unless you run a restaurant, hotel or similar place.</p>
 <h3>Verification is stuck</h3>
 <ol><li><b>Less than 5 business days?</b> Wait for the review to finish.</li>
-<li><b>Waiting for a postcard?</b> Don't ask for a second code. That cancels the first one.</li>
+<li><b>Waiting for a postcard?</b> Most codes arrive within 14 days. Don't ask for a second one while you wait: that cancels the first. After 30 days a code stops working: ask for a new one or try another method you are offered.</li>
+<li><b>Do you see Get verified again?</b> Google could not fully verify you. Try again, with another method if you have one.</li>
+<li><b>Do you see Review issues?</b> Your video was not accepted. Select it and follow the steps on the screen.</li>
 <li><b>Tried every method you were offered?</b> Contact support from <a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Google's verification page</a>.</li></ol>
 <h3>The profile is suspended</h3>
-<p>Can't add or claim other profiles either? Your Google account may be restricted. Appeal that first, on its My accounts page. Appeal the profile once that is lifted.</p>
+<p>Can't add or claim other profiles either? Your Google account may be restricted. Appeal that first, on its My accounts page.</p>
 <ol><li><b>Read the guidelines and fix the profile first,</b> such as extra words in the name or a wrong address.</li>
 <li><b>Collect your proof:</b> business registration, licence, tax certificate or a utility bill. The name and address must match the profile.</li>
 <li><b>Open the appeals tool</b> from <a href="https://support.google.com/business/answer/4569145?hl=en" rel="noopener">Google's page on suspended profiles</a>, with the account that manages the profile.</li>
 <li><b>Attach everything before you submit.</b> You can only appeal once.</li>
 <li><b>Wait for the email.</b> It <a href="https://support.google.com/business/answer/13597551?hl=en" rel="noopener">can take up to 5 business days</a>. Refused? You can ask for an additional review and add new proof.</li></ol>
 <h3>The business moved</h3>
-<p>Restaurant, hotel, entertainment venue or similar? <a href="https://support.google.com/business/answer/13762416?hl=en" rel="noopener">Google rejects address changes for these</a>. Once you have moved, mark the old profile permanently closed and create a new one. Customers never visit you? Keep your address hidden and update your service area. For other businesses:</p>
-<ol><li><b>Wait until the new place is ready.</b> A shop needs its permanent sign, and must be able to serve customers there. Closed for more than 7 days in between? Set <b>Temporarily closed</b> under <b>Hours</b>, then mark it reopened when you open (<a href="https://support.google.com/business/answer/15300196?hl=en" rel="noopener">how to do it</a>).</li>
+<ul><li><b>Restaurant, hotel, entertainment venue or similar?</b> <a href="https://support.google.com/business/answer/13762416?hl=en" rel="noopener">Google rejects address changes for these</a>. Once you have moved, mark the old profile permanently closed and create a new one. Not moved, but the address is wrong? Contact Google.</li>
+<li><b>Customers never visit you?</b> Keep your address hidden and update your service area.</li></ul>
+<p>Any other business that moved:</p>
+<ol><li><b>Wait until the new place is ready.</b> A shop needs its permanent sign, and must be able to serve customers there. Closed for more than 7 days in between? Set <b>Temporarily closed</b> under <b>Hours</b>, then <a href="https://support.google.com/business/answer/15300196?hl=en" rel="noopener">mark it reopened</a> when you open.</li>
 <li><b>Change the address:</b> <b>Edit profile</b>, <b>Location</b>, then <b>Edit</b> next to Business location. Check the map pin, then <b>Save</b>.</li>
-<li><b>Verify again.</b> Google requires it after a move (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's editing guide</a>).</li>
-<li><b>Look again later.</b> Changes usually show in about 10 minutes, but can take up to 30 days (<a href="https://support.google.com/business/answer/2853879?hl=en" rel="noopener">Google's address guide</a>).</li>
+<li><b>Verify again.</b> <a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google requires it after a move</a>.</li>
+<li><b>Look again later.</b> Changes usually show in about 10 minutes, but <a href="https://support.google.com/business/answer/2853879?hl=en" rel="noopener">can take up to 30 days</a>.</li>
 <li><b>Update your website</b> and other listings on the day you move.</li></ol>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. The part on stuck verification, suspended profiles and moving was checked on 25 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
 <ul><li><a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Business Profile eligibility</a></li>
