@@ -412,7 +412,7 @@ for (const p of pages) {
   const linked = html.replace(johorLink, (link) => link.replace(/\bjohor\b/gi, ' '));
   const placeText = isJohorGuide ? (text + ' ' + hiddenWords(html)).replace(/\bjohor\b/gi, ' ') : linked.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ') + ' ' + hiddenWords(linked);
   const schema = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].flatMap(([, data]) => jsonPhoneValues(data));
-  for (const claim of new Set([blocks(html), hiddenWords(html), ...schema].flatMap(johorClaims))) fail(p, `says or suggests that we have a place, a team or clients in Johor: "${claim.slice(0, 200)}"`);
+  for (const claim of new Set([blocks(html), hiddenWords(html), ...schema].flatMap(johorClaims))) fail(p, `says or may suggest that we have a place, a team or clients in Johor: "${claim.slice(0, 200)}" (if it is fine, add it to APPROVED in scripts/johor-claims.mjs)`);
   for (const re of banned) if (re.test(otherPlaces.includes(re) ? placeText : text)) fail(p, `banned wording ${re}`);
   if (isJohorGuide && !(html.match(/<div class="?bshort"?[^>]*>([\s\S]*?)<\/div>/)?.[1] || '').includes(johorHonest)) fail(p, `the short answer must say: "${johorHonest}"`);
   for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) for (const at of johorArea(JSON.parse(data))) fail(p, `structured data names Johor as our area or address (${at})`);
@@ -471,7 +471,7 @@ for (const f of ['llms.txt', 'chat.json']) {
   const values = f === 'chat.json' ? jsonPhoneValues(contents) : [decodeHTML(contents)];
   checkProductClaims(f, values.join("\n"));
   for (const problem of scanPhoneNumbers(values)) fail(f, problem);
-  for (const claim of values.flatMap((x) => johorClaims(x))) fail(f, `says or suggests that we have a place, a team or clients in Johor: "${claim.slice(0, 200)}"`);
+  for (const claim of values.flatMap((x) => johorClaims(x))) fail(f, `says or may suggest that we have a place, a team or clients in Johor: "${claim.slice(0, 200)}" (if it is fine, add it to APPROVED in scripts/johor-claims.mjs)`);
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p) && oldInsightJoin.test(fs.readFileSync(p, 'utf8'))) fail(f, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join'); }
 // Source too (GPT review of #91): the full old URL with or without the slash, or the XpertInsight address + 'join/insight'.
@@ -581,6 +581,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 {
   const claims = [
     // From the GPT review of the Johor guide.
+    'SEOXpert operates from Johor Bahru.', 'Our headquarters are in Johor Bahru.', 'Our web developers are in Johor Bahru.',
     'We have clients in Johor Bahru.', 'SEOXpert is based in Johor.', 'Our Johor Bahru studio', 'We are not cheap, but our office is in Johor Bahru',
     // From the first version of the check.
     'Our local team in Johor Bahru has built websites for many Johor clients.', 'We have an office in Johor.', 'Meet our local team in Johor Bahru', 'Our team in Johor answers within a day.', 'Our Johor-based studio',
@@ -590,15 +591,17 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     // The same said in another way.
     'We are a trusted web design company in Johor Bahru.', 'Based in Johor Bahru, serving all of Malaysia.', 'As a web design agency in Johor Bahru, we know what works.', 'We operate from Johor Bahru.', 'Our recent projects in Johor Bahru',
     'We have built websites for many businesses in Johor.', "We've helped dozens of Johor Bahru companies rank on Google.", 'Trusted by over 100 businesses in Johor Bahru.',
-    "We're in Johor Bahru.", 'SEOXpert is a web design company in Johor.', 'SEOXpert, Johor Bahru', 'Visit us in Johor Bahru.', 'Our JB office is open.',
+    "We're in Johor Bahru.", 'SEOXpert is a web design company in Johor.', 'SEOXpert, Johor Bahru', 'Visit us in Johor Bahru.', 'Our JB office is open.', 'Your trusted web design company in Johor Bahru.', 'SEOXpert serves you from Johor.', 'Our engineers in Johor Bahru reply fast.',
+    // May be true, but stopped until a person has read them: a new sentence about us and Johor needs a line in APPROVED.
+    'We build websites for businesses in Johor.', 'In Johor we have no office.', 'We do not have an office in Kuala Lumpur or Johor.', 'With SEOXpert, website design for a Johor Bahru business costs from RM799, paid once, at our office.',
     blocks('<p>Our <b>office</b> is in <a href="/">Johor</a></p>'),
   ];
   const honest = [
-    'We have no Johor office.', 'Our team works online and is not based in Johor.', johorHonest, 'We do not have an office, a team or clients in Johor.', 'We have no office and no team in Johor.', 'Our office isn’t in Johor.', 'In Johor we have no office.', 'We are not based in Johor and have no office there.',
-    'We are based in Kuala Lumpur, not in Johor.', 'We do not have an office in Kuala Lumpur or Johor.', 'None of our team is in Johor.', 'Is SEOXpert based in Johor Bahru?',
+    'We have no Johor office.', 'Our team works online and is not based in Johor.', johorHonest, 'We do not have an office, a team or clients in Johor.', 'We have no office and no team in Johor.', 'Our office isn’t in Johor.', 'We are not based in Johor and have no office there.',
+    'We are based in Kuala Lumpur, not in Johor.', 'None of our team is in Johor.', 'Is SEOXpert based in Johor Bahru?',
     // About a reader or another studio, not about us.
     'A Johor-based studio', 'A studio in Johor Bahru is the better choice.', 'If many of your customers come from Singapore, read our guide to website design in Johor Bahru.', 'Is SEOXpert a website design company in Johor Bahru?',
-    'Read our guide to choosing a web designer in Johor Bahru.', 'If your office is in Johor Bahru, we can meet you on Google Meet.', 'We build websites for businesses in Johor.', 'We help you reach customers in Johor Bahru.',
+    'Read our guide to choosing a web designer in Johor Bahru.', 'With SEOXpert, website design for a Johor Bahru business costs from RM799, paid once.',
     blocks('<table><tr><td>Our office</td><td>A shop in Johor</td></tr></table>'),
   ];
   for (const x of claims) if (!johorClaims(x).length) fail('johor-claims.mjs', `missed a claim that we are in Johor: "${x}"`);
