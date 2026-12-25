@@ -795,7 +795,12 @@ try {
     const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source });
     return () => send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   };
-  const press = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  // A click by the visitor, not by a script. It matters once the browser's history is full (50 pages, long before this point of a full run): to make
+  // room, Chrome first drops an address of the page that was left without any click by the visitor, so a scripted click lost the one that Back must reach.
+  const press = async (selector) => {
+    const { exceptionDetails } = await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)}).click()`, userGesture: true });
+    if (exceptionDetails) throw new Error('Could not click ' + selector);
+  };
   const card = 'a[data-pick="build:landing"]', planLink = '[data-pk-planlink]', site = (id) => '#planpicker [data-pick-set="build"] [data-id="' + id + '"]';
   const plan = (i) => '#planpicker [data-pick-set="care"] [data-i="' + i + '"]', inCur = (c) => '[data-pk-cur] [data-c="' + c + '"]', billed = (b) => '#planpicker [data-pk-bill] [data-b="' + b + '"]';
   // Each step: what the visitor does (a click, or a number of steps back or forward), the ?plan= that must follow, and what the order step must show.
