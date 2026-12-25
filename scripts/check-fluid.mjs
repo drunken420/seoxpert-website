@@ -941,21 +941,34 @@ try {
   await send('Emulation.setScriptExecutionDisabled', { value: false });
 
   // After 31 January 2027 the landing page must not show the launch offer, even when the site was not rebuilt (GPT review round 1, 2026-12-25).
-  // The browser clock is set to 2 February 2027, and every price and hosting sentence on the page is read. The prices come from the order step's own data.
-  // An earlier check may have left the prices in USD, so a price may show in RM or in USD; its USD value is read from the page either way.
+  // Every price and hosting sentence on the page is read, in RM and in USD. The prices come from the order step's own data.
+  // The date of this computer decides nothing here (GPT review round 2, 2026-12-25): the browser clock starts at a fixed moment, ten minutes before the end
+  // of 31 January 2027 in Malaysia or on 2 February 2027, and what a page must show follows from that moment and from the build. A build from before the
+  // cutoff carries both versions of every offer-dependent text (launchBuild) and is read at both moments. A later build has only the after-offer version,
+  // so it is read on 2 February.
+  const offerOver = Date.parse('2027-02-01T00:00:00+08:00'), lastEvening = Date.parse('2027-01-31T23:50:00+08:00'), afterOffer = Date.parse('2027-02-02T12:00:00+08:00');
+  // Every page opened from here on starts at that moment and runs on at normal speed; moveClock() in the page sets it to another moment.
+  const startClock = (moment) => beforeScripts(`(() => { const Real = Date, opened = Real.now(); let start = ${moment};
+    const now = () => start + Real.now() - opened;
+    window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } };
+    window.moveClock = (to) => { start = to - (Real.now() - opened); }; })();`);
+  const builtPage = (file) => fs.readFileSync(path.join(dist, file, 'index.html'), 'utf8');
+  const launchBuild = /<main\b[^>]*\bdata-offer-ends=/.test(builtPage('landing-page-design'));
   let offerPrices;
   await check('/packages/?fluid=offer-prices', 1280, async () => {
     offerPrices = await evaluate(`(() => Object.fromEntries(['landing', 'starter', 'business', 'basic'].map((id) => { const b = document.querySelector('#planpicker button[data-id="' + id + '"]');
       return [id, { rm: b.dataset.rm, usd: b.dataset.usd, rmN: b.dataset.rmN, usdN: b.dataset.usdN }]; })))()`);
-    return Object.values(offerPrices).every((x) => x.rm && x.usd && x.rmN && x.usdN) ? [] : ['The order step no longer carries both prices of every build'];
+    return [...(Object.values(offerPrices).every((x) => x.rm && x.usd && x.rmN && x.usdN) ? [] : ['The order step no longer carries both prices of every build']),
+      ...(/id="planpicker"[^>]*\bdata-offer-ends=/.test(builtPage('packages')) === launchBuild ? [] : ['The landing page and the order step must be built for the same side of the offer'])];
   });
-  const offerWords = (after, breakIt = '') => `(async () => {
-    await document.fonts.ready; ${breakIt}
+  const offerWords = (after, cur, breakIt = '') => `(async () => {
+    await document.fonts.ready; window.sxCur.set('${cur}', false); ${breakIt}
     const p = ${JSON.stringify(offerPrices)}, main = document.querySelector('main'), problems = new Set(), after = ${after};
     document.querySelectorAll('.la-read details').forEach((d) => { d.open = true; });
     const text = main.innerText.replace(/\\s+/g, ' '), open = (el) => !el.closest('[hidden]');
-    if ((new Date().getFullYear() === 2027) !== after) problems.add('The test clock is wrong');
-    if (!after && !main.dataset.offerEnds) return [];
+    if ((Date.now() >= ${offerOver}) !== after) problems.add('The test clock is wrong');
+    if (${launchBuild} ? main.dataset.offerEnds !== '2027-01-31' : main.querySelector('[data-la-on], [data-la-off]')) problems.add('The page does not fit the build: both versions until 31 January 2027, one version after it');
+    for (const el of main.querySelectorAll('span[data-rm]')) if (open(el) && el.textContent.trim() !== el.dataset['${cur.toLowerCase()}']) problems.add('A price does not show in ${cur}: ' + el.textContent.trim());
     if (!after) {
       for (const el of main.querySelectorAll('[data-la-on]')) if (!open(el)) problems.add('While the offer runs the launch words must show: ' + el.textContent.trim().slice(0, 50));
       for (const el of main.querySelectorAll('[data-la-off]')) if (open(el)) problems.add('While the offer runs the after-offer words must stay hidden: ' + el.textContent.trim().slice(0, 50));
@@ -978,17 +991,22 @@ try {
     }
     return [...problems];
   })()`;
-  for (const width of [360, 1280]) { await sized(width, 800); await check(lp + '?fluid=offer-on', width, offerWords(false)); }
-  await check(lp + '?fluid=offer-on-bad', 1280, offerWords(false, "if (document.querySelector('main').dataset.offerEnds) document.querySelector('[data-la-off]').hidden = false; else return ['after-offer words must stay hidden'];"), { expected: 'after-offer words must stay hidden' });
-  // The clock: every new page starts on 2 February 2027, 12:00 in Malaysia, and runs on from there.
-  const { identifier: clock } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const Real = Date, start = Real.now(), fixed = Real.parse('2027-02-02T12:00:00+08:00');
-    class Later extends Real { constructor(...a) { if (a.length) super(...a); else super(fixed + (Real.now() - start)); } static now() { return fixed + (Real.now() - start); } }
-    window.Date = Later; })();` });
-  for (const width of [360, 1280]) { await sized(width, 800); await check(lp + '?fluid=after-offer', width, offerWords(true)); }
-  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelector('#order .la-card-n[data-la-on]').hidden = false;"), { expected: 'still shows the launch offer' });
-  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelector('#cost p[data-la-off]').hidden = true;"), { expected: 'after-offer words are missing' });
-  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelector('#la-bar .la-price').innerHTML = '<span data-rm=RM599 data-usd=US$139>RM599</span>';"), { expected: 'the price' });
-  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: clock });
+  const inBoth = async (name, after) => { for (const width of [360, 1280]) for (const cur of ['RM', 'USD']) { await sized(width, 800); await check(lp + '?fluid=' + name + '-' + cur, width, offerWords(after, cur)); } };
+  if (launchBuild) {
+    const runOn = await startClock(lastEvening);
+    await inBoth('offer-on', false);
+    await check(lp + '?fluid=offer-on-bad', 1280, offerWords(false, 'RM', "document.querySelector('[data-la-off]').hidden = false;"), { expected: 'after-offer words must stay hidden' });
+    await runOn();
+  }
+  const later = await startClock(afterOffer);
+  await inBoth('after-offer', true);
+  const afterBad = (breakIt, expected) => check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, 'RM', breakIt), { expected });
+  // Bad examples made from what the after-offer page itself shows, so they hold on every build.
+  await afterBad("document.querySelector('#order .la-card-p').insertAdjacentHTML('afterend', '<p>Launch price until 31 January 2027</p>');", 'still shows the launch offer: Launch price');
+  await afterBad("[...document.querySelectorAll('#cost p')].find((p) => p.textContent.startsWith('Hosting is free while you keep a paid XpertRank plan.') && !p.closest('[hidden]')).hidden = true;", 'after-offer words are missing');
+  await afterBad("document.querySelector('#la-bar .la-price').innerHTML = '<span data-rm=RM599 data-usd=US$139>RM599</span>';", 'the price');
+  if (launchBuild) await afterBad("document.querySelector('#order .la-card-n[data-la-on]').hidden = false;", 'still shows the launch offer');
+  await later();
 
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
     '/seo-packages-malaysia/', '/seo-services-malaysia/'];
