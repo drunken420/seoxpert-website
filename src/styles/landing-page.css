@@ -148,7 +148,9 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 .la-card{position:relative;z-index:1;background:linear-gradient(180deg,#fff 0%,#fdfaff 100%);border-radius:24px;padding:22px;box-shadow:var(--la-shadow),inset 0 0 0 1px var(--line)}
 .la-card p{margin:0}
 .la-card{transition:opacity .35s ease}
-.la-card.la-away{opacity:0;visibility:hidden}
+/* faded out while it passes the chat button, but never taken away from the keyboard or a screen reader: Tab still reaches its button, and it shows again at once */
+.la-card.la-away{opacity:0;pointer-events:none}
+.la-card.la-away:focus-within{opacity:1;pointer-events:auto}
 .la-card-k{display:flex;align-items:center;gap:10px}
 .la-tag{display:inline-flex;align-items:center;font:600 14px/1 var(--f-b);color:#fff;background:linear-gradient(135deg,#9a35e8,#6a12ad);border-radius:999px;padding:7px 11px;letter-spacing:.01em}
 .la-card-t{font:600 16px/1 var(--f-d);letter-spacing:-.02em;color:var(--ink)}
