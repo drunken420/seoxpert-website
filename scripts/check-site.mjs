@@ -33,6 +33,11 @@ const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /l
 const johorGuide = 'blog/website-design-johor-bahru/index.html', johor = /\bjohor\b/i;
 const johorHonest = 'SEOXpert works online and is not based in Johor.';
 const johorLink = /<a\b[^>]*\shref="\/blog\/website-design-johor-bahru\/(?:#[^"]*)?"[^>]*>[\s\S]*?<\/a>/g;
+// Never "our team in Johor", "we have an office in Johor", "Johor-based" or "Johor clients", on any page, also not inside a link to the guide.
+const johorLocal = /\b(?:our|we have (?:an?|many|several))\s+(?:local\s+|own\s+)?(?:team|office|studio|branch|clients?|customers)\b[^.]{0,60}\bjohor|\bjohor(?: bahru)?[- ](?:based|team|office|branch|clients?)\b/i;
+/** Words that visitors don't see on the page but Google and screen readers do: the description, the sharing texts and the alt texts. */
+const hiddenWords = (html) => [...html.matchAll(/<meta\b[^>]*>/gi)].filter(([tag]) => /\b(?:name|property)="?(?:description|og:|twitter:)/i.test(tag)).map(([tag]) => tag.match(/\scontent="([^"]*)"/i)?.[1] || '')
+  .concat([...html.matchAll(/\s(?:alt|aria-label)="([^"]*)"/gi)].map((x) => x[1])).join(' . ');
 /** Every place where our structured data would say that we are in Johor or that Johor is our area. */
 function johorArea(node, key = '') {
   if (Array.isArray(node)) return node.flatMap((x) => johorArea(x, key));
@@ -403,7 +408,9 @@ for (const p of pages) {
   }
   for (const problem of htmlPhoneProblems(html)) fail(p, problem);
   const isJohorGuide = path.relative(dist, p).replace(/\\/g, '/') === johorGuide;
-  const placeText = isJohorGuide ? text.replace(/\bjohor\b/gi, ' ') : html.replace(johorLink, ' ').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  const placeText = isJohorGuide ? (text + ' ' + hiddenWords(html)).replace(/\bjohor\b/gi, ' ') : html.replace(johorLink, ' ').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ') + ' ' + hiddenWords(html.replace(johorLink, ' '));
+  const claim = (text + ' . ' + hiddenWords(html)).match(johorLocal);
+  if (claim) fail(p, `says or suggests that we have people or clients in Johor: "${claim[0]}"`);
   for (const re of banned) if (re.test(otherPlaces.includes(re) ? placeText : text)) fail(p, `banned wording ${re}`);
   if (isJohorGuide && !(html.match(/<div class="?bshort"?[^>]*>([\s\S]*?)<\/div>/)?.[1] || '').includes(johorHonest)) fail(p, `the short answer must say: "${johorHonest}"`);
   for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) for (const at of johorArea(JSON.parse(data))) fail(p, `structured data names Johor as our area or address (${at})`);
@@ -462,6 +469,7 @@ for (const f of ['llms.txt', 'chat.json']) {
   const values = f === 'chat.json' ? jsonPhoneValues(contents) : [decodeHTML(contents)];
   checkProductClaims(f, values.join("\n"));
   for (const problem of scanPhoneNumbers(values)) fail(f, problem);
+  if (johorLocal.test(contents)) fail(f, 'says or suggests that we have people or clients in Johor');
 }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p) && oldInsightJoin.test(fs.readFileSync(p, 'utf8'))) fail(f, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join'); }
 // Source too (GPT review of #91): the full old URL with or without the slash, or the XpertInsight address + 'join/insight'.
