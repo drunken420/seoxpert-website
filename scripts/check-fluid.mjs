@@ -822,7 +822,8 @@ try {
     const box = document.querySelector('#planpicker'), q = (s) => box.querySelector(s), pay = q('[data-sum="pay"]'), text = (k) => q('[data-sum="' + k + '"]').textContent.trim();
     const site = q('[data-pick-set="build"] [aria-pressed=true]'), price = site.querySelector(':scope > span').textContent, bill = q('[data-pk-bill] [aria-pressed=true]').dataset.b;
     const agree = text('bn') === site.dataset.name && text('bp') === price && pay.dataset.pay === site.dataset.id && pay.textContent === 'Pay ' + price + ' and start';
-    const cur = document.querySelector('[data-pk-cur] [aria-pressed=true]').dataset.c;
+    const cur = document.querySelector('[data-pk-cur] [aria-pressed=true]').dataset.c, seo = q('[data-pick-set="care"] [aria-pressed=true]').dataset.i !== '-1';
+    if ((q('#promise').getClientRects().length > 0) !== seo) return 'money-back promise ' + (seo ? 'missing' : 'shown') + ' with ' + site.dataset.id + ', ' + text('cn');
     return [site.dataset.id, q('[data-pick-set="care"] [aria-pressed=true] b').textContent, bill, cur, price.startsWith(cur === 'USD' ? 'US$' : 'RM') && window.__sxCur === cur ? 'price in ' + cur : 'price ' + price, agree ? 'agree' : 'summary ' + text('bn') + ' ' + text('bp') + ', button ' + pay.dataset.pay + ' ' + pay.textContent].join(' | ');
   })()`;
   // Runs before the page's own scripts, on every page opened until the returned function is called.
@@ -912,6 +913,71 @@ try {
     await check('/packages/?fluid=own-none-' + cur + '#plan', 1280, leaveAndReturn([inCur(cur), site('starter'), plan(-1)], 'build:0,care:none', [[site('growth'), 'growth | No SEO plan | month'], [site('landing'), 'landing | No SEO plan | month']]));
   }
   await check('/packages/?fluid=usual-plan-bad#plan', 1280, leaveAndReturn([site('starter')], 'build:0', [[site('landing'), 'landing | No SEO plan | month']], { spoil: 'build:0,care:0' }), { expected: 'An automatic SEO plan must stay automatic' });
+
+  // The money-back promise in the summary is about XpertRank: it shows with every XpertRank plan and is gone with "No SEO plan" (decided 2026-12-25), for all
+  // four websites, after a click and when the page opens at that address (orderNow above looks at it after every Back, Forward and reload). "Gone" counts for
+  // everyone: nothing drawn, nothing for a screen reader, nothing for the Tab key. The bad examples ignore the hidden mark, and hide it for the eye only.
+  const sealProblems = async (order) => {
+    const { result } = await send('Runtime.evaluate', { expression: "document.querySelector('#planpicker #promise')" });
+    const read = (await send('Accessibility.queryAXTree', { objectId: result.objectId })).nodes.some((node) => !node.ignored);
+    const { seo, drawn, focus } = await evaluate(`(() => { const box = document.querySelector('#planpicker'), seal = box.querySelector('#promise');
+      return { seo: box.querySelector('[data-pick-set="care"] [aria-pressed=true]').dataset.i !== '-1', drawn: seal.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && seal.offsetHeight > 40,
+        focus: [seal, ...seal.querySelectorAll('*')].some((el) => { el.focus(); return document.activeElement === el; }) }; })()`);
+    if (seo ? drawn && read : !drawn && !read && !focus) return [];
+    return ['The money-back promise must show with an XpertRank plan and be gone without one: ' + order + ', ' + (drawn ? 'drawn' : 'not drawn') + ', ' + (read ? 'read out' : 'not read out')];
+  };
+  const sealAfterClicks = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt} })()`);
+    const problems = [];
+    let orders = 0;
+    for (const [id, biggest] of [['landing', 0], ['starter', 0], ['business', 1], ['growth', 3]]) {
+      await press(site(id));
+      for (let i = -1; i <= biggest; i++) { await press(plan(i)); orders++; problems.push(...await sealProblems(id + ' with plan ' + i)); }
+    }
+    return [...(orders === 12 ? [] : ['All 12 orders must be looked at, not ' + orders]), ...problems.slice(0, 3)];
+  };
+  for (const [w, h] of [[360, 740], [1280, 800]]) { await sized(w, h); await check('/packages/?fluid=seal', w, sealAfterClicks()); }
+  await check('/packages/?fluid=seal-bad', 1280, sealAfterClicks(breakWith('.pkmb[hidden]{display:flex!important}')), { expected: 'be gone without one' });
+  await check('/packages/?fluid=seal-bad-eye-only', 1280, sealAfterClicks(breakWith('.pkmb[hidden]{display:flex!important;opacity:0}')), { expected: 'be gone without one' });
+  for (const [address, order] of [['', 'no choice'], ['&plan=build:landing', 'the landing page'], ['&plan=build:landing,care:0', 'the landing page with Basic'], ['&plan=build:0', 'Starter'], ['&plan=build:0,care:none', 'Starter, none'],
+    ['&plan=build:1,care:none', 'Business, none'], ['&plan=build:2', 'Growth'], ['&plan=build:2,care:none,bill:year', 'Growth, none, yearly']]) await check('/packages/?fluid=seal-open' + address + '#plan', 1280, () => sealProblems('opened with ' + order));
+
+  // The 3D shield in the promise still appears when its file arrived while the promise was hidden (a plan, then "No SEO plan", then a plan again). The bad
+  // example keeps its box without a size, so the shield stays empty.
+  const shieldAfterHiding = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt}
+      window.__pm3dThree = new Promise((done) => { window.fileArrives = () => { const s = document.createElement('script'); s.src = '/vendor/three-r128.min.js'; s.onload = () => done(window.THREE); document.head.append(s); }; }); })()`);
+    const toSeal = "document.querySelector('#promise').scrollIntoView({ block: 'end', behavior: 'instant' })";
+    await press(site('landing')); await press(plan(0)); await evaluate(toSeal); await settled(400);
+    await press(plan(-1)); await settled(100); await evaluate('fileArrives()');
+    await until("document.querySelector('#promise canvas')", 'the 3D shield');
+    await press(plan(0)); await evaluate(toSeal);
+    return await until("(() => { const c = document.querySelector('#promise canvas'); return c.width >= 100 && c.height >= 100; })()", 'its size').then(() => [], () => ['The 3D shield must appear when the money-back promise shows again']);
+  };
+  if (await evaluate("!!document.createElement('canvas').getContext('webgl')")) {
+    await check('/packages/?fluid=shield', 1280, shieldAfterHiding());
+    await check('/packages/?fluid=shield-bad', 1280, shieldAfterHiding("Object.defineProperty(document.querySelector('#promise .pm3d'), 'clientWidth', { get: () => 0 });"), { expected: '3D shield must appear' });
+  } else console.log('NOTE: no WebGL in this browser, so the 3D shield was not looked at.');
+
+  // The pill "Backed by our money-back promise" beside the plans always leads to the promise: in the summary, or with "No SEO plan" to the same promise and
+  // its terms under the XpertRank cards. The order and the address stay as they were. The bad example leaves those cards closed.
+  const pillLeads = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt} })()`);
+    const problems = [];
+    const inView = (selector) => `(() => { const el = document.querySelector('${selector}'), r = el.getBoundingClientRect(), head = document.querySelector('header').offsetHeight;
+      return el.checkVisibility() && el.classList.contains('glow') && r.top >= head && r.bottom <= innerHeight; })()`;
+    for (const id of ['landing', 'growth']) for (const [i, target] of [[-1, '#money-back'], [0, '#promise'], [-1, '#money-back']]) {
+      await press(site(id)); await press(plan(i));
+      const before = await evaluate(`location.href + ' ' + ${orderNow}`);
+      await press('#planpicker .pkmbchip');
+      await until(inView(target), 'x').catch(() => problems.push('The money-back pill must lead to the promise on the screen: ' + id + ' with plan ' + i + ', ' + target));
+      const after = await evaluate(`location.href + ' ' + ${orderNow}`);
+      if (after !== before) problems.push('The money-back pill must not change the order: ' + before + ' became ' + after);
+    }
+    return problems.slice(0, 2);
+  };
+  for (const [w, h] of [[360, 740], [1280, 800]]) { await sized(w, h); await check('/packages/?fluid=pill#plan', w, pillLeads()); }
+  await check('/packages/?fluid=pill-bad#plan', 1280, pillLeads("document.querySelector('[data-pk]').showKind = () => {};"), { expected: 'must lead to the promise on the screen' });
 
   // Keyboard on phones: the slim order bar never covers the control that has the focus (GPT review round 1, 2026-12-25). Tab through every control
   // of the page at two phone sizes. The bad example takes the free room at the bottom away.

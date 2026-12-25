@@ -100,6 +100,9 @@
         : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
       tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
     }
+    // The money-back promise is about XpertRank, so the summary shows it only with an XpertRank plan (decided 2026-12-25). This is the only place that decides it.
+    var seal = document.getElementById('promise');
+    if (seal) { seal.hidden = !c; if (!c) seal.classList.remove('glow'); }
     sum('list').innerHTML = rows.map(function (r) { return '<li>' + r + '</li>'; }).join('');
     var msg = 'Hello SEOXpert, I would like this plan: ' + b.dataset.name + ' website (' + bp + ')' + (c ? ' with ' + c.dataset.name + ' (' + cp + ' ' + per + (yr ? ', paid yearly' : '') + ').' : ', no SEO plan.');
     // Pay and start (only when online payments are switched on, site.payments in src/config.ts; Suhen 2026-11-16).
@@ -239,10 +242,18 @@
       pkc.scrollIntoView({ behavior: reduce, block: 'start' });
     });
   });
+  function showTerms() {
+    var pm = document.getElementById('money-back'); if (!pm) return false;
+    pm.scrollIntoView({ behavior: reduce, block: 'center' });
+    pm.classList.remove('glow'); void pm.offsetWidth; pm.classList.add('glow');
+    return true;
+  }
   all('a[href="#promise"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var pm = document.getElementById('promise'); if (!pm) return;
       e.preventDefault();
+      // With "No SEO plan" the summary has no promise to show: open the XpertRank cards at the same promise and its terms. The order stays as it is.
+      if (pm.hidden) { pkc.showKind('care'); showTerms(); return; }
       var r = pm.getBoundingClientRect(), head = (document.querySelector('header') || { offsetHeight: 70 }).offsetHeight;
       if (r.top < head + 8 || r.bottom > innerHeight - 8) {
         var sum = pm.closest('.pksum'), sticky = sum && getComputedStyle(sum).position === 'sticky';
@@ -255,11 +266,9 @@
   // The "Money-back promise included" chip on every XpertRank card goes to the promise under the cards (Suhen 2026-11-15)
   all('a[href="#money-back"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      var pm = document.getElementById('money-back'); if (!pm) return;
+      if (!showTerms()) return;
       e.preventDefault();
-      pm.scrollIntoView({ behavior: reduce, block: 'center' });
       if (history.replaceState) history.replaceState(null, '', '#money-back');
-      pm.classList.remove('glow'); void pm.offsetWidth; pm.classList.add('glow');
     });
   });
 })();
