@@ -507,6 +507,8 @@ try {
     document.querySelector('a[data-pick="build:landing"]').click(); must('the landing page card', 'No SEO plan');
     ${breakIt}
     site('business'); must('Business after the landing page', 'XpertRank Plus');
+    site('starter'); must('Starter after Business', 'XpertRank Basic');
+    site('growth'); must('Growth after Starter', 'XpertRank Plus');
     site('landing'); must('the landing page again', 'No SEO plan');
     site('starter'); must('Starter after the landing page', 'XpertRank Basic');
     site('landing'); plan(0); must('the landing page with its own click', 'XpertRank Basic');
@@ -743,6 +745,8 @@ try {
     [['[data-pick-set="build"] [data-id="landing"]'], 'plan=build:landing&', ['XpertForge Landing page | ', ' | No SEO plan | ', '0 | month']],
     [['[data-pick-set="build"] [data-id="landing"]', '[data-pick-set="care"] [data-i="0"]'], 'plan=build:landing,care:0&', ['XpertForge Landing page | ', ' | XpertRank Basic', ' | month']],
     [['[data-pick-set="build"] [data-id="growth"]', '[data-pick-set="care"] [data-i="2"]', '[data-pk-bill] [data-b="year"]'], 'plan=build:2,care:2,bill:year&', ['XpertForge Growth | ', ' | XpertRank Pro', ' | year']],
+    [['[data-pick-set="build"] [data-id="starter"]'], 'plan=build:0&', ['XpertForge Starter | ', ' | XpertRank Basic', ' | month']],
+    [['[data-pick-set="build"] [data-id="starter"]', '[data-pick-set="build"] [data-id="growth"]'], 'plan=build:2&', ['XpertForge Growth | ', ' | XpertRank Plus', ' | month']],
     [['[data-pick-set="build"] [data-id="starter"]', '[data-pick-set="care"] [data-i="-1"]'], 'plan=build:0,care:none&', ['XpertForge Starter | ', ' | No SEO plan | ', '0 | month']],
   ];
   await sized(1280, 800);
@@ -812,16 +816,16 @@ try {
   };
   const walkFrom = (cur) => [
     [inCur(cur), null, 'business | XpertRank Plus | month'], [card, 'build:landing', 'landing | No SEO plan | month'], [planLink, 'build:landing', 'landing | No SEO plan | month'],
-    [site('business'), 'build:1,care:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1,care:1', 'business | XpertRank Plus | month'],
+    [site('business'), 'build:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1', 'business | XpertRank Plus | month'],
   ];
   const otherCur = (cur) => (cur === 'RM' ? 'USD' : 'RM');
   const walks = (cur) => [
     // the order GPT found, then a third address (yearly), Back twice, Forward twice, a reload, and a change of currency before Back
-    [...walkFrom(cur), ['a[href="#prices"]', 'build:1,care:1', 'business | XpertRank Plus | month'],
-      [site('growth'), 'build:2,care:1', 'growth | XpertRank Plus | month'], [plan(2), 'build:2,care:2', 'growth | XpertRank Pro | month'], [billed('year'), 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
-      [-1, 'build:1,care:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
-      ['reload', 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'], [-2, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1,care:1', 'business | XpertRank Plus | month'],
-      [inCur(otherCur(cur)), 'build:1,care:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year']],
+    [...walkFrom(cur), ['a[href="#prices"]', 'build:1', 'business | XpertRank Plus | month'],
+      [site('growth'), 'build:2', 'growth | XpertRank Plus | month'], [plan(2), 'build:2,care:2', 'growth | XpertRank Pro | month'], [billed('year'), 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
+      [-1, 'build:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
+      ['reload', 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'], [-2, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1', 'business | XpertRank Plus | month'],
+      [inCur(otherCur(cur)), 'build:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year']],
     // back to an address without a choice: the normal start
     [[inCur(cur), null, 'business | XpertRank Plus | month'], [planLink, null, 'business | XpertRank Plus | month'], [site('landing'), 'build:landing', 'landing | No SEO plan | month'], [billed('year'), 'build:landing,bill:year', 'landing | No SEO plan | year'],
       [-1, null, 'business | XpertRank Plus | month'], [1, 'build:landing,bill:year', 'landing | No SEO plan | year']],
@@ -830,6 +834,44 @@ try {
   const deafToBack = await beforeScripts("addEventListener('popstate', (e) => e.stopImmediatePropagation());");
   await check('/packages/?fluid=back-forward-bad', 1280, orderWalk(walkFrom('RM')), { expected: 'Back and Forward must show the order of that address' });
   await deafToBack();
+
+  // Leaving the page and coming back does not turn the website's usual SEO plan into the visitor's own choice, and it does not forget a real choice
+  // (GPT review round 2, 2026-12-25). Each case leaves through "Get a quote" and comes back twice: with the browser's Back, and by loading the address
+  // again. The bad example writes the usual plan into the address, as a plan the visitor chose.
+  const leaveAndReturn = (steps, address, after, { spoil } = {}) => async () => {
+    const problems = new Set();
+    await until("document.querySelector('#planpicker [data-sum=bn]').textContent", 'the order step');
+    for (const how of ['Back', 'Back, then a reload']) {
+      if (how === 'Back') for (const step of steps) await press(step);
+      const left = await evaluate("new URLSearchParams(location.search).get('plan')");
+      if (!spoil && left !== address) problems.add('Only a plan the visitor chose may stand in the address: ?plan=' + left + ', not ' + address);
+      if (spoil) await evaluate("history.replaceState(null, '', location.pathname + '?plan=" + spoil + "')");
+      const before = await evaluate(orderNow);
+      await press('.pkquote a[href="/contact/"]');
+      await until("location.pathname === '/contact/' && document.readyState === 'complete'", 'the contact page');
+      await jump(-1);
+      await until("location.pathname === '/packages/' && document.readyState === 'complete' && document.querySelector('#planpicker [data-sum=bn]').textContent", 'the order step after Back');
+      if (how !== 'Back') { await evaluate('window.beforeReload = true'); await send('Page.reload'); await until("!window.beforeReload && document.readyState === 'complete'", 'the reload'); }
+      await settled(60);
+      const back = await evaluate(orderNow);
+      if (back !== before) problems.add('Coming back must show the same order: ' + before + ' became ' + back);
+      for (const [selector, shows] of after) {
+        await press(selector);
+        const now = await evaluate(orderNow);
+        if (!now.startsWith(shows + ' | ') || !now.endsWith('| agree')) problems.add('An automatic SEO plan must stay automatic, and a chosen one must stay chosen (' + how + '): ' + now + ', not ' + shows);
+      }
+      if (how === 'Back') for (const step of steps) await press(step);
+    }
+    return [...problems];
+  };
+  for (const cur of ['USD', 'RM']) {
+    // GPT's sequence: Starter, no click on a plan
+    await check('/packages/?fluid=usual-plan-' + cur + '#plan', 1280, leaveAndReturn([inCur(cur), site('starter')], 'build:0', [[site('landing'), 'landing | No SEO plan | month'], [site('growth'), 'growth | XpertRank Plus | month']]));
+    // the opposite: a real click on Basic, then the landing page
+    await check('/packages/?fluid=own-plan-' + cur + '#plan', 1280, leaveAndReturn([inCur(cur), site('starter'), plan(0)], 'build:0,care:0', [[site('landing'), 'landing | XpertRank Basic | month'], [site('growth'), 'growth | XpertRank Basic | month']]));
+    await check('/packages/?fluid=own-none-' + cur + '#plan', 1280, leaveAndReturn([inCur(cur), site('starter'), plan(-1)], 'build:0,care:none', [[site('growth'), 'growth | No SEO plan | month'], [site('landing'), 'landing | No SEO plan | month']]));
+  }
+  await check('/packages/?fluid=usual-plan-bad#plan', 1280, leaveAndReturn([site('starter')], 'build:0', [[site('landing'), 'landing | No SEO plan | month']], { spoil: 'build:0,care:0' }), { expected: 'An automatic SEO plan must stay automatic' });
 
   // Keyboard on phones: the slim order bar never covers the control that has the focus (GPT review round 1, 2026-12-25). Tab through every control
   // of the page at two phone sizes. The bad example takes the free room at the bottom away.

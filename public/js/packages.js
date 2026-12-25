@@ -35,9 +35,10 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
-  // The landing page starts with "No SEO plan", the three websites with their usual plan (decided 2026-12-25).
-  // Once the visitor picks a plan (or "No SEO plan") with their own click, switching websites no longer changes it, except for the size rule.
-  var ownCare = false, usualCare = sel.care;
+  // Is the SEO plan the visitor's own choice? This is the only place that remembers it: true after a click on a plan (or on "No SEO plan"), or when
+  // the address names one. While it is false the plan is the website's usual one, worked out from the website alone (usualCare), and planState()
+  // leaves it out of the address. While it is true, switching websites no longer changes the plan, except for the size rule.
+  var ownCare = false;
   var quotedLaunch, renderedLaunch;
   function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
   function refreshPickerPrices() {
@@ -67,13 +68,9 @@
   function sum(k) { return box.querySelector('[data-sum="' + k + '"]'); }
   function chosen(set) { return box.querySelector('[data-pick-set="' + set + '"] button[data-i="' + sel[set] + '"]'); }
   function isLanding() { return chosen('build').dataset.id === 'landing'; }
-  function chooseBuild(index) {
-    var before = isLanding();
-    sel.build = index;
-    if (ownCare || before === isLanding()) return;
-    if (before) sel.care = usualCare;
-    else { usualCare = sel.care; sel.care = -1; }
-  }
+  // The landing page starts with "No SEO plan", Starter with Basic, Business and Growth with Plus (decided 2026-12-25).
+  function usualCare() { return isLanding() ? -1 : Math.min(1, capFor(sel.build)); }
+  function chooseBuild(index) { sel.build = index; if (!ownCare) sel.care = usualCare(); }
   function chooseCare(index) { ownCare = true; sel.care = index; }
   function plain(h) { return h.replace(/<[^>]+>/g, ''); }
   function draw() {
@@ -136,11 +133,11 @@
   }
   // The visitor's choice is kept in the page address (the ?plan= form), so coming Back, or opening the page again, shows the same
   // order: /packages/?plan=build:landing,care:none,bill:year#plan. Parts: build:landing or build:0 to 2, care:none or care:0 to 3,
-  // bill:year. Nothing is saved in the browser's storage. A landing page that still has its automatic "No SEO plan" carries no care part,
-  // so it comes back exactly as it starts.
+  // bill:year. Nothing is saved in the browser's storage. Only a plan the visitor chose is written (ownCare); without a care part the plan
+  // is still the website's usual one, and it is worked out again.
   function planState() {
     var parts = ['build:' + (isLanding() ? 'landing' : sel.build)];
-    if (ownCare || !isLanding()) parts.push('care:' + (sel.care < 0 ? 'none' : sel.care));
+    if (ownCare) parts.push('care:' + (sel.care < 0 ? 'none' : sel.care));
     if (bill === 'year') parts.push('bill:year');
     return parts.join(',');
   }
@@ -197,7 +194,7 @@
     // A link to a part of this page (#plan) also sends popstate. The choice in the address is the same then, so nothing is touched.
     if (event && !changed) { if (event.persisted) setCur(cur, false); return; }
     shownPlan = plan;
-    if (box) { ownCare = false; usualCare = 1; sel = { build: 1, care: 1 }; bill = 'month'; }
+    if (box) { ownCare = false; chooseBuild(1); bill = 'month'; }
     var asked = /^(?:build:(landing|[0-2]))?(?:(?:^|,)care:(none|[0-3]))?(?:(?:^|,)bill:(month|year))?$/.exec(plan);
     if (asked) {
       if (box && asked[1]) chooseBuild(buildIndex(asked[1]));
