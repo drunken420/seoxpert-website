@@ -263,7 +263,15 @@
 })();
 /* Google Analytics: every link and button press is sent as a "button_click" event with its words (button), where it sits
    on the page (place), where it goes (link) and the page it was pressed on (page). Give an element data-track="name" to
-   name it yourself. Nothing is sent when analytics is not set up. */
+   name it yourself. Nothing is sent when analytics is not set up.
+   Leads (2026-12-24): a tap on a link to OUR WhatsApp number also sends "whatsapp_click" and a tap on a link to OUR phone
+   number also sends "call_click", once per tap. Our dashboard counts these two names as leads. Our numbers are read from
+   the page (<body data-wa data-tel>, from src/config.ts), and these two events carry only the place.
+   Nothing a visitor typed may leave with an event (2026-12-24, when the events first really reached Google):
+   - "link" never has the part after "?". Phone, WhatsApp and email links send only their kind (tel:, https://wa.me/, mailto:).
+   - Words that hold an email address or a phone number are not sent; the tag name goes instead.
+   - Chat answers and question chips are written by the AI or come from what the visitor asked, so their words are replaced
+     by a fixed name, and a chat answer's address is sent only when our own menus link to that same page. */
 (function () {
   function place(el) {
     var s = el.closest('header,footer,nav,.chatpanel,section[id],section[class],aside,form'); if (!s) return 'page';
@@ -271,12 +279,51 @@
     if (s.tagName === 'NAV' && s.closest('.mmenu')) return 'phone_menu'; if (s.tagName === 'NAV') return s.getAttribute('aria-label') || 'nav';
     return s.id || (s.className.split(' ').filter(function (c) { return c && c !== 'band' && c !== 'solid' && c !== 'tint' && c !== 'rv'; })[0]) || 'section';
   }
-  document.addEventListener('click', function (e) {
+  var WA = /^wa\.me\.?$/;
+  // Compare the actual number, ignoring only telephone formatting and a ready message.
+  // Other wa.me paths (e.g. /message/...) and extra dial characters are different destinations.
+  function lead(a) {
+    var own = document.body.dataset; if (!a) return '';
+    if (a.protocol === 'tel:') return own.tel && a.pathname.replace(/[\s().-]/g, '') === own.tel ? 'call_click' : '';
+    return /^https?:$/.test(a.protocol) && WA.test(a.hostname) && !a.port && own.wa &&
+      a.pathname.replace(/\/$/, '') === '/' + own.wa ? 'whatsapp_click' : '';
+  }
+  function menus(path) { return [].some.call(document.querySelectorAll('header a[href],footer a[href]'), function (x) { return x.getAttribute('href') === path; }); }
+  // Where a press goes, without anything a visitor could have typed. ai: the link sits in a chat answer.
+  function address(el, ai) {
+    var h = el.getAttribute('href') || '', p = el.protocol; if (!h) return '';
+    if (p && p !== location.protocol && !/^https?:$/.test(p)) return p; // tel:, mailto: and the like: never the number or address
+    if (WA.test(el.hostname)) return 'https://wa.me/';
+    h = h.split('?')[0]; var i = h.indexOf('#');
+    if (i > -1 && (ai || !/^#[\w-]*$/.test(h.slice(i)))) h = h.slice(0, i); // "#section" stays, "#code=..." does not
+    return /@/.test(h) || (ai && !menus(h)) ? '' : h.slice(0, 200);
+  }
+  // The page's own address as we built it, never the address bar: a mistyped address (our 404 page) can hold anything.
+  function here() { var c = document.querySelector('link[rel="canonical"]'); return c ? new URL(c.href).pathname : ''; }
+  // One press. "click" is the normal one. "auxclick" is any other mouse button: the middle one on a link opens it in a new
+  // tab, so it counts exactly like a normal press (2026-12-25); a right click only opens the browser's menu and counts nothing.
+  function press(e) {
     var el = e.target.closest && e.target.closest('a,button,summary,[data-track]'); if (!el || !window.gtag) return;
-    var head = el.querySelector('h3,b,strong'), words = (el.getAttribute('data-track') || el.getAttribute('aria-label') || (head ? head.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-    var href = el.getAttribute('href') || '';
-    gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: href.slice(0, 200), page: location.pathname });
-  }, true);
+    var a = e.target.closest('a[href]'), kind = lead(a);
+    // our own chat controls (Topics, Talk to a person, Back, All questions) carry the class "tp" and keep their words
+    var chat = el.classList.contains('tp') ? null : el.closest('.cp-log,.cp-chips'), log = !!chat && chat.classList.contains('cp-log');
+    if (e.type === 'click' || (e.button === 1 && a)) {
+      var head = el.querySelector('h3,b,strong'), words = (el.getAttribute('data-track') || el.getAttribute('aria-label') || (head ? head.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (chat) words = log ? 'chat link' : 'chat question';
+      else if (/@|\d(?:[\s().+\u2010-\u2015-]*\d){6}/.test(words) ||
+        (words.includes('?') && (WA.test(el.hostname) || /^(tel|mailto):$/.test(el.protocol)))) words = '';
+      gtag('event', 'button_click', { button: words || el.tagName.toLowerCase(), place: place(el), link: address(el, log), page: here() });
+      if (kind) gtag('event', kind, { place: place(a) });
+    }
+    // Google's separate outbound-click listener reads the full href when the press bubbles back to document, for a
+    // normal press and for the other mouse buttons alike. Keep private destinations out of it, whichever button it was.
+    // The browser still follows the original link, including its message.
+    if (a && ((WA.test(a.hostname) && (!kind || a.search || a.hash)) || (/^(tel|mailto):$/.test(a.protocol) && (a.search || log)))) {
+      a.addEventListener(e.type, function (event) { event.stopPropagation(); }, { once: true });
+    }
+  }
+  document.addEventListener('click', press, true);
+  document.addEventListener('auxclick', press, true);
 })();
 
 // Anchor links (Suhen 2026-11-15): some pages grow while you scroll (demos start, pictures load), which pushed a #section
