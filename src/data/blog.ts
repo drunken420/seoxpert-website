@@ -1633,8 +1633,8 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     slug: 'website-design-price-malaysia', pic: 'guide-website-design-price-malaysia-2', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
-    description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
-    card: `A new business website in Malaysia costs from ${px(starter)}, paid once. The price depends mostly on how many pages you need.`,
+    description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See the published prices of ${market.companies} companies and what changes the cost.`,
+    card: `At SEOXpert a new multi-page website costs from ${px(starter)}, paid once. See what other companies in Malaysia publish, and what changes the price.`,
     short: `${marketLine} At SEOXpert a multi-page business website costs ${fmt(starter)} to ${fmt(growth)}, paid once. The price of web design depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. We work remotely, so our price is the same in Kuala Lumpur, Selangor and the rest of Malaysia. When you compare quotes, compare what is included, not only the price.`,
     sections: [
       { id: 'what-changes-the-price', h: 'What changes the price of a website?', html: `<p>Website design prices in Malaysia vary widely from one company to the next, which makes quotes hard to compare. Most of the cost is the amount of work, and five things decide how much work there is.</p>
@@ -1658,9 +1658,9 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>Business email.</b> Email addresses on your own domain are often a separate service.</li>
 <li><b>Changes after launch.</b> What it costs to update a price, a photo or a page later.</li>
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
-<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerOn() ? ` (and for the first ${hostMonths} months after launch with the launch offer)` : ''}. Changes, new blog posts and active checks are part of that plan.</p>` },
+<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerOn() ? ` (and for the first ${hostMonths} months after launch with the launch offer)` : ''}. Changes, new blog posts and active checks are part of that plan. Without a paid plan, we hand your website over when any free hosting ends, and help you move it to hosting you choose and pay for. Our build price does not include the domain name: you pay for it, and it is registered in your name.</p>` },
       { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting included.</p>
-<p>See what each plan includes on our <a href="/seo-packages-malaysia/">SEO packages</a> page, or read what <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance costs in Malaysia</a>.</p>` },
+<p>See what each plan includes on our <a href="/seo-packages-malaysia/#compare">SEO packages</a> page, or read what <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance costs in Malaysia</a>.</p>` },
       { id: 'cheap-or-good-value', h: 'A cheap website or a good value one?', html: `<p>A very low price usually means something has been left out. It might be the writing, the search planning, the phone testing, or any help after launch. None of that shows on day one, but all of it shows over the following months, when the website brings few enquiries.</p>
 <p>A good value website is one that pays for itself: people can find it, understand it quickly and get in touch easily. When you compare two quotes, line them up against the same list of what is included, and ask about anything missing.</p>` },
       { id: 'which-package', h: 'Which website design package fits your business?', html: `<ul><li><b>${starter.name}</b> suits a first website: who you are, what you do and how to reach you, in up to 5 pages.</li>
@@ -1670,12 +1670,12 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     ],
     faqs: [
       { q: 'How much does a website cost in Malaysia?', a: `${marketLine} With SEOXpert a multi-page website costs ${fmt(starter)} to ${fmt(growth)}, paid once, depending mostly on how many pages you need.` },
-      { q: 'Is the price paid once or every month?', a: 'Our website builds are paid once. XpertRank, our monthly SEO service, is separate and optional: <a href="/seo-packages-malaysia/">compare the SEO packages</a>.' },
+      { q: 'Is the price paid once or every month?', a: 'Our website builds are paid once. XpertRank, our monthly SEO service, is separate and optional: <a href="/seo-packages-malaysia/#compare">compare the SEO packages</a>.' },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Are the prices in ringgit?', a: 'Yes. Prices are shown in RM first. The packages page also has a switch to US dollars.' },
-      { q: 'How much does a website cost per year in Malaysia?', a: 'With us there is no yearly fee for the website itself, but your domain name renews every year and hosting can cost extra: see <a href="#costs-to-ask-about">the costs to ask about</a>.' },
-      { q: 'How long does a website take?', a: `Usually ${starter.time} for ${starter.name} and ${growth.time} for ${growth.name}, from the day we have your details: see <a href="/blog/website-design-packages-malaysia/#whats-included">how long each package takes</a>.` },
+      { q: 'How much does a website cost per year in Malaysia?', a: 'With us there is no yearly fee for the website itself. You pay for your domain name, which renews every year, and, without a paid XpertRank plan, for your own hosting once any free hosting included with your website ends. See <a href="#costs-to-ask-about">the costs to ask about</a>.' },
+      { q: 'How long does a website take?', a: `${buyer.times}, from the day we have your details. See <a href="/website-design/#how">how a website project runs</a>.` },
     ],
     cta: { pill: 'XpertForge', title: `Get a website from ${px(starter)}`, href: '/packages/', label: 'See packages' },
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
