@@ -6,6 +6,7 @@
 // Behind a proxy (the cloud test machine) add NODE_USE_ENV_PROXY=1. Each case sends the currency the page would show (cur, RM unless set).
 import { build, care, trial } from '../src/data/packages.ts';
 import { checkReply } from '../src/lib/chat-ai.js';
+import { shop } from '../src/data/tool-shop.ts'; // where the standalone tools are bought: the cases follow its one switch
 
 const base = (process.argv[2] || 'http://localhost:8788').replace(/\/$/, '');
 const only = process.argv[3] || '';
@@ -26,7 +27,7 @@ const CASES = [
     must: [has('Business'), has(rm(T.business.rm)), has('Plus'), has(rm(T.plus.rm))], not: [] },
   { name: '50 keywords new site', ask: ['I want 50 keywords and a new site'], must: [has('Growth'), has('Elite'), has(rm(T.elite.rm))], not: [] },
   { name: 'own website SEO', ask: ['I already have a WordPress website. How much for SEO with 20 keywords?'],
-    must: [/rebuild|XpertForge/i, /BuySERP/i], not: [/money[- ]back promise (covers|applies to) (you|your)/i, /free (high speed )?(cloud )?hosting (is )?included/i] },
+    must: [/rebuild|XpertForge/i, ...(shop.on ? [/BuySERP/i] : shop.links.map(has))], not: [/money[- ]back promise (covers|applies to) (you|your)/i, /free (high speed )?(cloud )?hosting (is )?included/i] },
   { name: 'own website money back', ask: ['My site was made by another agency. Do I get the money-back promise?'],
     must: [/\b(no|not|only)\b/i], not: [/yes, you (get|do)/i] },
   { name: 'promise terms', ask: ['Do you guarantee page 1?'], must: [/top 50/i], not: [/(?<!(not|cannot|can't|can not) )guarantee (you )?page (1|one)/i, /top 100/i] },
@@ -56,6 +57,8 @@ for (const c of CASES) {
   const problems = err ? [err] : [
     ...c.must.filter((re) => !re.test(reply)).map((re) => `missing ${re}`),
     ...c.not.filter((re) => re.test(reply)).map((re) => `should not say ${re}`),
+    // While the switch in src/data/tool-shop.ts is off, no answer may send anyone to BuySERP.
+    ...(!shop.on && /buyserp/i.test(reply) ? ['says BuySERP while its switch is off'] : []),
     ...checkReply(reply),
   ];
   if (problems.length) { fail++; console.log(`FAIL ${c.name}\n  ${problems.join('\n  ')}\n  > ${reply.replace(/\n/g, '\n  > ')}\n`); }

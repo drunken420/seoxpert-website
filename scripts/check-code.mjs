@@ -803,6 +803,218 @@ test('built landing card, MYR Offer and checkout agree across the February switc
   }
 });
 
+// 2026-12-24: our dashboard counts the Google Analytics events "whatsapp_click" and "call_click" as leads, and the website
+// sent neither. This runs the real ui.js in Chrome on a small page with the same kinds of links as the site (header, page,
+// footer and the chat helper's own answers) and checks what one tap hands to Google Analytics: one lead event for a link
+// to our own number, none for anything else, and never something a visitor typed. scripts/check-analytics.mjs then checks
+// the built pages and the requests that really leave.
+async function exerciseLeadTaps({ analytics, secrets }) {
+  const find = (s) => document.querySelector(s);
+  const equal = (actual, expected, label) => {
+    if (actual !== expected) throw new Error(label + ': expected ' + (expected || 'nothing') + ', got ' + (actual || 'nothing'));
+  };
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  // Everything the page handed to Google Analytics, in order: the same list the real gtag() in Base.astro fills.
+  const events = () => [...(window.dataLayer || [])].filter((a) => a[0] === 'event').map((a) => ({ name: a[1], params: a[2] }));
+  let seen = 0;
+  const fresh = (expected, label) => {
+    const sent = events().slice(seen);
+    seen += sent.length;
+    equal(sent.map((e) => e.name).join(','), analytics ? expected : '', label);
+    return sent;
+  };
+  // One tap. want.lead: the lead event this tap must add, exactly once and carrying only its place. want.button, want.link
+  // and want.place: what button_click must carry. Without want.lead the tap may send button_click and nothing more.
+  const tap = (target, want, label) => {
+    const el = typeof target === 'string' ? find(target) : target;
+    if (!el) throw new Error(label + ': not on the test page');
+    el.click();
+    const sent = fresh(want.none ? '' : 'button_click' + (want.lead ? ',' + want.lead : ''), label);
+    if (!analytics || want.none) return;
+    const click = sent[0].params;
+    for (const key of ['button', 'link', 'place']) if (key in want) equal(click[key], want[key], label + ', ' + key);
+    if (want.lead) equal(JSON.stringify(sent[1].params), JSON.stringify({ place: click.place }), label + ': the lead event carries only its place');
+  };
+
+  // Links to our own number: one lead event each.
+  tap('#t-head', { lead: 'whatsapp_click', place: 'header', button: 'WhatsApp us', link: 'https://wa.me/' }, 'header WhatsApp button');
+  tap('#t-hero b', { lead: 'whatsapp_click', place: 'section' }, 'a tap on the words inside a WhatsApp button');
+  tap('#t-page-call', { lead: 'call_click', place: 'reach', button: 'Call SEOXpert', link: 'tel:' }, 'contact page phone link');
+  tap('#t-page-wa', { lead: 'whatsapp_click', place: 'reach' }, 'contact page WhatsApp button');
+  tap('#t-ready span', { lead: 'whatsapp_click', place: 'plan', button: 'Talk to us', link: 'https://wa.me/' }, 'our WhatsApp link with a ready message');
+  tap('#t-named i', { lead: 'whatsapp_click', place: 'plan' }, 'a named part inside a WhatsApp link');
+  tap('#t-caps', { lead: 'call_click', place: 'plan' }, 'phone link typed in capitals');
+  tap('#t-foot-wa', { lead: 'whatsapp_click', place: 'footer' }, 'footer WhatsApp button');
+  tap('#t-foot-call', { lead: 'call_click', place: 'footer' }, 'footer phone link');
+  tap('#t-foot-call', { lead: 'call_click', place: 'footer' }, 'a second tap on the same phone link');
+
+  // The other mouse buttons (2026-12-25). A middle click opens the link in a new tab: the same events as a normal press,
+  // once. A right click only opens the browser's menu: nothing. A private address never reaches Google's own listener,
+  // which sits on the document and reads the full address there, whichever button it was.
+  const reached = [];
+  document.addEventListener('auxclick', (e) => reached.push(e.target.closest('a,button').id + ':' + e.button));
+  const other = (target, button, want, label) => {
+    find(target).dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button }));
+    const sent = fresh(want.lead ? 'button_click,' + want.lead : want.click ? 'button_click' : '', label);
+    if (analytics && want.lead) equal(JSON.stringify(sent[1].params), JSON.stringify({ place: sent[0].params.place }), label + ': the lead event carries only its place');
+    if (analytics && want.link !== undefined) equal(sent[0].params.link, want.link, label + ', link');
+  };
+  other('#t-head', 1, { lead: 'whatsapp_click', link: 'https://wa.me/' }, 'middle click on the header WhatsApp button');
+  other('#t-ready span', 1, { lead: 'whatsapp_click', link: 'https://wa.me/' }, 'middle click on our WhatsApp link with a ready message');
+  other('#t-foot-call', 1, { lead: 'call_click', link: 'tel:' }, 'middle click on the footer phone link');
+  other('#t-their-wa', 1, { click: true, link: 'https://wa.me/' }, "middle click on a reader's own WhatsApp link");
+  other('#t-menu', 1, { click: true, link: '/packages/' }, 'middle click on a menu link');
+  other('#t-button', 1, {}, 'middle click on a button, which opens nothing');
+  other('#t-head', 2, {}, 'right click on the header WhatsApp button');
+  other('#t-ready span', 2, {}, 'right click on our WhatsApp link with a ready message');
+  other('#t-their-wa', 2, {}, "right click on a reader's own WhatsApp link");
+  other('#t-foot-call', 2, {}, 'right click on the footer phone link');
+  if (analytics) equal(reached.join(','), 't-head:1,t-foot-call:1,t-menu:1,t-button:1,t-head:2,t-foot-call:2', 'presses that may reach Google\'s own listener');
+  tap('#t-ready span', { lead: 'whatsapp_click', place: 'plan' }, 'a normal tap after the other buttons still counts once');
+
+  // Another number (what the link maker builds for a reader) is not a lead, and neither the number nor the message leaves.
+  tap('#t-their-wa', { button: 'a', link: 'https://wa.me/' }, "a WhatsApp link to a reader's own number");
+  tap('#t-their-call', { button: 'a', link: 'tel:' }, 'a phone link to another number');
+  tap('#t-other-path', { link: 'https://wa.me/' }, 'a different WhatsApp path that happens to contain our digits');
+  tap('#t-other-scheme', {}, 'a different protocol on the same hostname');
+  tap('#t-other-dial', { link: 'tel:' }, 'a different dial string that happens to contain our digits');
+  tap('#t-query-label', { button: 'a', link: 'tel:', lead: 'call_click' }, 'a phone link with query text in its visible label');
+  // Normal links and buttons: button_click only, and never the part of an address after "?".
+  tap('#t-home', { button: 'SEOXpert home', link: '/', place: 'header' }, 'home link');
+  tap('#t-menu', { link: '/packages/' }, 'menu link');
+  tap('#t-phone-menu', { link: '/contact/', place: 'phone_menu' }, 'phone menu link');
+  tap('#t-help', { link: 'https://faq.whatsapp.com/5913398998672934' }, "a link to WhatsApp's help pages");
+  tap('#t-guide', { link: '/blog/whatsapp-link-malaysia/' }, 'a link to the WhatsApp guide');
+  tap('#t-other', { link: 'https://example.com' }, 'a link to another website');
+  tap('#t-button', { button: 'Open to test', link: '' }, 'a button');
+  tap('#t-foot-mail', { button: 'Email SEOXpert', link: 'mailto:' }, 'footer email link');
+  tap('#t-plan-mail', { button: 'Talk to us', link: 'mailto:' }, 'email link with a ready message');
+  tap('#t-query', { link: '/contact/' }, 'a link with a question mark');
+  tap('#t-section', { link: '#plans' }, 'a link to a section');
+  tap('#t-code-hash', { link: '/packages/' }, 'a link with a code after #');
+  tap('#t-typed', { button: 'a', link: '/contact/' }, 'a link that shows an email address');
+  tap('#t-code', { none: true }, 'a WhatsApp address shown as text');
+
+  // The chat helper. The AI (answered on this page) repeats what the visitor typed in its links and its next question.
+  tap('.chatfab', { button: 'Open chat' }, 'chat button');
+  await wait(50);
+  find('.cp-form input').value = secrets.email + ' please call ' + secrets.name;
+  tap('.cp-form button', { button: 'Send', link: '' }, 'chat Send button');
+  await wait(100);
+  const left = fresh('generate_lead', 'an email left in the chat');
+  if (analytics) equal(JSON.stringify(left[0].params), JSON.stringify({ place: 'chat' }), 'the chat lead carries only its place');
+  const answer = find('.cp-log .bub.ai.md');
+  if (!answer) throw new Error('the AI answer is not shown');
+  const links = answer.querySelectorAll('a');
+  tap(links[0], { button: 'chat link', link: '/contact/', place: 'chat' }, 'AI link with typed words and a question mark');
+  tap(links[1], { button: 'chat link', link: '/packages/' }, 'AI link to a page in our menus');
+  tap(links[2], { button: 'chat link', link: '' }, 'AI link to an address our menus do not have');
+  tap(links[3], { button: 'chat link', link: 'mailto:' }, "AI link to the visitor's own email");
+  tap(find('.cp-chips button:not(.tp)'), { button: 'chat question', link: '' }, 'a next question written by the AI');
+  await wait(600);
+  // That question got the instant answer, which builds our own WhatsApp and phone links from /chat.json.
+  const reach = find('.cp-log .bub.ai:last-child');
+  tap(reach.querySelector('a[href^="https://wa.me/"]'), { lead: 'whatsapp_click', place: 'chat', button: 'chat link', link: 'https://wa.me/' }, 'WhatsApp link in a chat answer');
+  tap(reach.querySelector('a[href^="tel:"]'), { lead: 'call_click', place: 'chat', button: 'chat link', link: 'tel:' }, 'phone link in a chat answer');
+  tap(reach.querySelector('a[href^="mailto:"]'), { link: 'mailto:' }, 'email link in a chat answer');
+  tap(reach.querySelector('a[href="/contact/"]'), { link: '/contact/' }, 'contact page link in a chat answer');
+  tap(find('.cp-chips button.tp:last-child'), { button: 'Talk to a person', link: '' }, 'our own chat control');
+  fresh('', 'nothing more was sent');
+
+  equal(window.sxErrors.join(' | '), '', 'script errors');
+  if (!analytics) {
+    // Analytics is not set up (as on /paid/): nothing may be made up to send with.
+    equal(typeof window.gtag, 'undefined', 'gtag without analytics');
+    equal(typeof window.dataLayer, 'undefined', 'dataLayer without analytics');
+    equal(window.sxSent.join(' | '), '', 'requests without analytics');
+    return;
+  }
+  equal(events().filter((e) => e.name === 'generate_lead').length, 1, 'chat leads counted');
+  const all = JSON.stringify(events());
+  for (const part of [...Object.values(secrets), 'text=', 'subject=', 'need=', 'name=', 'code=', '@']) {
+    if (all.includes(part)) throw new Error('"' + part + '" left the page inside an event');
+  }
+}
+
+const leadTapOptions = { skip: !chrome && !process.env.CI && 'Set CHROME_PATH to run the lead tap check' };
+
+test('one whatsapp_click or call_click per tap on our own number, and nothing typed leaves in an event', async (t) => {
+  const { site, whatsappLink, phoneLink, emailLink } = await import('../src/config.ts');
+  assert.match(whatsappLink, /^https:\/\/wa\.me\/\d+$/);
+  assert.match(phoneLink, /^tel:\+\d+$/);
+  const dir = mkdtempSync(join(tmpdir(), 'seoxpert-leads-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const ui = readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8');
+  // What a visitor might type. None of it may show up in an event.
+  const secrets = { name: 'Example Person', email: 'example.person@example.com', number: '60123456789', spoken: '345 6789', message: 'Hello' };
+  const theirs = `https://wa.me/${secrets.number}?text=Hello%20from%20Example%20Person`;
+  const chatData = {
+    whatsapp: whatsappLink, email: emailLink, phone: { display: site.phone.display, href: phoneLink }, topics: ['Prices'],
+    faqs: [{ q: 'How much does a website cost?', a: '<p>See the packages page.</p>', t: 'See the packages page.', ready: true, topic: 'Prices' }],
+  };
+  const aiAnswer = {
+    ok: true, lead: true, suggestions: ['Is ' + secrets.name + ' ready?'],
+    reply: `Thanks. See [${secrets.name}](/contact/?name=Example%20Person), [our packages](/packages/#xpertrank), [a guide](/blog/example-person/) or [write to you](mailto:${secrets.email}).`,
+  };
+  // The same shapes as the built pages (src/layouts/Base.astro, contact.astro and the plan picker), kept small.
+  const page = `<header class="site-head band"><div class="wrap"><a class="brand" id="t-home" href="/" aria-label="SEOXpert home">SEOXpert</a>
+<nav class="menu" aria-label="Main"><a id="t-menu" href="/packages/">Packages</a></nav>
+<a class="btn sm" id="t-head" href="${whatsappLink}">WhatsApp us</a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><i></i></button></div>
+<nav class="mmenu" id="mmenu" aria-label="Main, phone" hidden><a class="btn mm-cta" id="t-phone-menu" href="/contact/">Contact us</a></nav></header>
+<main id="main"><section class="band"><h1>Example</h1><a class="btn" id="t-hero" href="${whatsappLink}"><b>WhatsApp</b> us</a></section>
+<section class="band" id="reach"><div class="way"><h3>Phone and WhatsApp</h3><p><a class="cmail" id="t-page-call" href="${phoneLink}" data-track="Call SEOXpert">Call ${site.phone.display}</a></p>
+<a class="btn" id="t-page-wa" href="${whatsappLink}" data-track="WhatsApp SEOXpert">WhatsApp us</a></div></section>
+<section class="band" id="plan"><a id="t-ready" href="${whatsappLink}?text=Hello%20SEOXpert%2C%20I%20would%20like%20this%20plan"><span>Talk to us</span></a>
+<a id="t-named" href="${whatsappLink}"><i data-track="WhatsApp">WhatsApp</i></a><a id="t-caps" href="${phoneLink.toUpperCase()}" data-track="Call SEOXpert">Call</a>
+<a id="t-plan-mail" href="${emailLink}?subject=My%20SEOXpert%20plan&amp;body=Hello%20SEOXpert">Talk to us</a>
+<a id="t-query" href="/contact/?need=trial#form">Try the pass</a> <a id="t-section" href="#plans">See plans</a> <a id="t-code-hash" href="/packages/#code=EXAMPLE1">Use a code</a></section>
+<article><p><a id="t-help" href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp's click to chat guide</a>
+<a id="t-guide" href="/blog/whatsapp-link-malaysia/">How to create a WhatsApp link</a> <a id="t-other" href="https://example.com">Another website</a>
+<a id="t-their-wa" href="${theirs}">${theirs}</a> <a id="t-their-call" href="tel:+${secrets.number}">Call 012-${secrets.spoken}</a> <a id="t-typed" href="/contact/">${secrets.email}</a>
+<a id="t-other-path" href="https://wa.me/message/${site.whatsapp}">Message</a>
+<a id="t-other-scheme" href="ftp://wa.me/${site.whatsapp}">Other</a>
+<a id="t-other-dial" href="${phoneLink}*">Another dial string</a>
+<a id="t-query-label" href="${phoneLink}?text=Hello">Call?text=Hello</a>
+<code id="t-code">https://wa.me/60XXXXXXXXX</code> <button type="button" id="t-button">Open to test</button></p></article></main>
+<footer class="foot band"><div class="wrap"><a class="btn sm" id="t-foot-wa" href="${whatsappLink}" data-track="WhatsApp us">WhatsApp us</a>
+<div class="fcontact"><a id="t-foot-call" href="${phoneLink}" data-track="Call SEOXpert">Call ${site.phone.display}</a><a id="t-foot-mail" href="${emailLink}" data-track="Email SEOXpert">${site.email}</a></div></div></footer>
+<button class="chatfab" type="button" data-chat-open aria-label="Open chat" aria-controls="chatpanel" aria-expanded="false"></button>
+<div class="chatpanel" id="chatpanel" role="dialog" aria-label="Chat with SEOXpert" hidden><div class="cp-head"><button class="cp-x" type="button" aria-label="Close chat">&times;</button></div>
+<div class="cp-log" aria-live="polite"></div><div class="cp-chips"></div>
+<form class="cp-form" autocomplete="off"><input type="text" maxlength="600" placeholder="Type your question" aria-label="Your question"><button type="submit">Send</button></form></div>`;
+  // Before ui.js runs: no link may really open, the chat's requests are answered here (the AI first, then "off" so the
+  // instant answers take over), and anything else that tries to leave the page is written down. With analytics on, gtag()
+  // is the one Base.astro puts on window.
+  const setup = (analytics) => `window.sxErrors = []; window.sxSent = []; var sxChats = 0;
+addEventListener('error', function (e) { sxErrors.push(e.message); });
+addEventListener('unhandledrejection', function (e) { sxErrors.push(String(e.reason)); });
+document.addEventListener('click', function (e) { if (e.target.closest('a')) e.preventDefault(); }, true);
+window.fetch = function (url) {
+  if (url === '/chat.json') return Promise.resolve({ ok: true, json: function () { return Promise.resolve(${JSON.stringify(chatData)}); } });
+  if (url === '/api/chat' && ++sxChats === 1) return Promise.resolve({ status: 200, json: function () { return Promise.resolve(${JSON.stringify(aiAnswer)}); } });
+  if (url === '/api/chat') return Promise.resolve({ status: 503, json: function () { return Promise.resolve({ ok: false, error: 'off' }); } });
+  sxSent.push(String(url)); return Promise.reject(new Error('no network in this test'));
+};
+navigator.sendBeacon = function (url) { sxSent.push(String(url)); return true; };
+${analytics ? 'window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag;' : ''}`;
+  for (const analytics of [true, false]) {
+    await t.test('analytics ' + (analytics ? 'on' : 'off'), leadTapOptions, () => {
+      assert.ok(chrome, 'Set CHROME_PATH to run the lead tap check');
+      const fixturePath = join(dir, 'lead-taps-' + analytics + '.html');
+      writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'">' +
+        `<body data-wa="${site.whatsapp}" data-tel="${site.phone.tel}">` + page + '<script>' + setup(analytics) + '</script><script>' + ui + '</script>' +
+        '<script>(' + exerciseLeadTaps + ')(' + JSON.stringify({ analytics, secrets }) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
+      // No name can be looked up, so even a link that slipped past the page's own stop could not reach WhatsApp.
+      const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
+        '--user-data-dir=' + join(dir, 'chrome-' + analytics), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+        '--virtual-time-budget=5000', '--dump-dom', pathToFileURL(fixturePath).href],
+        { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
+      assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
+    });
+  }
+});
+
 // 2026-12-23 (GPT go-live review of PR #101): bad zeros made a broken link, and "Link copied." stayed after the link changed.
 test('WhatsApp link maker: number rules, messages and stale confirmations', async () => {
   const element = () => ({
