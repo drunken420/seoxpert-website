@@ -15,10 +15,11 @@
 .grs-acts span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 8px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc)}
 .grs-acts .on{background:var(--acc);color:#fff}
 .grs-foot{padding-top:10px;border-top:1px solid var(--line);color:var(--soft);font-weight:500;text-align:center}
-/* from 641 px the phone stands beside the list that explains it */
+/* from 641 px the phone stands to the right of the list that explains it */
 @media (min-width:641px){
-  .grs-side{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:center;margin:6px 0 30px}
-  .grs-side>*{margin-block:0}
+  .grs-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:28px;align-items:center;margin:6px 0 30px}
+  .grs-side>*{grid-row:1;margin-block:0}
+  .grs-side>.grs{grid-column:2}
 }
 .grs figcaption{font-size:14.5px;line-height:1.5;color:var(--mute);margin-top:12px;text-align:center}
 /* ---------- a menu written as text ---------- */
