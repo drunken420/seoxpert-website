@@ -1730,7 +1730,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-25',
     h1: 'What is AI SEO, and does it work for businesses in Malaysia?',
     title: 'What Is AI SEO, and Does It Work? For Malaysian Businesses',
     description: 'AI SEO means making your website easy for AI tools like ChatGPT and Gemini to read, trust and quote. How it works, how to write for it, and how to check it.',
@@ -1765,6 +1765,20 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { id: 'does-it-work', h: 'Does AI SEO work?', html: `<p>It helps, with honest limits. Nobody can promise that an AI tool will name your business, because the companies that make those tools decide how they choose sources, and they change it often.</p>
 <p>What you can control is how clear, consistent and well structured your website is. The good news is that the same work also helps on Google, so nothing is wasted. Be careful with anyone who guarantees results in AI answers.</p>` },
       { id: 'other-names', h: 'Other names you may hear', html: `<p>AI SEO goes by several names. GEO means generative engine optimisation (also spelled generative engine optimization). AEO means answer engine optimisation. Some people say LLM optimisation, after the large language models behind the AI tools. They all describe the same idea: helping AI tools understand and use your content.</p>` },
+      // GEO or SEO (25 Dec 2026): geo vs seo 90 / 23, seo vs geo 50 / 21 (Google Malaysia). Every fact is about Google Search only, from Google's AI optimization guide
+      // (updated 2 Dec 2026) and the Search Console help page on the Generative AI performance report. Never write it wider: other AI tools do not publish the same rules.
+      { id: 'geo-or-seo', h: 'GEO or SEO: is there a difference?', html: `<p>For Google, GEO is part of SEO. Its guide says: "From Google Search's perspective, optimizing for generative AI search is optimizing for the search experience, and thus still SEO" (<a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">Google's guide to AI search</a>). That covers Google only. ChatGPT and Perplexity are run by other companies and choose their sources in their own way.</p>
+<p>The two words are still useful, because they look at different results:</p>
+<div class="btable" tabindex="0" role="region" aria-label="SEO and GEO compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">SEO</th><th scope="col">GEO</th></tr></thead><tbody>
+<tr><th scope="row">Goal</th><td>Be found in the search results</td><td>Be named or linked in a written AI answer</td></tr>
+<tr><th scope="row">Where</th><td>Google and other search engines</td><td>AI Overviews and AI Mode on Google, plus tools such as ChatGPT and Perplexity</td></tr>
+<tr><th scope="row">What Google needs</th><td>A page it can find, read and index</td><td>The same page, allowed to show with a snippet (a short preview text), on a website you have not switched off for AI features in Search Console</td></tr>
+<tr><th scope="row">How to check</th><td>Search Console: clicks, impressions (times your link was shown) and position</td><td>Search Console for Google. For other tools, ask them your customers' questions</td></tr>
+</tbody></table></div>
+<h3>What does Google say you can skip?</h3>
+<p>For Google Search, its guide says you don't need AI text files, special markup for AI, content cut into tiny pieces or pages rewritten just for AI systems. It still calls structured data a good idea as part of normal SEO. What it does ask for is useful content of your own, on pages Google can read. An AI ranking file is for other AI tools: Google ignores it, and says it neither helps nor harms.</p>
+<h3>Where can you see AI search in Search Console?</h3>
+<p>Open the Generative AI performance report, under the performance reports. It shows clicks and impressions from AI Overviews and AI Mode, by page, country, device and date. Google says it reached all properties worldwide by 31 August 2026. If you can't see it, your website usually hasn't had enough impressions there yet, or it is switched off for AI features. The report leaves out the Gemini app (<a href="https://support.google.com/webmasters/answer/16984139?hl=en" rel="noopener">Search Console Help</a>, checked on 25 December 2026).</p>` },
       { id: 'how-we-do-it', h: 'How we build it in', html: `<p>We plan Starter, Business and Growth websites for Google and AI search before design begins. <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts the page plan, headings and answer first copy, and adds structured data and an AI ranking file. Then our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
 <p>After launch, every XpertRank plan includes active checks every few days with SEO and AI search (LLM) optimisation when needed, plus a monthly Google and AI visibility report, so you can see how you are doing in both places. AI SEO builds on normal SEO, so it is part of our <a href="/seo-services-malaysia/">SEO services</a> too.</p><p>To have it done for you every month, see our <a href="/ai-seo-services-malaysia/">AI SEO services in Malaysia</a>.</p>` },
     ],
