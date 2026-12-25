@@ -27,8 +27,20 @@ const domainWords = [/\bdomain name[^.?!]*?: you pay for it and you own it\b/i, 
 // Suhen 2026-12-21 (card "After first paid month (Recommended)"): the money-back claim window counts from the first PAID month of XpertRank, so free launch months never eat it.
 const oldClaimStart = [/within 14 days after your first month ends/i];
 // 2026-12-22 (GPT go-live review of PR #96): site copy names only Malaysia, Kuala Lumpur, Selangor and Petaling Jaya (AGENTS.md); other places belong on the XpertLab globe only.
+// One exception (2026-12-25, AGENTS.md): the Johor Bahru guide may name Johor, and other pages may name it only inside a link to that guide.
 const otherPlaces = [/\bshah alam\b/i, /\bpenang\b/i, /\bjohor\b/i, /\bipoh\b/i, /\bmelaka\b/i, /\bmalacca\b/i, /\bsubang\b/i, /\bcyberjaya\b/i, /\bputrajaya\b/i, /\bseremban\b/i, /\bkota kinabalu\b/i, /\bkuching\b/i];
 const banned = [/klang valley/i, /web hosting (plans?|packages?|services?)/i, /lorem ipsum/i, ...offerOld, ...exampleWords, ...legalHedges, ...launchSeats, ...domainWords, ...oldClaimStart, ...otherPlaces];
+const johorGuide = 'blog/website-design-johor-bahru/index.html', johor = /\bjohor\b/i;
+const johorHonest = 'SEOXpert works online and is not based in Johor.';
+const johorLink = /<a\b[^>]*\shref="\/blog\/website-design-johor-bahru\/(?:#[^"]*)?"[^>]*>[\s\S]*?<\/a>/g;
+/** Every place where our structured data would say that we are in Johor or that Johor is our area. */
+function johorArea(node, key = '') {
+  if (Array.isArray(node)) return node.flatMap((x) => johorArea(x, key));
+  if (!node || typeof node !== 'object') return /^(?:areaServed|serviceArea|address|location|addressLocality|addressRegion)$/.test(key) && johor.test(String(node)) ? [key] : [];
+  const own = /^(?:areaServed|serviceArea|address|location)$/.test(key) || [node['@type']].flat().some((t) => /Organization|Business|Service|Place|City|State|AdministrativeArea|Address/.test(String(t)));
+  if (own && johor.test(JSON.stringify(node))) return [key || String(node['@type'])];
+  return Object.entries(node).flatMap(([k, v]) => johorArea(v, k));
+}
 const productClaims = [
   /I already have a website/i,
   /\b(?:XpertInsight[^.!?]{0,100}?\b(?:is not|isn['’]t)|It (?:is not|isn['’]t)) sold on its own/i,
@@ -390,7 +402,11 @@ for (const p of pages) {
     checkProductClaims(p, data);
   }
   for (const problem of htmlPhoneProblems(html)) fail(p, problem);
-  for (const re of banned) if (re.test(text)) fail(p, `banned wording ${re}`);
+  const isJohorGuide = path.relative(dist, p).replace(/\\/g, '/') === johorGuide;
+  const placeText = isJohorGuide ? text.replace(/\bjohor\b/gi, ' ') : html.replace(johorLink, ' ').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  for (const re of banned) if (re.test(otherPlaces.includes(re) ? placeText : text)) fail(p, `banned wording ${re}`);
+  if (isJohorGuide && !(html.match(/<div class="?bshort"?[^>]*>([\s\S]*?)<\/div>/)?.[1] || '').includes(johorHonest)) fail(p, `the short answer must say: "${johorHonest}"`);
+  for (const [, data] of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) for (const at of johorArea(JSON.parse(data))) fail(p, `structured data names Johor as our area or address (${at})`);
   if (oldInsightJoin.test(html)) fail(p, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join');
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
