@@ -1162,7 +1162,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const { onRequestGet } = await import('../functions/api/paid-details.js');
   const want = (ok, msg) => { if (!ok) fail('paid-details.js', msg); };
   const requestOrigin = 'https://seoxpert.my';
-  const key = 'sk_test_dummy', id = 'cs_test_0123456789ABCDEF';
+  const key = 'sk_live_example', id = 'cs_live_0123456789ABCDEF';
   const customer = { email: 'buyer@example.com', name: 'Buyer', address: 'Test address', phone: 'Test phone' };
   const charge = {
     created: Date.UTC(2025, 10, 30, 16, 15) / 1000, amount: 79950, currency: 'myr', status: 'succeeded',

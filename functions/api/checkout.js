@@ -67,7 +67,8 @@ export function ready(env, url) {
   const key = keyOf(env);
   if (!key || env.PAYMENTS === 'off') return false;
   const live = /(^|\.)seoxpert\.my$/.test(new URL(url).hostname);
-  return !live || key.startsWith('sk_live_') || key.startsWith('rk_live_');
+  const liveKey = kindOf(key) === 'live';
+  return live === liveKey;
 }
 
 /** The key as pasted into Cloudflare, without stray spaces or line breaks around it. */

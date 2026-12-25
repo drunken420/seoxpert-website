@@ -8,7 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
 import { build } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
-import { createCheckout, item as checkoutItem, onRequestPost as checkout } from '../functions/api/checkout.js';
+import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
+import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
@@ -33,6 +34,7 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
   const env = {
     STRIPE_API: stripe, STRIPE_SECRET_KEY: 'sk_test_example',
     CHAT_KV: {
+      get: async (key) => values.get(key) ?? null,
       list: async ({ prefix, limit }) => {
         const keys = [...values.keys()].filter((name) => name.startsWith(prefix));
         return { keys: keys.slice(0, limit).map((name) => ({ name })), list_complete: keys.length <= limit };
@@ -56,7 +58,7 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
     return new Request(host + path, { method, headers, body: method === 'POST' ? new TextEncoder().encode(JSON.stringify(body)) : undefined });
   };
   return {
-    calls, logs, env,
+    calls, logs, env, request,
     async redeem(body, headers, method, host) {
       assert.equal(typeof codeModule.onRequest, 'function', 'the code endpoint must exist');
       const response = await codeModule.onRequest({ request: request('/api/code', body, headers, method, host), env });
@@ -78,6 +80,69 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
     },
   };
 }
+
+function paymentKeys(name, check) {
+  test('payment keys for ' + name, async (t) => {
+    let row = 0;
+    const f = fixture(t, undefined, ({ url, method }) => method === 'POST' ? Response.json(paidSession) : Response.json({
+      id: url.pathname.split('/').at(-1), created: 1700000000, amount_total: 2500, currency: 'myr', payment_status: 'paid',
+    }));
+    for (const [host, production] of [
+      [origin, false], ['https://branch.example.pages.dev', false],
+      ['https://seoxpert.my.example.com', false], ['https://notseoxpert.my', false],
+      ['http://127.0.0.1:8788', false], ['http://localhost:8788', false],
+      ['https://seoxpert.my', true], ['https://www.seoxpert.my', true],
+    ]) {
+      for (const [key, kind, allowed] of [
+        ['sk_live_example', 'live', production], ['rk_live_example', 'live', production],
+        ['sk_test_example', 'test', !production], ['rk_test_example', 'test', !production],
+        [undefined, 'none', false],
+      ]) {
+        for (const payments of [undefined, 'off']) {
+          f.env.STRIPE_SECRET_KEY = key;
+          f.env.PAYMENTS = payments;
+          f.calls.length = 0;
+          // Each row has its own IP so a rate limit cannot hide a wrong key decision.
+          const headers = { 'CF-Connecting-IP': '198.51.100.' + ++row };
+          const request = (path, body) => f.request(path, body, headers, body ? 'POST' : 'GET', host);
+          const label = [host, key ?? 'none', payments ?? 'default'].join(' ');
+          await check({ ...f, request, host, headers, kind, label, on: allowed && payments !== 'off' });
+        }
+      }
+    }
+  });
+}
+
+paymentKeys('pay buttons', async ({ request, env, calls, kind, on, label }) => {
+  const response = payButtons({ request: request('/api/checkout'), env });
+  assert.deepEqual(await response.json(), { on, key: kind }, label);
+  assert.equal(calls.length, 0, label);
+});
+
+paymentKeys('starting checkout', async ({ request, env, calls, on, label }) => {
+  const response = await checkout({ request: request('/api/checkout', { item: 'trial' }), env });
+  assert.equal(calls.length, on ? 1 : 0, label);
+  assert.equal(response.status, on ? 200 : 503, label);
+  const body = await response.json();
+  if (on) assert.equal(body.url, checkoutUrl, label);
+  else assert.deepEqual(body, { ok: false, error: 'not_set_up' }, label);
+});
+
+paymentKeys('the code box', async ({ redeem, headers, host, calls, on, label }) => {
+  const result = await redeem({ code: 'EXAMPLE' }, headers, 'POST', host);
+  assert.equal(calls.length, on ? 1 : 0, label);
+  assert.deepEqual(result, on ? { status: 200, body: { ok: true, go: 'https://foresight.seoxpert.my/join/#vip-code=EXAMPLE' } } : rejected, label);
+});
+
+paymentKeys('paid details', async ({ request, env, calls, kind, on, label }) => {
+  const id = kind === 'live' ? 'cs_live_example1234' : 'cs_test_example1234';
+  const response = await paidDetails({ request: request('/api/paid-details?session_id=' + id), env });
+  assert.equal(calls.length, on ? 1 : 0, label);
+  assert.equal(response.status, on ? 200 : 503, label);
+  const body = await response.json();
+  if (on) assert.equal(body.status, 'Payment confirmed', label);
+  else assert.deepEqual(body, { error: 'Payment details unavailable' }, label);
+});
 
 for (const code of ['', 'ABC', 'FREE-ABC123!', '-AHSAN14', 'AHSAN14-', 'ABCDEFGHIJKLMNOPQRSTU', null]) {
   test('rejects invalid format before Stripe: ' + JSON.stringify(code), async (t) => {
@@ -323,7 +388,7 @@ for (const [name, headers, host] of [
 ]) {
   test('rejects ' + name + ' before KV and Stripe', async (t) => {
     const f = fixture(t);
-    f.env.STRIPE_SECRET_KEY = 'sk_live_example';
+    if (host === 'https://seoxpert.my') f.env.STRIPE_SECRET_KEY = 'sk_live_example';
     const list = t.mock.method(f.env.CHAT_KV, 'list');
     const put = t.mock.method(f.env.CHAT_KV, 'put');
     assert.deepEqual(await f.redeem({ code: 'AHSAN14' }, headers, 'POST', host), rejected);
