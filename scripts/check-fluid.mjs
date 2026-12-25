@@ -4,6 +4,9 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
+import { mock } from 'node:test';
+import { createCheckout } from '../functions/api/checkout.js';
+import { build, care } from '../src/data/packages.ts';
 
 const widths = [360, 768, 1280, 1920];
 
@@ -468,6 +471,118 @@ try {
 
   await viewport(390);
   await motion('reduce');
+  // Capture the server's return, then read the real picker and intercept the next Pay click in Chrome.
+  async function checkoutReturn(selection) {
+    let back;
+    const stripe = mock.method(globalThis, 'fetch', async (_, { body }) => {
+      back = new URL(body.get('cancel_url'));
+      return Response.json({ url: 'https://checkout.example/' });
+    });
+    try {
+      await createCheckout({ STRIPE_API: 'https://stripe.example' }, base, selection);
+    } finally {
+      stripe.mock.restore();
+    }
+    return back.pathname + back.search + back.hash;
+  }
+  async function probeReturn() {
+    // This local page can remember the currency and whether Pay is available, but no picker choices.
+    function checkStorage(stage) {
+      if (Object.entries(localStorage).some(([k, v]) => k !== 'sx-cur' || !['RM', 'USD'].includes(v)))
+        throw new Error('Unexpected localStorage entry ' + stage);
+      if (Object.entries(sessionStorage).some(([k, v]) => k !== 'sx-payon' || !['0', '1'].includes(v)))
+        throw new Error('Unexpected sessionStorage entry ' + stage);
+      if (document.cookie) throw new Error('Unexpected cookie ' + stage);
+    }
+    checkStorage('after return');
+    const box = document.querySelector('#planpicker');
+    const pressed = group => {
+      const buttons = box.querySelectorAll(group + ' [aria-pressed="true"]');
+      if (buttons.length !== 1) throw new Error('Expected one selection in ' + group);
+      return buttons[0].dataset;
+    };
+    const website = pressed('[data-pick-set=build]');
+    const seo = pressed('[data-pick-set=care]');
+    const sum = key => box.querySelector('[data-sum=' + key + ']');
+    const pick = document.querySelectorAll('[data-set=build] a[data-pick]')[website.i].dataset.pick;
+    let sent;
+    window.fetch = (path, options) => {
+      if (path === '/api/checkout') sent = JSON.parse(options.body);
+      return new Promise(() => {});
+    };
+    sum('pay').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    checkStorage('after Pay');
+    return { pick, item: website.id, pay: sum('pay').dataset.pay, care: seo.id || 'none', website: sum('bn').textContent,
+      plan: sum('cn').firstChild.textContent, bill: pressed('[data-pk-bill]').b,
+      period: sum('cp').querySelector('small')?.textContent, sent };
+  }
+  const caps = { landing: 0, starter: 0, business: 1, growth: 3 };
+  async function checkReturn(tier, index, bill) {
+    const choice = index === undefined ? undefined : care.tiers[index]?.id || 'none';
+    const page = await checkoutReturn({ item: tier.id, care: choice, bill });
+    await check(page, 390, async () => {
+      const actual = await evaluate('(' + probeReturn + ')()');
+      const usual = tier.id === 'landing' ? -1 : 1; // without a choice of the visitor's own: the website's usual plan, and Pay sends no plan
+      const allowed = care.tiers[Math.min(index ?? usual, caps[tier.id])];
+      const id = allowed?.id || 'none';
+      const suffix = (choice ? ',care:' + (index < 0 ? 'none' : index) : '') + (bill ? ',bill:' + bill : '');
+      const term = bill || 'month';
+      const problems = [];
+      if (page !== '/packages/?plan=' + actual.pick + suffix + '#plan') problems.push('Return does not match picker choices');
+      if (actual.item !== tier.id || actual.website !== tier.name) problems.push('Expected ' + tier.name);
+      if (actual.pay !== tier.id) problems.push('Pay button must select ' + tier.id);
+      if (actual.care !== id || actual.plan !== (allowed?.name || 'No SEO plan')) problems.push('Expected SEO choice ' + id);
+      if (actual.bill !== term || actual.period !== (allowed ? 'a ' + term : undefined)) problems.push('Expected billing by ' + term);
+      if (actual.sent?.item !== tier.id || actual.sent.care !== (choice && id) || actual.sent.bill !== term) problems.push('Pay sent the wrong selection');
+      return problems;
+    });
+  }
+  for (const tier of build.tiers) {
+    await checkReturn(tier);
+    for (let i = -1; i < care.tiers.length; i++) {
+      for (const bill of ['month', 'year']) await checkReturn(tier, i, bill);
+    }
+  }
+  await checkReturn(build.tiers[2], undefined, 'year');
+  await checkReturn(build.tiers[2], 0);
+
+  // An unrecognised choice must leave the normal website and SEO plan in place.
+  const pickerState = `(() => ({
+    build: document.querySelector('[data-pick-set="build"] [aria-pressed="true"]').dataset.id,
+    care: document.querySelector('[data-pick-set="care"] [aria-pressed="true"]').dataset.id,
+    bill: document.querySelector('#planpicker [data-pk-bill] [aria-pressed="true"]').dataset.b,
+    summary: document.querySelector('.pksum').innerText,
+    scripts: document.scripts.length
+  }))()`;
+  let defaults;
+  await check('/packages/#plan', 390, async () => {
+    defaults = await evaluate(pickerState);
+    return defaults.build === 'business' && defaults.care === 'plus' && defaults.bill === 'month' ? [] : ['Unexpected default package'];
+  });
+  await check('/packages/?plan=build:0&plan=build:2#plan', 390, async () => {
+    const state = await evaluate(pickerState);
+    return JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Repeated plan parameters changed the default selection'];
+  });
+  for (const value of ['build:9', 'build:landing2', '<script>', '', 'build:0,care:4', 'build:2,care:none&x',
+    'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,',
+    'build:2,bill:weekly', 'build:0,care:none,bill:year,', 'build:2,bill:year,care:0', 'build:2,bill:year,bill:month',
+    'build:3,care:none,bill:year', 'build:landing,bill:yеar', 'build:2,care:0,bill:<script>']) {
+    await check('/packages/?plan=' + encodeURIComponent(value) + '#plan', 390, async () => {
+      const state = await evaluate(pickerState);
+      const echoed = value && await evaluate(`[...document.querySelectorAll('*')].some(el =>
+        [...el.attributes, ...el.childNodes].some(node => node.nodeValue?.includes(${JSON.stringify(value)})))`);
+      return !echoed && JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Invalid plan changed the page'];
+    });
+  }
+  for (const [i, tier] of care.tiers.entries()) {
+    await check('/packages/?plan=care:' + i + '#plan', 390, async () => {
+      const selected = await evaluate(pickerState);
+      return selected.care === tier.id && selected.build === (i > 1 ? 'growth' : 'business')
+        ? [] : ['Old SEO link no longer selects ' + tier.name];
+    });
+  }
+
   // The tool links in that explanation follow the one switch in src/data/tool-shop.ts (our sign-up pages, or BuySERP when on).
   const { shop: { links: toolLinks } } = await import('../src/data/tool-shop.ts');
   await check('/packages/?plan=build:3#plan', 390, `(() => {
@@ -478,7 +593,7 @@ try {
   await check('/packages/?plan=build:landing#plan', 390, `document.querySelector('[data-sum="pay"]').dataset.pay === 'landing' &&
     document.querySelector('[data-pick="build:landing"]') ? [] : ['Landing bookmark must select the landing package']`);
   // The order step: the landing page starts with "No SEO plan", the other three with their usual plan (decided 2026-12-25). And what goes to the checkout is
-  // what the summary shows: the website, the currency and nothing monthly. (XpertRank is never sent: it starts after launch.) The answer is held back, so nothing opens.
+  // what the summary shows: the website, the currency, monthly or yearly, and the plan only when the visitor chose it (all for the way back from the payment page; the charge is the website alone). The answer is held back, so nothing opens.
   const orderStep = (build, plan, breakIt = '') => `(async () => {
     const problems = new Set(), box = document.querySelector('#planpicker'), q = (s) => box.querySelector(s), text = (s) => q('[data-sum="' + s + '"]').textContent;
     const pressed = (set) => q('[data-pick-set="' + set + '"] [aria-pressed="true"]'), pause = () => new Promise((done) => setTimeout(done, 0));
@@ -493,8 +608,8 @@ try {
       const shown = text('bn') === site.dataset.name && text('bp') === price(site) && (none
         ? text('cn') === 'No SEO plan' && text('cp') === (cur === 'USD' ? '$0' : 'RM0') && mail.includes(', no SEO plan.') && !/XpertRank/.test(text('terms') + text('later')) && !text('list').includes('visibility report') && !/ a (month|year)/.test(text('later'))
         : text('cn').startsWith(care.dataset.name) && text('cp') === price(care) + per && mail.includes(' with ' + care.dataset.name + ' (' + price(care) + per) && text('terms').includes(care.dataset.name));
-      const pay = q('[data-sum="pay"]'); sent = null; pay.click(); const got = sent;
-      if (!shown || !got || Object.keys(got).sort().join() !== 'bill,cur,item' || got.item !== site.dataset.id || got.cur !== cur || got.bill !== 'month' || pay.querySelector('[data-pay-price]').textContent !== price(site)) problems.add('The summary and the data sent must agree: ' + cur + ', ' + bill);
+      const pay = q('[data-sum="pay"]'); sent = null; pay.click(); const got = sent, own = /(^|,)care:/.test(new URLSearchParams(location.search).get('plan')); /* the address names a plan only when the visitor chose it */
+      if (!shown || !got || Object.keys(got).sort().join() !== (own ? 'bill,care,cur,item' : 'bill,cur,item') || (own && got.care !== (care.dataset.id || 'none')) || got.item !== site.dataset.id || got.cur !== cur || got.bill !== bill || pay.querySelector('[data-pay-price]').textContent !== price(site)) problems.add('The summary and the data sent must agree: ' + cur + ', ' + bill);
       document.querySelector('[data-pk-cur] [data-c="' + (cur === 'USD' ? 'RM' : 'USD') + '"]').click(); answer?.(); await pause(); await pause(); /* another currency is on screen by now, so the late answer is dropped */
     }
     return [...problems];

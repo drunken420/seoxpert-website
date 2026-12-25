@@ -110,8 +110,10 @@
     var pay = sum('pay');
     if (pay) {
       pay.dataset.pay = b.dataset.id;
+      // The payment page's back arrow brings back what goes along here. The plan goes along only when the visitor chose it (ownCare).
+      if (ownCare) pay.dataset.care = c ? c.dataset.id : 'none'; else delete pay.dataset.care;
       pay.dataset.launch = String(live);
-      delete pay.dataset.bill;
+      pay.dataset.bill = bill;
       pay.previousElementSibling.textContent = '';
       pay.innerHTML = 'Pay <span data-pay-price>' + bp + '</span> and start';
     }
