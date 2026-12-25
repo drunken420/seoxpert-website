@@ -696,7 +696,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-24',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-25',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -780,6 +780,7 @@ ${buildTable}
       { q: 'Does a landing page need a form?', a: 'No. The main action could be a phone call, a WhatsApp message, a booking link or a purchase, whichever suits your business.' },
       { q: 'Can a website have more than one landing page?', a: 'Yes. A business can make separate pages for different offers or audiences, each with its own goal.' },
       { q: 'Can I use a landing page without running ads?', a: 'Yes. Try sharing the page through an email, a social media post or a QR code on a flyer.' },
+      { q: 'What is a microsite, and do you need one?', a: 'A microsite is a small website of a few pages for one campaign, product or event, often with its own address and its own look. Most small businesses do not need one: a landing page on your main website does the same job, and there is no second website to look after. Think about one when a campaign needs several pages of its own, such as a yearly event with a programme, speakers and tickets.' },
     ],
     cta: { pill: 'XpertForge', title: 'When one page is not enough, plan your website', href: '/website-design/', label: 'Website design in Malaysia' },
     related: ['landing-page-lead-generation', 'choose-web-design-company-malaysia', 'google-business-profile-malaysia'],
