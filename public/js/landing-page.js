@@ -1,5 +1,5 @@
 /* /landing-page-design/ only (2026-12-25). Plain script, no modules; it loads on no other page.
-   It sends nothing anywhere: it only shows the slim order bar on phones, keeps the order card clear of the chat button,
+   It sends nothing anywhere: it only shows the slim order bar on phones, moves the chat button aside while the order card passes it,
    and turns the phone picture a little toward the pointer. The page reads and works in full without it. */
 (function () {
   var d = document, root = d.documentElement;
@@ -22,15 +22,15 @@
     ask();
   }
 
-  /* 1b. Computers: while the order card rides up into place it would pass the chat button (bottom right) on screens
-        narrower than about 1400px. It waits out of sight for that moment and fades in once it is clear. */
+  /* 1b. Computers: while the order card rides up into place it passes the chat button (bottom right) on screens narrower
+        than about 1400px. The price card stays; the chat button fades out for that stretch (never while the chat is open). */
   var fab = d.querySelector('.chatfab'), wide = window.matchMedia ? matchMedia('(min-width: 1000px)') : null;
   if (card && fab) {
     var dodge = function () {
-      if (getComputedStyle(card).position !== 'sticky') { card.classList.remove('la-away'); return; }
+      if (getComputedStyle(card).position !== 'sticky') { fab.classList.remove('la-away'); return; }
       var c = card.getBoundingClientRect(), f = fab.getBoundingClientRect();
       var hit = f.width > 0 && c.left < f.right + 8 && c.right > f.left - 8 && c.top < f.bottom + 8 && c.bottom > f.top - 8;
-      card.classList.toggle('la-away', hit);
+      fab.classList.toggle('la-away', hit && fab.getAttribute('aria-expanded') !== 'true');
     };
     addEventListener('scroll', dodge, { passive: true });
     addEventListener('resize', dodge);
