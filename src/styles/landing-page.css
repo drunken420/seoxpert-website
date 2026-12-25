@@ -182,7 +182,10 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
   .la-card{position:sticky;top:calc(var(--head-h) + 20px)}
 }
 
-@media (min-width:1000px) and (max-height:700px){
+/* The card stays on screen while the reader scrolls, so it must fit the window. Narrower than 1420px it also shares its column
+   with the chat button (bottom right, 60px with an 18px edge), so there it must end above that button: it gets smaller sooner,
+   and leaves WhatsApp to the button in the top bar. Measured at 1280 and 1366 wide, 500 to 800 high (2026-12-25). */
+@media (min-width:1000px) and (max-width:1419px) and (max-height:790px),(min-width:1420px) and (max-height:700px){
   .la-card{padding:16px 18px}
   .la-card .la-price{font-size:38px}
   .la-card-p{margin-top:10px!important}
@@ -191,7 +194,8 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
   .la-card-b{margin-top:12px;gap:8px}
   .la-card-b .btn{min-height:44px}
 }
-@media (min-width:1000px) and (max-height:560px){.la-ticks{display:none}}
+@media (min-width:1000px) and (max-width:1419px) and (max-height:790px){.la-card-b .btn.ghost{display:none}}
+@media (min-width:1000px) and (max-width:1419px) and (max-height:640px),(min-width:1420px) and (max-height:620px){.la-ticks{display:none}}
 
 /* sections */
 .la-read{display:grid;gap:18px;min-width:0}
