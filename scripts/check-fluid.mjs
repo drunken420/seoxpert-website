@@ -1008,6 +1008,49 @@ try {
   if (launchBuild) await afterBad("document.querySelector('#order .la-card-n[data-la-on]').hidden = false;", 'still shows the launch offer');
   await later();
 
+  // A tab that stays open across the end of the offer (GPT review round 2, 2026-12-25). The page is opened in the last minutes of 31 January, Malaysian
+  // time, and read; then the offer ends, and every price and hosting sentence is read again, in RM and in USD. Each of the three ways to notice it is
+  // tested alone: the tab is shown again, the browser brings the page back, or only the timer fires. Each bad example takes one of them away.
+  if (launchBuild) {
+    const readBoth = async (after) => [...await evaluate(offerWords(after, 'RM')), ...await evaluate(offerWords(after, 'USD'))];
+    const waitFor = (moment) => until('Date.now() > ' + (moment + 200), 'the end of the offer');
+    const tab = (state) => evaluate(`(() => { for (const [name, value] of [['visibilityState', '${state}'], ['hidden', ${state === 'hidden'}]]) Object.defineProperty(document, name, { configurable: true, get: () => value });
+      document.dispatchEvent(new Event('visibilitychange')); })()`);
+    // These two move the clock while nothing else happens, so the old words must still be there until the page is shown again.
+    const jumpAhead = async () => {
+      await evaluate('moveClock(' + afterOffer + ')'); await settled(100);
+      return await evaluate("document.querySelector('main [data-la-on]').hidden") ? ['The test no longer shows which event makes the page look again'] : [];
+    };
+    const ways = {
+      'tab shown again': [lastEvening, async () => { await tab('hidden'); const early = await jumpAhead(); await tab('visible'); return early; }],
+      'page brought back': [lastEvening, async () => { const early = await jumpAhead(); await evaluate("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))"); return early; }],
+      'timer alone': [offerOver - 5000, async () => { await waitFor(offerOver); return []; }],
+    };
+    const openTab = async (way, { before = '', expected } = {}) => {
+      const [moment, end] = ways[way], stop = await startClock(moment), undo = before && await beforeScripts(before);
+      await sized(1280, 800);
+      await check(lp + '?fluid=open-tab-' + way.replaceAll(' ', '-') + (expected ? '-bad' : ''), 1280, async () => {
+        const problems = [...await readBoth(false), ...await end()], left = await readBoth(true);
+        return left.length ? [...problems, 'A tab left open across the end of the offer keeps the old offer (' + left.length + ' places): ' + left.slice(0, 3).join('; ')] : problems;
+      }, { expected });
+      if (undo) await undo();
+      await stop();
+    };
+    for (const way of Object.keys(ways)) await openTab(way);
+    const deafTo = (target, name) => target + ".addEventListener('" + name + "', (e) => e.stopImmediatePropagation());";
+    const noTimer = '{ const wait = window.setTimeout; window.setTimeout = (f, ms, ...rest) => ms > 2000 ? 0 : wait(f, ms, ...rest); }';
+    await openTab('tab shown again', { before: deafTo('document', 'visibilitychange'), expected: 'keeps the old offer' });
+    await openTab('page brought back', { before: deafTo('window', 'pageshow'), expected: 'keeps the old offer' });
+    await openTab('timer alone', { before: noTimer, expected: 'keeps the old offer' });
+    // Long before the end the page still sets a timer, and never one that a browser cannot hold (more than 24 days fires at once).
+    const waits = async (breakIt = '') => { const set = await evaluate(breakIt + '; window.waits'); return set.length && set.every((ms) => ms <= 24 * 864e5) ? [] : ['A page opened long before the end must set only timers of up to 24 days: ' + set]; };
+    const watchTimers = await beforeScripts('{ const wait = window.setTimeout; window.waits = []; window.setTimeout = (f, ms, ...rest) => { if (ms > 6e4) window.waits.push(ms); return wait(f, ms, ...rest); }; }');
+    const early = await startClock(Date.parse('2026-12-25T12:00:00+08:00'));
+    await check(lp + '?fluid=open-tab-early', 1280, waits);
+    await check(lp + '?fluid=open-tab-early-bad', 1280, () => waits('clearTimeout(setTimeout(() => {}, 38 * 864e5))'), { expected: 'only timers of up to 24 days' });
+    await early(); await watchTimers();
+  }
+
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
     '/seo-packages-malaysia/', '/seo-services-malaysia/'];
   const desktopGeometry = `(async () => {
