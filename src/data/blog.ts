@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'signpost';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'signpost' | 'plugin';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -144,7 +144,7 @@ export const posts: Post[] = [
 <ul><li><b>Who can register:</b> a Malaysian citizen or permanent resident, aged 18 or above.</li>
 <li><b>Price:</b> RM30 a year under your personal name, or RM60 a year under a trade name.</li>
 <li><b>Time:</b> within 1 working day after SSM receives the application (<a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-%28ROB%29/EzBiz-Online.aspx" rel="noopener">SSM EzBiz Online</a>, checked on 25 December 2026).</li>
-<li><b>Where it applies:</b> Peninsular Malaysia, Kuala Lumpur, Putrajaya and Labuan. In Sabah and Sarawak, <a href="https://www.malaysia.gov.my/en/topics/registering-a-business-" rel="noopener">sole proprietors register with the local authority</a>.</li></ul>
+<li><b>Where it applies:</b> <a href="https://crmsv.ssm4u.com.my/ssmkb/SSM4UExternal?page=1&amp;language_id=2&amp;name=perniagaan" rel="noopener">Peninsular Malaysia and the Federal Territories</a>. In Sabah and Sarawak, <a href="https://www.malaysia.gov.my/en/topics/registering-a-business-" rel="noopener">sole proprietors register with the local authority</a>.</li></ul>
 <p>Registration is not a licence for everything you sell. SSM also tells owners to get the right licence, permit or approval for “the type of business requiring prior approval”, even when the business is already registered. Food, cosmetics and medicine are worth checking before you list them.</p>` },
       { id: 'what-to-show', h: 'What must an online seller show by law?', html: `<p>The rules are the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/2587477/PUA%20449%20(2024).pdf" rel="noopener">Consumer Protection (Electronic Trade Transaction) Regulations 2024</a>, in force since 25 December 2024. They define an online marketplace as “any electronic trade platform that is conducted through electronic means by any supplier”. That is wide enough to cover your own website as well as a marketplace shop.</p>
 <p>A seller must show these ten things:</p>
@@ -178,6 +178,101 @@ export const posts: Post[] = [
     ],
     cta: { pill: 'XpertForge', title: 'Ready for a shop of your own? Tell us what you sell', href: '/contact/', label: 'Get a quote' },
     related: ['ecommerce-website-malaysia', 'payment-gateway-malaysia', 'landing-page-lead-generation'],
+  },
+  // We do not build WordPress websites, and the first lines say so. Fair to WordPress: it can be fast, safe and private, and is often the better choice.
+  // This guide owns "WordPress or custom", WordPress.org or WordPress.com, taking over and leaving. The upkeep steps stay in
+  // website-maintenance-malaysia (#wordpress), shop costs in ecommerce-website-malaysia, builders in website-builder-or-web-designer-malaysia.
+  // Sources, all opened on 25 Dec 2026: WordPress.org (about, licence, features, requirements, export screen, roles), WordPress.com (com-vs-org guide,
+  // reviewed 23 Dec 2026; export guide, 2 Dec 2026; plugins guide, 2 Dec 2026), WooCommerce pricing, Google Search Central (site moves).
+  // No WordPress.com plan price is quoted: link to its pricing page instead. What we do comes from packages.ts.
+  {
+    slug: 'wordpress-web-design-malaysia', tag: 'WordPress or custom', art: 'plugin', date: '2026-12-25',
+    h1: 'WordPress web design in Malaysia: when does it suit you?',
+    title: 'WordPress Web Design in Malaysia: When Does It Suit You?',
+    description: 'WordPress web design in Malaysia, explained by a team that builds custom websites. See when WordPress is better, what to ask a designer and how to leave.',
+    card: 'We don’t build on WordPress, and it is still the better choice for some businesses. See if yours is one, and what to ask first.',
+    short: 'We don’t build WordPress websites: we write websites in code. WordPress is still the better choice if you want to log in and change pages yourself, publish often, or have many designers to choose from later. A custom website suits you better if you want fewer parts to keep updated, someone else to make the changes, or a function that no plugin does well.',
+    sections: [
+      { id: 'choose-wordpress', h: 'When is WordPress the better choice?', html: `<p>WordPress is free software for building and running a website. You log in, write a page and publish it, without touching code. It says it <a href="https://wordpress.org/about/features/" rel="noopener">powers more than 43% of the web</a>, so it is a normal, proven choice.</p>
+<p>Pick WordPress when most of these are true:</p>
+<ul class="bcheck"><li>You or your staff will change pages every week, and want to do it on a screen.</li>
+<li>Several people write for the site, and each needs their own login. WordPress has <a href="https://wordpress.org/documentation/article/roles-and-capabilities/" rel="noopener">separate roles</a> for administrators, editors, authors and more.</li>
+<li>What you need is common, such as a blog, an events list or a members’ area, and a plugin already does it.</li>
+<li>You want many designers and developers to choose from if you change company.</li>
+<li>You already have a WordPress website that works, and someone looks after it.</li></ul>
+<div class="btip"><b>Example</b>A training centre in Kuala Lumpur adds new course dates every week. Three staff members write the pages. WordPress lets each of them log in and publish without waiting for a developer. That is worth more to them than a site with fewer parts.</div>
+<p>A WordPress website can be fast, secure and private when it is built with care and kept up to date. If a company tells you that WordPress is slow or unsafe by nature, ask them to show you why.</p>` },
+      { id: 'choose-custom', h: 'When is a custom website the better choice?', html: `<p>A custom website is written for you in code. There is no theme to buy and no plugins to add. Pick it when most of these are true:</p>
+<ul class="bcheck"><li>Your pages change a few times a month or less, and you would rather send the change to someone.</li>
+<li>Nobody in your business wants to look after updates, plugins and backups.</li>
+<li>You need something unusual, such as a price calculator with your own rules or a customer area that follows your own steps.</li>
+<li>You want control over every part of each page, including how much it has to load.</li></ul>
+<div class="btable" tabindex="0" role="region" aria-label="WordPress and a custom website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress</th><th scope="col">Custom website, the way we build it</th></tr></thead><tbody>
+<tr><th scope="row">Changing pages</th><td>You log in and edit them yourself</td><td>In code. No drag-and-drop screen</td></tr>
+<tr><th scope="row">Adding a function</th><td>Often a plugin, free or paid</td><td>Written for you, and quoted</td></tr>
+<tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
+<tr><th scope="row">Next person</th><td>Many people know WordPress</td><td>Must be able to work with code</td></tr>
+<tr><th scope="row">Start-up cost</th><td>Free software, plus hosting, domain name, design and any paid theme or plugins</td><td>A build price, then hosting and domain name</td></tr>
+</tbody></table></div>
+<p>So a custom website from us has two real costs: you cannot edit it on a screen, and the next person must know code. ${buyer.edits} If either point bothers you, choose WordPress. If not, see <a href="/website-development/">what our custom websites include</a> and the prices.</p>
+<p>Not sure you need a designer at all? Our guide to <a href="/blog/website-builder-or-web-designer-malaysia/">website builders and web designers</a> starts one step earlier.</p>` },
+      { id: 'org-or-com', h: 'Is it WordPress.org or WordPress.com?', html: `<p>Both run on the same software. The difference is who runs the hosting. Ask your designer which one your quote is for, because it changes what you pay and what you look after.</p>
+<div class="btable" tabindex="0" role="region" aria-label="WordPress.org and WordPress.com compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress.org</th><th scope="col">WordPress.com</th></tr></thead><tbody>
+<tr><th scope="row">What it is</th><td>Free software you put on hosting you choose</td><td>A company that hosts WordPress for you</td></tr>
+<tr><th scope="row">What you pay</th><td>Hosting and a domain name, each year</td><td>A free plan, or a paid plan with hosting in it</td></tr>
+<tr><th scope="row">Updates and backups</th><td>You, your designer or your host</td><td>Handled by WordPress.com</td></tr>
+<tr><th scope="row">Plugins</th><td>Any you like</td><td>On any paid plan. Some are blocked</td></tr>
+<tr><th scope="row">Support</th><td>Your host, your designer or a public forum</td><td>WordPress.com’s own team on paid plans</td></tr>
+</tbody></table></div>
+<p>This comes from WordPress.com’s own <a href="https://wordpress.com/support/com-vs-org/" rel="noopener">comparison guide</a>, reviewed on 23 December 2026. It sells one of the two, so read it with that in mind. It also says you can move a site from one to the other.</p>
+<h3>What does WordPress cost?</h3>
+<p>The WordPress.org software costs nothing. You pay for what goes around it: hosting, a domain name, the design work, and any paid theme or plugins. For WordPress.com, see today’s plans on its <a href="https://wordpress.com/pricing/" rel="noopener">pricing page</a>.</p>
+<p>For a shop, WooCommerce is a free plugin. It puts hosting at US$25 to US$350 a month for most stores, and paid extensions at US$29 to US$299 a year each (<a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>, checked on 25 December 2026). Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> compares that with other ways to build a shop.</p>` },
+      { id: 'look-after', h: 'What will you look after yourself?', html: `<p>With WordPress.org, somebody has to do these five jobs. Agree on a name for each one before the website goes live.</p>
+<ul><li><b>Updates</b> to WordPress, the theme and every plugin.</li>
+<li><b>Backups</b>, and a test that one can be put back.</li>
+<li><b>Logins:</b> a strong password for each person, and old accounts removed.</li>
+<li><b>Hosting</b> that keeps up. WordPress recommends <a href="https://wordpress.org/about/requirements/" rel="noopener">PHP 8.3 or greater and HTTPS</a>, along with a current database version.</li>
+<li><b>Renewals</b> for the hosting, the domain name and any paid plugins.</li></ul>
+<p>Our maintenance guide explains <a href="/blog/website-maintenance-malaysia/#wordpress">what a WordPress website needs</a> and why. If nobody on your side can take this on, pay your designer or host to do it, or choose a website with fewer parts.</p>` },
+      { id: 'take-over', h: 'Who can take over your WordPress website later?', html: `<p>Almost any WordPress developer can, if you hold the right things. The licence helps you here: WordPress gives everyone the <a href="https://wordpress.org/about/" rel="noopener">freedom to run, study, change and share the software</a>, so no single company controls it.</p>
+<p>What makes a take-over hard is a missing login, a paid plugin in someone else’s name, or a theme that only its maker understands. Ask for this list on launch day:</p>
+<ul class="bcheck"><li>Your own login with the Administrator role. WordPress describes it as “somebody who has access to all the administration features within a single site”.</li>
+<li>The hosting account and the domain name, both in the name of your business.</li>
+<li>The name of the theme, and whether it was bought or made for you.</li>
+<li>A list of every plugin, what it does, and who pays for its licence.</li>
+<li>A full backup, saved somewhere outside the hosting account.</li></ul>
+<p>With these five, you can change designers without starting again. Without them, you may have to rebuild a website that you already paid for.</p>` },
+      { id: 'questions', h: 'What should you ask a WordPress web designer?', html: `<p>Send the same eight questions to every WordPress designer on your list:</p>
+<ol><li>Is this WordPress.org or WordPress.com, and whose name is the account in?</li>
+<li>Will you use a bought theme, a page builder plugin or a theme made for us?</li>
+<li>Which plugins will the site need, and what is each one for?</li>
+<li>Which of them are paid, what do they cost each year, and whose licence is it?</li>
+<li>Who installs the updates after launch, and how do you test them first?</li>
+<li>Where are the backups, and have you put one back before?</li>
+<li>Will I have an Administrator login from day one?</li>
+<li>If we stop working together, what exactly do you hand over?</li></ol>
+<p>Listen for clear answers in plain words. A long plugin list is not a bad sign by itself, but the designer should be able to say what each one does for you.</p>
+<p>For the questions that apply to any company, WordPress or not, use our checklist on <a href="/blog/choose-web-design-company-malaysia/">choosing a web design company in Malaysia</a>.</p>` },
+      { id: 'leaving', h: 'How do you move away from WordPress?', html: `<p>First ask if you need to. If the website works and someone looks after it, moving can be money better spent on new pages. If you do move, keep the things people and Google already know: your words, your photos and your page addresses.</p>
+<ol><li><b>List every page address.</b> Take them from your sitemap and Google Search Console, so no page is forgotten.</li>
+<li><b>Export the words.</b> In WordPress, open Tools, then Export. The file holds your <a href="https://wordpress.org/documentation/article/tools-export-screen/" rel="noopener">posts, pages, comments, categories and tags</a>.</li>
+<li><b>Save the rest yourself.</b> WordPress.com says its export file has <a href="https://wordpress.com/support/export/" rel="noopener">links to your images, not the images themselves</a>, and leaves out the theme, the design and the plugins. Download your photos, and save form entries, orders and customer details separately.</li>
+<li><b>Keep each address the same if you can.</b> If one has to change, send the old address to the page that replaces it with a permanent redirect, called a 301. Google says to keep redirects “for as long as possible, generally at least 1 year” (<a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google Search Central</a>).</li>
+<li><b>Keep the page titles and the useful text.</b> Improve them, but do not throw away a page that brings enquiries.</li>
+<li><b>Leave the old website running until the new one is checked.</b> Open the pages, send a test enquiry and compare the photos before you close the old hosting.</li></ol>
+<p>Expect some movement on Google after a big change. Google says a medium-sized website can take a few weeks or more to settle when addresses change. Our <a href="/blog/website-redesign-malaysia/">website redesign guide</a> has the full launch-day checklist.</p>
+<div class="btip"><b>Tip</b>Do the export today, even if you are staying. It takes minutes, and you will have your own copy of every page you have written.</div>` },
+    ],
+    faqs: [
+      { q: 'Do you build WordPress websites?', a: 'No. We write websites in code, with no WordPress and no plugins. If WordPress suits you better, choose a designer who works with it every day, and use the eight questions in this guide.' },
+      { q: 'Is WordPress free?', a: 'The software is free. You still pay for hosting, a domain name, the design work and any paid theme or plugins. WordPress.com is a separate hosting service with a free plan and paid plans.' },
+      { q: 'Is WordPress good for SEO?', a: 'Yes, it can be. WordPress says it is optimized for search engines right out of the box, and plugins can add more control. Clear pages that answer what people search for matter on WordPress and on a custom website alike.' },
+      { q: 'Is a custom website safer than WordPress?', a: 'It has fewer parts to keep updated when it runs without a login page, a database or plugins. That does not make WordPress unsafe. A well-kept WordPress website is a better choice than a neglected custom one.' },
+      { q: 'Can I keep my Google position if I leave WordPress?', a: 'Nobody can promise that. You lower the risk by keeping your page addresses, titles and useful text, and by sending any changed address to its new page with a permanent redirect.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Is a custom website the better fit for you?', href: '/website-development/', label: 'See what is included' },
+    related: ['website-builder-or-web-designer-malaysia', 'website-maintenance-malaysia', 'choose-web-design-company-malaysia'],
   },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
@@ -429,7 +524,7 @@ ${buildTable}
   // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
   // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
   {
-    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24',
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-25',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
     title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
@@ -501,7 +596,7 @@ ${buildTable}
       { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
 <ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
 <li><b>Squarespace</b> <a href="https://support.squarespace.com/hc/en-us/articles/206566687-Exporting-your-site" rel="noopener">exports some content</a> as a file for WordPress, such as layout pages, one blog, text and images. Style settings, store pages and drafts stay behind.</li>
-<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>.</li></ul>
+<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>. Thinking about WordPress? See <a href="/blog/wordpress-web-design-malaysia/">when WordPress suits you</a>.</li></ul>
 <p>Ask a designer the same question. Our answer: ${buyer.owner} It is code, so the next person to look after it must be able to work with code.</p>
 <div class="btip"><b>Tip</b>Whichever way you go, register the domain name in the name of your business and keep the login. Then you can point it at a new site later. See <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</div>` },
       { id: 'google', h: 'Can a website made with a builder rank on Google?', html: `<p>Yes. Google’s <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a> gives the same advice whichever way you build. It also says no secret will put a site first automatically. Check these on either kind of site:</p>
