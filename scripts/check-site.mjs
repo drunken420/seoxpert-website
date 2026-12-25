@@ -571,7 +571,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
-  const { priceFacts, checkReply } = await import('../src/lib/chat-ai.js');
+  const { priceFacts, checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
   const { build, care } = await import('../src/data/packages.ts');
   const facts = priceFacts();
   for (const t of build.tiers) {
@@ -582,6 +582,15 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (checkReply(bad).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad)));
   const good = 'XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **RM349** a month (US$79). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.';
   if (checkReply(good).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good)));
+  // A build size and the pass's audit limit in one answer (2026-12-25): the fact check reads every page count in a build's sentence
+  // as that build's size, so "Growth has 30 pages and the XpertInsight pass audits up to 20 pages." was flagged. The chat is told to
+  // give the audit limit in its own sentence, and that answer must pass, while a wrong build size beside it is still caught.
+  const passRule = 'Give the XpertInsight pass audit limit in its own sentence. Leave it out of website build quotes.';
+  if (!systemPrompt().includes(passRule)) fail('chat-ai.js', 'the chat rules must say: ' + passRule);
+  const mixed = 'XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts). The XpertInsight 14-day pass is RM25 and includes a site audit of up to 20 pages.';
+  if (checkReply(mixed).length) fail('chat-ai.js', 'the fact check flagged a correct answer with the pass audit limit in its own sentence: ' + JSON.stringify(checkReply(mixed)));
+  const mixedWrong = 'XpertForge Growth is **RM2,499** for 20 pages. The XpertInsight 14-day pass is RM25 and includes a site audit of up to 20 pages.';
+  if (checkReply(mixedWrong).length !== 1) fail('chat-ai.js', 'the fact check must catch a wrong build size beside the pass audit limit once: ' + JSON.stringify(checkReply(mixedWrong)));
   // Where the standalone tools are bought follows the one switch in src/data/tool-shop.ts (2026-12-24); the full check,
   // which also fails on any BuySERP word or link while the switch is off, is scripts/tool-links.mjs (run alone: node scripts/tool-links.mjs).
   const { shop } = await import('../src/data/tool-shop.ts');
