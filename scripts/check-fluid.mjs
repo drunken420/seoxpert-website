@@ -725,6 +725,41 @@ try {
     await check('/packages/?fluid=paid-in-full-bad', 1280, paidInFull(bad), { expected: 'must stand right under the pay button' });
   }
 
+  // The order step keeps the visitor's choice in the page address (GPT review round 1, 2026-12-25): choose, leave and come back to that address,
+  // and the same website, plan and monthly or yearly show again. Nothing new goes into the browser's storage. The bad example comes back without the address.
+  const planShown = `(() => { const box = document.querySelector('#planpicker'), t = (k) => box.querySelector('[data-sum="' + k + '"]').textContent.trim();
+    return [t('bn'), t('bp'), t('cn'), t('cp'), box.querySelector('[data-pk-bill] [aria-pressed=true]').dataset.b].join(' | '); })()`;
+  const choosePlan = (clicks) => `(async () => {
+    await document.fonts.ready; const stored = localStorage.length + sessionStorage.length;
+    for (const s of ${JSON.stringify(clicks)}) document.querySelector('#planpicker ' + s).click();
+    return { search: location.search, shown: ${planShown}, stored: localStorage.length + sessionStorage.length - stored };
+  })()`;
+  const planCases = [
+    [['[data-pick-set="build"] [data-id="landing"]'], 'plan=build:landing&', ['XpertForge Landing page | ', ' | No SEO plan | RM0 | month']],
+    [['[data-pick-set="build"] [data-id="landing"]', '[data-pick-set="care"] [data-i="0"]'], 'plan=build:landing,care:0&', ['XpertForge Landing page | ', ' | XpertRank Basic', ' | month']],
+    [['[data-pick-set="build"] [data-id="growth"]', '[data-pick-set="care"] [data-i="2"]', '[data-pk-bill] [data-b="year"]'], 'plan=build:2,care:2,bill:year&', ['XpertForge Growth | ', ' | XpertRank Pro', ' | year']],
+    [['[data-pick-set="build"] [data-id="starter"]', '[data-pick-set="care"] [data-i="-1"]'], 'plan=build:0,care:none&', ['XpertForge Starter | ', ' | No SEO plan | RM0 | month']],
+  ];
+  await sized(1280, 800);
+  let firstPlan;
+  for (const [n, [clicks, address, needs]] of planCases.entries()) {
+    let left;
+    await check('/packages/?fluid=keep-' + n, 1280, async () => {
+      left = await evaluate(choosePlan(clicks));
+      firstPlan ??= left;
+      return [...(left.search.includes(address) && needs.every((part) => left.shown.includes(part)) ? [] : ['The order step must write the choice into the page address: ' + left.search + ' for ' + left.shown]),
+        ...(left.stored ? ['The order step must not save anything in the browser storage'] : [])];
+    });
+    if (left) await check('/packages/' + left.search.replace('fluid=keep', 'fluid=back') + '#plan', 1280, async () => {
+      const back = await evaluate(planShown);
+      return back === left.shown ? [] : ['Coming back to the order step must show the same choice: ' + left.shown + ' became ' + back];
+    });
+  }
+  if (firstPlan) await check('/packages/?fluid=back-bad#plan', 1280, async () => {
+    const back = await evaluate(planShown);
+    return back === firstPlan.shown ? [] : ['Coming back to the order step must show the same choice: ' + firstPlan.shown + ' became ' + back];
+  }, { expected: 'must show the same choice' });
+
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
     '/seo-packages-malaysia/', '/seo-services-malaysia/'];
   const desktopGeometry = `(async () => {

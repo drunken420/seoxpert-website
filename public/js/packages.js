@@ -132,7 +132,23 @@
     });
     box.hidden = false;
     var sec = box.closest('section'); if (sec) sec.hidden = false;
-    box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; (b.parentNode.getAttribute('data-pick-set') === 'build' ? chooseBuild : chooseCare)(+b.dataset.i); draw(); });
+    box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; (b.parentNode.getAttribute('data-pick-set') === 'build' ? chooseBuild : chooseCare)(+b.dataset.i); draw(); keep(); });
+  }
+  // The visitor's choice is kept in the page address (the ?plan= form), so coming Back, or opening the page again, shows the same
+  // order: /packages/?plan=build:landing,care:none,bill:year#plan. Parts: build:landing or build:0 to 2, care:none or care:0 to 3,
+  // bill:year. Nothing is saved in the browser's storage. A landing page that still has its automatic "No SEO plan" carries no care part,
+  // so it comes back exactly as it starts.
+  function planState() {
+    var parts = ['build:' + (isLanding() ? 'landing' : sel.build)];
+    if (ownCare || !isLanding()) parts.push('care:' + (sel.care < 0 ? 'none' : sel.care));
+    if (bill === 'year') parts.push('bill:year');
+    return parts.join(',');
+  }
+  function keep() {
+    if (!box || !history.replaceState) return;
+    var other = new URLSearchParams(location.search); other.delete('plan');
+    var rest = other.toString();
+    try { history.replaceState(history.state, '', location.pathname + '?plan=' + planState() + (rest ? '&' + rest : '') + location.hash); } catch (e) {}
   }
   // "Choose ..." buttons on the cards fill in the picker
   function pick(value) {
@@ -142,9 +158,9 @@
       draw();
       return true;
     }
-    var choice = /^(build:[0-2]|care:[0-3])$/.test(value) && value.split(':');
+    var choice = /^(build:[0-2]|care:[0-3]|care:none)$/.test(value) && value.split(':');
     if (!choice) return false;
-    var set = choice[0], index = Number(choice[1]);
+    var set = choice[0], index = choice[1] === 'none' ? -1 : Number(choice[1]);
     (set === 'build' ? chooseBuild : chooseCare)(index);
     if (set === 'care' && index > capFor(sel.build)) sel.build = Math.min(index, 2);
     draw();
@@ -152,17 +168,22 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-pick]'); if (!a || !box) return;
-    if (pick(a.dataset.pick)) { e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+    if (pick(a.dataset.pick)) { keep(); e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   });
-  // Arriving from another page: /packages/?plan=care:2#plan
-  var requestedPlan = new URLSearchParams(location.search).get('plan');
-  if (requestedPlan === 'build:3') {
-    var explanation = document.getElementById('rebuild-tools');
-    if (explanation) {
-      explanation.closest('[data-pk]').showKind('care');
-      location.replace('#rebuild-tools');
-    }
-  } else if (requestedPlan) pick(requestedPlan);
+  // Arriving from another page, or coming back to this one: /packages/?plan=care:2#plan, or the longer form that keep() writes.
+  function readPlan() {
+    var requestedPlan = new URLSearchParams(location.search).get('plan');
+    if (requestedPlan === 'build:3') {
+      var explanation = document.getElementById('rebuild-tools');
+      if (explanation) {
+        explanation.closest('[data-pk]').showKind('care');
+        location.replace('#rebuild-tools');
+      }
+    } else if (requestedPlan) requestedPlan.split(',').forEach(function (part) {
+      if (part === 'bill:year' || part === 'bill:month') bill = part.slice(5);
+      else pick(part);
+    });
+  }
 
   // Currency
   var curBtns = all('[data-pk-cur] button');
@@ -179,9 +200,13 @@
   // Pay monthly or yearly (XpertRank)
   var billBtns = all('[data-pk-bill] button');
   all('[data-pk-bill]').forEach(function (el) { el.hidden = false; });
-  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); setCur(cur); }); });
+  function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
+  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; showBill(); setCur(cur); keep(); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
+  readPlan(); showBill();
   setCur(cur, false);
+  // Back can also bring the page back as it was left, without loading it again: read the address then too.
+  addEventListener('pageshow', function (e) { if (e.persisted) { readPlan(); showBill(); setCur(cur, false); } });
 
   // Links that land in the right place (Suhen 2026-11-15): /packages/#xpertrank opens the XpertRank cards and scrolls to them,
   // and the "Backed by our money-back promise" chip shows the promise inside the plan summary. That summary is sticky on
@@ -199,7 +224,7 @@
       e.preventDefault();
       var care = u.hash === '#xpertrank';
       if (pkc.showKind) pkc.showKind(care ? 'care' : 'build');
-      if (history.replaceState) history.replaceState(null, '', care ? '#xpertrank' : location.pathname);
+      if (history.replaceState) history.replaceState(null, '', care ? '#xpertrank' : location.pathname + location.search);
       pkc.scrollIntoView({ behavior: reduce, block: 'start' });
     });
   });
