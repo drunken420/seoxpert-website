@@ -431,6 +431,17 @@ for (const p of pages) {
   if (!born.length) fail('/blog/', 'no guide with a datePublished was found');
   else if (updated['/blog/'] < born.at(-1)) fail('/blog/', `its date in updated.ts (${updated['/blog/']}) is older than the newest guide (${born.at(-1)})`);
 }
+// 2026-12-25 (landing page design): the landing page has 1 round of changes. The pages that sell or explain the builds say so,
+// and /terms/ keeps the line it had (Blackhouse: "/terms/ keeps today's text"), from its own text value, buyer.roundsTerms.
+{
+  const seen = (page) => words(fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
+  const rounds = '1 with the landing page, 2 with Starter, 3 with Business and Growth';
+  for (const page of ['/packages/', '/faq/', '/website-design/', '/paid/']) if (!seen(page).includes(rounds)) fail(page, 'must give the rounds of changes as: ' + rounds);
+  const termsLine = 'Revision rounds: 2 with Starter, 3 with Business and Growth. Each revision round usually takes 2 to 3 working days once we have your feedback.';
+  const terms = seen('/terms/');
+  if (!terms.includes(termsLine)) fail('/terms/', 'the revision rounds line must stay as it was: ' + termsLine);
+  if (/with the landing page/i.test(terms)) fail('/terms/', 'must not take the new rounds text (buyer.rounds): it keeps its own, buyer.roundsTerms');
+}
 // 2026-12-23: the WhatsApp link maker needs its own script, and no other page should download it.
 for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');

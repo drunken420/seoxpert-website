@@ -868,3 +868,14 @@ test('WhatsApp link maker: number rules, messages and stale confirmations', asyn
     assert.equal(stopped, held);
   }
 });
+
+// 2026-12-25: the landing page card got longer rows (the words, 1 round of changes, the Google Ads account), but the list in the
+// order email keeps the three lines it had (Blackhouse: "keep that list as it is today"). Only one sentence of that email changed.
+test('landing page order email keeps its list of three lines', () => {
+  const mail = orderMail({ customer_email: 'buyer@example.com', metadata: { kind: 'build', item: 'landing' }, currency: 'myr', amount_subtotal: 59900, amount_total: 59900 }, new Date('2026-12-25T04:00:00Z'));
+  const list = mail.text.split('Your XpertForge Landing page includes\n')[1].split('\n\n')[0];
+  assert.equal(list, '- 1 page\n- Landing page setup and Google Ads setup\n- 7 days of fixes after launch');
+  for (const body of [mail.text, mail.html]) assert.doesNotMatch(body, /round of changes|written for you|WhatsApp button or a short form|Google Ads account setup, with counting/);
+  const items = [...mail.html.matchAll(/Landing page setup and Google Ads setup/g)];
+  assert.equal(items.length, 1);
+});

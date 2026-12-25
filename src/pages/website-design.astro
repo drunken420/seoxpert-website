@@ -20,7 +20,7 @@ const pf = pageFaq(['How does a website project start?', 'How long does a websit
 <main id="main">
 <PageHero kicker="Website design" brand="XpertForge" art="design" crumb="Website design" word="Design">
   <Fragment slot="title">Website design in Malaysia, <em>built to be found</em>.</Fragment>
-  <Fragment slot="lede">SEOXpert designs landing pages for businesses in Malaysia from <Fragment set:html={px(landing)} />. Multi-page websites start at <Fragment set:html={px(build.tiers[0])} /> and include copywriting and keyword research. Every page is planned for Google and AI search before it is designed.</Fragment>
+  <Fragment slot="lede">SEOXpert designs multi-page websites for businesses in Malaysia from <Fragment set:html={px(build.tiers[0])} />, with copywriting and keyword research included. Every page is planned for Google and AI search before it is designed. Only need one page for a campaign? See <a href="/landing-page-design/">landing page design</a>.</Fragment>
   <Fragment slot="cta"><a class="btn" href={whatsappLink}>{talkLabel}</a><a class="btn ghost" href="#how">See how it works</a></Fragment>
 </PageHero>
 
@@ -58,7 +58,7 @@ const pf = pageFaq(['How does a website project start?', 'How long does a websit
 <section id="packages" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Packages</span>
   <h2 class="rv">How much does website design cost in Malaysia?</h2>
-  <p class="sub rv">Landing pages start at <Fragment set:html={px(landing)} />. Multi-page website design packages start at <Fragment set:html={px(build.tiers[0])} />, one time, with copywriting and keyword research included. <a href="/blog/website-design-packages-malaysia/">Compare web design packages</a> to see which size fits, read our guide to <a href="/blog/website-design-price-malaysia/">website design prices in Malaysia and Kuala Lumpur</a>, or see every <a href="/packages/">web design and SEO package</a>.</p>
+  <p class="sub rv"><a href="/landing-page-design/">Landing page design</a> starts at <Fragment set:html={px(landing)} />. Multi-page website design packages start at <Fragment set:html={px(build.tiers[0])} />, one time, with copywriting and keyword research included. <a href="/blog/website-design-packages-malaysia/">Compare web design packages</a> to see which size fits, read our guide to <a href="/blog/website-design-price-malaysia/">website design prices in Malaysia and Kuala Lumpur</a>, or see every <a href="/packages/">web design and SEO package</a>.</p>
   <div class="grid3 two">
     {build.tiers.map((t, i) => <div class="fcard rv" style={`--d:${i}`}><h3>{t.name}</h3><p><b set:html={px(t)} />. {t.short}.</p></div>)}
   </div>
