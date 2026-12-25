@@ -62,7 +62,7 @@ export const posts: Post[] = [
   // web design johor bahru 720 / 7, web design jb 720 / 24. No numbers are shown on the page. General web design stays with /website-design/.
   // THE ONE PLACE EXCEPTION (AGENTS.md, 2026-12-25): only this guide may name Johor. It must keep the sentence "SEOXpert works online and is not based in Johor."
   // (check-site.mjs fails without it) and at least half of its words must be about Johor or about selling from Johor to people from Singapore, and change something on
-  // the reader's website (Google's doorway rule). Keep general parts short and link to the guide that owns them. No Johor address, no local team, no areaServed.
+  // the reader's website (our own check against doorway pages). Keep general parts short and link to the guide that owns them. No Johor address, no local team, no areaServed.
   // Facts read on 25 Dec 2026 at LTA, ICA, MAS, the Association of Banks in Singapore, MOM (Singapore), the Prime Minister's Department (BKPP) holiday list,
   // EDB, Tourism Johor, RTM, JPJ, WhatsApp and Google. DATED FACTS: the RTS Link opening (February 2027 is a target), the PayNow list and the 2027 holidays.
   // Never give an exchange rate. Never write that a price must be shown in ringgit by law: we could not open that order.
@@ -78,7 +78,7 @@ export const posts: Post[] = [
 <p><b>Choose a studio in Johor Bahru if</b> you want regular meetings in person, photos taken on site, or one supplier for your signboard, printing and website.</p>
 <p><b>Working online is enough if</b> you can send your own photos and you are happy to decide by message.</p>
 <p><b>Do you sell only to people in Johor?</b> Then skip the Singapore parts. Check <a href="#hours-and-border">your weekend and holidays</a>, read <a href="#what-to-ask">what to ask a web designer</a> and see <a href="#cost">the cost</a>.</p>` },
-      { id: 'cost', h: 'How much does website design in Johor Bahru cost?', html: `<p>With us it costs the same as anywhere else in Malaysia. Our <a href="/website-design/">website design</a> builds are called XpertForge and are paid once, in ringgit:</p>${buildTable}
+      { id: 'cost', h: 'How much does website design in Johor Bahru cost?', html: `<p>With us it costs the same as anywhere else in Malaysia. Our <a href="/website-design/">website design</a> builds are called XpertForge. You pay once for the build:</p>${buildTable}
 ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="/packages/">packages page</a> shows what each build costs after that.</p>` : ''}
 <p>For a Johor Bahru business with Singapore customers, five pages could be Home, Services and prices, Visiting from Singapore, About, and Contact. That fits ${starter.name}, which also has 2 blog posts. A second language means more pages, so count those before you choose.</p>
 <p>Online shops, booking systems and card payments are quoted on their own.</p>
