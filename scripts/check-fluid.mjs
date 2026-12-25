@@ -803,6 +803,7 @@ try {
       if (box && (r.right > box.right + 0.5 || r.left < box.left - 0.5)) problems.add('The order bar\\'s button runs out of the bar: ' + Math.round(r.right - box.right) + 'px');
     }
     for (const el of document.querySelectorAll('.site-head .wrap > *')) { const r = el.getBoundingClientRect(); if (r.width && (r.right > wide + 0.5 || r.left < -0.5)) problems.add('Wider than the screen: the header (' + (el.className || el.tagName) + ' reaches ' + Math.round(r.right) + 'px of ' + wide + ')'); }
+    if ('${size}' === '100%' && innerWidth >= 340 && !document.querySelector('.site-head .wrap > .btn').offsetWidth) problems.add('From 340px up at normal text size the header must keep its button');
     if ('${size}' === '100%' && wide >= 320 && document.documentElement.scrollWidth > wide + 1) problems.add('Wider than the screen: the page (' + document.documentElement.scrollWidth + 'px of ' + wide + ')');
     return [...problems];
   })()`;
@@ -810,7 +811,7 @@ try {
     await sized(width, 640); await check(lp + '?fluid=narrow-' + size.replace('%', ''), width, narrow(size));
   }
   for (const [width, size, css, expected] of [[320, '100%', '.la-bar .btn{white-space:nowrap!important;flex:none!important;width:auto!important;min-width:300px!important}.la-bar.la-nofit{display:flex!important}', "The order bar's button runs out of the bar"], [320, '200%', '.la-bar.la-nofit{display:flex!important}', 'A button is narrower than its own words'],
-    [320, '100%', '.site-head .wrap>.btn{display:inline-flex!important}.site-head .brand{flex:none!important}', 'Wider than the screen'], [320, '100%', 'footer.foot{min-width:420px}', 'Wider than the screen: the page']]) {
+    [320, '100%', '.site-head .wrap>.btn{display:inline-flex!important}.site-head .brand{flex:none!important}', 'Wider than the screen'], [320, '100%', 'footer.foot{min-width:420px}', 'Wider than the screen: the page'], [360, '100%', '.site-head .wrap>.btn{display:none!important}', 'the header must keep its button']]) {
     await sized(width, 640); await check(lp + '?fluid=narrow-bad', width, narrow(size, breakWith(css)), { expected });
   }
 
