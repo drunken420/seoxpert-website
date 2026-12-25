@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'adclick' | 'examples' | 'hacked' | 'domain' | 'email' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -56,8 +56,266 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 // The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup and 7 days of fixes after launch"). Read from packages.ts, never typed.
 const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) => r[0].toLowerCase() + r.slice(1));
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
+// The business email row of Starter, Business and Growth ("a business email address on your domain, forwarded to your inbox"). Read from packages.ts, never typed.
+const emailRow = build.all.find((x) => /email address/i.test(x));
+if (!emailRow) throw new Error('blog.ts: packages.ts has no "email address" row in build.all. The business email guide needs it.');
+const emailLine = emailRow[0].toLowerCase() + emailRow.slice(1);
 
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): google ads price 170 / 23,
+  // price of google ads 210 / 22, google ads pricing 140 / 29, google ads price malaysia 50 / 18. No numbers are shown on the page.
+  // We do not run ads. The landing page package includes Google Ads ACCOUNT setup; the client makes the campaign and pays Google (Suhen, 25 Dec 2026).
+  // Every Google fact was read on Google's own pages on 25 Dec 2026. No Malaysian click price is given: we have not found one with a source and date we could check,
+  // so the reader gets their own figure in Keyword Planner. The Example budget uses labelled example figures only; its sums are 30 x 2 = 60,
+  // 30 x 30.4 = 912, 912 / 3 = 304, 304 / 20 = 15 (rounded down from 15.2), 15 / 3 = 5 and 912 / 5 = 182.40 (shown as about RM182); 5 x 1,000 = 5,000. Backwards: 5 x 3 x 20 = 300, 300 x 3 = 900, 900 / 30.4 = 29.61 (shown as about RM30). Change one, redo all.
+  // Malaysia is on Google's list of countries where prepay is not available (payment settings page, 25 Dec 2026): never offer prepay as a choice.
+  // The small prepayment to verify a new account is separate (sign-up page, 25 Dec 2026): the landing page says the same, so change both together.
+  // Tax: one sentence only, from Google's own tax page (manager, 25 Dec). google-keyword-planner-malaysia owns the Keyword Planner steps: link, never repeat.
+  {
+    slug: 'google-ads-price-malaysia', tag: 'Google Ads', art: 'adclick', date: '2026-12-25',
+    h1: 'Google Ads Price in Malaysia: What You Pay and How to Set a Budget',
+    title: 'Google Ads Price in Malaysia: What You Pay and How to Budget',
+    description: 'Google Ads has no fixed price in Malaysia: you pay for each click. See how the daily budget and monthly limit work, the three bills to plan for and an Example budget.',
+    card: 'There is no fixed price: you pay for each click. See how the daily budget and monthly limit work, the three bills to plan for and an Example budget in ringgit.',
+    short: `Google Ads has no fixed price. For Google Search ads billed by the click, you set an average daily budget and pay for each click. For most campaigns, Google caps the month at 30.4 times that daily budget, for each campaign. Plan for three separate bills: Google for the clicks, a person to manage the ads if you want one, and the page the clicks land on. SEOXpert does not run ads. We build the page.`,
+    sections: [
+      { id: 'what-google-ads-cost', h: 'How much do Google Ads cost in Malaysia?', html: `<p>There is no price list. Google says: "There is no single price tag for Google advertising costs because the platform does not use a flat fee or monthly subscription" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>). You choose the amount: "With Google Ads, you decide how much you spend on your campaigns" (<a href="https://business.google.com/en-all/google-ads/campaign-budget/" rel="noopener">Google Ads: budget and cost</a>).</p>
+<p>This guide is about ads on Google Search that you pay for by the click. In Google's words, "Cost-per-click (CPC) bidding means that you pay for each click on your ads" (<a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click</a>). Other ways to pay exist, such as paying for views of a video ad (<a href="https://support.google.com/google-ads/answer/2459326?hl=en" rel="noopener">bidding basics</a>).</p>
+<p><b>SEOXpert does not run ads.</b> Our ${landing.name} package includes Google Ads setup, which means we set up your Google Ads account. You make the campaign yourself and you pay Google directly. What we build is the page your clicks land on.</p>` },
+      { id: 'daily-budget-monthly-limit', h: 'How do the daily budget and the monthly limit work?', html: `<p>You give each campaign an average daily budget. Google does not spend exactly that amount every day. It spends more on busy days and less on quiet ones, inside two limits. Its help page says "you will never pay more than":</p>
+<ul><li><b>On one day:</b> "Your daily spending limit (two times your average daily budget for most campaigns) on any particular day."</li>
+<li><b>In one month:</b> "Your monthly spending limit (30.4 times your average daily budget for most campaigns) in any particular month."</li></ul>
+<p>The 30.4 is the average number of days in a month (<a href="https://support.google.com/google-ads/answer/6385083?hl=en" rel="noopener">Google Ads Help: about average daily budgets</a>). The limits apply to each campaign, not to your whole account.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example of the daily and monthly limits in ringgit"><table><thead><tr><th scope="col">Example</th><th scope="col">Sum</th><th scope="col">Amount</th></tr></thead><tbody>
+<tr><th scope="row">Average daily budget you set</th><td>Your choice</td><td>RM30</td></tr>
+<tr><th scope="row">Daily spending limit</th><td>RM30 x 2</td><td>RM60</td></tr>
+<tr><th scope="row">Monthly spending limit</th><td>RM30 x 30.4</td><td>RM912</td></tr>
+</tbody></table></div>
+<p>If the ads are shown so much that the cost goes past a limit, you do not pay the extra: "Google will cover the difference" (<a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">Google Ads Help: about spending limits</a>).</p>
+<h3>Can you change it or stop?</h3>
+<p>Yes. "You can set and edit your average daily budget at any time." On the day of a change, the daily limit "<a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">uses the highest average daily budget you chose for that day</a>". For the rest of that month, you pay at most your new daily budget times the days left. You can also pause a campaign, and "Pausing or removing a campaign will stop its ads from showing" (<a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: pause a campaign</a>).</p>
+<h3>When does Google charge you?</h3>
+<p>Normally after the clicks. With the postpay setting, "After your ads run, Google Ads automatically charges your payment method", on the first day of each month or when your costs reach an amount called your payment threshold. Malaysia is on Google's list of countries where prepay, the setting for paying before your ads run, is not available (<a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: payment settings</a>).</p>
+<p>You can still pay some money in early if you want to. Google may also ask for a small prepayment when you open the account, to verify it. Google says this payment "will be used to fund future advertising costs and the amount is fully refundable if you request a refund or close your account" (<a href="https://support.google.com/google-ads/answer/6366720?hl=en" rel="noopener">Google Ads Help: how to sign up</a>).</p>
+<p>Google's tax page says Google Ads sales in Malaysia are subject to a sales and services tax (SST) of 8%, for accounts with a Malaysian business address (<a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a>).</p>` },
+      { id: 'what-moves-click-price', h: 'What moves the price of a click?', html: `<p>Each search runs an auction, so the price of a click is not fixed either. Your bid is the most you are willing to pay for a click, and Google says "you'll often be charged less - sometimes much less" (<a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click</a>). You can set bids yourself, or let Google set them for you within your budget.</p>
+<p>Google lists six things that decide which ads show and in what order (<a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a>):</p>
+<ol><li><b>Your bid</b></li>
+<li><b>The quality of your ads and landing page</b></li>
+<li><b>The Ad Rank thresholds,</b> a minimum an ad must reach to show</li>
+<li><b>The competitiveness of an auction</b></li>
+<li><b>The context of the person's search,</b> such as their words, location, device and the time</li>
+<li><b>The expected impact from your ad assets and other ad formats,</b> such as a phone number or extra links</li></ol>
+<p>The same list sets the price. Google says "you only pay what's minimally required to clear the Ad Rank thresholds and beat the Ad Rank of the competitor immediately below you" (<a href="https://support.google.com/google-ads/answer/6297?hl=en" rel="noopener">Google Ads Help: actual cost-per-click</a>). You control three of the six: your bid, the quality of your ad and page, and the extras you add to the ad. Better quality can lower the price: "By focusing on quality, you can often pay less to win your auction compared to competitors" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>).</p>
+<h3>What you can control</h3>
+<ul class="bcheck"><li><b>The keywords you choose.</b> Competition moves the price. Google's example: "Industries with high value customers, like legal services or real estate, often see higher bids" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>).</li>
+<li><b>How wide each keyword matches.</b> With broad match, "Ads may show on searches that are related to your keyword", so you pay for more kinds of searches. Broad match is the default, so you get it unless you change it (<a href="https://support.google.com/google-ads/answer/7478529?hl=en" rel="noopener">Google Ads Help: keyword matching</a>).</li>
+<li><b>The searches you block.</b> "Negative keywords let you exclude search terms from your campaigns" (<a href="https://support.google.com/google-ads/answer/2453972?hl=en" rel="noopener">Google Ads Help: negative keywords</a>).</li>
+<li><b>Where and when your ads show.</b> Google's cost article says targeting choices "(like location or audience) also play a significant role in determining final costs" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>).</li>
+<li><b>The page the click lands on.</b> Google scores "How relevant and useful your landing page is to people who click your ad" as one of the three parts of Quality Score, with expected clickthrough rate and ad relevance (<a href="https://support.google.com/google-ads/answer/6167118?hl=en" rel="noopener">Google Ads Help: Quality Score</a>).</li></ul>
+<p>Quality Score itself is a report from 1 to 10 that helps you spot weak ads. Google says it "is not an input in the ad auction": the auction measures quality fresh each time. To make the page stronger, read our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a>.</p>` },
+      { id: 'three-bills', h: 'What are the three separate bills?', html: `<p>Advertising on Google can mean up to three bills.</p>
+<div class="btable" tabindex="0" role="region" aria-label="The three bills of advertising on Google"><table><thead><tr><th scope="col">Bill</th><th scope="col">Who you pay</th><th scope="col">What it covers</th><th scope="col">How it is charged</th></tr></thead><tbody>
+<tr><th scope="row">1. The clicks</th><td>Google</td><td>Each click on your ad</td><td>To the payment method in your account, up to the monthly limit of each campaign, before any tax</td></tr>
+<tr><th scope="row">2. Running the ads</th><td>Yourself in time, or a freelancer or agency</td><td>Setting up campaigns, choosing keywords, checking results</td><td>Set by that person. Ask for the fee in writing</td></tr>
+<tr><th scope="row">3. The page</th><td>Whoever builds it</td><td>The page the click lands on</td><td>The build is usually paid once. Ask about the domain name and hosting</td></tr>
+</tbody></table></div>
+<p>For bill 2, ask two questions before you sign: is the fee a fixed amount or a share of what you spend, and is Google's bill inside the quote or on top of it? We do not run ads, so we do not charge this bill.</p>
+<p>For bill 3, our ${landing.name} package is ${px(landing)}: ${landingList}. Google Ads setup here means your account, not a campaign. The domain name is separate: you pay for it, and it is registered in your name. ${buyer.hosting} XpertRank is our optional monthly SEO service. ${buyer.handover}</p>` },
+      { id: 'example-budget', h: 'What does an Example budget look like in ringgit?', html: `<p>This sum shows how to check whether ads are worth it for you. Every figure in it is an Example, not a market price. Put your own figures in.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example Google Ads budget in ringgit"><table><thead><tr><th scope="col">Step</th><th scope="col">Example figure</th><th scope="col">Sum</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><th scope="row">Average daily budget</th><td>RM30</td><td>RM30 x 30.4</td><td>At most RM912 a month for clicks, before any tax</td></tr>
+<tr><th scope="row">Price of a click</th><td>RM3</td><td>RM912 ÷ RM3</td><td>304 clicks</td></tr>
+<tr><th scope="row">Clicks that become enquiries</th><td>1 in 20</td><td>304 ÷ 20</td><td>About 15 enquiries</td></tr>
+<tr><th scope="row">Enquiries that become customers</th><td>1 in 3</td><td>15 ÷ 3</td><td>5 customers</td></tr>
+<tr><th scope="row">Cost of each customer</th><td>From the rows above</td><td>RM912 ÷ 5</td><td>About RM182</td></tr>
+</tbody></table></div>
+<p>Now compare RM182 with the profit one customer brings you. If a job leaves you RM150, these Example ads lose money. If it leaves you RM1,000, five customers leave you RM5,000 against RM912 for clicks. Take off the tax, the page and any management fee before you decide.</p>
+<h3>How do you set your own budget?</h3>
+<p>Do the sum backwards, from the customers you want to the daily budget. If you already know the most you can spend in a month, keep some back for tax, then divide the rest by 30.4.</p>
+<div class="btip"><b>Example</b>You want 5 new customers a month. 5 customers x 3 enquiries each x 20 clicks each = 300 clicks. 300 clicks x RM3 = RM900 a month. RM900 ÷ 30.4 = about RM30 a day.</div>
+<div class="btip"><b>Where your own figures come from</b>The click price comes from Keyword Planner, as the next section shows. Once your ads run, the rest comes from your own records: count the clicks, the enquiries from those clicks, and the customers from those enquiries.</div>` },
+      { id: 'keyword-planner-estimates', h: 'How do you see price estimates for your own keywords?', html: `<p>Use Keyword Planner, the planning tool inside Google Ads. You need a Google Ads account with your billing details and a campaign first. Google adds: "If your account is using Smart Mode, you'll need to switch it to Expert Mode" (<a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Google Ads: Keyword Planner</a>). If you do not want ads to run yet, <a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">pause that campaign</a>.</p>
+<p>Set the location to Malaysia, then read these figures:</p>
+<ul><li><b>Top of page bid (low range):</b> near the low end of what advertisers have paid to show at the top of the page.</li>
+<li><b>Top of page bid (high range):</b> near the high end.</li>
+<li><b>Average cost-per-click,</b> on the Forecast page: "The average amount you might pay for a click".</li></ul>
+<p>In your own sum, use the average cost-per-click when the tool shows one. If not, use a figure between the two bids. All three are estimates, not the price you will be charged, and the bids can be missing for keywords with little past bid data (<a href="https://support.google.com/google-ads/answer/3022575?hl=en" rel="noopener">Google Ads Help: Keyword Planner forecasts</a>).</p>
+<p>We give no average click price for Malaysia, because we have not found one with a source and date we could check. Our <a href="/blog/google-keyword-planner-malaysia/">Google Keyword Planner guide</a> shows each step and how to read the numbers.</p>` },
+      { id: 'seo-or-ads', h: 'Should you start with SEO or with Google Ads?', html: `<p>Ads buy visits now and stop when the budget stops. SEO earns visits from the normal search results, where "Google doesn't accept payment to rank pages higher, and ranking is done programmatically" (<a href="https://developers.google.com/search/docs/fundamentals/how-search-works" rel="noopener">Google Search Central: how Search works</a>). It takes longer and nobody can promise a place, but you do not pay for each click.</p>
+<div class="btable" tabindex="0" role="region" aria-label="When to start with Google Ads and when to start with SEO"><table><thead><tr><th scope="col">Start with Google Ads when</th><th scope="col">Start with SEO when</th></tr></thead><tbody>
+<tr><td>You want to be seen this month and can pay for each click</td><td>You can wait for results to build</td></tr>
+<tr><td>You have one clear offer, a season or a launch</td><td>People search for your service all year</td></tr>
+<tr><td>You want to test whether an offer sells before you build more</td><td>You already know what sells and want steady visits</td></tr>
+<tr><td>The profit on one customer is well above your cost for each customer</td><td>Your margins are too thin to pay for each click</td></tr>
+</tbody></table></div>
+<p>You can do both: ads for the first enquiries, and SEO to build visits you do not pay for by the click. Either way, the page decides how many visitors get in touch. Read <a href="/blog/seo-malaysia-guide/">how SEO works in Malaysia</a> for the slower route.</p>` },
+      { id: 'before-you-spend', h: 'What should you have ready before you spend?', html: `<ul class="bcheck"><li><b>One page for one offer,</b> with a clear way to get in touch</li>
+<li><b>A way to count the enquiries your ads bring,</b> so you can do the sum above with real figures</li>
+<li><b>A daily budget you can keep up for a full month,</b> from the sum above</li>
+<li><b>A Google Ads account in your business's own name,</b> with your own payment method</li>
+<li><b>A short list of searches you do not want,</b> to add as negative keywords</li></ul>
+<p>Need the page? See the ${landing.name} package on our <a href="/packages/">XpertForge packages</a> page.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Google Ads come from Google's own pages, read on 25 December 2026. Google's examples are in US dollars. The ringgit examples and the checklists are our own, and every Example figure is there to show the sum, not a market price. Rules and screens change, so follow what Google shows on the day.</p>
+<ul><li><a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a></li>
+<li><a href="https://business.google.com/en-all/google-ads/campaign-budget/" rel="noopener">Google Ads: budget and cost</a></li>
+<li><a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click (CPC)</a>, <a href="https://support.google.com/google-ads/answer/6297?hl=en" rel="noopener">actual cost-per-click</a> and <a href="https://support.google.com/google-ads/answer/2459326?hl=en" rel="noopener">bidding basics</a></li>
+<li><a href="https://support.google.com/google-ads/answer/6385083?hl=en" rel="noopener">Google Ads Help: about average daily budgets</a></li>
+<li><a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">Google Ads Help: about spending limits</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: enable, pause or remove a campaign</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: about payment settings</a> and <a href="https://support.google.com/google-ads/answer/6366720?hl=en" rel="noopener">how to sign up</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a></li>
+<li><a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a></li>
+<li><a href="https://support.google.com/google-ads/answer/6167118?hl=en" rel="noopener">Google Ads Help: about Quality Score</a></li>
+<li><a href="https://support.google.com/google-ads/answer/7478529?hl=en" rel="noopener">Google Ads Help: keyword matching options</a> and <a href="https://support.google.com/google-ads/answer/2453972?hl=en" rel="noopener">negative keywords</a></li>
+<li><a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Google Ads: Keyword Planner</a> and <a href="https://support.google.com/google-ads/answer/3022575?hl=en" rel="noopener">Keyword Planner forecasts</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/how-search-works" rel="noopener">Google Search Central: how Google Search works</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is there a fixed price for Google Ads in Malaysia?', a: 'No. Google says there is no single price tag, because Google Ads does not use a flat fee or monthly subscription. For Google Search ads billed by the click, you set an average daily budget and pay for each click.' },
+      { q: 'Can Google charge more than my daily budget?', a: 'On a single day, yes: for most campaigns up to two times the highest average daily budget you chose for that day. Over a month, the limit for most campaigns is 30.4 times your average daily budget. Both limits are for each campaign.' },
+      { q: 'How much is one click on Google Ads in Malaysia?', a: 'It differs for every keyword, and each search runs its own auction. Read your own keywords in Keyword Planner, which opens once your Google Ads account has billing details and a campaign and is in Expert Mode. Set the location to Malaysia. Where Google has enough past data, it shows a low and a high top of page bid.' },
+      { q: 'Does SEOXpert run Google Ads campaigns?', a: `No, we do not run ads. Our ${landing.name} package includes Google Ads setup, which means we set up your Google Ads account. You make the campaign and pay Google directly.` },
+      { q: 'Can I stop Google Ads when I want?', a: 'Yes. You can edit your average daily budget at any time. Google says pausing a campaign stops your ads from showing and prevents you from accruing further charges.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'One focused page for your Google Ads clicks', href: '/packages/', label: 'See the Landing page package' },
+    related: ['google-keyword-planner-malaysia', 'landing-page-lead-generation', 'landing-page-examples-malaysia'],
+  },
+  // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): email hosting malaysia 260 / 26,
+  // malaysia email hosting 320 / 39, business email service 320 / 28. No numbers are shown on the page.
+  // We do not sell mailboxes on their own: Starter, Business and Growth include one forwarded address (packages.ts), the landing page does not.
+  // Prices of Google Workspace, Microsoft 365 and Zoho Mail were read on their own price pages on 25 Dec 2026 (Google and Zoho in ringgit, Microsoft in US dollars, all before tax).
+  // They are dated on the page: re-read all three before changing the date. Never rank or judge a Malaysian host by name.
+  // register-domain-name-malaysia owns domain names and cloud-hosting-malaysia owns website hosting: link, never repeat.
+  {
+    slug: 'business-email-malaysia', tag: 'Business email', art: 'email', date: '2026-12-25',
+    h1: 'Email Hosting in Malaysia: What Business Email Costs and How to Set It Up',
+    title: 'Email Hosting in Malaysia: Business Email Costs and Setup',
+    description: 'Email hosting in Malaysia in plain words: forwarding or a real mailbox, what the big mail services charge, and how to set up MX, SPF, DKIM and DMARC.',
+    card: 'Forwarding, a mailbox from your host or a paid mail service: which one fits, what each costs and the setup steps in order.',
+    short: `Email hosting gives your business an address on its own domain, such as name@yourcompany.com. You can forward that address to an inbox you already use, use a mailbox that comes with a hosting plan, or pay a mail service for each person. On 25 December 2026, Google Workspace Business Starter was listed at RM29.20 per user a month with a one-year commitment, before tax. SEOXpert does not sell mailboxes on their own.`,
+    sections: [
+      { id: 'what-is-email-hosting', h: 'What is email hosting?', html: `<p>Email hosting is a service that receives, keeps and sends email for addresses on your own domain, so customers write to name@yourcompany.com instead of a free address.</p>
+<p><b>We do not sell mailboxes on their own.</b> What we do: ${starter.name}, ${business.name} and ${growth.name} include ${emailLine}. The ${landing.name} package does not include it. If you need full mailboxes, you buy them from a mail service in your business's own name, and this guide shows what to compare before you pay.</p>
+<p>There are three ways to get an address on your domain:</p>
+<div class="btable" tabindex="0" role="region" aria-label="Three ways to get a business email address"><table><thead><tr><th scope="col">Way</th><th scope="col">What it is</th><th scope="col">Where your mail is kept</th></tr></thead><tbody>
+<tr><th scope="row">Forwarding</th><td>Mail sent to your business address is passed on to an inbox you already use</td><td>In that inbox</td></tr>
+<tr><th scope="row">Mailbox from your host</th><td>A mailbox that comes with a website hosting plan</td><td>With the hosting company</td></tr>
+<tr><th scope="row">Mail service</th><td>A service you pay for each person, such as Google Workspace or Microsoft 365</td><td>With the mail service</td></tr>
+</tbody></table></div>` },
+      { id: 'forwarding-or-mailbox', h: 'Do you need forwarding or a real mailbox?', html: `<p>Forwarding is enough when you mostly receive enquiries and are happy to answer from the inbox you already have. A real mailbox is the better choice once you send quotes and invoices by email, or more than one person needs their own inbox.</p>
+<p>The limit of forwarding is sending. Forwarding only passes incoming mail on. To send from a work address, Gmail asks for a sending server, plus "the username and password on that account" (<a href="https://support.google.com/mail/answer/22370?hl=en" rel="noopener">Gmail Help: send emails from a different address</a>). A forwarded address has no account of its own, so your replies leave from your inbox address until you add a sending service or a mailbox.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Forwarding compared with a real mailbox"><table><thead><tr><th scope="col">Compare</th><th scope="col">Forwarding</th><th scope="col">Real mailbox</th></tr></thead><tbody>
+<tr><th scope="row">Receiving</th><td>Yes, in the inbox you already use</td><td>Yes, in its own inbox</td></tr>
+<tr><th scope="row">Sending from the business address</th><td>Not without extra setup</td><td>Yes</td></tr>
+<tr><th scope="row">One inbox for each person</th><td>No, each address points to an inbox that already exists</td><td>Yes</td></tr>
+<tr><th scope="row">When a person leaves</th><td>Point the address to someone else. The old mail stays in that person's inbox</td><td>The business controls the mailbox. Save or move the mail before you close that person's account</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Example</b>A two-person aircon service in Petaling Jaya gets enquiries at a sales@ address on its own domain, forwarded to the owner's inbox, and answers most of them by phone. Forwarding is enough. Once the business starts emailing quotes every day, it moves to mailboxes.</div>` },
+      { id: 'cost', h: 'What does business email cost in Malaysia?', html: `<p>Mail services charge for each person, each month. These are prices for small teams, read on each service's own price page on 25 December 2026, in the currency that page showed for Malaysia, before tax.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Business email prices on 25 December 2026"><table><thead><tr><th scope="col">Service and plan</th><th scope="col">Price for each user, a month</th><th scope="col">What the page says you get</th></tr></thead><tbody>
+<tr><th scope="row">Google Workspace Business Starter</th><td>RM29.20 with a one-year commitment, or RM35 without</td><td>30 GB for each user, shared across the team</td></tr>
+<tr><th scope="row">Microsoft 365 Business Basic</th><td>USD$3.50, paid yearly</td><td>100 GB mailbox storage, custom business email, and web and mobile Word, Excel, PowerPoint and Outlook</td></tr>
+<tr><th scope="row">Microsoft Exchange Online (Plan 1)</th><td>USD$4.00, paid yearly</td><td>50 GB mailbox storage, email, calendar and contacts</td></tr>
+<tr><th scope="row">Zoho Mail Lite</th><td>RM4, billed annually</td><td>5 GB mail storage for each user</td></tr>
+<tr><th scope="row">Zoho Mail Premium</th><td>RM16, billed annually</td><td>50 GB mail storage for each user</td></tr>
+</tbody></table></div>
+<p>Sources: <a href="https://workspace.google.com/intl/en_my/pricing" rel="noopener">Google Workspace pricing</a>, <a href="https://www.microsoft.com/en-my/microsoft-365/business/microsoft-365-plans-and-pricing" rel="noopener">Microsoft 365 business plans</a>, <a href="https://www.microsoft.com/en-my/microsoft-365/exchange/exchange-online-business-plans-and-pricing" rel="noopener">Exchange Online plans</a> and <a href="https://www.zoho.com/mail/zohomail-pricing.html" rel="noopener">Zoho Mail pricing</a>. Prices change, so read the page again on the day you buy, and work out Microsoft's US dollar price in ringgit then.</p>
+<p>On 25 December 2026, Business Basic cost less than Exchange Online (Plan 1) and had the bigger mailbox. Zoho also lists a free plan: one domain, up to 5 users and 5 GB each, with "web-only access" (<a href="https://www.zoho.com/mail/help/adminconsole/subscription.html" rel="noopener">Zoho Mail: plans</a>). Zoho says it "may not be accessible in all regions", so check whether it is offered to you when you sign up.</p>
+<h3>What to read in the small print</h3>
+<ul><li><b>The price after the first year.</b> On 25 December 2026, Google offered new customers 50% off Business Starter for 12 months, for the first 20 users. Its page says "Standard pricing will apply to all users after 12 months".</li>
+<li><b>The commitment.</b> Microsoft's prices are shown as "user/month, paid yearly" with an annual subscription that renews by itself. Microsoft gives a part refund only if you cancel in the first 7 days.</li>
+<li><b>Tax.</b> Google's page says the price "does not include tax", and Microsoft's says "Price does not include tax". Zoho's says local taxes are charged in addition.</li></ul>
+<div class="btip"><b>Example</b>Three people on Google Workspace Business Starter at RM29.20 each is RM87.60 a month, or RM1,051.20 over 12 months, before tax and before any introductory discount.</div>` },
+      { id: 'bundled-mailbox', h: 'What is a mailbox that comes with web hosting?', html: `<p>Some website hosting plans include mailboxes: the hosting company keeps your email as well as your website, and the cost is inside the hosting price.</p>
+<p>Plans differ from one company to the next, so read the plan page for these before you rely on it:</p>
+<ul class="bcheck"><li>How many mailboxes the plan includes, and how much storage each one gets</li>
+<li>Whether email storage is counted together with the website's space</li>
+<li>Whether you can add SPF, DKIM and DMARC records for sending</li>
+<li>What happens to the mailboxes if you move the website to another host</li></ul>
+<p>Choosing where the website itself lives is a separate question: see <a href="/blog/cloud-hosting-malaysia/">how to choose cloud hosting in Malaysia</a>.</p>` },
+      { id: 'setup-steps', h: 'How do you set up business email, step by step?', html: `<p>The order matters. The email records are added in your domain's DNS, the settings that tell the internet where your website and email live. They are often kept at your registrar, the company you bought the domain from, but another company can hold them, such as the one that hosts your website. To find out, look up the domain and read its nameservers, the names of the servers that hold these records. For a .my or .com.my domain, use <a href="https://mynic.my/whois" rel="noopener">MYNIC's WHOIS lookup</a>. For a .com, follow <a href="https://learn.microsoft.com/en-us/microsoft-365/domains/find-your-domain-registrar" rel="noopener">Microsoft's steps</a>. Change only the email records. Your website uses other records in the same list.</p>
+<p><b>Already getting mail on this domain?</b> Follow <a href="#move-mail">how to move without losing mail</a> instead: its steps come in a different order. The table and notes below still apply.</p>
+<ol><li><b>Have your own domain.</b> The address comes from it. If you do not have one yet, read <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</li>
+<li><b>Open the mail account, prove you control the domain, and add each person and every shared address, such as accounts@.</b> The service gives you a record to add that shows you control the domain.</li>
+<li><b>Add the MX record.</b> It tells other mail servers where to deliver your mail. Remove any other MX records. In Google Workspace, you then activate Gmail in the Admin console.</li>
+<li><b>Add the SPF record.</b> It lists who may send email for your domain. If there is one already, add to it.</li>
+<li><b>Turn on DKIM.</b> Add the key or records your mail service gives you, then switch DKIM on there. It signs each message you send.</li>
+<li><b>Add the DMARC record,</b> unless there is one already. It tells other servers what you want done with mail that fails those checks.</li>
+<li><b>Test it.</b> Send a message to the new address from an outside account, reply from the new address, and check that the reply does not land in spam.</li></ol>
+<div class="btable" tabindex="0" role="region" aria-label="The four email records in plain words"><table><thead><tr><th scope="col">Record</th><th scope="col">What it does</th><th scope="col">What Google and Microsoft say</th></tr></thead><tbody>
+<tr><th scope="row">MX</th><td>Says where mail for your domain is delivered</td><td>Google Workspace uses one value, smtp.google.com, with priority 1. Microsoft gives you the value to copy in its admin centre</td></tr>
+<tr><th scope="row">SPF</th><td>Lists the servers allowed to send for your domain</td><td>Google only: v=spf1 include:_spf.google.com <span style="white-space:nowrap">~all</span>. Microsoft only: v=spf1 include:spf.protection.outlook.com <span style="white-space:nowrap">-all</span></td></tr>
+<tr><th scope="row">DKIM</th><td>Adds a signature that lets other servers check a message really came from your domain</td><td>Google: create a key in the Admin console, add it as a TXT record, then start authentication. Microsoft: copy two CNAME records from its admin centre</td></tr>
+<tr><th scope="row">DMARC</th><td>Checks SPF and DKIM against your From address, and says what you want done with mail that fails</td><td>A TXT record at _dmarc.yourdomain. To start: v=DMARC1; p=none; rua=mailto:dmarc-reports@yourdomain (add this address first, only for the reports: many can arrive)</td></tr>
+</tbody></table></div>
+<p>Using Zoho? Copy the values from Tools &amp; Configurations in its Admin Console (<a href="https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html" rel="noopener">Zoho Mail: email delivery</a>).</p>
+<h3>MX: where your mail is delivered</h3>
+<p>Old records get in the way: "Your email might not work correctly if you keep old or incorrect MX records." It can take up to 72 hours for new MX records to be recognised (<a href="https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace" rel="noopener">Google: set up MX records</a>).</p>
+<h3>SPF: who may send for you</h3>
+<p>"Each domain can have one SPF record" (<a href="https://knowledge.workspace.google.com/admin/security/about-spf-records" rel="noopener">Google: about SPF records</a>). So if a second service also sends for you, it goes inside the same record and not in a second one. Google lists ready examples and says SPF can take up to 48 hours to start working (<a href="https://knowledge.workspace.google.com/admin/security/set-up-spf" rel="noopener">Google: set up SPF</a>).</p>
+<h3>DKIM: a signature on every message</h3>
+<p>In Google Workspace you must wait 24 to 72 hours after turning on Gmail before you can get your key, and after you add it, "it can take up to 48 hours for DKIM authentication to start working". The last step is to select <b>Start authentication</b> in the Admin console (<a href="https://knowledge.workspace.google.com/admin/security/set-up-dkim" rel="noopener">Google: set up DKIM</a>).</p>
+<h3>DMARC: what happens to mail that fails</h3>
+<p>A message passes DMARC when SPF or DKIM passes and the domain that passed matches the one in your From address. Google says to allow 48 hours after setting up SPF or DKIM before you add it, and recommends setting the policy to none when you start (<a href="https://knowledge.workspace.google.com/admin/security/set-up-dmarc" rel="noopener">Google: set up DMARC</a>). With none and a reporting address, you ask for reports without asking anyone to block failing mail. The receiving service's own spam checks still apply (<a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure" rel="noopener">Microsoft: set up DMARC</a>). Once the reports show that your own mail passes, you can choose a stricter setting: quarantine asks receiving services to treat failing mail as suspicious, and reject asks them to refuse it. Each service still makes its own decision.</p>
+<div class="btip"><b>Why this matters</b>Gmail's rules for anyone who emails personal Gmail accounts say all senders must "Set up SPF or DKIM email authentication for your sending domains". Anyone who sends more than 5,000 messages a day to Gmail accounts must set up SPF, DKIM and DMARC (<a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Gmail: email sender guidelines</a>).</div>` },
+      { id: 'move-mail', h: 'How do you move from an old mailbox without losing mail?', html: `<p>Changing the MX record moves new mail only. In Microsoft's words, "Any existing email stays at your previous email host, unless you decide to migrate email and contacts" (<a href="https://learn.microsoft.com/en-us/microsoft-365/domains/create-dns-records-at-any-dns-hosting-provider" rel="noopener">Microsoft: add DNS records</a>).</p>
+<ol><li><b>List every address in use,</b> including shared ones such as accounts@, and every service that sends email for you, such as an invoicing tool. Save a picture of your current MX, SPF, DKIM and DMARC records.</li>
+<li><b>Open the new account,</b> prove you control the domain and create every mailbox. Get the logins for the old mailboxes too.</li>
+<li><b>Copy the old mail across.</b> The tools are described below.</li>
+<li><b>Get outgoing mail ready before the switch.</b> Add the new service to the SPF record you have, and leave in the old one and every other service that still sends. This can take up to 48 hours to work. Turn on DKIM for the new service as soon as it lets you, and leave the old DKIM records in place. If your DMARC record says quarantine or reject, mail that fails can land in spam or be refused.</li>
+<li><b>Test it before customers get mail from it.</b> Send a message from the new mailbox to a Gmail address, open it there and choose <b>Show original</b>. SPF or DKIM must pass, and DMARC too if you have a DMARC record. Until then, write to customers from the old mailbox. If the new one cannot send yet, test right after the next step.</li>
+<li><b>Change the MX record.</b> Remove the old ones at the same step. In Google Workspace, you then activate Gmail in the Admin console. Test receiving, also through your website's contact form. If that message still lands in the old mailbox, ask your web host to turn off local email delivery.</li>
+<li><b>Keep the old mailboxes open for at least 72 hours.</b> Mail can keep reaching them while the MX change spreads. Microsoft says to wait that long before you stop its copying (<a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrate-other-types-of-imap-mailboxes" rel="noopener">Microsoft: migrate IMAP mailboxes</a>).</li>
+<li><b>Copy one last time, then close.</b> Check first that new mail reaches only the new mailboxes. In Google this is a delta import. Microsoft copies once a day by itself. Read the migration report and save any email that did not reach the new mailbox. Then close the old mailboxes. If they came with your web hosting, keep the hosting account itself open: your website still runs on it.</li></ol>
+<p>Google's data import tool moves email "from Microsoft Exchange Online, IMAP-based webmail providers, another Workspace account, or a personal Gmail account" (<a href="https://knowledge.workspace.google.com/admin/migrate/import-email-with-the-data-import-tool" rel="noopener">Google: import email</a>). IMAP is a common way for mail programs to read a mailbox.</p>
+<p>Microsoft's IMAP migration moves mail only: "This type of migration doesn't migrate contacts, calendar items, or tasks." It takes up to 500,000 items from each mailbox, and no email over 35 MB (<a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrating-imap-mailboxes" rel="noopener">Microsoft: migrating IMAP mailboxes</a>). Export contacts and calendars separately.</p>` },
+      { id: 'who-holds-account', h: 'Who should hold the account and the password?', html: `<p>The business should, not a staff member and not a supplier. Whoever holds the main administrator login controls access to every mailbox.</p>
+<ul class="bcheck"><li><b>Open the account in the business's name,</b> paid with the business's own card or bank account</li>
+<li><b>Make the owner an administrator.</b> A supplier who helps with setup gets their own login, which you can remove later</li>
+<li><b>Have a second administrator.</b> Google says: "Your organization should have more than one super administrator account, each managed by a separate individual" (<a href="https://knowledge.workspace.google.com/admin/users/security-best-practices-for-administrator-accounts" rel="noopener">Google: security for administrator accounts</a>)</li>
+<li><b>Turn on 2-Step Verification</b> for administrators, and add a recovery phone number and a recovery email address that is not on this domain</li>
+<li><b>Keep the domain login with the business too.</b> Whoever controls the domain's records can point your mail somewhere else. Renew the domain on time: if it lapses, the email can stop too</li></ul>` },
+      { id: 'before-you-pay', h: 'What should you ask before you pay for email hosting?', html: `<ul class="bcheck"><li><b>What is the price for each mailbox,</b> a month and a year, and is tax included?</li>
+<li><b>What is the price after the first year,</b> once any opening discount ends?</li>
+<li><b>Is it a monthly plan or a yearly commitment,</b> and does it renew by itself?</li>
+<li><b>How much storage does each mailbox get?</b></li>
+<li><b>Can I send from my address,</b> or does it only receive?</li>
+<li><b>Who is the administrator,</b> and is the account in my business's name?</li>
+<li><b>Will you set up SPF, DKIM and DMARC,</b> or do I add them myself?</li>
+<li><b>How do I move my mail in,</b> and how do I take it with me if I leave?</li>
+<li><b>What happens to my mail if I stop paying?</b> Microsoft's price page says: "When a subscription is canceled, all associated data will be deleted"</li></ul>` },
+      { id: 'with-a-new-website', h: 'What if you need a website as well?', html: `<p>A new business often needs three things at once: a domain, an address on it and a website.</p>
+<p>If we build your website, the domain is registered in your name and you pay for it. ${starter.name}, ${business.name} and ${growth.name} then include ${emailLine}. We set it up once your domain is ready.</p>
+<p>If you move to mailboxes later, create a mailbox for the forwarded address first, because changing the MX record ends the forwarding. Ask us where your domain's records are kept before you change them.</p>
+<p>See what a build includes on <a href="/website-development/">XpertForge™ website development</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The prices and setup facts in this guide come from each company's own pages, read on 25 December 2026. Prices, offers and screens change, so follow what each page shows on the day. The comparisons and checklists are our own advice.</p>
+<ul><li><a href="https://workspace.google.com/intl/en_my/pricing" rel="noopener">Google Workspace: pricing for Malaysia</a></li>
+<li><a href="https://www.microsoft.com/en-my/microsoft-365/business/microsoft-365-plans-and-pricing" rel="noopener">Microsoft 365: business plans and pricing</a> and <a href="https://www.microsoft.com/en-my/microsoft-365/exchange/exchange-online-business-plans-and-pricing" rel="noopener">Exchange Online plans</a></li>
+<li><a href="https://www.zoho.com/mail/zohomail-pricing.html" rel="noopener">Zoho Mail: pricing</a>, <a href="https://www.zoho.com/mail/help/adminconsole/subscription.html" rel="noopener">plans</a> and <a href="https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html" rel="noopener">email delivery</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace" rel="noopener">Google Workspace Help: set up MX records</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/about-spf-records" rel="noopener">Google Workspace Help: about SPF records</a> and <a href="https://knowledge.workspace.google.com/admin/security/set-up-spf" rel="noopener">set up SPF</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/set-up-dkim" rel="noopener">Google Workspace Help: set up DKIM</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/set-up-dmarc" rel="noopener">Google Workspace Help: set up DMARC</a></li>
+<li><a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Gmail Help: email sender guidelines</a></li>
+<li><a href="https://support.google.com/mail/answer/22370?hl=en" rel="noopener">Gmail Help: send emails from a different address or alias</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/migrate/import-email-with-the-data-import-tool" rel="noopener">Google Workspace Help: import email with the data import tool</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/users/security-best-practices-for-administrator-accounts" rel="noopener">Google Workspace Help: security best practices for administrator accounts</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-365/domains/create-dns-records-at-any-dns-hosting-provider" rel="noopener">Microsoft Learn: connect your domain by adding DNS records</a> and <a href="https://learn.microsoft.com/en-us/microsoft-365/domains/find-your-domain-registrar" rel="noopener">find your registrar and DNS host</a></li>
+<li><a href="https://mynic.my/whois" rel="noopener">MYNIC: WHOIS lookup for .my domains</a></li>
+<li><a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrating-imap-mailboxes" rel="noopener">Microsoft Learn: migrating IMAP mailboxes</a>, <a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrate-other-types-of-imap-mailboxes" rel="noopener">the steps</a> and <a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure" rel="noopener">set up DMARC</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is email hosting the same as web hosting?', a: 'No. Web hosting keeps your website online, and email hosting receives, keeps and sends your email. Some hosting plans include both, and you can also buy email from a separate mail service.' },
+      { q: 'Does SEOXpert sell email hosting?', a: `No, we do not sell mailboxes on their own. ${starter.name}, ${business.name} and ${growth.name} include ${emailLine}. The ${landing.name} package does not include it.` },
+      { q: 'Can I send email from a forwarded address?', a: 'Not with forwarding alone. Forwarding passes incoming mail to your inbox. To send from the business address you need a sending service or a real mailbox for it.' },
+      { q: 'How long do MX record changes take?', a: 'Google says it can take up to 72 hours for new MX records to be recognised.' },
+      { q: 'Does a small business need SPF, DKIM and DMARC?', a: 'Yes, set up all three. Gmail asks everyone who emails personal Gmail accounts for SPF or DKIM, and large senders for all three.' },
+      { q: 'What happens to old emails when I change email hosting?', a: 'They stay with the old host until you copy them across. Do that before you close the old mailboxes.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Need a website to go with your business address?', href: '/website-development/', label: 'Website development in Malaysia' },
+    related: ['register-domain-name-malaysia', 'cloud-hosting-malaysia', 'company-website-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -492,7 +750,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-25',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -548,6 +806,7 @@ ${buildTable}
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
       { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
+<p>Still working out the ad budget? Read <a href="/blog/google-ads-price-malaysia/">what Google Ads cost in Malaysia</a> first.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 22 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
@@ -828,7 +1087,7 @@ ${buildTable}
     // buy domain name malaysia 480 / 38, register domain name malaysia 210 / 39. Do not add the three together. No numbers are shown on the page.
     // Plan: business/release/guides-week51-2026-12-13/research-outline.md. MYNIC facts read on mynic.my, 13-14 Dec 2026.
     // Never name a registrar or hosting company: point to MYNIC's Find Our Registrars list. The cloud-hosting guide keeps hosting choices; /website-development/ keeps the build enquiry.
-    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'domain', date: '2026-12-14',
+    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'domain', date: '2026-12-14', updated: '2026-12-25',
     h1: 'How to Choose and Register a Domain Name in Malaysia',
     title: 'How to Choose and Register a Domain Name in Malaysia',
     description: 'Choose between .my and .com.my, check availability with MYNIC and see which documents and renewal details to check before registering your business domain.',
@@ -871,6 +1130,7 @@ ${buildTable}
 <li><b>After that:</b> an eligible applicant can register it, first come, first served.</li></ol>` },
       { id: 'new-website', h: 'What comes next if the domain is for a new website?', html: `<p>First decide what a customer should be able to do on the site, such as call, book, buy or simply find you. The answer shapes every page.</p>
 <p>Your domain and your hosting are separate services, so write down your domain's expiry date and check how your hosting plan is billed, as it may be included in another plan. Read <a href="/blog/cloud-hosting-malaysia/">how to choose hosting for your website</a>.</p>
+<p>Want an address such as name@yourbusiness.my on the new domain? Read <a href="/blog/business-email-malaysia/">how email hosting works in Malaysia</a>.</p>
 <p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>.</p>
 <p>If we build your website, you pay for the domain and it is registered in your business's name, so you keep using it for as long as you renew it. We guide you to register it yourself, or we can register it for you and transfer it to you.</p>
 <p>MYNIC's <a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">Registrant Agreement</a> says a registered domain gives you the right to use the name for a set period, as its domain name holder, rather than ownership.</p>` },
@@ -1650,7 +1910,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
 <ul><li><b>Domain name.</b> Your address on the web is renewed every year with a registrar. Ask who pays, and make sure it is registered in your name.</li>
 <li><b>Hosting.</b> Where the website lives, and what it costs each month or year.</li>
-<li><b>Business email.</b> Email addresses on your own domain are often a separate service.</li>
+<li><b>Business email.</b> Email addresses on your own domain are often a separate service: see <a href="/blog/business-email-malaysia/">what business email costs</a>.</li>
 <li><b>Changes after launch.</b> What it costs to update a price, a photo or a page later.</li>
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
 <p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerOn() ? ` (and for the first ${hostMonths} months after launch with the launch offer)` : ''}. Changes, new blog posts and active checks are part of that plan.</p>` },

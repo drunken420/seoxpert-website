@@ -33,6 +33,7 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   .g div{display:flex;align-items:center;gap:16px;background:#fff;border:1.5px solid #e6dcf2;border-radius:18px;padding:14px 18px;font:600 24px/1.2 I;box-shadow:0 10px 24px rgba(74,14,120,.08)}
   .g i{flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#b06cff,#7b18c1);color:#fff;font:700 19px S;font-style:normal;display:grid;place-items:center}
   .few h1{font-size:66px;margin:44px 0 40px}.g.few div{padding:30px 26px;font-size:30px}.g.few i{width:56px;height:56px;font-size:22px}
+  .long h1{font-size:44px;max-width:1072px;margin:30px 0 26px}
   .u{position:absolute;left:64px;bottom:30px;font:500 19px I;color:#786c88}
   .p{position:absolute;border-radius:0 100% 0 0;background:#b06cff;opacity:.8}
   </style>`;
@@ -45,7 +46,10 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     <div class="g ${few ? 'few' : ''}">${it.items.map((t, i) => `<div><i>${String(i + 1).padStart(2, '0')}</i>${esc(t)}</div>`).join('')}</div>
     ${it.note ? `<p style="font:500 22px/1.4 I;margin:24px 0">${esc(it.note)}</p>` : ''}<span class="u">seoxpert.my</span><span class="p" style="right:38px;bottom:34px;width:40px;height:40px;rotate:290deg"></span><span class="p" style="right:96px;bottom:26px;width:20px;height:20px;rotate:20deg;background:#7b18c1"></span>`;
     await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(120);
-    const over = await p.evaluate(() => document.body.scrollHeight > 630 || [...document.querySelectorAll('.g div')].some((d) => d.getBoundingClientRect().bottom > 590));
+    const tooTall = () => p.evaluate(() => document.body.scrollHeight > 630 || [...document.querySelectorAll('.g div')].some((d) => d.getBoundingClientRect().bottom > 590));
+    // a long title that pushes the boxes off the picture is drawn a little smaller (2026-12-25); pictures that fit are not touched
+    if (await tooTall()) await p.evaluate(() => document.body.classList.add('long'));
+    const over = await tooTall();
     if (over) console.log('TOO TALL', it.file);
     const png = await p.screenshot();
     await sharp(png).webp({ quality: 82 }).toFile(`public/img/${it.file}.webp`);
