@@ -8,7 +8,7 @@ import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'adclick' | 'examples' | 'hacked' | 'domain' | 'email' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -70,9 +70,8 @@ export const posts: Post[] = [
   // Malaysia is on Google's list of countries where prepay is not available (payment settings page, 25 Dec 2026): never offer prepay as a choice.
   // The small prepayment to verify a new account is separate (sign-up page, 25 Dec 2026): the landing page says the same, so change both together.
   // Tax: one sentence only, from Google's own tax page (manager, 25 Dec). google-keyword-planner-malaysia owns the Keyword Planner steps: link, never repeat.
-  // Picture: art 'planner' is borrowed until this guide gets its own scene in BlogArt.astro and its own summary picture (make-pics.cjs).
   {
-    slug: 'google-ads-price-malaysia', tag: 'Google Ads', art: 'planner', date: '2026-12-25',
+    slug: 'google-ads-price-malaysia', tag: 'Google Ads', art: 'adclick', date: '2026-12-25',
     h1: 'Google Ads Price in Malaysia: What You Pay and How to Set a Budget',
     title: 'Google Ads Price in Malaysia: What You Pay and How to Budget',
     description: 'Google Ads has no fixed price in Malaysia: you pay for each click. See how the daily budget and monthly limit work, the three bills to plan for and an Example budget.',
@@ -182,9 +181,8 @@ export const posts: Post[] = [
   // Prices of Google Workspace, Microsoft 365 and Zoho Mail were read on their own price pages on 25 Dec 2026 (Google and Zoho in ringgit, Microsoft in US dollars, all before tax).
   // They are dated on the page: re-read all three before changing the date. Never rank or judge a Malaysian host by name.
   // register-domain-name-malaysia owns domain names and cloud-hosting-malaysia owns website hosting: link, never repeat.
-  // Picture: art 'domain' is borrowed until this guide gets its own scene in BlogArt.astro and its own summary picture (make-pics.cjs).
   {
-    slug: 'business-email-malaysia', tag: 'Business email', art: 'domain', date: '2026-12-25',
+    slug: 'business-email-malaysia', tag: 'Business email', art: 'email', date: '2026-12-25',
     h1: 'Email Hosting in Malaysia: What Business Email Costs and How to Set It Up',
     title: 'Email Hosting in Malaysia: Business Email Costs and Setup',
     description: 'Email hosting in Malaysia in plain words: forwarding or a real mailbox, what the big mail services charge, and how to set up MX, SPF, DKIM and DMARC.',

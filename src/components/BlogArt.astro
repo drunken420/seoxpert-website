@@ -73,6 +73,17 @@ const tick = 'M-7 0l5 5 9-10';
       <path class="a-s a-g" d="M98 90h124M98 122h124" stroke-width="1.5" />
       <g class="a-fl a-sh"><rect class="a-d" x="96" y="20" width="128" height="32" rx="16" /><circle class="a-s a-w" cx="115" cy="35" r="6" stroke-width="3" /><path class="a-s a-w" d="M120 40l5 5" stroke-width="3" /><rect class="a-l" x="134" y="32" width="56" height="7" rx="3.5" /><rect class="a-w" x="196" y="28" width="2.5" height="15" rx="1" /></g>
     </>}
+    {kind === 'adclick' && <>
+      {/* one paid click: the pointer presses a search ad, and below it each day's spending stays under the limit line */}
+      <g class="a-sh"><rect class="a-w" x="84" y="18" width="152" height="80" rx="11" /></g>
+      <rect class="a-o" x="94" y="28" width="26" height="15" rx="5" /><text class="a-k" x="99.500" y="39.500" font-size="11" font-weight="700">Ad</text><rect class="a-g" x="126" y="32" width="44" height="7" rx="3.500" />
+      <rect class="a-p" x="94" y="52" width="108" height="9" rx="4.500" /><rect class="a-g" x="94" y="69" width="78" height="6" rx="3" /><rect class="a-g" x="94" y="81" width="58" height="6" rx="3" />
+      <g class="a-sh"><rect class="a-d" x="84" y="108" width="152" height="54" rx="11" /></g>
+      <path class="a-s a-o" d="M95 119h130" stroke-width="2.600" stroke-dasharray="1 5.500" />
+      <path class="a-l" d="M94 154v-15a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v15zM114 154v-23a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v23zM134 154v-10a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v10zM154 154v-26a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v26zM174 154v-18a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v18zM194 154v-13a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v13zM214 154v-21a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v21z" />
+      <path class="a-s a-o" d="M183 45l-6-6M195 41v-9M207 45l6-6" stroke-width="4" />
+      <g class="a-fl a-sh"><path fill={f} stroke="#fff" stroke-width="3" stroke-linejoin="round" d="M194 55l36 32-16 1.500 8.500 18-9.500 4.200-8-18-11 11z" /></g>
+    </>}
     {kind === 'examples' && <>
       {/* two finished landing pages, desktop and phone */}
       <g class="a-sh"><rect class="a-w" x="84" y="30" width="128" height="104" rx="10" /></g>
@@ -92,6 +103,16 @@ const tick = 'M-7 0l5 5 9-10';
       {/* a globe with its web address */}
       <circle fill={f} cx="160" cy="76" r="56" /><g class="a-s a-w" stroke-width="2.6" opacity=".75"><ellipse cx="160" cy="76" rx="24" ry="56" /><path d="M104 76h112M112 48h96M112 104h96" /></g>
       <g class="a-fl a-sh"><rect class="a-w" x="84" y="102" width="152" height="46" rx="23" /><path class="a-s a-p" d="M103 124v-5a6 6 0 0 1 12 0v5" stroke-width="3" /><rect class="a-p" x="100" y="123" width="18" height="13" rx="3.5" /><rect class="a-g" x="127" y="121" width="42" height="9" rx="4.5" /><text class="a-k" x="174" y="134" font-size="25" font-weight="700">.my</text></g>
+    </>}
+    {kind === 'email' && <>
+      {/* an open envelope with a letter that carries the @ of a business address, and a paper plane: mail coming in and going out */}
+      <path class="a-d" d="M90 90l56-46a10 10 0 0 1 12 0l56 46-62 60z" />
+      <g class="a-sh"><rect class="a-w" x="104" y="26" width="96" height="112" rx="10" /></g>
+      <g class="a-s a-p" transform="translate(121 32) scale(2.600)" stroke-width="2.300"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></g>
+      <g class="a-sh"><path fill={f} d="M88 90l57 40a12 12 0 0 0 14 0l57-40v60a11 11 0 0 1-11 11H99a11 11 0 0 1-11-11z" /></g>
+      <path class="a-s a-w" d="M97 152l34-27M207 152l-34-27" stroke-width="2.800" opacity=".5" />
+      <path class="a-s a-l" d="M208 80q14-4 14-19" stroke-width="3.200" stroke-dasharray="1 7" />
+      <g class="a-fl a-sh"><path class="a-o" d="M194 37l44-19-14 43-11-15z" /><path class="a-o2" d="M213 46l25-28-14 43z" /></g>
     </>}
     {kind === 'profile' && <>
       {/* a shop front with its Google stars */}
