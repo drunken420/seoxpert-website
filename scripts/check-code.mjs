@@ -10,6 +10,7 @@ import { build } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
+import './check-site-check.mjs'; // the website check's own tests (2026-12-25)
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
