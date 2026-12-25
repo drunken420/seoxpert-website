@@ -732,6 +732,41 @@ try {
     await check('/packages/?fluid=paid-in-full-bad', 1280, paidInFull(bad), { expected: 'must stand right under the pay button' });
   }
 
+  // On a 360px phone nothing in the order step reaches past the right edge of the screen (2026-12-25): every box, word and button, for all websites with
+  // every plan they allow, monthly and yearly, in RM and in USD, with the pay button on. The page itself cannot scroll sideways, so its width would not
+  // show it. The bad example brings back the old column with the promise pill on one line.
+  const orderFits = (breakIt = '') => `(async () => {
+    await document.fonts.ready; ${breakIt}
+    document.documentElement.classList.add('payon');
+    const box = document.querySelector('#planpicker'), edge = document.documentElement.clientWidth, problems = new Map(), seen = new Set();
+    const measure = (order) => {
+      for (const el of [box, ...box.querySelectorAll('*')]) {
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
+        const words = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { const range = document.createRange(); range.selectNodeContents(n); return [...range.getClientRects()]; });
+        const right = Math.max(...[...el.getClientRects(), ...words].map((r) => r.right));
+        if (right > edge + 0.5) { const name = el.localName + (el.classList.length ? '.' + [...el.classList].join('.') : ''); if (!problems.has(name)) problems.set(name, Math.round(right) + 'px of ' + edge + ' with ' + order); }
+      }
+    };
+    for (const cur of ['USD', 'RM']) for (const bill of ['year', 'month']) {
+      document.querySelector('[data-pk-cur] [data-c="' + cur + '"]').click(); box.querySelector('[data-pk-bill] [data-b="' + bill + '"]').click();
+      for (const site of box.querySelectorAll('[data-pick-set="build"] button')) {
+        site.click();
+        for (const plan of box.querySelectorAll('[data-pick-set="care"] button:not(.off)')) {
+          plan.click();
+          const order = [site.dataset.id, plan.querySelector('b').textContent, bill, cur].join(', ');
+          if (site.getAttribute('aria-pressed') === 'true' && plan.getAttribute('aria-pressed') === 'true') seen.add(order);
+          measure(order);
+        }
+      }
+    }
+    const all = [...problems].map(([name, where]) => name + ' ' + where);
+    return [...(seen.size === 48 ? [] : ['The 360px check of the order step must see all 48 orders, not ' + seen.size]),
+      ...(all.length ? ['The order step reaches past the right edge of the screen (' + all.length + ' parts): ' + all.slice(0, 4).join('; ')] : [])];
+  })()`;
+  await sized(360, 740);
+  await check('/packages/?fluid=order-fits', 360, orderFits());
+  await check('/packages/?fluid=order-fits-bad', 360, orderFits(breakWith('.pkbuilder{grid-template-columns:1fr!important}.pkbuilder .pkmbchip{white-space:nowrap!important}')), { expected: 'reaches past the right edge of the screen' });
+
   // The order step keeps the visitor's choice in the page address (GPT review round 1, 2026-12-25): choose, leave and come back to that address,
   // and the same website, plan and monthly or yearly show again. Nothing new goes into the browser's storage. The bad example comes back without the address.
   const planShown = `(() => { const box = document.querySelector('#planpicker'), t = (k) => box.querySelector('[data-sum="' + k + '"]').textContent.trim();
