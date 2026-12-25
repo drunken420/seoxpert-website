@@ -34,7 +34,6 @@ function fixture(t, reply = () => Response.json({ data: [promo('vip')] }), sessi
   const env = {
     STRIPE_API: stripe, STRIPE_SECRET_KEY: 'sk_test_example',
     CHAT_KV: {
-      get: async (key) => values.get(key) ?? null,
       list: async ({ prefix, limit }) => {
         const keys = [...values.keys()].filter((name) => name.startsWith(prefix));
         return { keys: keys.slice(0, limit).map((name) => ({ name })), list_complete: keys.length <= limit };
@@ -106,7 +105,7 @@ function paymentKeys(name, check) {
           const headers = { 'CF-Connecting-IP': '198.51.100.' + ++row };
           const request = (path, body) => f.request(path, body, headers, body ? 'POST' : 'GET', host);
           const label = [host, key ?? 'none', payments ?? 'default'].join(' ');
-          await check({ ...f, request, host, headers, kind, label, on: allowed && payments !== 'off' });
+          await check({ ...f, request, host, headers, production, kind, label, on: allowed && payments !== 'off' });
         }
       }
     }
@@ -134,13 +133,21 @@ paymentKeys('the code box', async ({ redeem, headers, host, calls, on, label }) 
   assert.deepEqual(result, on ? { status: 200, body: { ok: true, go: 'https://foresight.seoxpert.my/join/#vip-code=EXAMPLE' } } : rejected, label);
 });
 
-paymentKeys('paid details', async ({ request, env, calls, kind, on, label }) => {
+paymentKeys('paid details', async ({ request, env, calls, production, kind, label }) => {
+  // A buyer can return after new payments have been switched off.
+  const lookup = kind === 'test' || (production && kind === 'live');
+  const store = [];
+  const CHAT_KV = {
+    async get() { store.push('get'); return null; },
+    async put() { store.push('put'); },
+  };
   const id = kind === 'live' ? 'cs_live_example1234' : 'cs_test_example1234';
-  const response = await paidDetails({ request: request('/api/paid-details?session_id=' + id), env });
-  assert.equal(calls.length, on ? 1 : 0, label);
-  assert.equal(response.status, on ? 200 : 503, label);
+  const response = await paidDetails({ request: request('/api/paid-details?session_id=' + id), env: { ...env, CHAT_KV } });
+  assert.equal(calls.length, lookup ? 1 : 0, label);
+  assert.deepEqual(store, lookup ? ['get', 'put'] : [], label);
+  assert.equal(response.status, lookup ? 200 : 503, label);
   const body = await response.json();
-  if (on) assert.equal(body.status, 'Payment confirmed', label);
+  if (lookup) assert.equal(body.status, 'Payment confirmed', label);
   else assert.deepEqual(body, { error: 'Payment details unavailable' }, label);
 });
 

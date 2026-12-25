@@ -75,6 +75,7 @@ export function ready(env, url) {
 const keyOf = (env) => String(env.STRIPE_SECRET_KEY || '').trim();
 /** Which kind of key is set (never the key itself), so a wrong paste is easy to spot: live, test, publishable, other or none. */
 const kindOf = (k) => (!k ? 'none' : /^[sr]k_live_/.test(k) ? 'live' : /^[sr]k_test_/.test(k) ? 'test' : /^pk_/.test(k) ? 'publishable' : 'other');
+export { kindOf };
 
 /** The pay buttons ask this once per visit (pay.js) and show themselves only when it says on. */
 export function onRequestGet({ request, env }) {
