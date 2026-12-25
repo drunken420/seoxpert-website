@@ -1,5 +1,5 @@
 import { site, phoneLink, whatsappLink } from '../config';
-import { build, care, trial, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
+import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short}.`;
@@ -61,7 +61,7 @@ Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${ran
 ${care.tiers.map((t) => line(t, 'a month')).join('\n')}${rl ? `
 From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month.` : ''}
 ${shop.outsideLlms}
-${line(trial, `for ${trial.days} days`)}
+${line(trial, `for ${trial.days} days`)} ${passLimits}
 Every XpertRank plan includes: ${care.all.join(', ')}.
 ${care.oursTitle} (not websites built elsewhere; the money-back promise never covers the Trial): ${care.ours.join(', ').toLowerCase()}.
 

@@ -512,6 +512,24 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (![display, whatsapp, email.slice('mailto:'.length)].every((value) => facts.includes(value))) fail('chat-ai.js', 'missing a company contact method in the chat facts');
 }
 
+// The XpertInsight pass says what it includes and leaves out (2026-12-25): once in every pass box, once in the AI ranking file and once in
+// the chat facts. Nowhere else, so /terms/ and /refunds/ keep their own words, and never in functions/ (Stripe texts and order emails).
+{
+  const { trial, passLimits } = await import('../src/data/packages.ts');
+  const { priceFacts } = await import('../src/lib/chat-ai.js');
+  const times = (text, words) => text.split(words).length - 1;
+  let boxes = 0;
+  for (const f of pages) {
+    const html = decodeHTML(fs.readFileSync(f, 'utf8'));
+    const box = times(html, `<h3>${trial.name}</h3>`), said = times(html, passLimits);
+    boxes += box;
+    if (box !== said) fail(f, `shows ${box} XpertInsight pass box(es) but says ${said} time(s) what the pass includes`);
+  }
+  if (!boxes) fail('TrialBox.astro', 'no page shows the XpertInsight pass box');
+  for (const [where, text] of [['llms.txt', fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8')], ['chat-ai.js', priceFacts()]]) if (times(text, passLimits) !== 1) fail(where, 'must say once what the XpertInsight pass includes');
+  for (const f of fs.readdirSync('functions', { recursive: true })) if (/\.js$/.test(f) && fs.readFileSync(path.join('functions', f), 'utf8').includes('passLimits')) fail('functions/' + f, 'payment texts and order emails must not use passLimits');
+}
+
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
   const { priceFacts, checkReply } = await import('../src/lib/chat-ai.js');

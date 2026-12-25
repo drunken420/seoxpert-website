@@ -3,7 +3,7 @@
 // plus /llms.txt and /chat.json (the FAQ) that the build makes, so the AI only ever knows what the website already says.
 // The rules below are SEOXpert's own rules from CLAUDE.md and project memory: keep them in step when those change.
 import { site, whatsappLink } from '../config.ts';
-import { build, care, trial, offer, yearly, offerOn, rankLaunch, launchOn, buyer, foresight, terms, hostMonths, fixDays, rankFirst } from '../data/packages.ts';
+import { build, care, trial, passLimits, offer, yearly, offerOn, rankLaunch, launchOn, buyer, foresight, terms, hostMonths, fixDays, rankFirst } from '../data/packages.ts';
 // Where the standalone tools are bought (our own sign-up pages, or BuySERP when its switch is on): every such word and link
 // in the rules and facts below comes from the one switch in tool-shop.ts. Never type a tool address or shop name here.
 import { shop } from '../data/tool-shop.ts';
@@ -59,7 +59,7 @@ export function priceFacts(now = new Date()) {
   lines.push(`HOW IT IS PAID: XpertRank is a SUBSCRIPTION, not a one-time payment: it renews automatically every month (or every year when paid yearly) until the client cancels. ${terms.cancel} An XpertForge website build is a one-time payment (no monthly fee for the website). The ${trial.name} is one payment for ${trial.days} days and does not renew. Say only this about cancelling; never describe a refund policy beyond the money-back promise: say a real person will answer by email.`);
   lines.push(`Every XpertRank plan includes: ${care.all.join('; ')}.`);
   lines.push(`${care.oursTitle} (never websites built elsewhere; the promise never covers the Trial): ${care.ours.join('; ')}.`);
-  lines.push(`- ${trial.name}: ${money(trial.rm, 'RM')} (${money(trial.usd, 'USD')}) for ${trial.days} days. ${trial.short}. It is not covered by the money-back promise.`);
+  lines.push(`- ${trial.name}: ${money(trial.rm, 'RM')} (${money(trial.usd, 'USD')}) for ${trial.days} days. ${trial.short}. ${passLimits} It is not covered by the money-back promise.`);
 
   // Which plan for how many keywords, and the smallest build that can take it (same rule as the plan picker: a plan can be as big as the website, not bigger).
   const fits = (i) => build.tiers[Math.min(i, 2)];
