@@ -414,9 +414,12 @@ try {
     const viewed = () => hits.slice(hitsB).flatMap((h) => h.names).filter((n) => n === 'page_view').length;
     if (online) {
       // Google's tag holds our events for about 5 seconds and sends them early when the page closes. This test's catcher can miss
-      // that very last request on a busy PC (2 of 8 tries on 2026-12-25; a real server got 12 of 12), so wait for them first.
+      // that very last request on a busy PC (2 of 8 tries on 2026-12-25; a real server got 12 of 12), so nothing here may depend on it:
+      // wait, with the page open, until the tap's own events are caught, then 6 s more, longer than the tag holds anything, so a
+      // second copy has left with the page still open too. Closing the page afterwards is only a last sweep.
       const own = () => count(hits.slice(hitsB).flatMap((h) => h.names));
       for (let i = 0; i < 150 && !(viewed() && same(own(), { button_click: 1, [lead]: 1 })); i++) await sleep(100);
+      await sleep(6000);
       await send('Page.navigate', { url: 'about:blank' }); await sleep(1500); // Google's tag can hold a second copy back for seconds; closing the page sends all it has
       if (viewed() !== 1) fail(`early press on ${link}: ${viewed()} page view(s) left for Google Analytics; expected 1`);
       const out = own(); if (!same(out, { button_click: 1, [lead]: 1 })) fail(`early press on ${link}: the requests to Google Analytics carried ${show(out)}; expected button_click x1, ${lead} x1`); }
