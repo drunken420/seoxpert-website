@@ -1762,7 +1762,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-25',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -1773,7 +1773,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>When someone searches Google for something you sell, Google chooses which websites to show and in what order. SEO is everything you do to help Google choose yours: the right words, clear pages, a fast website and genuinely useful answers.</p>
 <p>It is not a trick, and it is not instant. Nobody can buy a place in the normal results, and nobody can honestly promise page 1. What you can do is make your website the clearest, most useful answer you can, and keep improving it.</p>` },
       { id: 'how-google-works', h: 'How does Google find and rank pages?', html: `<p>Google works in three steps, and SEO helps with each one.</p>
-<ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found.</li>
+<ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found. Is yours missing? <a href="/seo-audit-malaysia/#not-on-google">Check these steps in order</a>.</li>
 <li><b>Understanding.</b> Google reads each page and stores what it is about. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
 <li><b>Ranking.</b> When someone searches, Google picks the pages it thinks answer best, looking at how relevant, useful and trustworthy each one seems, and whether it works well on the device being used.</li></ol>` },
       { id: 'keyword-research', h: 'Keyword research: start with what people type', html: `<p>Keyword research means finding the words people actually use when they search for what you offer. Businesses often describe themselves one way while customers search another. A company may say "climate control solutions" while customers type "aircon service".</p>
