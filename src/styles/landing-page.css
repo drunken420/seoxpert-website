@@ -59,6 +59,9 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 .la-more::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
 .la-more:hover::after{transform:translateY(1px) rotate(45deg)}
 
+/* low laptop windows: the order button stays on the first screen */
+@media (min-width:1000px) and (max-height:800px){.la-hero .la-a2{margin-top:8px}.la-hero .la-buy,.la-hbody .la-acts{margin-top:12px}}
+
 /* ---------- The product on its stand (the at-a-glance picture) ---------- */
 .la-stage{margin:0;position:relative;justify-self:center;width:100%;max-width:548px;-webkit-user-select:none;user-select:none}
 .la-scene{position:relative;height:528px;perspective:1500px;--pw:196px;--ph:400px;--px:41%;--pb:56px}
