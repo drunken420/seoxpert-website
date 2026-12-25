@@ -1091,7 +1091,7 @@ ${buildTable}
 <div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>
 <h3 id="shopify-full-year">What does Shopify cost in a full year?</h3>
 <p>For a small shop, the payment fees can cost more than the plan. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
-<div class="btable fit" tabindex="0" role="region" aria-label="Example: a full year of Shopify Basic with 240 orders"><table><thead><tr><th scope="col">Cost</th><th scope="col">How we counted it</th><th scope="col">One year</th></tr></thead><tbody>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="Example: a full year of Shopify Basic with 240 orders"><table><thead><tr><th scope="col">Cost</th><th scope="col">How we counted it</th><th scope="col">One year</th></tr></thead><tbody>
 <tr><th scope="row">Plan</th><td>RM89 × 12 months</td><td>RM1,068</td></tr>
 <tr><th scope="row">Shopify's fee</th><td>2% of RM24,000 in sales</td><td>RM480</td></tr>
 <tr><th scope="row">Card fee</th><td>3% of RM24,000, plus RM1 × 240 orders</td><td>RM960</td></tr>
