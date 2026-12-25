@@ -17,6 +17,8 @@
 .gsv figcaption{font-size:14.5px;line-height:1.5;color:var(--mute);margin-top:12px}
 /* ---------- the example service page: what is included beside what changes the price ---------- */
 .glay-svc .glay-band{grid-template-columns:minmax(0,1.4fr) auto}
+.glay-svc .glay-ask{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) auto}
+.glay-svc .glay-ask .glay-hl{grid-column:1/-1}
 .gsv-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .gsv-ticks{display:grid}
 .gsv-ticks span{display:flex;align-items:center;gap:9px;min-height:38px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--soft);font-weight:500}
@@ -26,5 +28,7 @@
   .gsv-two{grid-template-columns:minmax(0,1fr)}
   .gsv-form{padding:14px}
   .glay-svc .glay-band{grid-template-columns:minmax(0,1fr)}
+  .glay-svc .glay-ask{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .glay-svc .glay-ask .glay-field:nth-of-type(4){grid-column:1/-1}
   .gsv-cols{gap:12px}
 }

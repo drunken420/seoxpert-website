@@ -47,7 +47,7 @@ ${form('consultant', 'Ask for a first call', [
 <span class="glay-h">Photos of real jobs</span>
 <div class="glay-row c3"><span class="glay-b top">Before and after</span><span class="glay-b top">Type of job, area</span><span class="glay-b top">Type of job, area</span></div>
 <div class="glay-row c2"><span class="glay-b tint">Areas for this service</span><span class="glay-b tint">Licence or registration number</span></div>
-<div class="glay-ask"><span class="glay-hl">Request a quote</span><span class="glay-field">Service</span><span class="glay-field">Area</span><span class="glay-btn inv">Send</span></div>
+<div class="glay-ask"><span class="glay-hl">Request a quote</span><span class="glay-field">Service</span><span class="glay-field">Area</span><span class="glay-field">WhatsApp number</span><span class="glay-btn inv">Send</span></div>
 </div></div>
 <figcaption>Example layout for one service page. The service and area come first, then the price, what is included, real photos, and a short quote form.</figcaption>
 </figure>`,

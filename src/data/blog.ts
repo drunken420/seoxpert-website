@@ -89,16 +89,16 @@ export const posts: Post[] = [
 <p>The layouts in this guide are examples we drew for it. They are not client work.</p>` },
       { id: 'first-screen', h: 'What should the first phone screen show?', html: `<p>Whether you are open, what you serve, where you are, and the buttons to act on it. All of it should show before the first scroll.</p>
 ${restaurantLayouts.phone}
-<ul class="bcheck"><li><b>Open or closed, in words.</b> "Open now, until 10 pm" is faster to read than a table of hours.</li>
+<ul class="bcheck"><li><b>Open or closed, in words.</b> "Open now, until 10 pm" is faster to read than a table of hours. It must change by itself with the time of day. If yours cannot, write today's hours instead.</li>
 <li><b>One line that says what you are:</b> the kind of food and the area, such as "Nasi lemak and kopi in Petaling Jaya".</li>
 <li><b>One photo of the dish you are known for.</b> Your own photo, of your own plate.</li>
 <li><b>Four buttons a thumb can reach:</b> the menu, book a table, directions and delivery.</li>
 <li><b>Nothing to close first.</b> No pop-up between the visitor and the menu.</li></ul>` },
-      { id: 'menu', h: 'Why should the menu be text, not a picture or PDF?', html: `<p>Because text fits a small screen, can be found by a search and takes a minute to change. A photo of the printed menu, or a PDF, makes a phone user pinch and zoom, and every price change means making the file again.</p>
+      { id: 'menu', h: 'Why should the menu be text, not a picture or PDF?', html: `<p>Because text fits a small screen, can be found by a search and is quick to change. A photo of the printed menu, or a PDF, makes a phone user pinch and zoom, and every price change means making the file again.</p>
 <div class="btable fit" tabindex="0" role="region" aria-label="A menu as text compared with a menu as a picture or PDF"><table><thead><tr><th scope="col">Check</th><th scope="col">Menu as text</th><th scope="col">Menu as a picture or PDF</th></tr></thead><tbody>
 <tr><th scope="row">Reading on a phone</th><td>Fits the screen at a readable size</td><td>Needs zooming and sideways scrolling</td></tr>
 <tr><th scope="row">Finding a dish</th><td>The dish names are words on your page</td><td>The words sit inside a picture, or in a separate file</td></tr>
-<tr><th scope="row">Changing a price</th><td>Type the new price and save</td><td>Edit the design, export it and upload it again</td></tr>
+<tr><th scope="row">Changing a price</th><td>Change one line of text on the page</td><td>Edit the design, export it and upload it again</td></tr>
 <tr><th scope="row">Screen readers</th><td>Read every dish aloud</td><td>Cannot read a picture that has no written description</td></tr>
 <tr><th scope="row">Mobile data</th><td>Loads like any other text</td><td>A large file to download first</td></tr>
 </tbody></table></div>
@@ -110,7 +110,7 @@ ${restaurantLayouts.phone}
 <li><b>A section,</b> such as mains, sides, drinks and desserts, with links to jump between them.</li></ul>
 ${restaurantLayouts.menu}
 <h3>How do you keep the menu up to date?</h3>
-<ul><li><b>One person owns it.</b> Decide who changes the website when the kitchen changes a price or drops a dish.</li>
+<ul><li><b>One person owns it.</b> Decide who changes the website when the kitchen changes a price or drops a dish. Is it a website we built? ${buyer.edits} XpertRank includes ${mEdits} on-page SEO edits a month, by plan.</li>
 <li><b>Change every copy on the same day:</b> the website, your Google Business Profile, the delivery apps and the printed menu.</li>
 <li><b>Show a "last updated" date</b> under the menu, so customers know the prices are current.</li>
 <li><b>Mark what is seasonal or sold out,</b> so nobody orders it at the table and hears "finished".</li></ul>
@@ -127,7 +127,7 @@ ${restaurantLayouts.menu}
 </tbody></table></div>
 <p>These hours are examples. Use your own.</p>
 <h3>The same hours on your Google Business Profile</h3>
-<p>Google has a setting for exceptions, called special hours. Its help page says: "It's a good idea to confirm your hours for official holidays, even if they’re the same as your regular hours." Special hours cover a change or a closure of "up to 6 days in a row". For a closure of 7 days or more, Google says to mark the business as temporarily closed. For delivery or takeaway times that differ from your dining hours, it has a setting called more hours (<a href="https://support.google.com/business/answer/6303076?hl=en" rel="noopener">Google's special hours guide</a>).</p>
+<p>Google has a setting for exceptions, called special hours. Its help page says: "It's a good idea to confirm your hours for official holidays, even if they’re the same as your regular hours." Special hours cover a change or a closure of "up to 6 days in a row". Ramadan is longer than that, so change your regular hours on the profile when it starts, and change them back when it ends. Google's guidelines say "you may use your current seasonal hours as your regular hours" (<a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>). For a closure of 7 days or more, Google says to mark the business as temporarily closed. For delivery or takeaway times that differ from your dining hours, it has a setting called more hours (<a href="https://support.google.com/business/answer/6303076?hl=en" rel="noopener">Google's special hours guide</a>).</p>
 <p>Change the website and the profile on the same day. For the rest of the profile, see our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
       { id: 'find-you', h: 'How do you help people find you and park?', html: `<p>Give the full address as text, a button that opens the map, and the details a map does not show: the floor, the nearest landmark and where to park.</p>
 <ul class="bcheck"><li><b>The address as text,</b> written the same way on your website, your Google Business Profile and your delivery app pages.</li>
@@ -138,7 +138,7 @@ ${restaurantLayouts.menu}
 <li><b>Access:</b> steps, a lift or a ramp, and whether a wheelchair or a pushchair fits.</li></ul>
 <p>More than one outlet? Give each outlet its own page with its own address, hours, map and phone number. Our <a href="/blog/company-website-malaysia/">company website guide</a> has an example layout for a business with several branches.</p>` },
       { id: 'bookings', h: 'How do you take table bookings by WhatsApp?', html: `<p>Put a "Book a table" button on every page. It opens WhatsApp with the booking details already laid out, so the customer fills in the blanks and sends it. You reply to confirm.</p>
-<div class="btip"><b>Example</b>Hi, I would like to book a table. Date: . Time: . Number of people: . Name: .</div>
+<div class="btip"><b>Example</b>Hi, I would like to book a table. Date: ___ Time: ___ Number of people: ___ Name: ___</div>
 <p>Make the link with the free link maker in our <a href="/blog/whatsapp-link-malaysia/">WhatsApp link guide</a>: enter your number and this message, then copy the link onto your button.</p>
 <h3>What should you say beside the button?</h3>
 <ul><li><b>When you reply,</b> such as "We confirm bookings between 10 am and 9 pm".</li>
@@ -189,10 +189,11 @@ ${restaurantLayouts.menu}
       { id: 'halal', h: 'What may a restaurant website say about halal?', html: `<p>Describe your food as halal on your website only if you hold a halal certificate from JAKIM or your state Islamic Religious Council.</p>
 <p>The rule is in the Trade Descriptions (Certification and Marking of Halal) Order 2011. Food "shall not be described as halal" unless it is "certified as halal by the competent authority" and marked with the official logo. The order names the Department of Islamic Development Malaysia (JAKIM) and the Islamic Religious Council in each state as the competent authorities. It applies to "services in relation to the food" as well, and says these include serving.</p>
 <p>The order also covers any "other expression to indicate that the food or goods can be consumed or used by a Muslim". So take the same care with other wording that suggests it.</p>
-<ul class="bcheck"><li><b>Certified?</b> Show the name on the certificate, who issued it and its end date, on your home page and your menu page.</li>
+<ul class="bcheck"><li><b>Certified?</b> Show the official halal logo, the name on the certificate, who issued it and its end date, on your home page and your menu page. Ask the body that issued your certificate how its logo may be used on a website.</li>
+<li><b>More than one outlet?</b> Check each one. JAKIM's search lists food premises by address, each with its own end date.</li>
 <li><b>Tell customers where to check.</b> JAKIM's <a href="https://www.halal.gov.my/" rel="noopener">Halal Malaysia Portal</a> has a "Verify Halal Status" search, with a category for food premises.</li>
 <li><b>No certificate in hand?</b> Leave the wording out until you have one, and take it down when one ends.</li></ul>
-<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 25 December 2026. For your own case, ask JAKIM or your state Islamic Religious Council.</p>` },
+<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 25 December 2026. Later amendments, up to November 2026, are about foreign certification bodies and do not change the wording quoted here. For your own case, ask JAKIM or your state Islamic Religious Council.</p>` },
       { id: 'found-on-google', h: 'How does a restaurant get found on Google?', html: `<p>SEO for restaurants is mostly the work in this guide, kept up to date: a menu of real text, the right hours everywhere, a complete Google Business Profile and real reviews. Three things add to it:</p>
 <ul><li><b>Say the food and the area in words,</b> in the page title and the first line. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the words customers use.</li>
 <li><b>Keep your name, address and phone number the same</b> on the website, the profile and the delivery apps. Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> covers the rest.</li>
@@ -230,7 +231,7 @@ ${buildTable}
     ],
     faqs: [
       { q: 'Does a restaurant need a website if it is on delivery apps and social media?', a: 'A website of your own gives customers one place for your menu, hours, map and bookings, in your control. Google also says the menu link on a Business Profile cannot be a direct link to a third-party ordering or delivery service, so a menu page of your own can fill that link.' },
-      { q: 'Can I put my menu on the website as a PDF?', a: 'You can, but text is better. A menu typed as text fits a phone screen, can be searched and takes a minute to change. Keep a PDF as an extra download at most, never as the only menu.' },
+      { q: 'Can I put my menu on the website as a PDF?', a: 'You can, but text is better. A menu typed as text fits a phone screen, can be searched and is quick to change. Keep a PDF as an extra download at most, never as the only menu.' },
       { q: 'Is one page enough for a restaurant website?', a: 'Yes, for a cafe or a stall with one outlet and a short menu. Move to about five pages when the menu is long, when you take events or catering, or when you have more than one outlet.' },
       { q: 'What should a restaurant website show first?', a: 'Whether you are open now, what kind of food you serve and where, one photo of the dish you are known for, and four buttons: the menu, book a table, directions and delivery.' },
       { q: 'Can customers book a table by WhatsApp?', a: 'Yes. Add a "Book a table" button that opens WhatsApp with the date, time, number of people and name ready to fill in. Say when you reply, and that a table is booked only when you confirm it.' },
@@ -247,7 +248,8 @@ ${buildTable}
   // google-business-profile-malaysia keeps creating and verifying the profile, local-seo-malaysia keeps local searches. This guide links to them.
   // Google facts read on Google's own pages on 25 Dec 2026 (service areas 9157481, guidelines 3038177, services 9455399, spam policies, SEO Starter Guide).
   // Malaysian registers: only those whose official page was opened on 25 Dec 2026. Full list with the exact sentences: business folder,
-  // release/guides-service-restaurants-2026-12-25/research-notes.md. The forms and the page layout are our own drawings (serviceLayouts), always called "Example".
+  // release/guides-service-restaurants-2026-12-25/research-notes.md. The accountants' institute is named without a link on purpose: read RESULT.md there before adding one.
+  // The forms and the page layout are our own drawings (serviceLayouts), always called "Example".
   // No figure is typed for an example price: RMXX stands for the reader's own figure. Our prices and package sizes come from packages.ts, never typed.
   {
     slug: 'website-design-for-service-businesses', tag: 'Service businesses', art: 'service', date: '2026-12-25',
@@ -255,7 +257,7 @@ ${buildTable}
     title: 'Website Design for Service Businesses in Malaysia: A Guide',
     description: 'Website design for services in Malaysia: one page per service, areas without copied pages, a clear "from" price, a short quote form and photos of real jobs.',
     card: 'One page per service, your real areas, a "from" price and a quote form that asks only what you need: a plan for businesses that work by enquiry.',
-    short: `Website design for services starts with three answers a customer needs before they contact you: do you do this job, do you come to my area, and roughly what will it cost. Give each main service its own page, list the areas you really cover once, show a "from" price with what changes it, and end every page with a short quote form or a WhatsApp button. This guide is for businesses in Malaysia that work by enquiry and often travel to the customer, such as aircond servicing, cleaning, repairs and consultants.`,
+    short: `Website design for services starts with three answers a customer needs before they contact you: do you do this job, do you come to my area, and roughly what will it cost. Give each main service its own page, keep one full list of the areas you really cover, show a "from" price with what changes it, and end every page with a short quote form or a WhatsApp button. This guide is for businesses in Malaysia that work by enquiry and often travel to the customer, such as aircond servicing, cleaning, repairs and consultants.`,
     sections: [
       { id: 'what-it-must-do', h: 'What must a service business website do?', html: `<p>A service business sells a job that has not happened yet. The customer cannot pick it off a shelf, so the website has one task: turn a search into an enquiry you can quote.</p>
 <p>Before they contact you, a customer needs three answers:</p>
@@ -275,10 +277,10 @@ ${buildTable}
 <p>This is an example of one service page, from top to bottom:</p>
 ${serviceLayouts.page}
 <p>For the questions a good service page answers, see <a href="/blog/local-seo-malaysia/#useful-content">step 5 of our local SEO guide</a>.</p>` },
-      { id: 'areas', h: 'How do you show your areas without copying pages?', html: `<p>List the areas you really travel to once, in plain words, and repeat a short version on each service page. Do not copy the same page for every town.</p>
+      { id: 'areas', h: 'How do you show your areas without copying pages?', html: `<p>Keep one full list of your areas, on an Areas page or in one section of the home page. Everywhere else, use one short line. Do not copy the same page for every town.</p>
 <p>Google names this pattern in its spam policies. Its examples of doorway abuse include "Having multiple domain names or pages targeted at specific regions or cities that funnel users to one page" (<a href="https://developers.google.com/search/docs/essentials/spam-policies#doorways" rel="noopener">Google's spam policies</a>).</p>
 <h3>What to do instead</h3>
-<ul class="bcheck"><li><b>One areas section</b> on the home page and the contact page: the towns or districts you cover, named the way customers say them, such as Petaling Jaya or Kuala Lumpur.</li>
+<ul class="bcheck"><li><b>One full list:</b> the towns or districts you really travel to, named the way customers say them, such as Petaling Jaya or Kuala Lumpur.</li>
 <li><b>One line on each service page:</b> where that service is offered, and any area with a different call-out charge.</li>
 <li><b>A limit, stated plainly.</b> "We do not travel outside Kuala Lumpur and Selangor" saves both sides a wasted call.</li></ul>
 <h3>When is an area page worth making?</h3>
@@ -346,20 +348,20 @@ ${serviceLayouts.forms}
 <p>Your profile may also list your services. Google says businesses in certain categories "might have the option" to add them, and that you can include "descriptions and prices" (<a href="https://support.google.com/business/answer/9455399?hl=en" rel="noopener">Google's services guide</a>). Use the same service names on your profile and on your website.</p>
 <p>To create, claim or verify the profile, follow our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
       { id: 'licences', h: 'Which licences and registrations can a customer check?', html: `<p>Show the number of each licence or registration you hold for the work you do, and link to the official page where a customer can check it. A customer who is about to let a stranger into their home wants proof they can test for themselves.</p>
-<p>We opened each official page below on 25 December 2026. They cover the kinds of work used as examples in this guide. Your trade may have others: SSM tells registered businesses to obtain "the appropriate license, permit, or letter of authorization from the relevant authorities" for the type of business, "even if the business has been registered with SSM".</p>
+<p>We opened each official page below on 25 December 2026. They cover the kinds of work used as examples in this guide. Your trade may have others: for a "type of business requiring prior approval", SSM tells registered businesses to obtain "the appropriate license, permit, or letter of authorization from the relevant authorities", "even if the business has been registered with SSM".</p>
 <div class="btable fit" tabindex="0" role="region" aria-label="Licences and registrations a customer can check, by kind of work"><table><thead><tr><th scope="col">Kind of work</th><th scope="col">What the official page says, and where a customer can check</th></tr></thead><tbody>
-<tr><th scope="row">Aircond servicing or repair that uses a listed refrigerant</th><td>The Environmental Quality (Refrigerant Management) Regulations 2020 say no person shall do work that "involves the use of refrigerants" "unless he is a trained person who has attended any course for refrigerant handling certified by the Director General". They define a refrigerant as a substance listed in their two schedules, which name CFC and HCFC gases. <b>Where to check:</b> The <a href="https://ecstp.doe.gov.my/technician" rel="noopener">technician search</a> on the Department of Environment's e-CSTP website.</td></tr>
-<tr><th scope="row">Wiring in a home</th><td>The Energy Commission says: "Consumers need to contact any electrical contractor registered with the Energy Commission to carry out inspection and internal house wiring work." <b>Where to check:</b> <a href="https://www.st.gov.my/i-intend-carry-out-new-wiring-modification-wiring-upgrade-rewiring-additional-wiring-my-residence" rel="noopener">That Energy Commission page</a> says where its list of registered electrical contractors is kept.</td></tr>
-<tr><th scope="row">Water pipes and fittings fed from the public main</th><td>SPAN, the water regulator for Peninsular Malaysia and Labuan, says a separate permit is needed to build, connect, alter or repair them. Its IPA Type A permit is the one for water plumbers. <b>Where to check:</b> SPAN's <a href="https://www.span.gov.my/article/view/permit-ipa-jenis-a1-a2-2" rel="noopener">list of Type A1 and A2 permit holders</a>, by state, with each permit's number and end date.</td></tr>
+<tr><th scope="row">Aircond servicing or repair that uses a listed refrigerant</th><td>The Environmental Quality (Refrigerant Management) Regulations 2020 say no person shall do work that "involves the use of refrigerants" "unless he is a trained person who has attended any course for refrigerant handling certified by the Director General". They define a refrigerant as a substance listed in their two schedules, which name CFC and HCFC gases, such as HCFC-22 (R22). <b>Where to check:</b> Ask to see the technician's CSTP card or certificate. The Department of Environment also has a <a href="https://ecstp.doe.gov.my/technician" rel="noopener">technician search</a>, but part of a name did not find anyone when we tried it.</td></tr>
+<tr><th scope="row">Wiring in a home</th><td>The Energy Commission, the regulator for Peninsular Malaysia and Labuan, says: "Consumers need to contact any electrical contractor registered with the Energy Commission to carry out inspection and internal house wiring work." <b>Where to check:</b> The Commission's <a href="https://ecos.st.gov.my/senarai-kontraktor-elektrik-berdaftar" rel="noopener">list of registered electrical contractors</a>, by company name or state.</td></tr>
+<tr><th scope="row">Water pipes and fittings fed from the public main</th><td>SPAN, the water regulator for Peninsular Malaysia and Labuan, says a permit is needed to build, connect, alter or repair them. Its IPA Type A permit is the one for water plumbers. <b>Where to check:</b> SPAN's <a href="https://www.span.gov.my/article/view/permit-ipa-jenis-a1-a2-2" rel="noopener">list of Type A1 and A2 permit holders</a>, by state, with each permit's number and end date.</td></tr>
 <tr><th scope="row">Construction work</th><td>CIDB says it is "mandatory for all contractors whether local or foreign to register" with CIDB "before undertaking and completing any construction work in Malaysia", except those the Act exempts. <b>Where to check:</b> CIDB's <a href="https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml" rel="noopener">contractor search</a>, by name or registration number, with a filter for valid or expired.</td></tr>
-<tr><th scope="row">Accounting</th><td>The Malaysian Institute of Accountants says "no one can hold himself out or practise as an Accountant unless he is registered as a member of the Malaysian Institute of Accountants". <b>Where to check:</b> The institute's <a href="https://mia.org.my/members-firm-search/" rel="noopener">Members/Firm Search</a>.</td></tr>
+<tr><th scope="row">Calling yourself an accountant, or practising as one</th><td>The Malaysian Institute of Accountants (MIA) says "no one can hold himself out or practise as an Accountant unless he is registered as a member of the Malaysian Institute of Accountants". <b>Where to check:</b> Ask for the person's MIA membership number. The institute's website has a member search.</td></tr>
 <tr><th scope="row">Acting as a tax agent</th><td>The Inland Revenue Board says taxpayers "are responsible to ensure that the tax agent appointed is approved by the Ministry of Finance Malaysia (MOF) and that the approval remains valid and in force". <b>Where to check:</b> The Ministry of Finance's <a href="https://mycukai.treasury.gov.my/portal/web/guest/carian-lhdn-public" rel="noopener">search for approved tax agents</a>.</td></tr>
 </tbody></table></div>
 <p>The sources for each row are listed at the end of this guide. Each regulator decides which jobs its rule covers, so ask the regulator when you are not sure about yours. For your SSM registration number, see <a href="/blog/company-website-malaysia/#company-details">which company details to show</a>.</p>
 <h3>How to show a licence on your website</h3>
 <ul class="bcheck"><li><b>The number and the register it belongs to,</b> on the page for that service and in the footer.</li>
 <li><b>The name it is under.</b> If a technician holds the certificate, name the technician. Do not present it as the company's.</li>
-<li><b>A link to the regulator's own search page,</b> so the customer checks it there.</li>
+<li><b>A link to the regulator's own search page,</b> so the customer checks it there. Search for yourself first, to be sure it finds you.</li>
 <li><b>The end date,</b> if it has one. Update the page on the day you renew.</li>
 <li><b>Only what you hold today.</b> Take a number down when it lapses.</li></ul>` },
       { id: 'found-on-google', h: 'How does a service business get found on Google?', html: `<p>SEO for a service business is mostly the work in this guide: a page for each service, your real areas in plain words, and proof that you do the job. Three things add to it:</p>
@@ -373,6 +375,7 @@ ${serviceLayouts.forms}
 <tr><th scope="row">A small team, three to six services</th><td>Home, a page for each service, Areas, Our work, About, Questions, Contact.</td></tr>
 <tr><th scope="row">Several teams, or homes and offices</th><td>All of the above, plus a page for each kind of customer, a page for each branch, and guides that answer the questions you hear every week.</td></tr>
 </tbody></table></div>
+<p>The first plan is 3 or 4 pages, and the second is 9 to 12. Count yours, then match it to the website pages in the table below.</p>
 <p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
 ${buildTable}
 <p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. ` : ''}Compare everything included on the <a href="/packages/">packages page</a>.</p>
@@ -383,7 +386,7 @@ ${buildTable}
 <li>The quote form asks only what you need to quote, and says what happens next.</li>
 <li>The call button and the WhatsApp button work from a phone, and a test enquiry reached the right person.</li>
 <li>Every photo is your own work, and the customer agreed to it.</li>
-<li>Your areas are listed once in plain words, with no copied page for each town.</li>
+<li>Your full list of areas is in one place, with no copied page for each town.</li>
 <li>Your Google Business Profile shows a service area, and the same phone number and service names as the website.</li>
 <li>Licence and registration numbers match your documents, letter by letter.</li></ul>
 <p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
@@ -398,14 +401,14 @@ ${buildTable}
 <li><a href="https://www.st.gov.my/i-intend-carry-out-new-wiring-modification-wiring-upgrade-rewiring-additional-wiring-my-residence" rel="noopener">Energy Commission: wiring work at a residence</a></li>
 <li><a href="https://www.span.gov.my/article/view/permit-structure" rel="noopener">SPAN: permit structure</a> and its <a href="https://www.span.gov.my/article/view/permit-ipa-jenis-a1-a2-2" rel="noopener">list of Type A1 and A2 permit holders</a></li>
 <li><a href="https://www.cidb.gov.my/eng/contractor-registration/" rel="noopener">CIDB: contractor registration</a> and its <a href="https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml" rel="noopener">contractor search</a></li>
-<li><a href="https://mia.org.my/members-firm-search/" rel="noopener">Malaysian Institute of Accountants: Members/Firm Search</a></li>
+<li>Malaysian Institute of Accountants: Members/Firm Search page, read on 25 December 2026</li>
 <li><a href="https://www.hasil.gov.my/en/ejen-cukai/pelantikan-ejen-cukai-oleh-pembayar-cukai/pelantikan-ejen-cukai-secara-dalam-talian/" rel="noopener">Inland Revenue Board: appointing a tax agent</a> and the Ministry of Finance's <a href="https://mycukai.treasury.gov.my/portal/web/guest/carian-lhdn-public" rel="noopener">search for approved tax agents</a></li></ul>` },
     ],
     faqs: [
       { q: 'Is a landing page enough for a service business?', a: 'It can be, if you offer one service and send people to the page from ads or social media. Once you offer several services, give each one its own page, so every customer lands on the answer to their own job.' },
       { q: 'Can one page cover two services?', a: 'Yes, when the same customer books both in one visit and they share a price list. Give a service its own page when customers ask for it by name, or when its price or its buyer is different.' },
       { q: 'Should a service business show prices on its website?', a: 'Yes, where you can. Show a "from" price for your most common job, what it covers and what makes it higher. If every job is quoted, explain how the fee is worked out and how soon you send a quote.' },
-      { q: 'Should I make a page for every town I serve?', a: 'No. List your areas once in plain words. Make a page for one area only when something on it is true for that area alone, such as a branch, a different price or jobs you did there.' },
+      { q: 'Should I make a page for every town I serve?', a: 'No. Keep one full list of your areas in plain words. Make a page for one area only when something on it is true for that area alone, such as a branch, a different price or jobs you did there.' },
       { q: 'Do I have to show my home address if I work from home?', a: 'Not on Google Business Profile: Google says a service-area business should hide its address and show the areas it serves. On your website, show your areas and a way to reach you.' },
       { q: 'What is SEO for a service business?', a: 'It is the work of helping people find your service on Google: a clear page for each service, the areas you cover in plain words, a complete Google Business Profile and real reviews. Nobody can promise a place on Google.' },
     ],
