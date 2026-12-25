@@ -76,7 +76,25 @@ const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore s
 </div></section>
 <Suite here="rank" tint title="Fix it yourself, or let us fix it?" eyebrow="After the audit" intro="With XpertRank, our team runs your technical SEO audit every week and fixes what it finds. Would rather fix things yourself? XpertForesight runs a weekly XpertCore site audit and shows how to fix each problem." />
 <Glance page="seo-audit-malaysia" guides={['seo-malaysia-guide', 'seo-competitor-analysis', 'website-maintenance-malaysia']} />
-<PageFaq title="SEO audit questions, answered." items={pf.items} tint />
+<!-- Website not showing on Google (2026-12-25): the order and every step follow Google's own page "Why is my page missing from Google Search?"
+     (support.google.com/webmasters/answer/7474347), read on 25 Dec 2026. Never promise a place or a time. -->
+<section id="not-on-google" class="solid tint band"><div class="wrap split">
+  <div class="stick">
+    <span class="eyebrow rv">Check it yourself</span>
+    <h2 class="rv">Website not showing on Google? Check these in order.</h2>
+    <p class="sub rv">The order follows <a href="https://support.google.com/webmasters/answer/7474347?hl=en" rel="noopener">Google's own help page</a>, read on 25 December 2026. From step 4 you need Google Search Console, which is free: <a href="https://support.google.com/webmasters/answer/34592?hl=en" rel="noopener">add your website</a> first. Its data can take a few days to appear.</p>
+  </div>
+  <ol class="nsteps">
+    <li class="rv"><h3>Is it really missing?</h3><p>Turn off SafeSearch, then search Google for <b>site:yourdomain.com</b>. If you see your pages, Google has them, and they may simply rank low. Check steps 3 and 4. If both are fine, that is a job for <a href="/blog/seo-malaysia-guide/">SEO</a>. Is only one page missing? Put its full address after <b>site:</b> and carry on if nothing shows.</p></li>
+    <li class="rv" style="--d:1"><h3>Is it new?</h3><p>Google says to allow at least a week after you submit a sitemap or ask for indexing. It can take a few weeks.</p></li>
+    <li class="rv" style="--d:2"><h3>Did you buy it from someone, or move it?</h3><p>A website you bought can carry old penalties, which Google calls manual actions. If your page addresses changed, each old one needs a permanent (301) redirect to its new one.</p></li>
+    <li class="rv" style="--d:3"><h3>Is there a penalty or a security problem?</h3><p>Open <b>Manual actions</b> and <b>Security issues</b> in Search Console. Fix what the report lists on every page, then choose <b>Request review</b> there.</p></li>
+    <li class="rv" style="--d:4"><h3>Is the page blocked?</h3><p>Paste its address into <b>URL Inspection</b>. If it is not indexed, look for a password, a "noindex" tag (it tells Google to leave the page out) or a block in robots.txt (the file that tells Google where not to go). Take the block off, or ask whoever runs your website to do it. Fix any other error the tool reports too. Not indexed, but no errors and no block? Go to step 7. If the page is indexed, go to step 6.</p></li>
+    <li class="rv" style="--d:5"><h3>Did someone ask Google to hide it?</h3><p>If the page is indexed but still missing, open <b>Removals</b> and look for <b>Temporarily removed</b>. You can cancel that request.</p></li>
+    <li class="rv" style="--d:6"><h3>Ask Google to look again</h3><p>Once any problem is fixed, choose <b>Request indexing</b> in URL Inspection. You must be an owner or full user in Search Console. Then submit your sitemap and link to the page from your own website.</p></li>
+  </ol>
+</div></section>
+<PageFaq title="SEO audit questions, answered." items={pf.items} />
 <Related skip="/seo-audit-malaysia/" />
 <Cta title="Find out what holds your website back." />
 </main>
