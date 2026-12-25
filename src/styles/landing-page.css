@@ -203,7 +203,7 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
    with the chat button (bottom right, 60px with an 18px edge), so there it must end above that button: it gets smaller sooner,
    leaves WhatsApp to the button in the top bar, then leaves out the list (it stands beside the card). On a very low window it
    stops following. check-fluid.mjs measures where it rests (2026-12-25). */
-@media (min-width:1000px) and (max-width:1419px) and (max-height:959px),(min-width:1420px) and (max-height:889px){
+@media (min-width:1000px) and (max-width:1419px) and (max-height:969px),(min-width:1420px) and (max-height:889px){
   .la-card{padding:16px 18px}
   .la-card .la-price{font-size:38px}
   .la-card-p{margin-top:10px!important}
@@ -212,8 +212,8 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
   .la-card-b{margin-top:12px;gap:8px}
   .la-card-b .btn{min-height:44px}
 }
-@media (min-width:1000px) and (max-width:1419px) and (max-height:849px),(min-width:1420px) and (max-height:779px){.la-card-b .btn.ghost{display:none}}
-@media (min-width:1000px) and (max-width:1419px) and (max-height:789px),(min-width:1420px) and (max-height:719px){.la-ticks{display:none}}
+@media (min-width:1000px) and (max-width:1419px) and (max-height:893px),(min-width:1420px) and (max-height:809px){.la-card-b .btn.ghost{display:none}}
+@media (min-width:1000px) and (max-width:1419px) and (max-height:833px),(min-width:1420px) and (max-height:759px){.la-ticks{display:none}}
 @media (min-width:1000px) and (max-width:1419px) and (max-height:599px),(min-width:1420px) and (max-height:529px){.la-card{position:relative;top:auto}}
 
 /* sections */

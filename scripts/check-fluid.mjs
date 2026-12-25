@@ -619,7 +619,7 @@ try {
   await check(lp + '?fluid=terms-bad-first', 360, termsFirst("document.querySelector('.la-hero .la-acts').after(document.querySelector('.la-hero .la-full')); document.querySelector('.la-hero .la-full').style.gridArea = 'a2';"), { expected: 'must show above the order button: first screen' });
   await check(lp + '?fluid=terms-bad-card', 360, termsFirst("document.querySelector('#order .la-full').remove();"), { expected: 'must show above the order button: order card' });
   await check(lp + '?fluid=terms-bad-low', 360, termsFirst("document.querySelector('.la-hero h1').style.paddingBottom = '700px';"), { expected: 'must show on the first screen' });
-  for (const [width, height] of [[1024, 768], [1280, 620], [1280, 720], [1280, 800], [1280, 960], [1366, 768], [1440, 730], [1440, 900], [1920, 1080]]) { await sized(width, height); await check(lp + '?fluid=card-' + height, width, cardAndChat()); }
+  for (const [width, height] of [[1024, 768], [1280, 620], [1280, 720], [1280, 800], [1280, 834], [1280, 894], [1280, 970], [1366, 768], [1440, 730], [1440, 760], [1440, 810], [1440, 900], [1920, 1080]]) { await sized(width, height); await check(lp + '?fluid=card-' + height, width, cardAndChat()); }
   await sized(1280, 800);
   const breakWith = (css) => `{ const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s); }`;
   for (const [css, expected] of [['.la-card{opacity:0!important}', 'must never fade out'], ['.chatfab{opacity:1!important}', 'must step aside'], ['.la-card{padding-bottom:300px!important}', 'must rest inside the window'],
