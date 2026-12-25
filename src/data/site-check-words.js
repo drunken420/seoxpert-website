@@ -22,6 +22,9 @@ export const aiReaders = {
   names: ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'Meta-WebIndexer', 'Amzn-SearchBot', 'DuckAssistBot', 'MistralAI-Index'],
 };
 
+/** Other robots that owners may know by name. When robots.txt shuts out many, these are named first. */
+export const knownRobots = ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Baiduspider', 'bingbot', 'YandexBot', 'Applebot', 'facebookexternalhit', 'CCBot', 'Bytespider'];
+
 /** The problems. `small` marks polish. Three parts, always in this order: what we saw, why it matters, how to fix it. */
 export const findings = {
   no_https: {
@@ -48,6 +51,12 @@ export const findings = {
     why: 'People who open the first address directly can get a security warning instead of your website.',
     how: 'Ask your hosting company for a certificate that covers both addresses, with www. and without, and to forward one to the other.',
   },
+  https_typed: {
+    title: 'One of your addresses does not open securely',
+    saw: 'https://{host}/ {value}. Your website itself opens at {final}.',
+    why: 'Browsers often try the secure address first, so people who type {host} can see an error instead of your website.',
+    how: 'Ask your hosting company to put a security certificate on {host} as well, and to forward that address to {final}.',
+  },
   http_open: {
     title: 'Your website also opens without the lock (http://)',
     saw: 'http://{host}/ opened and did not forward to the secure address (https://).',
@@ -70,7 +79,7 @@ export const findings = {
     title: 'Your home page names another website as the main version',
     saw: 'The main-version tag (canonical) points to {value}.',
     why: 'The tag asks Google to show that address instead of this one.',
-    how: 'If this is the website people should find, change the tag to {final}. It is usually in the SEO settings of your home page.',
+    how: 'If this is the website people should find, change the tag to {main}. It is usually in the SEO settings of your home page.',
   },
   phone_none: {
     title: 'Your home page is not set up for phone screens',
@@ -92,19 +101,25 @@ export const findings = {
   },
   title_name_only: {
     title: 'Your page title is only your name',
-    saw: 'The title is "{value}".',
+    saw: 'The title is "{value}".{same}',
     why: 'The title is usually the blue line people see on Google. People who do not know your name yet look for what you sell and where.',
     how: 'Put your area in front of your name, and what you sell if your name does not say it yet. Keep the title between 20 and 65 characters.',
   },
+  title_tiny: {
+    title: 'Your page title is very short',
+    saw: 'The title is "{value}" ({n} characters). A good length is 20 to 65.{wide}',
+    why: 'The title is usually the blue line people see on Google. This one leaves most of that line empty.',
+    how: 'Write a title of 20 to 65 characters: what you sell and your area first, your name last.',
+  },
   title_short: {
-    title: 'Your page title is very short', small: true,
+    title: 'Your page title is short', small: true,
     saw: 'The title is "{value}" ({n} characters). A good length is 20 to 65.{wide}',
     why: 'The title is usually the blue line people see on Google. There is room for a few more words.',
     how: 'Use the room for what is still missing: what you sell, your area, what makes it special, and your name at the end.',
   },
   title_long: {
     title: 'Your page title is too long', small: true,
-    saw: 'The title has {n} characters: "{value}". A good length is 20 to 65.{wide}',
+    saw: 'The title has {n} characters: "{value}". A good length is 20 to 65.{wide}{twice}',
     why: 'Google usually cuts long titles, so people may not see the end of yours.',
     how: 'Make it shorter. What you sell and your area belong at the front, your name at the end.',
   },
@@ -145,7 +160,7 @@ export const findings = {
     how: 'Move the website to your own address, or have your address forward to it (a 301 forward) instead of framing it.',
   },
   thin_text: {
-    title: 'There are almost no words on your home page',
+    title: 'We found almost no words in your home page',
     saw: 'We counted {n} in the page itself, before any scripts run.',
     why: 'Google and AI search tools need words to understand what you offer. Words inside a picture are much harder for them to read.',
     how: 'Add a few short paragraphs as real text: what you sell, who it is for, where you are and how to order.',
@@ -160,12 +175,12 @@ export const findings = {
     title: 'Your home page has no main heading',
     saw: 'We found no main heading (H1) with words in it.',
     why: 'One clear main heading tells visitors and Google at a glance what the page is about.',
-    how: 'Turn the biggest line on the page into the main heading (H1 or "Heading 1" in your website editor) and let it say what you offer.',
+    how: 'Turn the line that says what you offer into the main heading (H1, or "Heading 1" in your website editor).',
   },
   h1_many: {
     title: 'Your home page has {least}{n} main headings', small: true,
-    saw: 'We counted {least}{n} headings marked as the main one (H1): {value}.',
-    why: 'When every heading is the main one, the most important line does not stand out.',
+    saw: 'We counted {least}{n} headings marked as the main one (H1){value}.',
+    why: 'When several main headings compete, the most important line does not stand out.',
     how: 'Keep one main heading that says what you offer. Mark the others as smaller headings (H2 or H3).',
   },
   h1_filler: {
@@ -176,7 +191,7 @@ export const findings = {
   },
   sitemap_missing: {
     title: 'We did not find a list of your pages (a sitemap)', small: true,
-    saw: 'There is no sitemap in the usual places, and {value}.',
+    saw: 'We looked in the usual places and found none. {value}',
     why: 'A sitemap helps Google find new pages, and pages that few others link to. A small website with every page in its menu can do without.',
     how: 'Many website builders have a switch for it in the SEO settings. If yours has none, ask whoever made your website to add a sitemap and to name it in robots.txt.',
   },
@@ -196,13 +211,19 @@ export const findings = {
     title: 'Your home page does not name its main address', small: true,
     saw: 'There is no main-version tag (canonical) on the page.',
     why: 'The same page can often be opened under more than one address. The tag tells Google which one to show.',
-    how: 'Add the tag with {final} as the address. Many website builders do it by themselves or have a switch in the SEO settings. If yours has no place for it, leave it.',
+    how: 'Add the tag with {main} as the address. Many website builders do it by themselves or have a switch in the SEO settings. If yours has no place for it, leave it.',
   },
   lang_missing: {
     title: 'Your home page does not say which language it is in', small: true,
-    saw: 'The page has no language setting (the lang tag). {value}',
+    saw: 'The page has no language setting (the lang tag).',
     why: 'Screen readers use it to pronounce your words, and browsers use it to offer a translation.',
     how: 'Set the language of the website, for example "en" for English, "ms" for Malay or "zh" for Chinese.',
+  },
+  lang_wrong: {
+    title: 'The language setting of your home page is wrong', small: true,
+    saw: 'The language setting (the lang tag) says "{value}". {means}',
+    why: 'Screen readers use it to pronounce your words, and browsers use it to offer a translation.',
+    how: 'Change it in the language settings of your website. {right}',
   },
   alt_missing: {
     title: 'Most of your pictures have no description', small: true,
@@ -221,10 +242,10 @@ export const fixFirst = {
     how: 'Open the address in your own browser. If you see an error too, ask your hosting company what stopped the page. If it opens fine, your website may be blocking small checking programs like ours.',
   },
   nowhere: {
-    title: 'Your web address is not connected to a website',
-    saw: 'When our reader asked for {final}, the answer was "Error {n}". It means that the address points nowhere.',
-    why: 'Visitors and Google get the same answer, so they cannot see your website at all.',
-    how: 'Ask whoever looks after your web address (your domain) to connect it to your website again. The place to look is the DNS settings.',
+    title: 'This web address is not connected to a website',
+    saw: 'When our reader asked for {final}, the answer was "Error {n}". It means that this address points nowhere.',
+    why: 'Visitors and Google get an error at this address instead of your website.',
+    how: '{value} If you changed something today, wait an hour and check again. Otherwise ask whoever looks after your web address (your domain) to connect it in the DNS settings.',
   },
   switched_off: {
     title: 'Your website looks switched off',
@@ -250,23 +271,31 @@ export const fixFirst = {
 export const looks = {
   other_address: '{host} forwards to {final}. This report is about the page that opened there.',
   contact_none: 'We did not see a phone, WhatsApp or email link, or a contact form, in the page itself. If people can reach you from this page, check that it takes one tap.',
-  contact_text: 'We saw {value} on the page, but only as text. Make it a link, so people can tap it to call, chat or write to you.',
+  contact_text: 'We saw {value} on the page, but only as text. Make it a link, so people can tap it instead of typing it over.',
   desc_two: 'Your home page has {n} descriptions for Google. We judged the better one. Keep that one and remove the other.',
   h1_long: 'Your main heading (H1) is a whole paragraph: "{value}". One short line works better.',
-  alt_empty: '{n} of the {all} pictures have an empty description, or one that says nothing (a file name or a number). That is fine for decoration. Give the photos of your work or products a few words.',
-  lang_other: 'The page says it is in {value}, but most of its words look {real}. Browsers can then offer the wrong translation, and screen readers use the wrong voice.',
+  title_over: 'Your page title has {n} characters: "{value}". That is just over 65, so Google may cut the last few.{wide} It is fine as long as the important words are in front.',
+  desc_over: 'Your description for Google has {n} characters. That is just over 170, so Google may cut the last few.{wide} It is fine as long as the important words are in front.',
+  builder_fields: 'This page has no {value}. As far as we know, your website builder has no place for that. Leave it, and work on the title.',
+  alt_empty: '{count} have no description (alt text). That is fine for decoration. Give the photos of your work or products a few words.{vague}',
+  alt_none: 'None of the {all} pictures has a description (alt text). Give the photos of your work or products a few words.',
+  alt_vague: '{count} have a description that says nothing, such as "{value}". Your website may fill that in by itself. If you can change it, say what the picture shows.',
+  alt_same: '{count} have the same description: "{value}". Say what each one shows.',
+  lang_other: 'The page says it is in {value}, but most of its words look {real}. Browsers can then offer the wrong translation, and screen readers use the wrong voice. If it is {real}, change the language setting to "{code}".',
   heavy_builder: 'The code of this page is over 1 MB. Your website builder writes most of it, so you cannot shorten it by hand. Fewer sections, galleries and add-ons on the home page help.',
-  chain: 'The security certificate may be missing its middle part. Most browsers fill that in by themselves, but some apps and older phones show a warning. Your hosting company can fix it.',
-  canonical_sister: 'The main-version tag points to {value}, a sister address of this website. That is fine if it is what you want Google to show.',
-  phone_other: 'We saw no phone-screen setting on this version of the page, but there seems to be a separate version for phones. Open your website on a phone and check that it fits and has the lock (https://).',
+  chain: 'Our reader could not follow the security certificate to its end. Often only its middle part is missing: most browsers fill that in, but some apps and older phones show a warning. It can also mean that browsers do not trust it. Your hosting company can check it.',
+  canonical_sister: 'The main-version tag points to {value}, an address with a similar name. That is fine if it is the one you want Google to show.',
+  phone_other: 'We saw no phone-screen setting on this version of the page, but its code points to a separate version for phones. Open your website on a phone and check that it fits and has the lock (https://).',
+  phone_sent: 'We saw no phone-screen setting on this version of the page. Its code sends phones to {value}{lock}. Open your website on a phone and check that everything fits.',
   ai_with_google: 'The same line in robots.txt also shuts out AI search tools.',
+  ai_too: 'Your robots.txt file also shuts out AI search tools: {value}.',
 };
 
 /** Good to have, never a problem. */
 export const extras = {
-  ld_none: 'Facts for search engines (structured data): a small block of code that tells Google your business name, address and opening hours. We saw none on this page.',
+  ld_none: 'Facts for search engines (structured data): a small block of code that tells Google your business name and, if customers visit you, your address and opening hours. We saw none on this page. If your website has no place for it, leave it.',
   share_none: 'A picture for sharing: the picture people see when your link is sent in a chat or posted. The page does not name one.',
-  llms_none: 'An AI ranking file (llms.txt): an optional short text that introduces your website to AI tools. We did not find one.',
+  llms_none: 'An AI ranking file (llms.txt): an optional short text that introduces your website to AI tools. We did not find one. If your website has no place for it, leave it.',
 };
 
 /** One line for each check that is fine. */
@@ -276,9 +305,9 @@ export const passes = {
   google_tag: 'Nothing on the page hides it from Google',
   google_robots: 'Your robots.txt file lets Google in',
   google_robots_none: 'You have no robots.txt file with rules. That is fine: Google may read everything',
-  main_version: 'Your page tells Google which address is the main one, and it is yours',
+  main_version: 'Your page names its main address: {value}',
   phone: 'The page has the setting that fits it to a phone screen',
-  title: 'The page title says more than your name and has a good length',
+  title: 'The page title has a good length: "{value}"',
   description: 'The description for Google has a good length',
   words: 'Your words are in the page itself, before any scripts run',
   weight: 'The page code is under 1 MB',
@@ -286,9 +315,10 @@ export const passes = {
   heading_is: 'The page has one main heading: "{value}"',
   sitemap: 'There is a list of your pages (a sitemap)',
   ai: 'Nothing shuts the AI search tools we know of out',
-  ai_others: 'The AI search tools we know of may read your page. Your robots.txt shuts out {n} by name, such as {value}. That is fine if you chose it',
+  ai_others: 'The AI search tools we know of may read your page. Your robots.txt shuts out {value}. That is fine if you chose it',
   language: 'The page says which language it is in',
-  pictures: '{n} of your {all} pictures have a description',
+  pictures: '{n} of the {all} pictures have a description',
+  pictures_all: 'All {all} pictures have a description',
   picture: 'The picture on the page has a description',
 };
 
@@ -329,7 +359,10 @@ export const stops = {
   keeps_out: { title: 'This website asks readers to stay out', text: 'This website asks our checker to stay out, so we stopped.' },
   robots_error: { title: 'We left this website alone', text: 'Its robots.txt file answered with an error. For a reader that nobody asked to come, that means "please stay out for now".' }, // the team command only
   login: { title: 'This page asks for a login', text: 'This page asks for a login, so we cannot see what your visitors see. Please enter your public home page.' },
-  holding: { title: 'There is almost nothing here yet', text: 'This looks like a holding page, so there is little to check. If your website should be open by now, switch off the "coming soon" page, or have your web address connected to your website.' },
+  holding: { title: 'There is almost nothing here yet', text: 'This is a "coming soon" page or an almost empty one, so there is little to check. If your website should be open by now, switch that page off.' },
+  parked: { title: 'There is no website at this address yet', text: 'This page comes from the company that holds the web address, not from a website. If you have a website, have your web address (your domain) connected to it.' },
+  cookie: { title: 'Your website kept sending our reader around', text: 'Your website seems to want a cookie before it shows the page. Our reader keeps none, so we could not see what your visitors see. They usually notice nothing. ' + byHand },
+  unreadable: { title: 'We could not read the answer', text: 'Your website answered, but our reader could not read the page it sent. Please try again in a few minutes. ' + byHand },
   stopped_here: { title: 'This computer blocked the visit', text: 'The protection on this computer blocked the website. Leave it alone: do not look for another way to it.' }, // the team command only
   broken: { title: 'The check is not working right now', text: 'Something on our side went wrong. ' + byHand },
 };
@@ -342,17 +375,40 @@ export const certReasons = {
   other: 'did not pass our check',
 };
 
-/** Languages in plain words, for the ones the check can tell apart. */
-export const tongues = { en: 'English', ms: 'Malay', id: 'Indonesian', zh: 'Chinese' };
+/** Languages in plain words. The check can tell the first four apart by their words. */
+export const tongues = { en: 'English', ms: 'Malay', id: 'Indonesian', zh: 'Chinese', ta: 'Tamil', ja: 'Japanese', ko: 'Korean', ar: 'Arabic' };
+
+/** What people write in the language setting by mistake: [what it really means, the code they mean]. `real` marks codes that do belong to another language:
+    those only count when the words on the page are clearly in English, Malay or Chinese. (ISO 639: https://www.loc.gov/standards/iso639-2/php/code_list.php) */
+const country = 'That is a country, not a language.', word = 'Browsers only understand the short code of a language.';
+export const langMistakes = {
+  my: { means: 'That is the code for Burmese.', right: 'ms', real: true }, bm: { means: 'That is the code for Bambara, a language of West Africa.', right: 'ms', real: true },
+  tw: { means: 'That is the code for Twi, a language of West Africa.', right: 'zh', real: true }, ch: { means: 'That is the code for Chamorro, a language of Guam.', right: 'zh', real: true },
+  kr: { means: 'That is the code for Kanuri, a language of West Africa.', right: 'ko', real: true }, sg: { means: 'That is the code for Sango, a language of Central Africa.', right: 'en', real: true },
+  uk: { means: 'That is the code for Ukrainian.', right: 'en', real: true },
+  cn: { means: country, right: 'zh' }, hk: { means: country, right: 'zh' }, jp: { means: country, right: 'ja' }, us: { means: country, right: 'en' },
+  zxx: { means: 'That means "no language".' }, und: { means: 'That means "not known".' }, mul: { means: 'That means "several languages".' }, mis: { means: 'That means "another language".' },
+  english: { means: word, right: 'en' }, malay: { means: word, right: 'ms' }, melayu: { means: word, right: 'ms' }, bahasa: { means: word, right: 'ms' }, chinese: { means: word, right: 'zh' }, mandarin: { means: word, right: 'zh' },
+  other: { means: word },
+};
 
 export const heads = {
   // Pieces of a "what we saw" line
   wide: ' A Chinese, Japanese or Korean character takes the room of two letters, so we count this as {n}.',
   codeOnly: 'That is the code alone, without any pictures.',
   pasted: 'Photos are pasted into the code itself: {n}, and they take up {part}% of what we read.',
-  robotsSilent: 'robots.txt does not name one',
-  noRobots: 'there is no robots.txt that names one',
-  noLanguage: 'It says "{value}", which is no language.',
+  robotsSilent: 'Your robots.txt does not name one either.',
+  noRobots: 'There is no robots.txt that names one.',
+  robotsNames: 'Your robots.txt names {value}, but no sitemap opened there.',
+  setLanguage: 'The code for {name} is "{code}".',
+  anyLanguage: 'Examples are "en" for English, "ms" for Malay and "zh" for Chinese.',
+  sameWords: ' Those are the same words as in your web address or your website name.',
+  twice: ' It holds the same words twice.',
+  tryOther: 'Try {value} too: one of the two may work.',
+  noLock: ', an address without the lock (https://)',
+  vague: ' Others only say something like "{value}".',
+  cutOff: ' We stopped reading at 1 MB.',
+  maybe: ' A script may still change this, so check what your browser shows.',
   // Headings of the report
   three: '3 things to fix first',
   two: 'We found 2 things to fix',
@@ -364,6 +420,9 @@ export const heads = {
   fewLooks: 'There is also something under "Worth a look". The rest of what we checked passed.',
   polish: 'Your home page is in good shape',
   polishText: 'We only found small things to polish.',
+  noneLooks: 'There is something under "Worth a look".',
+  partly: 'We found nothing to fix in what we could check',
+  partlyText: 'Some important things could not be checked this time. They are at the end of this report.',
   noneText: 'This check reads one page. The next gains are usually deeper: your other pages, the keywords you aim for, and the links to your website.',
   first: 'Fix this first',
   firstText: 'Nothing else can be checked until your home page opens.',

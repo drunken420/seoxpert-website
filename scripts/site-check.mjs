@@ -59,7 +59,7 @@ export function readVisit(base, host) {
     async fetch(url) { // the same answers as on the day of the visit. Something we never asked for is "not checked", not a new visit.
       const r = answers.get(url);
       if (!r) throw Object.assign(new Error('not saved'), { code: 'NOT_SAVED' });
-      if (r.why) throw Object.assign(new Error(r.why), { code: { slow: 'SLOW', private: 'ADDRESS_REFUSED' }[r.why] || r.code });
+      if (r.why) throw Object.assign(new Error(r.why), { code: { slow: 'SLOW', private: 'ADDRESS_REFUSED', unreadable: 'ODD_CODING' }[r.why] || r.code });
       const bytes = r.body ? fs.readFileSync(path.join(folderOf(base, host), path.basename(r.body))) : Buffer.alloc(0);
       const res = new Response([204, 205, 304].includes(r.status) ? null : r.cut ? Buffer.concat([bytes, Buffer.from(' ')]) : bytes, { status: r.status, headers: r.headers });
       if (r.chain === false) res.chain = 'incomplete';
@@ -88,18 +88,22 @@ export function headline(r) {
   if (r.kind === 'fix_first') return [heads.first, heads.firstText];
   const n = r.top.length;
   if (n === 3) return r.top.every((t) => t.small) ? [heads.polish, heads.polishText] : [heads.three, heads.threeText];
-  if (!n) return [heads.none, heads.noneText];
+  if (!n && r.unchecked.some((x) => ['secure', 'google_tag', 'google_robots'].includes(x.id))) return [heads.partly, heads.partlyText];
+  if (!n) return [heads.none, (r.looks.length ? heads.noneLooks + ' ' : '') + heads.noneText];
   const rest = r.looks.length ? heads.fewLooks : r.unchecked.length ? heads.fewPartly : heads.fewText;
   if (r.top.every((t) => t.small)) return [heads.polish, `${heads.polishText} ${rest}`];
   return [n === 2 ? heads.two : heads.one, rest];
 }
 
+const verb = (r) => (r.kind === 'report' ? 'read' : 'tried'); // when nothing opened, we only tried
+const oneLine = (t) => `${t.title}${t.small ? ` (${heads.small.toLowerCase()})` : ''}. ${t.saw}`;
+
 export function asText(r, when) {
   const out = [], [title, line] = headline(r);
-  out.push(`${r.final || r.host || ''}${when ? `   read ${when}` : ''}   rules ${r.rules}`.trim(), '', title.toUpperCase(), line, '');
+  out.push(`${r.final || r.host || ''}${when ? `   ${verb(r)} ${when}` : ''}   rules ${r.rules}`.trim(), '', title.toUpperCase(), line, '');
   (r.top || []).forEach((t, i) => out.push(`${i + 1}. ${t.title}${t.small ? ` (${heads.small.toLowerCase()})` : ''}`, `   ${heads.saw}: ${t.saw}`, `   ${heads.why}: ${t.why}`, `   ${heads.how}: ${t.how}`, ''));
   const list = (name, items) => { if (items?.length) out.push(name, ...items.map((x) => '  - ' + x), ''); };
-  list(heads.more, r.more?.map((t) => `${t.title}. ${t.saw}`));
+  list(heads.more, r.more?.map(oneLine));
   list(`${heads.passed} (${r.passed?.length})`, r.passed?.map((x) => x.text));
   list(heads.looks, r.looks?.map((x) => x.text));
   list(heads.extras, r.extras?.map((x) => x.text));
@@ -128,8 +132,8 @@ dl{margin:0}dt{font-weight:700;font-size:14px;color:#5b1391}dd{margin:0 0 8px}dd
 </style></head><body><main>
 <p class="k">Website check by SEOXpert</p><h1>${esc(title)}</h1><p class="sub"><b>${esc(r.final || r.host || '')}</b><br>${esc(line)}</p>
 <ol>${cards}</ol>
-${list(heads.more, r.more?.map((t) => `${t.title}. ${t.saw}`))}${list(heads.passed, r.passed?.map((x) => x.text), 'ok')}${list(heads.looks, r.looks?.map((x) => x.text))}${list(heads.extras, r.extras?.map((x) => x.text))}${list(heads.unchecked, r.unchecked?.map((x) => x.text))}
-<p class="end">${r.kind === 'report' ? esc(heads.end) + '<br>' : ''}${when ? 'Read ' + esc(when) + '. ' : ''}Rules ${esc(r.rules)}.</p>
+${list(heads.more, r.more?.map(oneLine))}${list(heads.passed, r.passed?.map((x) => x.text), 'ok')}${list(heads.looks, r.looks?.map((x) => x.text))}${list(heads.extras, r.extras?.map((x) => x.text))}${list(heads.unchecked, r.unchecked?.map((x) => x.text))}
+<p class="end">${r.kind === 'report' ? esc(heads.end) + '<br>' : ''}${when ? (verb(r) === 'read' ? 'Read ' : 'Tried ') + esc(when) + '. ' : ''}Rules ${esc(r.rules)}.</p>
 </main></body></html>
 `;
 }

@@ -13,7 +13,9 @@
 const PRIVATE_ENDS = ['local', 'localhost', 'localdomain', 'internal', 'intranet', 'lan', 'home', 'corp', 'private', 'mail', 'test', 'example', 'invalid', 'onion', 'i2p', 'alt', 'arpa', 'workgroup', 'router', 'dhcp', 'wpad'];
 
 /** Public names that answer with whatever address is written in them (10-0-0-1.sslip.io), or always with this computer. */
-const ADDRESS_IN_NAME = ['nip.io', 'sslip.io', 'xip.io', 'xip.name', 'traefik.me', 'localtest.me', 'lvh.me', 'vcap.me', 'lacolhost.com', 'local.gd', 'localhost.direct', '1u.ms', 'rbndr.us', 'rebind.network', 'rebind.it', 'backname.io'];
+const ADDRESS_IN_NAME = ['nip.io', 'sslip.io', 'xip.io', 'xip.name', 'traefik.me', 'localtest.me', 'lvh.me', 'vcap.me', 'lacolhost.com', 'local.gd', 'localhost.direct', '1u.ms', 'rbndr.us', 'rebind.network', 'rebind.it', 'backname.io', 'local-ip.co', 'lan.direct', 'localho.st'];
+/** Names that a router at home answers itself, and test addresses that are nobody's website. */
+const NOT_A_WEBSITE = ['fritz.box', 'routerlogin.net', 'routerlogin.com', 'tplinkwifi.net', 'tplinklogin.net', 'router.asus.com', 'asusrouter.com', 'workers.dev'];
 
 /** Our own names: dashboards, previews and test addresses. The home page itself gets its own answer (OWN_HOME). */
 const OURS = ['seoxpert.my', 'seoxpert.dev', 'seoxpert-site.pages.dev', 'xpertinsight.pages.dev', 'xpertforesight.pages.dev'];
@@ -52,7 +54,7 @@ function hostRefusal(host, path) {
   if (/^(\d+|0x[0-9a-f]*)$/.test(last)) return no('private'); // an IPv4 address in any spelling
   if (PRIVATE_ENDS.includes(last)) return no('private');
   if (host.length > 253 || !labels.every((l) => LABEL.test(l)) || !/^([a-z]{2,63}|xn--[a-z0-9-]+)$/.test(last)) return no('not_address');
-  if (ADDRESS_IN_NAME.some((n) => under(host, n))) return no('private');
+  if (ADDRESS_IN_NAME.some((n) => under(host, n)) || NOT_A_WEBSITE.some((n) => under(host, n))) return no('private');
   if (OWN_HOME.includes(host)) return no('own_home');
   if (OURS.some((n) => under(host, n))) return no('ours');
   for (const [name, list] of Object.entries(SOCIAL)) {
@@ -121,10 +123,10 @@ function eight(text) {
   return all.every((g) => /^[0-9a-f]{1,4}$/.test(g)) ? all.map((g) => parseInt(g, 16)) : null;
 }
 
-// Every IPv4 range that is not the public internet (IANA special-purpose registry): [first address, bits that count].
+// Every IPv4 range that is not the public internet (IANA special-purpose registry), and one public-looking address that a big cloud answers from the inside: [first address, bits that count].
 const V4 = [
   ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12],
-  ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.31.196.0', 24], ['192.52.193.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['192.175.48.0', 24],
+  ['168.63.129.16', 32], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.31.196.0', 24], ['192.52.193.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['192.175.48.0', 24],
   ['198.18.0.0', 15], ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
 ].map(([ip, bits]) => [four(ip).reduce((n, b) => n * 256 + b, 0), 2 ** (32 - bits)]);
 
@@ -144,5 +146,6 @@ export function blockedIp(ip) {
   if (g[0] === 0x2002) return true; // 6to4: an IPv4 address inside an IPv6 one
   if (g[0] === 0x2620 && g[1] === 0x004f && g[2] === 0x8000) return true;
   if (g[0] === 0x3fff && g[1] < 0x1000) return true; // examples in documents
+  if ((g[4] & 0xfdff) === 0 && g[5] === 0x5efe) return true; // ISATAP: an office IPv4 address inside an IPv6 one
   return false;
 }

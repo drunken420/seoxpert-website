@@ -10,15 +10,15 @@
 // Text from a website is a stranger's text: it is read, cleaned and quoted. It is never run and never followed as an instruction.
 // Changed a rule? Move RULES, and add an Example of the case to scripts/check-site-check.mjs.
 import { cleanTyped, checkAddress } from './site-address.js';
-import { aiReaders, findings, fixFirst, looks, extras, passes, unchecked, stops, certReasons, tongues, heads } from '../data/site-check-words.js';
+import { aiReaders, knownRobots, findings, fixFirst, looks, extras, passes, unchecked, stops, certReasons, tongues, langMistakes, heads } from '../data/site-check-words.js';
 
-export const RULES = '2026-12-25.3';
+export const RULES = '2026-12-25.4';
 export const READER = 'SEOXpertSiteCheck/1.0 (+https://seoxpert.my/)';
 const OUR_NAME = 'seoxpertsitecheck';
 
 export const LIMITS = {
   hops: 5, // redirects on the way to the home page
-  fileHops: 2, // redirects on the way to a small file
+  fileHops: 2, // redirects on the way to a small file: to https://, and to the name with or without www.
   each: 8000, // ms for one request, with its body
   total: 20000, // ms for the whole check, pauses not counted
   requests: 20,
@@ -34,15 +34,22 @@ export function plain(text, max = 160) {
   const t = String(text ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
     .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]|[\u{e0000}-\u{e007f}]/gu, '').replace(/\s+/g, ' ').trim();
   const all = [...t];
-  return all.length > max ? all.slice(0, max - 1).join('').trim() + '…' : t;
+  if (all.length <= max) return t;
+  const cut = all.slice(0, max - 1).join(''), space = cut.lastIndexOf(' '); // at a whole word, when there is one near the end
+  return (all[max - 1] !== ' ' && space > cut.length * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:|–—-]+$/, '') + '…';
 }
 
 const fill = (sentence, values = {}) => sentence.replace(/\{(\w+)\}/g, (all, key) => (key in values ? String(values[key]) : ''));
 
-const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', bull: '•', middot: '·', raquo: '»', laquo: '«', copy: '©', reg: '®', trade: '™', eacute: 'é', times: '×', ensp: ' ', emsp: ' ', thinsp: ' ', zwnj: '', zwj: '', shy: '' };
-/** &amp; and friends. One pass, so "&amp;lt;" stays "&lt;". */
-export const decode = (text) => String(text).replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]{2,8}));?/gi, (all, dec, hex, name) => {
-  if (name) return NAMED[name] ?? NAMED[name.toLowerCase()] ?? all;
+const NAMED = new Map(Object.entries({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', bull: '•', trade: '™', euro: '€', ensp: ' ', emsp: ' ', thinsp: ' ', zwnj: '', zwj: '' }));
+// The accents and signs of western languages, in the order of their numbers from 160 on.
+('nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest '
+  + 'Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig '
+  + 'agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml')
+  .split(' ').forEach((name, i) => NAMED.set(name, { nbsp: ' ', shy: '' }[name] ?? String.fromCharCode(160 + i)));
+/** &amp; and friends. One pass, so "&amp;lt;" stays "&lt;". A name without its ";" only counts when it isn't part of an address (?a=1&copy=2). */
+export const decode = (text) => String(text).replace(/&(?:#(\d{1,7});?|#x([0-9a-f]{1,6});?|([a-z][a-z0-9]{1,7})(?:;|(?![a-z0-9=])))/gi, (all, dec, hex, name) => {
+  if (name) return NAMED.get(name) ?? NAMED.get(name.toLowerCase()) ?? all;
   const n = dec ? +dec : parseInt(hex, 16);
   return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : ' ';
 });
@@ -64,12 +71,21 @@ const RAW = new Set(['script', 'style', 'noscript', 'title', 'textarea', 'iframe
 const SKIP = new Set(['svg', 'template', 'select', 'math']);
 const INLINE = new Set(['abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'em', 'font', 'i', 'ins', 'kbd', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr']);
 const SHELLS = new Set(['root', 'app', '__next', '__nuxt', '___gatsby', 'app-root', 'q-app', 'main-app']);
-const CONTACT = /^\s*(tel:|mailto:|sms:|whatsapp:|(https?:)?\/\/(www\.)?(wa\.me|wa\.link|(api\.|web\.|chat\.)?whatsapp\.com|(www\.)?wasap\.my|m\.me|t\.me|line\.me)\b)/i;
+const CONTACT = /^\s*(tel:|mailto:|sms:|whatsapp:|\/cdn-cgi\/l\/email-protection|(https?:)?\/\/(www\.)?(wa\.me|wa\.link|(api\.|web\.|chat\.)?whatsapp\.com|(www\.)?wasap\.my|m\.me|t\.me|line\.me)\b)/i;
 const FORWARDS = /(?:^|[^.\w$])(?:(?:window|document|self|top|parent)\.)?location(?:(?:\.href)?\s*=[^=]|\.(?:replace|assign)\s*\()/; // this window, not "opener.location"
 const DOOR = 30000; // a page that only sends people on is small: a big page with such a line in one of its scripts does something else with it
 
+const LATER = /\bfunction\s+[\w$]+\s*\(|addEventListener\s*\(\s*["'](?!load|DOMContentLoaded)|\.on(?:click|submit|change|touchstart)?\s*\(|\.on(?:click|submit|change)\s*=|\.click\s*\(/; // a line for later, after a click
+const TO_THE_LOCK = /location\.protocol|["']https?:["']/; // a script that only moves http:// to https://
+
 const PHONES = /screen\.width|innerWidth|iphone|ipod|android/i; // together with FORWARDS in one small script: phones are sent to another address
-const NOTHING = /^(image|img|photo|picture|pic|gambar|my photo|untitled|\d+|[^/]{0,200}\.(jpe?g|png|gif|webp|svg|avif)|(img|dsc|image|photo|picture)[-_ ]?\d+)$/i; // a picture description that describes nothing
+const SENT_TO = /location(?:\.href)?\s*=\s*["']([^"']{1,500})["']|location\.(?:replace|assign)\s*\(\s*["']([^"']{1,500})["']/;
+// A picture description that describes nothing: a word like "image", a number, or the name of a file.
+const NOTHING = /^(image|img|photo|picture|pic|gambar|my photo|\d+|[^/]{0,200}\.(jpe?g|png|gif|webp|svg|avif)|(img|dsc|image|photo|picture|screenshot|untitled( design)?)([-_ ]?\d[\d-_ ]*)?)$/i;
+const PICTURE = /\.(jpe?g|png|gif|webp|svg|avif)([?#]|$)/i;
+// Frames that are a part of a page, not the page itself: maps, videos, social boxes, counters.
+const PART = /google\.[a-z.]+\/maps|maps\.google|waze\.com|youtube(-nocookie)?\.com|youtu\.be|vimeo\.com|facebook\.com\/plugins|instagram\.com|tiktok\.com|googletagmanager|doubleclick|recaptcha|calendar\.google/i;
+const unseen = (a) => [a.width, a.height].some((x) => /^\s*[01](px)?\s*$/.test(x || '')) || 'hidden' in a || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(a.style || '');
 const SPACER = /(^|\/)(spacer|blank|pixel|dot|line|clear|transparent)[-_]?\d*\.(gif|png|jpe?g|svg)$/i;
 // Website builders that write the page code themselves, so the owner can't make it smaller by hand. Known by the addresses their pages load from.
 const BUILDER = /static\.wixstatic\.com|static\.parastorage\.com|cdn\.shopify\.com|static1\.squarespace\.com|\.easystore\.co\/|www\.blogger\.com\/static|\.googleusercontent\.com\/sitesv/i;
@@ -138,8 +154,8 @@ export function speaks(text) {
 /** What the rules need from a page. One pass from start to end: it never looks back, so a strange page can't make it slow. */
 export function readPage(html) {
   const low = html.replace(/[A-Z]+/g, (s) => s.toLowerCase()); // only A-Z, so every position stays the same
-  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], images: 0, bare: 0, told: 0, links: 0, contact: false, reach: null, name: null, descriptions: 0, headDone: false, builder: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, frames: 0, password: false, refresh: null, mobileTwin: false, text: '', words: 0 };
-  const text = [], described = [];
+  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], h1Roles: 0, images: 0, bare: 0, told: 0, vague: 0, weak: null, same: null, links: 0, contact: false, reach: null, name: null, descriptions: 0, headDone: false, builder: false, noFields: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, frames: 0, frameSets: 0, password: false, refresh: null, mobileTwin: false, phonesTo: null, text: '', words: 0 };
+  const text = [], described = new Set();
   const pictures = new Map(); // one entry for each different picture: the same file ten times is one picture
   const gone = new Set(); // end tags that do not come any more
   let h1 = null, h1Alt = '', form = null, i = 0;
@@ -190,20 +206,21 @@ export function readPage(html) {
     const a = tag.attrs;
     if (a.id && SHELLS.has(a.id.toLowerCase()) || name === 'app-root') page.shell = true;
     if ('itemscope' in a) page.facts = true;
+    if ('data-cfemail' in a) page.contact = true; // an email address that a script puts together in the browser
 
     if (RAW.has(name) || (SKIP.has(name) && !tag.closed)) {
       const stop = endTag(name, i);
       const inside = stop < 0 ? html.slice(i) : html.slice(i, stop);
       if (name === 'title') { if (page.title === null) page.title = plain(decode(inside), 1000); }
-      else if (name === 'iframe') page.frames++;
+      else if (name === 'iframe') { if (!unseen(a) && !PART.test(a.src || a['data-src'] || '')) page.frames++; }
       else if (name === 'textarea') { if (form) form.area = true; }
       else if (name === 'script') {
         if (a.src) page.scripts++;
         else if (/ld\+json/i.test(a.type || '')) { try { if (JSON.parse(inside)) page.facts = true; } catch { /* a broken block helps nobody */ } }
         else {
-          const code = inside.slice(0, 5000), goes = FORWARDS.test(code);
-          if (goes && PHONES.test(code)) page.mobileTwin = true;
-          else if (goes && html.length < DOOR) page.forwards = true;
+          const code = inside.slice(0, 5000), goes = FORWARDS.test(code) && !LATER.test(code);
+          if (goes && PHONES.test(code)) { page.mobileTwin = true; const m = SENT_TO.exec(code); if (m) page.phonesTo = page.phonesTo || plain(m[1] || m[2], 300); }
+          else if (goes && !TO_THE_LOCK.test(code) && html.length < DOOR) page.forwards = true;
           if (/'isMobileRequest': false/.test(inside)) page.mobileTwin = true; // the page says itself that phones get their own version
         }
       }
@@ -211,11 +228,11 @@ export function readPage(html) {
       else if (RAW.has(name)) break;
       continue;
     }
-    if (name === 'html') { page.lang = plain(decode(a.lang || a['xml:lang'] || ''), 40) || null; }
+    if (name === 'html') { page.lang = page.lang || plain(decode(a.lang || a['xml:lang'] || ''), 40) || null; } // the first one counts, as in a browser
     else if (name === 'meta') {
       const key = (a.name || a.property || '').trim().toLowerCase();
       const value = decode(a.content || '');
-      if (key === 'description') { const d = plain(value, 2000); if (d && !described.includes(d)) described.push(d); }
+      if (key === 'description') { const d = plain(value, 2000); if (d && described.size < 20) described.add(d); }
       else if (key === 'og:site_name') page.name = page.name || plain(value, 200) || null;
       else if (key === 'robots' || key === 'googlebot') page.robots.push(value.toLowerCase());
       else if (key === 'viewport') page.viewport = plain(value, 200);
@@ -233,10 +250,13 @@ export function readPage(html) {
       if (h1 !== null) page.h1.push(plain(decode(h1)) || h1Alt);
       h1 = ''; h1Alt = '';
     } else if (name === 'img') {
-      const dot = /^[01](px)?$/.test((a.width || '').trim()) || /^[01](px)?$/.test((a.height || '').trim()); // a counting dot, not a picture
-      const from = [a['data-src'], a['data-lazy-src'], a['data-original'], a.src, a.srcset, a['data-srcset']].find((x) => x && !(x.startsWith('data:') && x.length < 1000));
-      if (!dot && a['aria-hidden'] !== 'true' && !/^(presentation|none)$/i.test(a.role || '') && !SPACER.test((from || '').split('?')[0])) {
-        const key = from ? from.slice(0, 500) + from.length : 'no address ' + pictures.size;
+      // Pictures that load late keep their real address in a data- attribute, and all show the same waiting picture until then.
+      const own = a.src && !(a.src.startsWith('data:') && a.src.length < 1000) ? a.src : '';
+      const late = Object.entries(a).filter(([k, v]) => v && (/^data-(lazy-)?(src|original)$/.test(k) || (k.startsWith('data-') && PICTURE.test(v)))).map(([, v]) => v);
+      const from = late[0] || own || a.srcset || a['data-srcset'] || '';
+      const dot = [a.width, a.height].some((x) => /^\s*[01](px)?\s*$/.test(x || '')); // a counting dot, not a picture
+      if (from && !dot && a['aria-hidden'] !== 'true' && !/^(presentation|none)$/i.test(a.role || '') && !SPACER.test(from.split('?')[0])) {
+        const all = [own, ...late].join(' ') || from, key = all.slice(0, 500) + all.length;
         const seen = pictures.get(key) || { alt: null };
         if ('alt' in a && (!seen.alt || NOTHING.test(seen.alt))) seen.alt = plain(decode(a.alt), 300);
         pictures.set(key, seen);
@@ -249,8 +269,8 @@ export function readPage(html) {
       const type = (a.type || 'text').trim().toLowerCase();
       if (type === 'password') { page.password = true; if (form) form.password = true; }
       if (form && ['text', 'email', 'tel', 'number', 'date'].includes(type)) { form.boxes++; if (type === 'email' || type === 'tel') form.named = true; }
-    } else if (name === 'frame') page.frames++;
-    if (name !== 'h1' && /^heading$/i.test(a.role || '') && a['aria-level'] === '1') page.h1.push('heading');
+    } else if (name === 'frame') page.frameSets++;
+    if (name !== 'h1' && /^heading$/i.test(a.role || '') && a['aria-level'] === '1') page.h1Roles++;
   }
   if (h1 !== null) page.h1.push(plain(decode(h1)) || h1Alt);
   formDone();
@@ -258,18 +278,21 @@ export function readPage(html) {
   page.words = countWords(page.text);
   page.h1 = page.h1.filter(Boolean);
   // Two descriptions on one page happen (a theme and a plugin): the better one is judged, and the report says that there are two.
-  page.descriptions = described.length;
-  page.description = described.find((d) => width(d) >= 70 && width(d) <= 170) || [...described].sort((a, b) => width(b) - width(a))[0] || null;
+  page.descriptions = described.size;
+  page.description = [...described].find((d) => width(d) >= 70 && width(d) <= 170) || [...described].sort((a, b) => width(b) - width(a))[0] || null;
   const texts = new Map();
   for (const { alt } of pictures.values()) {
     page.images++;
     if (alt === null) page.bare++;
-    else if (alt && !NOTHING.test(alt)) { const n = (texts.get(alt) || 0) + 1; texts.set(alt, n); if (n < 3) page.told++; } // the same words on every picture describe none of them
+    else if (alt && NOTHING.test(alt)) { page.vague++; page.weak = page.weak || alt; } // the first one that says nothing, to show what we mean
+    else if (alt) { page.told++; texts.set(alt, (texts.get(alt) || 0) + 1); }
   }
+  for (const [alt, n] of texts) if (n >= 5 && n > (page.same?.n || 0)) page.same = { alt, n }; // the same words on five or more different pictures
   page.builder = BUILDER.test(html);
+  page.noFields = /\.googleusercontent\.com\/sitesv/i.test(html); // a builder where we know of no place for a description or a main-version tag
   for (const m of html.matchAll(/data:image\/[a-z+.-]{1,20};base64,[a-z0-9+/=]+/gi)) { page.pasted += m[0].length; if (m[0].length > 20000) page.photos++; }
   const shown = page.text.slice(0, 200000);
-  if (!page.contact) page.reach = /(?<![\d.,-])(?:\+\d{1,3}[\d\s()-]{7,14}\d|\(?0\d{1,2}\)?[\s-]?\d{3,4}[\s-]?\d{3,4})(?![\d.,]\d|\d)/.exec(shown)?.[0].replace(/\s+/g, ' ') || /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{2,63}){1,4}/.exec(shown)?.[0] || null;
+  if (!page.contact) page.reach = /(?<![\d.,-])(?:\+\d{1,3}[\d\s()-]{7,14}\d|\(?0[1-9]\d?\)?[\s-]?\d{3,4}[\s-]?\d{3,4})(?![\d.,]\d|\d|-[A-Za-z]\b)/.exec(shown)?.[0].replace(/\s+/g, ' ') || /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{2,63}){1,4}/.exec(shown)?.[0] || null;
   return page;
 }
 
@@ -282,9 +305,9 @@ export function readText(bytes, type = '') {
 
 /* ---------- robots.txt ---------- */
 
-/** robots.txt as groups. A web page instead of a text file (many websites answer that for a missing file) counts as no file. */
+/** robots.txt as groups. A web page instead of a text file (many websites answer that for a missing file) counts as no file. `by`: name -> its groups. */
 export function readRobots(text) {
-  const out = { groups: [], sitemaps: [] };
+  const out = { groups: [], sitemaps: [], by: new Map(), spelled: new Map() };
   if (/^\s*(<!|<html|<head|<body|<\?xml)/i.test(text.replace(/^\ufeff/, ''))) return out;
   let group = null, open = false;
   for (const raw of text.split(/\r\n?|\n/)) {
@@ -293,7 +316,10 @@ export function readRobots(text) {
     const key = m[1].toLowerCase(), value = m[2].trim();
     if (key === 'user-agent') {
       if (!open) { group = { names: [], rules: [] }; out.groups.push(group); open = true; }
-      group.names.push(value === '*' ? '*' : (/^[a-z_-]+/i.exec(value)?.[0] || '').toLowerCase());
+      const spelled = value === '*' ? '*' : /^[a-z_-]+/i.exec(value)?.[0] || '', name = spelled.toLowerCase();
+      group.names.push(name);
+      if (!out.by.has(name)) { out.by.set(name, []); out.spelled.set(name, spelled); }
+      if (out.by.get(name).at(-1) !== group) out.by.get(name).push(group);
     } else if (key === 'sitemap') out.sitemaps.push(value);
     else if (key === 'allow' || key === 'disallow') { open = false; if (group && value) group.rules.push({ allow: key === 'allow', path: value }); }
     else if (key !== 'crawl-delay') open = false;
@@ -314,16 +340,21 @@ function covers(pattern, path) {
   return path.indexOf(last, at) >= 0;
 }
 
-/** What robots.txt says to one robot about one path: its own group, else the group for everybody. The longest rule wins, and "allow" wins a tie. */
-export function robotsSay(robots, name, path = '/') {
-  const mine = robots.groups.filter((g) => g.names.includes(name.toLowerCase()));
-  const used = mine.length ? mine : robots.groups.filter((g) => g.names.includes('*'));
-  let best = null;
-  for (const rule of used.flatMap((g) => g.rules)) {
-    if (!covers(rule.path, path)) continue;
-    if (!best || rule.path.length > best.path.length || (rule.path.length === best.path.length && rule.allow)) best = rule;
+const stronger = (rule, best) => !best || rule.path.length > best.path.length || (rule.path.length === best.path.length && rule.allow);
+/** The strongest rule of one group for one path. Remembered, so a file with thousands of names is read once and not once for every name. */
+function strongest(group, path) {
+  if (group.asked !== path) {
+    group.asked = path; group.best = null;
+    for (const rule of group.rules) if (covers(rule.path, path) && stronger(rule, group.best)) group.best = rule;
   }
-  return { allowed: !best || best.allow, own: mine.length > 0, rule: best && `${best.allow ? 'Allow' : 'Disallow'}: ${best.path}` };
+  return group.best;
+}
+/** What robots.txt says to one robot about one path: its own groups, else the groups for everybody. The longest rule wins, and "allow" wins a tie. */
+export function robotsSay(robots, name, path = '/') {
+  const mine = robots.by.get(name.toLowerCase());
+  let best = null;
+  for (const group of mine || robots.by.get('*') || []) { const rule = strongest(group, path); if (rule && stronger(rule, best)) best = rule; }
+  return { allowed: !best || best.allow, own: !!mine, rule: best && `${best.allow ? 'Allow' : 'Disallow'}: ${best.path}` };
 }
 
 /* ---------- Reading a website ---------- */
@@ -337,6 +368,7 @@ function failure(error) {
   if (/^(EACCES|EPERM)$/.test(code)) return { why: 'stopped_here' };
   if (code === 'NOT_SAVED') return { why: 'not_saved' };
   if (code === 'ODD_STATUS') return { why: 'blocked' };
+  if (code === 'ODD_CODING') return { why: 'unreadable' };
   if (/CERT_HAS_EXPIRED/.test(code)) return { why: 'cert', reason: 'expired' };
   if (/ALTNAME/.test(code)) return { why: 'cert', reason: 'name' };
   if (/SELF_SIGNED|UNABLE_TO_|CERT_UNTRUSTED/.test(code)) return { why: 'cert', reason: 'unknown' };
@@ -346,7 +378,7 @@ function failure(error) {
 }
 
 /** The headers a rule looks at. Nothing else of an answer is kept (a cookie only as "there was one"). */
-export const KEEP = ['content-type', 'location', 'x-robots-tag', 'link', 'vary', 'cf-mitigated', 'sg-captcha', 'x-amzn-waf-action', 'server', 'strict-transport-security'];
+export const KEEP = ['content-type', 'location', 'x-robots-tag', 'link', 'cf-mitigated', 'sg-captcha', 'x-amzn-waf-action', 'server'];
 
 const sleepless = async () => {};
 
@@ -361,33 +393,36 @@ function makeAsk({ fetch, note, wait = sleepless, now, limits }) {
     if (left <= 0) return { why: 'time' };
     count++;
     const stop = new AbortController();
+    const slow = Object.assign(new Error('slow'), { code: 'SLOW' });
     const t0 = now();
-    let timer, out;
-    const late = new Promise((_, no) => { timer = setTimeout(() => { const e = Object.assign(new Error('slow'), { code: 'SLOW' }); no(e); stop.abort(e); }, Math.min(limits.each, left)); });
+    let timer, out, reader = null, answered = false, tooLate = false;
+    const late = new Promise((_, no) => { timer = setTimeout(() => { tooLate = true; no(slow); reader?.cancel().catch(() => {}); stop.abort(slow); }, Math.min(limits.each, left)); });
     late.catch(() => {});
     try {
       const res = await Promise.race([fetch(url, { method: 'GET', redirect: 'manual', headers: { 'user-agent': READER, accept: 'text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.5' }, signal: stop.signal }), late]);
+      answered = true;
       const headers = {};
-      for (const name of KEEP) { const v = res.headers.get(name); if (v !== null) headers[name] = v.slice(0, 2000); }
+      for (const name of KEEP) { const v = res.headers.get(name); if (v !== null) headers[name] = v.slice(0, name === 'location' ? 4000 : 2000); } // the filter refuses an address over 2,000 characters, so it must see that it is longer
       if (res.headers.has('set-cookie')) headers['set-cookie'] = '(there was one)';
       out = { status: res.status, headers, bytes: new Uint8Array(0), cut: false, ...(res.chain === 'incomplete' ? { chain: false } : {}) };
       if (max && res.body && (!only || only(out))) {
-        const reader = res.body.getReader();
-        const parts = [];
-        let size = 0;
+        reader = res.body.getReader();
+        let room = new Uint8Array(Math.min(max, 65536)), size = 0; // one growing piece of memory, never more than `max`, however small the pieces come
         for (;;) {
-          const { done, value } = await Promise.race([reader.read(), late]);
+          const { done, value } = await reader.read();
+          if (tooLate) throw slow;
           if (done) break;
-          parts.push(value); size += value.length;
-          if (size > max) { out.cut = true; break; }
+          const piece = value.subarray(0, max - size);
+          if (size + piece.length > room.length) { const more = new Uint8Array(Math.min(max, Math.max(room.length * 2, size + piece.length))); more.set(room.subarray(0, size)); room = more; }
+          room.set(piece, size); size += piece.length;
+          if (piece.length < value.length) { out.cut = true; break; }
         }
-        if (out.cut) reader.cancel().catch(() => {});
-        out.bytes = new Uint8Array(Math.min(size, max));
-        let at = 0;
-        for (const p of parts) { const piece = p.subarray(0, out.bytes.length - at); out.bytes.set(piece, at); at += piece.length; }
-      } else if (res.body) res.body.cancel().catch(() => {});
-    } catch (error) { out = { ...failure(error), code: plain(error?.code || error?.cause?.code || error?.name || '', 60) }; }
-    finally { clearTimeout(timer); }
+        out.bytes = room.slice(0, size);
+      }
+    } catch (error) {
+      const f = tooLate ? { why: 'slow' } : failure(error);
+      out = { ...(answered && f.why === 'reset' ? { why: 'unreadable' } : f), code: plain(error?.code || error?.cause?.code || error?.name || '', 60) };
+    } finally { clearTimeout(timer); reader?.cancel().catch(() => {}); stop.abort(); } // read or not: nothing keeps coming in after this
     note?.({ url, ms: now() - t0, ...out });
     return out;
   };
@@ -398,14 +433,20 @@ const isHtml = (r) => /^\s*(text\/html|application\/xhtml\+xml)/i.test(r.headers
 // A web address that points nowhere: the company in front of it then answers with one of these numbers (https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/).
 const NOWHERE = /\bError(?: code)?:?\s*(1000|1001|1016|1018|1023)\b/i;
 const HOSTED = /\b(easystore|shopify|wix(\.com)?|squarespace|sitegiant|shopline|weebly|webflow|blogger|google sites)\b/i; // an error page with a website builder's own name in its title
-const LOGIN = /\/(log-?in|sign-?in|wp-login\.php|auth|account\/login|password)(\/|\.\w+)?$/i;
-const PARKED = /\b(domain (name )?(is )?(for sale|parked|registered)|buy this domain|parked (free|domain)|coming soon|launching soon|opening soon|under construction|site is being (built|updated)|akan datang|dalam pembinaan|sedang dibina|default web ?page|default (plesk )?page|welcome to nginx|it works!|future home of|account (has been )?suspended|website (is )?expired)\b|即将推出|即將推出|建设中|建設中|敬请期待|敬請期待/i;
+const LOGIN = /\/(log-?in|sign-?in|wp-login\.php|auth|account\/login)(\/|\.\w+)?$/i;
+const NOT_OPEN = /\/password\/?$/i; // where a shop builder sends everybody until the shop is opened
+// Two kinds of "nothing here yet": the owner's own "coming soon" page, and a page from the company that holds the name or the server.
+const SOON = /\b(coming soon|launching soon|opening soon|under construction|site is being (built|updated)|akan datang|dalam pembinaan|sedang dibina)\b|即将推出|即將推出|建设中|建設中|敬请期待|敬請期待/i;
+const PARKED = /\b(domain (name )?(is )?(for sale|parked|registered)|buy this domain|parked (free|domain)|default web ?page|default (plesk )?page|welcome to nginx|it works!|future home of|account (has been )?suspended|website (is )?expired)\b/i;
 // The hosting company's own words around a parked name can be many, so these count on fuller pages too: a title that says nothing else, on any page; the rest under 250 words.
 const PARKED_PAGE = /^(parking page|(this )?(domain|page|site|website)( name)? (is )?(parked|for sale)|parked (page|domain|site)( name)?)\W*$/i;
-const PARKED_TITLE = /^((our |this )?(new )?(website |site |page )?(is )?(coming soon|under construction)|index of \/)/i;
+const PARKED_TITLE = /^index of \//i;
+const SOON_TITLE = /^(our |this )?(new )?(website |site |page )?(is )?(coming soon|under construction)/i;
 const PARKED_NAME = /\b(this|the|your) domain (name )?(\S+ )?(is|may be) (for sale|parked|available for purchase)\b|\bis this your domain\?|\bbuy this domain\b/i;
 const WALL_TITLE = /^(just a moment|one moment, please|attention required|checking your browser|access denied|bot verification|security check|please wait|robot challenge|ddos-guard)\b/i;
 const WALL = /\b(verify(ing)? (that )?you are (a )?human|checking your browser before|request (has been|was) blocked|you have been blocked|enable javascript and cookies to continue|sucuri website firewall|request unsuccessful\. incapsula|your access to this (site|service) has been (limited|blocked))\b/i;
+
+const bare = (host) => host.replace(/^www\./, '');
 
 /** A page from a website's security instead of the website itself. */
 function isWall(r, page, html) {
@@ -430,14 +471,14 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   const files = new Map(); // host -> what its robots.txt says
 
   /** Follows redirects by hand. Every address goes through the filter just before it is asked for. */
-  async function follow(from, { hops, max, only, gate, onPage }) {
+  async function follow(from, { hops, max, only, gate, onPage, stay }) { // stay: only this website, with or without www.
     let url = from, cookie = false;
     const seen = new Set();
     for (let hop = 0; ; hop++) {
       const a = checkAddress(url);
       if (!a.ok) return { why: a.why === 'own_home' ? 'ours' : a.why, name: a.name, refused: true, hop };
-      if (seen.has(a.url)) return { why: 'circle', url: a.url, cookie };
-      if (hop > hops) return { why: 'circle', url: a.url, cookie };
+      if (stay && bare(a.host) !== bare(stay)) return { why: 'elsewhere', url: a.url };
+      if (seen.has(a.url) || hop > hops) return { why: cookie ? 'cookie' : 'circle', url: a.url }; // with a cookie it may be a website that only opens for readers that keep one
       seen.add(a.url);
       const shut = await gate?.(a);
       if (shut) return shut;
@@ -454,25 +495,25 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
     }
   }
 
-  /** robots.txt of one website, read once. `state`: read, none (there is no file) or unknown. */
-  async function robotsOf(origin, h) {
-    if (files.has(h)) return files.get(h);
-    const r = await follow(origin + '/robots.txt', { hops: limits.fileHops, max: limits.robots });
-    let file;
-    if (r.why) file = { state: 'unknown', why: r.why, code: r.code, reason: r.reason, at: r.url };
-    else if (r.status === 200) { const robots = readRobots(readText(r.bytes, r.headers['content-type'])); file = { state: robots.groups.length || robots.sitemaps.length ? 'read' : 'none', robots }; }
-    else if ([401, 403].includes(r.status)) file = { state: 'hidden' }; // we may read on, but we don't know what it says
-    else if (r.status >= 400 && r.status < 500 && r.status !== 429) file = { state: 'none', status: r.status, robots: readRobots('') };
-    else file = { state: 'unknown', status: r.status };
-    files.set(h, file);
-    return file;
+  /** robots.txt of one website, asked for once. `state`: read, none (there is no file), hidden or unknown. */
+  function robotsOf(origin, h) {
+    if (!files.has(h)) files.set(h, readFile(origin, h)); // the promise, so two checks at the same time share one request
+    return files.get(h);
+  }
+  async function readFile(origin, h) {
+    const r = await follow(origin + '/robots.txt', { hops: limits.fileHops, max: limits.robots, stay: h });
+    if (r.why) return { state: 'unknown', why: r.why, code: r.code, reason: r.reason, at: r.url };
+    if (r.status === 200) { const robots = readRobots(readText(r.bytes, r.headers['content-type'])); return { state: robots.groups.length || robots.sitemaps.length ? 'read' : 'none', robots }; }
+    if ([401, 403].includes(r.status)) return { state: 'hidden' }; // we may read on, but we don't know what it says
+    if (r.status >= 400 && r.status < 500 && r.status !== 429) return { state: 'none', status: r.status, robots: readRobots('') };
+    return { state: 'unknown', status: r.status };
   }
   /** May our reader open this address? Only asked when nobody asked us to look. */
   async function gate(a) {
     if (!gentle) return null;
     const u = new URL(a.url);
     const file = await robotsOf(u.origin, a.host);
-    if (file.why && !['circle', 'private', 'ours', 'social', 'not_address'].includes(file.why)) return { why: file.why, code: file.code, reason: file.reason, url: a.url, at: file.at }; // it didn't answer: no second knock
+    if (file.why && !['circle', 'cookie', 'elsewhere', 'private', 'ours', 'social', 'not_address'].includes(file.why)) return { why: file.why, code: file.code, reason: file.reason, url: a.url, at: file.at }; // it didn't answer: no second knock
     if (file.state === 'unknown' && file.status) return { why: file.status === 429 ? 'blocked' : 'robots_error', url: a.url }; // an error on robots.txt means "stay out" (RFC 9309)
     if (file.robots && !robotsSay(file.robots, OUR_NAME, u.pathname + u.search).allowed) return { why: 'keeps_out', url: a.url };
     return null;
@@ -505,6 +546,7 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   if (home.why) {
     const why = home.why;
     if (why === 'circle') return ended('circle', 'circle', { host });
+    if (why === 'cookie') return stopped('cookie', { host });
     if (why === 'social') return stopped('social_forward', { name: home.name, host });
     if (why === 'cert') return ended('https_dead', 'cert_bad', { host: new URL(home.at || home.url).hostname, reason: certReasons[home.reason] });
     return stopped({ dns: 'not_found', refused: 'no_answer', reset: 'no_answer', time: 'slow', limit: 'slow', not_address: 'no_answer', not_saved: 'broken' }[why] || why, { host });
@@ -515,12 +557,14 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
     html = ''; page = null;
     if (isHtml(home) && home.bytes.length) { html = readText(home.bytes, home.headers['content-type']); page = readPage(html); }
     const nowhere = NOWHERE.exec(/cloudflare/i.test(home.headers.server || '') ? page?.text.slice(0, 5000) || '' : '');
-    if (nowhere) return ended('error', 'nowhere', { host, final, n: nowhere[1] });
+    if (nowhere) return ended('error', 'nowhere', { host, final, n: nowhere[1], value: bare(home.host).replace(SUFFIX, '').includes('.') ? '' : fill(heads.tryOther, { value: home.host.startsWith('www.') ? bare(home.host) : 'www.' + home.host }) });
     if (isWall(home, page, html)) return stopped('blocked', { host, final });
+    if (home.status < 400) return stopped('unreadable', { host, final }); // an answer without a page
     return ended('error', page && HOSTED.test(page.title || '') ? 'switched_off' : 'error', { host, final, n: home.status });
   }
   if (!isHtml(home)) return stopped('file', { host, final });
   if (isWall(home, page, html)) return stopped('blocked', { host, final });
+  if ((NOT_OPEN.test(new URL(final).pathname) && page.words < 200) || (page.password && page.words < 60 && SOON.test(`${page.title || ''} ${page.text}`))) return stopped('holding', { host, final });
   if ((LOGIN.test(new URL(final).pathname) && page.words < 200) || (page.password && page.words < 50)) return stopped('login', { host, final });
 
   /* 2. The small files */
@@ -542,11 +586,7 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
       return 'unknown';
     },
   };
-  const small = async (path) => { // one small file of the same website
-    const file = await robotsOf(origin, home.host);
-    if (gentle && file.robots && !robotsSay(file.robots, OUR_NAME, new URL(path, origin).pathname).allowed) return { why: 'keeps_out' };
-    return follow(new URL(path, origin).href, { hops: limits.fileHops, max: limits.file });
-  };
+  const small = (path) => follow(new URL(path, origin).href, { hops: limits.fileHops, max: limits.file, gate, stay: home.host }); // one small file of the same website
   const llms = async () => {
     const r = await small('/llms.txt');
     if (r.why) return 'unknown';
@@ -557,11 +597,11 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
   const sitemap = async () => {
     const file = await robotsOf(origin, home.host);
     const tries = [];
-    let unsure = false;
+    let unsure = !file.robots; // it may name a place that we can't know
     for (const line of file.robots?.sitemaps || []) { // a stranger's text: the same filter, and only this website
       let a;
       try { a = checkAddress(line, origin + '/'); } catch { continue; }
-      if (a.ok && (a.host === home.host || a.host === host)) { if (tries.length < 2 && !tries.includes(a.url)) tries.push(a.url); }
+      if (a.ok && bare(a.host) === bare(home.host)) { if (tries.length < 2 && !tries.includes(a.url)) tries.push(a.url); }
       else unsure = true; // it names one somewhere else: we don't go there, and we don't say it is missing
     }
     const named = tries.length;
@@ -571,11 +611,11 @@ export async function runCheck(typed, { fetch, gentle = true, wait, note, now = 
       if (r.why) { if (r.why !== 'circle') unsure = true; continue; }
       if (r.status === 200) {
         const t = readText(r.bytes);
-        if (/<(urlset|sitemapindex)\b/i.test(t) || (r.bytes[0] === 0x1f && r.bytes[1] === 0x8b)) return 'found';
-        if (n < named && (/<(rss|feed)\b/i.test(t) || /^\s*https?:\/\//i.test(t))) return 'found'; // a plain list or a feed that robots.txt names is allowed as well
+        if (/<(urlset|sitemapindex)\b/i.test(t) || (r.bytes[0] === 0x1f && r.bytes[1] === 0x8b)) return { state: 'found' };
+        if (n < named && (/<(rss|feed)\b/i.test(t) || /^\s*https?:\/\//i.test(t))) return { state: 'found' }; // a plain list or a feed that robots.txt names is allowed as well
       } else if (r.status !== 404 && r.status !== 410) unsure = true;
     }
-    return unsure ? 'unknown' : 'none';
+    return { state: unsure ? 'unknown' : 'none', named: named ? tries[0] : null };
   };
   let door, robots, ranking;
   if (gentle) { robots = await jobs.robots(); door = await jobs.plainDoor(); ranking = await llms(); }
@@ -600,62 +640,79 @@ function stopped(why, { host, final, name } = {}) {
 function ended(why, id, values) {
   const w = fixFirst[id] || findings[id];
   const v = Object.fromEntries(Object.entries(values).map(([k, x]) => [k, plain(x)]));
-  return { rules: RULES, kind: 'fix_first', why, host: values.host, final: values.final, top: [{ id, points: 3, small: false, title: fill(w.title, v), saw: fill(w.saw, v), why: fill(w.why, v), how: fill(w.how, v) }], more: [], passed: [], looks: [], extras: [], unchecked: [] };
+  return { rules: RULES, kind: 'fix_first', why, host: values.host, final: values.final, top: [{ id, points: 3, small: false, title: fill(w.title, v), saw: fill(w.saw, v), why: fill(w.why, v), how: fill(w.how, v).trim() }], more: [], passed: [], looks: [], extras: [], unchecked: [] };
 }
 
 /** [how serious: 3 blocks Google or visitors, 2 costs clicks or trust, 1 polish; how sure: 1 proven by one read, 0.7 likely, 0.4 a hint].
     The order of this list breaks a tie. `check` says which line it belongs to: one check takes one place, with its worst result. */
 export const OUTCOMES = {
   no_https: ['secure', 3, 1], https_back: ['secure', 3, 1], cert_bad: ['secure', 3, 1], noindex: ['google_tag', 3, 1], robots_google: ['google_robots', 3, 1], canonical_other: ['main_version', 3, 1], phone_none: ['phone', 3, 1],
-  http_open: ['secure', 2, 1], title_missing: ['title', 2, 1], title_filler: ['title', 2, 1], no_text: ['words', 2, 1], framed: ['words', 2, 1], html_heavy: ['weight', 2, 1],
-  title_name_only: ['title', 2, 0.7], script_forward: ['words', 2, 0.7], thin_text: ['words', 2, 0.7], desc_missing: ['description', 2, 0.7], h1_none: ['heading', 2, 0.7], ai_blocked: ['ai', 2, 0.7], cert_name: ['secure', 2, 0.7],
-  title_short: ['title', 1, 1], title_long: ['title', 1, 1], canonical_http: ['main_version', 1, 1], desc_short: ['description', 1, 1], desc_long: ['description', 1, 1], canonical_missing: ['main_version', 1, 1], lang_missing: ['language', 1, 1],
+  http_open: ['secure', 2, 1], title_missing: ['title', 2, 1], title_filler: ['title', 2, 1], https_typed: ['secure', 2, 1], no_text: ['words', 2, 1], framed: ['words', 2, 1], html_heavy: ['weight', 2, 1],
+  title_name_only: ['title', 2, 0.7], script_forward: ['words', 2, 0.7], thin_text: ['words', 2, 0.7], title_tiny: ['title', 2, 0.7], desc_missing: ['description', 2, 0.7], h1_none: ['heading', 2, 0.7], ai_blocked: ['ai', 2, 0.7], cert_name: ['secure', 2, 0.7],
+  title_short: ['title', 1, 1], title_long: ['title', 1, 1], canonical_http: ['main_version', 1, 1], desc_short: ['description', 1, 1], desc_long: ['description', 1, 1], canonical_missing: ['main_version', 1, 1], lang_missing: ['language', 1, 1], lang_wrong: ['language', 1, 1],
   h1_filler: ['heading', 1, 0.7], h1_many: ['heading', 1, 0.7], sitemap_missing: ['sitemap', 1, 0.7], alt_missing: ['pictures', 1, 0.7],
 };
 const ORDER = Object.keys(OUTCOMES);
+const OF_THE_PAGE = new Set(['google_tag', 'main_version', 'phone', 'title', 'description', 'words', 'heading', 'language', 'pictures']); // not checked only ever means here: we stopped reading before the end
 export const CHECKS = ['opens', ...Object.keys(unchecked).filter((c) => c !== 'llms')]; // every check that can be "fine", in the order of the report
 const SURE = 0.7;
 
-const FILLER = new Set(['home', 'home page', 'homepage', 'main', 'main page', 'index', 'default', 'untitled', 'untitled document', 'welcome', 'start', 'front page', 'page', 'new page', 'new page 1', 'my site', 'mysite', 'my website', 'my blog', 'my wordpress blog', 'my wordpress site', 'just another wordpress site', 'wordpress', 'website', 'web site', 'site title', 'new site', 'official website', 'official site', 'official', 'laman utama', 'halaman utama', 'utama', 'laman web rasmi', 'laman rasmi', 'selamat datang', '首页', '首頁', '主页', '主頁', '欢迎', '歡迎', '欢迎光临', '官网', '官方网站']);
+const FILLER = new Set(['home', 'home page', 'homepage', 'main', 'main page', 'index', 'default', 'untitled', 'untitled document', 'welcome', 'start', 'front page', 'page', 'new page', 'new page 1', 'my site', 'mysite', 'my website', 'my blog', 'my wordpress blog', 'our website', 'our web site', 'our site', 'our official website', 'our homepage', 'our home page', 'the homepage', 'the home page', 'the website', 'the official website', 'this website', 'laman web', 'laman web kami', 'laman web rasmi kami', 'website kami', 'my wordpress site', 'just another wordpress site', 'wordpress', 'website', 'web site', 'site title', 'new site', 'official website', 'official site', 'official', 'laman utama', 'halaman utama', 'utama', 'laman web rasmi', 'laman rasmi', 'selamat datang', '首页', '首頁', '主页', '主頁', '欢迎', '歡迎', '欢迎光临', '官网', '官方网站']);
 const H1_FILLER = new Set(['latest news', 'news', 'about', 'about us', 'contact', 'contact us', 'services', 'our services', 'products', 'our products', 'gallery', 'promotion', 'promotions', 'hello world', 'featured products', 'berita terkini', 'tentang kami', 'hubungi kami', 'produk kami', 'perkhidmatan kami', '最新消息', '关于我们', '關於我們', '联系我们', '聯絡我們', '产品', '產品']);
 const SMALL_WORDS = new Set(['sdn', 'bhd', 'berhad', 'plt', 'enterprise', 'enterprises', 'm', 'co', 'ltd', 'company', 'the', 'and', 'of', 'official', 'website', 'welcome', 'to', 'my']);
 const SUFFIX = /\.(com|net|org|edu|gov|name|biz|co|web|or|ac)\.[a-z]{2}$|\.[a-z0-9-]+$/;
-const bare = (host) => host.replace(/^www\./, '');
 /** "www.example-bakery.com.my" -> "example-bakery": the part people choose themselves. */
 const ownName = (host) => bare(host).replace(SUFFIX, '').split('.').at(-1);
 
-/** Is this title only filler, only the name, or does it say something? The name counts when every word of it is in the web address, or when the page gives
-    those same few words as the name of the website (`name`, og:site_name). */
-export function titleKind(title, host, name = '') {
+const FILLER_ZH = /^(我们|我們|本公司|公司|的|官方|官网|官網|网站|網站|网页|網頁|首页|首頁|主页|主頁|欢迎|歡迎|光临|光臨|来到|來到|您)+$/;
+const WELCOME = /^(welcome to|selamat datang ke)\s+/;
+const COMPANY = /(^|\s)(sdn\.?\s?bhd|bhd|berhad|enterprise|enterprises|plt)$|有限公司$/;
+// Areas people search with. A title that holds one says more than a name.
+const PLACES = /\b(kuala lumpur|kl|selangor|petaling jaya|pj|shah alam|subang|klang|puchong|cheras|ampang|kajang|bangi|rawang|sepang|cyberjaya|putrajaya|penang|pulau pinang|george ?town|butterworth|bukit mertajam|ipoh|perak|taiping|johor|johor bahru|jb|batu pahat|muar|kluang|melaka|malacca|seremban|negeri sembilan|port dickson|kuantan|pahang|cameron highlands|terengganu|kelantan|kota bharu|kedah|alor setar|sungai petani|langkawi|perlis|sabah|kota kinabalu|sandakan|tawau|sarawak|kuching|miri|sibu|bintulu|labuan)\b|吉隆坡|雪兰莪|雪蘭莪|槟城|檳城|怡保|新山|柔佛|马六甲|馬六甲|沙巴|砂拉越|古晋|古晉/;
+
+/** What does this title hold? kind: `filler` (it could stand on any website), `name` (only the name) or `says`. The name counts when every word of it is in
+    the web address, when the page gives those same few words as the name of the website (`name`, og:site_name), or when it ends like a company name.
+    `same`: we know that because the words are the same. */
+export function readTitle(title, host, name = '') {
   const address = bare(host).replace(SUFFIX, '').replace(/[^a-z0-9]/g, '');
   const called = (t) => t.toLowerCase().replace(/[!.,:…]+$/, '').trim();
   const given = name && width(name) <= 40 && (name.match(/[\p{L}\p{N}\p{M}]+/gu) || []).length <= 5 ? called(name) : null;
-  let named = false;
+  if (PLACES.test(title.toLowerCase())) return { kind: 'says' };
+  let parts = 0, known = 0, company = false;
   for (const raw of title.split(/\s+[-–—:~]+\s+|:\s+|\s*[|•·»«–—]+\s*/)) {
-    const part = raw.toLowerCase().replace(/[!.,:…]+$/, '').replace(/^(welcome to|selamat datang ke)\s+/, '').trim();
-    if (!part || FILLER.has(part)) continue;
-    if (part === given) { named = true; continue; }
+    const part = called(raw).replace(WELCOME, '');
+    if (!part || FILLER.has(part) || FILLER_ZH.test(part.replace(/\s/g, ''))) continue;
     const words = part.match(/[\p{L}\p{N}\p{M}]+/gu) || [];
+    if (!words.length) continue; // only signs
+    parts++;
     const own = words.filter((w) => !SMALL_WORDS.has(w));
-    if (words.length && !own.length) { named = true; continue; }
-    if (!own.length) continue; // only signs
-    if (own.join('').length >= 3 && own.every((w) => address.includes(w))) { named = true; continue; }
-    return 'says';
+    if (part === given || !own.length || (own.join('').length >= 3 && own.every((w) => address.includes(w)))) known++;
+    else company = COMPANY.test(part) && words.length <= 8;
   }
-  return named ? 'name' : 'filler';
+  if (!parts) return { kind: 'filler' };
+  if (known === parts) return { kind: 'name', same: true };
+  return { kind: parts === 1 && company ? 'name' : 'says' };
 }
+export const titleKind = (...about) => readTitle(...about).kind;
 
-/** X-Robots-Tag can hold rules for one robot ("otherbot: noindex"), so each rule keeps the name in front of it. */
-function headerHides(value = '') {
+/** Does a robots tag, or the X-Robots-Tag header, keep Google out? The header can hold rules for one robot ("otherbot: noindex"), so each rule keeps the
+    name in front of it. "max-image-preview: none" is about pictures only. */
+function hides(value = '') {
   let who = '';
   for (const part of value.toLowerCase().split(',')) {
     const m = /^\s*([a-z0-9_-]+)\s*:\s*(.*)$/.exec(part);
-    let rule = part;
-    if (m && !/^(max-|unavailable_after)/.test(m[1])) { who = m[1]; rule = m[2]; }
-    if (/^\s*(noindex|none)\s*$/.test(rule) && (who === '' || who === 'googlebot')) return true;
+    if (m && /^(max-|unavailable_after)/.test(m[1])) continue;
+    if (m) who = m[1];
+    if (/(^|\s)(noindex|none)(\s|$)/.test(m ? m[2] : part) && (who === '' || who === 'googlebot')) return true;
   }
   return false;
 }
+
+// Addresses that many different websites share: the part in front is the website.
+const SHARED = /(^|\.)(blogspot\.[a-z.]+|wordpress\.com|wixsite\.com|weebly\.com|github\.io|myshopify\.com|easy\.co|webflow\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|business\.site)$/;
+const sisters = (a, b) => (SHARED.test(a) || SHARED.test(b) ? SHARED.test(a) && SHARED.test(b) && bare(a).split('.')[0] === bare(b).split('.')[0] : ownName(a) === ownName(b));
+/** The address to put in the main-version tag: without a visitor's own "?..." part and without index.php. */
+const mainAddress = (url) => { const u = new URL(url); return u.origin + u.pathname.replace(/\/(index|default|home)\.(php|html?|aspx?|jsp)$/i, '/'); };
 
 /** Facts in, report out. */
 export function judge(f) {
@@ -672,61 +729,83 @@ export function judge(f) {
   const fine = {}; // values for the "looks fine" lines
 
   // A page that is drawn or replaced by scripts tells us little about what people see, so what hangs on its text becomes a hint.
-  const emptyish = page.words < 50;
-  const forwards = page.words < 20 && page.forwards && !page.shell;
-  const framed = page.words < 20 && page.frames > 0 && page.links < 3 && !forwards;
-  const drawn = emptyish && page.shell && page.scripts > 0;
+  const emptyish = page.words < 50, headings = page.h1.length + page.h1Roles;
+  const nothingElse = page.images === 0 && headings === 0 && page.links < 3 && !page.contact; // only then is a frame or a forward all there is
+  const forwards = page.words < 20 && page.forwards && !page.shell && nothingElse;
+  const framed = !forwards && ((page.frameSets > 0 && emptyish) || (page.words < 20 && page.frames === 1 && nothingElse));
+  const drawn = emptyish && !forwards && !framed && page.scripts > 0 && (page.shell || (page.words < 10 && page.images === 0));
   const soft = drawn || forwards || framed ? 0.4 : 1; // title, description, heading, pictures, contact
   const softer = forwards || framed ? 0.4 : 1; // and on a page that is only a door, everything else about it as well
+  const softText = emptyish && page.scripts > 0 ? 0.4 : soft; // a script may add the heading and the ways to reach you as well as the words
   const wordsOf = `${page.title || ''} ${page.text}`;
-  if (!cut && (PARKED_PAGE.test(page.title || '') || (page.words < 250 && (PARKED_TITLE.test(page.title || '') || PARKED_NAME.test(wordsOf))) || (emptyish && (PARKED.test(wordsOf) || (!drawn && !forwards && !framed && page.links < 3 && page.scripts === 0))))) return stopped('holding', { host, final });
+  if (!cut) {
+    const t = page.title || '', little = page.words < 250;
+    if (PARKED_PAGE.test(t) || (little && (PARKED_TITLE.test(t) || PARKED_NAME.test(wordsOf))) || (emptyish && PARKED.test(wordsOf))) return stopped('parked', { host, final });
+    if ((little && SOON_TITLE.test(t)) || (emptyish && (SOON.test(wordsOf) || (!drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !page.contact && page.scripts === 0)))) return stopped('holding', { host, final });
+  }
 
   // 1. Secure address
   if (f.https === 'cert') {
     if (final.startsWith('https:')) put('cert_name', { reason: certReasons[f.certReason || 'other'] }); else put('cert_bad', { reason: certReasons[f.certReason || 'other'] });
-  } else if (f.https !== 'ok' && final.startsWith('http:')) put('no_https', { value: f.https === 'slow' ? 'did not answer our reader within 8 seconds' : 'did not open for our reader' }, f.https === 'refused' ? 1 : 0.7);
+  } else if (f.https !== 'ok' && (final.startsWith('http:') || home !== host)) { // on the same address it did open in the end
+    put(final.startsWith('http:') ? 'no_https' : 'https_typed', { value: f.https === 'slow' ? 'did not answer our reader within 8 seconds' : 'did not open for our reader' }, f.https === 'refused' ? 1 : 0.7);
+  }
   else if (final.startsWith('http:')) put('https_back');
   else if (f.door === 'open') put('http_open');
   else if (f.door === 'unknown') skipped.add('secure');
-  if (!f.chain) hint('chain');
+  if (!f.chain) hint('chain', {}, 'secure');
   if (bare(home) !== bare(host)) hint('other_address', { host, final });
 
   // 2. Is Google allowed in?
-  const tag = page.robots.some((v) => /(^|[\s,])(noindex|none)([\s,]|$)/.test(v));
-  if (tag || headerHides(f.headers['x-robots-tag'])) put('noindex', { where: tag ? 'in its code (the robots tag)' : 'that your server sends along with it (X-Robots-Tag)' });
+  const tag = page.robots.some(hides);
+  if (tag || hides(f.headers['x-robots-tag'])) put('noindex', { where: tag ? 'in its code (the robots tag)' : 'that your server sends along with it (X-Robots-Tag)' });
+  else if (headCut) skipped.add('google_tag');
   const robots = f.robots.robots;
   if (!robots) { skipped.add('google_robots'); skipped.add('ai'); }
   else {
-    const path = new URL(final).pathname;
+    const { pathname, search } = new URL(final), path = pathname + search;
     const google = robotsSay(robots, 'Googlebot', path);
     if (!google.allowed) put('robots_google', { rule: plain(google.rule, 80), agent: google.own ? 'Google' : 'all robots' });
     const shut = aiReaders.names.filter((n) => !robotsSay(robots, n, path).allowed);
-    if (shut.length && !google.allowed) { hint('ai_with_google'); skipped.add('-ai'); }
-    else if (shut.length) put('ai_blocked', { value: shut.join(', ') });
+    if (shut.length && !google.allowed) {
+      if (!google.own && !shut.some((n) => robotsSay(robots, n, path).own)) hint('ai_with_google', {}, 'ai'); else hint('ai_too', { value: shut.join(', ') }, 'ai');
+    } else if (shut.length) put('ai_blocked', { value: shut.join(', ') });
     if (!robots.groups.length) fine.google_robots = passes.google_robots_none;
-    const others = [...new Set(robots.groups.flatMap((g) => g.names))].filter((n) => n && n !== '*' && n !== 'googlebot' && !aiReaders.names.some((a) => a.toLowerCase() === n) && !robotsSay(robots, n, path).allowed);
-    if (others.length && !shut.length) fine.ai = fill(passes.ai_others, { n: others.length === 1 ? '1 other robot' : others.length + ' other robots', value: others.slice(0, 3).map((n) => plain(n, 40)).join(', ') });
+    const mine = new Set([...aiReaders.names.map((n) => n.toLowerCase()), 'googlebot', '*', '']);
+    const others = [...robots.by.keys()].filter((n) => !mine.has(n) && !robotsSay(robots, n, path).allowed);
+    if (others.length && !shut.length) {
+      const known = knownRobots.map((n) => n.toLowerCase()).filter((n) => others.includes(n));
+      const names = [...known, ...others.filter((n) => !known.includes(n)).slice(0, 3)].slice(0, 3).map((n) => plain(robots.spelled.get(n), 40)).join(', ');
+      fine.ai = fill(passes.ai_others, { value: others.length === 1 ? `1 other robot: ${names}` : `${others.length} other robots by name, such as ${names}` });
+    }
   }
 
   // 3. Main version
   const canonical = page.canonical ?? /<([^>]+)>\s*;[^,]*rel\s*=\s*"?canonical/i.exec(f.headers.link || '')?.[1] ?? null;
+  const missing = []; // what a website builder without a place for it leaves out
   let target = null;
   if (canonical) { try { target = new URL(canonical, final); } catch { /* not an address: the same as none */ } }
   if (target && /^https?:$/.test(target.protocol)) {
     const there = target.hostname.replace(/\.$/, '');
     if (bare(there) !== bare(home) && bare(there) !== bare(host)) {
       const value = plain(target.href, 120);
-      if (ownName(there) === ownName(home)) hint('canonical_sister', { value }, 'main_version');
+      if (sisters(there, home)) hint('canonical_sister', { value }, 'main_version');
       else put('canonical_other', { value }, softer);
     } else if (target.protocol === 'http:' && final.startsWith('https:')) put('canonical_http', { value: plain(target.href, 120) }, softer);
+    else fine.main_version = fill(passes.main_version, { value: plain(target.href, 120) });
   } else if (headCut) skipped.add('main_version');
+  else if (page.noFields) missing.push('main-version tag (canonical)');
   else put('canonical_missing', {}, softer);
 
   // 4. Phone screens
   const fits = page.viewport !== null && (/width\s*=\s*device-width/i.test(page.viewport) || (/initial-scale\s*=\s*1(\.0*)?\b/i.test(page.viewport) && !/(^|[,;\s])width\s*=/i.test(page.viewport)));
   if (!fits) {
     if (headCut && page.viewport === null) skipped.add('phone');
-    else if (page.mobileTwin || /user-agent/i.test(f.headers.vary || '')) hint('phone_other', {}, 'phone');
+    else if (page.phonesTo) {
+      let to = page.phonesTo;
+      try { to = new URL(to, final).href; } catch { /* shown as it stands there */ }
+      hint('phone_sent', { value: plain(to, 120), lock: to.startsWith('http:') ? heads.noLock : '' }, 'phone');
+    } else if (page.mobileTwin) hint('phone_other', {}, 'phone');
     else put('phone_none', { value: page.viewport ? `It says "${plain(page.viewport, 80)}".` : '' }, softer);
   }
 
@@ -737,22 +816,32 @@ export function judge(f) {
   const value = plain(title, 120);
   if (!title) { if (headCut) skipped.add('title'); else put('title_missing', {}, soft); }
   else {
-    const kind = titleKind(title, home, page.name);
+    const { kind, same } = readTitle(title, home, page.name);
+    const again = title.length >= 40 && title.toLowerCase().indexOf(title.toLowerCase().slice(0, 12), 12) > 0;
     if (kind === 'filler') put('title_filler', { value }, soft);
-    else if (kind === 'name') put('title_name_only', { value }, soft);
+    else if (kind === 'name') put('title_name_only', { value, same: same ? heads.sameWords : '' }, soft);
+    else if (long < 13) put('title_tiny', { value, ...count(title, long) }, soft);
     else if (long < 20) put('title_short', { value, ...count(title, long) }, soft);
-    else if (long > 65) put('title_long', { value, ...count(title, long) }, soft);
+    else if (long > 70 || (long > 65 && again)) put('title_long', { value, ...count(title, long), twice: again ? heads.twice : '' }, soft);
+    else if (long > 65) hint('title_over', { value, ...count(title, long) }, 'title');
+    else fine.title = fill(passes.title, { value });
   }
-  if (!desc) { if (headCut) skipped.add('description'); else put('desc_missing', {}, soft); }
+  if (!desc) { if (headCut) skipped.add('description'); else if (page.noFields) missing.unshift('description for Google'); else put('desc_missing', {}, soft); }
   else if (descLong < 70) put('desc_short', { value: plain(desc, 120), ...count(desc, descLong) }, soft);
-  else if (descLong > 170) put('desc_long', { value: plain(desc, 90), ...count(desc, descLong) }, soft);
+  else if (descLong > 180) put('desc_long', { value: plain(desc, 90), ...count(desc, descLong) }, soft);
+  else if (descLong > 170) hint('desc_over', count(desc, descLong), 'description');
+  if (missing.length) {
+    hint('builder_fields', { value: missing.join(' and no ') });
+    if (!desc) skipped.add('-description');
+    if (!target) skipped.add('-main_version');
+  }
   if (page.descriptions > 1) hint('desc_two', { n: page.descriptions });
 
   // 6. Words, weight, heading
   const few = page.words === 1 ? '1 word' : page.words + ' words';
   if (drawn) put('no_text', { n: few, value: page.words ? `: "${plain(page.text, 80)}"` : '' });
   else if (forwards) put('script_forward');
-  else if (framed) put('framed', { n: few });
+  else if (framed) put('framed', { n: few }, page.frameSets ? 1 : 0.7);
   else if (emptyish) { if (cut) skipped.add('words'); else put('thin_text', { n: few }); }
   if (cut) {
     if (page.photos && page.pasted > LIMITS.page / 4) put('html_heavy', { value: fill(heads.pasted, { n: page.photos === 1 ? '1 picture' : page.photos + ' pictures', part: Math.round(page.pasted / LIMITS.page * 100) }) });
@@ -760,25 +849,39 @@ export function judge(f) {
     else put('html_heavy', { value: page.pasted < 20000 ? heads.codeOnly : '' });
   }
   const h1 = page.h1[0] || '', h1s = h1.toLowerCase().replace(/[!.,:…]+$/, '').trim();
-  if (!h1) { if (cut) skipped.add('heading'); else put('h1_none', {}, soft); }
-  else if (page.h1.length > 1) put('h1_many', { n: page.h1.length, least: cut ? 'at least ' : '', value: page.h1.slice(0, 3).map((h) => `"${plain(h, 60)}"`).join(', ') + (page.h1.length > 3 ? ' and more' : '') }, soft);
+  if (!headings) { if (cut) skipped.add('heading'); else put('h1_none', {}, softText); }
+  else if (headings > 1) put('h1_many', { n: headings, least: cut ? 'at least ' : '', value: (h1 ? ': ' : '') + page.h1.slice(0, 3).map((h) => `"${plain(h, 60)}"`).join(', ') + (h1 && headings > Math.min(3, page.h1.length) ? ' and more' : '') }, soft);
   else if (soft < 1 || cut) skipped.add('-heading'); // the only heading before the scripts run may be a loading text, and after 1 MB there may be more
   else if (FILLER.has(h1s) || H1_FILLER.has(h1s)) put('h1_filler', { value: plain(h1, 60) });
   else if (width(h1) > 120) hint('h1_long', { value: plain(h1, 60) }, 'heading');
-  else if (h1 !== 'heading') fine.heading = fill(passes.heading_is, { value: plain(h1, 80) });
+  else if (h1) fine.heading = fill(passes.heading_is, { value: plain(h1, 80) });
 
   // 7. The rest
-  if (f.sitemap === 'none') put('sitemap_missing', { value: f.robots.robots && !f.robots.robots.groups.length && !f.robots.robots.sitemaps.length ? heads.noRobots : heads.robotsSilent }); else if (f.sitemap === 'unknown') skipped.add('sitemap');
-  const code = (page.lang || '').toLowerCase().split(/[-_]/)[0], words2 = speaks(page.text);
-  if (!page.lang) { if (headCut) skipped.add('language'); else put('lang_missing', {}, softer); }
-  else if (!/^[a-z]{2,3}$/.test(code) || ['zxx', 'und', 'mul', 'mis'].includes(code)) put('lang_missing', { value: fill(heads.noLanguage, { value: plain(page.lang, 20) }) }, softer);
-  else if (words2 && tongues[code] && code !== words2 && !(code === 'id' && words2 === 'ms')) hint('lang_other', { value: tongues[code], real: tongues[words2] }, 'language');
-  if (page.images >= 5 && page.bare > page.images / 2) put('alt_missing', { n: page.bare, all: page.images }, soft);
+  if (f.sitemap.state === 'none') {
+    const { groups, sitemaps } = f.robots.robots || { groups: [], sitemaps: [] };
+    put('sitemap_missing', { value: f.sitemap.named ? fill(heads.robotsNames, { value: plain(f.sitemap.named, 120) }) : groups.length || sitemaps.length ? heads.robotsSilent : heads.noRobots });
+  } else if (f.sitemap.state === 'unknown') skipped.add('sitemap');
+  const lang = (page.lang || '').toLowerCase().trim(), code = lang.split(/[-_]/)[0], real = speaks(page.text);
+  const mistake = Object.hasOwn(langMistakes, code) ? langMistakes[code] : /^[a-z]{2,3}$/.test(code) ? null : langMistakes.other;
+  if (!lang) { if (headCut) skipped.add('language'); else put('lang_missing', {}, softer); }
+  else if (mistake && (real || !mistake.real)) {
+    const right = real || mistake.right;
+    put('lang_wrong', { value: plain(page.lang, 20), means: mistake.means, right: right ? fill(heads.setLanguage, { code: right, name: tongues[right] }) : heads.anyLanguage }, softer);
+  } else if (real && code !== real && !(code === 'id' && real === 'ms')) hint('lang_other', { value: tongues[code] || `"${plain(page.lang, 20)}"`, real: tongues[real], code: real }, 'language');
+
+  // Pictures: none at all, empty, saying nothing and repeated are four different things, and each sentence names its own number.
+  const { images: all, told, vague } = page, silent = all - told;
+  const counted = (n) => (n === all ? `All ${all} pictures` : `${n} of the ${all} pictures`);
+  if (all >= 5 && page.bare > all / 2) put('alt_missing', { n: page.bare, all }, soft);
   else if (cut) skipped.add('pictures');
-  else if (page.images && page.told > page.images / 2) fine.pictures = page.images === 1 ? passes.picture : fill(passes.pictures, { n: page.told, all: page.images });
-  else if (page.images >= 5 && soft === 1) hint('alt_empty', { n: page.images - page.told, all: page.images }, 'pictures');
-  else skipped.add('-pictures'); // a few pictures, and nothing to praise or to blame
-  if (!page.contact && !cut && soft === 1) { if (page.reach) hint('contact_text', { value: plain(page.reach, 60) }); else hint('contact_none'); }
+  else if (page.same && page.same.n > all / 3) hint('alt_same', { count: counted(page.same.n), value: plain(page.same.alt, 80) }, 'pictures');
+  else if (all && told >= all * 0.8) fine.pictures = all === 1 ? passes.picture : fill(told === all ? passes.pictures_all : passes.pictures, { n: told, all });
+  else if (all >= 5 && soft === 1) {
+    if (vague === silent) hint('alt_vague', { count: counted(silent), value: plain(page.weak, 40) }, 'pictures');
+    else if (silent - vague === all) hint('alt_none', { all }, 'pictures');
+    else hint('alt_empty', { count: counted(silent - vague), vague: vague ? fill(heads.vague, { value: plain(page.weak, 40) }) : '' }, 'pictures');
+  } else skipped.add('-pictures'); // a few pictures, and nothing to praise or to blame
+  if (!page.contact && !cut && softText === 1) { if (page.reach) hint('contact_text', { value: plain(page.reach, 60) }); else hint('contact_none'); }
   if (!page.facts && !cut) extra.push('ld_none');
   if (!page.share && !headCut) extra.push('share_none');
   if (f.llms === 'none') extra.push('llms_none'); else if (f.llms === 'unknown') skipped.add('llms');
@@ -789,11 +892,11 @@ export function judge(f) {
   const taken = new Set(), kept = [];
   const words = (o) => {
     const w = findings[o.id];
-    const v = { host, final, ...o.values };
+    const v = { host, final, main: mainAddress(final), ...o.values };
     return { id: o.id, check: o.check, points: o.points, small: o.small, title: fill(w.title, v), saw: fill(w.saw, v).trim(), why: fill(w.why, v), how: fill(w.how, v) };
   };
   for (const o of found) {
-    if (o.sure < SURE) { const w = words(o); hints.push({ id: o.id, text: `${w.title}. ${w.saw}` }); taken.add(o.check); continue; }
+    if (o.sure < SURE) { const w = words(o); hints.push({ id: o.id, text: `${w.title}. ${w.saw}${drawn ? heads.maybe : ''}` }); taken.add(o.check); continue; }
     if (taken.has(o.check)) continue;
     taken.add(o.check); kept.push(words(o));
   }
@@ -805,6 +908,6 @@ export function judge(f) {
     passed: CHECKS.filter((c) => !taken.has(c)).map((id) => ({ id, text: fine[id] || passes[id] })),
     looks: hints,
     extras: extra.map((id) => ({ id, text: extras[id] })),
-    unchecked: open.map((id) => ({ id, text: unchecked[id] })),
+    unchecked: open.map((id) => ({ id, text: unchecked[id] + (cut && OF_THE_PAGE.has(id) ? heads.cutOff : '') })),
   };
 }
