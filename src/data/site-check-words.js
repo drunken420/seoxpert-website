@@ -75,6 +75,12 @@ export const findings = {
     why: 'Google is not allowed to read your home page, so it cannot see what you offer.',
     how: 'Change that line in robots.txt so it only covers parts you really want to keep out, such as an admin area. An empty "Disallow:" line lets Google read everything.',
   },
+  robots_down: {
+    title: 'Your robots.txt file answered with an error',
+    saw: 'When our reader asked for {address}, the answer was error {n}.',
+    why: 'Google reads this file first. As long as it gets an error there, it can stop reading your website.',
+    how: 'Open that address in your own browser. If you see an error too, ask your hosting company to repair it. A website without this file should answer "not found" (404), and that is fine.',
+  },
   google_host: {
     title: 'The rules at this address keep Google out',
     saw: 'The robots.txt file there has the line "{rule}" for {agent}, and that covers your home page.',
@@ -130,13 +136,13 @@ export const findings = {
     how: 'Make it shorter. What you sell and your area belong at the front, your name at the end.',
   },
   desc_missing: {
-    title: 'Your home page has no description for Google',
-    saw: 'The description (the meta description) is empty or missing.',
+    title: 'Your home page has no description{own} for Google',
+    saw: 'The description (the meta description) {value}.',
     why: 'Google can show it as the text under your title. Without one, Google always picks words from the page by itself.',
     how: 'Write 70 to 170 characters that say what you offer, where, and why people choose you. It goes in the SEO settings of your home page. If your website builder has no place for it, leave it.',
   },
   desc_short: {
-    title: 'Your description for Google is very short', small: true,
+    title: 'Your description for Google is {very}short', small: true,
     saw: 'The description has {n} characters: "{value}". A good length is 70 to 170.{wide}',
     why: 'Google can show it as the text under your title. There is room to say more.',
     how: 'Add what you offer, where, and one reason to choose you.',
@@ -286,6 +292,8 @@ export const looks = {
   typed_silent: '{value} did not answer our reader this time, but your website opened at {final}. Open the first address yourself to see whether it works.',
   contact_none: 'We did not see a phone, WhatsApp or email link, or a contact form, in the page itself. A chat box or a button that opens WhatsApp is fine too. If your page has none of these, add a link that people can tap.',
   contact_text: 'We saw {value} on the page, but only as text. Make it a link, so people can tap it instead of typing it over.',
+  title_two: 'The code of your home page has {n} titles. Browsers show the first one, so that is the one we judged: "{value}". Keep the better one and remove the rest.',
+  files_shut: 'Your robots.txt lets Google read this page, but the line "{rule}" keeps it away from some of the styles or pictures on it. Google may then not see the page the way visitors do. Ask whoever looks after your website to take that line out.',
   desc_two: 'Your home page has {n} descriptions for Google. We judged the best one, which starts with "{value}". Keep that one and remove the rest.',
   h1_long: 'Your main heading (H1) is a whole paragraph: "{value}". One short line works better.',
   title_same: 'Your page title holds little more than the name of your website: "{value}". If that does not say what you sell and where, add it.',
@@ -400,7 +408,7 @@ export const certReasons = {
   other: 'did not pass our check',
 };
 
-/** Languages in plain words. The check can tell the first four apart by their words. */
+/** Languages in plain words. The check can tell English, Malay, Chinese and Tamil apart by their words or letters. */
 export const tongues = { en: 'English', ms: 'Malay', id: 'Indonesian', zh: 'Chinese', ta: 'Tamil', ja: 'Japanese', ko: 'Korean', ar: 'Arabic' };
 
 /** The long codes of the same languages. Browsers know them too, so they are no mistake. */
@@ -431,6 +439,7 @@ export const heads = {
   setLanguage: 'The code for {name} is "{code}".',
   anyLanguage: 'Examples are "en" for English, "ms" for Malay and "zh" for Chinese.',
   sameWords: ' Those are the same words as in your web address or your website name.',
+  leftWords: ' The rest is example text that came with the website.',
   twice: ' It holds the same words twice.',
   half: ' (about 85 Chinese characters)',
   readAs: 'That does not start with https://, so it is read as {value}.',

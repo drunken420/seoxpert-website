@@ -326,6 +326,7 @@ const CASES = [
   ['noindex', 3, () => check({ 'https://example.com/': html(bakery(), { 'x-robots-tag': 'otherbot: nofollow, googlebot: noindex' }) })],
   ['google_host', 3, () => check({ 'https://sites.google.com/robots.txt': text('User-agent: Googlebot\nDisallow: /'), 'https://sites.google.com/view/example-bakery': html(bakery({ canonical: '<link rel=canonical href="https://sites.google.com/view/example-bakery">' })), 'http://sites.google.com/view/example-bakery': to('https://sites.google.com/view/example-bakery') }, {}, 'sites.google.com/view/example-bakery'), /"Disallow: \/" for Google/],
   ['robots_google', 3, () => check({ 'https://example.com/robots.txt': text('User-agent: Googlebot\nDisallow: /\n\nUser-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml') }), /"Disallow: \/" for Google/],
+  ['robots_down', 2.1, () => check({ 'https://example.com/robots.txt': text('', 500) }, { gentle: false }), /the answer was error 500/],
   ['canonical_other', 3, () => page({ canonical: '<link rel="canonical" href="https://old-bakery.example/">' }), /old-bakery\.example/],
   ['phone_none', 3, () => page({ viewport: '' })],
   ['phone_none', 3, () => page({ viewport: '<meta name="viewport" content="width=1200">' }), /It says "width=1200"/],
@@ -425,7 +426,7 @@ test('website check: the top 3 is the heaviest three, ties follow one fixed orde
   assert.deepEqual(r.top.map((t) => t.id), ['phone_none', 'http_open', 'title_missing']);
   assert.deepEqual(r.more.map((t) => t.id), ['desc_missing', 'h1_none', 'ai_blocked', 'canonical_missing', 'lang_missing', 'sitemap_missing', 'alt_missing']);
   assert.deepEqual(await check(bad), r, 'the same website gives the same report');
-  assert.deepEqual(Object.keys(OUTCOMES), ['no_https', 'https_back', 'cert_bad', 'noindex', 'robots_google', 'google_host', 'canonical_other', 'phone_none', 'http_open', 'title_missing', 'title_filler', 'https_typed', 'no_text', 'framed', 'html_heavy', 'title_name_only', 'script_forward', 'thin_text', 'title_tiny', 'desc_missing', 'h1_none', 'canonical_broken', 'ai_blocked', 'cert_name', 'title_short', 'title_long', 'h1_filler', 'canonical_http', 'desc_short', 'desc_long', 'canonical_missing', 'lang_missing', 'lang_wrong', 'h1_many', 'sitemap_missing', 'alt_missing'], 'the order that breaks a tie');
+  assert.deepEqual(Object.keys(OUTCOMES), ['no_https', 'https_back', 'cert_bad', 'noindex', 'robots_google', 'robots_down', 'google_host', 'canonical_other', 'phone_none', 'http_open', 'title_missing', 'title_filler', 'https_typed', 'no_text', 'framed', 'html_heavy', 'title_name_only', 'script_forward', 'thin_text', 'title_tiny', 'desc_missing', 'h1_none', 'canonical_broken', 'ai_blocked', 'cert_name', 'title_short', 'title_long', 'h1_filler', 'canonical_http', 'desc_short', 'desc_long', 'canonical_missing', 'lang_missing', 'lang_wrong', 'h1_many', 'sitemap_missing', 'alt_missing'], 'the order that breaks a tie');
 
   const two = await page({ title: '', lang: '' });
   assert.deepEqual([ids(two), headline(two)], [['title_missing', 'lang_missing'], ['We found 2 things to fix', 'Nothing else we checked on this page needs fixing.']]);
@@ -694,7 +695,7 @@ test('website check: what the third look found (2026-12-25), each on its own Exa
   assert.deepEqual(both(builder), [[], ['builder_fields']]); assert.match(line(builder, 'builder_fields'), /^We found no description for Google, no main-version tag \(canonical\) and no list of your pages \(a sitemap\)\. .* no place for those, so there is nothing for you to fix there\.$/); assert.ok(!builder.passed.some((x) => x.id === 'sitemap'));
   assert.deepEqual(headline(await check({ 'https://example.com/': html(bakery({ desc: '', canonical: '', lang: '', head: '<link href="https://lh3.googleusercontent.com/sitesv/a">' })) })), ['We found 1 thing to fix', 'Nothing else we checked needs fixing, but there is something under "Worth a look".'], 'not "in good shape" without a description');
   // Nor when Google's part could not be seen
-  const blind = (p) => check({ 'https://example.com/robots.txt': text('', 500), 'https://example.com/': html(bakery(p)) }, { gentle: false });
+  const blind = (p) => check({ 'https://example.com/robots.txt': text('', 429), 'https://example.com/': html(bakery(p)) }, { gentle: false });
   assert.deepEqual(headline(await blind({ lang: '' })), ['We found 1 thing to fix', 'Some important things could not be checked this time. They are at the end of this report.']); assert.match(headline(await blind({ lang: '', contact: '' }))[1], /end of this report\. There is something under "Worth a look"\.$/);
   assert.match(headline(await blind({ lang: '', canonical: '', h1: '<h1>a</h1><h1>b</h1>' })).join(), /^3 things to fix first,We read your home page\. .*Some important things could not be checked/);
   // The description nearest to a good length is the one that counts, and Chinese gets its own number
@@ -792,6 +793,76 @@ test('website check: an open business is never told that it is closed, and a clo
   // The typed address hung, the website opened with www: said as a hint, not as a fault, and not hidden
   const half = await check({ 'https://example.com/': () => new Promise(() => {}), 'http://example.com/': to('https://www.example.com/'), 'https://www.example.com/': html(bakery({ canonical: '<link rel=canonical href="https://www.example.com/">' })) }, { limits: { each: 40 } });
   assert.deepEqual([ids(half).filter((id) => /http/.test(id)), hintIds(half).includes('typed_silent')], [[], true]);
+});
+
+test('website check: what the last two readers found (2026-12-25), each on its own Example', async () => {
+  const site = (title, body, more) => check({ 'https://example.com/': html(`<!doctype html><html lang="en"><head><title>${title}</title></head><body>${body}</body></html>`), ...more });
+  const chat = '<a href="https://wa.me/60000000000">WhatsApp us</a>', call = '<a href="tel:+60000000000">Call us</a>', two = '<img src=/a.jpg alt="A loaf"><img src=/share.jpg alt="A cake">', hours = 'Open Monday to Friday, 9am to 6pm.';
+  const quoted = (r) => r.looks.find((x) => x.id === 'says_soon')?.text || '', hint = (r, id) => r.looks.find((x) => x.id === id)?.text || '';
+  // 1. Few words are no proof: the page gets the normal report
+  for (const [title, body] of [['Example Bakery', '<h1>Example Bakery</h1><p>Open daily, 7am to 5pm.</p>'], ['Example Bakery', '<h1>Example Bakery</h1><p>We are open!</p>'], ['Example Homes', '<h1>Example Homes</h1><p>Weekly maintenance.</p>'], ['例子面包店', '<h1>例子面包店</h1><p>每天新鲜出炉</p>'], ['Example Bakery', '<h1>Example Bakery</h1><p>Coming soon: our new cake.</p>'], ['', '<p>Example Bakery</p>']]) {
+    const r = await site(title, body); assert.deepEqual([r.kind, ids(r).includes('thin_text')], ['report', true], body);
+  }
+  // 2. "It works!" is only the server's page when nothing else is there
+  for (const body of [`<h1>It works!</h1><p>Example classes: every day.</p>${chat}`, '<h1>It works!</h1><p>Example classes help you every day in Ipoh.</p>', `<h1>It works!</h1>${chat}`, `<h1>It works!</h1>${two}`]) assert.equal((await site('Example Bakery', body)).kind, 'report', body);
+  for (const body of ['<h1>It works!</h1>', '<h1>It works!</h1><p>The web server software is running but no content has been added yet.</p>']) assert.equal((await site('', body)).why, 'parked', body);
+  // 3. Parking words count when a sentence, a heading or a title begins with them, not somewhere in a text and never in a question
+  for (const body of ['<h1>Example Studio</h1><p>Is your domain parked? We turn a parked domain into a website. Visit our office in Ipoh. ' + hours + '</p>', '<h1>Example Studio</h1><p>Your domain is registered in your own name.</p>', '<h1>Domain for sale?</h1><p>We help you.</p>', '<h1>Example Studio</h1><p>Parked domain names become websites.</p>', '<h1>Example Studio</h1><p>We call you when this domain is registered.</p>']) assert.equal((await site('Example Studio', body)).kind, 'report', body);
+  // 7 and 8 as well: the whole title, heading or sentence of a parking or start page
+  for (const [title, body] of [['example.com', '<p>This domain is parked free, courtesy of example.net.</p>'], ['example.com', '<h1>example.com is for sale</h1><p>Make an offer on this domain today.</p><a href="/offer">Make offer</a>'], ['Domain dijual', '<h1>Domain ini untuk dijual</h1><p>Hubungi kami untuk harga.</p>'], ['Future home', '<h1>Future home of something quite cool.</h1>'],
+    ['Hosting', '<h1>Congratulations!</h1><p>Upload your website files to the public_html folder and delete this file.</p>'], ["Web Server's Default Page", "<h1>Web Server's Default Page</h1><p>There is no website at this address.</p>"], ['', '<p>Welcome to nginx!</p>'], ['', '<p>This is the default web page for this server.</p>'], ['IIS Windows Server', '<img src=/a.jpg alt=IIS>'], ['域名出售', '<h1>此域名出售</h1><p>hello@example.com</p>']]) assert.equal((await site(title, body)).why, 'parked', title + body);
+  // 4. A business that trades is open, whatever its website is. The report repeats what the page says
+  for (const [title, body] of [['Example Bakery', `<h1>Example Bakery</h1><p>Our new website is coming soon. Order cakes by WhatsApp.</p>${chat}`], ['例子面包店', `<h1>例子面包店</h1><p>新网站即将上线。</p>${chat}`], ['Example Bakery', `<h1>Example Bakery</h1><p>Our website is being updated. Our shop is open as usual in Ipoh every day.</p>`], ['Example Bakery', `<h1>Example Bakery</h1><p>Our website is under construction. ${hours}</p>`], ['Example Bakery', `<p>Our website is down for maintenance.</p>${call}`]]) {
+    const r = await site(title, body); assert.deepEqual([r.kind, /^Your page says "/.test(quoted(r))], ['report', true], body);
+  }
+  assert.equal((await site('Example Bakery', '<h1>Example Bakery</h1><p>Our new website is coming soon.</p>')).why, 'holding');
+  // 5. "Coming soon" above a list of things is about those things
+  const list = '<p>Example cake one, 8 January. Example cake two, 15 January. Example cake three, 22 January. Buy at our shop in Ipoh from 11am to 11pm.</p>';
+  { const r = await site('Example Bakery', '<h1>Coming soon</h1>' + list); assert.deepEqual([r.kind, quoted(r).startsWith('Your page says "Coming soon"')], ['report', true]); }
+  for (const body of ['<h1>Coming soon</h1>', '<h1>Coming soon</h1><p>We are working on something new for you. Please come back to this website in a few weeks to see what we have made for you.</p>', '<h1>Our website is under construction</h1>' + list]) assert.equal((await site('Example Bakery', body)).why, 'holding', body);
+  // An empty page, or a short one that says it is away, still gets its answer; a word about maintenance does not
+  for (const [title, body] of [['', ''], ['Example Bakery', ''], ['Maintenance', '<h1>Briefly unavailable for scheduled maintenance. Check back in a minute.</h1>'], ['Example Bakery', '<h1>Under maintenance</h1><p>Thank you.</p>'], ['Example Bakery', '<p>Harap maaf, laman web ini sedang dinaik taraf.</p>'], ['例子', '<h1>网站维护中</h1>'], ['Private Site', '<p>This site is currently private.</p>']]) assert.equal((await site(title, body)).why, 'holding', body);
+  for (const body of ['<h1>Example Bakery</h1><p>Two machines are under maintenance today.</p>', '<h1>Website under maintenance?</h1><p>We help you.</p>']) { const r = await site('Example Bakery', body); assert.deepEqual([r.kind, quoted(r)], ['report', ''], body); }
+  // 6. Switched off, in Malay, in Chinese and as a plain sentence
+  for (const [title, body] of [['Akaun Digantung', '<h1>Akaun digantung</h1><p>Laman web ini telah digantung.</p>'], ['网站已暂停', '<h1>该网站已被暂停</h1>'], ['example.com', '<p>This domain has expired. If you are the owner, renew it.</p>'], ['Example', '<p>Domain ini telah tamat tempoh. Hubungi kami.</p>'], ['Bandwidth Limit Exceeded', '<h1>Bandwidth Limit Exceeded</h1>']]) assert.equal((await site(title, body)).why, 'suspended', body);
+  for (const body of ['<h1>Example Studio</h1><p>Your account is suspended. Your domain has expired. We help you.</p>', '<h1>Akaun digantung?</h1><p>Kami bantu anda.</p>', '<h1>Example Studio</h1><p>Baucar di laman web ini telah tamat tempoh.</p>']) assert.equal((await site('Example Studio', body)).kind, 'report', body);
+  // 9. "Very short" below 50, "short" up to 69
+  const told = async (n) => (await page({ desc: `<meta name="description" content="${words(20).slice(0, n)}">` })).top[0].title;
+  for (const [n, want] of [[49, 'Your description for Google is very short'], [50, 'Your description for Google is short'], [69, 'Your description for Google is short']]) assert.equal(await told(n), want, n + ' characters');
+  // 10. An error on robots.txt is named. "Too many requests" may be about our reader, so that stays "not checked"
+  const down = (status) => check({ 'https://example.com/robots.txt': text('', status) }, { gentle: false });
+  for (const status of [500, 503]) { const r = await down(status); assert.deepEqual([ids(r), r.unchecked.map((x) => x.id)], [['robots_down'], ['ai']]); assert.match(r.top[0].saw, new RegExp(`https://example\\.com/robots\\.txt, the answer was error ${status}\\.`)); }
+  assert.deepEqual([ids(await down(429)), (await down(429)).unchecked.map((x) => x.id)], [[], ['google_robots', 'ai']]);
+  // 11. A title that came with the template
+  for (const t of ['Bootstrap 5 Template', 'Your Site Title Goes Here', 'My WordPress Website', 'Page Title | Company Name Here', 'Vite + React + TS', 'React App']) assert.deepEqual(ids(await page({ title: `<title>${t}</title>` })), ['title_filler'], t);
+  { const r = await page({ title: '<title>Kedai Roti &#8211; Just another WordPress site</title>' }); assert.deepEqual(ids(r), ['title_name_only']); assert.match(r.top[0].saw, /The rest is example text that came with the website\.$/); }
+  for (const t of ['Template design for shops in Ipoh', 'React classes for all in Klang']) assert.deepEqual(ids(await page({ title: `<title>${t}</title>` })), [], t);
+  // 12. The main-version tag of a place where the website is only tried out
+  const main = (h) => page({ canonical: `<link rel=canonical href="https://${h}/">` });
+  for (const h of ['staging.example.com', 'dev2.example.com', 'test.example.com']) assert.deepEqual(ids(await main(h)), ['canonical_other'], h);
+  for (const h of ['shop.example.com', 'devon.example.com']) { const r = await main(h); assert.deepEqual([ids(r), hintIds(r)], [[], ['canonical_sister']], h); }
+  // 13. "slide1" describes nothing
+  for (const alt of ['slide1', 'Slide 2', 'banner', 'banner-3', 'slider']) assert.equal(readPage(`<img src=a.jpg alt="${alt}">`).vague, 1, alt);
+  for (const alt of ['Banner for a birthday', 'slide1 cake']) assert.equal(readPage(`<img src=a.jpg alt="${alt}">`).told, 1, alt);
+  // 14. robots.txt keeps Google away from the styles or pictures of the page
+  const files = (rule, p) => check({ 'https://example.com/robots.txt': text(`User-agent: *\n${rule}\nSitemap: https://example.com/sitemap.xml`), 'https://example.com/': html(bakery(p)) });
+  const css = { head: '<link rel=stylesheet href="/files/a.css?v=2">' };
+  for (const [rule, p] of [['Disallow: /files/', css], ['Disallow: /*?', css], ['Disallow: /files/', { pictures: '<img src="https://example.com/files/a.jpg" alt="A loaf">' }]]) { const r = await files(rule, p); assert.deepEqual([ids(r), hintIds(r)], [[], ['files_shut']], rule); assert.ok(hint(r, 'files_shut').includes(`"${rule}"`)); }
+  for (const [rule, p] of [['Disallow: /files/\nAllow: /files/*.css', css], ['Disallow: /admin/', css], ['Disallow: /files/', { head: '<link rel=stylesheet href="https://example.net/files/a.css"><link rel=icon href="/files/a.png">' }], ['Disallow: /files/', { head: '<link rel=stylesheet href="files/a.css">' }]]) assert.deepEqual(hintIds(await files(rule, p)), [], rule);
+  // 15. The template's own description is no description
+  for (const d of ['Lorem ipsum dolor sit amet', 'Lorem ipsum dolor sit amet, ' + words(16), 'Web site created using create-react-app']) { const r = await page({ desc: `<meta name="description" content="${d}">` }); assert.deepEqual(ids(r), ['desc_missing'], d); assert.match(r.top[0].saw, /still holds the example text/); }
+  // 16. Tamil letters are Tamil
+  const tamil = (lang) => page({ lang: ` lang="${lang}"`, body: `<p>${'எடுத்துக்காட்டு '.repeat(60)}</p>`, h1: '<h1>எடுத்துக்காட்டு</h1>' });
+  { const r = await tamil('en-US'); assert.deepEqual([ids(r), hintIds(r)], [[], ['lang_other']]); assert.match(hint(r, 'lang_other'), /in English, but most of its words look Tamil\..*to "ta"\./); }
+  for (const l of ['ta', 'ta-MY']) assert.deepEqual(hintIds(await tamil(l)), [], l);
+  // 17. Two titles. The same one twice, or the name of a drawing, is no second title
+  { const r = await page({ head: '<title>Example Bakery</title>' }); assert.deepEqual([ids(r), hintIds(r)], [[], ['title_two']]); assert.match(hint(r, 'title_two'), /has 2 titles\..*"Fresh Bread and Birthday Cakes in Malaysia \| Example/); }
+  for (const p of [{ head: `<title>${TITLE}</title>` }, { body: `<p>${words(80)}</p><svg><title>Menu</title></svg>` }, { body: `<p>${words(80)}</p><title>Menu</title>` }]) assert.deepEqual(hintIds(await page(p)), []);
+  // 18. A main heading that nobody sees is not praised, and not blamed
+  const heading = async (h) => { const r = await page({ h1: h }); return [ids(r), r.passed.some((x) => x.id === 'heading'), r.unchecked.length]; };
+  for (const h of ['<h1 style="display:none">Fresh bread</h1>', '<h1 hidden>Fresh bread</h1>', '<h1 class="big d-none">Fresh bread</h1>']) assert.deepEqual(await heading(h), [[], false, 0], h);
+  for (const h of ['<h1 class="d-none d-md-block">Fresh bread</h1>', '<h1 style="display:block">Fresh bread</h1>']) assert.deepEqual(await heading(h), [[], true, 0], h);
+  { const s = performance.now(); await check({ 'https://example.com/': html(`<title>Example</title><p>${'! '.repeat(400000)}</p>`) }); await check({ 'https://example.com/': html(`<title>Example</title>${'<title>a</title><link rel=stylesheet href=/a.css>'.repeat(15000)}`) }); assert.ok(performance.now() - s < 3000, 'odd small pages are read in one pass'); }
 });
 
 test('website check: every awkward website gets its one honest answer, and no top 3 is made up', async () => {

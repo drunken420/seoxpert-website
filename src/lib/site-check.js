@@ -12,7 +12,7 @@
 import { cleanTyped, checkAddress, websiteFolder } from './site-address.js';
 import { aiReaders, knownRobots, findings, fixFirst, looks, extras, passes, unchecked, stops, certReasons, tongues, longCodes, langMistakes, heads } from '../data/site-check-words.js';
 
-export const RULES = '2026-12-25.9';
+export const RULES = '2026-12-25.10';
 export const READER = 'SEOXpertSiteCheck/1.0 (+https://seoxpert.my/)';
 const OUR_NAME = 'seoxpertsitecheck';
 
@@ -93,7 +93,7 @@ const LOCKS = /location\.protocol\s*=\s*["']https/;
 const PHONES = /screen\.width|innerWidth|iphone|ipod|android/i; // together with FORWARDS in one small script: phones are sent to another address
 const SENT_TO = /location(?:\.href)?\s*=\s*["']([^"']{1,500})["']|location\.(?:replace|assign)\s*\(\s*["']([^"']{1,500})["']/;
 // A picture description that describes nothing: a word like "image", a number, or the name of a file.
-const NOTHING = /^(image|img|photo|picture|pic|gambar|my photo|\d+|[^/]{0,200}\.(jpe?g|png|gif|webp|svg|avif)|(img|dsc|image|photo|picture|screenshot|untitled( design)?)([-_ ]?\d[\d-_ ]*)?)$/i;
+const NOTHING = /^(image|img|photo|picture|pic|gambar|my photo|\d+|[^/]{0,200}\.(jpe?g|png|gif|webp|svg|avif)|(img|dsc|image|photo|picture|screenshot|slide|slider|banner|untitled( design)?)([-_ ]?\d[\d-_ ]*)?)$/i;
 const PICTURE = /\.(jpe?g|png|gif|webp|svg|avif)([?#]|$)/i;
 // Frames that are a part of a page, not the page itself: maps, videos, social boxes, counters.
 const PART = /google\.[a-z.]{1,20}\/maps|maps\.google|waze\.com|youtube(-nocookie)?\.com|youtu\.be|vimeo\.com|facebook\.com\/plugins|instagram\.com|tiktok\.com|googletagmanager|doubleclick|recaptcha|calendar\.google/i;
@@ -149,11 +149,12 @@ const LITTLE = {
   ms: new Set('dan yang untuk dengan di kami anda ini atau kepada dari daripada adalah tidak boleh akan pada lebih sahaja hubungi kini juga serta oleh itu ada saya kita'.split(' ')),
   en: new Set('the and of to for with our your is are you we in on from or that this by at be can as it'.split(' ')),
 };
-/** The language most of the words are in: "zh", "ms" or "en", or null when that is not clear. */
+/** The language most of the words are in: "zh", "ta", "ms" or "en", or null when that is not clear. */
 export function speaks(text) {
   const t = text.slice(0, 200000).toLowerCase();
   const han = (t.match(/\p{Script=Han}/gu) || []).length;
   const words = t.match(/[a-z]+/g) || [];
+  if ((t.match(/\p{Script=Tamil}/gu) || []).length > Math.max(100, words.join('').length)) return 'ta';
   const n = { ms: 0, en: 0 };
   for (const w of words) { if (LITTLE.ms.has(w)) n.ms++; else if (LITTLE.en.has(w)) n.en++; }
   if (han >= 50 && (han > words.length * 3 || (han > words.length * 1.5 && n.en + n.ms < words.length / 10))) return 'zh'; // in the second case the Latin words are names and addresses
@@ -166,8 +167,10 @@ export function speaks(text) {
 /** What the rules need from a page. One pass from start to end: it never looks back, so a strange page can't make it slow. */
 export function readPage(html) {
   const low = html.replace(/[A-Z]+/g, (s) => s.toLowerCase()); // only A-Z, so every position stays the same
-  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], h1Roles: 0, images: 0, bare: 0, told: 0, vague: 0, weak: null, same: null, links: 0, contact: false, reach: null, name: null, descriptions: 0, headDone: false, builder: false, noFields: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, moves: false, sends: false, toLock: false, drawings: false, frames: 0, frameSets: 0, password: false, refresh: null, mobileTwin: false, phonesTo: null, text: '', words: 0 };
-  const text = [], described = new Set();
+  const page = { title: null, description: null, robots: [], viewport: null, canonical: null, share: false, facts: false, lang: null, h1: [], h1Roles: 0, images: 0, bare: 0, told: 0, vague: 0, weak: null, same: null, links: 0, contact: false, reach: null, name: null, descriptions: 0, titles: 0, h1Unseen: false, files: [], headDone: false, builder: false, noFields: false, pasted: 0, photos: 0, scripts: 0, shell: false, forwards: false, moves: false, sends: false, toLock: false, drawings: false, frames: 0, frameSets: 0, password: false, refresh: null, mobileTwin: false, phonesTo: null, text: '', words: 0 };
+  const text = [], described = new Set(), titled = new Set();
+  const styles = [], shown = []; // a few files of the page, to see whether robots.txt keeps Google away from them. Only whole addresses: others could be read wrong
+  const keep = (list, href) => { if (list.length < 6 && /^(\/|https?:\/\/)/i.test(href || '') && href.length < 1000) list.push(decode(href)); };
   const pictures = new Map(); // one entry for each different picture: the same file ten times is one picture
   const gone = new Set(); // end tags that do not come any more
   let h1 = null, h1Alt = '', form = null, link = -1, i = 0; // link: where the words of the open link start
@@ -224,7 +227,7 @@ export function readPage(html) {
     if (RAW.has(name) || (SKIP.has(name) && !tag.closed)) {
       const stop = endTag(name, i);
       const inside = stop < 0 ? html.slice(i) : html.slice(i, stop);
-      if (name === 'title') { if (page.title === null) page.title = plain(decode(inside), 1000); }
+      if (name === 'title') { const t = plain(decode(inside), 1000); if (page.title === null) page.title = t; if (t && !page.headDone && titled.size < 20) titled.add(t); }
       else if (name === 'iframe') { if (/\bchat\b/i.test(`${a.title || ''} ${a['aria-label'] || ''}`)) page.contact = true; if (!unseen(a) && !PART.test((a.src || a['data-src'] || '').slice(0, 500))) page.frames++; }
       else if (name === 'textarea') { if (form) form.area = true; }
       else if (name === 'script') {
@@ -263,9 +266,11 @@ export function readPage(html) {
       const href = decode(a.href || '').trim();
       if (rel.includes('canonical') && href && page.canonical === null) page.canonical = href;
       if (rel.includes('alternate') && /max-width/i.test(a.media || '')) page.mobileTwin = true;
+      if (rel.includes('stylesheet')) keep(styles, href);
     } else if (name === 'h1') {
       if (h1 !== null) page.h1.push(plain(decode(h1)) || h1Alt);
       h1 = ''; h1Alt = '';
+      if ('hidden' in a || /display\s*:\s*none/i.test(a.style || '') || (/(^|\s)d-none(\s|$)/.test(a.class || '') && !/(^|\s)d-\w+-/.test(a.class))) page.h1Unseen = true; // nobody sees it, or only after a script
     } else if (name === 'img') {
       // Pictures that load late keep their real address in a data- attribute, and all show the same waiting picture until then.
       const own = a.src && !(a.src.startsWith('data:') && a.src.length < 1000) ? a.src : '';
@@ -276,7 +281,7 @@ export function readPage(html) {
         const all = [own, ...late].join(' ') || from, key = all.slice(0, 500) + all.length;
         const seen = pictures.get(key) || { alt: null };
         if ('alt' in a && (!seen.alt || NOTHING.test(seen.alt))) seen.alt = plain(decode(a.alt), 300);
-        pictures.set(key, seen);
+        pictures.set(key, seen); keep(shown, late[0] || own);
       }
       if (h1 !== null && a.alt) h1Alt = h1Alt || plain(decode(a.alt));
     } else if (name === 'a') {
@@ -295,7 +300,7 @@ export function readPage(html) {
   page.words = countWords(page.text);
   page.h1 = page.h1.filter(Boolean);
   // Two descriptions on one page happen (a theme and a plugin): the better one is judged, and the report says that there are two.
-  page.descriptions = described.size;
+  page.descriptions = described.size; page.titles = titled.size; page.files = [...styles, ...shown];
   const off = (d) => { const w = width(d); return w < 70 ? 80 - w : w <= 170 ? 0 : w <= 180 ? 1 : w - 160; }; // how far from a good length: just over it is only a hint
   page.description = [...described].sort((a, b) => off(a) - off(b))[0] || null;
   const texts = new Map();
@@ -310,8 +315,8 @@ export function readPage(html) {
   page.drawings = /<svg|data:image/i.test(html);
   page.noFields = /\.googleusercontent\.com\/sitesv/i.test(html); // a builder where we know of no place for a description or a main-version tag
   for (const m of html.matchAll(/data:image\/[a-z+.-]{1,20};base64,[a-z0-9+/=]+/gi)) { page.pasted += m[0].length; if (m[0].length > 20000) page.photos++; }
-  const shown = page.text.slice(0, 200000);
-  if (!page.contact) page.reach = /(?<![\d.,-])(?:\+\d{1,3}[\d\s()-]{7,14}\d|\(?0[1-9]\d?\)?[\s-]?\d{3,4}[\s-]?\d{3,4})(?![\d.,]\d|\d|-[A-Za-z]\b)/.exec(shown)?.[0].replace(/\s+/g, ' ') || /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{2,63}){1,4}/.exec(shown)?.[0] || null;
+  const seenText = page.text.slice(0, 200000);
+  if (!page.contact) page.reach = /(?<![\d.,-])(?:\+\d{1,3}[\d\s()-]{7,14}\d|\(?0[1-9]\d?\)?[\s-]?\d{3,4}[\s-]?\d{3,4})(?![\d.,]\d|\d|-[A-Za-z]\b)/.exec(seenText)?.[0].replace(/\s+/g, ' ') || /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{2,63}){1,4}/.exec(seenText)?.[0] || null;
   return page;
 }
 
@@ -474,13 +479,26 @@ const SOON_WORDS = '(?:(?:coming|launching|opening) (?:very )?soon|under constru
 const SOON_HEADING = new RegExp(`^(?!.*\\bnew (?:shop|store)\\b)[\\s\\p{P}\\p{S}]*(?:(?:we|we['’]re|our|this|the|new|website|web|site|page|shop|store|is|are|will|be|currently|now|still|sorry|maaf|laman|ini|kami|baru|baharu|masih|kini)[\\s,:]+)*(?:我们的?|我們的?|全新|新)*(?:网站|網站|本站|官网|官網)?${SOON_WORDS}(?:[\\s\\p{P}\\p{S}]*(?:${SOON_WORDS}|stay tuned|check back (?:soon|later)))*[\\s\\p{P}\\p{S}]*$`, 'iu');
 // a sentence that says it about the website itself, not about what stands on it
 const OF_ITSELF = new RegExp(`(?<!\\b(?:on|at|in|via|visit|your|any|a|every|di|pada|dalam|melalui|lawati|construction|building)\\s+(?:(?:our|the|this|new)\\s+){0,3})\\b(?:web ?site|(?:our|this|the|new) (?:site|page)|laman(?: web| sesawang)?)(?:\\s+(?:is|will|be|being|has|currently|now|still|also|ini|kami|baru|baharu|masih|kini))*\\s+(?:${SOON_WORDS}|(?<=\\bbeing )(?:built|updated|redesigned)\\b)(?!\\s*\\?)|\\b(?:coming|launching) soon\\W{1,4}(?:our |the )?(?:brand )?(?:new )?web ?site\\b|\\b(?:building|working on|redesigning|preparing) our (?:brand )?(?:new )?(?:web ?site|site)\\b|\\bstore is in the works\\b|(?:网站|網站|本站|官网|官網|网店|網店)(?:目前|现在|現在|还在|還在|仍在|全新|[，,\\s])*${SOON_WORDS}(?=[\\s\\p{P}]|$)`, 'iu');
-const PARKED = /\b((this |the )?domain (name )?((is |has been )(for sale|parked|registered)|for sale(?!\s*\?)|parked)|buy this domain|parked (free|domain)|default web ?page|default (plesk )?page|welcome to nginx|future home of \S+\.\w{2,})\b/i;
-const SUSPENDED = /^[^\p{L}\p{N}?？]*(?:(?:sorry|notice|error|attention)[^\p{L}\p{N}?？]+)?(?:(?:this|your|the|hosting|web|website|site|domain|user|customer|cpanel) )*(?:(?:account|web ?site|site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been|currently|temporarily) )*suspended|(?:account|web ?site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been) )*expired|account (?:(?:has|is|was|been|currently|temporarily) )*(?:disabled|deactivated))[^\p{L}\p{N}?？]*$/iu; // the hosting company switched it off: a title, heading or block that says this and nothing else
-const PARKED_AT = /\/cgi-sys\/defaultwebpage\.cgi$/i, SERVER_PAGE = /^\s*it works!?\s*$/i, JUST_A_NAME = /^\s*[\w-]+(?:\.[\w-]+)+\s*$/;
+// The words of a parking or start page. They count when a heading, a title or a sentence begins with them, never in the middle of one and never in a question: a web designer writes about parked domains too
+const ALONE = '[\\s\\p{P}\\p{S}]*$', A_NAME = '[\\w-]{1,63}(?:\\.[\\w-]{1,63}){1,4}', TAKEN = '(?:is|has been) (?:now |currently )?(?:for sale|parked|registered)\\b';
+const PARKED = new RegExp('^[\\s\\p{P}\\p{S}]*(?:(?:sorry|notice|congratulations|welcome)[\\s\\p{P}]+)?(?:' + [
+  `(?:(?:this |the )?domain(?: name)? )?${A_NAME} ${TAKEN}`, `this domain(?: name)? ${TAKEN}`, `(?:the )?domain(?: name)? (?:is |has been )?(?:for sale|parked)${ALONE}`, 'buy this domain\\b', `parked (?:free\\b|domain(?: name)?${ALONE})`,
+  '(?:this is )?(?:[\\w.\'’]{1,20} ){0,3}default (?:web ?|plesk |server )?page\\b', 'to nginx\\b', '(?:the )?future home of (?:\\S{1,60}\\.\\w{2,}|something)\\b', '(?:please )?upload your (?:web ?site|files)(?: files)? (?:in)?to (?:the )?public_html\\b',
+  `domain (?:ini )?(?:untuk )?dijual${ALONE}`, `[此该該本]?(?:域名|網域|网域)(?:正在)?(?:出售|待售)${ALONE}`].join('|') + ')', 'iu');
+const SUSPENDED = /^[^\p{L}\p{N}?？]*(?:(?:sorry|notice|error|attention)[^\p{L}\p{N}?？]+)?(?:(?:this|your|the|hosting|web|website|site|domain|user|customer|cpanel) )*(?:(?:account|web ?site|site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been|currently|temporarily) )*suspended|(?:account|web ?site|domain(?: name)?|hosting(?: plan| account| package)?) (?:(?:has|is|was|been) )*expired|account (?:(?:has|is|was|been|currently|temporarily) )*(?:disabled|deactivated)|bandwidth limit exceeded|(?:akaun|laman web|laman|domain)(?: (?:web|hosting|ini|anda|telah|sudah|kini))* (?:digantung(?: buat sementara(?: waktu)?)?|tamat tempoh)|(?:您的|你的|[该該此本])?(?:网站|網站|账户|帳戶|账号|帳號|域名|網域|网域|主机|主機)(?:目前|现|現)?(?:已经|已經|已|被)+(?:暂停|暫停|停用|过期|過期|到期)(?:服务|服務|使用|访问|訪問)?)[^\p{L}\p{N}?？]*$/iu; // the hosting company switched it off: a title, heading or block that says this and nothing else
+const OF_THIS = /^[\s\p{P}\p{S}]*(?:(?:sorry|maaf|抱歉)[\s\p{P}]+)?(?:this |(?:akaun|laman web|laman|domain)(?: web)? ini |[该該此本])/iu; // a sentence that means the page it stands on
+const PARKED_AT = /\/cgi-sys\/defaultwebpage\.cgi$/i, SERVER_PAGE = /^\s*it works!?\s*$/i, SERVER_WORDS = /\b(apache|nginx|web ?server|default (web ?)?page)\b/i, JUST_A_NAME = /^\s*[\w-]+(?:\.[\w-]+)+\s*$/;
+// Opening hours, or words that say it: the business is open, whatever its website is
+const TRADES = /\b\d{1,2}(?:[.:]\d\d)? ?(?:am|pm|pagi|petang)? ?(?:to|-|–|until|till|hingga|sampai) ?\d{1,2}(?:[.:]\d\d)? ?(?:am|pm|pagi|tengah|petang|malam)\b|\bopen (?:as usual|daily|every ?day|24)\b|\bbuka (?:seperti biasa|setiap hari)\b|照常(?:营业|營業)|(?:营业|營業)(?:时间|時間)|每[天日](?:营业|營業)/i;
+const THE_SITE = /\b(?:web ?site|site|page|store|laman)\b|网站|網站|官网|官網|本站/i;
+// A whole sentence that says the website itself is away for a while
+const AWAY = new RegExp('^[\\s\\p{P}\\p{S}]*(?:(?:sorry|maaf|harap maaf)[\\s\\p{P}]+)?(?:' + [
+  '(?:(?:our|this|the) )?(?:new )?(?:web ?site|site|page|store) (?:is )?(?:currently |now |temporarily )?(?:(?:down )?(?:for|under|undergoing) (?:scheduled )?(?:maintenance|development)|private|disabled|unavailable|almost ready)',
+  'under (?:scheduled )?maintenance|maintenance mode|briefly unavailable for scheduled maintenance', 'laman(?: web)?(?: ini| kami)? (?:sedang|dalam) (?:diselenggara|penyelenggaraan|dinaik ?taraf)', '(?:网站|網站|本站)(?:目前|正在)*(?:维护|維護|升级|升級)中?'].join('|') + ')' + ALONE, 'iu');
 const ONLY_WAIT = /^[\s\p{P}\p{S}]*(?:敬请期待|敬請期待)[\s\p{P}\p{S}]*$/u; // "stay tuned" may stand behind anything
 const SUSPENDED_AT = /\/suspended(?:[-_.]?page)?(?:\.\w+)?\/?$/i;
 // The hosting company's own words around a parked name can be many, so these count on fuller pages too: a title that says nothing else, on any page; the rest under 250 words.
-const PARKED_PAGE = /^(parking page|(this )?(domain|page|site|website)( name)? (is )?(parked|for sale)|parked (page|domain|site)( name)?|default web ?site page)\W*$/i;
+const PARKED_PAGE = /^(parking page|(this )?(domain|page|site|website)( name)? (is )?(parked|for sale)|parked (page|domain|site)( name)?|default web ?site page|iis windows( server)?|此?域名(正在)?出售)[\s\p{P}\p{S}]*$/iu;
 const PARKED_TITLE = /^index of \//i;
 const SOON_TITLE = /^(our |this )?(new )?(website |site |page )?(is )?(coming soon|under construction)(?=\s*(?:$|[-–—|•·.!]))/i;
 const PARKED_NAME = /\b(this|the) domain (name )?(\S+ )?(is|may be) (for sale|parked|available for purchase)\b|\bis this your domain\?|\bbuy this domain\b/i;
@@ -724,7 +742,7 @@ function ended(why, id, values) {
 /** [how serious: 3 blocks Google or visitors, 2 costs clicks or trust, 1 polish; how sure: 1 proven by one read, 0.7 likely, 0.4 a hint].
     The order of this list breaks a tie. `check` says which line it belongs to: one check takes one place, with its worst result. */
 export const OUTCOMES = {
-  no_https: ['secure', 3, 1], https_back: ['secure', 3, 1], cert_bad: ['secure', 3, 1], noindex: ['google_tag', 3, 1], robots_google: ['google_robots', 3, 1], google_host: ['google_robots', 3, 1], canonical_other: ['main_version', 3, 1], phone_none: ['phone', 3, 1],
+  no_https: ['secure', 3, 1], https_back: ['secure', 3, 1], cert_bad: ['secure', 3, 1], noindex: ['google_tag', 3, 1], robots_google: ['google_robots', 3, 1], robots_down: ['google_robots', 3, 0.7], google_host: ['google_robots', 3, 1], canonical_other: ['main_version', 3, 1], phone_none: ['phone', 3, 1],
   http_open: ['secure', 2, 1], title_missing: ['title', 2, 1], title_filler: ['title', 2, 1], https_typed: ['secure', 2, 1], no_text: ['words', 2, 1], framed: ['words', 2, 1], html_heavy: ['weight', 2, 1],
   title_name_only: ['title', 2, 0.7], script_forward: ['words', 2, 0.7], thin_text: ['words', 2, 0.7], title_tiny: ['title', 2, 0.7], desc_missing: ['description', 2, 0.7], h1_none: ['heading', 2, 0.7], canonical_broken: ['main_version', 2, 0.7], ai_blocked: ['ai', 2, 0.7], cert_name: ['secure', 2, 0.7],
   title_short: ['title', 1, 1], title_long: ['title', 1, 1], h1_filler: ['heading', 1, 1], canonical_http: ['main_version', 1, 1], desc_short: ['description', 1, 1], desc_long: ['description', 1, 1], canonical_missing: ['main_version', 1, 1], lang_missing: ['language', 1, 1], lang_wrong: ['language', 1, 1],
@@ -742,6 +760,8 @@ const SUFFIX = /\.(com|net|org|edu|gov|name|biz|co|web|or|ac)\.[a-z]{2}$|\.[a-z0
 /** "www.example-bakery.com.my" -> "example-bakery": the part people choose themselves. */
 const ownName = (host) => bare(host).replace(SUFFIX, '').split('.').at(-1);
 
+// Titles that came with a template, a builder or a new project
+const TEMPLATE = /^(?:just another wordpress site|bootstrap(?: \d+)?(?: [a-z]+)? template|html5? template|(?:your |my )?(?:site|page|website) title(?: (?:goes )?here)?|(?:your )?(?:company|business) name(?: (?:goes )?here)?|my wordpress website|(?:insert )?title (?:goes )?here|vite(?: ?\+ ?[\w.]+)+(?: app)?|(?:vite|react|next\.?js|nuxt|vue|angular|create next|create react) app)$/;
 const FILLER_ZH = /^(我们|我們|本公司|公司|的|官方|官网|官網|网站|網站|网页|網頁|首页|首頁|主页|主頁|欢迎|歡迎|光临|光臨|来到|來到|您)+$/;
 const WELCOME = /^(welcome to|selamat datang ke)\s+/;
 // The number a company is registered under, behind its name
@@ -763,19 +783,21 @@ export function readTitle(whole, host, name = '') {
   if (!COMPANY.test(called(title))) title = whole;
   const small = title.toLowerCase();
   if (PLACES.test(small) || (COUNTRY.test(small) && !COMPANY.test(called(title)))) return { kind: 'says' };
-  let parts = 0, known = 0, self = 0, company = false;
+  let parts = 0, known = 0, self = 0, company = false, left = false, size = 0; // left: a part of it is the template's own text
   for (const raw of title.split(/\s+[-–—:~]+\s+|:\s+|\s*[|•·»«–—]+\s*/)) {
     const part = called(raw).replace(WELCOME, '');
+    if (TEMPLATE.test(part)) { left = true; continue; }
     if (!part || FILLER.has(part) || FILLER_ZH.test(part.replace(/\s/g, ''))) continue;
     const words = part.match(/[\p{L}\p{N}\p{M}]+/gu) || [];
     if (!words.length) continue; // only signs
-    parts++;
+    parts++; size = words.length;
     const own = words.filter((w) => !SMALL_WORDS.has(w));
     if (!own.length || (own.join('').length >= 3 && own.every((w) => address.includes(w)))) known++;
     else if (part === given && !COMPANY.test(part)) self++;
     else company = COMPANY.test(part) && words.length <= 8;
   }
   if (!parts) return { kind: 'filler' };
+  if (left && parts === 1 && size <= 5) return { kind: 'name', left }; // the name, and what the template put behind it
   if (known === parts) return { kind: 'name', known: true };
   if (known + self === parts) return { kind: 'same' };
   return { kind: parts === 1 && company ? 'name' : 'says' };
@@ -796,8 +818,10 @@ function hides(value = '') {
 }
 
 // Addresses that many different websites share: the part in front is the website.
+const LOREM = /^\W*lorem ipsum\b|^web site created using create-react-app/i;
 const SHARED = /(^|\.)(blogspot\.[a-z]{2,3}(\.[a-z]{2})?|wordpress\.com|wixsite\.com|weebly\.com|github\.io|myshopify\.com|easy\.co|webflow\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|business\.site)$/;
 const sisters = (a, b) => (SHARED.test(a) || SHARED.test(b) ? SHARED.test(a) && SHARED.test(b) && bare(a).split('.')[0] === bare(b).split('.')[0] : ownName(a) === ownName(b));
+const WORKSHOP = /^(staging|stage|dev|test|demo|beta|uat|preprod)\d{0,3}[.-]/; // where a website is tried out before it goes live
 /** The address to put in the main-version tag: without a visitor's own "?..." part and without index.php. */
 const mainAddress = (url) => { const u = new URL(url); return u.origin + u.pathname.replace(/\/(index|default|home)\.(php|html?|aspx?|jsp)$/i, '/'); };
 
@@ -836,21 +860,23 @@ export function judge(f) {
   const softText = emptyish && page.scripts > 0 ? 0.4 : soft; // a script may add the heading and the ways to reach you as well as the words
   const wordsOf = `${page.title || ''} ${page.text}`;
   if (!cut) {
-    // Only on strong proof: a whole title, heading or line that says it, on a page with hardly anything else. A word somewhere in the text never counts
-    const t = page.title || '', only = page.h1.length === 1 ? page.h1[0] : '', parts = t.split(/\s[-–—]\s|[|•·»«]/), blocks = page.text.split(/\s{2,}/), lines = blocks.flatMap((x) => x.split(/(?<=[.!?。！？|])\s*/)).filter((x) => x.length < 300);
+    // Only on strong proof: a whole title, heading or line that says it, on a page with hardly anything else. Few words alone are no proof: that page gets the normal report
+    const t = page.title || '', only = page.h1.length === 1 ? page.h1[0] : '', parts = t.split(/\s[-–—]\s|[|•·»«]/), blocks = page.text.split(/\s{2,}/), lines = blocks.flatMap((x) => x.split(/(?<=[.!?。！？|])\s*/)).filter((x) => x.length < 300), sentences = emptyish ? blocks.flatMap((x) => x.split(/(?<=[.!?|])\s+|(?<=[。！？])/)).filter((x) => x.length < 300) : [];
     const little = page.words < 250, hardly = page.words < 20, small = page.images <= 2 && page.links <= 4, reached = !!(page.contact || page.reach);
     const open = reached && (page.images > 2 || page.links > 4), quiet = hardly || (emptyish && !reached); // who has something to say and a way to be reached is open, whatever one line says
     const path = new URL(final).pathname, asks = (x) => /[?？]\s*$/.test(x), itself = (x) => !asks(x) && OF_ITSELF.test(x), says = (x) => !asks(x) && SOON_HEADING.test(x), saysLine = (x) => says(x) && !ONLY_WAIT.test(x);
-    if (PARKED_AT.test(path) || (PARKED_PAGE.test(t) && !(reached && !hardly)) || (little && (PARKED_TITLE.test(t) || (PARKED_NAME.test(wordsOf) && (!reached || JUST_A_NAME.test(t))))) || (emptyish && ((!reached && PARKED.test(wordsOf)) || SERVER_PAGE.test(only)))) return stopped('parked', { host, final });
-    if ((little && (SUSPENDED_AT.test(path) || (!open && SUSPENDED.test(t)))) || (quiet && !reached && small && [...parts, only, ...blocks].some((x) => SUSPENDED.test(x)))) return stopped('suspended', { host, final });
+    if (PARKED_AT.test(path) || (PARKED_PAGE.test(t) && !(reached && !hardly)) || (little && (PARKED_TITLE.test(t) || (PARKED_NAME.test(wordsOf) && (!reached || JUST_A_NAME.test(t))))) || (emptyish && !reached && ([...parts, only, ...sentences].some((x) => !asks(x) && PARKED.test(x)) || (SERVER_PAGE.test(only) && page.images === 0 && (page.words < 6 || SERVER_WORDS.test(page.text)))))) return stopped('parked', { host, final });
+    if ((little && (SUSPENDED_AT.test(path) || (!open && SUSPENDED.test(t)))) || (quiet && !reached && small && ([...parts, only, ...blocks].some((x) => SUSPENDED.test(x)) || sentences.some((x) => OF_THIS.test(x) && SUSPENDED.test(x))))) return stopped('suspended', { host, final });
     const named = /^(.{2,80}?)\s+(?:is |are |will be )?(?:coming|launching|opening) soon\W*$/i.exec(only)?.[1].trim().toLowerCase(); // "Example Bakery is coming soon"
     const itsName = !!named && [...parts, page.name || ''].some((x) => x.trim().toLowerCase() === named);
-    const soon = (quiet && !open && (says(t) || says(only) || itsName)) || (hardly && page.images <= 2 && parts.length < 3 && parts.some(says))
-      || (small && ((hardly && lines.some(saysLine)) || (quiet && lines.some(itself)))) || (hardly && !reached && page.images === 0 && !!named && /\sis\s/i.test(only))
+    const trades = reached || (emptyish && TRADES.test(page.text)); // "our new website is coming soon, order by WhatsApp": the business is open
+    const soon = (quiet && !open && (says(t) || itsName || (says(only) && (hardly || itself(only) || (THE_SITE.test(page.text) && !trades))))) || (hardly && page.images <= 2 && parts.length < 3 && parts.some(says))
+      || (small && ((hardly && lines.some((x) => saysLine(x) && !(trades && itself(x)))) || (quiet && !trades && lines.some(itself)))) || (hardly && !reached && page.images === 0 && !!named && /\sis\s/i.test(only))
       || (little && small && !reached && SOON_TITLE.test(t));
-    const nothing = hardly && !drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !reached && page.scripts === 0 && !page.moves;
+    const away = (x) => !asks(x) && AWAY.test(x);
+    const nothing = hardly && !drawn && !forwards && !framed && page.links < 3 && page.images === 0 && !reached && page.scripts === 0 && !page.moves && ((page.words === 0 && !page.drawings) || [t, only, ...sentences].some(away)); // an empty page, or one that says it is away
     if (soon || nothing) return stopped('holding', { host, final });
-    const quote = [t, only, ...parts].find((x) => says(x)) || lines.find(itself); // not sure: the report goes on, and only repeats what the page says
+    const quote = [t, only, ...parts].find((x) => says(x)) || lines.find(itself) || (emptyish && sentences.find(away)); // not sure: the report goes on, and only repeats what the page says
     if (quote) hint('says_soon', { value: plain(quote, 100) });
   }
 
@@ -872,7 +898,7 @@ export function judge(f) {
   if (tag || hides(f.headers['x-robots-tag'])) put('noindex', { where: tag ? 'in its code (the robots tag)' : 'that your server sends along with it (X-Robots-Tag)' });
   else if (headCut) skipped.add('google_tag');
   const robots = f.robots.robots;
-  if (!robots) { skipped.add('google_robots'); skipped.add('ai'); }
+  if (!robots) { if (f.robots.status >= 500 && !folder) put('robots_down', { n: f.robots.status, address: new URL('/robots.txt', final).href }); else skipped.add('google_robots'); skipped.add('ai'); }
   else {
     const { pathname, search } = new URL(final), path = pathname + search;
     const google = robotsSay(robots, 'Googlebot', path);
@@ -882,6 +908,9 @@ export function judge(f) {
     else if (shut.length && !google.allowed) {
       if (!google.own && !shut.some((n) => robotsSay(robots, n, path).own)) hint('ai_with_google', {}, 'ai'); else hint('ai_too', { value: shut.join(', ') }, 'ai');
     } else if (shut.length) put('ai_blocked', { value: shut.join(', ') });
+    // The styles and pictures of the page: Google wants to see the page as visitors do
+    const kept = google.allowed && !folder && page.files.map((file) => { try { const u = new URL(file, final); return u.origin === new URL(final).origin ? robotsSay(robots, 'Googlebot', u.pathname + u.search) : null; } catch { return null; } }).find((x) => x && !x.allowed);
+    if (kept) hint('files_shut', { rule: plain(kept.rule, 80) });
     if (folder) fine.google_robots = robots.groups.length ? passes.google_robots_host : passes.google_robots_bare; else if (!robots.groups.length) fine.google_robots = passes.google_robots_none;
     const mine = new Set([...aiReaders.names.map((n) => n.toLowerCase()), 'googlebot', '*', '']);
     const others = [...robots.by.keys()].filter((n) => !mine.has(n) && !robotsSay(robots, n, path).allowed);
@@ -908,7 +937,7 @@ export function judge(f) {
     const there = target.hostname.replace(/\.$/, ''), here = pathOf(final), its = pathOf(target.href);
     if (bare(there) !== bare(home) && bare(there) !== bare(host)) {
       const value = plain(target.href, 120);
-      if (sisters(there, home)) hint('canonical_sister', { value }, 'main_version');
+      if (sisters(there, home) && !(WORKSHOP.test(there) && !WORKSHOP.test(home))) hint('canonical_sister', { value }, 'main_version');
       else put('canonical_other', { value }, softer);
     } else if (target.port) put('canonical_broken', { value: plain(canonical, 120), means: heads.oddPort }, softer);
     else if (folder && typed !== '/' && ![folder, typed.toLowerCase()].includes(websiteFolder(there, target.pathname).toLowerCase())) { // another owner's folder on the same address
@@ -939,10 +968,10 @@ export function judge(f) {
   const value = plain(title, 120);
   if (!title) { if (headCut) skipped.add('title'); else put('title_missing', {}, soft); }
   else {
-    const { kind, known } = readTitle(title, home + folder, page.name);
+    const { kind, known, left } = readTitle(title, home + folder, page.name);
     const again = title.length >= 40 && title.toLowerCase().indexOf(title.toLowerCase().slice(0, 12), 12) > 0;
     if (kind === 'filler') put('title_filler', { value }, soft);
-    else if (kind === 'name') put('title_name_only', { value, same: known ? heads.sameWords : '' }, soft);
+    else if (kind === 'name') put('title_name_only', { value, same: left ? heads.leftWords : known ? heads.sameWords : '' }, soft);
     else if (long < 13) put('title_tiny', { value, ...count(title, long) }, soft);
     else if (long < 20) put('title_short', { value, ...count(title, long) }, soft);
     else if (long > 70 || (long > 65 && again)) put('title_long', { value, ...count(title, long), twice: again ? heads.twice : '' }, soft);
@@ -950,8 +979,10 @@ export function judge(f) {
     else if (long > 65) hint('title_over', { value, ...count(title, long) }, 'title');
     else fine.title = fill(passes.title, { value });
   }
-  if (!desc) { if (headCut) skipped.add('description'); else if (page.noFields) missing.unshift('description for Google'); else put('desc_missing', {}, soft); }
-  else if (descLong < 70) put('desc_short', { value: plain(desc, 120), ...count(desc, descLong) }, soft);
+  if (page.titles > 1) hint('title_two', { n: page.titles, value: plain(title, 60) });
+  if (LOREM.test(desc)) put('desc_missing', { own: ' of its own', value: 'still holds the example text of the template' }, soft);
+  else if (!desc) { if (headCut) skipped.add('description'); else if (page.noFields) missing.unshift('description for Google'); else put('desc_missing', { value: 'is empty or missing' }, soft); }
+  else if (descLong < 70) put('desc_short', { very: descLong < 50 ? 'very ' : '', value: plain(desc, 120), ...count(desc, descLong) }, soft);
   else if (descLong > 180) put('desc_long', { value: plain(desc, 90), half: descLong > [...desc].length ? heads.half : '', ...count(desc, descLong) }, soft);
   else if (descLong > 170) hint('desc_over', count(desc, descLong), 'description');
   if (page.descriptions > 1) hint('desc_two', { n: page.descriptions, value: plain(desc, 60) });
@@ -978,6 +1009,7 @@ export function judge(f) {
   else if (soft < 1 || cut) skipped.add('-heading'); // the only heading before the scripts run may be a loading text, and after 1 MB there may be more
   else if (FILLER.has(h1s) || H1_FILLER.has(h1s)) put('h1_filler', { value: plain(h1, 60) });
   else if (width(h1) > 120) hint('h1_long', { value: plain(h1, 60) }, 'heading');
+  else if (h1 && page.h1Unseen) skipped.add('-heading'); // hidden: no praise and no blame
   else if (h1) fine.heading = fill(passes.heading_is, { value: plain(h1, 80) });
 
   // 7. The rest
