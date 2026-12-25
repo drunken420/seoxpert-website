@@ -49,7 +49,7 @@ export const findings = {
     title: 'One of your two addresses has a certificate problem',
     saw: 'The certificate on https://{host}/ {reason}. Your website itself opens at {final}.',
     why: 'People who open the first address directly can get a security warning instead of your website.',
-    how: 'Ask your hosting company for a certificate that covers both addresses, with www. and without, and to forward one to the other.',
+    how: 'Ask your hosting company for a certificate that covers {advice}',
   },
   https_typed: {
     title: 'One of your addresses does not open securely',
@@ -207,6 +207,12 @@ export const findings = {
     why: 'The tag tells Google which address to show. This one asks for the address that browsers mark "Not secure".',
     how: 'Change http:// to https:// in the tag. It often follows by itself when you set your website address to https:// in the website settings.',
   },
+  canonical_broken: {
+    title: 'The main address in your page code is written wrong',
+    saw: 'The main-version tag (canonical) says "{value}", without https:// in front. Google then reads it as {means}.',
+    why: 'The tag tells Google which address to show. This one most likely points to a page that does not exist.',
+    how: 'Write the whole address in the tag: {main}. It is usually in the SEO settings of your home page.',
+  },
   canonical_missing: {
     title: 'Your home page does not name its main address', small: true,
     saw: 'There is no main-version tag (canonical) on the page.',
@@ -270,22 +276,24 @@ export const fixFirst = {
 /** Lines that are only a hint. They can never be a top problem. */
 export const looks = {
   other_address: '{host} forwards to {final}. This report is about the page that opened there.',
-  contact_none: 'We did not see a phone, WhatsApp or email link, or a contact form, in the page itself. If people can reach you from this page, check that it takes one tap.',
+  contact_none: 'We did not see a phone, WhatsApp or email link, or a contact form, in the page itself. If you want people to reach you from this page, add a link they can tap.',
   contact_text: 'We saw {value} on the page, but only as text. Make it a link, so people can tap it instead of typing it over.',
-  desc_two: 'Your home page has {n} descriptions for Google. We judged the better one. Keep that one and remove the other.',
+  desc_two: 'Your home page has {n} descriptions for Google. We judged the better one, which starts with "{value}". Keep that one and remove the rest.',
   h1_long: 'Your main heading (H1) is a whole paragraph: "{value}". One short line works better.',
-  title_over: 'Your page title has {n} characters: "{value}". That is just over 65, so Google may cut the last few.{wide} It is fine as long as the important words are in front.',
-  desc_over: 'Your description for Google has {n} characters. That is just over 170, so Google may cut the last few.{wide} It is fine as long as the important words are in front.',
-  builder_fields: 'This page has no {value}. As far as we know, your website builder has no place for that. Leave it, and work on the title.',
+  title_same: 'Your page title is the same as the name of your website: "{value}". If that does not say what you sell and where, add it.',
+  title_over: 'Your page title has {n} characters: "{value}".{wide} That is just over 65, so Google may cut the last few. It is fine as long as the important words are in front.',
+  desc_over: 'Your description for Google has {n} characters.{wide} That is just over 170, so Google may cut the last few. It is fine as long as the important words are in front.',
+  builder_fields: 'We found no {value}. As far as we know, your website builder has no place for {those}. Leave it, and work on the title.',
   alt_empty: '{count} have no description (alt text). That is fine for decoration. Give the photos of your work or products a few words.{vague}',
   alt_none: 'None of the {all} pictures has a description (alt text). Give the photos of your work or products a few words.',
   alt_vague: '{count} have a description that says nothing, such as "{value}". Your website may fill that in by itself. If you can change it, say what the picture shows.',
   alt_same: '{count} have the same description: "{value}". Say what each one shows.',
-  lang_other: 'The page says it is in {value}, but most of its words look {real}. Browsers can then offer the wrong translation, and screen readers use the wrong voice. If it is {real}, change the language setting to "{code}".',
+  lang_other: 'The page says it is in {value}, but most of its words look {real}. Browsers can then offer the wrong translation, and screen readers use the wrong voice. If it is {real}, change the language setting to "{code}". If your website has no place for it, leave it.',
   heavy_builder: 'The code of this page is over 1 MB. Your website builder writes most of it, so you cannot shorten it by hand. Fewer sections, galleries and add-ons on the home page help.',
   chain: 'Our reader could not follow the security certificate to its end. Often only its middle part is missing: most browsers fill that in, but some apps and older phones show a warning. It can also mean that browsers do not trust it. Your hosting company can check it.',
   canonical_sister: 'The main-version tag points to {value}, an address with a similar name. That is fine if it is the one you want Google to show.',
-  phone_other: 'We saw no phone-screen setting on this version of the page, but its code points to a separate version for phones. Open your website on a phone and check that it fits and has the lock (https://).',
+  canonical_inner: 'The main-version tag points to {value}, another page of your website. That is fine if Google should show that page instead of this one.',
+  phone_other: 'We saw no phone-screen setting on this version of the page, but its code suggests that there is a separate version for phones. Open your website on a phone and check that it fits and has the lock (https://).',
   phone_sent: 'We saw no phone-screen setting on this version of the page. Its code sends phones to {value}{lock}. Open your website on a phone and check that everything fits.',
   ai_with_google: 'The same line in robots.txt also shuts out AI search tools.',
   ai_too: 'Your robots.txt file also shuts out AI search tools: {value}.',
@@ -339,6 +347,8 @@ export const unchecked = {
   language: 'The language setting',
   pictures: 'Do the pictures have descriptions?',
   llms: 'Is there an AI ranking file (llms.txt)?',
+  contact: 'Can people reach you from this page with one tap?',
+  facts: 'Facts for search engines (structured data)',
 };
 
 const byHand = 'Message us and we will look at your website by hand.'; // Suhen, 2026-12-25 (card W-381): "Yes, offer it (recommended)"
@@ -353,7 +363,7 @@ export const stops = {
   social_forward: { title: 'Your address leads to a page that is not yours', text: '{host} forwards to {name} page. There is no website of your own there to check yet. See what a first website involves.' },
   file: { title: 'That is a file, not a web page', text: "That address is a file, not a web page. Please enter your website's home page, like example.com." },
   not_found: { title: 'We could not find that website', text: 'We could not find a website at {host}. Check the spelling and try again, with www. in front and without it.' },
-  no_answer: { title: 'We could not reach your website', text: 'Your website did not answer our reader, so we could not read the page. That does not have to mean visitors have the same trouble. Please try again in a few minutes. ' + byHand },
+  no_answer: { title: 'We could not reach your website', text: 'Your website did not answer our reader, so we could not read the page. That does not have to mean that visitors have the same trouble, and it may be over in a few minutes. ' + byHand },
   slow: { title: 'Your website took too long to answer', text: 'Your website took more than 8 seconds to answer, so we could not read it. That is a problem in itself: many visitors leave before then. Please try again in a few minutes.' },
   blocked: { title: 'Your website turned our reader away', text: "Your website's security blocked our check, so we could not see the page. Real visitors and Google are usually let through. We do not guess, so there is no top 3 to show. " + byHand },
   keeps_out: { title: 'This website asks readers to stay out', text: 'This website asks our checker to stay out, so we stopped.' },
@@ -362,7 +372,7 @@ export const stops = {
   holding: { title: 'There is almost nothing here yet', text: 'This is a "coming soon" page or an almost empty one, so there is little to check. If your website should be open by now, switch that page off.' },
   parked: { title: 'There is no website at this address yet', text: 'This page comes from the company that holds the web address, not from a website. If you have a website, have your web address (your domain) connected to it.' },
   cookie: { title: 'Your website kept sending our reader around', text: 'Your website seems to want a cookie before it shows the page. Our reader keeps none, so we could not see what your visitors see. They usually notice nothing. ' + byHand },
-  unreadable: { title: 'We could not read the answer', text: 'Your website answered, but our reader could not read the page it sent. Please try again in a few minutes. ' + byHand },
+  unreadable: { title: 'We could not read the answer', text: 'Your website answered, but our reader could not read the page it sent. That may be over in a few minutes. ' + byHand },
   stopped_here: { title: 'This computer blocked the visit', text: 'The protection on this computer blocked the website. Leave it alone: do not look for another way to it.' }, // the team command only
   broken: { title: 'The check is not working right now', text: 'Something on our side went wrong. ' + byHand },
 };
@@ -377,6 +387,9 @@ export const certReasons = {
 
 /** Languages in plain words. The check can tell the first four apart by their words. */
 export const tongues = { en: 'English', ms: 'Malay', id: 'Indonesian', zh: 'Chinese', ta: 'Tamil', ja: 'Japanese', ko: 'Korean', ar: 'Arabic' };
+
+/** The long codes of the same languages. Browsers know them too, so they are no mistake. */
+export const longCodes = { eng: 'en', msa: 'ms', may: 'ms', zsm: 'ms', zho: 'zh', chi: 'zh', cmn: 'zh', yue: 'zh', ind: 'id', tam: 'ta', jpn: 'ja', kor: 'ko', ara: 'ar' };
 
 /** What people write in the language setting by mistake: [what it really means, the code they mean]. `real` marks codes that do belong to another language:
     those only count when the words on the page are clearly in English, Malay or Chinese. (ISO 639: https://www.loc.gov/standards/iso639-2/php/code_list.php) */
@@ -404,6 +417,8 @@ export const heads = {
   anyLanguage: 'Examples are "en" for English, "ms" for Malay and "zh" for Chinese.',
   sameWords: ' Those are the same words as in your web address or your website name.',
   twice: ' It holds the same words twice.',
+  coverBoth: 'both addresses, with www. and without, and to forward one to the other.',
+  coverToo: '{host} as well, and to keep the forward to {final}.',
   tryOther: 'Try {value} too: one of the two may work.',
   noLock: ', an address without the lock (https://)',
   vague: ' Others only say something like "{value}".',
@@ -415,9 +430,9 @@ export const heads = {
   one: 'We found 1 thing to fix',
   none: 'Your home page passes the basics',
   threeText: 'We read your home page. Start with these three, in this order.',
-  fewText: 'Everything else we checked on this page passed.',
-  fewPartly: 'Everything else we could check on this page passed.',
-  fewLooks: 'There is also something under "Worth a look". The rest of what we checked passed.',
+  fewText: 'Nothing else we checked on this page needs fixing.',
+  fewPartly: 'Nothing else we could check on this page needs fixing.',
+  fewLooks: 'Nothing else we checked needs fixing, but there is something under "Worth a look".',
   polish: 'Your home page is in good shape',
   polishText: 'We only found small things to polish.',
   noneLooks: 'There is something under "Worth a look".',

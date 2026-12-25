@@ -25,6 +25,9 @@ const CHAIN = ['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'UNABLE_TO_GET_ISSUER_CERT_LOC
 const gunzip = () => zlib.createGunzip({ finishFlush: zlib.constants.Z_SYNC_FLUSH });
 const UNPACK = new Map([['gzip', gunzip], ['x-gzip', gunzip], ['br', () => zlib.createBrotliDecompress({ finishFlush: zlib.constants.BROTLI_OPERATION_FLUSH })]]);
 
+const ROOM = 2.5 * 1024 * 1024; // packed bytes for one answer: more than any real page of 1 MB takes, so a pack that never fills up is hung up on
+const HINTS = 5; // "wait, there is more to come" answers (1xx) in front of the real one
+
 /** Wait for `work`, or stop when the caller's time is up (a name lookup can't be stopped by itself). */
 const orStop = (work, signal) => new Promise((done, stop) => {
   const late = () => stop(signal.reason);
@@ -70,6 +73,8 @@ export function makeFetch({ lookup = dns.lookup, send = { 'http:': http.request,
           else if (!cert.infoAccess?.['CA Issuers - URI']?.length) req.destroy(fail('CERT_UNTRUSTED'));
         });
       });
+      let hints = 0;
+      req.on('information', () => { if (++hints > HINTS) req.destroy(fail('TOO_MUCH')); });
       req.on('error', stop);
       req.on('response', (res) => { res.on('error', () => {}); done(res); });
       req.end();
@@ -103,6 +108,8 @@ export function makeFetch({ lookup = dns.lookup, send = { 'http:': http.request,
         res.on('error', (e) => body.destroy(e));
         for (const over of ['end', 'close']) body.on(over, () => res.destroy()); // bytes behind the packed page are not waited for
         body.on('error', () => res.destroy());
+        let packed = 0;
+        res.on('data', (d) => { packed += d.length; if (packed > ROOM) res.destroy(fail('TOO_MUCH')); });
         res.pipe(body);
         out.delete('content-encoding'); out.delete('content-length');
       }

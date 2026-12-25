@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cleanTyped } from '../src/lib/site-address.js';
 import { runCheck } from '../src/lib/site-check.js';
@@ -20,7 +21,7 @@ import { heads } from '../src/data/site-check-words.js';
 import { makeFetch } from './site-check-fetch.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PAUSE = 1000;
+export const PAUSE = 1000; // between two requests to a website that did not ask us to come
 
 /* ---------- What a visit returned: saving it, and running again from it ---------- */
 
@@ -35,11 +36,12 @@ export function outside(target) {
   if (!from || (!from.startsWith('..') && !path.isAbsolute(from))) throw new Error('Keep results out of the website folder: it is public. Choose another folder.');
   return real;
 }
-/** The folder of one website. The name comes out of the address filter, so it holds only letters, digits, dots and hyphens. */
-const folderOf = (base, host) => path.join(base, 'site-' + host);
+/** The folder of one website. The host comes out of the address filter, so it holds only letters, digits, dots and hyphens. A website in a folder of a shared
+    address (path) gets a name of its own: its letters and digits, and a short sum of the whole path, so two of them never share a folder. */
+const folderOf = (base, { host, path: at = '/' }) => path.join(base, 'site-' + host + (at === '/' ? '' : `${at.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}-${createHash('sha256').update(at).digest('hex').slice(0, 8)}`));
 
-export function saveVisit(base, host, visit, answers) {
-  const dir = folderOf(base, host);
+export function saveVisit(base, site, visit, answers) {
+  const dir = folderOf(base, site);
   fs.mkdirSync(dir, { recursive: true });
   const requests = answers.map(({ bytes, ...a }, i) => {
     if (!bytes?.length) return a;
@@ -47,10 +49,10 @@ export function saveVisit(base, host, visit, answers) {
     fs.writeFileSync(path.join(dir, body), bytes);
     return { ...a, body };
   });
-  fs.writeFileSync(path.join(dir, 'visit.json'), JSON.stringify({ ...visit, host, requests }, null, 1));
+  fs.writeFileSync(path.join(dir, 'visit.json'), JSON.stringify({ ...visit, host: site.host, requests }, null, 1));
 }
-export function readVisit(base, host) {
-  const file = path.join(folderOf(base, host), 'visit.json');
+export function readVisit(base, site) {
+  const file = path.join(folderOf(base, site), 'visit.json');
   if (!fs.existsSync(file)) return null;
   const visit = JSON.parse(fs.readFileSync(file, 'utf8'));
   const answers = new Map(visit.requests.map((r) => [r.url, r]));
@@ -60,7 +62,7 @@ export function readVisit(base, host) {
       const r = answers.get(url);
       if (!r) throw Object.assign(new Error('not saved'), { code: 'NOT_SAVED' });
       if (r.why) throw Object.assign(new Error(r.why), { code: { slow: 'SLOW', private: 'ADDRESS_REFUSED', unreadable: 'ODD_CODING' }[r.why] || r.code });
-      const bytes = r.body ? fs.readFileSync(path.join(folderOf(base, host), path.basename(r.body))) : Buffer.alloc(0);
+      const bytes = r.body ? fs.readFileSync(path.join(folderOf(base, site), path.basename(r.body))) : Buffer.alloc(0);
       const res = new Response([204, 205, 304].includes(r.status) ? null : r.cut ? Buffer.concat([bytes, Buffer.from(' ')]) : bytes, { status: r.status, headers: r.headers });
       if (r.chain === false) res.chain = 'incomplete';
       return res;
@@ -87,7 +89,7 @@ export function headline(r) {
   if (r.kind === 'stopped') return [r.title, r.text];
   if (r.kind === 'fix_first') return [heads.first, heads.firstText];
   const n = r.top.length;
-  if (n === 3) return r.top.every((t) => t.small) ? [heads.polish, heads.polishText] : [heads.three, heads.threeText];
+  if (n === 3) return r.top.every((t) => t.small) ? [heads.polish, heads.polishText + (r.looks.length ? ' ' + heads.noneLooks : '')] : [heads.three, heads.threeText];
   if (!n && r.unchecked.some((x) => ['secure', 'google_tag', 'google_robots'].includes(x.id))) return [heads.partly, heads.partlyText];
   if (!n) return [heads.none, (r.looks.length ? heads.noneLooks + ' ' : '') + heads.noneText];
   const rest = r.looks.length ? heads.fewLooks : r.unchecked.length ? heads.fewPartly : heads.fewText;
@@ -199,7 +201,8 @@ const HELP = `The website check, for the team. It reads one home page and prints
 
 Results go to a folder outside this one: the website folder is public.`;
 
-export async function main(args) {
+/** `fetch` and `sleep` are handed in by the tests. */
+export async function main(args, { fetch = makeFetch(), sleep = (ms) => new Promise((done) => setTimeout(done, ms)) } = {}) {
   const options = {};
   let typed;
   for (let i = 0; i < args.length; i++) {
@@ -213,17 +216,17 @@ export async function main(args) {
   for (const key of ['html', 'picture', 'save', 'json']) if (options[key]) options[key] = outside(options[key]);
 
   let report, when;
-  const host = options.built ? 'example.com' : cleanTyped(typed).host;
-  const saved = host && !options.built && (options.from || options.save) ? readVisit(path.resolve(options.from || options.save), host) : null;
+  const site = options.built ? null : cleanTyped(typed);
+  const saved = site?.ok && (options.from || options.save) ? readVisit(path.resolve(options.from || options.save), site) : null;
   if (options.built) report = await runCheck('example.com', { fetch: builtSite(options.built) });
   else if (saved) { when = saved.when; report = await runCheck(saved.typed, { fetch: saved.fetch, gentle: saved.gentle }); }
-  else if (options.from && host) throw new Error('There is no saved visit of that website in this folder.');
+  else if (options.from && site.ok) throw new Error('There is no saved visit of that website in this folder.');
   else {
     const answers = [], gentle = !options.asked;
     when = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kuala_Lumpur' }).slice(0, 16);
-    report = await runCheck(typed, { fetch: makeFetch(), gentle, note: (a) => answers.push(a), wait: () => new Promise((done) => setTimeout(done, PAUSE)) });
+    report = await runCheck(typed, { fetch, gentle, note: (a) => answers.push(a), wait: () => sleep(PAUSE) });
     if (!answers.length) when = undefined; // refused before any visit
-    else if (options.save) saveVisit(options.save, host, { typed, gentle, when, rules: report.rules }, answers);
+    else if (options.save) saveVisit(options.save, site, { typed, gentle, when, rules: report.rules }, answers);
   }
 
   const files = [];

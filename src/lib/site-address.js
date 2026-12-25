@@ -1,7 +1,7 @@
 // Which addresses the website check may read (2026-12-25, step 1 of the check, private: no page or Function uses it yet).
 // Plain rules on text: nothing from Node or Cloudflare, so the team command and a later Function use the same file.
 //
-//   cleanTyped(text)            what a person typed      -> { ok, host, url } or { ok: false, why, name }
+//   cleanTyped(text)            what a person typed      -> { ok, host, path, url } or { ok: false, why, name }
 //   checkAddress(url, base)     EVERY request and EVERY redirect hop, just before it is sent -> { ok, url, host } or { ok: false, why, name }
 //   blockedIp(ip)               the address a name really leads to (the team command asks this before it connects)
 //
@@ -41,6 +41,9 @@ const SOCIAL = {
   'Google Maps': ['maps.app.goo.gl', 'maps.google.com', 'maps.google.com.my', 'g.page', 'goo.gl/maps', 'google.com/maps', 'google.com.my/maps'],
 };
 
+/** Website builders that keep many owners on one address, each in a folder of their own. There the folder is the website: [address, how many folders deep]. */
+const IN_A_FOLDER = [['sites.google.com', 2], ['wixsite.com', 1], ['github.io', 1], ['my.canva.site', 1]];
+
 const FILE = /\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|bmp|tiff?|docx?|xlsx?|pptx?|csv|txt|rtf|odt|zip|rar|7z|gz|exe|msi|apk|dmg|mp3|mp4|mov|avi|wav|webm)$/i;
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const no = (why, name) => (name ? { ok: false, why, name } : { ok: false, why });
@@ -79,9 +82,17 @@ export function checkAddress(address, base) {
   return { ok: true, host, url: `${u.protocol}//${host}${u.pathname}${u.search}` };
 }
 
+/** "/view/example" when this address is a website in a folder of a shared address, else "". */
+export function websiteFolder(host, path) {
+  const deep = IN_A_FOLDER.find(([name]) => under(host, name))?.[1] || 0;
+  const dirs = path.split('/').filter(Boolean).slice(0, deep);
+  return deep && dirs.length === deep && !/\.[a-z]{2,5}$/i.test(dirs.at(-1)) ? '/' + dirs.join('/') : '';
+}
+
 /** What a person typed, cut down to the home page's address. A "www." stays: many small websites only answer with it. */
 export function cleanTyped(text) {
-  const t = String(text ?? '').trim();
+  if (text !== undefined && text !== null && typeof text !== 'string') return no('not_address');
+  const t = (text ?? '').trim();
   if (!t) return no('empty');
   if (t.length > 200 || /[\s\u0000-\u001f\u007f\\<>"'`{}|^]/.test(t)) return no('not_address');
   const scheme = t.match(/^([a-z][a-z0-9+.-]*):\/\//i);
@@ -93,8 +104,10 @@ export function cleanTyped(text) {
   else address = 'https://' + t;
   const seen = checkAddress(address);
   if (!seen.ok) return seen;
-  if (FILE.test(new URL(seen.url).pathname)) return no('file');
-  return { ok: true, host: seen.host, url: `https://${seen.host}/` };
+  const typed = new URL(seen.url).pathname;
+  if (FILE.test(typed)) return no('file');
+  const path = websiteFolder(seen.host, typed) || '/';
+  return { ok: true, host: seen.host, path, url: `https://${seen.host}${path}` };
 }
 
 /** "1.2.3.4" as four numbers, or null. Strict: the odd spellings are never passed on. */
