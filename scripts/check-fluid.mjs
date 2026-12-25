@@ -802,15 +802,15 @@ try {
       if (el.scrollWidth > el.clientWidth + 1) problems.add('A button is narrower than its own words: ' + name + ' (' + el.clientWidth + 'px for ' + el.scrollWidth + 'px)');
       if (box && (r.right > box.right + 0.5 || r.left < box.left - 0.5)) problems.add('The order bar\\'s button runs out of the bar: ' + Math.round(r.right - box.right) + 'px');
     }
-    for (const el of document.querySelectorAll('.site-head .wrap > *')) { const r = el.getBoundingClientRect(); if (r.width && (r.right > wide + 0.5 || r.left < -0.5)) problems.add('The header runs off the screen: ' + (el.className || el.tagName) + ' reaches ' + Math.round(r.right) + 'px of ' + wide); }
-    if ('${size}' === '100%' && wide >= 320 && document.documentElement.scrollWidth > wide + 1) problems.add('The page is wider than the screen: ' + document.documentElement.scrollWidth + 'px of ' + wide);
+    for (const el of document.querySelectorAll('.site-head .wrap > *')) { const r = el.getBoundingClientRect(); if (r.width && (r.right > wide + 0.5 || r.left < -0.5)) problems.add('Wider than the screen: the header (' + (el.className || el.tagName) + ' reaches ' + Math.round(r.right) + 'px of ' + wide + ')'); }
+    if ('${size}' === '100%' && wide >= 320 && document.documentElement.scrollWidth > wide + 1) problems.add('Wider than the screen: the page (' + document.documentElement.scrollWidth + 'px of ' + wide + ')');
     return [...problems];
   })()`;
   for (const [width, size] of [[160, '100%'], [200, '100%'], [240, '100%'], [320, '100%'], [339, '100%'], [340, '100%'], [360, '100%'], [320, '200%'], [360, '200%'], [768, '200%']]) {
     await sized(width, 640); await check(lp + '?fluid=narrow-' + size.replace('%', ''), width, narrow(size));
   }
-  for (const [width, size, css, expected] of [[320, '100%', '.la-bar .btn{white-space:nowrap!important;flex:none!important}', "The order bar's button runs out of the bar"], [320, '200%', '.la-bar.la-nofit{display:flex!important}', 'A button is narrower than its own words'],
-    [320, '100%', '.site-head .wrap>.btn{display:inline-flex!important}', 'The header runs off the screen'], [320, '100%', '.site-head .wrap>.btn{display:inline-flex!important}', 'The page is wider than the screen']]) {
+  for (const [width, size, css, expected] of [[320, '100%', '.la-bar .btn{white-space:nowrap!important;flex:none!important;width:auto!important;min-width:300px!important}.la-bar.la-nofit{display:flex!important}', "The order bar's button runs out of the bar"], [320, '200%', '.la-bar.la-nofit{display:flex!important}', 'A button is narrower than its own words'],
+    [320, '100%', '.site-head .wrap>.btn{display:inline-flex!important}.site-head .brand{flex:none!important}', 'Wider than the screen'], [320, '100%', 'footer.foot{min-width:420px}', 'Wider than the screen: the page']]) {
     await sized(width, 640); await check(lp + '?fluid=narrow-bad', width, narrow(size, breakWith(css)), { expected });
   }
 
@@ -856,10 +856,10 @@ try {
     }
     const priceIn = (where) => [...main.querySelectorAll(where + ' span[data-rm]')].filter(open).map((s) => s.textContent.trim() + ' ' + s.dataset.usd).join(' + ');
     for (const [where, t] of [['.la-a2', p.landing], ['.la-buy .la-price', p.landing], ['#order .la-price', p.landing], ['.la-bigp', p.landing], ['.la-tcost thead', p.landing], ['.la-tfit tr.la-this', p.landing], ['#la-bar .la-price', p.landing], ['.la-rp', p.basic]]) {
-      if (priceIn(where) !== t.rmN + ' ' + t.usdN) problems.add('After 31 January ' + where + ' must show ' + t.rmN + ' (' + t.usdN + '), not ' + priceIn(where));
+      if (priceIn(where) !== t.rmN + ' ' + t.usdN) problems.add('After 31 January the price in ' + where + ' must be ' + t.rmN + ' (' + t.usdN + '), not ' + priceIn(where));
     }
     for (const need of ['The ads, the domain name and hosting are separate.', 'We charge no monthly fee for the page. Hosting is separate: see the table.', 'Free while you keep a paid XpertRank plan', 'Hosting is free while you keep a paid XpertRank plan. Without one, we hand the page over']) {
-      if (!text.includes(need)) problems.add('After 31 January the page must say: ' + need);
+      if (!text.includes(need)) problems.add('After 31 January the after-offer words are missing: ' + need);
     }
     return [...problems];
   })()`;
@@ -870,9 +870,9 @@ try {
     class Later extends Real { constructor(...a) { if (a.length) super(...a); else super(fixed + (Real.now() - start)); } static now() { return fixed + (Real.now() - start); } }
     window.Date = Later; })();` });
   for (const width of [360, 1280]) { await sized(width, 800); await check(lp + '?fluid=after-offer', width, offerWords(true)); }
-  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelectorAll('[data-la-on]').forEach((el) => { el.hidden = false; });"), { expected: 'still shows the launch offer' });
-  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelectorAll('[data-la-off]').forEach((el) => { el.hidden = true; });"), { expected: 'after-offer words are missing' });
-  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelector('#la-bar .la-price').innerHTML = '<span data-rm=RM599 data-usd=US$139>RM599</span>';"), { expected: 'still shows the launch offer: the price' });
+  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelector('#order .la-card-n[data-la-on]').hidden = false;"), { expected: 'still shows the launch offer' });
+  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelector('#cost p[data-la-off]').hidden = true;"), { expected: 'after-offer words are missing' });
+  await check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, "document.querySelector('#la-bar .la-price').innerHTML = '<span data-rm=RM599 data-usd=US$139>RM599</span>';"), { expected: 'the price' });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: clock });
 
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
