@@ -1854,10 +1854,10 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       // (updated 2 Dec 2026) and the Search Console help page on the Generative AI performance report. Never write it wider: other AI tools do not publish the same rules.
       { id: 'geo-or-seo', h: 'GEO or SEO: is there a difference?', html: `<p>For Google, GEO is part of SEO. Its guide says: "From Google Search's perspective, optimizing for generative AI search is optimizing for the search experience, and thus still SEO" (<a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">Google's guide to AI search</a>). That covers Google only. ChatGPT and Perplexity are run by other companies and choose their sources in their own way.</p>
 <p>The two words are still useful, because they look at different results:</p>
-<div class="btable" tabindex="0" role="region" aria-label="SEO and GEO compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">SEO</th><th scope="col">GEO</th></tr></thead><tbody>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="SEO and GEO compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">SEO</th><th scope="col">GEO</th></tr></thead><tbody>
 <tr><th scope="row">Goal</th><td>Be found in the search results</td><td>Be named or linked in a written AI answer</td></tr>
-<tr><th scope="row">Where</th><td>Google and other search engines</td><td>AI Overviews and AI Mode on Google, plus tools such as ChatGPT and Perplexity</td></tr>
-<tr><th scope="row">What Google needs</th><td>A page it can find, read and index</td><td>The same page, allowed to show with a snippet (a short preview text), on a website you have not switched off for AI features in Search Console</td></tr>
+<tr><th scope="row">Where</th><td>Google and other search engines</td><td>AI Overviews and AI Mode on Google, and tools such as ChatGPT</td></tr>
+<tr><th scope="row">What Google needs</th><td>A page it can find, read and index</td><td>A page Google has indexed and can show with a snippet (a short preview text), on a website you have not switched off for AI features in Search Console</td></tr>
 <tr><th scope="row">How to check</th><td>Search Console: clicks, impressions (times your link was shown) and position</td><td>Search Console for Google. For other tools, ask them your customers' questions</td></tr>
 </tbody></table></div>
 <h3>What does Google say you can skip?</h3>
