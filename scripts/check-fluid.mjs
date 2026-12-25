@@ -634,6 +634,29 @@ try {
   for (const width of widths) { await viewport(width); await openAll(width); }
   await openAll(1920, "document.querySelector('.la-read summary h3').replaceWith('No heading');", { expected: 'Every fold must have a real heading' });
 
+  // Text enlarged to 200% (the root font size doubled), folds open: no words, price or fold button may run out of the window or out of their own box, and
+  // a price stays on one line. Only inside <main>: the menu bar on top is the same on every page. The bad examples take the wrap and the measured boxes away.
+  const bigText = (breakIt = '') => `(async () => {
+    await document.fonts.ready; document.documentElement.style.fontSize = '200%'; ${breakIt}
+    document.querySelectorAll('.la-read details').forEach((d) => { d.open = true; }); document.querySelector('#la-bar').classList.add('on');
+    await new Promise((done) => setTimeout(done, 150));
+    const problems = new Set(), wide = document.documentElement.clientWidth;
+    for (const el of document.querySelectorAll('main *')) {
+      const button = el.matches('summary i'), words = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!el.offsetHeight || !button && (!words || el.closest('[aria-hidden=true],.la-stage,thead'))) continue;
+      const range = document.createRange(); range.selectNodeContents(el);
+      const rects = button ? [el.getBoundingClientRect()] : [...range.getClientRects()], box = el.closest('.la-fold,.la-card,.la-sec,.la-endp,.la-bar,.rcard');
+      const edge = box ? Math.min(wide, box.getBoundingClientRect().right) : wide;
+      if (rects.some((r) => r.right > edge + 1 || r.left < -1)) problems.add('Enlarged text runs out of its box: ' + (el.textContent.trim().slice(0, 40) || 'fold button'));
+      if (el.closest('.la-price,.la-bigp') && new Set(rects.map((r) => Math.round(r.top))).size > 1) problems.add('Enlarged price breaks over two lines');
+    }
+    return [...problems];
+  })()`;
+  for (const width of [320, 360, 768, 1000, 1280]) { await sized(width, 800); await check(lp + '?fluid=text-200', width, bigText()); }
+  for (const [width, css, expected] of [[320, '.la-card-p{flex-wrap:nowrap!important}.la-card .la-price{font-size:46px!important;white-space:nowrap}', 'Enlarged text runs out'], [768, '.la-sec{container-type:normal!important}', 'Enlarged text runs out'], [320, '.la-bigp{font-size:3.5rem!important}', 'Enlarged price breaks']]) {
+    await sized(width, 800); await check(lp + '?fluid=text-200-bad', width, bigText(breakWith(css)), { expected });
+  }
+
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
     '/seo-packages-malaysia/', '/seo-services-malaysia/'];
   const desktopGeometry = `(async () => {

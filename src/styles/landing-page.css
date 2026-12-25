@@ -377,3 +377,80 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 @media (max-width:1100px){.rgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:560px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.rcard{transition:none}}
+
+/* ---------- Enlarged text (200%) ----------
+   Our sizes follow the root font size, but breakpoints are real px. So with doubled text a tablet would keep its columns and squeeze them.
+   Here each part is measured in its own text size (rem): once it holds no more letters than a phone does, it takes the phone layout.
+   At normal text size no line below changes anything (compared picture by picture, 2026-12-25). check-fluid.mjs measures the page with doubled text. */
+.la-buy-p{flex-wrap:wrap}
+:is(.la-hero,.la-shop,.la-end,.la-bar){overflow-wrap:break-word}
+.la-hero{container:la-hero / inline-size}
+.la-shop{container:la-shop / inline-size}
+.la-sec{container:la-sec / inline-size}
+.la-end{container:la-end / inline-size}
+.la-bar{container:la-bar / inline-size}
+section:has(.rgrid){container:la-more / inline-size}
+@media (min-width:700px){
+  @container la-hero (max-width:40rem){
+    .la-hgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "body" "stage"}
+    .la-stage{justify-self:center}
+  }
+  @container la-shop (max-width:40rem){.la-sec{padding:24px 18px}}
+}
+@media (min-width:600px){
+  @container la-shop (max-width:34rem){
+    .la-card{display:block;padding:22px}
+    .la-ticks{margin:16px 0 0;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}
+    .la-card-b{grid-template-columns:minmax(0,1fr)}
+  }
+}
+@media (min-width:1000px){
+  @container la-shop (max-width:58rem){
+    .la-shopgrid{grid-template-columns:minmax(0,1fr)}
+    .la-read,.la-rail{grid-column:1;grid-row:auto}
+    .la-rail{padding:0}
+    .la-lane{display:none}
+    .la-card{position:relative;top:auto}
+  }
+}
+@container la-sec (max-width:30rem){
+  .la-box,.la-check,.la-steps{grid-template-columns:minmax(0,1fr)}
+  .la-steps{grid-template-rows:none;grid-auto-flow:row}
+  .la-steps li:nth-child(4),.la-check li:nth-child(2){border-top:1px solid var(--line)}
+  .la-tbl,.la-tbl tbody,.la-tbl td{display:block}
+  .la-tbl{position:relative}
+  .la-tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .la-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start;margin-top:10px;padding:14px 14px 15px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .la-tbl td,.la-tbl td:first-child,.la-tbl td:last-child{width:auto;padding:0;border:0}
+  .la-tcost td:nth-child(3),.la-tfit td:first-child{grid-column:1 / -1}
+  .la-tfit .la-this{background:linear-gradient(180deg,#faf4ff,#f4e9fe);box-shadow:inset 0 0 0 1.5px var(--acc)}
+  .la-tfit .la-this td,.la-tfit .la-this td:first-child,.la-tfit .la-this td:last-child{background:none;box-shadow:none;border-radius:0;padding:0}
+  .la-task tbody tr{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:860px){@container la-end (max-width:50rem){.la-endp{grid-template-columns:minmax(0,1fr);padding:36px 22px}}}
+@media (min-width:1101px){@container la-more (max-width:60rem){.rgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}}
+@media (min-width:561px){@container la-more (max-width:31rem){.rgrid{grid-template-columns:minmax(0,1fr)}}}
+@container la-shop (max-width:17rem){.la-card-k,.la-card-p{flex-wrap:wrap}}
+@container la-more (max-width:12rem){section:has(.rgrid) h2{font-size:15.5cqi}}
+/* a phone with doubled text: fewer letters on a line than any normal phone has */
+@container la-hero (max-width:14rem){.la-buy .la-price{font-size:26cqi}.la-scene{zoom:.5}.la-acts .btn{padding-inline:12px}}
+@container la-shop (max-width:14rem){.la-card .la-price{font-size:22cqi}.la-sec{padding:20px 10px}.la-card{padding:18px 12px}.la-card .btn{padding-inline:8px}}
+@container la-sec (max-width:14rem){
+  .la-bigp{font-size:24cqi}
+  .la-read summary{gap:8px}
+  .la-read summary h3{min-width:0}
+  .la-read summary i{width:20px;height:20px}
+  .la-box li{display:block;padding:14px 10px}
+  .la-ic{margin-bottom:8px}
+  .la-tbl tbody tr{grid-template-columns:minmax(0,1fr);padding:12px 10px}
+  .la-tcost td:nth-child(2){justify-self:start;white-space:normal}
+  .la-tfit td:nth-child(3),.la-mark{white-space:normal}
+  .la-steps b{display:block;padding:50px 0 0}
+  .la-fold{padding-inline:10px}
+  .la-ex-note{padding:12px 10px}
+  .la-rank{padding:14px 10px}
+}
+@container la-end (max-width:14rem){.la-endp{padding:24px 12px}.la-end-a .btn{padding-inline:12px}}
+@container la-bar (max-width:12rem){.la-bar p{display:none}.la-bar .btn{width:100%;padding:6px 4px;white-space:normal}}
+@media (min-width:480px){@container la-bar (max-width:20rem){.la-bar .la-once{display:none}}}
+@media (min-width:480px){@container la-bar (max-width:16rem){.la-bar p{display:none}}}
