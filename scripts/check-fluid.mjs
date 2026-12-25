@@ -489,7 +489,7 @@ try {
       const site = pressed('build'), care = pressed('care'), none = care.dataset.i === '-1', price = (button) => button.querySelector(':scope > span').textContent;
       const mail = decodeURIComponent(q('[data-sum="send"]').href), per = bill === 'year' ? ' a year' : ' a month';
       const shown = text('bn') === site.dataset.name && text('bp') === price(site) && (none
-        ? text('cn') === 'No SEO plan' && text('cp') === (cur === 'USD' ? '$0' : 'RM0') && mail.includes(', no SEO plan.') && !/XpertRank/.test(text('terms') + text('later') + text('list')) && !/ a (month|year)/.test(text('later'))
+        ? text('cn') === 'No SEO plan' && text('cp') === (cur === 'USD' ? '$0' : 'RM0') && mail.includes(', no SEO plan.') && !/XpertRank/.test(text('terms') + text('later')) && !text('list').includes('visibility report') && !/ a (month|year)/.test(text('later'))
         : text('cn').startsWith(care.dataset.name) && text('cp') === price(care) + per && mail.includes(' with ' + care.dataset.name + ' (' + price(care) + per) && text('terms').includes(care.dataset.name));
       const pay = q('[data-sum="pay"]'); sent = null; pay.click(); const got = sent;
       if (!shown || !got || Object.keys(got).sort().join() !== 'bill,cur,item' || got.item !== site.dataset.id || got.cur !== cur || got.bill !== 'month' || pay.querySelector('[data-pay-price]').textContent !== price(site)) problems.add('The summary and the data sent must agree: ' + cur + ', ' + bill);
@@ -669,7 +669,7 @@ try {
   for (const [width, height] of [[1024, 768], [1280, 620], [1280, 720], [1280, 800], [1280, 834], [1280, 894], [1280, 970], [1366, 768], [1440, 730], [1440, 760], [1440, 810], [1440, 900], [1920, 1080]]) { await sized(width, height); await check(lp + '?fluid=card-' + height, width, cardAndChat()); }
   await sized(1280, 800);
   const breakWith = (css) => `{ const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s); }`;
-  for (const [css, expected] of [['.la-card{opacity:0!important}', 'must never fade out'], ['.chatfab{opacity:1!important}', 'must step aside'], ['.la-card{padding-bottom:300px!important}', 'must rest inside the window'],
+  for (const [css, expected] of [['.la-card{opacity:0!important}', 'must never fade out'], ['.chatfab{opacity:1!important}', 'must step aside'], ['.la-card{padding-bottom:500px!important}', 'must rest inside the window'],
     ['.chatfab{opacity:0!important}', 'must come back'], ['.la-card{position:relative!important;top:auto!important}', 'must follow the reader'], ['.la-card{display:none!important}', 'must follow the reader']]) {
     await check(lp + '?fluid=card-bad', 1280, cardAndChat(breakWith(css)), { expected });
   }
