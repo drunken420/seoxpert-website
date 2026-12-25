@@ -160,7 +160,35 @@
     all('span[data-rm][data-usd]').forEach(function (el) { el.textContent = el.getAttribute('data-' + key() + (bill === 'year' && el.hasAttribute('data-rm-y') ? '-y' : '')); });
     all('[data-unit]').forEach(function (el) { el.textContent = bill === 'year' ? 'a year' : 'a month'; });
     draw();
+    linkPlans();
     if (save && window.sxCur) window.sxCur.set(c, true); // remembered, and the footer switch and other prices follow
+  }
+  // The XpertForesight plan buttons (FsPlans.astro). Their addresses come ready from src/data/tool-shop.ts, each with its own plan
+  // and monthly billing; here they only follow the switches on this page. The sign-up page remembers the currency it is given,
+  // so that goes along only when the visitor chose the one on screen, not when their country decided it.
+  var planLinks = all('.fscards a[href*="?plan="]'), chosenCur = savedCur();
+  function savedCur() { try { var c = localStorage.getItem('sx-cur'); return c === 'RM' || c === 'USD' ? c : ''; } catch (e) { return ''; } }
+  function linkPlans() {
+    planLinks.forEach(function (a) {
+      var u = new URL(a.href);
+      u.searchParams.set('bill', bill);
+      if (chosenCur === cur) u.searchParams.set('cur', cur); else u.searchParams.delete('cur');
+      a.href = u.href;
+    });
+  }
+  if (planLinks.length) {
+    // Runs after the switch itself, and also when the visitor presses the currency that is already on.
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-cur-switch] button,[data-pk-cur] button')) return;
+      chosenCur = cur; linkPlans();
+    });
+    // Going back can show this page as it was left: a currency chosen on another page since then counts here too.
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      chosenCur = savedCur() || chosenCur;
+      if (chosenCur && window.sxCur) window.sxCur.set(chosenCur);
+      linkPlans();
+    });
   }
   if (window.sxCur) window.sxCur.on(function (c) { if (c !== cur) setCur(c, false); }); // the footer switch
   all('[data-pk-curbar]').forEach(function (el) { el.hidden = false; });

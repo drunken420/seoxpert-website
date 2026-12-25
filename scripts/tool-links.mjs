@@ -5,7 +5,11 @@
 //   3. Both positions: the buy buttons, chat.json and the chat rules hold exactly the links of the switch, and the chat
 //      script (the real md() from public/js/ui.js, run here) shows an outside link only when it is, letter for letter,
 //      one of those links. A longer or changed address, another website, or no list stays plain text.
-//   4. Both positions: only canonical sign-up links in built pages, llms.txt and chat.json. XpertForesight allows #plans and #trial.
+//   4. Both positions: only canonical sign-up links in built pages, llms.txt and chat.json. XpertForesight allows #plans, #trial
+//      and the plan addresses of 5.
+//   5. Every XpertForesight plan button carries its own plan (2026-12-25): on every page with plan buttons, each plan in
+//      packages.ts has exactly one, its words name that plan, and it leads to that plan's address. check-fluid.mjs presses
+//      the monthly / yearly and RM / USD switches in Chrome and checks the same buttons again.
 // Run it alone after a build:  node scripts/tool-links.mjs            (this repo and its dist folder)
 //                              node scripts/tool-links.mjs <repo folder> <built folder>
 // `npm test` runs it too: scripts/check-site.mjs calls toolLinkProblems().
@@ -16,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BUYSERP } from '../src/data/tool-shop.ts';
 import { foresight } from '../src/data/packages.ts';
 import { parseSync } from 'rolldown/utils';
+import { decodeHTMLAttribute } from 'entities';
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SWITCH = 'src/data/tool-shop.ts';
@@ -31,6 +36,14 @@ const walk = (dir, out = []) => {
 };
 const slash = (p) => p.split(path.sep).join('/');
 const count = (text, re) => (text.match(re) || []).length;
+
+/** The XpertForesight plans that are sold, read from packages.ts so a new plan is covered by itself: [id, short name], like ["pro", "Pro"]. */
+export const plans = foresight.tiers.map((t) => [t.id.replace('fs-', ''), t.name.replace('XpertForesight ', '')]);
+/** Where the button of one plan must lead on our own sign-up page. Written out here on purpose, not read from the switch file,
+    so a mistake there is caught too. Every plan has its own address, so no two buttons can share one. */
+export const planAddress = (id, bill = 'month', cur = '') => `${foresight.join}?plan=${id}&bill=${bill}${cur ? `&cur=${cur}` : ''}#plans`;
+/** Any plan button in built HTML; the first group is the plan it says it is for in Analytics. */
+export const planButton = /\sdata-track="?foresight-plan-([\w-]+)/;
 
 /** Every problem found, as [where, what]. `root` holds src/, public/ and functions/; `dist` is its built website. */
 export async function toolLinkProblems({ root = repo, dist = path.join(root, 'dist') } = {}) {
@@ -94,16 +107,26 @@ export async function toolLinkProblems({ root = repo, dist = path.join(root, 'di
   try { chat = JSON.parse(fs.readFileSync(chatFile, 'utf8')); } catch { bad('chat.json', 'missing or unreadable in the built folder'); }
   if (chat && JSON.stringify(chat.links) !== JSON.stringify(links)) bad('chat.json', `its "links" list must be exactly ${JSON.stringify(links)}, found ${JSON.stringify(chat.links)}`);
 
-  // ---- 3b. The buy buttons (FsPlans.astro and the top of /seo-tools/) lead where the switch says
-  for (const page of ['seo-tools']) {
-    const f = path.join(dist, page, 'index.html');
-    if (!fs.existsSync(f)) { bad(`/${page}/`, 'the built page is missing'); continue; }
-    const tags = (read.get(f) ?? fs.readFileSync(f, 'utf8')).match(/<a\b[^>]*>/g) || [];
-    const hrefs = (re) => tags.filter((t) => re.test(t)).map((t) => (t.match(/\shref="?([^"\s>]+)/) || [])[1] ?? '(no address)');
-    const plan = hrefs(/data-track="?foresight-plan-/), trial = hrefs(/data-track="?foresight-trial\b/);
-    if (!plan.length || !trial.length) bad(`/${page}/`, `XpertForesight buy buttons not found (plan buttons: ${plan.length}, trial buttons: ${trial.length})`);
-    for (const h of plan) if (h !== shop.plan.href) bad(`/${page}/`, `a plan button leads to ${h}, the switch says ${shop.plan.href}`);
-    for (const h of trial) if (h !== shop.trial.href && h !== shop.hero.href) bad(`/${page}/`, `a trial button leads to ${h}, the switch says ${shop.trial.href}`);
+  // ---- 3b and 5. The buy buttons (FsPlans.astro and the top of /seo-tools/) lead where the switch says, on every page that has them
+  const planHome = path.join(dist, 'seo-tools', 'index.html');
+  if (!pages.includes(planHome)) bad('/seo-tools/', 'the built page is missing');
+  for (const f of pages) {
+    const page = '/' + rel(f, dist).replace(/index\.html$/, '');
+    const tags = [...read.get(f).matchAll(/(<a\b[^>]*>)([^<]*)/g)];
+    const href = (tag) => decodeHTMLAttribute((tag.match(/\shref="?([^"\s>]+)/) || [])[1] ?? '(no address)');
+    const plan = tags.filter(([, t]) => planButton.test(t)).map(([, t, words]) => [t.match(planButton)[1], href(t), words.trim()]);
+    const trial = tags.filter(([, t]) => /\sdata-track="?foresight-trial\b/.test(t)).map(([, t]) => href(t));
+    if (f === planHome && (!plan.length || !trial.length)) bad(page, `XpertForesight buy buttons not found (plan buttons: ${plan.length}, trial buttons: ${trial.length})`);
+    if (plan.length) for (const [id, name] of plans) {
+      const mine = plan.filter(([track]) => track === id), want = on ? BUYSERP : planAddress(id);
+      if (mine.length !== 1) bad(page, `the XpertForesight plan ${name} must have exactly one button, found ${mine.length}`);
+      for (const [, h, words] of mine) {
+        if (h !== want) bad(page, `the ${name} button leads to ${h}, it must lead to ${want}`);
+        if (words !== shop.plan.label(name)) bad(page, `the ${name} button says "${words}", it must say "${shop.plan.label(name)}"`);
+      }
+    }
+    for (const [id] of plan) if (!plans.some(([known]) => known === id)) bad(page, `a plan button names "${id}", which is not a plan in packages.ts`);
+    for (const h of trial) if (h !== shop.trial.href && h !== shop.hero.href) bad(page, `a trial button leads to ${h}, the switch says ${shop.trial.href}`);
   }
 
   // ---- 3c. The chat link rule: the real md() from public/js/ui.js, run with a list like the one in /chat.json
@@ -152,7 +175,7 @@ export async function toolLinkProblems({ root = repo, dist = path.join(root, 'di
 
   // ---- 4. Canonical sign-up addresses (pages, llms.txt, chat.json; scripts are not covered here)
   const short = insightJoin.replace(/^https:\/\//, '');
-  const fsLinks = [foresight.join, foresight.join + '#plans', foresight.join + '#trial'];
+  const fsLinks = [foresight.join, foresight.join + '#plans', foresight.join + '#trial', ...plans.map(([id]) => planAddress(id))];
   for (const f of [...pages, path.join(dist, 'llms.txt'), chatFile]) {
     const text = read.get(f);
     if (!text) continue;
@@ -163,9 +186,9 @@ export async function toolLinkProblems({ root = repo, dist = path.join(root, 'di
     // Legal pages print the bare host and path as the link label. Keep punctuation inside quoted URLs.
     const plain = f === chatFile ? text.replace(/\\"/g, '"') : text;
     for (const m of plain.matchAll(/(["']?)(?:https?:)?(?:\/\/)?foresight\.seoxpert\.my\/join[^\s"'<>]*/gi)) {
-      const found = m[1] ? m[0].slice(1) : m[0].replace(/[).,;:!]+$/, '');
+      const found = decodeHTMLAttribute(m[1] ? m[0].slice(1) : m[0].replace(/[).,;:!]+$/, ''));
       if (plain[m.index - 1] === '>' && found === foresight.join.slice('https://'.length)) continue;
-      if (!fsLinks.includes(found)) bad(rel(f, dist), `XpertForesight sign-up link ${found} must be ${foresight.join} with no fragment, #plans or #trial`);
+      if (!fsLinks.includes(found)) bad(rel(f, dist), `XpertForesight sign-up link ${found} must be ${foresight.join} with no fragment, #plans or #trial, or the address of one plan`);
     }
   }
   return problems;

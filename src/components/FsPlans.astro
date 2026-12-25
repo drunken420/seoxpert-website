@@ -11,6 +11,7 @@ import { shop } from '../data/tool-shop'; // where the buy buttons lead: one swi
 const tiers = foresight.tiers, trial = foresight.trial;
 const HOT = 'fs-plus'; // our recommendation for freelancers and small agencies, the same word the site uses for XpertRank Plus
 const short = (n: string) => n.replace('XpertForesight ', '');
+const planId = (t: { id: string }) => t.id.replace('fs-', ''); // basic, plus, pro, elite: the plan's name in its address and in Analytics
 const maxS = Math.max(...tiers.map((t) => t.fs.searches));
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 ---
@@ -41,7 +42,7 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
             reports and CSV downloads, so the ticks show the three saved limits that differ from plan to plan. The full fsLines sentences
             are in the comparison table below, so nothing is said twice on one card. */}
         <ul class="pktick"><li>{t.fs.keywords.toLocaleString('en-US')} saved keywords per website</li><li>{t.fs.questions.toLocaleString('en-US')} saved AI questions per website</li><li>{plural(t.fs.competitors, 'competitor')} per website</li></ul>
-        <a class="btn" href={shop.plan.href} data-track={`foresight-plan-${t.id.replace('fs-', '')}`}>{shop.plan.label(short(t.name))}</a>
+        <a class="btn" href={shop.plan.href(planId(t))} data-track={`foresight-plan-${planId(t)}`}>{shop.plan.label(short(t.name))}</a>
       </article>
     ))}
   </div>
