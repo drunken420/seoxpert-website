@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
 import Related from '../components/Related.astro';
 import { pageFaq } from '../lib/faq';
 import '../styles/landing-page.css';
-import { build, landing, care, px, fmt, offer, offerOn, rankLaunch, rankFirst, hostMonths, roundsOf, offersLd } from '../data/packages';
+import { build, landing, care, px, fmt, offer, offerOn, rankLaunch, rankFirst, rankNote, hostMonths, roundsOf, offersLd } from '../data/packages';
 import { site, whatsappLink, talkLabel, areaLd } from '../config';
 import { updated, niceDate } from '../data/updated';
 import pictures from '../data/pictures.json';
@@ -32,7 +32,7 @@ const rounds = roundsOf(landing);
 const g = {
   account: 'https://support.google.com/google-ads/answer/6366720?hl=en',
   count: 'https://support.google.com/google-ads/answer/6331304?hl=en',
-  form: 'https://support.google.com/google-ads/answer/12216424?hl=en',
+  form: 'https://support.google.com/google-ads/answer/16560108?hl=en',
   domain: 'https://support.google.com/google-ads/answer/14086?hl=en',
   budget: 'https://support.google.com/google-ads/answer/1704424?hl=en',
   tax: 'https://support.google.com/google-ads/answer/2375370?hl=en',
@@ -45,7 +45,7 @@ const alsoSeparate = on ? `the domain name and hosting after the first ${hostMon
 // "Not refunded" stands above the first order button and in the order card (check-fluid.mjs checks both).
 const payNote = 'You pay in full when you order. <span>It is not refunded.</span>';
 // The order step (/packages/) starts with XpertRank Basic chosen next to the landing page. Once it no longer does, make this line '' and it is gone everywhere.
-const nextNote = `The next page also suggests ${basic.name} (${px(basic)} a month), our monthly SEO plan. It is optional: choose "No SEO plan" if you only want the page.`;
+const nextNote = `The next page also suggests ${basic.name}, our monthly SEO plan, at ${px(basic)} a month${rankNote()}. It is optional: choose "No SEO plan" if you only want the page.`;
 const offerLd = offersLd(build).find((o) => o.name === landing.name);
 const extraLd = [{ '@type': 'Service', name: 'Landing page design', serviceType: 'Landing page design', provider: { '@id': `${site.url}/#org` }, url: `${site.url}${path}`, areaServed: areaLd,
   description: `Landing page design in Malaysia: ${includes}. The ad campaign, the ads, ${alsoSeparate} are separate.`,
@@ -142,7 +142,7 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
       </ul>
       <div class="la-know">
         {nextNote && <p set:html={nextNote} />}
-        <p>See <a href="/about/">who we are</a> and try our <a href="/demos/">live demos</a>. You pay on a secure payment page.</p>
+        <p>See <a href="/about/">who we are</a> and try our <a href="/demos/">live demos</a> of 3D and animation effects. You pay on a secure payment page.</p>
       </div>
     </div>
 
@@ -259,7 +259,8 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
 
       <section class="la-sec" id="enough">
         <h2>When is one page the wrong choice?</h2>
-        <p>One page works when every visitor wants the same thing. If they need to look around first, a full website usually fits better. Each price below is paid once.</p>
+        <p>One page works when every visitor wants the same thing. If they need to look around first, a full website usually fits better. If being found on Google is your main goal, look at a full website first too: one page about one offer usually has less for people to find.</p>
+        <p>Each price below is paid once.</p>
         <table class="la-tbl la-tfit">
           <thead><tr><th scope="col">What you need</th><th scope="col">Better choice</th><th scope="col">Price, paid once</th></tr></thead>
           <tbody>
@@ -293,7 +294,7 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
         </div>
         <details class="la-fold">
           <summary><h3>Can you promise a place on Google?</h3><i aria-hidden="true"></i></summary>
-          <p>No, and nobody can. Google says so itself: <a href={g.rank}>"No one can guarantee a #1 ranking on Google."</a> One page about one offer usually has less for people to find than a full website. If being found in search is your main goal, look at a full website first, and read about our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
+          <p>No, and nobody can. Google says so itself: <a href={g.rank}>"No one can guarantee a #1 ranking on Google."</a> What we do each month instead is on our page about <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
         </details>
       </section>
 

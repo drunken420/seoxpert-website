@@ -581,9 +581,9 @@ try {
     }
   }
 
-  // 2026-12-25 (landing page design, fresh review). Phones: "not refunded" and the order button show on the first screen, in that order, and the
-  // order card says it too. Computers: the order card never fades out, it rests clear of the chat button, and that button steps aside while the
-  // card rides past. Each rule also runs once on a page broken on purpose ("expected"): if the rule no longer sees the fault, the check fails.
+  // 2026-12-25 (landing page design, fresh review). "Not refunded" and the order button show on the first screen, in that order, and the order
+  // card says it too. Computers: the order card follows and never fades out, it rests clear of the chat button, and that button steps aside while
+  // the card rides past and then comes back. Each rule also runs once on a page broken on purpose ("expected"): if the rule no longer sees the fault, the check fails.
   const lp = '/landing-page-design/';
   const sized = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const termsFirst = (breakIt = '') => `(async () => {
@@ -593,7 +593,7 @@ try {
       const note = box([...document.querySelectorAll(where + ' .la-full')].find((el) => el.textContent.includes('It is not refunded.')));
       const button = box(document.querySelector(where + ' a[href^="/packages/?plan=build:landing"]'));
       if (!note || !button || note.bottom > button.top) problems.push('"It is not refunded." must show above the order button: ' + name);
-      if (where === '.la-hero' && innerWidth < 700 && (!button || button.bottom > innerHeight)) problems.push('The order button must show on the first phone screen');
+      if (where === '.la-hero' && (!button || button.bottom > innerHeight)) problems.push('The order button must show on the first screen');
     }
     return problems;
   })()`;
@@ -607,28 +607,32 @@ try {
       if (touch() && getComputedStyle(chat).opacity !== '0') problems.add('The chat button must step aside while the order card passes it');
     };
     for (let y = 0; y <= 900; y += 150) { scrollTo({ top: y, behavior: 'instant' }); await wait(60); look(); }
-    scrollTo({ top: document.querySelector('#how').offsetTop + card.closest('.la-shop').offsetTop, behavior: 'instant' }); await wait(60); look();
-    if (touch() || card.getBoundingClientRect().bottom > innerHeight) problems.add('The order card must rest inside the window and clear of the chat button');
+    scrollTo({ top: document.querySelector('#how').offsetTop + card.closest('.la-shop').offsetTop, behavior: 'instant' }); await wait(350); look(); /* the page looks again every 250 ms */
+    const rest = card.getBoundingClientRect();
+    if (touch() || rest.bottom > innerHeight) problems.add('The order card must rest inside the window and clear of the chat button');
+    if (!rest.height || rest.top < 0) problems.add('The order card must follow the reader');
+    if (chat.classList.contains('la-away') || getComputedStyle(chat).opacity !== '1') problems.add('The chat button must come back once the card rests');
     return [...problems];
   })()`;
-  for (const [width, height] of [[360, 740], [1280, 900]]) { await sized(width, height); await check(lp + '?fluid=terms', width, termsFirst()); }
+  for (const [width, height] of [[360, 740], [1280, 900], [1366, 650]]) { await sized(width, height); await check(lp + '?fluid=terms', width, termsFirst()); }
   await sized(360, 740);
   await check(lp + '?fluid=terms-bad-first', 360, termsFirst("document.querySelector('.la-hero .la-acts').after(document.querySelector('.la-hero .la-full')); document.querySelector('.la-hero .la-full').style.gridArea = 'a2';"), { expected: 'must show above the order button: first screen' });
   await check(lp + '?fluid=terms-bad-card', 360, termsFirst("document.querySelector('#order .la-full').remove();"), { expected: 'must show above the order button: order card' });
+  await check(lp + '?fluid=terms-bad-low', 360, termsFirst("document.querySelector('.la-hero h1').style.paddingBottom = '700px';"), { expected: 'must show on the first screen' });
   for (const [width, height] of [[1024, 768], [1280, 620], [1280, 720], [1280, 800], [1280, 960], [1366, 768], [1440, 730], [1440, 900], [1920, 1080]]) { await sized(width, height); await check(lp + '?fluid=card-' + height, width, cardAndChat()); }
   await sized(1280, 800);
   const breakWith = (css) => `{ const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s); }`;
-  for (const [css, expected] of [['.la-card{opacity:0!important}', 'must never fade out'], ['.chatfab{opacity:1!important}', 'must step aside'], ['.la-card{padding-bottom:300px!important}', 'must rest inside the window']]) {
+  for (const [css, expected] of [['.la-card{opacity:0!important}', 'must never fade out'], ['.chatfab{opacity:1!important}', 'must step aside'], ['.la-card{padding-bottom:300px!important}', 'must rest inside the window'],
+    ['.chatfab{opacity:0!important}', 'must come back'], ['.la-card{position:relative!important;top:auto!important}', 'must follow the reader'], ['.la-card{display:none!important}', 'must follow the reader']]) {
     await check(lp + '?fluid=card-bad', 1280, cardAndChat(breakWith(css)), { expected });
   }
   // The parts that fold away are checked open too (sideways scrolling, clipped text, columns).
-  for (const width of widths) {
-    await viewport(width);
-    await check(lp + '?fluid=open', width, async () => {
-      const shut = await evaluate("(() => { const all = [...document.querySelectorAll('.la-read details')]; const n = all.filter((d) => d.querySelector('summary h3')).length; all.forEach((d) => { d.open = true; }); return n === all.length && n > 4; })()");
+  const openAll = (width, breakIt = '', options) => check(lp + '?fluid=open' + (breakIt && '-bad'), width, async () => {
+      const shut = await evaluate("(() => { " + breakIt + " const all = [...document.querySelectorAll('.la-read details')]; const n = all.filter((d) => d.querySelector('summary h3')).length; all.forEach((d) => { d.open = true; }); return n === all.length && n > 4; })()");
       return [...(shut ? [] : ['Every fold must have a real heading in its summary']), ...await evaluate(layout)];
-    });
-  }
+    }, options);
+  for (const width of widths) { await viewport(width); await openAll(width); }
+  await openAll(1920, "document.querySelector('.la-read summary h3').replaceWith('No heading');", { expected: 'Every fold must have a real heading' });
 
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',
     '/seo-packages-malaysia/', '/seo-services-malaysia/'];

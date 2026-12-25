@@ -61,6 +61,7 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 
 /* low laptop windows: the order button stays on the first screen */
 @media (min-width:1000px) and (max-height:800px){.la-hero .la-a2{margin-top:8px}.la-hero .la-buy,.la-hbody .la-acts{margin-top:12px}}
+@media (min-width:1000px) and (max-height:720px){.la-hero{padding-top:8px}.la-hgrid{row-gap:12px}.la-hero h1{font-size:clamp(30px,1.75vw + 14px,38px);margin-top:6px}}
 
 /* ---------- The product on its stand (the at-a-glance picture) ---------- */
 .la-stage{margin:0;position:relative;justify-self:center;width:100%;max-width:548px;-webkit-user-select:none;user-select:none}
@@ -348,6 +349,7 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 .la-btn-o.btn{min-height:58px;padding:0 28px;font-size:17px;background:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
 .la-btn-o.btn:hover{background:rgba(255,255,255,.14)}
 @media (min-width:860px){.la-endp{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:40px;padding:56px 60px}}
+@media (min-width:860px) and (max-width:1199px){.la-end-a{flex-direction:column;align-items:stretch}}
 
 /* phones and tablets: the slim order bar */
 .la-bar{position:fixed;left:max(10px,env(safe-area-inset-left));right:90px;bottom:max(18px,env(safe-area-inset-bottom));z-index:30;max-width:400px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 5px 5px 12px;border-radius:18px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 16px 34px -10px rgba(60,10,110,.45),inset 0 0 0 1px var(--line);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .25s ease,visibility 0s linear .3s}

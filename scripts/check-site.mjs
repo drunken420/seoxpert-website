@@ -451,8 +451,8 @@ for (const p of pages) {
     new RegExp(doer + String.raw`(?:make|makes|create|creates|build|builds|run|runs|manage|manages|launch|launches|set up|sets up|setting up|start|starts|write|writes|plan|plans|optimi[sz]e|optimi[sz]es|handle|handles|look after|looks after|take care of|takes care of|advertise|advertises)\b[^.?!]{0,40}?\b(?:campaigns?|your ads|the ads|google ads(?! account))\b`, 'i'),
     // "We advertise your offer on Google.", "Your campaign is built by our team.", "The price covers your first campaign." (fresh review, 2026-12-25)
     new RegExp(doer + String.raw`(?:advertise|advertises|promote|promotes)\b[^.?!]{0,60}?\bon google\b`, 'i'),
-    /\b(?:campaigns?|ads)\b[^.?!]{0,30}?\b(?:is|are|gets?|will be) (?:\w+ )?(?:built|made|run|managed|created|set up|written|planned|handled|launched|optimi[sz]ed|looked after) (?:for you|by (?:us|our|seoxpert))\b/i,
-    /\b(?:covers?|pays for)\b[^.?!]{0,40}?\bcampaign\b/i,
+    /\b(?:campaigns?|ads(?! account))\b[^.?!]{0,30}?\b(?:is|are|gets?|will be) (?:\w+ )?(?:built|made|run|managed|created|set up|written|planned|handled|launched|optimi[sz]ed|looked after) (?:for you|by (?:us|our|seoxpert))\b/i,
+    /(?<!\bnot |\bnever |n't )\b(?:covers?|pays for)\b(?:(?!\bnot\b)[^.?!]){0,40}?\bcampaign\b/i,
     /\bcampaign (?:set-?up|management|creation|optimi[sz]ation)\b|\bads? management\b/i,
     /\b(?:campaign|ads) (?:is|are) (?:included|made for you|run for you|managed for you)\b/i,
     /\b(?:includes?|including|comes with)\b[^.?!]{0,40}?\b(?:a |an |your |the )?(?:ad |ads |google ads )?campaign\b/i,
@@ -461,7 +461,8 @@ for (const p of pages) {
     'We set up Google Ads for you.', 'Your campaign is built by our team.', 'We handle your Google Ads.', 'We look after your ads for you.', 'Your ads are run by SEOXpert.', 'We advertise your offer on Google.', 'The price covers your first campaign.', 'We optimise your Google Ads every week.'];
   for (const bad of mustCatch) if (!campaignClaims.some((r) => r.test(bad))) fail('check-site.mjs', 'the campaign check no longer catches: ' + bad);
   const mustPass = ['We set up your Google Ads account. You make the campaign, and you pay Google for the ads.', 'Your page goes live, and we finish setting up your Google Ads account, so it counts presses on your WhatsApp button or sent forms. You make the campaign in it when you are ready.', 'The account only, not a campaign', 'What does "Google Ads setup" cover?',
-    'For Google Ads, you sign in with your own Google account, enter your payment details and give us access, so we can set up the account and the counting.', 'We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes.'];
+    'For Google Ads, you sign in with your own Google account, enter your payment details and give us access, so we can set up the account and the counting.', 'We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes.',
+    'Your Google Ads account is set up by us.', 'The RM599 does not cover the campaign or the ads.', 'The price covers the account, not the campaign.'];
   for (const good of mustPass) if (campaignClaims.some((r) => r.test(good))) fail('check-site.mjs', 'the campaign check wrongly fails our own approved words: ' + good);
   const lp = '/landing-page-design/';
   const html = fs.readFileSync(path.join(dist, lp, 'index.html'), 'utf8');
