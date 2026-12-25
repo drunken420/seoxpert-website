@@ -115,7 +115,7 @@ buyer.steps = [
   { t: 'A short call or a simple form', d: 'You give us your details: your business information, your logo and your photos. No photos yet? We use good stock photos.' },
   { t: 'Your first draft', d: 'XpertCore, our own AI SEO advisor, guides the page plan and the words, and we design every page by hand.' },
   { t: 'Your revision rounds', d: `You check the design and the words, and we refine them in your revision rounds (${buyer.rounds}). ${buyer.revision}` },
-  { t: 'Launch', d: 'Your website goes live with the Google and AI setup in place, and we complete the setup included with your package.' },
+  { t: 'Launch', d: 'We launch your page or website and complete the setup included in your package. Starter, Business and Growth include Google and AI search setup.' },
   { t: 'Fixes after launch', d: 'The landing page includes 7 days of fixes. Starter, Business and Growth include 14 days.' },
 ];
 
