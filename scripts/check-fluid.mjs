@@ -484,8 +484,15 @@ try {
       stripe.mock.restore();
     }
     await check(back.pathname + back.search + back.hash, 390, async () => {
-      const summary = await evaluate('document.querySelector("#planpicker [data-sum=bn]").textContent');
-      return back.searchParams.has('plan') && summary === tier.name ? [] : [`Expected a return to ${tier.name}, saw ${summary}`];
+      // Compare with the real card as an invalid choice could still show the default Business summary.
+      const { summary, id, pick } = await evaluate(`(() => {
+        const chosen = document.querySelector('[data-pick-set="build"] [aria-pressed="true"]');
+        const card = document.querySelectorAll('[data-set="build"] a[data-pick]')[chosen.dataset.i];
+        return { summary: document.querySelector('#planpicker [data-sum=bn]').textContent,
+          id: chosen.dataset.id, pick: card.dataset.pick };
+      })()`);
+      return back.searchParams.get('plan') === pick && id === tier.id && summary === tier.name
+        ? [] : [`Expected a return to ${tier.name}, saw ${summary} with card choice ${pick}`];
     });
   }
 

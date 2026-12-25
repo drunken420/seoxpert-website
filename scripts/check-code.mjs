@@ -610,6 +610,28 @@ for (const [item, expected] of Object.entries(buildReturns)) {
   }
 }
 
+test('every catalogue build has a checkout return covered by the picker tests', async (t) => {
+  const f = fixture(t);
+  for (const { id } of build.tiers) {
+    const body = await f.checkout({ item: id });
+    const back = body.get('cancel_url');
+    assert.ok(new URL(back).searchParams.get('plan'), `Missing checkout return choice for ${id}`);
+    assert.ok(Object.hasOwn(buildReturns, id), `No picker test for ${id} returning to ${back}`);
+    assert.equal(back, origin + '/packages/?plan=build:' + buildReturns[id].plan + '#plan', id);
+  }
+});
+
+test('unmapped builds return to the picker without a plan parameter', async (t) => {
+  const f = fixture(t);
+  const tiers = build.tiers;
+  t.after(() => { build.tiers = tiers; });
+  for (const id of ['example-build', 'constructor']) {
+    build.tiers = [...tiers, { ...tiers[0], id }];
+    const body = await f.checkout({ item: id });
+    assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/#plan']);
+  }
+});
+
 for (const [minutes, expiry] of [[1500, -3600], [1440, 0], [120, 0], [31, 0], [10, 1260], [0, null], [-1, null]]) {
   test('build checkout ' + minutes + ' minutes before the launch cutoff', async (t) => {
     t.mock.timers.enable({ apis: ['Date'], now: cutoff - minutes * 60000 });
