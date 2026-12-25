@@ -82,6 +82,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Keep legal links, shared config and art-free heroes. Keep drafts until approval. Use English UI on `/privasi/`. Never add "This is not legal advice. A lawyer can check it." or any other legal-advice hedge, on any page or in Malay (Suhen 2026-12-15: "thats not a profesional website"; check-site fails on it).
 
 ## Checkout and build
+- 2026-12-25: Stripe's back arrow restores the website, SEO plan and monthly or yearly billing choice from fixed lists in `checkout.js`. Charges stay the same. The browser saves none of these choices.
 - Store secrets only in `.env`, `.dev.vars` or Cloudflare. Never print secrets or commit them or `ALERT_TO`. No live Stripe keys on previews. Require live key and readiness for production pay buttons. Show contact otherwise.
 - 2026-12-25: A live payment key works only on the production domain and its subdomains. On any other address, a live key keeps the pay buttons hidden and the site refuses to start checkout, check a code or show payment details. Test keys still work there. The paid page deliberately skips `ready()` so buyers can still see payment details when `PAYMENTS=off`.
 - Price on the server from `packages.ts`. Sell only fully prepaid builds (including the landing page) and the XpertInsight pass. Keep the pass kind trial and product seoxpert-insight-trial. Start XpertRank on our builds by team link after launch. Collect name, company and website (optional for builds).
