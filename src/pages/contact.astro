@@ -4,14 +4,14 @@ import PageHero from '../components/PageHero.astro';
 import Related from '../components/Related.astro';
 import '../styles/page.css';
 import { site, whatsappLink, phoneLink, emailLink, ways } from '../config';
-import { build, landing, care, trial, fmt, px, offerOn, rankLaunch, hostMonths, rankFirst } from '../data/packages';
+import { build, landing, landingAds, care, trial, fmt, px, offerOn, rankLaunch, hostMonths, rankFirst } from '../data/packages';
 // Contact page redone for the current offer (Suhen 2026-11-15): three ways we can help, with real prices from
 // packages.ts, and form choices that match them. Each choice shows a short line of what it is.
 const starter = build.tiers[0], growth = build.tiers.find(t => t.id === 'growth')!, basic = care.tiers[0];
 const total = (t) => t.short.match(/^(\d+) pages/)?.[1];
 const on = offerOn();
 const picks = [
-  { need: 'Website design', tag: 'XpertForge', title: 'A new website', price: `Landing page from ${px(landing)}`, text: `Choose one landing page with Google Ads setup, or a website with ${total(starter)} to ${total(growth)} pages in total.`, extra: on ? `Every website and landing page we build includes ${hostMonths} months of free high speed cloud hosting. Starter, Business and Growth also include free months of XpertRank.` : '', link: ['/packages/', 'See website packages'] },
+  { need: 'Website design', tag: 'XpertForge', title: 'A new website', price: `Landing page from ${px(landing)}`, text: `Choose one landing page with ${landingAds}, or a website with ${total(starter)} to ${total(growth)} pages in total.`, extra: on ? `Every website and landing page we build includes ${hostMonths} months of free high speed cloud hosting. Starter, Business and Growth also include free months of XpertRank.` : '', link: ['/packages/', 'See website packages'] },
   { need: 'XpertRank for our XpertForge website', tag: 'XpertRank', title: 'SEO for my website', price: `From ${px(basic)} a month`, text: `Our expert SEO service: target keywords optimised for Google and AI search, new SEO blog posts, fixes and AI search optimisation. For websites and landing pages we build.`, extra: `Money-back promise on websites we build.${rankLaunch() ? ` Launch price for our first ${rankFirst} XpertRank clients.` : ''}`, link: ['/seo-services-malaysia/', 'See the SEO service'] },
   { need: 'XpertInsight 14-day pass', tag: `${trial.days}-day pass`, title: 'Try the XpertInsight dashboard', price: `${px(trial)} for ${trial.days} days`, text: 'Dashboard access for one website. No SEO work is included.', extra: 'The pass price comes off your first paid XpertInsight plan.', link: ['/packages/#insight-pass', 'See the XpertInsight pass'] },
 ];

@@ -45,8 +45,10 @@ export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? n
 /** The price after the launch offer, shown crossed out while the offer runs. */
 export const fmtNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? t.rmNew : t.usdNew, cur);
 export const rmNow = (t: Tier) => now(t).rm;
+/** How we name the Google Ads part of the landing page, everywhere: the client's ACCOUNT, never a campaign (2026-12-25). */
+export const landingAds = 'your Google Ads account set up';
 export const landing: Tier = { id: 'landing', name: 'XpertForge Landing page', rm: 599, usd: 139, rmNew: 799, usdNew: 179,
-      for: 'For one campaign', time: 'Agreed before we start', short: '1 page with setup, Google Ads setup and 7 days of fixes',
+      for: 'For one campaign', time: 'Agreed before we start', short: `1 page with the words written for you, ${landingAds} and 7 days of fixes`,
       // Suhen 2026-12-25 (W-346, W-347): the words, one way to contact, 1 round of changes, and the Google Ads ACCOUNT only (the client makes the campaign and pays Google).
       rows: ['<b>1 page</b>, designed for you', 'The words, written for you from the facts you send', 'A WhatsApp button or a short form', '<b>1</b> round of changes on the first draft', 'Google Ads account setup, with counting for your one action', '<b>7 days</b> of fixes after launch'] };
 /** The landing page list in the ORDER EMAIL (functions/api/order-mail.js). It keeps the three lines it had before the rows above grew
