@@ -102,11 +102,12 @@ for (const value of [typed.email, '+60123456789', '60123456789', '0123456789', t
     ['hex', raw.toString('hex')], ['base64', raw.toString('base64').replace(/=+$/, '')], ['base64url', raw.toString('base64url')]]) scrambled.push({ value, how, text });
 }
 // The only "?" parts Google may get in a page address of ours (the same list as the tag loader in Base.astro).
-const KEEP = /^(utm_\w+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|_gl|need)$/;
+const KEEP = /^(utm_\w+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|gad_source|gad_campaignid|_gl)$/;
 const OWN = ['button_click', 'whatsapp_click', 'call_click', 'generate_lead']; // the events our own scripts send
 
 const hits = [];    // Google Analytics requests caught and stopped: { names: [event names], text }
-const jumps = [];   // jumps to WhatsApp that were stopped
+const jumps = [];   // jumps to WhatsApp that were stopped (or, with `leave` on, answered by a stand-in page so the visitor really leaves)
+let leave = false;
 const posts = [];   // the form's and the chat's own requests, answered here: { path, body }
 const others = [];  // every other request that tried to leave this PC, stopped
 let tagAsked = 0;
@@ -151,7 +152,7 @@ async function onRequest({ requestId, request }) {
     return send('Fetch.fulfillRequest', { requestId, responseCode: 204, responseHeaders: from ? [{ name: 'access-control-allow-origin', value: from }, { name: 'access-control-allow-credentials', value: 'true' }] : [] });
   }
   if (u.hostname === 'challenges.cloudflare.com') return reply(requestId, 200, 'text/javascript', spamCheck);
-  if (/(^|\.)wa\.me$/.test(u.hostname)) { jumps.push(request.url); return send('Fetch.failRequest', { requestId, errorReason: 'Aborted' }); }
+  if (/(^|\.)wa\.me$/.test(u.hostname)) { jumps.push(request.url); if (leave) return reply(requestId, 200, 'text/html', '<!doctype html><title>WhatsApp stand-in</title>'); return send('Fetch.failRequest', { requestId, errorReason: 'Aborted' }); }
   others.push(request.method + ' ' + u.origin + u.pathname);
   return send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
 }
@@ -171,10 +172,10 @@ async function run(expression) {
   if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
   return r.result?.result?.value;
 }
-// Opens a page under a name (the live one unless told otherwise).
-async function open(p, origin = base) {
+// Opens a page under a name (the live one unless told otherwise), as a visitor coming from another site if one is given.
+async function open(p, origin = base, referrer) {
   seen.length = 0;
-  await send('Page.navigate', { url: origin + p });
+  await send('Page.navigate', { url: origin + p, ...(referrer ? { referrer } : {}) });
   for (let i = 0; i < 300 && !seen.includes('Page.loadEventFired'); i++) await sleep(50);
   await sleep(200);
 }
@@ -277,12 +278,13 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.sxTag = []
 try {
   if (interception.error) throw new Error('Could not intercept requests: ' + interception.error.message);
   // ---- The contact page: the tag, our two links, the form and the chat ----
-  // The address holds what a visitor could have typed (name, and words after "#"), one of our own choices (need) and a
-  // campaign code. Google may only get the last two.
+  // The address holds what a visitor could have typed (name, an email or a phone number in "need" and in campaign codes, words after "#") and
+  // normal campaign codes (one with a long number and one with a date). Google may only get those.
   // OPEN (2026-12-25): Google's tag sends its own automatic page view with the browser's full address whatever the page
   // hands it (it takes the clean copy for every event after that). So the typed word here is one of its own, checked
   // in every request except the page view, and the page views that still carry it are counted and printed.
-  const typedAddress = '/contact/?name=ExampleTypedWord&need=trial&utm_source=example#ExampleHashWords', cleanAddress = live + '/contact/?need=trial&utm_source=example';
+  const typedAddress = '/contact/?name=ExampleTypedWord&need=ExampleTypedWord%40example.net&utm_term=ExampleTypedWord%40example.net&utm_content=ExampleTypedWord%2540example.net&utm_medium=019-876%205432&utm_id=%2B65+9876+5432&utm_source=example&utm_campaign=sale+2026-12-25&utm_source_platform=21234567890#ExampleHashWords',
+    cleanAddress = live + '/contact/?utm_source=example&utm_campaign=sale+2026-12-25&utm_source_platform=21234567890';
   await open(typedAddress);
   const own = await run(`({ wa: document.body.dataset.wa || '', tel: document.body.dataset.tel || '', gtag: typeof window.gtag })`);
   if (own.gtag !== 'function') fail(`/contact/: window.gtag is ${own.gtag}, not a function, so no event can reach Google Analytics`);
@@ -365,13 +367,44 @@ try {
   await nothingTyped('the link maker');
 
   // ---- The home page: the header button and a link on the page ----
-  await open('/');
+  const outside = 'https://www.google.com/'; // the visitor comes from a Google search: that must still reach Google as it is
+  const homeFrom = hits.length;
+  await open('/', base, outside);
   await tagHere('the home page');
   await action('home page, header WhatsApp tap', { button_click: 1, whatsapp_click: 1 }, () => tap('header a[href^="https://wa.me/"]', 'WhatsApp button in the header of the home page'));
   await action('home page WhatsApp tap', { button_click: 1, whatsapp_click: 1 }, () => tap('main a[href^="https://wa.me/"]', 'WhatsApp link on the home page'));
   const homeTags = await loader(); // (the file itself may come from the browser's own store here, so only the script tag is counted)
   if (homeTags.tags.length !== 1 || homeTags.tags[0] - homeTags.load < 1400) fail(`home page: the tag file must be asked for once, 1.5 s after the page has loaded; saw ${homeTags.tags.length} script tag(s), the first ${Math.round(homeTags.tags[0] - homeTags.load)} ms after load`);
   await nothingTyped('the home page');
+  if (online && !hits.slice(homeFrom).some((h) => h.names.includes('page_view') && h.befores.includes(outside))) fail(`home page: opened from ${outside}, but no page view named it as the page before`);
+
+  // ---- A visitor who really leaves for WhatsApp: the tap must have left for Google by then ----
+  // (Above, every jump is stopped, so the page stays. Here a stand-in page answers in WhatsApp's place and the page is gone.)
+  if (online) {
+    const hitsB = hits.length; leave = true;
+    await tap('main a[href^="https://wa.me/"]', 'WhatsApp link on the home page, really leaving');
+    let title = ''; for (let i = 0; i < 100 && title !== 'WhatsApp stand-in'; i++) { await sleep(100); title = await run('document.title').catch(() => ''); }
+    await sleep(1500); leave = false;
+    const out = count(hits.slice(hitsB).flatMap((h) => h.names));
+    if (title !== 'WhatsApp stand-in') fail('home page, really leaving: the page did not leave for the WhatsApp stand-in');
+    if (!same(out, { button_click: 1, whatsapp_click: 1 })) fail(`home page, really leaving: the requests to Google Analytics carried ${show(out)}; expected button_click x1, whatsapp_click x1`);
+    notes.push(`home page, really leaving for WhatsApp: ${show(out)} left before the page was gone (caught and stopped)`);
+  }
+
+  // ---- A press on a WhatsApp or phone link before the 1.5 seconds are over asks for the tag file at once, once; any other press doesn't ----
+  for (const link of ['header a[href^="https://wa.me/"]', 'footer a[href^="tel:"]']) {
+    let r = null;
+    for (let n = 0; n < 3 && !(r && r.at < 1200); n++) { // tried again if this PC was too slow to press in time
+      await open('/packages/');
+      r = await run(`(() => { const tags = () => document.querySelectorAll('script[src*="googletagmanager"]').length, press = (e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        const at = performance.now() - sxLoadAt, before = tags(), el = document.querySelector(${JSON.stringify(link)}); press(document.querySelector('main h1')); const other = tags(); press(el.firstElementChild || el); const first = tags(); press(el); return { at, before, other, first }; })()`);
+    }
+    await sleep(2000);
+    const all = (await loader()).tags.length;
+    if (r.at >= 1200) fail(`early press on ${link}: the test never managed to press within 1.2 s of the page load`);
+    else if (r.before !== 0 || r.other !== 0 || r.first !== 1 || all !== 1) fail(`early press on ${link}: tag file asked for ${r.before} time(s) before it, ${r.other} after a press on the heading, ${r.first} after the press, ${all} in the end; expected 0, 0, 1, 1`);
+    else notes.push(`early press on ${link}, ${Math.round(r.at)} ms after load: tag file asked for at once, and only once`);
+  }
 
   // ---- A preview name and a copy on this PC: no tag, nothing sent, and the links still work ----
   for (const [origin, label] of [[preview, 'a preview name'], [local, 'a local address']]) {

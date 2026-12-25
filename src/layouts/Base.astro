@@ -123,19 +123,24 @@ const ld = {
 if (location.hostname === live) (function () {
   window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag; gtag('js', new Date());
   // Google takes the page address and the page before it by itself, and a visitor's typed words can sit in both
-  // (/contact/?name=...). It is handed a clean copy: only campaign and ad click codes and our own "need" stay, every
+  // (/contact/?name=...). It is handed a clean copy: only campaign and ad click codes stay, and none that
+  // holds an email address or a phone number (own() says which; a Malaysian number, or any number after a "+"); every
   // other "?" part and anything after "#" goes. The page before is cleaned the same way when it was one of ours; an
   // outside one is left as the browser gives it. (A Tag Manager id would need the same done inside its container.)
-  // OPEN (measured 2026-12-25): Google's tag takes the clean copy for every event after its first one (scroll, click,
-  // engagement and all of ours), but its own automatic page view still goes out with the browser's full address, and
+  // OPEN (measured 2026-12-25): Google's tag takes the clean copy for scroll, click, engagement and all of our own events,
+  // but its automatic page view, form start and site search events still go out with the browser's full address, and
   // it ignores the same values, and "send_page_view: false", on the config line. See AGENTS.md, 2026-12-25.
-  var keep = /^(utm_\w+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|_gl|need)$/;
-  function clean(u) { var q = u.search.slice(1).split('&').filter(function (p) { return keep.test(p.split('=')[0]); }).join('&'); return u.origin + u.pathname + (q ? '?' + q : ''); }
+  var keep = /^(utm_\w+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|gad_source|gad_campaignid|_gl)$/;
+  function own(p) { try { return /@|%(25)*40|\+\d{8}|\D(60|0)\d{8,10}(\D|$)/.test(decodeURIComponent(p.replace(/\+/g, ' ')).replace(/[ ()-]/g, '')); } catch (e) { return true; } }
+  function clean(u) { var q = u.search.slice(1).split('&').filter(function (p) { return keep.test(p.split('=')[0]) && !own(p); }).join('&'); return u.origin + u.pathname + (q ? '?' + q : ''); }
   var set = { page_location: clean(location) }, from = null; try { from = new URL(document.referrer); } catch (e) {}
   if (from && (from.hostname === live || from.hostname === 'www.' + live)) set.page_referrer = clean(from);
   var gtm = ga.indexOf('GTM-') === 0; if (gtm) dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); else { gtag('set', set); gtag('config', ga); }
-  // Limit (measured 2026-12-25): a WhatsApp tap that leaves this page before Google's file has arrived and sent is not counted; starting the file at the first touch did not save such taps in our measurements, and we never hold the visitor back for it.
-  var go = function () { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/' + (gtm ? 'gtm.js' : 'gtag/js') + '?id=' + ga; document.head.appendChild(s); };
+  // The file is asked for 1.5 s after load, or at once when a visitor presses a WhatsApp or phone link before that: this saved
+  // about half of the very early taps (measured 2026-12-25: 6 of 12, against 0 of 12). Limit: a tap that leaves this page before
+  // the file has arrived is still not counted; we never hold the visitor back for it.
+  var asked = false, go = function () { if (asked) return; asked = true; var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/' + (gtm ? 'gtm.js' : 'gtag/js') + '?id=' + ga; document.head.appendChild(s); };
+  addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('a[href^="https://wa.me/"],a[href^="tel:"]')) go(); }, true);
   if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', function () { setTimeout(go, 1500); });
 })();
 </script>}

@@ -885,7 +885,7 @@ async function exerciseLeadTaps({ analytics, secrets }) {
   tap('#t-phone-menu', { link: '/contact/', place: 'phone_menu' }, 'phone menu link');
   tap('#t-help', { link: 'https://faq.whatsapp.com/5913398998672934' }, "a link to WhatsApp's help pages");
   tap('#t-guide', { link: '/blog/whatsapp-link-malaysia/' }, 'a link to the WhatsApp guide');
-  tap('#t-other', { link: 'https://buyserp.com' }, 'a link to another website');
+  tap('#t-other', { link: 'https://example.com' }, 'a link to another website');
   tap('#t-button', { button: 'Open to test', link: '' }, 'a button');
   tap('#t-foot-mail', { button: 'Email SEOXpert', link: 'mailto:' }, 'footer email link');
   tap('#t-plan-mail', { button: 'Talk to us', link: 'mailto:' }, 'email link with a ready message');
@@ -970,7 +970,7 @@ test('one whatsapp_click or call_click per tap on our own number, and nothing ty
 <a id="t-plan-mail" href="${emailLink}?subject=My%20SEOXpert%20plan&amp;body=Hello%20SEOXpert">Talk to us</a>
 <a id="t-query" href="/contact/?need=trial#form">Try the pass</a> <a id="t-section" href="#plans">See plans</a> <a id="t-code-hash" href="/packages/#code=EXAMPLE1">Use a code</a></section>
 <article><p><a id="t-help" href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp's click to chat guide</a>
-<a id="t-guide" href="/blog/whatsapp-link-malaysia/">How to create a WhatsApp link</a> <a id="t-other" href="https://buyserp.com">BuySERP</a>
+<a id="t-guide" href="/blog/whatsapp-link-malaysia/">How to create a WhatsApp link</a> <a id="t-other" href="https://example.com">Another website</a>
 <a id="t-their-wa" href="${theirs}">${theirs}</a> <a id="t-their-call" href="tel:+${secrets.number}">Call 012-${secrets.spoken}</a> <a id="t-typed" href="/contact/">${secrets.email}</a>
 <a id="t-other-path" href="https://wa.me/message/${site.whatsapp}">Message</a>
 <a id="t-other-scheme" href="ftp://wa.me/${site.whatsapp}">Other</a>
