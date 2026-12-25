@@ -28,6 +28,15 @@
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
     ask();
+    /* The page keeps room at the bottom for the bar (scroll-padding-bottom in landing-page.css), so a control reached with the
+       Tab key always ends up above the bar, never behind it. The room is the bar's own height, measured, so it also holds with enlarged text. */
+    var room = function () {
+      var shown = getComputedStyle(bar).display !== 'none';
+      root.style.setProperty('--la-bar', shown ? Math.ceil(bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) + 12) + 'px' : '0px');
+    };
+    addEventListener('resize', room);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(room);
+    room();
   }
 
   /* 1b. Computers: while the order card rides up into place it passes the chat button (bottom right) on screens narrower

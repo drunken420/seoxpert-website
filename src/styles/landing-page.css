@@ -356,6 +356,8 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 /* phones and tablets: the slim order bar */
 .la-bar{position:fixed;left:max(10px,env(safe-area-inset-left));right:90px;bottom:max(18px,env(safe-area-inset-bottom));z-index:30;max-width:400px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 5px 5px 12px;border-radius:18px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 16px 34px -10px rgba(60,10,110,.45),inset 0 0 0 1px var(--line);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .25s ease,visibility 0s linear .3s}
 .la-bar.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+/* Keyboard: the page keeps the bar's height free at the bottom (landing-page.js measures it), so the focused control is never behind the bar. */
+html{scroll-padding-bottom:var(--la-bar,0px)}
 .la-bar p{margin:0;display:flex;align-items:baseline;gap:8px}
 .la-bar .la-price{font-size:18px;letter-spacing:-.03em}
 .la-bar .la-once{display:none;font-size:14px}

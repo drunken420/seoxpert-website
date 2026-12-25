@@ -760,6 +760,34 @@ try {
     return back === firstPlan.shown ? [] : ['Coming back to the order step must show the same choice: ' + firstPlan.shown + ' became ' + back];
   }, { expected: 'must show the same choice' });
 
+  // Keyboard on phones: the slim order bar never covers the control that has the focus (GPT review round 1, 2026-12-25). Tab through every control
+  // of the page at two phone sizes. The bad example takes the free room at the bottom away.
+  const focusAndBar = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt} })()`);
+    const problems = new Set();
+    let first, count = 0;
+    for (; count < 500; count++) {
+      await key('Tab', 9);
+      const now = await evaluate(`(async () => {
+        for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+        const el = document.activeElement, bar = document.querySelector('#la-bar');
+        if (!el || el === document.body) return { end: true };
+        const r = el.getBoundingClientRect(), b = bar.getBoundingClientRect(), on = bar.classList.contains('on') && getComputedStyle(bar).visibility === 'visible' && !bar.contains(el);
+        const name = (el.textContent.trim() || el.getAttribute('aria-label') || el.tagName).replace(/\\s+/g, ' ').slice(0, 50);
+        return { name, id: name + ' ' + Math.round(r.top + scrollY), hit: on && r.width > 0 && r.bottom > b.top + 1 && r.top < b.bottom - 1 && r.right > b.left + 1 && r.left < b.right - 1 };
+      })()`);
+      if (now.end || now.id === first) break;
+      first ??= now.id;
+      if (now.hit) problems.add('The focused control sits behind the order bar: ' + now.name);
+    }
+    if (count < 40) problems.add('The keyboard walk stopped after ' + count + ' controls');
+    return [...problems];
+  };
+  await motion('reduce');
+  for (const [width, height] of [[360, 740], [320, 640]]) { await sized(width, height); await check(lp + '?fluid=focus-bar-' + width, width, focusAndBar()); }
+  await sized(360, 740);
+  await check(lp + '?fluid=focus-bar-bad', 360, focusAndBar(breakWith('html{scroll-padding-bottom:0!important}')), { expected: 'sits behind the order bar' });
+
   // With JavaScript off, the order address (/packages/#plan, where every order button leads) shows a way to order (GPT review round 1, 2026-12-25).
   const orderNoScript = (breakIt = '') => `(() => { ${breakIt}
     const line = [...document.querySelectorAll('#plan noscript p, #plan p')].find((p) => p.textContent.trim() === 'To order without JavaScript, contact us about your order.');
