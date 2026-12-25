@@ -202,7 +202,7 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 .la-sec b{color:var(--ink)}
 @media (min-width:700px){.la-sec{padding:34px 40px 34px}.la-read{gap:20px}}
 
-.la-sec p,.la-sec li,.la-sec td,.la-answer,.la-endp p{text-wrap:pretty}
+.la-answer,.la-endp p{text-wrap:pretty}
 
 /* what you get */
 .la-box{list-style:none;margin:20px 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px;background:linear-gradient(180deg,#fdfaff,#f6eefe);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}

@@ -19,7 +19,7 @@
     var ask = function () { if (!queued) { queued = true; requestAnimationFrame(check); } };
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
-    check();
+    ask();
   }
 
   /* 1b. Computers: while the order card rides up into place it would pass the chat button (bottom right) on screens
@@ -34,7 +34,7 @@
     };
     addEventListener('scroll', dodge, { passive: true });
     addEventListener('resize', dodge);
-    dodge();
+    requestAnimationFrame(dodge);
     /* a slow browser can deliver the scroll news late; a light look four times a second keeps the two apart anyway */
     setInterval(function () { if (!d.hidden && (!wide || wide.matches)) dodge(); }, 250);
   }
