@@ -5,7 +5,14 @@
   // "What do you need?": a short line under the choices says what the picked one is. A choice can also be picked from
   // the cards above the form (data-need) or from a link such as /contact/?need=trial.
   var hint = document.getElementById('chint'), radios = [].slice.call(f.querySelectorAll('input[name=need]'));
-  function pick(v) { radios.forEach(function (x) { if (x.value === v) x.checked = true; }); show(); }
+  var sending = false;
+  // What is typed while we send would be lost with the thank-you, so the boxes wait for the answer too.
+  function lock(on) {
+    sending = on; btn.disabled = on;
+    radios.forEach(function (x) { x.disabled = on; });
+    ['name', 'email', 'biz', 'site', 'message'].forEach(function (n) { if (f.elements[n]) f.elements[n].readOnly = on; });
+  }
+  function pick(v) { if (sending) return; radios.forEach(function (x) { if (x.value === v) x.checked = true; }); show(); }
   function show() { var c = radios.filter(function (x) { return x.checked; })[0]; if (hint && c) hint.textContent = c.getAttribute(window.sxCur && window.sxCur.get() === 'USD' && c.hasAttribute('data-hint-usd') ? 'data-hint-usd' : 'data-hint') || ''; }
   if (window.sxCur) { window.sxCur.on(show); show(); } // the hint follows the RM / USD choice (prices by country, Suhen 2026-11-16)
   radios.forEach(function (x) { x.addEventListener('change', show); });
@@ -56,9 +63,12 @@
   function send() {
     say('Sending…');
     var data = new FormData(f), refused = false; data.append('try', tryId);
-    fetch(f.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+    lock(true);
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 35000); // no answer: the visitor can press Send again
+    fetch(f.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { refused = !!j.error && j.error !== 'send_failed'; throw new Error(j.error || 'fail'); } return j; }); })
       .then(function (result) {
+        clearTimeout(tm);
         var name = f.elements.name.value.trim().split(' ')[0];
         var copy = result.copy === true ? ' We have also sent a copy to your email.' : '';
         var d = document.createElement('div'); d.className = 'cdone'; d.tabIndex = -1;
@@ -69,7 +79,7 @@
         d.focus({ preventScroll: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (window.gtag) gtag('event', 'generate_lead', { method: 'contact_form' });
       })
-      .catch(function () { btn.disabled = false; if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} say(refused ? 'Sorry, that did not send. Please email us at contact@seoxpert.my instead.'
+      .catch(function () { clearTimeout(tm); lock(false); if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} say(refused ? 'Sorry, that did not send. Please email us at contact@seoxpert.my instead.'
         : 'We can\'t be sure your message reached us. Press Send again (it reaches us only once), or email us at contact@seoxpert.my.', 'err'); });
   }
 })();

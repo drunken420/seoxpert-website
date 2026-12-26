@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
   if (clip(form.get('sx_hold'), 200)) return json({ ok: true, copy: false });
 
   const name = line(form.get('name'), 80), email = clip(form.get('email'), 120).toLowerCase();
-  const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), message = clip(form.get('message'), 3000);
+  const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), typed = String(form.get('message') || '').replace(/\r\n?/g, '\n'), message = clip(typed, 3000); // a browser sends each line break as two characters
   const need = NEEDS.includes(form.get('need')) ? form.get('need') : 'Not sure yet';
   if (!name || !biz || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'missing' }, 400);
 
@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
     body.append('secret', env.TURNSTILE_SECRET_KEY);
     body.append('response', String(form.get('cf-turnstile-response') || ''));
     body.append('remoteip', request.headers.get('CF-Connecting-IP') || '');
-    const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body }).then((r) => r.json()).catch(() => ({}));
+    const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body, signal: AbortSignal.timeout(8000) }).then((r) => r.json()).catch(() => ({}));
     if (!check.success) return json({ ok: false, error: 'spam_check' }, 400);
   }
   if (!env.RESEND_API_KEY) return json({ ok: false, error: 'not_set_up' }, 503);
@@ -72,12 +72,13 @@ export async function onRequestPost({ request, env }) {
   // a network failure reaching the mail service answers "not ok" instead of crashing (the page then shows our email address)
   // Each email has a key made from this page visit and what was typed: a second try of the same message is not sent again.
   const id = String(form.get('try') || '');
-  const hash = /^[\w-]{16,64}$/.test(id) && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([id, name, email, site, biz, need, message]))))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const hash = /^[\w-]{16,64}$/.test(id) && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([id, name, email, site, biz, need, typed]))))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const send = (payload, who, ms) => fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', ...(hash && { 'Idempotency-Key': `sx-form-${hash}-${who}` }) },
-    body: JSON.stringify(payload), signal: ms ? AbortSignal.timeout(ms) : undefined,
-  }).then(async (r) => ({ ok: r.ok || (r.status === 409 && (await r.json()).name === 'invalid_idempotent_request') })) // this 409: an email with the same key was accepted before
+    body: JSON.stringify(payload), signal: AbortSignal.timeout(ms),
+  }).then(async (r) => ({ ok: r.ok || (r.status === 409 && (await r.json()).name === 'invalid_idempotent_request'), // this 409: an email with the same key was accepted before
+    refused: r.status >= 400 && r.status < 500 && r.status !== 409 })) // a clear no; anything else may still have arrived
     .catch(() => ({ ok: false }));
   const first = name.split(/\s+/)[0];
   const rows = [['Name', name], ['Company', biz || 'Not given'], ['Email', email], ['Website', site || 'None given'], ['Needs', need]];
@@ -88,8 +89,8 @@ export async function onRequestPost({ request, env }) {
     subject: `New enquiry from ${name}: ${need}`,
     text: rows.map((r) => `${r[0]}: ${r[1]}`).join('\n') + `\n\n${message}`,
     html: enquiryMail({ name, first, email, biz, site, need, message, page: request.headers.get('referer') }),
-  }, 'team');
-  if (!inbox.ok) return json({ ok: false, error: 'send_failed' }, 502);
+  }, 'team', 12000); // all waits together stay below the page's own limit (35 seconds, public/js/contact.js)
+  if (!inbox.ok) return json({ ok: false, error: inbox.refused ? 'send_refused' : 'send_failed' }, 502);
 
   // 2. A friendly copy to the visitor (if this one fails or takes too long, the message still reached us).
   const copy = await send({

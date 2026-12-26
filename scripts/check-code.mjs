@@ -1157,7 +1157,7 @@ function checkMessagePage(dir, id, html) {
   // No name can be looked up, so even a link that slipped past the page's own stop could not reach WhatsApp.
   const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
     '--user-data-dir=' + join(dir, 'chrome-' + id), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
-    '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(fixturePath).href],
+    '--virtual-time-budget=120000', '--dump-dom', pathToFileURL(fixturePath).href],
     { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
   assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
 }
@@ -1172,10 +1172,11 @@ test('contact form requires a business name before sending', async (t) => {
   }
 });
 
+let contactVisitor = 0; // each message from its own address: the limit per visitor never decides another check
 function submitContact(biz, extra = {}) {
   const body = new URLSearchParams({ name: 'Example', email: 'example@example.com', message: 'Please tell me about SEO.', ...extra });
   if (biz !== undefined) body.set('biz', biz);
-  return contact({ request: new Request(origin + '/api/contact', { method: 'POST', body }), env: { RESEND_API_KEY: 'example' } });
+  return contact({ request: new Request(origin + '/api/contact', { method: 'POST', headers: { 'CF-Connecting-IP': 'example ' + ++contactVisitor }, body }), env: { RESEND_API_KEY: 'example' } });
 }
 
 test('contact confirmation follows the inbox and visitor copy results', async (t) => {
@@ -1192,9 +1193,14 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
     assert.deepEqual(await response.json(), { ok: true, copy: status === 200 });
     assert.deepEqual(replies, []);
   }
-  replies = [503, 200];
-  assert.equal((await submitContact('Example')).status, 502);
-  assert.deepEqual(replies, [200]);
+  // Our own email: a clear no from the mail service, or no telling whether it arrived.
+  for (const [status, error] of [[401, 'send_refused'], [422, 'send_refused'], [429, 'send_refused'], [503, 'send_failed'], [null, 'send_failed']]) {
+    replies = [status, 200];
+    const response = await submitContact('Example');
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { ok: false, error });
+    assert.deepEqual(replies, [200]);
+  }
   // The visitor's copy hangs: the thank-you still comes, without a word about a copy.
   const timeout = AbortSignal.timeout.bind(AbortSignal);
   const limit = t.mock.method(AbortSignal, 'timeout', () => timeout(20));
@@ -1204,6 +1210,11 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
   assert.deepEqual(await (await submitContact('Example')).json(), { ok: true, copy: false });
   assert.equal(calls, 2);
   assert.ok(limit.mock.calls.at(-1).arguments[0] <= 10000, 'the thank-you waits at most 10 seconds for the copy');
+  assert.ok(limit.mock.calls.slice(-2).reduce((sum, call) => sum + call.arguments[0], 8000) < 35000, 'the server answers before the page stops waiting');
+  // Our own email hangs: the visitor hears that we can't be sure.
+  globalThis.fetch.mock.mockImplementation((_, options) => new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason))));
+  assert.deepEqual(await (await submitContact('Example')).json(), { ok: false, error: 'send_failed' });
+  assert.equal(limit.mock.callCount(), 3, 'every email has a limit');
   // The hidden box: nothing is sent, and the page is not told that a copy was.
   assert.deepEqual(await (await submitContact('Example', { sx_hold: 'x' })).json(), { ok: true, copy: false });
   assert.deepEqual(replies, [200]);
@@ -1227,6 +1238,15 @@ test('a contact form sent again after a lost answer reaches us and the visitor o
   assert.ok([...accepted.keys()].every(key => /^sx-form-[0-9a-f]{64}-(team|copy)$/.test(key)));
   await submit({ try: id, message: 'Another question.' });
   assert.equal(accepted.size, 4);
+  // A full message with line breaks, as a browser sends them: nothing is cut, and another ending is another message.
+  const long = ('x'.repeat(248) + '\r\n').repeat(12);
+  for (const end of ['No calls.', 'Call me.']) {
+    const message = long + end;
+    assert.ok(message.length > 3000 && message.replaceAll('\r', '').length <= 3000);
+    await submit({ try: id, message });
+    assert.ok(JSON.parse([...accepted.values()].at(-2)).text.endsWith('\n' + end));
+  }
+  assert.equal(accepted.size, 8);
   // Another 409 is no proof that it arrived.
   globalThis.fetch.mock.mockImplementation(async () => Response.json({ name: 'concurrent_idempotent_requests' }, { status: 409 }));
   assert.equal((await submitContact('Example', { try: id })).status, 502);
@@ -1322,8 +1342,12 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
     }
     if (path === find('#cform').action) {
       const id = options.body.get('try');
-      if (form1 === null) { form1 = id; throw Error('the answer got lost'); }
-      check(/^[\w-]{16,64}$/.test(id) && id === form1, 'the same form keeps its number');
+      if (form1 === null) {
+        form1 = id;
+        if (personFirst) return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(Error('stopped')))); // no answer at all
+        throw Error('the answer got lost');
+      }
+      check(/^[\w-]{16,64}$/.test(id) && id === form1, 'the same form keeps its number'); check(options.body.get('need') === 'Website design', 'the choice is sent');
       enquiries++;
       return json({ ok: true, copy });
     }
@@ -1338,7 +1362,12 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
     /business name/i.test(find('.cstatus').textContent) && f.elements.message.value === 'Example question', 'business name and draft');
   biz.value = 'Example';
   f.requestSubmit();
-  await wait();
+  const locked = () => [biz, f.elements.message].every(x => x.readOnly) && [...f.elements.need].every(x => x.disabled) && f.querySelector('button').disabled;
+  check(locked(), 'no edits while sending');
+  find('[data-need]').click();
+  check(f.elements.need.value === 'Website design', 'no other choice while sending');
+  await wait(personFirst ? 35500 : 0);
+  check(!locked() && !biz.readOnly && !f.elements.need[0].disabled && !f.querySelector('button').disabled, 'the form can be changed and sent again');
   check(/can't be sure your message reached us/.test(find('.cstatus').textContent) && !leads.length && !f.querySelector('.cdone'), 'a lost answer');
   f.requestSubmit();
   await wait();
@@ -1391,6 +1420,19 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
     await wait(450);
     person();
     check(routes() && !/type your email/i.test(last().textContent) && !/email/i.test(input.placeholder), 'no invitation without a mail key');
+    // Each of our own questions gets its own answer, and a price question the price it asks for.
+    reply = { ok: false, error: 'ai', lead: false, known: false };
+    const text = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.trim(); };
+    const cases = faqs.map(({ q }) => [q, q]);
+    for (const [q] of [...cases]) if (/^How much/.test(q)) cases.push(['Hi, ' + q, q], ['Good morning! ' + q.replace('?', ''), q]);
+    const website = 'How much does a website cost?';
+    cases.push(['How much for an SEO package?', 'How much is an SEO package in Malaysia?'], ['How much does a web app cost?', 'How much does a web app or dashboard cost?'], ['Hello, how much is XpertForesight?', 'How much does XpertForesight cost?'],
+      ['How much is website maintenance?', 'How much do your website maintenance plans cost?'], ['How much is a website for my bakery?', website], ['How much does a website cost in Malaysia?', website], ['How much are your services?', website], ['How much?', website], ['Hi, prices?', website]);
+    for (const [typed, q] of cases) {
+      send(typed);
+      await wait(400);
+      check(last().textContent.trim() === text(faqs.find(f => f.q === q).a), 'its own answer: ' + typed);
+    }
     if (errors.length) throw Error(errors.join(', '));
     return;
   }
@@ -1536,7 +1578,7 @@ test('chat and contact confirmations with keyboard submission', leadTapOptions, 
   const page = '<body><header class="site-head"></header><button class="chatfab" data-chat-open></button>' +
     '<div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div>' +
     '<form id="cform" action="/api/contact" novalidate><input name="name" value="Example"><input name="email" value="example@example.com">' +
-    '<input name="biz" required><textarea name="message">Example question</textarea><button type="submit">Send</button><p class="cstatus" role="status"></p></form>';
+    '<input name="biz" required><input type="radio" name="need" value="Website design" checked><input type="radio" name="need" value="XpertRank"><textarea name="message">Example question</textarea><button type="submit">Send</button><p class="cstatus" role="status"></p></form><button data-need="XpertRank"></button>';
   // The same questions as chat.json: the homepage's own, then the rest (src/lib/faq.ts reads them the same way).
   const { more } = await import('../src/data/faq-more.ts');
   const lower = readFileSync(new URL('../src/fragments/home-lower.html', import.meta.url), 'utf8');
