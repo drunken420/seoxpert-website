@@ -51,7 +51,7 @@ export const landing: Tier = { id: 'landing', name: 'XpertForge Landing page', r
 
 export const build = {
   key: 'build', label: 'XpertForge website build', unit: '', allTitle: 'Included with Starter, Business and Growth',
-  all: ['Your own blog, with posts written for you', 'Highly rankable content, written for you', 'Google SEO + AI search optimisation', 'Secure by design: no database or admin login to break into while we manage it with XpertRank, HTTPS on every page', 'Full keyword research with XpertCore, with a keyword plan for you', 'WhatsApp button + contact', 'Google Business Profile set up, so you show on Google Maps', 'Google Search Console and Analytics set up', 'A business email address on your domain, forwarded to your inbox', `${fixDays} days of free fixes after launch`, 'Live help with your setup'],
+  all: ['Your own blog, with posts written for you', 'Highly rankable content, written for you', 'Google SEO + AI search optimisation', 'Secure by design: no database or admin login to break into while we manage it with XpertRank, HTTPS on every page', 'Full keyword research with XpertCore, with a keyword plan for you', 'WhatsApp button + contact', 'Help setting up a Google Business Profile if your business qualifies', 'Google Search Console and Analytics set up', 'A business email address on your domain, forwarded to your inbox', `${fixDays} days of free fixes after launch`, 'Live help with your setup'],
   // Build prices raised and six extras added by Suhen 2026-11-15: RM799/1,499/2,499 now, RM1,199/1,999/2,999 from 1 Feb 2027 (Growth lowered from 3,499 by Suhen the same day). USD prices picked by Suhen 2026-11-15 (about RM4.45 to US$1, clean numbers).
   // `up` is the "why take the next package" line on each card (Suhen 2026-11-15). It must stay true for the launch and the later prices, in RM and USD.
   tiers: [
@@ -156,7 +156,8 @@ export const px = (t: Tier, kind: keyof typeof kinds = 'now') => { const f = kin
 /** Fills {{price:<tier id>}} and {{kw:<tier id>}} in hand-written HTML (the homepage) with today's price, so prices are never typed twice.
     show = true for the visible page (prices the browser can swap to USD); false for plain text (structured data, chat). */
 export const fillPrices = (html: string, show = false) =>
-  html.replace(/\{\{price:(\w+)\}\}/g, (all, id) => { const t = [...build.tiers, ...care.tiers, trial].find((x) => x.id === id); if (!t) throw new Error('Unknown price ' + all); return show ? px(t) : fmt(t); })
+  html.replaceAll('{{buyer:hosting}}', buyer.hosting)
+    .replace(/\{\{price:(\w+)\}\}/g, (all, id) => { const t = [...build.tiers, ...care.tiers, trial].find((x) => x.id === id); if (!t) throw new Error('Unknown price ' + all); return show ? px(t) : fmt(t); })
     // {{kw:<care tier id>}} = that plan's target keywords (Suhen 2026-11-16)
     .replace(/\{\{kw:(\w+)\}\}/g, (all, id) => { const t = [...care.tiers, trial].find((x) => x.id === id); if (!t || !t.kw) throw new Error('Unknown keywords ' + all); return String(t.kw); })
     // {{launch:rank}} = " (launch prices for our first 10 XpertRank clients, until 31 January 2027)" while those launch prices run (rankLaunch), nothing after (Suhen 2026-11-20)

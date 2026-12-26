@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import Related from '../components/Related.astro';
 import '../styles/page.css';
 import { site, whatsappLink, phoneLink, emailLink, ways } from '../config';
-import { build, landing, care, trial, fmt, px, offerOn, rankLaunch, hostMonths, rankFirst } from '../data/packages';
+import { build, landing, care, trial, fmt, px, offerOn, rankLaunch, rankNote, hostMonths, rankFirst } from '../data/packages';
 // Contact page redone for the current offer (Suhen 2026-11-15): three ways we can help, with real prices from
 // packages.ts, and form choices that match them. Each choice shows a short line of what it is.
 const starter = build.tiers[0], growth = build.tiers.find(t => t.id === 'growth')!, basic = care.tiers[0];
@@ -18,7 +18,7 @@ const picks = [
 /** The form choices and their hint lines; the hint is written for RM and USD (contact.js shows the visitor's one). */
 const needsIn = (cur: 'RM' | 'USD') => [
   ['Website design', 'A new website', `Landing page from ${fmt(landing, cur)}, or a website from ${fmt(starter, cur)}. Tell us what your business does and roughly how many pages you need.`],
-  ['Website and XpertRank', 'A website and SEO', `An XpertForge website with XpertRank, our expert SEO service, from ${fmt(basic, cur)} a month.`],
+  ['Website and XpertRank', 'A website and SEO', `A multi-page XpertForge website starts at ${fmt(starter, cur)}, paid upfront. XpertRank SEO starts at ${fmt(basic, cur)} a month${rankNote()}.`],
   ['XpertRank for our XpertForge website', 'SEO for my website', `XpertRank for a website we built, from ${fmt(basic, cur)} a month. Add your website address above.`],
   ['XpertInsight 14-day pass', `${trial.days}-day pass`, `${fmt(trial, cur)} for ${trial.days} days, credited to your first paid XpertInsight plan. Add your website address above.`],
   ['Not sure yet', 'Not sure yet', 'No problem. Tell us about your business and we will suggest what fits.'],

@@ -1625,7 +1625,7 @@ ${buildTable}
 <li>Speed checked with Google's own speed scores, on phone and computer</li>
 <li>One team for the website, the hosting and the monthly SEO work</li></ul>
 ${careTable}
-<p>The free high speed cloud hosting comes with websites we build with XpertForge. See our <a href="/website-maintenance/">website maintenance services</a> for what each plan does every month, or read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>.</p>` },
+<p>See our <a href="/website-maintenance/">website maintenance services</a> for what each plan does every month, or read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>.</p>` },
     ],
     faqs: [
       { q: 'What is cloud hosting in simple words?', a: 'Your website is kept on a network of many computers instead of one, so it loads from a place near each visitor and stays online if one computer has a problem.' },
@@ -1673,7 +1673,7 @@ ${careTable}
 <li><b>Phone number and website,</b> the same as on your website.</li>
 <li><b>Services or products,</b> listed one by one with short descriptions.</li>
 <li><b>Real photos</b> of your work, your team and your premises. Customers trust real pictures far more than stock images.</li>
-<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>Google Business Profile setup comes with the <a href="/packages/">Starter, Business and Growth packages</a>. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
+<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>If your business qualifies, the <a href="/packages/">Starter, Business and Growth packages</a> include help setting up a Google Business Profile. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
       { id: 'same-details-everywhere', h: '3. Keep your details the same everywhere', html: `<p>Your business name, address and phone number appear in many places: your website, your Google profile, your Facebook page, map apps, directories and old listings you may have forgotten about. When they disagree, both customers and search engines become less sure which one is right.</p>
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
@@ -1859,7 +1859,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
-      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are shown in RM first. The packages page also has a switch to US dollars.' },
+      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars. You can switch currencies on the packages page.' },
       { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${buyer.hosting} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNote()}.` },
       { q: 'How long does a website take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
     ],
@@ -2038,7 +2038,7 @@ ${maintTable}
 <li><b>How often is the website checked?</b> Every few days, with a technical SEO audit every week.</li>
 <li><b>Who does the work?</b> Our own team, in house.</li>
 <li><b>Are backups included?</b> Yes. Regular copies of your website are saved with every XpertRank plan.</li>
-<li><b>Is hosting included, or billed separately?</b> Free high speed cloud hosting comes with websites we build.</li>
+<li><b>Is hosting included, or billed separately?</b> ${buyer.hosting}</li>
 <li><b>Is SEO included?</b> Yes. It is the main part of XpertRank.</li>
 <li><b>How will I see what was done?</b> In your live XpertInsight dashboard, and in a monthly XpertRecap PDF.</li>
 <li><b>Is there a contract, and how do I cancel?</b> XpertRank is a subscription. ${terms.cancel}</li>

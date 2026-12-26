@@ -1,6 +1,7 @@
 // Source checks for guide and package facts. Run alone with node scripts/check-copy.mjs.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { build, buyer, fillPrices, rankFirst } from '../src/data/packages.ts';
 
 const read = file => readFileSync(file, 'utf8');
 const guides = read('src/data/blog.ts');
@@ -25,6 +26,25 @@ assert.ok(!guides.includes('published fees from nine'));
 for (const text of [guides, read('src/data/faq-more.ts'), read('src/pages/website-maintenance.astro')]) {
   assert.ok(!text.includes('nothing is lost') && text.includes('restore an earlier version'), 'Backup wording');
 }
+
+const development = read('src/pages/website-development.astro');
+assert.ok(/<Base title=.*multi-page.*fmt\(build\.tiers\[0\]\).*description=.*multi-page.*fmt\(build\.tiers\[0\]\)/i.test(development));
+const combined = read('src/pages/contact.astro').split("'A website and SEO',")[1]?.split('\n')[0] ?? '';
+assert.match(combined, /fmt\(starter, cur\).*upfront.*fmt\(basic, cur\).*rankNote\(\)/);
+const cards = read('src/components/Packages.astro');
+assert.equal(cards.split('{refundPromise}').length - 1, 2);
+assert.equal(cards.split('{refundCoverage}').length - 1, 2);
+assert.ok(cards.includes('It covers every paid XpertRank plan') && cards.includes('If none of your tracked keywords reaches'));
+assert.ok(cards.includes('{offer.text}') && !cards.includes('free months of XpertRank shown below'));
+assert.ok(build.all.some(row => /Google Business Profile.*if your business qualifies/.test(row)));
+assert.ok(/if your business qualifies.*Google Business Profile/i.test(read('src/pages/seo-services-malaysia.astro')));
+assert.ok(!guides.includes('Google Business Profile setup comes with'));
+assert.ok(guides.includes('billed separately?</b> ${buyer.hosting}'));
+assert.ok(fillPrices(read('src/fragments/home-lower.html')).includes(buyer.hosting));
+assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'));
+const instructions = read('AGENTS.md');
+assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`));
+
 assert.equal(guides.split('Give every customer the same invitation, whether their experience was good or bad.').length - 1, 2);
 assert.ok(!guides.includes('when the customer is happiest'));
 

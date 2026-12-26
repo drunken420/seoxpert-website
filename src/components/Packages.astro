@@ -1,7 +1,7 @@
 ---
 // Package cards (website build and XpertRank), the RM or USD switch and the launch offer.
 // show="both" adds the Build / XpertRank switch; show="care" shows the care plans only.
-import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, hostMonths, fmt, fmtYear, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
+import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, fmt, fmtYear, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
 import { site } from '../config';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 import TrialBox from './TrialBox.astro';
@@ -10,6 +10,8 @@ interface Props { show?: 'both' | 'care'; pickHref?: string; noTrial?: boolean }
 const { show = 'both', pickHref = '/packages/#plan', noTrial = false } = Astro.props;
 const sets = show === 'care' ? [care] : [build, care];
 const on = offerOn();
+const refundPromise = "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.";
+const refundCoverage = 'It covers every paid XpertRank plan, Basic, Plus, Pro and Elite, on websites we build.';
 // XpertRank cards show their launch line only while those launch prices run (rankFull in packages.ts: after our first 10 XpertRank clients they show the later price)
 const onFor = (S: { key: string }) => (S.key === 'care' ? rankLaunch() : on);
 const maxKw = Math.max(...care.tiers.map((t) => t.kw || 0));
@@ -35,7 +37,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
       <i class="pkoshine" aria-hidden="true"></i><i class="pkopet" aria-hidden="true" style="--x:72%;--y:14%;--s:34px;--t:7s"></i><i class="pkopet" aria-hidden="true" style="--x:93%;--y:62%;--s:54px;--t:9s"></i><i class="pkopet" aria-hidden="true" style="--x:58%;--y:78%;--s:22px;--t:6s"></i>
       <div class="pkotop"><span class="pkotag">Launch offer</span><span class="pkoleft" data-pk-left hidden></span></div>
       <p class="pkotitle">{offer.title}</p>
-      <p class="pkoend">Starter, Business and Growth include the free months of XpertRank shown below. All four builds include {hostMonths} months of free high speed cloud hosting. After the free months, you choose whether to continue. Order by {offer.endsText}.</p>
+      <p class="pkoend">{offer.text} After the free months, you choose whether to continue. Order by {offer.endsText}.</p>
     </div>
   )}
   {sets.map((S) => (
@@ -50,7 +52,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
             <li><b>Target keywords, every week</b><span>We optimise your website for the words your customers search, on Google and AI search (LLM), and show where you rank every week.</span></li>
             <li><b>New highly rankable content</b><span>Blog posts written with XpertCore, our AI core, and checked by experts, every month.</span></li>
             <li><b>Checked every few days</b><span>We find problems and fix them, plus SEO and AI search optimisation when needed.</span></li>
-            <li><b>Money-back promise</b><span>On websites we build: if none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</span></li>
+            <li><b>Money-back promise</b><span>{refundPromise} {refundCoverage}</span></li>
           </ul>
         </div>
       )}
@@ -92,7 +94,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
         <TrialBox id={S.key === sets[0].key ? "insight-pass" : undefined} />
       )}
       {S.key === 'care' && (
-        <div class="pkpromise rv" id="money-back"><span class="pkptag">Money-back promise</span><p><b>If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.</b> It covers every paid XpertRank plan, Basic, Plus, Pro and Elite, on websites we build. Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p></div>
+        <div class="pkpromise rv" id="money-back"><span class="pkptag">Money-back promise</span><p><b>{refundPromise}</b> {refundCoverage} Your keyword positions are checked every week, and you can see every one in your XpertInsight dashboard.</p></div>
       )}
       {S.key === 'care' && (
         <div class="pkxi rv">
