@@ -92,7 +92,9 @@ export async function onRequestPost({ request, env }) {
   if (email) notes.push(lead
     ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email.'
     : known ? 'Website note: our team already has this visitor\'s email from earlier in this chat. This new message was not sent on. To add something, they can use the contact page (/contact/).'
-    : 'Website note: the visitor typed an email address, but it could not be passed on automatically. Ask them to use the contact page (/contact/) so a real person can reply.');
+    : 'Website note: the visitor typed an email address, but it could not be passed on automatically. Ask them to use the contact page (/contact/) so a real person can reply. Do not ask for an email address in this chat.');
+  // The browser remembers when an email could not be passed on, until one arrives.
+  else if (!env.RESEND_API_KEY || body.mail === 'down') notes.push('Website note: this chat cannot pass messages or email addresses to our team right now. Do not ask for an email address here, and do not say that a person will reply. To reach a person, point to the contact page (/contact/).');
   const extra = [{ role: 'system', content: notes.join('\n') }];
 
   let brief;

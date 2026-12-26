@@ -51,6 +51,7 @@
   var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', mailDown = false, wantsPerson = false;
   var chatId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); // so a retry never emails our team twice
   var cannotPass = 'I can\'t pass messages to our team right now.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
+  var EMAIL = /[A-Z0-9_+&][A-Z0-9._%+&'-]*@[A-Z0-9.-]+\.[A-Z]{2,}/i; // the same as findEmail in src/lib/chat-ai.js
   function uniq(a) { return a.filter(function (w, i) { return a.indexOf(w) === i; }); }
   var STOP = 'a an and are as at be by can do does for from how i in is it me my of on or our that the this to we what when who will with you your about have has get any there much myself offer offers provide sell need want also just like'.split(' ');
   // words that mean the same thing for matching
@@ -141,11 +142,11 @@
   }
   function related(f) { return data.faqs.filter(function (o) { return o !== f && o.topic === f.topic && !asked[o.q]; }).slice(0, 3); }
   function answer(text, pick) {
-    var t = text.toLowerCase(), w = words(text), best = pick || null, score = pick ? 9 : 0;
+    var t = text.replace(EMAIL, ' ').toLowerCase().trim(), w = words(t), best = pick || null, score = pick ? 9 : 0;
     if (!pick) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
     if (!best) index.forEach(function (it) { var s = 0; uniq(w).forEach(function (x) { if (it.q.indexOf(x) >= 0) s += 2 / Math.sqrt(dq[x]); else if (it.a.indexOf(x) >= 0) s += 1 / Math.sqrt(da[x]); }); if (s > score) { score = s; best = it.f; } });
-    if (!pick && /^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
     if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return [contactNotice + ' Please reach us ' + contact() + '.', null];
+    if (!pick && score < 1.3 && /^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
     if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? best.a : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
     return ['I do not have a ready answer for that yet. Reach us ' + contact() + ' or tap Topics below.', null];
   }
@@ -154,24 +155,25 @@
   function askAi(email) {
     if (!aiOn) return Promise.reject(new Error('off'));
     var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
-    return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: hist.slice(-16), page: location.pathname, sent: sent, chat: chatId, cur: window.__sxCur === 'USD' ? 'USD' : 'RM' }) })
+    return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: hist.slice(-16), page: location.pathname, sent: sent, chat: chatId, mail: mailDown ? 'down' : '', cur: window.__sxCur === 'USD' ? 'USD' : 'RM' }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { clearTimeout(tm); d.status = r.status; return d; }); })
       .then(function (d) {
         if (email && sent.indexOf(email) < 0) {
           mailDown = d.lead !== true && d.known !== true;
-          if (!mailDown) sent.push(email);
+          // Counted at the first confirmation, also when an earlier try had arrived without the browser hearing it.
+          if (!mailDown) { sent.push(email); track('generate_lead'); }
         }
-        if (d.lead === true) track('generate_lead');
         if (d.ok && d.reply) return d;
-        if (d.error === 'off' || d.error === 'key' || d.status === 404 || d.status === 405) aiOn = false; // not set up here: instant answers only
-        var err = new Error(d.error || 'ai'); err.lead = d.lead; err.known = d.known; throw err;
-      }, function (e) { clearTimeout(tm); throw e; });
+        var off = d.error === 'off' || d.status === 404 || d.status === 405;
+        if (off || d.error === 'key') aiOn = false; // not set up here: instant answers only
+        var err = new Error(off ? 'off' : d.error || 'ai'); err.lead = d.lead; err.known = d.known; throw err;
+      }, function (e) { clearTimeout(tm); if (email && sent.indexOf(email) < 0) mailDown = true; throw e; });
   }
   function ask(text, pick) {
     if (busy) return; busy = true;
     bubble('me', esc(text)); var ai = bubble('ai', '<span class="dots"><i></i><i></i><i></i></span>'); chips.innerHTML = '';
     hist.push({ role: 'user', text: text });
-    var t0 = Date.now(), email = (text.match(/[A-Z0-9_][A-Z0-9._%+'-]*@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [''])[0].toLowerCase();
+    var t0 = Date.now(), email = (text.match(EMAIL) || [''])[0].toLowerCase();
     var known = email && sent.indexOf(email) >= 0; // the server sends each email address to the team once per chat
     var passed = 'We passed your message to our team.';
     function done(html, suggestions, reply) {
@@ -183,16 +185,17 @@
     }
     function noted(html, note) { return html + (note ? '<small class="cp-note">' + note + '</small>' : ''); }
     // Our own ready answers. `lead` true: the server sent the message to the team before the AI failed.
-    function instant(lead) {
+    function instant(lead, off) {
       var r = answer(text, pick), next = r[1] ? related(r[1]) : [];
       if (lead) { done(r[1] ? noted(r[0], passed) : passed, next); return; }
-      if (!pick && !known && (email || wantsPerson)) { unconfirmed(r, next); return; }
+      if (!pick && !known && (email || wantsPerson)) { unconfirmed(r, next, off); return; }
       if (known && !r[1]) { done(already); return; }
       done(noted(r[0], known ? already : ''), next);
     }
     // Nobody told us that the message arrived: help with the question if we can, then say so (the end of the bubble is what the visitor sees).
-    function unconfirmed(r, next) {
-      var message = !email ? cannotPass : aiOn ? 'Sorry, we can\'t be sure your message reached our team.' : 'Sorry, your message did not reach our team.';
+    // `off`: it was never sent, so we know that it did not arrive.
+    function unconfirmed(r, next, off) {
+      var message = !email ? cannotPass : off ? 'Sorry, your message did not reach our team.' : 'Sorry, we can\'t be sure your message reached our team.';
       contactNotice = cannotPass;
       done((r[1] ? r[0] + '<br><br>' : '') + message + ' Please reach us ' + contact() + '.', next);
     }
@@ -208,7 +211,7 @@
       var lead = !!e && e.lead === true;
       known = known || !!e && e.known === true;
       contactNotice = lead ? '' : cannotPass;
-      setTimeout(function () { instant(lead); }, Math.max(0, 380 - (Date.now() - t0)));
+      setTimeout(function () { instant(lead, !!e && e.message === 'off'); }, Math.max(0, 380 - (Date.now() - t0)));
     });
   }
   function welcome() {
