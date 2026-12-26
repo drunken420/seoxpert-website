@@ -3,7 +3,7 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer, fixDays } from './packages';
+import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, rankShort, buyer, fixDays } from './packages';
 import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
@@ -1976,7 +1976,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-25',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
-    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
+    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month${rankShort()} for websites we build. What it covers, plus a checklist.`,
     card: 'What website maintenance costs in Malaysia, what it covers, how often it is done, and a checklist of questions to ask before you pay.',
     short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
     sections: [

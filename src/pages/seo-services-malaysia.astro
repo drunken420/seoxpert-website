@@ -14,7 +14,7 @@ import Packages from '../components/Packages.astro';
 import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, fmt, px, offersLd, offerOn, rankNote, rankLaunch } from '../data/packages';
+import { care, fmt, px, offersLd, offerOn, rankNote, rankShort } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 const [basic, , , elite] = care.tiers;
@@ -22,7 +22,7 @@ const promise = "If none of your tracked keywords reaches Google's top 50 in you
 const pf = pageFaq(['How much do SEO services cost in Malaysia?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Is XpertRank an SEO service?', 'How is XpertRank different from an SEO agency?', 'What does an SEO expert do?', 'Is an SEO specialist the same as an SEO expert?', 'Will a real SEO expert work on my website?', 'Is there a money-back promise?', 'Can you guarantee first page on Google?', 'How long before I see results?', 'Can you look after a website built by someone else?']);
 const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-services-malaysia/`, areaServed: areaLd, description: `XpertRank, our expert SEO service for websites and landing pages we build: keyword tracking, on page and technical SEO, new blog posts every month, AI search (LLM) optimisation and a live XpertInsight dashboard. The listed monthly prices are for websites SEOXpert builds, which also get high speed cloud hosting and the money-back promise.`, offers: offersLd(care) }, pf.ld];
 ---
-<Base title="SEO Services Malaysia: SEO Agency and Specialists | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia by our own SEO specialists, for Google and AI search: XpertRank from ${fmt(basic)} a month for websites we build (${rankLaunch() ? 'launch price, ' : ''}money-back promise).`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
+<Base title="SEO Services Malaysia: SEO Agency and Specialists | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia by our own SEO specialists, for Google and AI search: XpertRank from ${fmt(basic)} a month${rankShort()} for websites we build. Money-back promise.`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="SEO services" brand="XpertRank" art="seo" crumb="SEO services" word="SEO">
   <Fragment slot="title">SEO services in Malaysia, <em>built into your website</em>.</Fragment>

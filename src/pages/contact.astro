@@ -19,7 +19,7 @@ const picks = [
 const needsIn = (cur: 'RM' | 'USD') => [
   ['Website design', 'A new website', `Landing page from ${fmt(landing, cur)}, or a website from ${fmt(starter, cur)}. Tell us what your business does and roughly how many pages you need.`],
   ['Website and XpertRank', 'A website and SEO', `A multi-page XpertForge website starts at ${fmt(starter, cur)}, paid upfront. XpertRank SEO starts at ${fmt(basic, cur)} a month${rankNote()}.`],
-  ['XpertRank for our XpertForge website', 'SEO for my website', `XpertRank for a website we built, from ${fmt(basic, cur)} a month. Add your website address above.`],
+  ['XpertRank for our XpertForge website', 'SEO for my website', `XpertRank for a website we built, from ${fmt(basic, cur)} a month${rankNote()}. Add your website address above.`],
   ['XpertInsight 14-day pass', `${trial.days}-day pass`, `${fmt(trial, cur)} for ${trial.days} days, credited to your first paid XpertInsight plan. Add your website address above.`],
   ['Not sure yet', 'Not sure yet', 'No problem. Tell us about your business and we will suggest what fits.'],
 ];

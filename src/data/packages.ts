@@ -34,6 +34,8 @@ export const offerOn = (at = new Date()) => at.getTime() < offerCutoff;
 export const rankLaunch = () => offerOn() && !rankFull;
 /** Is the launch price on for this tier? XpertRank tiers (the ones with target keywords) follow rankLaunch(), the rest offerOn(). */
 export const launchOn = (t: Tier) => (t.kw != null ? rankLaunch() : offerOn());
+/** The launch limit in few words, for search descriptions and small cards. */
+export const rankShort = () => (rankLaunch() ? ` (first ${rankFirst} clients)` : '');
 /** " (launch price for our first 10 XpertRank clients)" after an XpertRank price for websites we build, while those launch prices run (Suhen 2026-11-20). */
 export const rankNote = (many = false) => (rankLaunch() ?` (launch ${many ? 'prices' : 'price'} for our first ${rankFirst} XpertRank clients)` : '');
 

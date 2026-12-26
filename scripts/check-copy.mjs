@@ -11,7 +11,9 @@ for (const file of globSync('src/**/*.{astro,ts,js,html}')) {
     [/\bpadlock\b/i, 'browsers no longer show a padlock: say HTTPS'],
     [/(ringgit( \(RM\))?|RM) first\b/, 'visitors abroad see US dollars first: say RM or US dollars'],
     [/\bgot in touch (through|on) your website/i, 'a lead can be a tap on WhatsApp or Call: say what was counted'],
-    [/also get free high speed cloud hosting(?! while)/i, 'free hosting has a condition: a paid XpertRank plan'],
+    [/also get free high speed cloud hosting(?! while)|Free hosting on our builds|hosting comes with websites we build/i, 'free hosting has a condition: a paid XpertRank plan'],
+    [/we refund that month(?! of XpertRank in full)/, 'the refund promise has fixed words'],
+    [/(mostly|on the) (second )?page (5|2|of Google)/, 'an average position does not prove a page of Google'],
   ]) assert.doesNotMatch(read(file), old, file + ': ' + say);
 }
 const details = guides.split("id: 'company-details'")[1]?.split(/<h3>|\{ id: '/).slice(0, 2).join('') ?? '';
@@ -30,6 +32,7 @@ assert.match(hitPay, /bigger payments by Malaysian card.*Above RM125, the base F
 assert.ok(/>HitPay<\/th><td>1\.2% \+ RM1<\/td><td>RM2\.50<\/td>.*1\.5% to 2\.7%.*Shopify.*0\.5%/.test(guides), 'payment guide: HitPay row in the fee table');
 assert.ok(guides.includes('>HitPay</th><td>RM2.50</td><td>RM2.50</td><td>RM2.20</td><td>RM13.00</td>'), 'payment guide: HitPay worked examples');
 
+assert.match(guides, />Billplz Basic<\/th><td>1\.8% \(MYR\)<\/td><td>RM1\.25<\/td><td>E-wallets 1\.5%/, 'payment guide: Billplz row in the fee table');
 const billplz = guides.match(/<h3>Billplz<\/h3>.*?<\/p>/)?.[0] ?? '';
 assert.match(billplz, /FPX.*next business day.*card payments three business days after the transaction/i, 'payment guide: Billplz payout timing');
 assert.doesNotMatch(billplz, /e-wallets and DuitNow QR 1\.5%/, 'payment guide: Billplz wallet fee only');
@@ -52,6 +55,9 @@ const trial = read('src/components/TrialBox.astro');
 assert.ok(trial.includes('<i class="pkfpx">FPX</i>'), 'pass: FPX badge');
 assert.ok(/:global\(html\[data-cur="USD"\]\) \.pkfpx\s*{\s*display:\s*none/.test(trial), 'pass: FPX hidden for US dollars');
 
+for (const page of ['ai-seo-services-malaysia', 'packages', 'seo-services-malaysia', 'website-maintenance']) {
+  assert.ok(/description=\{`[^`]*a month\$\{rankShort\(\)\}/.test(read(`src/pages/${page}.astro`)), page + ': the launch price in the description says who gets it');
+}
 const development = read('src/pages/website-development.astro');
 assert.ok(/<Base title=.*multi-page.*fmt\(build\.tiers\[0\]\).*description=.*multi-page.*fmt\(build\.tiers\[0\]\)/i.test(development), 'development page: title and description qualify the Starter price');
 const combined = read('src/pages/contact.astro').split("'A website and SEO',")[1]?.split('\n')[0] ?? '';

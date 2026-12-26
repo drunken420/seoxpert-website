@@ -56,19 +56,19 @@ const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my in
   <div class="cstats">
     <div class="cstat rv" style="--d:0"><b>{shown}</b><span>times shown in Google search results</span><small>{latest.range}, all countries</small></div>
     <div class="cstat rv" style="--d:1"><b>{latest.clicks}</b><span>clicks from Google search results</span><small>{latest.range}, all countries</small></div>
-    <div class="cstat rv" style="--d:2"><b>{near.length}</b><span>searches almost on page 1, at positions 15 to 19</span><small>{nearRange}, all countries</small></div>
+    <div class="cstat rv" style="--d:2"><b>{near.length}</b><span>searches with average positions of 15 to 19</span><small>{nearRange}, all countries</small></div>
     <div class="cstat rv" style="--d:3"><b>{first.impressions}</b><span>times shown in four days</span><small>{first.range}</small></div>
   </div>
 </div></section>
 
 <section id="almost-page-1" class="solid tint band"><div class="wrap split">
   <div class="stick">
-    <span class="eyebrow rv">Almost on page 1</span>
-    <h2 class="rv">Searches where we are on the second page of Google.</h2>
-    <p class="sub rv">From Google Search Console, {nearRange}, all countries. Positions 15 to 19 are the second page of Google: close to page 1, but not there yet.</p>
+    <span class="eyebrow rv">Average positions</span>
+    <h2 class="rv">{near.length} searches averaged positions 15 to 19.</h2>
+    <p class="sub rv">From Google Search Console, {nearRange}, all countries. An average counts every time Google showed us, so we were higher at some times and lower at others.</p>
   </div>
   <div>
-    <div class="btable fit cnear rv" tabindex="0" role="region" aria-label={`Searches where seoxpert.my is on the second page of Google, ${nearRange}`}><table><thead><tr><th>Search</th><th>Average position</th></tr></thead><tbody>
+    <div class="btable fit cnear rv" tabindex="0" role="region" aria-label={`Searches where seoxpert.my averaged positions 15 to 19, ${nearRange}`}><table><thead><tr><th>Search</th><th>Average position</th></tr></thead><tbody>
       {near.map((q) => <tr><td>{q[0]}</td><td>{q[1]}</td></tr>)}
     </tbody></table></div>
     <figure class="cwide cnarrow rv"><img src="/work/xi-seoxpert-almost-page1-2026-11-28.webp" alt={`Our own XpertInsight dashboard for seoxpert.my, the "Almost on page 1" panel, ${nearRange}, all countries: web design packages position 16, web design package 15, web design price in kuala lumpur 17, website design cost malaysia 16, affordable web design packages 19.`} width="750" height="628" loading="lazy" decoding="async"><figcaption>The same searches in XpertInsight, our own dashboard, for seoxpert.my ({nearRange}, from Search Console, all countries).</figcaption></figure>
@@ -106,7 +106,7 @@ const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my in
   </div>
   <div class="prose">
     <p class="rv">From {first.range}, Google showed seoxpert.my {first.impressions} times. From {latest.range} it was shown {shown} times in Google search results, with {latest.clicks} clicks, in all countries.</p>
-    <p class="rv">From {first.range}, the average position was about 55, mostly page 5 or 6 of Google. From {nearRange}, {near.length} searches we planned for, such as "web design packages" and "website design cost malaysia", had average positions of 15 to 19, the second page of Google. They are not on page 1, and Google can still move them up or down. That is normal for a new website: Google tests new pages before it trusts them, and most websites begin to see results after eight to twelve weeks. We will keep adding the numbers here, good or bad.</p>
+    <p class="rv">From {first.range}, the average position was about 55. From {nearRange}, {near.length} searches we planned for, such as "web design packages" and "website design cost malaysia", had average positions of 15 to 19. Google can still move them up or down. That is normal for a new website: Google tests new pages before it trusts them, and most websites begin to see results after eight to twelve weeks. We will keep adding the numbers here, good or bad.</p>
     <p class="rv">Every page was planned with XpertCore: one clear topic per page, answer first writing, structured data, an AI ranking file for AI tools, and {guides} guides published by 30 November 2026 on <a href="/blog/">XpertAdvice</a>. It is the same work that goes into every <a href="/website-design/">website we design</a> and every <a href="/seo-services-malaysia/">XpertRank SEO plan for websites and landing pages we build</a>.</p>
   </div>
 </div></section>
