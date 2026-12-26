@@ -33,7 +33,7 @@ const trial = foresight.trial;
 const places = [['Malaysia', 'RM'], ['Singapore', 'S$'], ['Indonesia', 'Rp'], ['Philippines', '₱'], ['India', '₹'], ['Pakistan', 'Rs'], ['Hong Kong', 'HK$'], ['United Arab Emirates', 'AED'], ['Australia', 'A$'], ['New Zealand', 'NZ$'], ['United Kingdom', '£'], ['United States', 'US$']];
 // The six tools in the first section, each a link to its screen below (2026-11-19 polish: better internal links).
 const jump = [
-  { to: 'keyword-overview', r: 0, h: 'Keyword overview', p: 'Searches a month, difficulty, cost per click and who is on page 1 of Google for any keyword.' },
+  { to: 'keyword-overview', r: 0, h: 'Keyword overview', p: "Searches a month, difficulty, cost per click and the pages in Google's results for any keyword." },
   { to: 'keyword-ideas', r: 90, h: 'Keyword ideas', p: 'Up to 100 ideas per search, with filters for questions, easy wins and buyers.' },
   { to: 'domain-overview', r: 180, h: 'Domain overview', p: "Any website's keywords, its estimated visits and its real competitors." },
   { to: 'domain-overview', r: 270, h: 'Keyword gap', p: 'The keywords a rival is on Google for and you are not.' },
@@ -42,9 +42,9 @@ const jump = [
 ];
 // One card per tool, with the real screen it shows (example data for Example Bakery).
 const tools = [
-  { id: 'keyword-overview', shot: 'overview', path: 'keyword', name: 'Keyword overview', eyebrow: 'Keyword tool', h: 'How hard is a keyword, and who is on page 1?',
-    p: 'Type one keyword and see how many people search for it each month, how hard it is to rank for, what advertisers pay per click and who is on page 1 of Google right now.',
-    ticks: ['Searches a month, with a 12-month trend', 'Keyword difficulty from 0 to 100, in plain words', 'Cost per click in the money of the country you search', 'Who is on page 1, and what Google shows: AI Overview, People also ask, pictures'],
+  { id: 'keyword-overview', shot: 'overview', path: 'keyword', name: 'Keyword overview', eyebrow: 'Keyword tool', h: 'How hard is a keyword, and who ranks for it?',
+    p: 'Type one keyword and see its monthly searches, how hard it is to rank for, what advertisers pay per click and which pages appeared on page 1 of Google. Saved results are free to reopen. If you have searches left, you can run a fresh search.',
+    ticks: ['Searches a month, with a 12-month trend', 'Keyword difficulty from 0 to 100, in plain words', 'Cost per click in the money of the country you search', 'The pages in the results, and what Google shows: AI Overview, People also ask, pictures'],
     alt: "XpertForesight Keyword overview for 'birthday cake delivery' in Malaysia, with example numbers: 110 searches a month, a keyword difficulty of 12 (very easy), RM7.04 cost per click, a 12-month searches chart and who is on page 1 of Google" },
   { id: 'keyword-ideas', shot: 'ideas', path: 'ideas', name: 'Keyword ideas', eyebrow: 'Keyword research tool', h: 'Which keywords should you write about next?',
     p: 'Start from one word and get up to 100 related keyword ideas per search, then filter them down to the ones worth your time.',
@@ -55,9 +55,9 @@ const tools = [
     ticks: ['Any website: its keywords, estimated visits and real competitors', 'Keyword gap: your website against one rival', 'Save competitors to each of your websites'],
     alt: 'XpertForesight Research home for the example website Example Bakery: one search box for keyword overview, keyword ideas, domain overview, keyword gap and AI questions, with the XpertBlueprint full scan banner' },
   { id: 'ai-questions', shot: 'ai', path: 'questions', name: 'AI questions', eyebrow: 'AI SEO tool', h: 'What questions do people ask about your topic?',
-    p: 'See the questions people ask Google about a topic, and the question searches with the most people behind them. Use them for blog posts, FAQs and the questions to check in ChatGPT, Gemini, Perplexity and Google AI Overviews.',
+    p: 'See the questions people ask Google about a topic, and the question searches made most often. Use them for blog posts, FAQs and the questions to check in ChatGPT, Gemini, Perplexity and Google AI Overviews.',
     ticks: ["Google's \"People also ask\" questions", 'Question searches, biggest first', 'Save questions to each website', 'Ideas for answer-first blog posts and FAQs'],
-    alt: "XpertForesight AI questions for 'birthday cake delivery' in Malaysia, with example data: People also ask questions from Google and question searches with how many people search for each" },
+    alt: "XpertForesight AI questions for 'birthday cake delivery' in Malaysia, with example data: People also ask questions from Google and question searches with the monthly searches for each" },
   { id: 'site-audit', shot: 'audit', path: 'audit', name: 'Site audit', eyebrow: 'SEO audit tool', h: 'What is wrong with your website, and how do you fix it?',
     p: 'The XpertCore site audit checks your website every week, like an SEO checker that never forgets. It lists every problem, the pages it is on and how to fix it, errors first.',
     ticks: ['A site health score out of 100', 'Errors, warnings and notices, with the pages each one is on', 'How to fix each problem, and what you fixed since last week', 'Export the list as CSV on every paid plan'],

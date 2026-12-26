@@ -3,7 +3,7 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer, fixDays } from './packages';
+import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, rankShort, buyer, fixDays } from './packages';
 import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
@@ -367,12 +367,12 @@ ${waMaker}
   // company website examples 70 / 27, corporate website design 70 / 20. No numbers are shown on the page.
   // "company website design malaysia" (390 / 15) and every "website design company" keyword stay with /website-design/ and Home: one line and a link here.
   // Read on the official pages, 23 Dec 2026: Companies Act 2016 section 30 (SSM copy, as at 31 January 2025), Limited Liability Partnerships Act 2012 section 20
-  // (SSM copy, as at 1 March 2017), SSM owner responsibilities (registered businesses), SSM notice on the 12-digit number (2019), SSM Annual Report 2023 (enforcement),
+  // (SSM copy, as at 1 March 2017), SSM notice on the 12-digit number (2019), SSM Annual Report 2023 (enforcement),
   // the Personal Data Protection Commissioner's notice guidance (January 2022) and quick guide (2017), Google's SEO Starter Guide (updated 1 Dec 2026).
-  // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
+  // Registered businesses (read 26 Dec 2026): rule 13(2)(b), P.U. (A) 140/2020 p. 9, effective 7 May 2020. Companies: Companies Act 2016 s. 30(2)(b).
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-29',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -432,10 +432,10 @@ ${companyLayouts.branches}
 <div class="btable fit" tabindex="0" role="region" aria-label="Company details to show by type of registration"><table><thead><tr><th scope="col">Registered as</th><th scope="col">What to show on the website</th></tr></thead><tbody>
 <tr><th scope="row">Company (Sdn. Bhd. or Bhd.)</th><td>Registered name and company registration number. Required.</td></tr>
 <tr><th scope="row">LLP (PLT)</th><td>Name and registration number. Required.</td></tr>
-<tr><th scope="row">Sole owner or partnership</th><td>Business name. SSM's list doesn't mention websites, so adding the number is your choice.</td></tr>
+<tr><th scope="row">Sole owner or partnership registered with SSM</th><td>Registered business name and registration number. Required.</td></tr>
 </tbody></table></div>
 <p>For companies, the rule is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/Companies%20Act%202016_as%20at%2031%20January%202025.pdf" rel="noopener">section 30 of the Companies Act 2016</a>, which names websites as well as letters, invoices and receipts. For LLPs, it is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/LLPA%202012_Act%20743_as%20at%201%20March%202017.pdf" rel="noopener">section 20 of the Limited Liability Partnerships Act 2012</a>. After a name change, the former name must also appear under the new one: for at least 12 months for a company, and for 12 months for an LLP.</p>
-<p>For sole owners and partnerships, <a href="https://www.ssm.com.my/Pages/Legal_Framework/PDF%20Tab%204/OWNER%20RESPONSIBILITY_new.pdf" rel="noopener">SSM's list of owner responsibilities</a> asks for the name and number on every letterhead, invoice, bill or other document. It doesn't mention websites. Adding them there is your choice, and it helps people check who you are.</p>
+<p>If you run a sole proprietorship or partnership registered with SSM, you must show the business name and registration number from your certificate on your business websites, social media pages and online marketplaces. See <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/pua-20200505-PUA140.pdf#page=9" rel="noopener">rule 13(2)(b) of the Registration of Businesses Rules 1957</a>, in force since 7 May 2020.</p>
 <p>Copy the number exactly as SSM shows it. SSM moved to a <a href="https://www.ssm.com.my/Lists/Announcement/AnnouncementDetails.aspx?ID=134" rel="noopener">12-digit number in October 2019</a>, and its notice shows the older number in brackets after the new one. The footer is a good place, because it appears on every page.</p>
 <div class="btip"><b>Example</b>Example Sdn. Bhd. · Registration No. [12-digit number] ([older number])</div>
 <h3>Your privacy notice</h3>
@@ -683,7 +683,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-29',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -700,7 +700,7 @@ ${buildTable}
 <li><b>Put the important parts near the top.</b> Google suggests putting important information towards the top so visitors see it without scrolling.</li></ul>
 <div class="btip"><b>Example</b>An example home cleaning company in Kuala Lumpur runs a page for move-out cleaning only. Every button says <b>Get a quote</b>, and the page does not link to its office cleaning service.</div>` },
       { id: 'clear-offer', h: 'How do you make the offer clear?', html: `<p>People should know in a few seconds what you offer, who it is for and what happens next.</p>
-<ol><li><b>Match the ad.</b> Google says to "choose a landing page that closely matches your ad and keywords". If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
+<ol><li><b>Match the ad.</b> Google recommends choosing a page that matches your ad and keywords. If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
 <li><b>Say what is included</b> in two or three short lines: the service, the area you cover and the usual time.</li>
 <li><b>Mirror the call to action.</b> Google says your page "should also mirror the call-to-action in your ad text".</li>
 <li><b>Say what happens after they send it,</b> for example "We reply on WhatsApp during working hours."</li></ol>` },
@@ -719,13 +719,13 @@ ${buildTable}
 <p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20I%20would%20like%20a%20quote</code></p>
 <p>Our guide shows how to <a href="/blog/whatsapp-link-malaysia/">create a WhatsApp link</a>, with a free link maker.</p>
 <div class="btip"><b>Tip</b>Use a different pre-filled message on each landing page, such as "Hi, I saw your move-out cleaning page". The visitor can change the message, so if you cannot tell which page they came from, mark the source as unknown.</div>` },
-      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for "useful, original information" and to "be clear about your product or service and what it does".</p>
+      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for useful, original information and a clear explanation of what you offer.</p>
 <ul class="bcheck"><li><b>Real reviews,</b> with the customer's permission, or a link to your Google reviews.</li>
 <li><b>Photos of your real work,</b> your team or your shop.</li>
 <li><b>Plain facts,</b> such as the areas you cover, your opening hours and your business registration.</li>
-<li><b>A real way to reach you,</b> such as a phone number and an address. Google lists "make it easy to contact you" as a way to build an effective mobile site.</li></ul>
+<li><b>A real way to reach you,</b> such as a phone number and an address. Google recommends making it easy for people on phones to contact you.</li></ul>
 <p>Use only real reviews and real results. Invented proof loses trust when customers notice.</p>` },
-      { id: 'speed', h: 'How fast should a landing page load?', html: `<p>Many visitors use a phone. Google says: "Many of your customers will be visiting your website on a mobile device," and lists "keep it quick" first in its tips.</p>
+      { id: 'speed', h: 'How fast should a landing page load?', html: `<p>Many visitors use a phone. Google puts speed first in its tips for mobile websites.</p>
 <p>Google's Core Web Vitals give clear targets for a good experience:</p>
 <ul><li><b>Loading (LCP):</b> the main content should appear "within 2.5 seconds" of the page starting to load.</li>
 <li><b>Response (INP):</b> 200 milliseconds or less after a tap.</li>
@@ -734,18 +734,19 @@ ${buildTable}
       { id: 'tracking', h: 'How do you track leads from a landing page?', html: `<p>Without tracking, you cannot tell which ad, post or change brings enquiries. Google Ads conversion tracking lets you choose what you count as valuable, "like a purchase, sign-up, or phone call", and shows which keywords, ads and campaigns lead to it.</p>
 <ol><li><b>Decide what counts as a lead:</b> a form sent, a WhatsApp message received or a call about your offer. Track WhatsApp and phone button taps separately, as signs of interest.</li>
 <li><b>Measure form leads in Google Analytics.</b> Google says to "create or identify an event that measures the important user interaction and then mark the event as a key event". A successful form submission fits this well.</li>
-<li><b>Use it in Google Ads.</b> Only events marked as key events in Google Analytics can be imported into Google Ads as conversions.</li>
+<li><b>Use it in Google Ads.</b> In Google Analytics, open Advertising, then Conversion management, and <a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">choose the event or key event to use in Google Ads</a>. An ordinary event is then marked as a key event. Not every account has this screen yet.</li>
 <li><b>Allow time.</b> Google says a new key event can take up to 24 hours to show in standard reports.</li>
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
       { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 22 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked between 22 and 26 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
 <li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp Help Center: How to use click to chat</a></li>
 <li><a href="https://web.dev/articles/vitals" rel="noopener">web.dev (Google): Web Vitals</a></li>
 <li><a href="https://support.google.com/analytics/answer/13128484?hl=en" rel="noopener">Google Analytics Help: Mark events as key events</a></li>
-<li><a href="https://support.google.com/google-ads/answer/1722022?hl=en" rel="noopener">Google Ads Help: About conversion measurement</a></li></ul>` },
+<li><a href="https://support.google.com/google-ads/answer/1722022?hl=en" rel="noopener">Google Ads Help: About conversion measurement</a></li>
+<li><a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">Google Ads Help: Create Google Ads conversions based on Google Analytics key events</a></li></ul>` },
     ],
     faqs: [
       { q: 'How does a landing page generate leads?', a: 'It gives visitors from an ad or post one clear offer and one easy way to get in touch, such as a short form or a WhatsApp button. Every enquiry becomes a lead your team can answer.' },
@@ -1250,7 +1251,7 @@ ${buildTable}
     // Only these numbers may be quoted. The worked example shows them as checked on 19 November 2026.
     // XpertForesight facts come from the xpertinsight repo (src/foresight.js: Easy wins = difficulty under 30 and at least 100 searches).
     // No XpertForesight prices here on purpose: the /seo-tools/ page shows them. Never name other paid SEO tools or our data provider.
-    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'keywords', date: '2026-11-19', updated: '2026-12-22',
+    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'keywords', date: '2026-11-19', updated: '2026-12-29',
     h1: 'How to do keyword research for SEO in Malaysia',
     title: 'Keyword Research for SEO in Malaysia: A Step by Step Guide',
     description: 'How to do keyword research for SEO in Malaysia, step by step: seed words, search intent, searches and difficulty, local words, AI questions and the free tools to use.',
@@ -1280,7 +1281,7 @@ ${buildTable}
 <p>The quickest way to check intent is to search the keyword yourself and look at page 1. If Google shows guides, people want to learn. If it shows shops and price pages, they want to buy. Build the kind of page Google already shows.</p>` },
       { id: 'searches-and-difficulty', h: '3. How many searches, and how hard?', html: `<p>Two numbers help you choose between keywords:</p>
 <ul><li><b>Searches a month</b> (also called search volume): how many times people search the keyword in a month, usually an average over the last 12 months.</li>
-<li><b>Keyword difficulty</b>: a score from 0 to 100 that estimates how hard it is to reach page 1 of Google, based on how strong the pages already there are. Higher means harder.</li></ul>
+<li><b>Keyword difficulty</b> estimates how hard it is to reach page 1 of Google. Many tools use a scale from 0 to 100. A higher score means a harder keyword, but tools calculate it differently.</li></ul>
 <p>A new or small website usually does best with keywords that have a fair number of searches and a low difficulty, and with longer, more exact searches such as "wedding cake delivery Petaling Jaya" rather than "cake". They bring fewer visitors, but the visitors are closer to buying, and you can win them sooner.</p>
 <div class="btip"><b>Watch the trend, not only the average</b>A 12-month average can hide a spike. Look at the last few months too, and at the yearly pattern: many searches in Malaysia rise and fall around festive seasons, school holidays and sales. <a href="https://trends.google.com/trends/" rel="noopener">Google Trends</a> shows this pattern for free.</div>
 <p>Bigger is not always better. A keyword with a small number of searches from people ready to book is often worth more than a big one from people who only want to read.</p>` },
@@ -1361,7 +1362,7 @@ ${buildTable}
     // how to do competitor analysis 20 (56), keyword competitor analysis 20 (66). No numbers are shown on the page.
     // The worked example is an example bakery with no figures. The "set aside" list mirrors realRivals() in xpertinsight lib/foresight.js.
     // XpertForesight has no backlink tool: never say it does. Competitor tracking in XpertRank is Plus and up (`locked` in packages.ts).
-    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'rivals', date: '2026-11-19', updated: '2026-11-30',
+    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'rivals', date: '2026-11-19', updated: '2026-12-29',
     h1: 'SEO competitor analysis: a step by step guide (with a template)',
     title: 'SEO Competitor Analysis: Step-by-Step Guide and Template',
     description: 'How to do an SEO competitor analysis, step by step: find your real search competitors, compare keywords, pages, links, site health and AI answers. Free template inside.',
@@ -1404,12 +1405,12 @@ ${buildTable}
 <ul><li>Search each competitor's business name on Google and note the websites that mention them: news, associations, suppliers, events, local guides.</li>
 <li>Ask whether you could be mentioned there too: a supplier's list of partners, an industry association, a local event you take part in.</li>
 <li>Check your own links in Google Search Console. Its <a href="https://support.google.com/webmasters/answer/9049606" rel="noopener">Links report</a> shows the websites that link to you most, your most linked pages and the words used in those links. It only shows your own website, so seeing a competitor's full list of links needs a backlink tool.</li></ul>
-<div class="btip"><b>Never do this</b>Do not buy links. Google's <a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">spam policies</a> say that paying for links, or trading goods or services for them, to change rankings goes against its rules. A few real links from relevant websites are worth far more.</div>` },
+<div class="btip"><b>Never do this</b>Do not buy links to change search rankings. Google's <a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">spam policies</a> say that paying for links, or trading goods or services for them, to change rankings goes against its rules. A few real links from relevant websites are worth far more.</div>` },
       { id: 'site-health', h: '5. Is their website healthier than yours?', html: `<p>Two websites with the same words can still rank differently if one is slow or hard to use. Compare these for each competitor and for your own website:</p>
 <ul class="bcheck"><li><b>Speed on phones.</b> Run the main pages through <a href="https://pagespeed.web.dev/" rel="noopener">PageSpeed Insights</a>, which reports how a page performs on mobile and desktop (<a href="https://developers.google.com/speed/docs/insights/v5/about" rel="noopener">about PageSpeed Insights</a>).</li>
 <li><b>Core Web Vitals.</b> Google's <a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Core Web Vitals</a> measure loading, how quickly a page responds and whether the layout jumps around.</li>
 <li><b>Phone layout.</b> Open each website on your own phone. Can you read it and tap the buttons easily?</li>
-<li><b>Secure address.</b> Does it open with https and the padlock?</li>
+<li><b>Secure address.</b> Does the site use HTTPS? Check the connection details in your browser.</li>
 <li><b>Broken pages and links.</b> Click around: missing pages and dead links cost trust.</li></ul>
 <p>For your own website, a site audit finds these problems page by page. XpertForesight includes the weekly XpertCore site audit, and our <a href="/seo-audit-malaysia/">SEO audit in Malaysia</a> page explains what it checks and how we fix it.</p>` },
       { id: 'ai-answers', h: '6. Who do AI answers name?', html: `<p>Many people now ask AI tools instead of searching. Check who gets named there too:</p>
@@ -1417,7 +1418,7 @@ ${buildTable}
 <li>Ask them in a few AI tools, such as ChatGPT, Gemini, Perplexity and the AI answers in Google.</li>
 <li>Note which competitors are named, and which of their pages are shown as sources.</li>
 <li>Open those pages. They are usually clear, well organised and full of plain facts.</li></ol>
-<p>Google says there are <a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener">no extra requirements</a> to appear in its AI Overviews or AI Mode: the same SEO basics apply. XpertForesight's AI questions tool finds the questions people ask about a topic. Read our <a href="/blog/ai-seo-malaysia/">AI SEO guide</a> for how to write answers AI tools can quote.</p>` },
+<p>The same SEO basics apply to AI Overviews and AI Mode. To qualify, Google must have indexed the page and be able to show a short preview in search results. Your site must also be included in <a href="https://support.google.com/webmasters/answer/16908024?hl=en" rel="noopener">Search generative AI</a> in Search Console. Google includes sites by default. XpertForesight's AI questions tool finds the questions people ask about a topic. Read our <a href="/blog/ai-seo-malaysia/">AI SEO guide</a> for how to write answers AI tools can quote.</p>` },
       { id: 'make-a-plan', h: 'How do you turn it into a plan?', html: `<p>An analysis is only useful if it changes what you do. Sort what you found into four groups, then pick three to five actions for the next month or two:</p>
 <ul><li><b>Quick fixes</b> on pages you already have: better titles, a direct answer at the top, missing questions, lighter photos.</li>
 <li><b>New pages</b> for keyword gaps and content gaps that match what you sell.</li>
@@ -1449,13 +1450,13 @@ ${buildTable}
 <p><a href="/seo-tools/">XpertForesight</a>, our own SEO research tool, does the research steps in one place: <b>Domain overview</b> shows any website's keywords, estimated visits and real competitors, <b>Keyword gap</b> lists what a competitor ranks for and you do not, <b>Keyword ideas</b> and <b>AI questions</b> fill in the gaps, and <b>XpertBlueprint</b> runs every scan and writes an SEO plan. PDF reports make it easy for agencies to share the findings.</p>
 <h3>Done for you</h3>
 <p>Our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> (XpertRank) include competitor tracking on Google page 1 from the Plus plan up, with a weekly technical audit and monthly AI answer checks. See the <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>The rules and tools mentioned in this guide come from Google's own pages, checked on 19 November 2026:</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked Google's AI search guidance and spam policies on 26 December 2026 and the other pages on 19 November 2026.</p>
 <ul><li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" rel="noopener">Google Search Central: Creating helpful, reliable, people-first content</a></li>
 <li><a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">Google Search Central: Spam policies for Google web search</a></li>
 <li><a href="https://support.google.com/webmasters/answer/9049606" rel="noopener">Search Console Help: Links report</a></li>
 <li><a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Google Search Central: Understanding Core Web Vitals</a></li>
 <li><a href="https://developers.google.com/speed/docs/insights/v5/about" rel="noopener">About PageSpeed Insights</a></li>
-<li><a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener">Google Search Central: AI features and your website</a></li></ul>` },
+<li><a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">Google Search Central: SEO for AI search</a></li></ul>` },
     ],
     faqs: [
       { q: 'What is competitor analysis in SEO?', a: 'It is studying the websites that appear on Google for the searches you want: which keywords they rank for, which pages work best, who links to them, how healthy their website is and whether AI answers name them. Then you use what you learn to improve your own website.' },
@@ -1471,14 +1472,14 @@ ${buildTable}
   {
     // Keyword research (our own research tool, Google Malaysia, 19 Nov 2026): payment gateway malaysia 1,600, payment gateway in malaysia 1,300,
     // malaysia payment gateway 1,300, stripe payment gateway malaysia 90, online payment gateway malaysia 70, cheapest payment gateway malaysia 50,
-    // best payment gateway malaysia 40. Every fee below is copied from the provider's own pricing page on 19 Nov 2026 (links in the Sources section).
+    // best payment gateway malaysia 40. See the Sources section for the providers' pages and dates checked.
     // We only set up Stripe: never say we have used the other gateways. A provider with no published fees says "fees on request".
-    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-04',
+    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-29',
     h1: 'Payment gateways in Malaysia: fees, methods and how to choose',
     title: 'Payment Gateway in Malaysia: Fees, Methods and How to Choose',
-    description: 'Payment gateways in Malaysia compared: Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu and eGHL, with published fees for cards, FPX and e-wallets.',
-    card: 'What a payment gateway does, the ways Malaysians pay, published fees from nine gateways and how to choose one.',
-    short: `A payment gateway is the service that takes a customer's payment on your website and sends the money to your bank account. In Malaysia it should accept the ways people here pay: cards, FPX online banking, e-wallets such as Touch 'n Go eWallet, GrabPay, ShopeePay and Boost, and DuitNow QR. Businesses here use gateways such as Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu (formerly Razer Merchant Services) and eGHL. There is no single best one: compare the fee for the way your customers pay, how fast the money reaches you, any yearly fee, the documents you need and how it connects to your website. Fees below were checked on 19 November 2026 and can change.`,
+    description: 'Payment gateways in Malaysia compared: fees at Stripe, Billplz, toyyibPay, CHIP, senangPay and HitPay for cards, FPX and e-wallets, plus iPay88, Fiuu and eGHL.',
+    card: 'See how payment gateways work and how Malaysians pay. Compare nine gateways, with published fees from six.',
+    short: `A payment gateway is the service that takes a customer's payment on your website and sends the money to your bank account. In Malaysia it should accept the ways people here pay: cards, FPX online banking, e-wallets such as Touch 'n Go eWallet, GrabPay, ShopeePay and Boost, and DuitNow QR. Businesses here use gateways such as Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu (formerly Razer Merchant Services) and eGHL. There is no single best one: compare the fee for the way your customers pay, how fast the money reaches you, any yearly fee, the documents you need and how it connects to your website. Fees can change. See the sources below for the dates we checked them.`,
     sections: [
       { id: 'what-is-a-payment-gateway', h: 'What is a payment gateway?', html: `<p>A payment gateway is the part of an online payment that sits between your customer, their bank or e-wallet, and your business. When a customer clicks Pay, the gateway shows the payment page, sends the payment to the right bank or wallet, tells your website whether it worked, and later pays the money into your bank account, minus its fee.</p>
 <p>For a business owner, it does four jobs:</p>
@@ -1493,37 +1494,37 @@ ${buildTable}
 <h3>E-wallets</h3><p>Touch 'n Go eWallet, GrabPay, ShopeePay and Boost are among the e-wallets Malaysian gateways list. Each gateway supports a different set, so check the ones your customers use.</p>
 <h3>DuitNow QR</h3><p>DuitNow QR is Malaysia's national QR code standard: one QR code that works with participating banking and e-wallet apps (<a href="https://knowledgebase.paynet.my/hc/en-us/articles/49581289084185-What-is-DuitNow-QR" rel="noopener">PayNet explains it here</a>). Online, the customer scans a QR code shown on the payment page.</p>
 <h3>Buy now, pay later</h3><p>Some gateways add instalment options such as Atome or PayLater by Grab. On the pricing pages below, these two are listed at 5% or more per payment, far above most card and FPX fees, so only switch them on if your customers want them.</p>` },
-      { id: 'gateways-in-malaysia', h: 'Which payment gateways are used in Malaysia?', html: `<p>These are the gateways businesses in Malaysia most often compare. We set up <b>Stripe</b> for the websites and web apps we build, so we describe the others only from their own published pages. Fees are the standard published rates, checked on 19 November 2026.</p>
+      { id: 'gateways-in-malaysia', h: 'Which payment gateways are used in Malaysia?', html: `<p>These are the gateways businesses in Malaysia most often compare. We set up <b>Stripe</b> for the websites and web apps we build, so we describe the others only from their own published pages. The figures below are standard published rates.</p>
 <h3>Stripe</h3><p><b>Methods:</b> cards (domestic and international), FPX, GrabPay and Alipay. <b>Fees:</b> 3% + RM1.00 for domestic cards and for FPX, 1% more for international cards and 2% more if currency conversion is needed; GrabPay 3%. Stripe says it charges no setup, monthly or hidden fees. Subscriptions use Stripe Billing, which adds 0.7% of billing volume (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing</a>). <b>May suit:</b> businesses that want one-time payments, subscriptions, payment links, receipts and a billing portal from one provider, or sell to customers abroad. Its published fees are higher per payment than most local gateways below. Stripe asks for your Business Registration Number before you can take FPX (<a href="https://docs.stripe.com/payments/fpx" rel="noopener">Stripe FPX</a>).</p>
-<h3>Billplz</h3><p><b>Methods:</b> FPX, cards, e-wallets and DuitNow QR (e-wallets and its Auto-Deduct option need a separate application). <b>Fees, free Basic plan:</b> FPX RM1.25 (B2C), cards in ringgit (MYR) 1.8%, e-wallets and DuitNow QR 1.5%. A Standard plan at RM999 a year lowers FPX to RM0.75 and cards to 1.5%. FPX pays out the next business day, cards two business days after (<a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a>). <b>May suit:</b> businesses that collect mostly by FPX and want a flat fee per payment.</p>
+<h3>Billplz</h3><p><b>Methods:</b> FPX, cards and e-wallets through DuitNow QR (e-wallets and its Auto-Deduct option need a separate application). <b>Fees, free Basic plan:</b> FPX RM1.25 (B2C), cards in ringgit (MYR) 1.8%, e-wallets 1.5%. A Standard plan at RM999 a year lowers B2C FPX to RM0.75 and MYR cards to 1.5%. Billplz pays out FPX payments the next business day and card payments three business days after the transaction (<a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a>). <b>May suit:</b> businesses that collect mostly by FPX and want a flat fee per payment.</p>
 <h3>toyyibPay</h3><p><b>Methods:</b> FPX, cards (with toyyibPay's partners) and DuitNow QR. <b>Fees:</b> on the Standard plan, FPX RM1.00 (B2C) or RM2.00 (B2B). Cards are offered through toyyibPay's partners: local cards 1.50% and foreign cards 3.5%, with a RM100 onboarding fee and RM100 a year from the second year. DuitNow QR is "1.00% or RM 1.00 per transaction", as its page puts it, subject to the provider's approval. Its Santai plan charges RM0.00 for FPX B2C, only for non-profit organisations (<a href="https://www.toyyibpay.com/pricing-plans/" rel="noopener">toyyibPay pricing</a>). <b>May suit:</b> small businesses and non-profits that mainly take FPX.</p>
 <h3>CHIP</h3><p><b>Methods:</b> FPX, cards, DuitNow QR and e-wallets (Touch 'n Go, GrabPay, ShopeePay). <b>Fees:</b> FPX RM1.00 (B2C) or RM2.00 (B2B); local credit cards 2.0%, local debit cards 1.0%, foreign cards 3.0%; DuitNow QR 1.0%; e-wallets 1.4%. CHIP says it charges no setup, monthly or annual fees. Its pricing page also says transaction fees are subject to 8% SST, in a note beside its buy now, pay later rates, so ask CHIP which fees it covers (<a href="https://www.chip-in.asia/pricing" rel="noopener">CHIP pricing</a>). <b>May suit:</b> businesses that want low flat FPX fees and no fixed costs.</p>
 <h3>senangPay</h3><p><b>Methods:</b> FPX, cards, e-wallets and buy now, pay later. <b>Fees:</b> a yearly plan, Starter RM199 a year (online banking and e-wallets) or Advance RM349 a year (all payment options and API integration), with promotions from time to time. FPX is RM1 or 1.5%, local cards RM0.65 or 2.5%, e-wallets RM0.65 or 1.5%, whichever is higher in each case (<a href="https://senangpay.com/pricing/" rel="noopener">senangPay pricing</a>). <b>May suit:</b> sellers who want payment forms and a product catalogue, including social media sellers without a website.</p>
-<h3>HitPay</h3><p><b>Methods:</b> cards, FPX, DuitNow QR and many e-wallets. <b>Fees:</b> domestic cards 1.2% + RM1, international cards 3% + RM1 (2% more for a foreign currency), FPX 1.8% + RM0.40, DuitNow 1.2%, Touch 'n Go 1.9%, GrabPay 2%, ShopeePay 2.2%. No setup or monthly fees, but its payment links, invoices and shop plugins add 0.2% per payment (its Shopify app 0.5%) (<a href="https://www.hitpayapp.com/my/pricing" rel="noopener">HitPay pricing</a>). <b>May suit:</b> businesses that take bigger payments by Malaysian card, because its card fee is a lower percentage with RM1 added (see the example below).</p>
+<h3>HitPay</h3><p><b>Methods:</b> cards, FPX, DuitNow QR and many e-wallets. <b>Online fees:</b> domestic cards 1.2% + RM1, international cards 3% + RM1 (2% more for a foreign currency), FPX RM2.50 per payment, DuitNow 1.2%, WeChat Pay 1.5%, Touch 'n Go 1.9%, GrabPay 2%, ShopeePay 2.2% and Alipay 2.7%. There are no setup or monthly fees. Payment links, invoices, recurring billing and most plugins add 0.2% per payment. The Shopify Payments app adds 0.5% (<a href="https://hitpayapp.com/my/pricing" rel="noopener">HitPay pricing</a>). <b>May suit:</b> businesses that take bigger payments by Malaysian card, because its card fee is a lower percentage with RM1 added (see the example below). Above RM125, the base FPX fee is lower than HitPay's domestic card fee.</p>
 <h3>iPay88</h3><p>iPay88 joined the NTT DATA group in 2015 (<a href="https://www.nttdata.com/global/en/news/press-release/2015/september/2015/ipay88-of-malaysia-joins-ntt-data-group" rel="noopener">NTT DATA</a>), and ipay88.com now opens NTT DATA Payment Services' ADAPTIS e-commerce page. <b>Methods:</b> cards including Visa, Mastercard, MyDebit, UnionPay, American Express, Diners Club and JCB, online banking, e-wallets, 0% instalment plans and buy now, pay later (<a href="https://my.nttdatapay.com/en/payment-services/adaptis-e-commerce" rel="noopener">ADAPTIS e-commerce</a>). <b>Fees:</b> on request; no rates are published there.</p>
 <h3>Fiuu (formerly Razer Merchant Services)</h3><p>Razer Merchant Services announced its new name, Fiuu, in March 2024 (<a href="https://www.lowyat.net/2024/318327/fiuu-razer-fintech-merchant-services/" rel="noopener">Lowyat.NET</a>). <b>Methods:</b> FPX (B2C and B2B), e-wallets, DuitNow, Apple Pay, Google Pay, instalments and buy now, pay later, and it says it offers over 110 payment methods across Southeast Asia (<a href="https://fiuu.com/" rel="noopener">Fiuu</a>). <b>Fees:</b> on request.</p>
 <h3>eGHL</h3><p>eGHL is the online payment gateway of GHL Systems, which became NTT DATA Payment Services in November 2024 (<a href="https://fintechnews.my/50468/payments-remittance-malaysia/ntt-data-adaptis/" rel="noopener">Fintech News Malaysia</a>). Its Shopify app is now listed as ADAPTIS Payment Gateway (eGHL) (<a href="https://apps.shopify.com/eghl-payment-gateway" rel="noopener">Shopify App Store</a>). <b>Fees:</b> on request; we found no published rates.</p>` },
       { id: 'fees-compared', h: 'Payment gateway fees compared', html: `<p>Published fees use two shapes: a flat amount per payment (like RM1.00), or a percentage, sometimes with a small amount added. Flat fees cost the same on a big payment as on a small one; percentages grow with the payment. That is why the cheapest payment gateway in Malaysia depends on how your customers pay and how much they spend.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Published payment gateway fees in Malaysia"><table><thead><tr><th scope="col">Gateway</th><th scope="col">Malaysian cards</th><th scope="col">FPX (B2C)</th><th scope="col">E-wallets and DuitNow QR</th><th scope="col">Fixed fees</th></tr></thead><tbody>
 <tr><th scope="row">Stripe</th><td>3% + RM1.00</td><td>3% + RM1.00</td><td>GrabPay 3%</td><td>None (Billing 0.7% for subscriptions)</td></tr>
-<tr><th scope="row">Billplz Basic</th><td>1.8% (MYR)</td><td>RM1.25</td><td>1.5%</td><td>None (Standard plan RM999 a year)</td></tr>
+<tr><th scope="row">Billplz Basic</th><td>1.8% (MYR)</td><td>RM1.25</td><td>E-wallets 1.5%</td><td>None (Standard plan RM999 a year)</td></tr>
 <tr><th scope="row">toyyibPay Standard</th><td>1.50% (through partners)</td><td>RM1.00</td><td>DuitNow QR 1.00% or RM1.00</td><td>Cards: RM100 onboarding, RM100 a year from year two</td></tr>
 <tr><th scope="row">CHIP</th><td>Credit 2.0%, debit 1.0%</td><td>RM1.00</td><td>E-wallets 1.4%, DuitNow QR 1.0%</td><td>None (ask about 8% SST)</td></tr>
 <tr><th scope="row">senangPay</th><td>2.5%, at least RM0.65</td><td>1.5%, at least RM1</td><td>1.5%, at least RM0.65</td><td>RM199 or RM349 a year</td></tr>
-<tr><th scope="row">HitPay</th><td>1.2% + RM1</td><td>1.8% + RM0.40</td><td>DuitNow 1.2%, e-wallets 1.9% to 2.2%</td><td>None (plugins and links add 0.2%)</td></tr>
+<tr><th scope="row">HitPay</th><td>1.2% + RM1</td><td>RM2.50</td><td>DuitNow 1.2%, e-wallets 1.5% to 2.7%</td><td>None (links, invoices and most plugins add 0.2%, Shopify 0.5%)</td></tr>
 <tr><th scope="row">iPay88, Fiuu, eGHL</th><td colspan="4">Fees on request</td></tr>
 </tbody></table></div>
 <h3>An example with real numbers</h3>
-<p>Here is what one payment would cost at those published rates, before any SST. It is arithmetic, not a quote.</p>
+<p>Here is what one payment would cost at those published rates, before any SST or software fees. It is arithmetic, not a quote.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Example fee on one payment"><table><thead><tr><th scope="col">Gateway</th><th scope="col">RM100 by FPX</th><th scope="col">RM1,000 by FPX</th><th scope="col">RM100 by Malaysian credit card</th><th scope="col">RM1,000 by Malaysian credit card</th></tr></thead><tbody>
 <tr><th scope="row">Stripe</th><td>RM4.00</td><td>RM31.00</td><td>RM4.00</td><td>RM31.00</td></tr>
 <tr><th scope="row">Billplz Basic</th><td>RM1.25</td><td>RM1.25</td><td>RM1.80</td><td>RM18.00</td></tr>
 <tr><th scope="row">toyyibPay Standard</th><td>RM1.00</td><td>RM1.00</td><td>RM1.50</td><td>RM15.00</td></tr>
 <tr><th scope="row">CHIP</th><td>RM1.00</td><td>RM1.00</td><td>RM2.00</td><td>RM20.00</td></tr>
 <tr><th scope="row">senangPay</th><td>RM1.50</td><td>RM15.00</td><td>RM2.50</td><td>RM25.00</td></tr>
-<tr><th scope="row">HitPay</th><td>RM2.20</td><td>RM18.40</td><td>RM2.20</td><td>RM13.00</td></tr>
+<tr><th scope="row">HitPay</th><td>RM2.50</td><td>RM2.50</td><td>RM2.20</td><td>RM13.00</td></tr>
 </tbody></table></div>
-<div class="btip"><b>Before you compare</b>Add any yearly or onboarding fee, check which plan the rate belongs to, and ask about SST, refund fees and chargeback fees. Fees were checked on 19 November 2026 from each provider's own pricing page and can change, so check the provider's page before you sign up.</div>` },
+<div class="btip"><b>Before you compare</b>Add any yearly or onboarding fee, check which plan the rate belongs to, and ask about SST, refund fees and chargeback fees. Check the provider's latest fees before you sign up.</div>` },
       { id: 'how-to-choose', h: 'How to choose a payment gateway', html: `<p>Start from your customers, not from the gateway. Then check these points for each one you consider:</p>
 <ul><li><b>Fees for the methods your customers use.</b> If most pay by FPX, a flat FPX fee matters most. If most pay by card, compare card percentages. Work it out with your own average payment, like the example above.</li>
 <li><b>Payment methods.</b> Make sure the cards, banks and e-wallets your customers use are included, and whether some need a separate application.</li>
@@ -1541,7 +1542,7 @@ ${buildTable}
 <p>Whichever way you choose, your website should only treat an order as paid when the gateway confirms it. Gateways do this with a message to your server, called a webhook, which your server checks before it confirms the order or unlocks access.</p>` },
       { id: 'security-basics', h: 'Is a payment gateway safe for your customers?', html: `<p>A good set up keeps the risky part away from your website. Card payments must follow a security standard called PCI DSS. <a href="https://docs.stripe.com/security/guide" rel="noopener">Stripe explains</a> that a business that handles card details itself can face more than 300 security controls, while low risk integrations send the payment details straight to Stripe without passing through the business's servers.</p>
 <ul class="bcheck"><li><b>Use a hosted payment page.</b> The customer types their card details on the gateway's own page, so the details never touch your website.</li>
-<li><b>Use HTTPS everywhere.</b> Your website and payment pages should show the padlock in the browser.</li>
+<li><b>Use HTTPS everywhere.</b> Check the connection details in your browser for both your website and the payment pages.</li>
 <li><b>Keep secret keys on the server.</b> Never put a gateway's secret key in your website's pages.</li>
 <li><b>Check every webhook.</b> Confirm it really came from the gateway before you mark an order as paid.</li>
 <li><b>Keep your own records small.</b> Store the order and the gateway's payment reference, never full card numbers.</li></ul>
@@ -1554,21 +1555,21 @@ ${buildTable}
 <li><b>Receipts by email</b> from Stripe, and a billing portal where customers change their card or plan</li>
 <li><b>Prices checked on the server</b> and every payment confirmed by a checked webhook before an order or access goes through</li></ul>
 <p>Payments, logins and dashboards are quoted on their scope. See <a href="/web-app-development-malaysia/">web app and payment gateway development in Malaysia</a>. For a business website, our website design packages start from ${px(starter)}: see the <a href="/packages/">packages and prices</a>. Online shops and booking systems get their own quote.</p>` },
-      { id: 'sources', h: 'Where these fees come from', html: `<p>Every fee in this guide was copied from the provider's own page on 19 November 2026. Fees and plans change, so check the latest version before you sign up.</p>
+      { id: 'sources', h: 'Where these fees come from', html: `<p>We checked the rates for HitPay and Billplz on 26 December 2026 and the other published rates on 19 November 2026. Fees and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a> and <a href="https://stripe.com/en-my/pricing/local-payment-methods" rel="noopener">Stripe local payment methods pricing</a></li>
 <li><a href="https://docs.stripe.com/payments/fpx" rel="noopener">Stripe: FPX payments</a> and <a href="https://docs.stripe.com/payments/grabpay" rel="noopener">Stripe: GrabPay payments</a></li>
 <li><a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a></li>
 <li><a href="https://www.toyyibpay.com/pricing-plans/" rel="noopener">toyyibPay pricing plans</a></li>
 <li><a href="https://www.chip-in.asia/pricing" rel="noopener">CHIP pricing</a></li>
 <li><a href="https://senangpay.com/pricing/" rel="noopener">senangPay pricing</a></li>
-<li><a href="https://www.hitpayapp.com/my/pricing" rel="noopener">HitPay pricing, Malaysia</a></li>
+<li><a href="https://hitpayapp.com/my/pricing" rel="noopener">HitPay pricing, Malaysia</a></li>
 <li><a href="https://my.nttdatapay.com/en/payment-services/adaptis-e-commerce" rel="noopener">NTT DATA Payment Services: ADAPTIS e-commerce</a> (where ipay88.com leads)</li>
 <li><a href="https://fiuu.com/" rel="noopener">Fiuu</a> and <a href="https://apps.shopify.com/eghl-payment-gateway" rel="noopener">ADAPTIS Payment Gateway (eGHL) on the Shopify App Store</a></li>
 <li><a href="https://knowledgebase.paynet.my/hc/en-us/articles/49581289084185-What-is-DuitNow-QR" rel="noopener">PayNet: What is DuitNow QR?</a></li>
 <li><a href="https://docs.stripe.com/security/guide" rel="noopener">Stripe: integration security guide</a></li></ul>` },
     ],
     faqs: [
-      { q: 'What is the cheapest payment gateway in Malaysia?', a: 'It depends on how your customers pay. For FPX, CHIP and toyyibPay (Standard plan) publish a flat RM1.00 per B2C payment, and Billplz RM0.75 on its Standard plan, which costs RM999 a year. For cards, the published percentages differ by gateway and plan. Work it out with your own average payment and add any yearly fee. Fees were checked on 19 November 2026 and can change.' },
+      { q: 'What is the cheapest payment gateway in Malaysia?', a: 'It depends on how your customers pay. For FPX, CHIP and toyyibPay (Standard plan) publish a flat RM1.00 per B2C payment, and Billplz RM0.75 on its Standard plan, which costs RM999 a year. For cards, the published percentages differ by gateway and plan. Work it out with your own average payment and add any yearly fee. Check the latest rates before you choose.' },
       { q: 'Does Stripe work in Malaysia?', a: 'Yes. Businesses in Malaysia can take cards, FPX and GrabPay with Stripe. Its published fees are 3% + RM1.00 for domestic cards and FPX and 3% for GrabPay, with no setup or monthly fee. Stripe asks for a Business Registration Number before you can take FPX.' },
       { q: 'Do I need SSM registration to use a payment gateway?', a: 'Usually, yes. Most gateways ask for your SSM registration, a bank account in the business name (or the owner\'s name for a sole proprietor) and the owner\'s IC. Check each gateway\'s own list of documents before you apply.' },
       { q: 'Can customers pay a subscription with FPX?', a: 'Not with Stripe: FPX and GrabPay are for single payments, so subscriptions renew by card. Other gateways have their own rules, so ask before you choose.' },
@@ -1578,7 +1579,7 @@ ${buildTable}
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
   },
   {
-    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-11-30',
+    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-12-29',
     h1: 'Cloud hosting in Malaysia: what it is, and when it is free',
     title: 'Cloud Hosting in Malaysia: What It Is and When It Is Free',
     description: 'Cloud hosting in Malaysia in plain words: what it is, how it differs from shared hosting, what to check before you pay, and when free cloud hosting is real.',
@@ -1601,7 +1602,7 @@ ${buildTable}
 <p>Neither kind makes a badly built website fast. Heavy pictures and too many add-ons slow a website down on any hosting. Good hosting and a well built website work together. See how we build for speed in <a href="/website-development/">website development</a>.</p>` },
       { id: 'what-to-check', h: 'What to check in cloud hosting in Malaysia', html: `<p>Hosting plans are sold with long lists of technical words. These are the questions that matter for a business website in Malaysia:</p>
 <ul><li><b>Is your website served from somewhere near your customers?</b> A network with a location in or near Malaysia answers local visitors faster. This matters more than where the hosting company has its office.</li>
-<li><b>Is the security certificate included?</b> This is the padlock in the browser (SSL). Without it, browsers warn visitors that the website is not secure.</li>
+<li><b>Is the security certificate included?</b> It lets your site use HTTPS. Without it, browsers warn visitors that the website is not secure. Open the site and check the connection details in your browser.</li>
 <li><b>Are backups made for you?</b> Ask how often, and how you get a copy back if something breaks.</li>
 <li><b>Who watches if the website goes offline?</b> Many plans leave that to you.</li>
 <li><b>What does it cost after the first year?</b> Some plans are cheap at the start and renew at a much higher price. Read the renewal price before you pay.</li>
@@ -1625,7 +1626,7 @@ ${buildTable}
 <li>Speed checked with Google's own speed scores, on phone and computer</li>
 <li>One team for the website, the hosting and the monthly SEO work</li></ul>
 ${careTable}
-<p>The free high speed cloud hosting comes with websites we build with XpertForge. See our <a href="/website-maintenance/">website maintenance services</a> for what each plan does every month, or read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>.</p>` },
+<p>See our <a href="/website-maintenance/">website maintenance services</a> for what each plan does every month, or read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>.</p>` },
     ],
     faqs: [
       { q: 'What is cloud hosting in simple words?', a: 'Your website is kept on a network of many computers instead of one, so it loads from a place near each visitor and stays online if one computer has a problem.' },
@@ -1638,7 +1639,7 @@ ${careTable}
     related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-21',
+    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-29',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
     description: 'Local SEO in Malaysia, step by step: say where you work, complete your Google Business Profile, keep your details the same, earn real reviews and make contact easy.',
@@ -1673,15 +1674,15 @@ ${careTable}
 <li><b>Phone number and website,</b> the same as on your website.</li>
 <li><b>Services or products,</b> listed one by one with short descriptions.</li>
 <li><b>Real photos</b> of your work, your team and your premises. Customers trust real pictures far more than stock images.</li>
-<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>Google Business Profile setup comes with the <a href="/packages/">Starter, Business and Growth packages</a>. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
+<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>If your business qualifies, the <a href="/packages/">Starter, Business and Growth packages</a> include help setting up a Google Business Profile. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
       { id: 'same-details-everywhere', h: '3. Keep your details the same everywhere', html: `<p>Your business name, address and phone number appear in many places: your website, your Google profile, your Facebook page, map apps, directories and old listings you may have forgotten about. When they disagree, both customers and search engines become less sure which one is right.</p>
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
 <li>When you move or change numbers, update your website and Google profile first, then the rest.</li>
-<li>Close duplicate listings instead of leaving two versions online.</li></ul>` },
-      { id: 'real-reviews', h: '4. Earn real reviews, and reply to them', html: `<p>Reviews help people choose between businesses that look similar, and they are part of how prominent your business appears. The best reviews come from asking at the right moment.</p>
+<li>Follow <a href="https://support.google.com/business/answer/12756178?hl=en" rel="noopener">Google's steps for duplicate profiles</a>. If you created a second profile by mistake, check which one to remove. If both profiles are on Google Maps for the same business, suggest an edit there to request a merge.</li></ul>` },
+      { id: 'real-reviews', h: '4. Earn real reviews, and reply to them', html: `<p>Reviews help people choose between businesses that look similar, and they are part of how prominent your business appears. Give every customer the same invitation, whether their experience was good or bad.</p>
 <h3>How to ask</h3>
-<ul><li>Ask when the customer is happiest: right after a job well done, or when they thank you.</li>
+<ul><li>Ask for an honest review at the same point each time, such as after you complete an order.</li>
 <li>Send the direct review link from your Google profile, so it takes one tap.</li>
 <li>Keep the message short and personal, for example: "Thank you for choosing us. If you have a minute, a short review on Google would help other customers find us."</li></ul>
 <h3>How to reply</h3>
@@ -1764,7 +1765,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-29',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
@@ -1820,7 +1821,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-26',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-29',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1835,7 +1836,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
-<p>You can compare them on the <a href="/packages/">packages and prices</a> page, where prices show in ringgit (RM) first, with US dollars as an option.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
+<p>You can compare them on the <a href="/packages/">packages and prices</a> page, in ringgit (RM) or US dollars.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
       { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
 <p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
@@ -1859,7 +1860,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
-      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are shown in RM first. The packages page also has a switch to US dollars.' },
+      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars. You can switch currencies on the packages page.' },
       { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${buyer.hosting} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNote()}.` },
       { q: 'How long does a website take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
     ],
@@ -1867,7 +1868,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-26',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-29',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -1879,13 +1880,13 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>It is not a trick, and it is not instant. Nobody can buy a place in the normal results, and nobody can honestly promise page 1. What you can do is make your website the clearest, most useful answer you can, and keep improving it.</p>` },
       { id: 'how-google-works', h: 'How does Google find and rank pages?', html: `<p>Google works in three steps, and SEO helps with each one.</p>
 <ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found.</li>
-<li><b>Understanding.</b> Google reads each page and stores what it is about. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
+<li><b>Understanding.</b> When Google crawls a page, it reads the content and may add it to its index. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
 <li><b>Ranking.</b> When someone searches, Google picks the pages it thinks answer best, looking at how relevant, useful and trustworthy each one seems, and whether it works well on the device being used.</li></ol>` },
       { id: 'keyword-research', h: 'Keyword research: start with what people type', html: `<p>Keyword research means finding the words people actually use when they search for what you offer. Businesses often describe themselves one way while customers search another. A company may say "climate control solutions" while customers type "aircon service".</p>
 <p>Give each important search its own page, and match what the searcher wants: someone searching a price wants prices, someone searching "how to" wants steps. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research for SEO guide</a> walks through it step by step, with free tools. Starter, Business and Growth include full keyword research with XpertCore before anything is designed. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'on-page-seo', h: 'On page SEO: the part inside your pages', html: `<p>On page SEO is the work done on the pages themselves. It is the part you control most.</p>
 <ul><li><b>One clear topic per page</b>, chosen from what people actually search for.</li>
-<li><b>A title</b> that says plainly what the page is about. It is the blue link people see in Google.</li>
+<li><b>A title</b> that says plainly what the page is about. It helps Google choose the headline people see in search results.</li>
 <li><b>A description</b> that sums up the page in a sentence or two, often shown under the title.</li>
 <li><b>Headings</b> in a sensible order that read like the questions people ask.</li>
 <li><b>Answer first writing:</b> a short, plain answer at the top, then the detail.</li>
@@ -1899,7 +1900,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <ul><li>Answer the question fully, but get to the point.</li><li>Show real experience: your own photos, your own process, what you have learned doing the work.</li><li>Keep it accurate and up to date. Old prices and old opening hours cost trust.</li><li>Write for one reader at a time, in plain words.</li></ul>
 <p>A blog is the easiest way to keep adding useful content. Each post that answers a real customer question is another way to be found.</p>` },
       { id: 'links', h: 'Links from other websites', html: `<p>When other websites link to yours, it is a sign that you are worth knowing about. Quality matters far more than quantity. A few links from relevant, real websites are worth more than many from unrelated ones.</p>
-<p>Good links usually come from real relationships: suppliers and partners, industry associations, local news, events you take part in, and directories your customers actually use. Buying links goes against Google's rules and can hurt your website.</p>` },
+<p>Good links usually come from real relationships: suppliers and partners, industry associations, local news, events you take part in, and directories your customers actually use. Buying links to change search rankings goes against Google's rules and can hurt your website.</p>` },
       { id: 'local-seo', h: 'Local SEO: being found in your area', html: `<p>If customers come to you, or you go to them, local SEO helps people nearby find you, including on Google Maps. The basics: say clearly where you work, complete your free Google Business Profile, keep your details the same everywhere, and earn real reviews.</p>
 <p>Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> goes through it step by step.</p>` },
       { id: 'starts-with-the-website', h: 'Why SEO starts with how the website is built', html: `<p>A website designed first and fixed for search later often needs pages rewritten or drawn again, so you pay twice. Our guide to <a href="/blog/seo-and-website-design/">SEO and website design</a> shows who decides what, and what to settle before the design starts.</p>
@@ -1972,10 +1973,10 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-25',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-29',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
-    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
+    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month${rankShort()} for websites we build. What it covers, plus a checklist.`,
     card: 'What website maintenance costs in Malaysia, what it covers, how often it is done, and a checklist of questions to ask before you pay.',
     short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
     sections: [
@@ -1983,7 +1984,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>A website is not finished on launch day. Details change, links break, forms stop sending and competitors keep publishing. Maintenance is how those things get noticed and put right while they are still small.</p>` },
       { id: 'what-it-covers', h: 'What does website maintenance include?', html: `<p>A full website maintenance plan covers eight jobs. This is the scope of work to look for, and how XpertRank handles each one:</p>
 <ul><li><b>Hosting.</b> A fast, reliable home for your website. Free high speed cloud hosting is included with XpertRank on websites we build.</li>
-<li><b>Backups.</b> Regular copies are saved, so nothing is lost if something goes wrong.</li>
+<li><b>Backups.</b> Regular backups help you restore an earlier version of your website if something goes wrong.</li>
 <li><b>Uptime watch and security.</b> Someone notices when the website is down or at risk.</li>
 <li><b>Active checks and fixes.</b> We check the website every few days, fix what we find, and make SEO and AI search (LLM) improvements when they are needed.</li>
 <li><b>Changes.</b> New prices, new photos, new opening hours, new offers: ${mEdits} on-page SEO edits a month, by plan.</li>
@@ -2038,7 +2039,7 @@ ${maintTable}
 <li><b>How often is the website checked?</b> Every few days, with a technical SEO audit every week.</li>
 <li><b>Who does the work?</b> Our own team, in house.</li>
 <li><b>Are backups included?</b> Yes. Regular copies of your website are saved with every XpertRank plan.</li>
-<li><b>Is hosting included, or billed separately?</b> Free high speed cloud hosting comes with websites we build.</li>
+<li><b>Is hosting included, or billed separately?</b> ${buyer.hosting}</li>
 <li><b>Is SEO included?</b> Yes. It is the main part of XpertRank.</li>
 <li><b>How will I see what was done?</b> In your live XpertInsight dashboard, and in a monthly XpertRecap PDF.</li>
 <li><b>Is there a contract, and how do I cancel?</b> XpertRank is a subscription. ${terms.cancel}</li>
