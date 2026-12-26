@@ -671,17 +671,14 @@ const buildReturns = {
   growth: { plan: '2', RM: '0774fb9b2bb517705dad1728338dd6ab4da51a601831cc1a27a3cc71efba2884',
     USD: '4377f061f3ebaff67b62d1372ae36073b7d696c09472d2040d6b17df1e082186' },
 };
-for (const [item, expected] of Object.entries(buildReturns)) {
+for (const item of Object.keys(buildReturns)) {
   for (const cur of ['RM', 'USD']) {
-    test('only the checkout return changes for ' + item + ' in ' + cur, async (t) => {
+    test('checkout return and launch terms for ' + item + ' in ' + cur, async (t) => {
       t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-31T12:00:00+08:00') });
       const f = fixture(t);
       const body = await f.checkout({ item, cur, plan: 'care:3', cancel_url: 'https://example.invalid/', extra: '#other' });
       assert.equal(f.calls.length, 1);
-      assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/?plan=build:' + expected.plan + '#plan']);
-      // Restore just the old address and compare every encoded byte, including order and duplicate fields.
-      body.set('cancel_url', origin + '/packages/#plan');
-      assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected[cur]);
+      checkBuildForm(body, item, cur, '');
     });
   }
 }
@@ -699,6 +696,11 @@ function withoutProduct(body) {
 function checkBuildForm(body, item, cur, suffix) {
   const expected = buildReturns[item];
   assert.deepEqual(body.getAll('cancel_url'), [origin + '/packages/?plan=build:' + expected.plan + suffix + '#plan']);
+  // Check both new fields before comparing every other byte with the original form.
+  for (const field of ['metadata[launch]', 'payment_intent_data[metadata][launch]']) {
+    assert.deepEqual(body.getAll(field), ['true']);
+    body.delete(field);
+  }
   body.set('cancel_url', origin + '/packages/#plan');
   assert.equal(createHash('sha256').update(body.toString()).digest('hex'), expected[cur]);
 }
@@ -787,11 +789,39 @@ for (const [minutes, expiry] of [[1500, -3600], [1440, 0], [120, 0], [31, 0], [1
       for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
         const body = await f.checkout({ item: tier.id, cur });
         assert.equal(Number(body.get(amountField)), tier[minutes > 0 ? key : key + 'New'] * 100);
+        assert.deepEqual(body.getAll('metadata[launch]'), [String(minutes > 0)]);
+        assert.deepEqual(body.getAll('payment_intent_data[metadata][launch]'), [String(minutes > 0)]);
         assert.equal(body.get('expires_at'), expiry === null ? null : String(cutoff / 1000 + expiry));
       }
     }
   });
 }
+
+test('build terms follow the quote when a product retry crosses midnight in Malaysia', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: cutoff - 1000 });
+  const f = fixture(t, undefined, () => {
+    t.mock.timers.tick(2000);
+    return f.calls.length === 1 ? new Response(null, { status: 400 }) : Response.json(paidSession);
+  });
+  const quote = await f.checkoutResponse({ item: 'business', launch: false });
+  assert.equal(f.calls.length, 2);
+  for (const { body } of f.calls) {
+    assert.equal(body.get('metadata[launch]'), 'true');
+    assert.equal(Number(body.get(amountField)), quote.amount);
+  }
+  const session = { customer_email: 'buyer@example.com', currency: 'myr', amount_total: quote.amount };
+  const metadata = { kind: 'build', item: 'business' };
+  const launch = f.calls.at(-1).body.get('metadata[launch]');
+  for (const [flag, created, included] of [[launch, Date.now(), true], ['false', cutoff - 1000, false],
+    [undefined, cutoff - 1000, true], [undefined, Date.now(), false]]) {
+    const mail = orderMail({ ...session, created: created / 1000, metadata: { ...metadata, launch: flag } });
+    for (const body of [mail.html, mail.text]) {
+      assert.equal(body.includes('Launch offer included:'), included);
+      assert.equal(body.includes('6 months of free high speed cloud hosting'), included);
+    }
+    assert.ok(mail.text.includes('Date: ' + (created < cutoff ? '31 January' : '1 February') + ' 2027'));
+  }
+});
 
 test('delayed creation keeps the price and expiry chosen one second inside 24 hours', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: cutoff - 86400000 + 1000 });

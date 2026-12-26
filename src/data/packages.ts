@@ -72,9 +72,10 @@ const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
 const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
 // Suhen 2026-11-20: six months with the launch offer, then free while a paid XpertRank plan runs, for websites we build.
-export const buyerHosting = (at?: Date) => offerOn(at)
+export const hostingForOffer = (launch: boolean) => launch
   ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
   : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.';
+export const buyerHosting = (at?: Date) => hostingForOffer(offerOn(at));
 
 const domainBuy = 'Prices differ by name and ending, so we guide you to buy it in your own name, or we can buy it for you and transfer it to you.';
 
