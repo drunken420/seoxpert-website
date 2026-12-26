@@ -684,8 +684,15 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
   assert.deepEqual(checkReply('RM799 for the landing page, then RM199 a month for Basic.', new Date(cutoff)), []);
   // The name need not stand right beside the price, and a correct total names two packages.
   for (const quote of ['The Starter package is RM799.', 'The Plus plan is RM199 a month.', 'Our Business website costs RM1,499 one-time.', 'With Growth you pay RM2,499.',
-    'You pay RM349 a month on Pro.', 'RM898 for Starter plus the first month of Basic.', 'Together, Business and Basic: RM1,598.', 'Starter is RM1,398.']) {
+    'You pay RM349 a month on Pro.', 'RM898 for Starter plus the first month of Basic.', 'Together, Business and Basic: RM1,598.', 'Starter is RM1,398.',
+    'For Starter, you pay RM799 up front.', 'Starter and one month of Basic cost RM3,189 in total.', 'Starter is RM1,199 a month.', 'The Starter package is RM1,999 and the Business package is RM1,199.',
+    'With Plus, our growth plan, you pay RM199 a month.', 'Business, with 15 pages, is US$349.', 'A landing page is RM599.', 'Starter with a year of Basic is RM1,398 a year.']) {
     assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
+  }
+  for (const quote of ['For Starter, you pay RM1,199 up front.', 'Starter and one month of Basic cost RM1,398 in total.', 'Starter and Basic paid yearly come to RM3,189 in the first year.', 'A new website from RM1,199, then Basic at RM199 a month.',
+    'Starter is RM1,199 (US$279), and SEO starts from RM199 (US$49) a month.', 'The 14-day pass is RM25, while Basic is RM199 a month.', 'XpertRank Plus is RM399 a month, or RM3,990 a year.', 'A landing page is RM799 (US$179) one-time.',
+    'Between Starter at RM1,199 and Business at RM1,999, most shops choose Business.', 'Growth costs RM2,999 once. It can take XpertRank Pro, which is RM699 a month.']) {
+    assert.deepEqual(checkReply(quote, new Date(cutoff)), [], quote);
   }
   const plan = (n) => care.tiers.find((tier) => tier.id === n), site = (n) => build.tiers.find((tier) => tier.id === n);
   for (const when of [cutoff - 1, cutoff]) {
@@ -698,7 +705,7 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
   }
 });
 
-const kept = 'Websites ordered by 31 January 2027 keep the launch offer in their order email: 6 months of free hosting from launch, and their free months of XpertRank. New orders do not get it.';
+const kept = 'Websites ordered by 31 January 2027 keep what their order email says: 6 months of free hosting from launch, and free months of XpertRank (Starter: 1 month of XpertRank Basic; Business: 2 months of XpertRank Basic; Growth: 4 months of XpertRank Plus; Landing page: none). New orders do not get any of it.';
 test('after the offer the chat still tells earlier buyers what they keep', async () => {
   const { checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
   const after = new Date(cutoff);
@@ -706,9 +713,12 @@ test('after the offer the chat still tells earlier buyers what they keep', async
   assert.ok(!systemPrompt({}, new Date(cutoff - 1)).includes(kept));
   for (const reply of [kept, 'If you ordered by 31 January 2027, you still get 6 months of free cloud hosting.',
     'Yes. Websites ordered during the launch offer keep their 6 months of free high speed cloud hosting.', 'Your order in January includes 2 free months of XpertRank Basic.',
-    'The launch offer has ended, so free months of XpertRank are no longer included.', 'New orders do not get 6 months of free hosting.']) assert.deepEqual(checkReply(reply, after), [], reply);
+    'The launch offer has ended, so free months of XpertRank are no longer included.', 'New orders do not get 6 months of free hosting.',
+    'Your January order still includes six months of free hosting from launch.', 'If you ordered in January, you keep the launch offer. That means 6 months of free hosting from launch.', 'A Business website ordered by 31 January 2027 keeps its 2 free months of XpertRank Basic.']) assert.deepEqual(checkReply(reply, after), [], reply);
   for (const reply of ['Starter comes with 6 months of free cloud hosting.', 'The launch offer includes 1 month of XpertRank Basic free.', 'Order by 31 January 2027 for 6 months of free hosting.',
-    'The launch offer has ended, but you still get 6 months of free hosting.', 'If you ordered in January, your hosting stays. Starter also has 6 months of free hosting.']) assert.ok(checkReply(reply, after).length, reply);
+    'The launch offer has ended, but you still get 6 months of free hosting.', 'If you ordered in January, your hosting stays. Starter also has 6 months of free hosting.',
+    'Your order today includes the launch offer with 6 months of free hosting.', 'If you order now, you get the January offer with 6 months of free hosting.', 'A landing page ordered in January has 1 free month of XpertRank Basic.',
+    'A Starter website ordered by 31 January 2027 keeps its 3 free months of XpertRank Basic.', 'A Starter website ordered by 31 January 2027 keeps its 4 free months of XpertRank Plus.']) assert.ok(checkReply(reply, after).length, reply);
 });
 
 test('the chat leaves out old questions only while the site copy is from January', async () => {
@@ -1112,6 +1122,28 @@ async function exerciseOffer({ way, end, tiers, full, months, answer }) {
       check(live, cur, bill);
     }
   };
+  if (way === 'fast') {
+    // The device clock is past the end, our server is not: its answer puts the whole page back, and the clock no longer decides.
+    both(false);
+    const business = tiers.find(t => t.id === 'business'), title = document.title;
+    let respond;
+    window.fetch = () => new Promise(resolve => { respond = resolve; });
+    const quote = { json: async () => ({ ok: true, currency: 'USD', prices: { USD: business.usd * 100, MYR: business.rm * 100 }, amount: business.usd * 100, launch: true, url: '#checkout' }) };
+    pay.click();
+    respond(quote);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    equal(location.hash, '', 'the buyer confirms the other price first');
+    equal(pay.previousElementSibling.textContent.includes('Press Pay again'), true, 'message');
+    check(true, 'USD', 'year');
+    window.dispatchEvent(new Event('pageshow'));
+    both(true);
+    equal(document.title, title, 'title');
+    pay.click();
+    respond(quote);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    equal(location.hash, '#checkout', 'checkout after the confirmation');
+    return;
+  }
   if (way !== 'open') {
     both(true);
     equal(window.offerTimer?.delay, 3600000, 'hourly timer');
@@ -1175,9 +1207,9 @@ test('built landing card, MYR Offer and checkout agree across the February switc
         way: 'contact', answer, tiers: [...build.tiers, ...care.tiers],
       });
     });
-    for (const way of at < cutoff ? ['open', 'timer', 'pageshow', 'visibilitychange'] : ['open']) {
+    for (const way of at < cutoff ? ['open', 'timer', 'pageshow', 'visibilitychange', 'fast'] : ['open']) {
       await t.test('February prices on ' + way, browserOptions, () => {
-        checkInChrome(dir, html, way === 'open' ? cutoff : at, {
+        checkInChrome(dir, html, ['open', 'fast'].includes(way) ? cutoff : at, {
           way, end: cutoff, tiers: [...build.tiers, ...care.tiers], full: rankFull, months: yearly.pay,
         });
       });

@@ -11,7 +11,9 @@ import { shop } from '../data/tool-shop.ts';
 const strip = (h) => String(h || '').replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g, '$2 ($1)').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 // Buyers who ordered in time keep what they bought, also after the offer has ended.
-const earlierOrders = `Websites ordered by ${offer.endsText} keep the launch offer in their order email: ${hostMonths} months of free hosting from launch, and their free months of XpertRank. New orders do not get it.`;
+const shortName = (t) => t.name.replace(/^Xpert\w+ /, '');
+const freeMonths = (t) => (t.free || '').split(' free, plus')[0]; // "2 months of XpertRank Basic", or nothing for a landing page
+const earlierOrders = `Websites ordered by ${offer.endsText} keep what their order email says: ${hostMonths} months of free hosting from launch, and free months of XpertRank (${build.tiers.map((t) => `${shortName(t)}: ${freeMonths(t) || 'none'}`).join('; ')}). New orders do not get any of it.`;
 
 /** Prices and plans written out plainly, straight from packages.ts (so the AI never needs to guess a number).
     Redone 2026-11-16 (Suhen: "how to get better answers?"): the bot had said Starter/Business/Growth were "up to 5/10/20 pages",
@@ -82,7 +84,7 @@ export function priceFacts(now = new Date()) {
   return lines.join('\n');
 }
 
-function currentPrice(tier, cur, at) {
+export function currentPrice(tier, cur, at) {
   const key = cur === 'RM' ? 'rm' : 'usd';
   return tier[launchOn(tier, at) ? key : key + 'New'];
 }
@@ -108,10 +110,10 @@ export function allowedMoney(at = new Date()) {
 // A launch amount for one tier can be the later price of another. Check either
 // "Starter costs RM..." or "RM... (Starter)" when the answer names the item.
 const quoteNames = [...build.tiers, ...care.tiers].map((tier) => {
-  const name = tier.name.replace(/^Xpert\w+ /, '');
+  const name = shortName(tier);
   return {
     tier,
-    any: new RegExp('\\b' + name + '\\b'),
+    any: new RegExp('\\b' + name + '\\b', tier.id === 'landing' ? 'i' : ''),
     before: new RegExp('\\b' + name + '\\s*(?:(?:is|costs?|from|at)\\s+|[:(–-]\\s*)?$'),
     after: new RegExp('^\\s*(?:for (?:the )?|\\(\\s*)(?:Xpert(?:Forge|Rank) )?' + name + '\\b'),
   };
@@ -127,21 +129,25 @@ export function checkReply(text, at = new Date()) {
     const cur = m[1] === 'RM' ? 'RM' : 'USD', n = Number(m[2].replace(/,/g, ''));
     const before = t.slice(0, m.index);
     const after = t.slice(m.index + m[0].length);
-    const term = after.match(/^\s*(?:a |per |\/\s*)?(month|year)(?:ly)?\b/i);
+    const term = after.match(/^(?:\s*\((?:RM|US\$|\$)\s?[\d,]+\)|\))?\s*(?:a |per |\/\s*)?(month|year)(?:ly)?\b/i); // also past the other currency: RM199 (US$49) a month
     const rest = after.slice(term?.[0].length || 0);
-    // The name right beside the price, or the only name in the same part of the sentence ("The Starter package is RM...").
-    const clause = before.split(/[.!?;\n]|,(?!\d)|\s(?:and|or|plus|then)\s/).pop() + rest.split(/[.!?;\n]|,(?!\d)|\s(?:and|or|plus|then)\s/)[0];
-    const inClause = quoteNames.filter(q => q.any.test(clause));
-    const named = quoteNames.find(q => q.before.test(before) || q.after.test(rest))?.tier || (inClause.length === 1 && (inClause[0].tier.kw || !term) ? inClause[0].tier : undefined);
-    const price = named && currentPrice(named, cur, at);
-    const factors = !named?.kw ? [1] : term ? [term[1].toLowerCase() === 'year' ? yearly.pay : 1] : [1, yearly.pay, 12];
+    // Whose price is it? The name right beside it, else the only name in the same part of the sentence, else every name in the sentence.
+    const sentence = before.split(/[!?;\n]|\.(?=\s)/).pop() + ' ' + rest.split(/[!?;\n]|\.(?=\s|$)/)[0];
+    const clause = before.split(/[.!?;\n]|,(?!\d)|\s(?:and|or|plus|then)\s/).pop() + ' ' + rest.split(/[.!?;\n]|,(?!\d)|\s(?:and|or|plus|then)\s/)[0];
+    const near = quoteNames.filter((q) => q.before.test(before) || q.after.test(rest)).slice(0, 1);
+    const inClause = quoteNames.filter((q) => q.any.test(clause)), inSentence = quoteNames.filter((q) => q.any.test(sentence));
+    const names = near.length ? near : inClause.length === 1 ? inClause : inSentence;
+    const every = term?.[1].toLowerCase(), price = (q) => currentPrice(q.tier, cur, at);
+    const yearly12 = /\b(?:year|annual|12 months)/i.test(sentence);
+    const fits = (q) => (q.tier.kw ? (every === 'month' ? [1] : every ? [yearly.pay] : [1, yearly.pay, 12]).some((x) => price(q) * x === n) : !every && price(q) === n);
     // A website and a plan added up: "RM... for Starter plus the first month of Basic".
-    const sentence = before.split(/[.!?;\n]/).pop() + rest.split(/[.!?;\n]/)[0];
-    const total = named && !term && quoteNames.some(q => !q.tier.kw !== !named.kw && q.any.test(sentence)
-      && (named.kw ? [1, yearly.pay] : [1]).some(a => (q.tier.kw ? [1, yearly.pay] : [1]).some(b => price * a + currentPrice(q.tier, cur, at) * b === n)));
-    if (!ok[cur].has(n) || (named && !total && !factors.includes(n / price))) {
-      out.push('"' + m[0].trim() + '" is not a current price in the facts.');
-    }
+    const total = !every && inSentence.some((b) => !b.tier.kw && inSentence.some((c) => c.tier.kw && (names.includes(b) || names.includes(c))
+      && (price(b) + price(c) === n || (yearly12 && price(b) + price(c) * yearly.pay === n))));
+    // The price of something the sentence describes without its name: "Starter, with SEO from RM... a month", "a website from RM..., then Basic".
+    const other = !near.length && ((every && !inSentence.some((q) => q.tier.kw) && quoteNames.some((q) => q.tier.kw && fits(q)))
+      || (!inSentence.some((q) => !q.tier.kw) && /website|build/i.test(sentence) && quoteNames.some((q) => !q.tier.kw && fits(q)))
+      || (/\b(?:pass|trial)\b/i.test(sentence) && currentPrice(trial, cur, at) === n));
+    if (names.length ? !names.some(fits) && !total && !other : !ok[cur].has(n)) out.push('"' + m[0].trim() + '" is not a current price in the facts.');
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
   const names = build.tiers.map((b) => b.name.replace('XpertForge ', ''));
@@ -159,9 +165,23 @@ export function checkReply(text, at = new Date()) {
   }
   // Launch offer terms (Suhen 2026-11-20): free hosting is 6 months (was 1 year), free fixes 14 days (was 30).
   const extras = /launch offer (?:includes|extras)|(?:6|six) months (?:of )?free (?:high speed )?(?:cloud )?hosting|free (?:high speed )?(?:cloud )?hosting for (?:6|six) months|free months of XpertRank|months? of XpertRank (?:Basic |Plus )?free/i;
-  // True after the end: what earlier buyers keep, and that new orders do not get it.
-  const earlier = /\b(?:ordered|bought|paid|orders? (?:made|placed)|(?:your|an?|earlier|past) orders?)\b[^.!?\n]*\b(?:January|launch offer)\b|\bno longer (?:included|include|available|offered|offer|part|apply|come|get)\b|\b(?:do not|don't|does not|doesn't) (?:get|include|come)\b|\bnot included\b/i;
-  if (!offerOn(at) && t.split(/[.!?](?=\s|$)|\n/).some((s) => extras.test(s) && !earlier.test(s))) out.push(`The launch offer has ended. Leave out the offer extras for new orders. ${earlierOrders}`);
+  // True after the end: what an order made in time keeps, and that new orders do not get it.
+  const inTime = /\b(?:ordered|bought|paid|signed up)\b[^.!?\n]*\b(?:January|launch offer)\b|\bJanuary (?:orders?|purchases?|buyers?|clients?|customers?)\b|\b(?:orders?|purchases?) (?:made |placed )?(?:by|before|from|in|during)\b[^.!?\n]*\b(?:January|launch offer)\b|\b(?:earlier|past|previous) (?:orders?|buyers?|clients?|customers?)\b/i;
+  const buyNow = /\b(?:orders?|ordered|buy|bought|sign up) (?:now|today)\b|\btoday's order|\bnew (?:orders?|websites?|buyers?|clients?|customers?)\b|\b(?:in|from|since) February\b|(?:^|\bto |\bcan |\bplease |\bplace (?:an|your) |\bif you )order\b/i;
+  const denied = /\bno longer (?:included|include|available|offered|offer|part|apply|come|get)\b|\b(?:do not|don't|does not|doesn't) (?:get|include|come)\b|\bnot included\b/i;
+  const lines = t.split(/[.!?](?=\s|$)|\n/).map((s) => s.trim());
+  const ofEarlier = (s, i) => (inTime.test(s) && !buyNow.test(s)) || (i > 0 && inTime.test(lines[i - 1]) && !buyNow.test(lines[i - 1]) && /^(?:that|this|it|so|they|you (?:keep|still)|your (?:order|hosting))\b/i.test(s) && !buyNow.test(s));
+  if (!offerOn(at) && lines.some((s, i) => extras.test(s) && !denied.test(s) && !ofEarlier(s, i))) out.push(`The launch offer has ended. Leave out the offer extras for new orders. ${earlierOrders}`);
+  // The free months belong to one website each: Starter's are not Growth's, and a landing page has none.
+  const counts = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+  for (const s of lines) {
+    const sites = quoteNames.filter((q) => !q.tier.kw && q.any.test(s));
+    if (sites.length !== 1) continue;
+    for (const m of s.matchAll(/\b(\d+|one|two|three|four|five|six) (free )?months? of (free )?XpertRank(?: (Basic|Plus|Pro|Elite))?( free)?/gi)) {
+      const [, count, plan] = freeMonths(sites[0].tier).match(/^(\d+) months? of XpertRank (\w+)/) || [];
+      if ((m[2] || m[3] || m[5]) && ((counts[m[1].toLowerCase()] || +m[1]) !== +count || (m[4] && m[4] !== plan))) out.push(`Free months of XpertRank with ${sites[0].tier.name}: ${freeMonths(sites[0].tier) || 'none'}.`);
+    }
+  }
   if (/\b(1|one|a)\s+(full\s+)?year\s+(of\s+)?free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting|free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting\s+for\s+(a|1|one)\s+(full\s+)?year|\b12\s+months\s+of\s+free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting/i.test(t)) out.push(`Free hosting with the launch offer is ${hostMonths} months, not a year.`);
   if (/\b(30|thirty)[\s-]+days?\s+of\s+free\s+fix|free\s+fix(es)?\s+for\s+(30|thirty)\s+days/i.test(t)) out.push(`Free fixes after launch last ${fixDays} days, not 30.`);
   return [...new Set(out)];

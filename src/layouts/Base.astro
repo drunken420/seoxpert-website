@@ -213,23 +213,40 @@ if (location.hostname === live) (function () {
   }
   // A tab can remain open, sleep or return from the browser cache. Use one clock for
   // the page and the picker. Answers inserted later by chat also pass through paint().
-  var cutoff = Number(d.body.dataset.offerCutoff), ended = !cutoff, timer;
+  var cutoff = Number(d.body.dataset.offerCutoff), ended = !cutoff, sure = false, undo = [], timer;
+  function each(list, fn) { [].forEach.call(list, fn); }
+  // A device clock can be fast: every change is kept, so the page can go back when our server says that the offer still runs.
+  function attr(el, name, value) {
+    var old = el.getAttribute(name);
+    undo.push(function () { if (old === null) el.removeAttribute(name); else el.setAttribute(name, old); });
+    if (value === null) el.removeAttribute(name); else el.setAttribute(name, value);
+  }
+  function words(el, text) {
+    var old = [].slice.call(el.childNodes);
+    undo.push(function () { el.textContent = ''; old.forEach(function (node) { el.appendChild(node); }); });
+    el.textContent = text;
+  }
+  function take(el) {
+    var parent = el.parentNode, next = el.nextSibling;
+    undo.push(function () { parent.insertBefore(el, next && next.parentNode === parent ? next : null); });
+    parent.removeChild(el);
+  }
   function afterOffer(root) {
-    root.querySelectorAll('[data-pk-offer], [data-after]').forEach(function (el) {
+    each(root.querySelectorAll('[data-pk-offer], [data-after]'), function (el) {
       if (el.hasAttribute('data-after')) {
-        el.textContent = el.dataset.after;
-        el.removeAttribute('data-after');
-        el.removeAttribute('data-pk-offer');
+        words(el, el.dataset.after);
+        attr(el, 'data-after', null);
+        attr(el, 'data-pk-offer', null);
       } else {
         var card = el.parentNode;
-        if (card.classList.contains('pkcard')) card.style.setProperty('--rows', Number(card.style.getPropertyValue('--rows')) - 1);
-        el.remove();
+        if (card.classList.contains('pkcard')) attr(card, 'style', card.getAttribute('style').replace(/(--rows:\s*)(\d+)/, function (all, name, rows) { return name + (rows - 1); }));
+        take(el);
       }
     });
-    root.querySelectorAll('span[data-rm-n]').forEach(function (el) {
+    each(root.querySelectorAll('span[data-rm-n]'), function (el) {
       ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (key) {
         var next = 'data-' + key + '-n';
-        if (el.hasAttribute(next)) el.setAttribute('data-' + key, el.getAttribute(next));
+        if (el.hasAttribute(next)) attr(el, 'data-' + key, el.getAttribute(next));
       });
     });
   }
@@ -238,31 +255,39 @@ if (location.hostname === live) (function () {
     ended = true;
     clearTimeout(timer);
     afterOffer(d);
-    if (d.body.dataset.afterTitle) d.title = d.body.dataset.afterTitle;
+    if (d.body.dataset.afterTitle) { var title = d.title; undo.push(function () { d.title = title; }); d.title = d.body.dataset.afterTitle; }
     if (d.body.dataset.hintPrices) {
       var prices = JSON.parse(d.body.dataset.hintPrices);
       function later(text) { return text.replace(/(?:RM|US\$)\d+(?:,\d{3})*/g, function (s) { return prices[s] || s; }); }
-      d.querySelectorAll('[data-hint]').forEach(function (el) {
-        el.dataset.hint = later(el.dataset.hint);
-        if (el.dataset.hintUsd) el.dataset.hintUsd = later(el.dataset.hintUsd);
+      each(d.querySelectorAll('[data-hint]'), function (el) {
+        attr(el, 'data-hint', later(el.dataset.hint));
+        if (el.dataset.hintUsd) attr(el, 'data-hint-usd', later(el.dataset.hintUsd));
       });
       var hint = d.getElementById('chint');
-      if (hint) hint.textContent = later(hint.textContent);
-      d.querySelectorAll('.cpick .cpextra').forEach(function (el) {
-        if (el.textContent.includes('free months of XpertRank')) el.remove();
-        else el.textContent = el.textContent.replace(/ Launch price for our first \d+ XpertRank clients\./, '');
+      if (hint) words(hint, later(hint.textContent));
+      each(d.querySelectorAll('.cpick .cpextra'), function (el) {
+        if (el.textContent.includes('free months of XpertRank')) take(el);
+        else words(el, el.textContent.replace(/ Launch price for our first \d+ XpertRank clients\./, ''));
       });
     }
     paint();
     d.dispatchEvent(new Event('offerend'));
   }
+  // Our server worked out a launch price while this device's clock was past the end.
+  function resumeOffer() {
+    if (!ended) return;
+    sure = true; ended = false;
+    while (undo.length) undo.pop()();
+    paint();
+    d.dispatchEvent(new Event('offerback'));
+  }
   function offerCheck() {
     clearTimeout(timer);
-    if (ended) return;
+    if (ended || sure) return;
     var left = cutoff - Date.now();
     if (left <= 0) { endOffer(); return; }
     var days = Math.ceil(left / 864e5);
-    d.querySelectorAll('[data-pk-left]').forEach(function (tag) {
+    each(d.querySelectorAll('[data-pk-left]'), function (tag) {
       tag.textContent = days === 1 ? 'Last day' : days + ' days left';
       tag.hidden = false;
     });
@@ -288,7 +313,7 @@ if (location.hostname === live) (function () {
     offerCheck();
     addEventListener('pageshow', offerCheck);
     d.addEventListener('visibilitychange', offerCheck);
-    d.addEventListener('checkoutpricechange', function (e) { if (!e.detail.launch) endOffer(); });
+    d.addEventListener('checkoutpricechange', function (e) { if (e.detail.launch) resumeOffer(); else endOffer(); });
   }
   paint();
 })();

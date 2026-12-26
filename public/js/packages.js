@@ -178,6 +178,10 @@
     quotedLaunch = false;
     setCur(cur, false);
   });
+  document.addEventListener('offerback', function () {
+    quotedLaunch = true;
+    setCur(cur, false);
+  });
   showBill();
   setCur(cur, false);
 
