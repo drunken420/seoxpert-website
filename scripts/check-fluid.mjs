@@ -727,6 +727,19 @@ try {
     }
   }
 
+  // The long checklist on the SEO audit page (GPT review of #127): its heading stays in view beside the later steps, not an empty column.
+  for (const width of [1280, 1920]) {
+    await viewport(width);
+    await check('/seo-audit-malaysia/?fluid=checklist', width, `(async () => {
+      await document.fonts.ready;
+      const step = document.querySelectorAll('#not-on-google .nsteps li')[4], heading = document.querySelector('#not-on-google .stick h2');
+      scrollTo({ top: step.getBoundingClientRect().top + scrollY - 200, behavior: 'instant' });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const h = heading.getBoundingClientRect(), head = document.querySelector('.site-head').getBoundingClientRect();
+      return h.top >= head.bottom && h.bottom <= innerHeight ? [] : ['The checklist heading must stay in view beside step 5 (top ' + Math.round(h.top) + 'px)'];
+    })()`);
+  }
+
   // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
   const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
   if (!guides.length) throw new Error('No guide with a box beside it found.');
