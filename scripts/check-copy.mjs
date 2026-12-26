@@ -27,6 +27,19 @@ for (const text of [guides, read('src/data/faq-more.ts'), read('src/pages/websit
   assert.ok(!text.includes('nothing is lost') && text.includes('restore an earlier version'), 'Backup wording');
 }
 
+const tools = read('src/pages/seo-tools.astro');
+assert.ok(!tools.includes('page 1 of Google right now') && /saved results.*fresh search/i.test(tools));
+const demo = read('src/components/InsightDemo.astro');
+assert.ok(demo.includes('58 lead actions') && !demo.includes('58 of them got in touch'));
+const study = read('src/pages/case-studies.astro');
+assert.ok(/description: .*latest\.range.*nearRange/.test(study) && !study.includes('first four days'));
+assert.ok(study.includes('posts.filter(post => post.date <= updated).length'));
+assert.ok(read('public/js/demos.js').includes("['XpertRank', 'Expert SEO']"));
+assert.ok(read('src/components/Related.astro').includes('checks every few days'));
+const trial = read('src/components/TrialBox.astro');
+assert.ok(trial.includes('<i class="pkfpx">FPX</i>'));
+assert.ok(/:global\(html\[data-cur="USD"\]\) \.pkfpx\s*{\s*display:\s*none/.test(trial));
+
 const development = read('src/pages/website-development.astro');
 assert.ok(/<Base title=.*multi-page.*fmt\(build\.tiers\[0\]\).*description=.*multi-page.*fmt\(build\.tiers\[0\]\)/i.test(development));
 const combined = read('src/pages/contact.astro').split("'A website and SEO',")[1]?.split('\n')[0] ?? '';

@@ -792,7 +792,7 @@
         else { mark(g, 540 * u, 120 * u, 190 * u, dark ? '#b06cff' : '#9a35e8', dark ? '#d9b8ff' : '#b06cff'); y += 120 * u; }
         // the three names
         g.fillStyle = acc; g.font = '600 ' + 11 * u + 'px ' + bfont; g.fillText('THREE NAMES, ONE WEBSITE', p, y);
-        var cards = [['XpertForge', 'Website build'], ['XpertCore', 'Our AI core'], ['XpertRank', 'Monthly care']], cw = phone ? w - 2 * p : (w - 2 * p - 32 * u) / 3, ch = phone ? 82 * u : 130 * u;
+        var cards = [['XpertForge', 'Website build'], ['XpertCore', 'Our AI core'], ['XpertRank', 'Expert SEO']], cw = phone ? w - 2 * p : (w - 2 * p - 32 * u) / 3, ch = phone ? 82 * u : 130 * u;
         cards.forEach(function (c, k) { var cx0 = phone ? p : p + k * (cw + 16 * u), cy = y + 18 * u + (phone ? k * (ch + 12 * u) : 0), hot = k === 1;
           rr(g, cx0, cy, cw, ch, 14 * u); g.fillStyle = hot ? (dark ? '#3d0a66' : '#2a0d47') : card; g.fill(); if (!hot) { g.strokeStyle = line; g.lineWidth = 1.5 * u; g.stroke(); }
           g.fillStyle = hot ? '#ffffff' : ink; g.font = '700 ' + 17 * u + 'px ' + font; g.fillText(c[0], cx0 + 18 * u, cy + ch - (phone ? 40 : 46) * u);
