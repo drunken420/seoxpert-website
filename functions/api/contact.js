@@ -55,7 +55,7 @@ export async function onRequestPost({ request, env }) {
   const name = line(form.get('name'), 80), email = clip(form.get('email'), 120).toLowerCase();
   const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), message = clip(form.get('message'), 3000);
   const need = NEEDS.includes(form.get('need')) ? form.get('need') : 'Not sure yet';
-  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'missing' }, 400);
+  if (!name || !biz || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'missing' }, 400);
 
   if (env.TURNSTILE_SECRET_KEY) {
     const body = new FormData();
@@ -88,7 +88,7 @@ export async function onRequestPost({ request, env }) {
   if (!inbox.ok) return json({ ok: false, error: 'send_failed' }, 502);
 
   // 2. A friendly copy to the visitor (if this one fails, the message still reached us).
-  await send({
+  const copy = await send({
     from: FROM, to: [email], reply_to: env.CONTACT_TO || TO,
     subject: 'Thanks for getting in touch with SEOXpert',
     text: `Hi ${first},\n\nThanks for your message. A real person at SEOXpert reads every message and will reply to you by email.\n\nYour message:\n${message}\n\nWhile you wait, see our packages: ${SITE}/packages/\nOr read our guides: ${SITE}/blog/\n\nSEOXpert\nWebsites built to rank on Google and AI`,
@@ -100,9 +100,9 @@ export async function onRequestPost({ request, env }) {
       <p style="margin:0 0 24px;font-size:16px;line-height:1.6">While you wait, have a look around:</p>
       <a href="${SITE}/packages/" style="display:inline-block;background:#7b18c1;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;margin:0 8px 8px 0">See our packages</a>
       <a href="${SITE}/blog/" style="display:inline-block;background:#f0e6fb;color:#7b18c1;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Read our guides</a>`),
-  }).catch(() => {});
+  });
 
-  return json({ ok: true });
+  return json({ ok: true, copy: copy.ok });
 }
 
 export const onRequest = () => json({ ok: false, error: 'post_only' }, 405);

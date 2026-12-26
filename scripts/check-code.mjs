@@ -11,6 +11,7 @@ import { build, care } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
+import { onRequestPost as contact } from '../functions/api/contact.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
@@ -1145,6 +1146,157 @@ async function exerciseLeadTaps({ analytics, secrets }) {
 
 const leadTapOptions = { skip: !chrome && !process.env.CI && 'Set CHROME_PATH to run the lead tap check' };
 
+function checkMessagePage(dir, id, html) {
+  assert.ok(chrome, 'Set CHROME_PATH to run the message checks');
+  const fixturePath = join(dir, id + '.html');
+  writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'">' + html);
+  // No name can be looked up, so even a link that slipped past the page's own stop could not reach WhatsApp.
+  const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
+    '--user-data-dir=' + join(dir, 'chrome-' + id), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+    '--virtual-time-budget=5000', '--dump-dom', pathToFileURL(fixturePath).href],
+    { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
+  assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
+}
+
+test('contact form requires a business name before sending', async (t) => {
+  const send = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
+  for (const biz of [undefined, '', '  ']) {
+    const response = await submitContact(biz);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { ok: false, error: 'missing' });
+    assert.equal(send.mock.callCount(), 0);
+  }
+});
+
+function submitContact(biz) {
+  const body = new URLSearchParams({ name: 'Example', email: 'example@example.com', message: 'Please tell me about SEO.' });
+  if (biz !== undefined) body.set('biz', biz);
+  return contact({ request: new Request(origin + '/api/contact', { method: 'POST', body }), env: { RESEND_API_KEY: 'example' } });
+}
+
+test('contact confirmation follows the inbox and visitor copy results', async (t) => {
+  let replies;
+  t.mock.method(globalThis, 'fetch', async () => {
+    const status = replies.shift();
+    if (!status) throw Error('offline');
+    return Response.json({ id: 'example' }, { status });
+  });
+  for (const status of [200, 503, null]) {
+    replies = [200, status];
+    const response = await submitContact('Example');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, copy: status === 200 });
+    assert.deepEqual(replies, []);
+  }
+  replies = [503, 200];
+  assert.equal((await submitContact('Example')).status, 502);
+  assert.deepEqual(replies, [200]);
+});
+
+// Real DOM, form submissions and focus, with all replies supplied by this page.
+async function exerciseMessages({ retry, copy }) {
+  const find = (s) => document.querySelector(s);
+  const json = (value) => ({ ok: true, status: 200, json: async () => value });
+  const wait = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
+  const errors = [];
+  const check = (ok, label) => { if (!ok) errors.push(label); };
+  const posts = [], leads = [];
+  let load, reply, enquiries = 0;
+  window.gtag = (_, name) => { if (name === 'generate_lead') leads.push(name); };
+  window.fetch = async (path, options) => {
+    if (path === '/chat.json') return new Promise(resolve => { load = resolve; });
+    if (path === '/api/chat') {
+      posts.push(JSON.parse(options.body));
+      if (!reply) throw Error('offline');
+      return json(reply);
+    }
+    if (path === find('#cform').action) {
+      enquiries++;
+      return json({ ok: true, copy });
+    }
+    throw Error('unexpected request');
+  };
+
+  const f = find('#cform'), biz = f.elements.biz;
+  biz.value = '  ';
+  f.elements.email.focus();
+  f.requestSubmit();
+  check(!enquiries && document.activeElement === biz && biz.getAttribute('aria-invalid') === 'true' &&
+    /business name/i.test(find('.cstatus').textContent) && f.elements.message.value === 'Example question', 'business name and draft');
+  biz.value = 'Example';
+  f.requestSubmit();
+  await wait();
+  const thanks = find('.cdone');
+  check(enquiries === 1 && thanks && document.activeElement === thanks && thanks.getAttribute('role') === 'status' &&
+    thanks.getAttribute('aria-live') === 'polite' && document.getElementById(thanks.getAttribute('aria-describedby')) === thanks.querySelector('p'), 'thank-you focus and announcement');
+  check(thanks?.textContent.includes('Your message is on its way to us.') &&
+    thanks.textContent.includes('We have also sent a copy to your email.') === copy, 'visitor copy');
+  leads.length = 0;
+
+  const form = find('.cp-form'), input = form.querySelector('input');
+  const send = (text) => { input.focus(); input.value = text; form.requestSubmit(); };
+  const last = () => find('.cp-log').lastElementChild;
+  const person = () => {
+    const button = find('.cp-chips button:last-child');
+    check(button?.textContent === 'Talk to a person', 'person button');
+    button?.click();
+  };
+  const routes = () => last().querySelector('a[href="/contact/"]') && last().querySelector('a[href^="https://wa.me/"]') &&
+    !/will reply|we passed/i.test(last().textContent);
+  const question = 'Can you help? example@example.com';
+  find('.chatfab').click();
+  send(question);
+  if (retry) {
+    load({ ok: false });
+    await wait();
+    check(!posts.length && input.value === question && /try again/i.test(last().textContent) && document.activeElement === input, 'retry question');
+    form.requestSubmit();
+  }
+  reply = retry ? { ok: false, error: 'ai', lead: true } : { ok: true, lead: true, reply: 'Example answer.' };
+  load(json({ faqs: [], topics: [], whatsapp: 'https://wa.me/123' }));
+  await wait(450);
+  check(posts.length === 1 && posts[0].messages.length === 1 && posts[0].messages[0].role === 'user' &&
+    posts[0].messages[0].text === question && !input.value && leads.length === 1, 'first question');
+  check(last().textContent.includes('We passed your message to our team.'), 'confirmed message');
+  if (!retry) {
+    person();
+    check(document.activeElement === input && !/will reply|we passed/i.test(last().textContent), 'person prompt');
+    for (const result of [{ ok: true, lead: false, reply: 'We passed it on.' }, null, { ok: false, error: 'off' }]) {
+      reply = result;
+      send('Please help second@example.com');
+      await wait(450);
+      check(routes() && /could not confirm|was not sent/i.test(last().textContent) && leads.length === 1, 'contact choices after sending');
+      if (result?.ok) {
+        check(posts[1]?.messages.map(m => m.role).join() === 'user,assistant,user,assistant,user', 'conversation order');
+        person();
+        check(routes() && !/email/i.test(input.placeholder), 'contact choices after an unconfirmed message');
+      }
+    }
+    person();
+    check(routes() && /ready answers/i.test(last().textContent) && document.activeElement === input && !/email/i.test(input.placeholder), 'ready answers');
+    send('third@example.com');
+    await wait(450);
+    check(routes() && posts.length === 4 && leads.length === 1, 'email with ready answers');
+  }
+  if (errors.length) throw Error(errors.join(', '));
+}
+
+test('chat and contact confirmations with keyboard submission', leadTapOptions, async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'seoxpert-messages-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const scripts = ['ui', 'contact'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
+  const page = '<body><header class="site-head"></header><button class="chatfab" data-chat-open></button>' +
+    '<div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div>' +
+    '<form id="cform" action="/api/contact" novalidate><input name="name" value="Example"><input name="email" value="example@example.com">' +
+    '<input name="biz" required><textarea name="message">Example question</textarea><button type="submit">Send</button><p class="cstatus" role="status"></p></form>';
+  for (const options of [{ retry: false, copy: false }, { retry: true, copy: true }]) {
+    await t.test(options.retry ? 'retry and visitor copy' : 'first question and contact choices', () => {
+      checkMessagePage(dir, 'messages-' + options.retry, page + scripts.map(s => '<script>' + s + '</script>').join('') +
+        '<script>(' + exerciseMessages + ')(' + JSON.stringify(options) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
+    });
+  }
+});
+
 test('one whatsapp_click or call_click per tap on our own number, and nothing typed leaves in an event', async (t) => {
   const { site, whatsappLink, phoneLink, emailLink } = await import('../src/config.ts');
   assert.match(whatsappLink, /^https:\/\/wa\.me\/\d+$/);
@@ -1207,17 +1359,9 @@ navigator.sendBeacon = function (url) { sxSent.push(String(url)); return true; }
 ${analytics ? 'window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag;' : ''}`;
   for (const analytics of [true, false]) {
     await t.test('analytics ' + (analytics ? 'on' : 'off'), leadTapOptions, () => {
-      assert.ok(chrome, 'Set CHROME_PATH to run the lead tap check');
-      const fixturePath = join(dir, 'lead-taps-' + analytics + '.html');
-      writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'">' +
+      checkMessagePage(dir, 'lead-taps-' + analytics,
         `<body data-wa="${site.whatsapp}" data-tel="${site.phone.tel}">` + page + '<script>' + setup(analytics) + '</script><script>' + ui + '</script>' +
         '<script>(' + exerciseLeadTaps + ')(' + JSON.stringify({ analytics, secrets }) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
-      // No name can be looked up, so even a link that slipped past the page's own stop could not reach WhatsApp.
-      const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
-        '--user-data-dir=' + join(dir, 'chrome-' + analytics), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
-        '--virtual-time-budget=5000', '--dump-dom', pathToFileURL(fixturePath).href],
-        { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
-      assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
     });
   }
 });

@@ -38,23 +38,32 @@
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var bad = null;
-    ['name', 'email', 'message'].forEach(function (n) {
+    ['name', 'email', 'biz', 'message'].forEach(function (n) {
       var el = f.elements[n], ok = el.value.trim() && (n !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
       el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok && !bad) bad = el;
     });
-    if (bad) { say(bad.name === 'email' && bad.value ? 'Please check your email address.' : 'Please fill in your name, email and message.', 'err'); bad.focus(); return; }
+    if (bad) {
+      var message = 'Please fill in your name, email, business name and message.';
+      if (bad.name === 'email' && bad.value) message = 'Please check your email address.';
+      if (bad.name === 'biz') message = 'Please enter your company or business name.';
+      say(message, 'err'); bad.focus(); return;
+    }
     btn.disabled = true;
     ready(function (ok) { if (ok) send(); else { btn.disabled = false; say('The spam check did not finish. Please complete it above the Send button, then press Send again.', 'err'); } });
   });
   function send() {
     say('Sending…');
     fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'fail'); }); })
-      .then(function () {
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'fail'); return j; }); })
+      .then(function (result) {
         var name = f.elements.name.value.trim().split(' ')[0];
-        var d = document.createElement('div'); d.className = 'cdone';
-        d.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><b>Thanks, ' + name.replace(/[<>&"]/g, '') + '!</b><p>Your message is on its way to us. We have also sent a copy to your email.</p>';
-        f.appendChild(d); f.classList.add('sent'); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var copy = result.copy === true ? ' We have also sent a copy to your email.' : '';
+        var d = document.createElement('div'); d.className = 'cdone'; d.tabIndex = -1;
+        d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+        d.setAttribute('aria-labelledby', 'cf-thanks'); d.setAttribute('aria-describedby', 'cf-result');
+        f.appendChild(d); f.classList.add('sent');
+        d.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><b id="cf-thanks">Thanks, ' + name.replace(/[<>&"]/g, '') + '!</b><p id="cf-result">Your message is on its way to us.' + copy + '</p>';
+        d.focus({ preventScroll: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (window.gtag) gtag('event', 'generate_lead', { method: 'contact_form' });
       })
       .catch(function () { btn.disabled = false; if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} say('Sorry, that did not send. Please email us at contact@seoxpert.my instead.', 'err'); });
