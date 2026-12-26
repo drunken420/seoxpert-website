@@ -70,7 +70,7 @@ export const posts: Post[] = [
   // Google facts read on Google's own pages on 24 Dec 2026 (claim by claim, with the exact sentences: business folder, plans/draft-seo-and-website-design-2026-12-24.md).
   // Our advice, not Google's: the "who decides what" table, the "fair way to settle it" table, the curtain shop example and the questions for two teams.
   {
-    slug: 'seo-and-website-design', tag: 'SEO and design', art: 'both', date: '2026-12-28',
+    slug: 'seo-and-website-design', tag: 'SEO and design', art: 'both', date: '2026-12-26',
     h1: 'SEO and website design: what to decide before the design starts',
     title: 'SEO and Website Design: How They Work Together, Explained',
     description: 'SEO and website design are two jobs that need one plan. See who decides what and when, which design choices affect Google, and what to approve first.',
@@ -164,7 +164,7 @@ export const posts: Post[] = [
   // The page asks every designer who steps in when they are away. It says nothing about our own cover (Suhen was not asked, 24 Dec 2026): never add a promise.
   // ${askMessage} is the message to copy (src/data/ask-message.ts); its script public/js/askcopy.js loads only on this guide.
   {
-    slug: 'freelance-web-designer-or-company-malaysia', tag: 'Freelancer or company', art: 'freelance', date: '2026-12-28',
+    slug: 'freelance-web-designer-or-company-malaysia', tag: 'Freelancer or company', art: 'freelance', date: '2026-12-26',
     h1: 'Freelance web designer or web design company: which should you hire?',
     title: 'Freelance Web Designer or Company in Malaysia: How to Pick',
     description: 'Hire a freelance web designer in Malaysia, or a web design company? Compare the two, see what to check before you pay, and what to do if replies stop.',
@@ -498,7 +498,7 @@ ${buildTable}
   // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
   // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
   {
-    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-28',
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-26',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
     title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
@@ -603,7 +603,7 @@ ${buildTable}
   // Google Malaysia, 19 Dec 2026: website redesign services, 110 monthly searches, difficulty 21.
   // Google sources checked 23 Dec 2026. Package details come from packages.ts and the shared build table.
   {
-    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24', updated: '2026-12-28',
+    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24', updated: '2026-12-26',
     h1: 'Website Redesign Services in Malaysia',
     title: 'Website Redesign Services in Malaysia | Fix or Rebuild?',
     description: 'Decide when to fix or redesign your website in Malaysia. Use a launch checklist to keep useful pages, redirect old links and check Google Search traffic.',
@@ -1820,7 +1820,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-28',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-26',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1867,7 +1867,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-28',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-26',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -2065,7 +2065,7 @@ ${maintTable}
     related: ['cloud-hosting-malaysia', 'website-design-price-malaysia', 'seo-malaysia-guide'],
   },
   {
-    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-12-28',
+    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-12-26',
     h1: 'How to choose a web design company in Malaysia',
     title: 'How to Choose a Web Design Company in Malaysia | SEOXpert',
     description: 'Choose a web design company in Malaysia by checking real work, a clear price, a plan for search, who does the work, what you own and who looks after the website.',
