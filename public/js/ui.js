@@ -48,7 +48,8 @@
   var panel = document.getElementById('chatpanel'); if (!panel) return;
   var log = panel.querySelector('.cp-log'), chips = panel.querySelector('.cp-chips'), form = panel.querySelector('.cp-form'), input = form.querySelector('input'), fab = document.querySelector('.chatfab');
   var data = null, loading = null, index = [], asked = {}, greeting = null, started = null, dq = {}, da = {};
-  var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', wantsPerson = false, cannotPass = 'I can\'t pass messages to our team right now.';
+  var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', wantsPerson = false;
+  var cannotPass = 'I can\'t pass messages to our team right now.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
   function uniq(a) { return a.filter(function (w, i) { return a.indexOf(w) === i; }); }
   var STOP = 'a an and are as at be by can do does for from how i in is it me my of on or our that the this to we what when who will with you your about have has get any there much myself offer offers provide sell need want also just like'.split(' ');
   // words that mean the same thing for matching
@@ -127,8 +128,8 @@
   }
   function person() {
     bubble('me', 'Talk to a person');
-    wantsPerson = !contactNotice;
-    var r = contactNotice ? contactNotice + ' Please reach us ' + contact() + '.'
+    wantsPerson = !contactNotice && !sent.length;
+    var r = contactNotice ? contactNotice + ' Please reach us ' + contact() + '.' : sent.length ? already
       : 'Happy to help. Type your <b>email</b> and a short note here, or use <a href="/contact/">the contact page</a>.';
     bubble('ai', r); hist.push({ role: 'user', text: 'I would like to talk to a person.' }, { role: 'assistant', text: plain(r) });
     show([]); input.placeholder = wantsPerson ? 'Your email and a short note' : 'Type your question'; input.focus();
@@ -167,7 +168,7 @@
     hist.push({ role: 'user', text: text });
     var t0 = Date.now(), email = (text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [''])[0].toLowerCase();
     var known = email && sent.indexOf(email) >= 0; // the server sends each email address to the team once per chat
-    var passed = 'We passed your message to our team.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
+    var passed = 'We passed your message to our team.';
     function done(html, suggestions, reply) {
       ai.innerHTML = html;
       if (!reply && window.sxCur) window.sxCur.paint(); // RM or USD, like the rest of the page
@@ -181,6 +182,7 @@
       var r = answer(text, pick), next = r[1] ? related(r[1]) : [];
       if (lead) { done(r[1] ? noted(r[0], passed) : passed, next); return; }
       if (!pick && !known && (email || wantsPerson)) { unconfirmed(r, next); return; }
+      if (known && !r[1]) { done(already); return; }
       done(noted(r[0], known ? already : ''), next);
     }
     // Nobody told us that the message arrived: say so first, then help with the question if we can.
@@ -197,8 +199,9 @@
       ai.classList.add('md');
       done(noted(md(d.reply), note), d.suggestions, d.reply);
     }, function (e) {
-      contactNotice = cannotPass;
-      setTimeout(function () { instant(e && e.lead === true); }, Math.max(0, 380 - (Date.now() - t0)));
+      var lead = !!e && e.lead === true;
+      contactNotice = lead ? '' : cannotPass;
+      setTimeout(function () { instant(lead); }, Math.max(0, 380 - (Date.now() - t0)));
     });
   }
   function welcome() {

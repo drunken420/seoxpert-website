@@ -77,7 +77,8 @@ export async function onRequestPost({ request, env }) {
   const email = findEmail(last);
   let lead = false;
   const sent = Array.isArray(body.sent) ? body.sent.slice(0, 20).map(String) : []; // never trust the shape the browser sends
-  if (email && env.RESEND_API_KEY && !sent.includes(email.toLowerCase())) {
+  const known = !!email && sent.includes(email.toLowerCase());
+  if (email && env.RESEND_API_KEY && !known) {
     lead = await sendLead(env, email, messages, page).catch(() => false);
   }
   // Website notes go after the visitor's message (a mid-conversation system message), so the cached brief stays the same for everyone.
@@ -89,6 +90,7 @@ export async function onRequestPost({ request, env }) {
     : 'Website note: show prices in RM (add US$ only if the visitor asks).'];
   if (email) notes.push(lead
     ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email.'
+    : known ? 'Website note: our team already has this visitor\'s email from earlier in this chat. This new message was not sent on. To add something, they can use the contact page (/contact/).'
     : 'Website note: the visitor typed an email address, but it could not be passed on automatically. Ask them to use the contact page (/contact/) so a real person can reply.');
   const extra = [{ role: 'system', content: notes.join('\n') }];
 

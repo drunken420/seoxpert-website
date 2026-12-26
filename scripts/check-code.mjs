@@ -12,6 +12,7 @@ import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
 import { onRequestPost as contact } from '../functions/api/contact.js';
+import { onRequestPost as chat } from '../functions/api/chat.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
@@ -1153,7 +1154,7 @@ function checkMessagePage(dir, id, html) {
   // No name can be looked up, so even a link that slipped past the page's own stop could not reach WhatsApp.
   const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
     '--user-data-dir=' + join(dir, 'chrome-' + id), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
-    '--virtual-time-budget=5000', '--dump-dom', pathToFileURL(fixturePath).href],
+    '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(fixturePath).href],
     { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
   assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
 }
@@ -1168,8 +1169,8 @@ test('contact form requires a business name before sending', async (t) => {
   }
 });
 
-function submitContact(biz) {
-  const body = new URLSearchParams({ name: 'Example', email: 'example@example.com', message: 'Please tell me about SEO.' });
+function submitContact(biz, extra = {}) {
+  const body = new URLSearchParams({ name: 'Example', email: 'example@example.com', message: 'Please tell me about SEO.', ...extra });
   if (biz !== undefined) body.set('biz', biz);
   return contact({ request: new Request(origin + '/api/contact', { method: 'POST', body }), env: { RESEND_API_KEY: 'example' } });
 }
@@ -1191,10 +1192,44 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
   replies = [503, 200];
   assert.equal((await submitContact('Example')).status, 502);
   assert.deepEqual(replies, [200]);
+  // The hidden box: nothing is sent, and the page is not told that a copy was.
+  assert.deepEqual(await (await submitContact('Example', { sx_hold: 'x' })).json(), { ok: true, copy: false });
+  assert.deepEqual(replies, [200]);
+});
+
+test('the chat answer is told the truth about the email', async (t) => {
+  const mails = [], notes = [];
+  t.mock.method(globalThis, 'fetch', async (input, options) => {
+    const url = String(input.url || input);
+    if (url.endsWith('/llms.txt')) return new Response('Example facts');
+    if (url.endsWith('/chat.json')) return Response.json({ faqs: [] });
+    if (url.includes('resend')) { mails.push(url); return Response.json({ id: 'example' }, { status: mailStatus }); }
+    assert.ok(url.startsWith('https://ai.example/'), url);
+    notes.push(JSON.parse(options.body).messages.at(-1).content);
+    return Response.json({ id: 'msg_example', type: 'message', role: 'assistant', model: 'example', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: '{"reply":"Example answer.","suggestions":[]}' }] });
+  });
+  let mailStatus = 200;
+  const ask = async (sent) => {
+    const response = await chat({ request: new Request(origin + '/api/chat', { method: 'POST', headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', text: 'Hello, example@example.com' }], sent }) }), env: { ANTHROPIC_API_KEY: 'example', RESEND_API_KEY: 'example', CHAT_API: 'https://ai.example' } });
+    return { ...(await response.json()), note: notes.at(-1) };
+  };
+  const first = await ask([]);
+  assert.equal(first.lead, true);
+  assert.match(first.note, /was passed to the SEOXpert team/);
+  const again = await ask(['example@example.com']);
+  assert.equal(again.lead, false);
+  assert.equal(mails.length, 1);
+  assert.match(again.note, /already has this visitor's email/);
+  assert.doesNotMatch(again.note, /could not be passed on/);
+  mailStatus = 503;
+  const refused = await ask([]);
+  assert.equal(refused.lead, false);
+  assert.match(refused.note, /could not be passed on/);
 });
 
 // Real DOM, form submissions and focus, with all replies supplied by this page.
-async function exerciseMessages({ retry, copy }) {
+async function exerciseMessages({ retry, copy, personFirst }) {
   const find = (s) => document.querySelector(s);
   const json = (value) => ({ ok: true, status: 200, json: async () => value });
   const wait = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
@@ -1204,7 +1239,7 @@ async function exerciseMessages({ retry, copy }) {
   let load, reply, enquiries = 0;
   window.gtag = (_, name) => { if (name === 'generate_lead') leads.push(name); };
   window.fetch = async (path, options) => {
-    if (path === '/chat.json') return new Promise(resolve => { load = resolve; });
+    if (path === '/chat.json') return new Promise((resolve, reject) => { load = resolve; options?.signal?.addEventListener('abort', () => reject(Error('stopped'))); });
     if (path === '/api/chat') {
       posts.push(JSON.parse(options.body));
       if (!reply) throw Error('offline');
@@ -1244,7 +1279,43 @@ async function exerciseMessages({ retry, copy }) {
   const routes = () => last().querySelector('a[href="/contact/"]') && last().querySelector('a[href^="https://wa.me/"]') &&
     !/will reply|we passed/i.test(last().textContent);
   const question = 'Can you help? example@example.com';
+  const facts = json({ faqs: [{ topic: 'Prices', q: 'How much does a website cost?', a: 'Example price answer.', t: 'Example price answer.', ready: true }], topics: [], whatsapp: 'https://wa.me/123' });
   find('.chatfab').click();
+  if (personFirst) {
+    // The first load hangs: after 10 seconds the visitor can press Send again, with the words still there.
+    send('What is included?');
+    await wait(10500);
+    check(!posts.length && input.value === 'What is included?' && /try again/i.test(last().textContent), 'a load that hangs');
+    form.requestSubmit();
+    reply = { ok: true, lead: false, reply: 'Example answer.' };
+    load(facts);
+    await wait(450);
+    check(posts.length === 1 && last().textContent.trim() === 'Example answer.', 'answer after a load that hung');
+    // Asked for a person, then no email: the answer stays and the chat still asks for the email.
+    person();
+    check(/type your email/i.test(last().textContent) && /email/i.test(input.placeholder), 'person prompt asks for the email');
+    send('How much is a website for my bakery?');
+    await wait(450);
+    check(last().textContent.includes('Example answer.') && /type your email/i.test(last().textContent) && !/sure|did not reach/i.test(last().textContent), 'a person, without an email');
+    person();
+    reply = null;
+    send('Please help me');
+    await wait(450);
+    check(routes() && /can't pass messages/i.test(last().textContent), 'a person, while the AI fails');
+    // The team has the email, then the AI fails: nothing sounds as if the email was lost.
+    reply = { ok: true, lead: true, reply: 'Example answer.' };
+    send(question);
+    await wait(450);
+    reply = null;
+    send('How much does a website cost? example@example.com');
+    await wait(450);
+    check(last().textContent.includes('Example price answer.') && /already has your email/.test(last().textContent) && !/sure|did not reach|can't pass/i.test(last().textContent), 'the same email with a ready answer');
+    send('Can someone call example@example.com');
+    await wait(450);
+    check(/^Our team already has your email\./.test(last().textContent.trim()) && !/sure|did not reach|can't pass/i.test(last().textContent), 'the same email without a ready answer');
+    if (errors.length) throw Error(errors.join(', '));
+    return;
+  }
   send(question);
   if (retry) {
     load({ ok: false });
@@ -1253,11 +1324,15 @@ async function exerciseMessages({ retry, copy }) {
     form.requestSubmit();
   }
   reply = retry ? { ok: false, error: 'ai', lead: true } : { ok: true, lead: true, reply: 'Example answer.' };
-  load(json({ faqs: [{ topic: 'Prices', q: 'How much does a website cost?', a: 'Example price answer.', t: 'Example price answer.', ready: true }], topics: [], whatsapp: 'https://wa.me/123' }));
+  load(facts);
   await wait(450);
   check(posts.length === 1 && posts[0].messages.length === 1 && posts[0].messages[0].role === 'user' &&
     posts[0].messages[0].text === question && !posts[0].sent.length && !input.value && leads.length === 1, 'first question');
   check(last().textContent.includes('We passed your message to our team.'), 'confirmed message');
+  if (retry) {
+    person();
+    check(/already has your email/.test(last().textContent) && !/can't pass/i.test(last().textContent), 'a person, after a confirmed message and a failed answer');
+  }
   if (!retry) {
     check(last().textContent.includes('Example answer.'), 'AI answer with a confirmed message');
     // The same email again: the team has it, so the server sends nothing. The answer stays and nothing sounds like a failure.
@@ -1266,15 +1341,9 @@ async function exerciseMessages({ retry, copy }) {
     await wait(450);
     check(last().textContent.includes('Example second answer.') && /already has your email/.test(last().textContent) &&
       !/sure|did not reach/i.test(last().textContent) && posts[1].sent.join() === 'example@example.com' && leads.length === 1, 'the same email again');
-    // Asked for a person, then no email: the answer stays and the chat still asks for the email.
-    person();
-    reply = { ok: true, lead: false, reply: 'Example third answer.' };
-    send('How much is a website for my bakery?');
-    await wait(450);
-    check(last().textContent.includes('Example third answer.') && /type your email/i.test(last().textContent) &&
-      !/sure|did not reach/i.test(last().textContent), 'a person, without an email');
     posts.splice(1);
     person();
+    check(/already has your email/.test(last().textContent) && !/email/i.test(input.placeholder), 'a person, when the team has the email');
     check(document.activeElement === input && !/will reply|we passed/i.test(last().textContent), 'person prompt');
     for (const result of [{ ok: true, lead: false, reply: 'We passed it on.' }, null, { ok: false, error: 'off' }]) {
       reply = result;
@@ -1301,8 +1370,6 @@ async function exerciseMessages({ retry, copy }) {
     send('What is included?');
     await wait(450);
     check(last().textContent.trim() === 'Example answer.', 'plain AI answer');
-    person();
-    check(/type your email/i.test(last().textContent) && /email/i.test(input.placeholder), 'person prompt after a failure has passed');
     reply = { ok: false, error: 'ai', lead: true };
     send('How much does a website cost? fourth@example.com');
     await wait(450);
@@ -1319,9 +1386,9 @@ test('chat and contact confirmations with keyboard submission', leadTapOptions, 
     '<div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div>' +
     '<form id="cform" action="/api/contact" novalidate><input name="name" value="Example"><input name="email" value="example@example.com">' +
     '<input name="biz" required><textarea name="message">Example question</textarea><button type="submit">Send</button><p class="cstatus" role="status"></p></form>';
-  for (const options of [{ retry: false, copy: false }, { retry: true, copy: true }]) {
-    await t.test(options.retry ? 'retry and visitor copy' : 'first question and contact choices', () => {
-      checkMessagePage(dir, 'messages-' + options.retry, page + scripts.map(s => '<script>' + s + '</script>').join('') +
+  for (const options of [{ retry: false, copy: false }, { retry: true, copy: true }, { personFirst: true, copy: true }]) {
+    await t.test(options.personFirst ? 'a person first, a load that hangs, the same email again' : options.retry ? 'retry and visitor copy' : 'first question and contact choices', () => {
+      checkMessagePage(dir, 'messages-' + (options.personFirst ? 'person' : options.retry), page + scripts.map(s => '<script>' + s + '</script>').join('') +
         '<script>(' + exerciseMessages + ')(' + JSON.stringify(options) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
     });
   }
