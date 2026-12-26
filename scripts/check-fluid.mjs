@@ -727,6 +727,32 @@ try {
     }
   }
 
+  // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
+  const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
+  if (!guides.length) throw new Error('No guide with a box beside it found.');
+  for (const [width, height] of [[1280, 540], [1280, 600], [1000, 768], [1280, 768]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    for (const page of guides) await check(page + '?fluid=aside' + width + 'x' + height, width, `(async () => {
+      await document.fonts.ready;
+      const problems = [], box = document.querySelector('.baside'), frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const links = [...box.querySelectorAll('a')], before = [...document.querySelectorAll('.bbody summary')].at(-1); // the last stop before the box
+      if (getComputedStyle(box).position === 'sticky') { // halfway down the guide the box stands still, and so does the chat button
+        scrollTo({ top: box.getBoundingClientRect().top + scrollY + 600, behavior: 'instant' }); await frame();
+        const b = box.querySelector('.btn').getBoundingClientRect(), c = document.querySelector('.chatfab').getBoundingClientRect();
+        if (b.right > c.left && b.bottom > c.top) problems.push('The chat button covers the button beside the guide at ${height} px high');
+      }
+      for (const link of [before, ...links, ...links.slice().reverse()]) {
+        link.focus({ preventScroll: true }); link.scrollIntoView({ block: link === before ? 'start' : 'nearest', behavior: 'instant' }); await frame(); // start at the end of the guide, then the least scrolling, as the Tab key does
+        if (link === before) continue;
+        // both ends of every line of text, near its top and its bottom
+        for (const [x, y] of [...link.getClientRects()].flatMap((r) => [r.left + 4, r.right - 4].flatMap((x) => [r.top + r.height * .2, r.bottom - r.height * .2].map((y) => [x, y])))) {
+          const top = document.elementFromPoint(x, y);
+          if (!link.contains(top)) { problems.push('"' + link.textContent + '" beside the guide is not in full view at ${height} px high'); break; }
+        }
+      }
+      return [...new Set(problems)];
+    })()`);
+  }
   for (const width of widths) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     await motion('reduce');
@@ -764,6 +790,29 @@ try {
           '(async () => { await document.fonts.ready; await new Promise(resolve => setTimeout(resolve, 700)); return (' + probeLegal + ')(' + JSON.stringify(anchor) + '); })()');
       }
     }
+  }
+  // Links in guide tables (GPT review of #103): the header, the chat button or the fixed first column must not cover a link you tab to, forwards or backwards.
+  const tableLinks = pages.filter((page) => /class="?btable[\s\S]*?<td[^>]*>(?:(?!<\/table>)[\s\S])*?<a /.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
+  if (!tableLinks.length) throw new Error('No guide table with links found.');
+  await motion('reduce');
+  for (const [width, height] of [[360, 740], [360, 760], [360, 780], [600, 760], [640, 760], [700, 760], [768, 900], [1280, 900], [1920, 900]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
+    for (const page of tableLinks) await check(page + '?fluid=table' + width + 'x' + height, width, `(async () => {
+      await document.fonts.ready;
+      const problems = [], frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const links = [...document.querySelectorAll('.btable td a')];
+      const after = [...document.querySelectorAll('main a[href], main summary, footer a[href]')].find((x) => x.getClientRects().length && !links.includes(x) && links.at(-1).compareDocumentPosition(x) & 4);
+      if (!after) problems.push('Nothing to come back from after the tables');
+      for (const link of [...links, after, ...links.slice().reverse()]) {
+        if (link === after) { link?.focus(); await frame(); continue; }
+        link.focus(); await frame();
+        for (const r of link.getClientRects()) for (const x of [r.left + 1, r.right - 1]) {
+          const top = document.elementFromPoint(x, r.top + r.height / 2);
+          if (!link.contains(top) && top !== link.closest('td')) { problems.push('Table link "' + link.textContent + '" is covered at ${height} px high by ' + (top ? top.tagName + '.' + top.className : 'the screen edge')); break; }
+        }
+      }
+      return [...new Set(problems)];
+    })()`);
   }
   console.log(`${pages.length} page(s) checked for fluid layout at ${widths.join('/')}px, ${errors} problem(s).`);
   process.exitCode = errors ? 1 : 0;

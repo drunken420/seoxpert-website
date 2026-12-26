@@ -1427,6 +1427,18 @@ for (const pg of ['privacy', 'privasi']) {
     if (!(code.includes("['push']") && code.includes("['shift']"))) fail('js/' + f, 'script does not look obfuscated (did scripts/obfuscate.mjs run?)');
   }
 }
+// 2026-12-24: the message to copy needs its own script and its line breaks (the build folds line breaks everywhere outside <pre>), and no other page should download it.
+// Its words were read and approved as they are. Changed them on purpose? Put the new fingerprint, which the failure prints, here.
+const { createHash } = await import('node:crypto'), askWords = '4e4c30ab6f740646';
+for (const file of pages) {
+  const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');
+  const guide = name === 'blog/freelance-web-designer-or-company-malaysia/index.html', text = html.match(/<pre[^>]* id="?askm-t"?[^>]*>([\s\S]*?)<\/pre>/)?.[1], script = /<script[^>]* src="?\/js\/askcopy\.js(?:\?[^"\s>]*)?["\s>]/.test(html);
+  if (!!text !== guide || script !== guide) fail(name, 'the message to copy (#askm-t) and its script /js/askcopy.js belong on the freelancer guide, both of them, and on no other page');
+  if (!text) continue;
+  const words = createHash('sha256').update(decodeHTML(text)).digest('hex').slice(0, 16);
+  if (words !== askWords) fail(name, `the message to copy changed, in its words or its line breaks (fingerprint ${words})`);
+  if (!/<button(?=[^>]* id="?askm-copy"?[\s>])(?=[^>]*\shidden[\s=>])/.test(html)) fail(name, 'the "Copy the message" button must start hidden: without its script it does nothing');
+}
 console.log(`${pages.length} page(s) checked, ${errors} problem(s), ${placeholders} placeholder(s).`);
 if (process.env.STRICT && placeholders) { console.log('STRICT: placeholders must be filled before going live.'); process.exit(1); }
 process.exit(errors ? 1 : 0);
