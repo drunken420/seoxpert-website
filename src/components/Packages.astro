@@ -3,6 +3,7 @@
 // show="both" adds the Build / XpertRank switch; show="care" shows the care plans only.
 import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, hostMonths, fmt, fmtYear, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
 import { site } from '../config';
+import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 import TrialBox from './TrialBox.astro';
 // noTrial: leave the Trial box out (a page that shows <TrialBox /> itself, like the SEO audit page).
 interface Props { show?: 'both' | 'care'; pickHref?: string; noTrial?: boolean }
@@ -114,7 +115,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
         </div>
       )}
       {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel. {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
-      {S.key === 'care' && <p id="rebuild-tools" class="pknote rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>}
+      {S.key === 'care' && <p id="rebuild-tools" class="pknote rv" set:html={shop.outside} />}
       <div class="pkall rv"><h3>{S.allTitle}</h3><ul>{S.all.map((a) => <li>{a}</li>)}</ul></div>
       {'ours' in S && <div class="pkall pkours rv"><h3>{S.oursTitle}</h3><ul>{S.ours.map((a) => <li>{a}</li>)}</ul></div>}
       {/* Buyer answers under the build cards (Suhen 2026-11-19, after the customer review): time, domain, hosting after launch, changes. */}

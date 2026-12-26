@@ -4,6 +4,9 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
+import { mock } from 'node:test';
+import { createCheckout } from '../functions/api/checkout.js';
+import { build, care } from '../src/data/packages.ts';
 
 const widths = [360, 768, 1280, 1920];
 
@@ -468,10 +471,123 @@ try {
 
   await viewport(390);
   await motion('reduce');
+  // Capture the server's return, then read the real picker and intercept the next Pay click in Chrome.
+  async function checkoutReturn(selection) {
+    let back;
+    const stripe = mock.method(globalThis, 'fetch', async (_, { body }) => {
+      back = new URL(body.get('cancel_url'));
+      return Response.json({ url: 'https://checkout.example/' });
+    });
+    try {
+      await createCheckout({ STRIPE_API: 'https://stripe.example' }, base, selection);
+    } finally {
+      stripe.mock.restore();
+    }
+    return back.pathname + back.search + back.hash;
+  }
+  async function probeReturn() {
+    // This local page can remember the currency and whether Pay is available, but no picker choices.
+    function checkStorage(stage) {
+      if (Object.entries(localStorage).some(([k, v]) => k !== 'sx-cur' || !['RM', 'USD'].includes(v)))
+        throw new Error('Unexpected localStorage entry ' + stage);
+      if (Object.entries(sessionStorage).some(([k, v]) => k !== 'sx-payon' || !['0', '1'].includes(v)))
+        throw new Error('Unexpected sessionStorage entry ' + stage);
+      if (document.cookie) throw new Error('Unexpected cookie ' + stage);
+    }
+    checkStorage('after return');
+    const box = document.querySelector('#planpicker');
+    const pressed = group => {
+      const buttons = box.querySelectorAll(group + ' [aria-pressed="true"]');
+      if (buttons.length !== 1) throw new Error('Expected one selection in ' + group);
+      return buttons[0].dataset;
+    };
+    const website = pressed('[data-pick-set=build]');
+    const seo = pressed('[data-pick-set=care]');
+    const sum = key => box.querySelector('[data-sum=' + key + ']');
+    const pick = document.querySelectorAll('[data-set=build] a[data-pick]')[website.i].dataset.pick;
+    let sent;
+    window.fetch = (path, options) => {
+      if (path === '/api/checkout') sent = JSON.parse(options.body);
+      return new Promise(() => {});
+    };
+    sum('pay').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    checkStorage('after Pay');
+    return { pick, item: website.id, pay: sum('pay').dataset.pay, care: seo.id || 'none', website: sum('bn').textContent,
+      plan: sum('cn').firstChild.textContent, bill: pressed('[data-pk-bill]').b,
+      period: sum('cp').querySelector('small')?.textContent, sent };
+  }
+  const caps = { landing: 0, starter: 0, business: 1, growth: 3 };
+  async function checkReturn(tier, index, bill) {
+    const choice = index === undefined ? undefined : care.tiers[index]?.id || 'none';
+    const page = await checkoutReturn({ item: tier.id, care: choice, bill });
+    await check(page, 390, async () => {
+      const actual = await evaluate('(' + probeReturn + ')()');
+      const allowed = care.tiers[Math.min(index ?? 1, caps[tier.id])];
+      const id = allowed?.id || 'none';
+      const suffix = (choice ? ',care:' + (index < 0 ? 'none' : index) : '') + (bill ? ',bill:' + bill : '');
+      const term = bill || 'month';
+      const problems = [];
+      if (page !== '/packages/?plan=' + actual.pick + suffix + '#plan') problems.push('Return does not match picker choices');
+      if (actual.item !== tier.id || actual.website !== tier.name) problems.push('Expected ' + tier.name);
+      if (actual.pay !== tier.id) problems.push('Pay button must select ' + tier.id);
+      if (actual.care !== id || actual.plan !== (allowed?.name || 'No SEO plan')) problems.push('Expected SEO choice ' + id);
+      if (actual.bill !== term || actual.period !== (allowed ? 'a ' + term : undefined)) problems.push('Expected billing by ' + term);
+      if (actual.sent?.item !== tier.id || actual.sent.care !== id || actual.sent.bill !== term) problems.push('Pay sent the wrong selection');
+      return problems;
+    });
+  }
+  for (const tier of build.tiers) {
+    await checkReturn(tier);
+    for (let i = -1; i < care.tiers.length; i++) {
+      for (const bill of ['month', 'year']) await checkReturn(tier, i, bill);
+    }
+  }
+  await checkReturn(build.tiers[2], undefined, 'year');
+  await checkReturn(build.tiers[2], 0);
+
+  // An unrecognised choice must leave the normal website and SEO plan in place.
+  const pickerState = `(() => ({
+    build: document.querySelector('[data-pick-set="build"] [aria-pressed="true"]').dataset.id,
+    care: document.querySelector('[data-pick-set="care"] [aria-pressed="true"]').dataset.id,
+    bill: document.querySelector('#planpicker [data-pk-bill] [aria-pressed="true"]').dataset.b,
+    summary: document.querySelector('.pksum').innerText,
+    scripts: document.scripts.length
+  }))()`;
+  let defaults;
+  await check('/packages/#plan', 390, async () => {
+    defaults = await evaluate(pickerState);
+    return defaults.build === 'business' && defaults.care === 'plus' && defaults.bill === 'month' ? [] : ['Unexpected default package'];
+  });
+  await check('/packages/?plan=build:0&plan=build:2#plan', 390, async () => {
+    const state = await evaluate(pickerState);
+    return JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Repeated plan parameters changed the default selection'];
+  });
+  for (const value of ['build:9', 'build:landing2', '<script>', '', 'build:0,care:4', 'build:2,care:none&x',
+    'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,',
+    'build:2,bill:weekly', 'build:0,care:none,bill:year,', 'build:2,bill:year,care:0', 'build:2,bill:year,bill:month',
+    'build:3,care:none,bill:year', 'build:landing,bill:yеar', 'build:2,care:0,bill:<script>']) {
+    await check('/packages/?plan=' + encodeURIComponent(value) + '#plan', 390, async () => {
+      const state = await evaluate(pickerState);
+      const echoed = value && await evaluate(`[...document.querySelectorAll('*')].some(el =>
+        [...el.attributes, ...el.childNodes].some(node => node.nodeValue?.includes(${JSON.stringify(value)})))`);
+      return !echoed && JSON.stringify(state) === JSON.stringify(defaults) ? [] : ['Invalid plan changed the page'];
+    });
+  }
+  for (const [i, tier] of care.tiers.entries()) {
+    await check('/packages/?plan=care:' + i + '#plan', 390, async () => {
+      const selected = await evaluate(pickerState);
+      return selected.care === tier.id && selected.build === (i > 1 ? 'growth' : 'business')
+        ? [] : ['Old SEO link no longer selects ' + tier.name];
+    });
+  }
+
+  // The tool links in that explanation follow the one switch in src/data/tool-shop.ts (our sign-up pages, or BuySERP when on).
+  const { shop: { links: toolLinks } } = await import('../src/data/tool-shop.ts');
   await check('/packages/?plan=build:3#plan', 390, `(() => {
     const explanation = document.querySelector('#rebuild-tools');
     return location.hash === '#rebuild-tools' && explanation?.offsetHeight &&
-      explanation.querySelector('a[href="https://buyserp.com"]') ? [] : ['Old build bookmark must open the rebuild and tools explanation'];
+      ${JSON.stringify(toolLinks)}.every((u) => explanation.querySelector('a[href="' + u + '"]')) ? [] : ['Old build bookmark must open the rebuild and tools explanation'];
   })()`);
   await check('/packages/?plan=build:landing#plan', 390, `document.querySelector('[data-sum="pay"]').dataset.pay === 'landing' &&
     document.querySelector('[data-pick="build:landing"]') ? [] : ['Landing bookmark must select the landing package']`);
@@ -611,6 +727,32 @@ try {
     }
   }
 
+  // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
+  const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
+  if (!guides.length) throw new Error('No guide with a box beside it found.');
+  for (const [width, height] of [[1280, 540], [1280, 600], [1000, 768], [1280, 768]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    for (const page of guides) await check(page + '?fluid=aside' + width + 'x' + height, width, `(async () => {
+      await document.fonts.ready;
+      const problems = [], box = document.querySelector('.baside'), frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const links = [...box.querySelectorAll('a')], before = [...document.querySelectorAll('.bbody summary')].at(-1); // the last stop before the box
+      if (getComputedStyle(box).position === 'sticky') { // halfway down the guide the box stands still, and so does the chat button
+        scrollTo({ top: box.getBoundingClientRect().top + scrollY + 600, behavior: 'instant' }); await frame();
+        const b = box.querySelector('.btn').getBoundingClientRect(), c = document.querySelector('.chatfab').getBoundingClientRect();
+        if (b.right > c.left && b.bottom > c.top) problems.push('The chat button covers the button beside the guide at ${height} px high');
+      }
+      for (const link of [before, ...links, ...links.slice().reverse()]) {
+        link.focus({ preventScroll: true }); link.scrollIntoView({ block: link === before ? 'start' : 'nearest', behavior: 'instant' }); await frame(); // start at the end of the guide, then the least scrolling, as the Tab key does
+        if (link === before) continue;
+        // both ends of every line of text, near its top and its bottom
+        for (const [x, y] of [...link.getClientRects()].flatMap((r) => [r.left + 4, r.right - 4].flatMap((x) => [r.top + r.height * .2, r.bottom - r.height * .2].map((y) => [x, y])))) {
+          const top = document.elementFromPoint(x, y);
+          if (!link.contains(top)) { problems.push('"' + link.textContent + '" beside the guide is not in full view at ${height} px high'); break; }
+        }
+      }
+      return [...new Set(problems)];
+    })()`);
+  }
   for (const width of widths) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     await motion('reduce');
@@ -648,6 +790,29 @@ try {
           '(async () => { await document.fonts.ready; await new Promise(resolve => setTimeout(resolve, 700)); return (' + probeLegal + ')(' + JSON.stringify(anchor) + '); })()');
       }
     }
+  }
+  // Links in guide tables (GPT review of #103): the header, the chat button or the fixed first column must not cover a link you tab to, forwards or backwards.
+  const tableLinks = pages.filter((page) => /class="?btable[\s\S]*?<td[^>]*>(?:(?!<\/table>)[\s\S])*?<a /.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
+  if (!tableLinks.length) throw new Error('No guide table with links found.');
+  await motion('reduce');
+  for (const [width, height] of [[360, 740], [360, 760], [360, 780], [600, 760], [640, 760], [700, 760], [768, 900], [1280, 900], [1920, 900]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
+    for (const page of tableLinks) await check(page + '?fluid=table' + width + 'x' + height, width, `(async () => {
+      await document.fonts.ready;
+      const problems = [], frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const links = [...document.querySelectorAll('.btable td a')];
+      const after = [...document.querySelectorAll('main a[href], main summary, footer a[href]')].find((x) => x.getClientRects().length && !links.includes(x) && links.at(-1).compareDocumentPosition(x) & 4);
+      if (!after) problems.push('Nothing to come back from after the tables');
+      for (const link of [...links, after, ...links.slice().reverse()]) {
+        if (link === after) { link?.focus(); await frame(); continue; }
+        link.focus(); await frame();
+        for (const r of link.getClientRects()) for (const x of [r.left + 1, r.right - 1]) {
+          const top = document.elementFromPoint(x, r.top + r.height / 2);
+          if (!link.contains(top) && top !== link.closest('td')) { problems.push('Table link "' + link.textContent + '" is covered at ${height} px high by ' + (top ? top.tagName + '.' + top.className : 'the screen edge')); break; }
+        }
+      }
+      return [...new Set(problems)];
+    })()`);
   }
   console.log(`${pages.length} page(s) checked for fluid layout at ${widths.join('/')}px, ${errors} problem(s).`);
   process.exitCode = errors ? 1 : 0;

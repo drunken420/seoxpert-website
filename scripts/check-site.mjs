@@ -525,7 +525,12 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (checkReply(bad).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad)));
   const good = 'XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **RM349** a month (US$79). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.';
   if (checkReply(good).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good)));
-  if (!facts.includes('buyserp.com') || !facts.includes('XpertInsight 14-day pass')) fail('chat-ai.js', 'missing standalone tools or dashboard pass');
+  // Where the standalone tools are bought follows the one switch in src/data/tool-shop.ts (2026-12-24); the full check,
+  // which also fails on any BuySERP word or link while the switch is off, is scripts/tool-links.mjs (run alone: node scripts/tool-links.mjs).
+  const { shop } = await import('../src/data/tool-shop.ts');
+  const { toolLinkProblems } = await import('./tool-links.mjs');
+  for (const [where, what] of await toolLinkProblems()) fail(where, what);
+  if (!shop.links.every((u) => facts.includes(u)) || !facts.includes('XpertInsight 14-day pass')) fail('chat-ai.js', 'missing standalone tools or dashboard pass');
   // Launch offer terms (Suhen 2026-11-20): the fact check catches the old 1 year of hosting and 30 days of fixes, and lets the new ones through.
   const oldTerms = 'Growth comes with 4 months of XpertRank Plus free and 1 year of free high speed cloud hosting, plus 30 days of free fixes.';
   if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
@@ -539,7 +544,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     const walkLd = (x) => { if (Array.isArray(x)) x.forEach(walkLd); else if (x && typeof x === 'object') { nodes.push(x); Object.values(x).forEach(walkLd); } };
     for (const m of fs.readFileSync(fsPage, 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) walkLd(JSON.parse(m[1]));
     const app = nodes.find((x) => x['@type'] === 'SoftwareApplication');
-    if (!app || app.offers) fail(fsPage, 'standalone tool prices belong on BuySERP');
+    if (!app || app.offers) fail(fsPage, 'standalone tool prices belong on ' + shop.pricesOn);
   }
 }
 // Editing dashboard check (scripts/edit-promises.mjs, Suhen 2026-11-30): promises must be caught, honest lines must pass.
@@ -1421,6 +1426,18 @@ for (const pg of ['privacy', 'privasi']) {
     const code = fs2.readFileSync(path2.join('dist/js', f), 'utf8'); // the hidden word list is rotated with push/shift at the top of every obfuscated file
     if (!(code.includes("['push']") && code.includes("['shift']"))) fail('js/' + f, 'script does not look obfuscated (did scripts/obfuscate.mjs run?)');
   }
+}
+// 2026-12-24: the message to copy needs its own script and its line breaks (the build folds line breaks everywhere outside <pre>), and no other page should download it.
+// Its words were read and approved as they are. Changed them on purpose? Put the new fingerprint, which the failure prints, here.
+const { createHash } = await import('node:crypto'), askWords = '4e4c30ab6f740646';
+for (const file of pages) {
+  const html = fs.readFileSync(file, 'utf8'), name = path.relative(dist, file).replace(/\\/g, '/');
+  const guide = name === 'blog/freelance-web-designer-or-company-malaysia/index.html', text = html.match(/<pre[^>]* id="?askm-t"?[^>]*>([\s\S]*?)<\/pre>/)?.[1], script = /<script[^>]* src="?\/js\/askcopy\.js(?:\?[^"\s>]*)?["\s>]/.test(html);
+  if (!!text !== guide || script !== guide) fail(name, 'the message to copy (#askm-t) and its script /js/askcopy.js belong on the freelancer guide, both of them, and on no other page');
+  if (!text) continue;
+  const words = createHash('sha256').update(decodeHTML(text)).digest('hex').slice(0, 16);
+  if (words !== askWords) fail(name, `the message to copy changed, in its words or its line breaks (fingerprint ${words})`);
+  if (!/<button(?=[^>]* id="?askm-copy"?[\s>])(?=[^>]*\shidden[\s=>])/.test(html)) fail(name, 'the "Copy the message" button must start hidden: without its script it does nothing');
 }
 console.log(`${pages.length} page(s) checked, ${errors} problem(s), ${placeholders} placeholder(s).`);
 if (process.env.STRICT && placeholders) { console.log('STRICT: placeholders must be filled before going live.'); process.exit(1); }

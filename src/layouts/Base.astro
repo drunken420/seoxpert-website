@@ -43,6 +43,8 @@ const footLines: Record<string, string> = {
   '/terms/': `Terms for website design, XpertRank and XpertForesight from SEOXpert in ${site.country}.`,
   '/refunds/': `Refunds and cancelling for website design, XpertRank and XpertForesight from SEOXpert in ${site.country}.`,
   '/privasi/': `Cara SEOXpert, syarikat reka bentuk laman web di ${site.country}, menggunakan data peribadi anda.`,
+  '/blog/seo-and-website-design/': `A plain guide to SEO and website design for businesses in ${site.country}.`,
+  '/blog/freelance-web-designer-or-company-malaysia/': `A plain guide to choosing a freelance web designer or a company in ${site.country}.`,
   '/blog/website-builder-or-web-designer-malaysia/': `A plain guide to choosing a website builder or a web designer in ${site.country}.`,
   '/blog/company-website-malaysia/': `A plain guide to what to put on a company website in ${site.country}.`,
   '/blog/whatsapp-link-malaysia/': `A plain guide to creating a WhatsApp link in ${site.country}.`,
@@ -116,11 +118,32 @@ const ld = {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {site.googleVerify && <meta name="google-site-verification" content={site.googleVerify} />}
 {/* The Checkout Session ID in /paid/'s URL grants access to the transaction details. */}
-{site.ga4 && path !== '/paid/' && <script is:inline define:vars={{ ga: site.ga4 }}>
+{site.ga4 && path !== '/paid/' && <script is:inline define:vars={{ ga: site.ga4, live: new URL(site.url).hostname, page: canonical }}>
 // Google Analytics, fetched only after the page has shown, so it never slows the first view.
-window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); var gtm = ga.indexOf('GTM-') === 0; if (gtm) dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); else gtag('config', ga);
-(function () { var go = function () { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/' + (gtm ? 'gtm.js' : 'gtag/js') + '?id=' + ga; document.head.appendChild(s); };
-  if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', function () { setTimeout(go, 1500); }); })();
+// Astro wraps this script in a function of its own (define:vars), so gtag is put on window by hand. ui.js and contact.js
+// send their events through window.gtag; without this line it did not exist and none of them reached Google (2026-12-24).
+// Only on the live site (2026-12-25): a preview link or a copy on this PC sets nothing up, so our own test visits and
+// test leads are never counted as real ones. (www. only forwards to the live name, so it never shows a page itself.)
+if (location.hostname === live) (function () {
+  window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag; gtag('js', new Date());
+  // Google takes the page address and the page before it by itself, and a visitor's typed words can sit in both
+  // (/contact/?name=..., or a mistyped address that shows our 404 page). So it is handed this page's own address as we
+  // built it, never what is in the address bar, and our home page as the page before when that was one of ours; an outside
+  // one is left as the browser gives it. Campaign and ad codes (utm_..., gclid) still reach Google in its own page view,
+  // where it reads them; check-analytics.mjs fails if that ever stops. (A Tag Manager id would need the same done inside its container.)
+  // OPEN (measured 2026-12-25): Google's tag takes the clean copy for scroll, click, engagement and all of our own events,
+  // but its automatic page view, form start and site search events still go out with the browser's full address, and
+  // it ignores the same values, and "send_page_view: false", on the config line. See AGENTS.md, 2026-12-25.
+  var set = { page_location: page }, from = null; try { from = new URL(document.referrer); } catch (e) {}
+  if (from && (from.hostname === live || from.hostname === 'www.' + live)) set.page_referrer = 'https://' + live + '/';
+  var gtm = ga.indexOf('GTM-') === 0; if (gtm) dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); else { gtag('set', set); gtag('config', ga); }
+  // The file is asked for 1.5 s after load, or at once when a visitor presses a WhatsApp or phone link before that: this saved
+  // about half of the very early taps (measured 2026-12-25: 6 of 12, against 0 of 12). Limit: a tap that leaves this page before
+  // the file has arrived is still not counted; we never hold the visitor back for it.
+  var asked = false, go = function () { if (asked) return; asked = true; var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/' + (gtm ? 'gtm.js' : 'gtag/js') + '?id=' + ga; document.head.appendChild(s); };
+  addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('a[href^="https://wa.me/"],a[href^="tel:"]')) go(); }, true);
+  if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', function () { setTimeout(go, 1500); });
+})();
 </script>}
 <meta property="og:type" content={article ? 'article' : 'website'}>
 {article && <meta property="article:published_time" content={article.published}>}
@@ -137,7 +160,8 @@ window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(argu
 <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
 <slot name="head" />
 </head>
-<body>
+<body data-wa={site.whatsapp || undefined} data-tel={site.phone.tel}>
+{/* data-wa and data-tel are our own WhatsApp and phone number, for ui.js: only a tap on a link to these counts as a lead. */}
 <Fragment set:html="<!--email_off-->" />
 <a class="skip" href="#main" lang={en}>Skip to content</a>
 <header class="site-head band" lang={en}><i class="prog" aria-hidden="true"></i><div class="wrap"><a class="brand" href="/" aria-label="SEOXpert home" set:html={logo}></a>

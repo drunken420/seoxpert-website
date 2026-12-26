@@ -52,6 +52,9 @@
 .bbody code{font:500 .86em/1.5 var(--f-m);overflow-wrap:anywhere;word-break:break-all;background:var(--bg);border-radius:6px;padding:2px 6px}.bbody ol li::marker{font-weight:600}
 .btip{border-left:4px solid var(--acc);background:#f7f2fc;border-radius:0 16px 16px 0;padding:16px 20px;margin:0 0 20px;color:var(--ink);font-size:17px}
 .btip code{display:inline-block;max-width:100%;background:#fff;word-break:normal}/* a short address in an example moves to the next line whole (2026-12-23) */
+/* four short columns fit a small tablet without a swipe; under 541px the table slides and its hint shows (2026-12-24) */
+@media (min-width:541px) and (max-width:640px){.btable.four table,.btable.four :is(td,thead th){min-width:0}}
+.btable.fit code{word-break:normal;overflow-wrap:normal}/* a page address in a table breaks at its hyphen, never inside a word (2026-12-24) */
 .btip>b:first-child{display:block;font:600 12.5px/1 var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
 .bbody ul.bcheck{list-style:none;padding-left:0}.bcheck li{position:relative;padding-left:32px}
 .bcheck li::before{content:"\2713";position:absolute;left:0;top:.15em;width:21px;height:21px;border-radius:7px;background:var(--acc);color:#fff;font:700 13px/21px var(--f-b);text-align:center}
@@ -78,6 +81,7 @@
 /* A two-column table (a short label, then a sentence) fits a phone as it is: no sideways swipe and no hint (maintenance guide, 2026-11-25). */
 .btable.fit table{min-width:0}
 @media (max-width:640px){.btable.fit{background:#fff}.btable.fit td,.btable.fit thead th{min-width:0}.btable.fit::after{content:none}}
+@media (max-width:400px){.btable.fit :is(th,td){padding-inline:12px}} /* room for the longest word on a small phone (2026-12-24) */
 .bfaq{display:grid;gap:10px}
 .bfaq details{border:1px solid var(--line);border-radius:16px;background:#fff;padding:0 18px}
 .bfaq summary{cursor:pointer;font:600 17px/1.3 var(--f-b);color:var(--ink);padding:16px 30px 16px 0;list-style:none;position:relative}
