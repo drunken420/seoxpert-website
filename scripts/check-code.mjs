@@ -16,6 +16,7 @@ const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
 const checkoutUrl = 'https://checkout.stripe.com/c/pay/cs_test_example';
 const unavailable = { ok: false, message: 'This code is unavailable. Ask SEOXpert for a new code.' };
+const retryCode = 'We could not check your code. Please try again.';
 const rejected = { status: 200, body: unavailable };
 const paidSession = { url: checkoutUrl, amount_total: 2500 };
 const pkgCoupon = (pkg) => 'seoxpert-free-test' + (pkg === 'any' ? '' : '-' + pkg);
@@ -564,15 +565,15 @@ test('page entry omits item, pass entry selects trial and builds have no code bo
 });
 
 test('both code boxes give the same linked help for malformed, unavailable and failed lookups', async () => {
-  for (const [code, respond] of [['!', () => unavailable], ['EXAMPLE-ABC', () => unavailable],
-    ['EXAMPLE-ABC', () => { throw Error('offline'); }]]) {
+  for (const [code, respond, message = unavailable.message] of [['!', () => unavailable], ['EXAMPLE-ABC', () => unavailable],
+    ['EXAMPLE-ABC', () => { throw Error('offline'); }, retryCode]]) {
     const b = browser({ respond });
     for (const marker of [b.anchor, b.trial]) {
       const entry = b.box(marker);
       entry.input.value = code;
       entry.form.emit('submit');
       await b.flush();
-      assert.equal(entry.message.textContent, unavailable.message);
+      assert.equal(entry.message.textContent, message);
       assert.equal(entry.form.querySelector('.pkcode-help').hidden, false);
       assert.match(marker.root.innerHTML, /Codes for XpertInsight plans work on the <a href="https:\/\/insight\.seoxpert\.my\/join\/">XpertInsight sign-up page<\/a>\./);
     }
@@ -600,6 +601,12 @@ test('sign-up help stays visible when opened, pending, rejected and offline', as
     finish.reject(Error('offline'));
     await b.flush();
     visible();
+    assert.equal(entry.message.textContent, retryCode);
+    assert.equal(entry.input.value, 'EXAMPLE-ABC');
+    assert.equal(entry.form.querySelector('button').getAttribute('aria-disabled'), undefined);
+    entry.form.emit('submit');
+    finish.resolve(unavailable);
+    await b.flush();
     assert.equal(entry.message.textContent, unavailable.message);
   }
 });

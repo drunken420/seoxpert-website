@@ -62,7 +62,7 @@
       }
     } catch (x) {
       if (codeRequest === request) {
-        box.message.textContent = unavailable;
+        box.message.textContent = 'We could not check your code. Please try again.';
       }
     } finally {
       if (!leaving && codeRequest === request) {
