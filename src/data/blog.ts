@@ -1969,6 +1969,9 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertCore', title: 'See how our AI SEO advisor guides every page', href: '/ai-seo-advisor/', label: 'How XpertCore works' },
   },
   {
+    // Near page 1 round (2026-12-25, W-372): additions only, nothing rewritten, because the guide is climbing. Added: what moves the cost and what a quote
+    // should list (inside the cost section), the WordPress jobs table (inside the WordPress section), the online shop section and one question.
+    // WordPress and WooCommerce facts were read on their own pages on 25 Dec 2026 (links on the page). The first six headings stay as they are: the picture reads them.
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
@@ -2001,6 +2004,22 @@ ${maintTable}
 <li>Standalone hosting. We only host websites we build.</li>
 <li>A new website or a <a href="/blog/website-redesign-malaysia/">website redesign</a>. That is an <a href="/packages/">XpertForge website package</a>, paid once.</li>
 <li>Online shops, bookings and web apps, which are quoted on their scope.</li></ul>
+<h3>What makes website maintenance cost more or less?</h3>
+<p>Compare these five things before you compare the numbers:</p>
+<ul><li><b>How much is done each month.</b> Our own plans differ by this, as the table above shows: how many on-page SEO edits and new SEO blog posts we publish each month, and how many target keywords we track every week.</li>
+<li><b>What the website runs on.</b> A <a href="#wordpress">WordPress website</a> has WordPress itself, a theme and plugins to update and test. A website with none of these has less to look after.</li>
+<li><b>Whether it sells online.</b> An <a href="#online-shop">online shop</a> should get a test order after every update.</li>
+<li><b>What is inside the price.</b> Hosting, backups and SEO can be included or billed on top. With XpertRank on a website we build, all three are included.</li>
+<li><b>How the work is counted.</b> A fixed monthly plan, a block of hours, or a bill for each job. Ask which one it is, and what an extra change costs.</li></ul>
+<h3>What should a website maintenance quote list?</h3>
+<p>A fair quote puts the work, the limits and how to stop in writing. Look for these six lines, then use our <a href="#checklist">10 questions</a> before you pay:</p>
+<ul class="bcheck"><li><b>The monthly work, in numbers.</b> How many changes, new pages or posts, or hours you get.</li>
+<li><b>What counts as extra, and its price.</b> For example a new page, a redesign or an online shop.</li>
+<li><b>Updates and backups.</b> Who updates the website software, how often backups are made, where the copies are kept, and whether a backup has ever been put back as a test.</li>
+<li><b>Hosting and domain.</b> Whether they are in the price, and whose name the domain is registered in.</li>
+<li><b>Logins and handover.</b> Who holds the logins, and what you receive if you stop.</li>
+<li><b>Term and notice.</b> Any minimum period, and how to cancel.</li></ul>
+<p>With XpertRank most of these are public before you ask. The monthly work and the price are on each plan, the extras are listed under "What is not in the monthly fee" above, and our answers on backups, hosting, cancelling and ownership are in the checklist.</p>
 <p>Website maintenance prices in Malaysia vary a lot from one company to the next, and so does what is included, so compare the work you get each month, not only the number. The <a href="#checklist">checklist below</a> helps.</p>` },
       { id: 'how-often', h: 'How often should a website be maintained?', html: `<p><b>Little and often.</b> A website that is only looked at when something breaks has usually been broken for a while. With XpertRank, a website is checked every few days, measured every week and improved every month:</p>
 <div class="btable fit" role="region" aria-label="How often each website maintenance task is done"><table><thead><tr><th>How often</th><th>What is done</th></tr></thead><tbody>
@@ -2018,10 +2037,31 @@ ${maintTable}
 <li>Search visibility slips while competitors keep publishing and improving.</li></ul>
 <p>Each of these costs customers. Regular checks catch them while they are small.</p>` },
       { id: 'wordpress', h: 'Does a WordPress website need maintenance?', html: `<p><b>Yes. A WordPress website needs regular updates to WordPress itself, its theme and its plugins, plus backups and security checks.</b> WordPress runs on a database, a login page and add-on plugins, and each part gets new versions. WordPress says so in its own guide: "You should always update WordPress to the latest version" (<a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">WordPress documentation</a>). So if your website runs on WordPress, make sure someone owns those updates: you, your developer or your hosting company.</p>
+<h3>What does WordPress maintenance include?</h3>
+<p>Six jobs. Each one comes from WordPress's own guides, which we read on 25 December 2026:</p>
+<div class="btable fit" role="region" aria-label="What WordPress maintenance includes"><table><thead><tr><th>Job</th><th>What WordPress says</th></tr></thead><tbody>
+<tr><td>WordPress updates</td><td>Small and security updates of WordPress itself install by themselves on most websites. Big new versions usually do too on websites first set up on WordPress 5.6 or later. On older websites someone usually has to click Update Now. The Updates screen in WordPress shows your setting.</td></tr>
+<tr><td>Plugins and theme</td><td>Keep every plugin updated and delete the ones you no longer use. Before a WordPress update, check that your plugins and theme work with the new version.</td></tr>
+<tr><td>Backups</td><td>Your posts and comments sit in a database. Your pictures, theme and plugins sit in files. You need a copy of both to put a website back. WordPress suggests a backup once a week for a small website and every day for one with a lot of new posts, and "always before an upgrade".</td></tr>
+<tr><td>PHP and database</td><td>This is the software your hosting runs. On 25 December 2026, WordPress recommended PHP 8.3, MariaDB 10.11 or MySQL 8.4, or a newer version of each, plus HTTPS. It warns that older versions which have reached the end of their life "may expose your site to security vulnerabilities". Your hosting company provides these, so ask which versions you are on.</td></tr>
+<tr><td>Logins</td><td>A strong password for the admin accounts, with two-step login switched on.</td></tr>
+<tr><td>A check afterwards</td><td>After a WordPress update, open the website and make sure everything still works.</td></tr>
+</tbody></table></div>
+<p>Sources: <a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">Updating WordPress</a>, <a href="https://developer.wordpress.org/advanced-administration/upgrade/upgrading/" rel="noopener">Upgrading WordPress</a>, <a href="https://developer.wordpress.org/advanced-administration/security/backup/" rel="noopener">WordPress Backups</a>, <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">Hardening WordPress</a> and <a href="https://wordpress.org/about/requirements/" rel="noopener">WordPress requirements</a>.</p>
+<p>A hosting bill often does not cover all six. WordPress's security guide says web hosts are often responsible for the server a website sits on, and not for the application you choose to install on it. So ask your hosting company which of these jobs it does, and who does the rest. If the website has already been broken into, read <a href="/blog/website-hacked-what-to-do-malaysia/">what to do first when a website is hacked</a>.</p>
 <p>Websites we build work differently. Every XpertForge website is built into secure static files, with no database and no admin login on the live website when we build and manage it with XpertRank, so there is no password to guess and no plugin to fall out of date. Our team makes changes in the code and publishes them. <a href="/website-development/#secure">See how our websites are secured</a>.</p>
 <p>${shop.outside}</p>` },
       { id: 'hosting', h: 'Is website maintenance the same as hosting?', html: `<p><b>No. Hosting is the place your website lives; maintenance is the work done on it.</b> A hosting bill keeps the website online, but it does not check your forms, update your prices, write new content or improve your pages for search.</p>
 <p>We do not sell hosting on its own. ${buyer.hosting} Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
+      { id: 'online-shop', h: 'What extra maintenance does an online shop need?', html: `<p><b>The same upkeep as any website, plus a test order after every update.</b> An online shop has more parts that can stop working without anyone noticing: the cart, the checkout, the payment page, delivery fees, tax and the emails a customer gets after paying.</p>
+<p>WooCommerce, the shop plugin for WordPress, sets out this routine in its own guide, <a href="https://woocommerce.com/document/how-to-update-woocommerce/" rel="noopener">How to update WooCommerce</a>, which we read on 25 December 2026:</p>
+<ol><li>Check for updates about once a month, and sooner when an update fixes a security problem.</li>
+<li>Make a fresh backup first.</li>
+<li>Try the updates on a test copy of the shop first, called a staging site: the shop plugin, its add-ons, the payment gateway and the theme together.</li>
+<li>Then put the live shop in Coming soon mode, so nobody pays halfway through, and update it: the shop plugin first, then its add-ons, the theme and the payment gateway. If WooCommerce asks for a database update, run that too.</li>
+<li>Then open a few product pages, add a product to the cart, place a test order, and check delivery, tax, payment and the order emails. If all is well, switch Coming soon mode off.</li></ol>
+<p>The same test order is worth doing on any online shop, whatever it is built with. On top of the updates come the shop's own changes: new products, prices, stock and delivery fees.</p>
+<p>With SEOXpert, online shops are quoted on their scope, so their upkeep is not part of the XpertRank prices above. Read our guides to <a href="/blog/ecommerce-website-malaysia/">ecommerce website design in Malaysia</a> and <a href="/blog/payment-gateway-malaysia/">payment gateways in Malaysia</a>.</p>` },
       { id: 'seo', h: 'Does website maintenance include SEO?', html: `<p><b>Not always, so ask before you pay.</b> Keeping a website running and helping it get found are two different jobs, and a plan can do one without the other. XpertRank is our expert SEO service and monthly website maintenance in one: keyword research and an SEO plan, target keywords optimised for Google and AI search (LLM) and tracked every week, on-page SEO edits, new SEO blog posts and a weekly technical SEO audit. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
 <p>Nobody can promise rankings. For websites we build, every paid XpertRank plan has one promise in writing: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."</p>` },
       { id: 'do-it-yourself', h: 'Can you maintain a website yourself?', html: `<p><b>Yes, if the website is small and you have the time each week.</b> A simple routine:</p>
@@ -2059,6 +2099,7 @@ ${maintTable}
       { q: 'What do you call someone who maintains websites?', a: 'Usually a webmaster or a web developer. Many small businesses use a <a href="/website-maintenance/">website maintenance company</a> instead, so one team handles the checks, the fixes and the new content. That is what our website maintenance services do.' },
       { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel. ${terms.cancel}` },
       { q: 'What happens if my website goes down or something breaks?', a: 'With XpertRank we keep backups, watch uptime and check your website every few days, and we fix what we find. On a website we build, every version is kept, so we can put an earlier version back quickly.' },
+      { q: 'Do you offer WordPress maintenance?', a: 'No. XpertRank is for websites and landing pages we build, and those do not run on WordPress. They are published as static files when we build and manage them, so there is no WordPress or plugin to keep updated. We can <a href="/website-design/">rebuild your website with XpertForge</a>, then look after it with XpertRank. To keep your WordPress website, make sure someone owns its updates, backups and checks.' },
       { q: 'Does website maintenance guarantee better rankings?', a: 'No. Nobody can promise rankings. Maintenance keeps your website healthy and improves the pages that are not ranking yet.' },
     ],
     cta: { pill: 'XpertRank', title: `Website maintenance with expert SEO, from ${px(basic)} a month for websites we build${rankNote()}`, href: '/website-maintenance/', label: 'See website maintenance services' },
