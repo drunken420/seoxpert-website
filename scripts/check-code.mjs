@@ -659,6 +659,49 @@ test('a malformed item cannot select a build or a pass', async (t) => {
 const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
 const amountField = 'line_items[0][price_data][unit_amount]';
 
+test('chat quotes the current website and SEO prices in Malaysia and abroad', async () => {
+  const { checkReply, priceFacts } = await import('../src/lib/chat-ai.js');
+  const { rankFull, money, yearly } = await import('../src/data/packages.ts');
+  for (const when of [cutoff - 1, cutoff]) {
+    const at = new Date(when), live = when < cutoff, facts = priceFacts(at);
+    assert.equal(facts.includes('6 months of free high speed cloud hosting'), live);
+    assert.equal(facts.includes('launch prices for the first 10 XpertRank clients only'), live && !rankFull);
+    for (const tier of [...build.tiers, ...care.tiers]) {
+      const launch = live && (!tier.kw || !rankFull);
+      for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
+        for (const factor of tier.kw ? [1, yearly.pay] : [1]) {
+          const quote = (on) => tier.name + ' is ' + money(tier[on ? key : key + 'New'] * factor, cur);
+          assert.deepEqual(checkReply(quote(launch), at), []);
+          assert.ok(checkReply(quote(!launch), at).length, quote(!launch));
+        }
+      }
+    }
+  }
+});
+
+test('chat refreshes the brief at midnight even with a January copy of the site', async (t) => {
+  const { getBrief } = await import('../functions/api/chat.js');
+  t.mock.timers.enable({ apis: ['Date'], now: cutoff - 1000 });
+  let reads = 0;
+  const env = { ASSETS: { fetch: async (request) => {
+    reads++;
+    return request.url.endsWith('.txt') ? new Response('Example summary\n- Starter costs RM799.')
+      : Response.json({ faqs: [{ ready: true, q: 'Is there a launch offer?', a: 'Yes, until 31 January 2027.' }] });
+  } } };
+  const read = () => getBrief(env, { url: origin });
+  assert.match(await read(), /launch offer extras for that build/);
+  await read();
+  assert.equal(reads, 2);
+  t.mock.timers.tick(1000);
+  const after = await read();
+  assert.equal(reads, 4);
+  assert.match(after, /The launch offer has ended/);
+  assert.match(after, /Example summary/);
+  assert.doesNotMatch(after, /launch offer extras|6 months of free high speed|Starter costs RM799|31 January 2027/i);
+  await read();
+  assert.equal(reads, 4);
+});
+
 // SHA-256 of each complete Stripe form before build returns changed (9413d51), at the fixed time below.
 // For an intentional price or wording change, re-record from the preceding commit and verify the intended fields before updating hashes.
 const buildReturns = {

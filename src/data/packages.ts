@@ -31,9 +31,9 @@ export const offerCutoff = Date.parse('2027-02-01T00:00:00+08:00');
 export const offerOn = (at = new Date()) => at.getTime() < offerCutoff;
 /** XpertRank launch prices still on: the offer runs AND fewer than rankFirst (10) XpertRank clients have joined (`rankFull`). Use this, never
     offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
-export const rankLaunch = () => offerOn() && !rankFull;
+export const rankLaunch = (at?: Date) => offerOn(at) && !rankFull;
 /** Is the launch price on for this tier? XpertRank tiers (the ones with target keywords) follow rankLaunch(), the rest offerOn(). */
-export const launchOn = (t: Tier) => (t.kw != null ? rankLaunch() : offerOn());
+export const launchOn = (t: Tier, at?: Date) => (t.kw != null ? rankLaunch(at) : offerOn(at));
 /** " (launch price for our first 10 XpertRank clients)" after an XpertRank price for websites we build, while those launch prices run (Suhen 2026-11-20). */
 export const rankNote = (many = false) => (rankLaunch() ?` (launch ${many ? 'prices' : 'price'} for our first ${rankFirst} XpertRank clients)` : '');
 
