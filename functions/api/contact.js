@@ -70,11 +70,15 @@ export async function onRequestPost({ request, env }) {
   if (tooMany(rawIp.includes(':') ? rawIp.split(':').slice(0, 4).join(':') : rawIp)) return json({ ok: false, error: 'too_many' }, 429);
 
   // a network failure reaching the mail service answers "not ok" instead of crashing (the page then shows our email address)
-  const send = (payload, ms) => fetch('https://api.resend.com/emails', {
+  // Each email has a key made from this page visit and what was typed: a second try of the same message is not sent again.
+  const id = String(form.get('try') || '');
+  const hash = /^[\w-]{16,64}$/.test(id) && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([id, name, email, site, biz, need, message]))))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const send = (payload, who, ms) => fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', ...(hash && { 'Idempotency-Key': `sx-form-${hash}-${who}` }) },
     body: JSON.stringify(payload), signal: ms ? AbortSignal.timeout(ms) : undefined,
-  }).catch(() => ({ ok: false }));
+  }).then(async (r) => ({ ok: r.ok || (r.status === 409 && (await r.json()).name === 'invalid_idempotent_request') })) // this 409: an email with the same key was accepted before
+    .catch(() => ({ ok: false }));
   const first = name.split(/\s+/)[0];
   const rows = [['Name', name], ['Company', biz || 'Not given'], ['Email', email], ['Website', site || 'None given'], ['Needs', need]];
 
@@ -84,7 +88,7 @@ export async function onRequestPost({ request, env }) {
     subject: `New enquiry from ${name}: ${need}`,
     text: rows.map((r) => `${r[0]}: ${r[1]}`).join('\n') + `\n\n${message}`,
     html: enquiryMail({ name, first, email, biz, site, need, message, page: request.headers.get('referer') }),
-  });
+  }, 'team');
   if (!inbox.ok) return json({ ok: false, error: 'send_failed' }, 502);
 
   // 2. A friendly copy to the visitor (if this one fails or takes too long, the message still reached us).
@@ -100,7 +104,7 @@ export async function onRequestPost({ request, env }) {
       <p style="margin:0 0 24px;font-size:16px;line-height:1.6">While you wait, have a look around:</p>
       <a href="${SITE}/packages/" style="display:inline-block;background:#7b18c1;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;margin:0 8px 8px 0">See our packages</a>
       <a href="${SITE}/blog/" style="display:inline-block;background:#f0e6fb;color:#7b18c1;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Read our guides</a>`),
-  }, 8000);
+  }, 'copy', 8000);
 
   return json({ ok: true, copy: copy.ok });
 }

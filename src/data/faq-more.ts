@@ -2,8 +2,8 @@
 // The first ten live on the homepage (src/fragments/home-lower.html); these come after them.
 // Only write what the site already says is true. Prices and numbers come from packages.ts, never typed in by hand.
 // An entry with `until` (a date) disappears after that day, like the launch offer.
-import { build, landing, care, trial, offer, offerOn, rankLaunch, fixDays, rankNote, yearly, px, buyer, foresight, fsPx, terms, rankFirst } from './packages';
-import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
+import { build, landing, care, trial, offer, offerOn, rankLaunch, fixDays, rankNote, yearly, px, buyer, foresight, fsPx, terms, rankFirst } from './packages.ts';
+import { shop } from './tool-shop.ts'; // where the standalone tools are bought: one switch, never an address typed here
 
 const [starter, business, growth] = build.tiers;
 const [basic, plus, pro, elite] = care.tiers;

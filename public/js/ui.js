@@ -51,7 +51,7 @@
   var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', mailDown = false, wantsPerson = false;
   var chatId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); // so a retry never emails our team twice
   var cannotPass = 'I can\'t pass messages to our team right now.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
-  var EMAIL = /[A-Z0-9_+&][A-Z0-9._%+&'-]*@[A-Z0-9.-]+\.[A-Z]{2,}/i; // the same as findEmail in src/lib/chat-ai.js
+  var EMAIL = /[A-Z0-9_%+&-][A-Z0-9._%+&'-]*@[A-Z0-9.-]+\.[A-Z]{2,}/i; // the same as findEmail in src/lib/chat-ai.js
   function uniq(a) { return a.filter(function (w, i) { return a.indexOf(w) === i; }); }
   var STOP = 'a an and are as at be by can do does for from how i in is it me my of on or our that the this to we what when who will with you your about have has get any there much myself offer offers provide sell need want also just like'.split(' ');
   // words that mean the same thing for matching
@@ -142,11 +142,12 @@
   }
   function related(f) { return data.faqs.filter(function (o) { return o !== f && o.topic === f.topic && !asked[o.q]; }).slice(0, 3); }
   function answer(text, pick) {
-    var t = text.replace(EMAIL, ' ').toLowerCase().trim(), w = words(t), best = pick || null, score = pick ? 9 : 0;
+    // The greeting and the email address are not part of the question.
+    var hi = /^(hi|hello|hey|good (morning|afternoon|evening))\b( there\b)?[\s,.!]*/, said = text.replace(EMAIL, ' ').toLowerCase().trim(), t = said.replace(hi, ''), w = words(t), best = pick || null, score = pick ? 9 : 0;
     if (!pick) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
     if (!best) index.forEach(function (it) { var s = 0; uniq(w).forEach(function (x) { if (it.q.indexOf(x) >= 0) s += 2 / Math.sqrt(dq[x]); else if (it.a.indexOf(x) >= 0) s += 1 / Math.sqrt(da[x]); }); if (s > score) { score = s; best = it.f; } });
     if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return [contactNotice + ' Please reach us ' + contact() + '.', null];
-    if (!pick && score < 1.3 && /^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
+    if (!pick && score < 1.3 && hi.test(said)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
     if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? best.a : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
     return ['I do not have a ready answer for that yet. Reach us ' + contact() + ' or tap Topics below.', null];
   }
@@ -163,6 +164,7 @@
           // Counted at the first confirmation, also when an earlier try had arrived without the browser hearing it.
           if (!mailDown) { sent.push(email); track('generate_lead'); }
         }
+        if (d.mail === 'off') mailDown = true; // our own mail key is missing: nothing typed here can reach the team
         if (d.ok && d.reply) return d;
         var off = d.error === 'off' || d.status === 404 || d.status === 405;
         if (off || d.error === 'key') aiOn = false; // not set up here: instant answers only
@@ -204,7 +206,7 @@
       contactNotice = mailDown ? cannotPass : '';
       known = known || d.known === true;
       if (email && !known && d.lead !== true) { var r = answer(text); unconfirmed(r, r[1] ? related(r[1]) : []); return; }
-      var note = d.lead === true ? passed : known ? already : wantsPerson ? 'To hear from our team, type your email here.' : '';
+      var note = d.lead === true ? passed : known ? already : !wantsPerson ? '' : mailDown ? cannotPass + ' Please reach us ' + contact() + '.' : 'To hear from our team, type your email here.';
       ai.classList.add('md');
       done(noted(md(d.reply), note), d.suggestions, d.reply);
     }, function (e) {

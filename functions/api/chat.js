@@ -82,6 +82,7 @@ export async function onRequestPost({ request, env }) {
     const result = await sendLead(env, email, messages, page, body.chat).catch(() => false);
     lead = result === true; known = result === 'known';
   }
+  const told = { lead, known, ...(env.RESEND_API_KEY ? {} : { mail: 'off' }) }; // what every answer tells the browser about the email
   // Website notes go after the visitor's message (a mid-conversation system message), so the cached brief stays the same for everyone.
   // The currency the visitor's page shows (picked by their country or their own switch; Suhen 2026-11-16), else their country.
   const country = String((request.cf && request.cf.country) || request.headers.get('CF-IPCountry') || '').toUpperCase();
@@ -98,7 +99,7 @@ export async function onRequestPost({ request, env }) {
   const extra = [{ role: 'system', content: notes.join('\n') }];
 
   let brief;
-  try { brief = await getBrief(env, request); } catch { return json({ ok: false, error: 'brief', lead, known }, 503); }
+  try { brief = await getBrief(env, request); } catch { return json({ ok: false, error: 'brief', ...told }, 503); }
 
   const model = env.CHAT_MODEL || 'claude-haiku-5-5'; // Suhen picked Haiku 5.5 (cheapest) on 2026-11-16
   const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), baseURL: env.CHAT_API || 'https://api.anthropic.com', maxRetries: 1, timeout: 25000 }) // CHAT_API: a stand-in for local tests only;
@@ -130,20 +131,20 @@ export async function onRequestPost({ request, env }) {
       if (again && checkReply(again.reply).length) {
         // Still wrong: better the instant FAQ answers (the browser falls back to them) than a wrong price.
         console.log('chat fact check failed twice', checkReply(again.reply).join(' | '));
-        return json({ ok: false, error: 'facts', lead, known }, 502);
+        return json({ ok: false, error: 'facts', ...told }, 502);
       }
       out = again;
     }
   } catch (e) {
     const status = e instanceof Anthropic.RateLimitError ? 'busy' : e instanceof Anthropic.AuthenticationError ? 'key' : 'ai';
     console.log('chat error', status, e && e.status, e && e.message);
-    return json({ ok: false, error: status, lead, known }, 502);
+    return json({ ok: false, error: status, ...told }, 502);
   }
-  if (!out) return json({ ok: true, lead, known, reply: 'I can only help with questions about SEOXpert, our websites and our SEO service. What would you like to know?', suggestions: ['How much does a website cost?', 'What is XpertRank?'] });
+  if (!out) return json({ ok: true, ...told, reply: 'I can only help with questions about SEOXpert, our websites and our SEO service. What would you like to know?', suggestions: ['How much does a website cost?', 'What is XpertRank?'] });
   const reply = String(out.reply || '').trim().slice(0, 2000);
-  if (!reply) return json({ ok: false, error: 'ai', lead, known }, 502);
+  if (!reply) return json({ ok: false, error: 'ai', ...told }, 502);
   const suggestions = (Array.isArray(out.suggestions) ? out.suggestions : []).map((s) => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 3);
-  return json({ ok: true, lead, known, reply, suggestions });
+  return json({ ok: true, ...told, reply, suggestions });
 }
 
 export const onRequest = () => json({ ok: false, error: 'post_only' }, 405);

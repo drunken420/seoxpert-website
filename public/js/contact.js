@@ -51,10 +51,13 @@
     btn.disabled = true;
     ready(function (ok) { if (ok) send(); else { btn.disabled = false; say('The spam check did not finish. Please complete it above the Send button, then press Send again.', 'err'); } });
   });
+  // The same for every try from this page: when our answer got lost, a second press does not send the message twice.
+  var tryId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'form-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   function send() {
     say('Sending…');
-    fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'fail'); return j; }); })
+    var data = new FormData(f), refused = false; data.append('try', tryId);
+    fetch(f.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { refused = !!j.error && j.error !== 'send_failed'; throw new Error(j.error || 'fail'); } return j; }); })
       .then(function (result) {
         var name = f.elements.name.value.trim().split(' ')[0];
         var copy = result.copy === true ? ' We have also sent a copy to your email.' : '';
@@ -66,6 +69,7 @@
         d.focus({ preventScroll: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (window.gtag) gtag('event', 'generate_lead', { method: 'contact_form' });
       })
-      .catch(function () { btn.disabled = false; if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} say('Sorry, that did not send. Please email us at contact@seoxpert.my instead.', 'err'); });
+      .catch(function () { btn.disabled = false; if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} say(refused ? 'Sorry, that did not send. Please email us at contact@seoxpert.my instead.'
+        : 'We can\'t be sure your message reached us. Press Send again (it reaches us only once), or email us at contact@seoxpert.my.', 'err'); });
   }
 })();

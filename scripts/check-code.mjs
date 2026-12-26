@@ -1209,10 +1209,33 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
   assert.deepEqual(replies, [200]);
 });
 
+test('a contact form sent again after a lost answer reaches us and the visitor once', async (t) => {
+  const accepted = new Map();
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const key = options.headers['Idempotency-Key'];
+    if (key && accepted.has(key)) return accepted.get(key) === options.body ? Response.json({ id: 'example' }) : Response.json({ name: 'invalid_idempotent_request' }, { status: 409 });
+    accepted.set(key || 'no key ' + accepted.size, options.body);
+    return Response.json({ id: 'example' });
+  });
+  const submit = async (extra) => (await submitContact('Example', extra)).json();
+  const id = 'example-form-0001';
+  t.mock.timers.enable({ apis: ['Date'], now: 1800000000000 });
+  assert.deepEqual(await submit({ try: id }), { ok: true, copy: true });
+  t.mock.timers.tick(120000); // our own email carries the time, so its text is not the same the second time
+  assert.deepEqual(await submit({ try: id }), { ok: true, copy: true });
+  assert.equal(accepted.size, 2);
+  assert.ok([...accepted.keys()].every(key => /^sx-form-[0-9a-f]{64}-(team|copy)$/.test(key)));
+  await submit({ try: id, message: 'Another question.' });
+  assert.equal(accepted.size, 4);
+  // Another 409 is no proof that it arrived.
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({ name: 'concurrent_idempotent_requests' }, { status: 409 }));
+  assert.equal((await submitContact('Example', { try: id })).status, 502);
+});
+
 test('the chat window and the server read the same email address', () => {
   const pattern = findEmail.toString().match(/match\((\/.+\/i)\)/)?.[1];
   assert.ok(pattern && readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8').includes('var EMAIL = ' + pattern + ';'));
-  for (const address of ['+example@example.com', 'example&co@example.com', "o'example@example.com", 'example.name+tag@mail.example.com']) {
+  for (const address of ['+example@example.com', '-example@example.com', '%example@example.com', 'example&co@example.com', "o'example@example.com", 'example.name+tag@mail.example.com']) {
     for (const text of [address, 'Please write to ' + address + '.', '(' + address + ')', '**' + address + '**', "'" + address + "'"]) assert.equal(findEmail(text), address, text);
   }
 });
@@ -1269,23 +1292,26 @@ test('the chat answer is told the truth about the email', async (t) => {
   // Until an email arrives, the AI is told not to ask for one.
   const cannot = /cannot pass messages[^]*Do not ask for an email address[^]*\/contact\//;
   assert.match((await ask([], 'what is included?', { mail: 'down' })).note, cannot);
-  assert.match((await ask([], 'what is included?', {}, { RESEND_API_KEY: '' })).note, cannot);
+  const unset = await ask([], 'what is included?', {}, { RESEND_API_KEY: '' });
+  assert.match(unset.note, cannot);
+  assert.equal(unset.mail, 'off');
   assert.doesNotMatch((await ask([], 'what is included?')).note, cannot);
   mailStatus = 200;
   const arrived = await ask([], 'example@example.com', { mail: 'down' });
   assert.equal(arrived.lead, true);
+  assert.equal(arrived.mail, undefined);
   assert.doesNotMatch(arrived.note, cannot);
 });
 
 // Real DOM, form submissions and focus, with all replies supplied by this page.
-async function exerciseMessages({ retry, copy, personFirst }) {
+async function exerciseMessages({ retry, copy, personFirst, faqs }) {
   const find = (s) => document.querySelector(s);
   const json = (value) => ({ ok: true, status: 200, json: async () => value });
   const wait = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
   const errors = [];
   const check = (ok, label) => { if (!ok) errors.push(label); };
   const posts = [], leads = [];
-  let load, reply, enquiries = 0;
+  let load, reply, enquiries = 0, form1 = null;
   window.gtag = (_, name) => { if (name === 'generate_lead') leads.push(name); };
   window.fetch = async (path, options) => {
     if (path === '/chat.json') return new Promise((resolve, reject) => { load = resolve; options?.signal?.addEventListener('abort', () => reject(Error('stopped'))); });
@@ -1295,6 +1321,9 @@ async function exerciseMessages({ retry, copy, personFirst }) {
       return json(reply);
     }
     if (path === find('#cform').action) {
+      const id = options.body.get('try');
+      if (form1 === null) { form1 = id; throw Error('the answer got lost'); }
+      check(/^[\w-]{16,64}$/.test(id) && id === form1, 'the same form keeps its number');
       enquiries++;
       return json({ ok: true, copy });
     }
@@ -1308,6 +1337,9 @@ async function exerciseMessages({ retry, copy, personFirst }) {
   check(!enquiries && document.activeElement === biz && biz.getAttribute('aria-invalid') === 'true' &&
     /business name/i.test(find('.cstatus').textContent) && f.elements.message.value === 'Example question', 'business name and draft');
   biz.value = 'Example';
+  f.requestSubmit();
+  await wait();
+  check(/can't be sure your message reached us/.test(find('.cstatus').textContent) && !leads.length && !f.querySelector('.cdone'), 'a lost answer');
   f.requestSubmit();
   await wait();
   const thanks = find('.cdone');
@@ -1330,6 +1362,38 @@ async function exerciseMessages({ retry, copy, personFirst }) {
   const question = 'Can you help? example@example.com';
   const facts = json({ faqs: [{ topic: 'Prices', q: 'How much does a website cost?', a: 'Example price answer.', t: 'Example price answer.', ready: true }], topics: [], whatsapp: 'https://wa.me/123' });
   find('.chatfab').click();
+  if (faqs) {
+    // The website's own questions: a greeting never changes the answer.
+    load(json({ faqs, topics: [], whatsapp: 'https://wa.me/123' }));
+    await wait();
+    // Asked for a person while our mail key is missing: the note points to the ways that work.
+    person();
+    reply = { ok: true, lead: false, known: false, mail: 'off', reply: 'Example answer.' };
+    send('Can you do my bakery?');
+    await wait(450);
+    check(/^Example answer\./.test(last().textContent.trim()) && routes() && /can't pass messages/.test(last().textContent) && !/type your email/i.test(last().textContent), 'a person, without a mail key');
+    reply = { ok: false, error: 'ai', lead: false, known: false };
+    for (const question of ['How much does a website cost?', 'Is hosting included?', 'How long does a website take?', 'Do I own my website?']) {
+      send(question);
+      await wait(450);
+      const answer = last().textContent;
+      check(answer.length > 40 && !/^(I do not have a ready answer|Hello\.)/.test(answer), 'an answer to: ' + question);
+      send('Hi, ' + question);
+      await wait(450);
+      check(last().textContent === answer, 'the same answer after a greeting: ' + question);
+      send('Good morning! ' + question + ' example@example.com');
+      await wait(450);
+      check(last().textContent.startsWith(answer) && /can't be sure/.test(last().textContent), 'the answer beside a greeting and an email: ' + question);
+    }
+    // Our mail key is missing: after the first answer nothing asks for an email.
+    reply = { ok: true, lead: false, known: false, mail: 'off', reply: 'Example answer.' };
+    send('What is included?');
+    await wait(450);
+    person();
+    check(routes() && !/type your email/i.test(last().textContent) && !/email/i.test(input.placeholder), 'no invitation without a mail key');
+    if (errors.length) throw Error(errors.join(', '));
+    return;
+  }
   if (personFirst) {
     // The first load hangs: after 10 seconds the visitor can press Send again, with the words still there.
     send('What is included?');
@@ -1473,10 +1537,17 @@ test('chat and contact confirmations with keyboard submission', leadTapOptions, 
     '<div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div>' +
     '<form id="cform" action="/api/contact" novalidate><input name="name" value="Example"><input name="email" value="example@example.com">' +
     '<input name="biz" required><textarea name="message">Example question</textarea><button type="submit">Send</button><p class="cstatus" role="status"></p></form>';
-  for (const options of [{ retry: false, copy: false }, { retry: true, copy: true }, { personFirst: true, copy: true }]) {
-    await t.test(options.personFirst ? 'a person first, a load that hangs, the same email again' : options.retry ? 'retry and visitor copy' : 'first question and contact choices', () => {
-      checkMessagePage(dir, 'messages-' + (options.personFirst ? 'person' : options.retry), page + scripts.map(s => '<script>' + s + '</script>').join('') +
-        '<script>(' + exerciseMessages + ')(' + JSON.stringify(options) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
+  // The same questions as chat.json: the homepage's own, then the rest (src/lib/faq.ts reads them the same way).
+  const { more } = await import('../src/data/faq-more.ts');
+  const lower = readFileSync(new URL('../src/fragments/home-lower.html', import.meta.url), 'utf8');
+  const answers = [...lower.split('id="faqsrc"')[1].matchAll(/<p(?: class="ph")?>([\s\S]*?)<\/p>/g)];
+  const faqs = [...[...lower.matchAll(/<button[^>]*data-q="\d+"><b>\d+<\/b>([^<]+)<\/button>/g)].map((m, i) => ({ q: m[1], a: answers[i][1] })), ...more.map(({ q, a }) => ({ q, a }))]
+    .map(({ q, a }) => ({ topic: 'Example', q, a, t: a.replace(/<[^>]+>/g, ''), ready: true }));
+  assert.ok(faqs.length > 80);
+  for (const options of [{ retry: false, copy: false }, { retry: true, copy: true }, { personFirst: true, copy: true }, { faqs, copy: true }]) {
+    await t.test(options.faqs ? 'greetings with the real questions' : options.personFirst ? 'a person first, a load that hangs, the same email again' : options.retry ? 'retry and visitor copy' : 'first question and contact choices', () => {
+      checkMessagePage(dir, 'messages-' + (options.faqs ? 'faqs' : options.personFirst ? 'person' : options.retry), page + scripts.map(s => '<script>' + s + '</script>').join('') +
+        '<script>(' + exerciseMessages + ')(' + JSON.stringify(options).replaceAll('<', '\\u003c') + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
     });
   }
 });
