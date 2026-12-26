@@ -16,7 +16,7 @@ const APPROVED = [
   /^(?:We work|Our team works) online and (?:are|is) not based in Johor\.$/,
   /^We have no (?:office in Johor|Johor office)\.$/,
   /^Is SEOXpert (?:based|a website design company) in Johor Bahru\?$/,
-  /^With SEOXpert, website design for a Johor Bahru business costs from RM[\d,]+, paid once\.$/,
+  /^With SEOXpert, multi-page website design for a Johor Bahru business costs from RM[\d,]+, paid once\.$/,
   /^If many of your customers come over from Singapore, read our guide to website design in Johor Bahru\.$/,
   /^Johor Bahru \d{1,2} \w+ \d{4} By SEOXpert$/, // the line under the title: topic, date, author
 ];

@@ -600,7 +600,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   ];
   const honest = [
     'We have no Johor office.', 'We have no office in Johor.', 'Our team works online and is not based in Johor.', 'We work online and are not based in Johor.', johorHonest, 'Is SEOXpert based in Johor Bahru?', 'Is SEOXpert a website design company in Johor Bahru?',
-    'With SEOXpert, website design for a Johor Bahru business costs from RM799, paid once.', 'If many of your customers come over from Singapore, read our guide to website design in Johor Bahru.',
+    'With SEOXpert, multi-page website design for a Johor Bahru business costs from RM799, paid once.', 'If many of your customers come over from Singapore, read our guide to website design in Johor Bahru.',
     // About a reader or another studio, not about us.
     'A Johor-based studio', 'A studio in Johor Bahru is the better choice.', 'Your office is in Johor Bahru and your customers live in Singapore.',
     blocks('<table><tr><td>Our office</td><td>A shop in Johor</td></tr></table>'),

@@ -58,8 +58,7 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
-  // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): website design johor bahru 720 / 11, website design johor 720 / 13,
-  // web design johor bahru 720 / 7, web design jb 720 / 24. No numbers are shown on the page. General web design stays with /website-design/.
+  // General web design stays with /website-design/.
   // THE ONE PLACE EXCEPTION (AGENTS.md, 2026-12-25): only this guide may name Johor. It must keep the sentence "SEOXpert works online and is not based in Johor."
   // (check-site.mjs fails without it) and at least half of its words must be about Johor or about selling from Johor to people from Singapore, and change something on
   // the reader's website (our own check against doorway pages). Keep general parts short and link to the guide that owns them. No Johor address, no local team, no areaServed.
@@ -68,11 +67,11 @@ export const posts: Post[] = [
   // Never give an exchange rate. Never write that a price must be shown in ringgit by law: we could not open that order.
   {
     slug: 'website-design-johor-bahru', tag: 'Johor Bahru', art: 'bridge', date: '2026-12-25',
-    h1: 'Website Design in Johor Bahru: Prices and Selling to Singapore',
+    h1: 'Website Design in Johor Bahru, Malaysia: Prices and Selling to Singapore',
     title: 'Website Design in Johor Bahru, Malaysia: Prices and What to Ask',
     description: 'What a website costs for a Johor Bahru business, what to ask a web designer, and how one website can sell to customers in Johor and Singapore.',
     card: 'Prices, fair questions for any web designer, and how one website can serve customers from Johor and Singapore. We work online and are not based in Johor.',
-    short: `With SEOXpert, website design for a Johor Bahru business costs from ${px(starter)}, paid once. SEOXpert works online and is not based in Johor. If you want to meet every week or need photos taken at your premises, a studio in Johor Bahru is the better choice. If you also sell to people from Singapore, your website should show a rough Singapore dollar price, the ways they can pay, hours that allow for border queues, and directions from the checkpoints.`,
+    short: `With SEOXpert, multi-page website design for a Johor Bahru business costs from ${px(starter)}, paid once. SEOXpert works online and is not based in Johor. If you want to meet every week or need photos taken at your premises, a studio in Johor Bahru is the better choice. If you also sell to people from Singapore, your website should show a rough Singapore dollar price, the ways they can pay, hours that allow for border queues, and directions from the checkpoints.`,
     sections: [
       { id: 'based-in-johor', h: 'Do you need a web designer in Johor Bahru?', html: `<p>Not always. We plan, write and build websites from elsewhere in Malaysia, by WhatsApp, email and chat. We have no office in Johor.</p>
 <p><b>Choose a studio in Johor Bahru if</b> you want regular meetings in person, photos taken on site, or one supplier for your signboard, printing and website.</p>
@@ -176,7 +175,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
       { q: 'How much does a website cost in Johor Bahru?', a: `Our multi-page builds are ${px(starter)} to ${px(growth)}${offerOn() ? ` until ${offer.endsText}` : ''}, the same as anywhere else in Malaysia. A one-page landing page costs less. Other companies set their own prices, so ask for the full price in writing.` },
       { q: 'Do I need a .sg website to sell to Singapore customers?', a: 'No, not to begin with. One website for your Johor business can serve both countries, with one page made for visitors from Singapore.' },
     ],
-    cta: { pill: 'XpertForge', title: `Website design from ${px(starter)}, paid once`, href: '/packages/', label: 'See packages' },
+    cta: { pill: 'XpertForge', title: `Multi-page website design from ${px(starter)}, paid once`, href: '/packages/', label: 'See packages' },
     related: ['website-design-price-malaysia', 'google-business-profile-malaysia', 'whatsapp-link-malaysia'],
   },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
