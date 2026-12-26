@@ -48,7 +48,8 @@
   var panel = document.getElementById('chatpanel'); if (!panel) return;
   var log = panel.querySelector('.cp-log'), chips = panel.querySelector('.cp-chips'), form = panel.querySelector('.cp-form'), input = form.querySelector('input'), fab = document.querySelector('.chatfab');
   var data = null, loading = null, index = [], asked = {}, greeting = null, started = null, dq = {}, da = {};
-  var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', wantsPerson = false;
+  var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', mailDown = false, wantsPerson = false;
+  var chatId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); // so a retry never emails our team twice
   var cannotPass = 'I can\'t pass messages to our team right now.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
   function uniq(a) { return a.filter(function (w, i) { return a.indexOf(w) === i; }); }
   var STOP = 'a an and are as at be by can do does for from how i in is it me my of on or our that the this to we what when who will with you your about have has get any there much myself offer offers provide sell need want also just like'.split(' ');
@@ -153,20 +154,24 @@
   function askAi(email) {
     if (!aiOn) return Promise.reject(new Error('off'));
     var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
-    return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: hist.slice(-16), page: location.pathname, sent: sent, cur: window.__sxCur === 'USD' ? 'USD' : 'RM' }) })
+    return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: hist.slice(-16), page: location.pathname, sent: sent, chat: chatId, cur: window.__sxCur === 'USD' ? 'USD' : 'RM' }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { clearTimeout(tm); d.status = r.status; return d; }); })
       .then(function (d) {
-        if (d.lead === true) { if (email) sent.push(email); track('generate_lead'); }
+        if (email && sent.indexOf(email) < 0) {
+          mailDown = d.lead !== true && d.known !== true;
+          if (!mailDown) sent.push(email);
+        }
+        if (d.lead === true) track('generate_lead');
         if (d.ok && d.reply) return d;
         if (d.error === 'off' || d.error === 'key' || d.status === 404 || d.status === 405) aiOn = false; // not set up here: instant answers only
-        var err = new Error(d.error || 'ai'); err.lead = d.lead; throw err;
+        var err = new Error(d.error || 'ai'); err.lead = d.lead; err.known = d.known; throw err;
       }, function (e) { clearTimeout(tm); throw e; });
   }
   function ask(text, pick) {
     if (busy) return; busy = true;
     bubble('me', esc(text)); var ai = bubble('ai', '<span class="dots"><i></i><i></i><i></i></span>'); chips.innerHTML = '';
     hist.push({ role: 'user', text: text });
-    var t0 = Date.now(), email = (text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [''])[0].toLowerCase();
+    var t0 = Date.now(), email = (text.match(/[A-Z0-9_][A-Z0-9._%+'-]*@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [''])[0].toLowerCase();
     var known = email && sent.indexOf(email) >= 0; // the server sends each email address to the team once per chat
     var passed = 'We passed your message to our team.';
     function done(html, suggestions, reply) {
@@ -185,21 +190,23 @@
       if (known && !r[1]) { done(already); return; }
       done(noted(r[0], known ? already : ''), next);
     }
-    // Nobody told us that the message arrived: say so first, then help with the question if we can.
+    // Nobody told us that the message arrived: help with the question if we can, then say so (the end of the bubble is what the visitor sees).
     function unconfirmed(r, next) {
       var message = !email ? cannotPass : aiOn ? 'Sorry, we can\'t be sure your message reached our team.' : 'Sorry, your message did not reach our team.';
       contactNotice = cannotPass;
-      done(message + ' Please reach us ' + contact() + '.' + (r && r[1] ? '<br><br>' + r[0] : ''), next);
+      done((r[1] ? r[0] + '<br><br>' : '') + message + ' Please reach us ' + contact() + '.', next);
     }
     if (pick) { setTimeout(function () { instant(); }, 380); return; }
     askAi(email).then(function (d) {
-      contactNotice = '';
-      if (email && !known && d.lead !== true) { unconfirmed(); return; }
+      contactNotice = mailDown ? cannotPass : '';
+      known = known || d.known === true;
+      if (email && !known && d.lead !== true) { var r = answer(text); unconfirmed(r, r[1] ? related(r[1]) : []); return; }
       var note = d.lead === true ? passed : known ? already : wantsPerson ? 'To hear from our team, type your email here.' : '';
       ai.classList.add('md');
       done(noted(md(d.reply), note), d.suggestions, d.reply);
     }, function (e) {
       var lead = !!e && e.lead === true;
+      known = known || !!e && e.known === true;
       contactNotice = lead ? '' : cannotPass;
       setTimeout(function () { instant(lead); }, Math.max(0, 380 - (Date.now() - t0)));
     });

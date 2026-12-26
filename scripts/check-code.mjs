@@ -1192,6 +1192,14 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
   replies = [503, 200];
   assert.equal((await submitContact('Example')).status, 502);
   assert.deepEqual(replies, [200]);
+  // The visitor's copy hangs: the thank-you still comes, without a word about a copy.
+  const timeout = AbortSignal.timeout.bind(AbortSignal);
+  t.mock.method(AbortSignal, 'timeout', () => timeout(20));
+  let calls = 0;
+  globalThis.fetch.mock.mockImplementation((_, options) => ++calls === 1 ? Promise.resolve(Response.json({ id: 'example' }))
+    : new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason))));
+  assert.deepEqual(await (await submitContact('Example')).json(), { ok: true, copy: false });
+  assert.equal(calls, 2);
   // The hidden box: nothing is sent, and the page is not told that a copy was.
   assert.deepEqual(await (await submitContact('Example', { sx_hold: 'x' })).json(), { ok: true, copy: false });
   assert.deepEqual(replies, [200]);
@@ -1199,21 +1207,27 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
 
 test('the chat answer is told the truth about the email', async (t) => {
   const mails = [], notes = [];
+  let mailStatus = 200, factsDown = true;
   t.mock.method(globalThis, 'fetch', async (input, options) => {
     const url = String(input.url || input);
-    if (url.endsWith('/llms.txt')) return new Response('Example facts');
+    if (url.endsWith('/llms.txt')) return new Response('Example facts', { status: factsDown ? 503 : 200 });
     if (url.endsWith('/chat.json')) return Response.json({ faqs: [] });
-    if (url.includes('resend')) { mails.push(url); return Response.json({ id: 'example' }, { status: mailStatus }); }
+    if (url.includes('resend')) {
+      mails.push({ key: options.headers['Idempotency-Key'], to: JSON.parse(options.body).reply_to });
+      return Response.json(mailStatus === 409 ? { name: 'invalid_idempotent_request' } : { id: 'example' }, { status: mailStatus });
+    }
     assert.ok(url.startsWith('https://ai.example/'), url);
     notes.push(JSON.parse(options.body).messages.at(-1).content);
     return Response.json({ id: 'msg_example', type: 'message', role: 'assistant', model: 'example', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: '{"reply":"Example answer.","suggestions":[]}' }] });
   });
-  let mailStatus = 200;
-  const ask = async (sent) => {
+  const ask = async (sent, email = 'example@example.com') => {
     const response = await chat({ request: new Request(origin + '/api/chat', { method: 'POST', headers: { origin, 'content-type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'user', text: 'Hello, example@example.com' }], sent }) }), env: { ANTHROPIC_API_KEY: 'example', RESEND_API_KEY: 'example', CHAT_API: 'https://ai.example' } });
+      body: JSON.stringify({ messages: [{ role: 'user', text: 'Hello, ' + email }], sent, chat: 'example-chat-0001' }) }), env: { ANTHROPIC_API_KEY: 'example', RESEND_API_KEY: 'example', CHAT_API: 'https://ai.example' } });
     return { ...(await response.json()), note: notes.at(-1) };
   };
+  // The facts can't be read after the email went out: the answer still says that it went out.
+  assert.deepEqual({ ...(await ask([])), note: undefined }, { ok: false, error: 'brief', lead: true, known: false, note: undefined });
+  factsDown = false; mails.length = 0;
   const first = await ask([]);
   assert.equal(first.lead, true);
   assert.match(first.note, /was passed to the SEOXpert team/);
@@ -1222,6 +1236,20 @@ test('the chat answer is told the truth about the email', async (t) => {
   assert.equal(mails.length, 1);
   assert.match(again.note, /already has this visitor's email/);
   assert.doesNotMatch(again.note, /could not be passed on/);
+  // The browser stopped waiting and asks again: the mail service knows the key, so our team gets one email.
+  mailStatus = 409;
+  const retried = await ask([]);
+  assert.deepEqual([retried.lead, retried.known, mails[1].key], [false, true, mails[0].key]);
+  assert.match(mails[0].key, /^sx-chat-[0-9a-f]{64}$/);
+  assert.match(retried.note, /already has this visitor's email/);
+  // The 21st address in one chat is remembered too, and an apostrophe belongs to the address.
+  const many = Array.from({ length: 21 }, (_, i) => 'example' + i + '@example.com');
+  assert.equal((await ask(many, many[20])).known, true);
+  assert.equal(mails.length, 2);
+  mailStatus = 200;
+  await ask([], "example.o'example@example.com");
+  assert.equal(mails[2].to, "example.o'example@example.com");
+  assert.notEqual(mails[2].key, mails[0].key);
   mailStatus = 503;
   const refused = await ask([]);
   assert.equal(refused.lead, false);
@@ -1351,6 +1379,18 @@ async function exerciseMessages({ retry, copy, personFirst }) {
       await wait(450);
       check(routes() && /can't be sure|did not reach/i.test(last().textContent) && leads.length === 1, 'contact choices after sending');
       if (result?.ok) {
+        // An ordinary question works again, but nothing says that our team can be reached from here.
+        reply = { ok: true, lead: false, reply: 'Example answer.' };
+        send('What is included?');
+        await wait(450);
+        person();
+        check(routes() && /can't pass messages/.test(last().textContent) && !/email/i.test(input.placeholder), 'no email asked for while it cannot be passed on');
+        posts.splice(2);
+        reply = { ok: true, lead: false, reply: 'We passed it on.' };
+        send('How much does a website cost? second@example.com');
+        await wait(450);
+        check(/^Example price answer\..*can't be sure your message reached our team.*Contact page/is.test(last().textContent.trim()) || /^Example price answer\.[^]*can't be sure[^]*reach us/i.test(last().textContent.trim()), 'the answer first, the warning last');
+        posts.splice(2);
         check(posts[1]?.messages.every((m, i) => m.role === (i % 2 ? 'assistant' : 'user')) && posts[1].messages.length % 2 === 1, 'conversation order');
         person();
         check(routes() && !/email/i.test(input.placeholder), 'contact choices after an unconfirmed message');

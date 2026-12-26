@@ -189,7 +189,7 @@ export const replySchema = {
 };
 
 /** Pulls an email address out of a visitor's message (for passing the chat to our team). */
-export const findEmail = (t) => (String(t).match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [])[0] || '';
+export const findEmail = (t) => (String(t).match(/[A-Z0-9_][A-Z0-9._%+'-]*@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [])[0] || '';
 
 /** Checks and trims the chat the browser sends: alternating user / assistant turns, the last one from the visitor. */
 export function cleanHistory(list) {

@@ -70,10 +70,10 @@ export async function onRequestPost({ request, env }) {
   if (tooMany(rawIp.includes(':') ? rawIp.split(':').slice(0, 4).join(':') : rawIp)) return json({ ok: false, error: 'too_many' }, 429);
 
   // a network failure reaching the mail service answers "not ok" instead of crashing (the page then shows our email address)
-  const send = (payload) => fetch('https://api.resend.com/emails', {
+  const send = (payload, ms) => fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(payload), signal: ms ? AbortSignal.timeout(ms) : undefined,
   }).catch(() => ({ ok: false }));
   const first = name.split(/\s+/)[0];
   const rows = [['Name', name], ['Company', biz || 'Not given'], ['Email', email], ['Website', site || 'None given'], ['Needs', need]];
@@ -87,7 +87,7 @@ export async function onRequestPost({ request, env }) {
   });
   if (!inbox.ok) return json({ ok: false, error: 'send_failed' }, 502);
 
-  // 2. A friendly copy to the visitor (if this one fails, the message still reached us).
+  // 2. A friendly copy to the visitor (if this one fails or takes too long, the message still reached us).
   const copy = await send({
     from: FROM, to: [email], reply_to: env.CONTACT_TO || TO,
     subject: 'Thanks for getting in touch with SEOXpert',
@@ -100,7 +100,7 @@ export async function onRequestPost({ request, env }) {
       <p style="margin:0 0 24px;font-size:16px;line-height:1.6">While you wait, have a look around:</p>
       <a href="${SITE}/packages/" style="display:inline-block;background:#7b18c1;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;margin:0 8px 8px 0">See our packages</a>
       <a href="${SITE}/blog/" style="display:inline-block;background:#f0e6fb;color:#7b18c1;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Read our guides</a>`),
-  });
+  }, 8000);
 
   return json({ ok: true, copy: copy.ok });
 }
