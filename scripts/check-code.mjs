@@ -1253,30 +1253,60 @@ async function exerciseMessages({ retry, copy }) {
     form.requestSubmit();
   }
   reply = retry ? { ok: false, error: 'ai', lead: true } : { ok: true, lead: true, reply: 'Example answer.' };
-  load(json({ faqs: [], topics: [], whatsapp: 'https://wa.me/123' }));
+  load(json({ faqs: [{ topic: 'Prices', q: 'How much does a website cost?', a: 'Example price answer.', t: 'Example price answer.', ready: true }], topics: [], whatsapp: 'https://wa.me/123' }));
   await wait(450);
   check(posts.length === 1 && posts[0].messages.length === 1 && posts[0].messages[0].role === 'user' &&
-    posts[0].messages[0].text === question && !input.value && leads.length === 1, 'first question');
+    posts[0].messages[0].text === question && !posts[0].sent.length && !input.value && leads.length === 1, 'first question');
   check(last().textContent.includes('We passed your message to our team.'), 'confirmed message');
   if (!retry) {
+    check(last().textContent.includes('Example answer.'), 'AI answer with a confirmed message');
+    // The same email again: the team has it, so the server sends nothing. The answer stays and nothing sounds like a failure.
+    reply = { ok: true, lead: false, reply: 'Example second answer.' };
+    send('Did you get example@example.com? How long does it take?');
+    await wait(450);
+    check(last().textContent.includes('Example second answer.') && /already has your email/.test(last().textContent) &&
+      !/sure|did not reach/i.test(last().textContent) && posts[1].sent.join() === 'example@example.com' && leads.length === 1, 'the same email again');
+    // Asked for a person, then no email: the answer stays and the chat still asks for the email.
+    person();
+    reply = { ok: true, lead: false, reply: 'Example third answer.' };
+    send('How much is a website for my bakery?');
+    await wait(450);
+    check(last().textContent.includes('Example third answer.') && /type your email/i.test(last().textContent) &&
+      !/sure|did not reach/i.test(last().textContent), 'a person, without an email');
+    posts.splice(1);
     person();
     check(document.activeElement === input && !/will reply|we passed/i.test(last().textContent), 'person prompt');
     for (const result of [{ ok: true, lead: false, reply: 'We passed it on.' }, null, { ok: false, error: 'off' }]) {
       reply = result;
       send('Please help second@example.com');
       await wait(450);
-      check(routes() && /could not confirm|was not sent/i.test(last().textContent) && leads.length === 1, 'contact choices after sending');
+      check(routes() && /can't be sure|did not reach/i.test(last().textContent) && leads.length === 1, 'contact choices after sending');
       if (result?.ok) {
-        check(posts[1]?.messages.map(m => m.role).join() === 'user,assistant,user,assistant,user', 'conversation order');
+        check(posts[1]?.messages.every((m, i) => m.role === (i % 2 ? 'assistant' : 'user')) && posts[1].messages.length % 2 === 1, 'conversation order');
         person();
         check(routes() && !/email/i.test(input.placeholder), 'contact choices after an unconfirmed message');
       }
     }
     person();
-    check(routes() && /ready answers/i.test(last().textContent) && document.activeElement === input && !/email/i.test(input.placeholder), 'ready answers');
+    check(routes() && /can't pass messages/i.test(last().textContent) && document.activeElement === input && !/email/i.test(input.placeholder), 'ready answers');
     send('third@example.com');
     await wait(450);
     check(routes() && posts.length === 4 && leads.length === 1, 'email with ready answers');
+    send('How much does a website cost? third@example.com');
+    await wait(450);
+    check(routes() && /did not reach/.test(last().textContent) && last().textContent.includes('Example price answer.'), 'a ready answer beside the failure');
+  } else {
+    // The AI failed once after the message was sent on; when it works again, the chat offers the email again.
+    reply = { ok: true, lead: false, reply: 'Example answer.' };
+    send('What is included?');
+    await wait(450);
+    check(last().textContent.trim() === 'Example answer.', 'plain AI answer');
+    person();
+    check(/type your email/i.test(last().textContent) && /email/i.test(input.placeholder), 'person prompt after a failure has passed');
+    reply = { ok: false, error: 'ai', lead: true };
+    send('How much does a website cost? fourth@example.com');
+    await wait(450);
+    check(last().textContent.includes('Example price answer.') && last().textContent.includes('We passed your message to our team.') && leads.length === 2, 'a ready answer beside a confirmed message');
   }
   if (errors.length) throw Error(errors.join(', '));
 }

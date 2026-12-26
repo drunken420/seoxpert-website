@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, error: 'bad_form' }, 400); }
   // Bots fill the hidden "sx_hold" box (2026-11-19: renamed from "company", which browsers autofilled for real people); say thanks and drop it.
-  if (clip(form.get('sx_hold'), 200)) return json({ ok: true });
+  if (clip(form.get('sx_hold'), 200)) return json({ ok: true, copy: false });
 
   const name = line(form.get('name'), 80), email = clip(form.get('email'), 120).toLowerCase();
   const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), message = clip(form.get('message'), 3000);

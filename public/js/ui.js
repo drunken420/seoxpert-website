@@ -48,7 +48,7 @@
   var panel = document.getElementById('chatpanel'); if (!panel) return;
   var log = panel.querySelector('.cp-log'), chips = panel.querySelector('.cp-chips'), form = panel.querySelector('.cp-form'), input = form.querySelector('input'), fab = document.querySelector('.chatfab');
   var data = null, loading = null, index = [], asked = {}, greeting = null, started = null, dq = {}, da = {};
-  var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', wantsPerson = false;
+  var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', wantsPerson = false, cannotPass = 'I can\'t pass messages to our team right now.';
   function uniq(a) { return a.filter(function (w, i) { return a.indexOf(w) === i; }); }
   var STOP = 'a an and are as at be by can do does for from how i in is it me my of on or our that the this to we what when who will with you your about have has get any there much myself offer offers provide sell need want also just like'.split(' ');
   // words that mean the same thing for matching
@@ -98,12 +98,14 @@
     return out.join('');
   }
   function load() {
-    if (!loading) loading = fetch('/chat.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+    if (loading) return loading;
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 10000); // a stuck load can be tried again
+    loading = fetch('/chat.json', ctl ? { signal: ctl.signal } : undefined).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
       index = d.faqs.map(function (f) { return { f: f, q: words(f.q), a: words(f.t) }; });
       // rare words count for more than common ones like "website"
       index.forEach(function (it) { uniq(it.q).forEach(function (w) { dq[w] = (dq[w] || 0) + 1; }); uniq(it.a).forEach(function (w) { da[w] = (da[w] || 0) + 1; }); });
-      data = d;
-    }).catch(function (e) { loading = null; throw e; });
+      data = d; clearTimeout(tm);
+    }).catch(function (e) { clearTimeout(tm); loading = null; throw e; });
     return loading;
   }
   // The chips under the chat: ONE row that scrolls sideways (Suhen 2026-11-16: the old topic area looked crowded).
@@ -126,8 +128,8 @@
   function person() {
     bubble('me', 'Talk to a person');
     wantsPerson = !contactNotice;
-    var r = contactNotice ? contactNotice + ' Reach us ' + contact() + '.'
-      : 'Type your <b>email</b> and a short note here. Or use <a href="/contact/">the contact page</a>.';
+    var r = contactNotice ? contactNotice + ' Please reach us ' + contact() + '.'
+      : 'Happy to help. Type your <b>email</b> and a short note here, or use <a href="/contact/">the contact page</a>.';
     bubble('ai', r); hist.push({ role: 'user', text: 'I would like to talk to a person.' }, { role: 'assistant', text: plain(r) });
     show([]); input.placeholder = wantsPerson ? 'Your email and a short note' : 'Type your question'; input.focus();
   }
@@ -141,7 +143,7 @@
     if (!pick) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
     if (!best) index.forEach(function (it) { var s = 0; uniq(w).forEach(function (x) { if (it.q.indexOf(x) >= 0) s += 2 / Math.sqrt(dq[x]); else if (it.a.indexOf(x) >= 0) s += 1 / Math.sqrt(da[x]); }); if (s > score) { score = s; best = it.f; } });
     if (!pick && /^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
-    if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return [contactNotice + ' Reach us ' + contact() + '.', null];
+    if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return [contactNotice + ' Please reach us ' + contact() + '.', null];
     if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? best.a : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
     return ['I do not have a ready answer for that yet. Reach us ' + contact() + ' or tap Topics below.', null];
   }
@@ -164,34 +166,39 @@
     bubble('me', esc(text)); var ai = bubble('ai', '<span class="dots"><i></i><i></i><i></i></span>'); chips.innerHTML = '';
     hist.push({ role: 'user', text: text });
     var t0 = Date.now(), email = (text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [''])[0].toLowerCase();
-    var passed = 'We passed your message to our team.';
+    var known = email && sent.indexOf(email) >= 0; // the server sends each email address to the team once per chat
+    var passed = 'We passed your message to our team.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
     function done(html, suggestions, reply) {
       ai.innerHTML = html;
-      if (!reply && window.sxCur) window.sxCur.paint();
+      if (!reply && window.sxCur) window.sxCur.paint(); // RM or USD, like the rest of the page
       hist.push({ role: 'assistant', text: reply || plain(html) });
       show(suggestions || []); wantsPerson = false; input.placeholder = 'Type your question';
       busy = false; log.scrollTop = log.scrollHeight;
     }
-    function unconfirmed() {
-      var message = aiOn ? 'We could not confirm that your message reached our team.' : 'Chat is using ready answers. Your message was not sent to our team.';
-      if (!contactNotice) contactNotice = message;
-      done(message + ' Reach us ' + contact() + '.');
+    function noted(html, note) { return html + (note ? '<small class="cp-note">' + note + '</small>' : ''); }
+    // Our own ready answers. `lead` true: the server sent the message to the team before the AI failed.
+    function instant(lead) {
+      var r = answer(text, pick), next = r[1] ? related(r[1]) : [];
+      if (lead) { done(r[1] ? noted(r[0], passed) : passed, next); return; }
+      if (!pick && !known && (email || wantsPerson)) { unconfirmed(r, next); return; }
+      done(noted(r[0], known ? already : ''), next);
     }
-    function instant() {
-      var r = answer(text, pick);
-      done(r[0], r[1] ? related(r[1]) : []);
+    // Nobody told us that the message arrived: say so first, then help with the question if we can.
+    function unconfirmed(r, next) {
+      var message = !email ? cannotPass : aiOn ? 'Sorry, we can\'t be sure your message reached our team.' : 'Sorry, your message did not reach our team.';
+      contactNotice = cannotPass;
+      done(message + ' Please reach us ' + contact() + '.' + (r && r[1] ? '<br><br>' + r[0] : ''), next);
     }
-    if (pick) { setTimeout(instant, 380); return; }
+    if (pick) { setTimeout(function () { instant(); }, 380); return; }
     askAi(email).then(function (d) {
       contactNotice = '';
-      if ((email || wantsPerson) && d.lead !== true) { unconfirmed(); return; }
+      if (email && !known && d.lead !== true) { unconfirmed(); return; }
+      var note = d.lead === true ? passed : known ? already : wantsPerson ? 'To hear from our team, type your email here.' : '';
       ai.classList.add('md');
-      done(md(d.reply) + (d.lead === true ? '<small class="cp-note">' + passed + '</small>' : ''), d.suggestions, d.reply);
+      done(noted(md(d.reply), note), d.suggestions, d.reply);
     }, function (e) {
-      contactNotice = 'Chat is using ready answers and cannot pass messages to our team.';
-      if (e && e.lead === true) { done(passed); return; }
-      if (email || wantsPerson) { unconfirmed(); return; }
-      setTimeout(instant, Math.max(0, 380 - (Date.now() - t0)));
+      contactNotice = cannotPass;
+      setTimeout(function () { instant(e && e.lead === true); }, Math.max(0, 380 - (Date.now() - t0)));
     });
   }
   function welcome() {
