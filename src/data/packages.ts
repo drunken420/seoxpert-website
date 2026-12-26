@@ -156,8 +156,7 @@ export const px = (t: Tier, kind: keyof typeof kinds = 'now') => { const f = kin
 /** Fills {{price:<tier id>}} and {{kw:<tier id>}} in hand-written HTML (the homepage) with today's price, so prices are never typed twice.
     show = true for the visible page (prices the browser can swap to USD); false for plain text (structured data, chat). */
 export const fillPrices = (html: string, show = false) =>
-  html.replaceAll('{{buyer:hosting}}', buyer.hosting)
-    .replace(/\{\{price:(\w+)\}\}/g, (all, id) => { const t = [...build.tiers, ...care.tiers, trial].find((x) => x.id === id); if (!t) throw new Error('Unknown price ' + all); return show ? px(t) : fmt(t); })
+  html.replace(/\{\{price:(\w+)\}\}/g, (all, id) => { const t = [...build.tiers, ...care.tiers, trial].find((x) => x.id === id); if (!t) throw new Error('Unknown price ' + all); return show ? px(t) : fmt(t); })
     // {{kw:<care tier id>}} = that plan's target keywords (Suhen 2026-11-16)
     .replace(/\{\{kw:(\w+)\}\}/g, (all, id) => { const t = [...care.tiers, trial].find((x) => x.id === id); if (!t || !t.kw) throw new Error('Unknown keywords ' + all); return String(t.kw); })
     // {{launch:rank}} = " (launch prices for our first 10 XpertRank clients, until 31 January 2027)" while those launch prices run (rankLaunch), nothing after (Suhen 2026-11-20)

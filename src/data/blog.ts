@@ -719,7 +719,7 @@ ${buildTable}
 <p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20I%20would%20like%20a%20quote</code></p>
 <p>Our guide shows how to <a href="/blog/whatsapp-link-malaysia/">create a WhatsApp link</a>, with a free link maker.</p>
 <div class="btip"><b>Tip</b>Use a different pre-filled message on each landing page, such as "Hi, I saw your move-out cleaning page". The visitor can change the message, so if you cannot tell which page they came from, mark the source as unknown.</div>` },
-      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also recommends using your own words to explain what you offer and what it does.</p>
+      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for useful, original information and a clear explanation of what you offer.</p>
 <ul class="bcheck"><li><b>Real reviews,</b> with the customer's permission, or a link to your Google reviews.</li>
 <li><b>Photos of your real work,</b> your team or your shop.</li>
 <li><b>Plain facts,</b> such as the areas you cover, your opening hours and your business registration.</li>
@@ -734,18 +734,19 @@ ${buildTable}
       { id: 'tracking', h: 'How do you track leads from a landing page?', html: `<p>Without tracking, you cannot tell which ad, post or change brings enquiries. Google Ads conversion tracking lets you choose what you count as valuable, "like a purchase, sign-up, or phone call", and shows which keywords, ads and campaigns lead to it.</p>
 <ol><li><b>Decide what counts as a lead:</b> a form sent, a WhatsApp message received or a call about your offer. Track WhatsApp and phone button taps separately, as signs of interest.</li>
 <li><b>Measure form leads in Google Analytics.</b> Google says to "create or identify an event that measures the important user interaction and then mark the event as a key event". A successful form submission fits this well.</li>
-<li><b>Use it in Google Ads.</b> You can choose an event or a key event from Google Analytics when you <a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">set up a Google Ads conversion</a>. If you choose an ordinary event, Google marks it as a key event in Analytics.</li>
+<li><b>Use it in Google Ads.</b> In Google Analytics, open Advertising, then Conversion management, and <a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">choose the event or key event to use in Google Ads</a>. An ordinary event is then marked as a key event. Not every account has this screen yet.</li>
 <li><b>Allow time.</b> Google says a new key event can take up to 24 hours to show in standard reports.</li>
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
       { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 22 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked between 22 and 26 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
 <li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp Help Center: How to use click to chat</a></li>
 <li><a href="https://web.dev/articles/vitals" rel="noopener">web.dev (Google): Web Vitals</a></li>
 <li><a href="https://support.google.com/analytics/answer/13128484?hl=en" rel="noopener">Google Analytics Help: Mark events as key events</a></li>
-<li><a href="https://support.google.com/google-ads/answer/1722022?hl=en" rel="noopener">Google Ads Help: About conversion measurement</a></li></ul>` },
+<li><a href="https://support.google.com/google-ads/answer/1722022?hl=en" rel="noopener">Google Ads Help: About conversion measurement</a></li>
+<li><a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">Google Ads Help: Create Google Ads conversions based on Google Analytics key events</a></li></ul>` },
     ],
     faqs: [
       { q: 'How does a landing page generate leads?', a: 'It gives visitors from an ad or post one clear offer and one easy way to get in touch, such as a short form or a WhatsApp button. Every enquiry becomes a lead your team can answer.' },
@@ -1476,7 +1477,7 @@ ${buildTable}
     slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-29',
     h1: 'Payment gateways in Malaysia: fees, methods and how to choose',
     title: 'Payment Gateway in Malaysia: Fees, Methods and How to Choose',
-    description: 'Payment gateways in Malaysia compared: Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu and eGHL, with published fees for cards, FPX and e-wallets.',
+    description: 'Payment gateways in Malaysia compared: fees at Stripe, Billplz, toyyibPay, CHIP, senangPay and HitPay for cards, FPX and e-wallets, plus iPay88, Fiuu and eGHL.',
     card: 'See how payment gateways work and how Malaysians pay. Compare nine gateways, with published fees from six.',
     short: `A payment gateway is the service that takes a customer's payment on your website and sends the money to your bank account. In Malaysia it should accept the ways people here pay: cards, FPX online banking, e-wallets such as Touch 'n Go eWallet, GrabPay, ShopeePay and Boost, and DuitNow QR. Businesses here use gateways such as Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu (formerly Razer Merchant Services) and eGHL. There is no single best one: compare the fee for the way your customers pay, how fast the money reaches you, any yearly fee, the documents you need and how it connects to your website. Fees can change. See the sources below for the dates we checked them.`,
     sections: [
@@ -1601,7 +1602,7 @@ ${buildTable}
 <p>Neither kind makes a badly built website fast. Heavy pictures and too many add-ons slow a website down on any hosting. Good hosting and a well built website work together. See how we build for speed in <a href="/website-development/">website development</a>.</p>` },
       { id: 'what-to-check', h: 'What to check in cloud hosting in Malaysia', html: `<p>Hosting plans are sold with long lists of technical words. These are the questions that matter for a business website in Malaysia:</p>
 <ul><li><b>Is your website served from somewhere near your customers?</b> A network with a location in or near Malaysia answers local visitors faster. This matters more than where the hosting company has its office.</li>
-<li><b>Is the security certificate included?</b> It lets your site use HTTPS. Open the site and check the connection details in your browser.</li>
+<li><b>Is the security certificate included?</b> It lets your site use HTTPS. Without it, browsers warn visitors that the website is not secure. Open the site and check the connection details in your browser.</li>
 <li><b>Are backups made for you?</b> Ask how often, and how you get a copy back if something breaks.</li>
 <li><b>Who watches if the website goes offline?</b> Many plans leave that to you.</li>
 <li><b>What does it cost after the first year?</b> Some plans are cheap at the start and renew at a much higher price. Read the renewal price before you pay.</li>
@@ -1835,7 +1836,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
-<p>You can compare them on the <a href="/packages/">packages and prices</a> page, where prices show in ringgit (RM) first, with US dollars as an option.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
+<p>You can compare them on the <a href="/packages/">packages and prices</a> page, in ringgit (RM) or US dollars.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
       { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
 <p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>

@@ -1,10 +1,19 @@
 // Source checks for guide and package facts. Run alone with node scripts/check-copy.mjs.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { build, buyer, fillPrices, rankFirst } from '../src/data/packages.ts';
+import { globSync, readFileSync } from 'node:fs';
+import { build, offerOn, rankFirst } from '../src/data/packages.ts';
 
 const read = file => readFileSync(file, 'utf8');
 const guides = read('src/data/blog.ts');
+// Claims that were wrong once: no page, guide, FAQ or picture may bring them back.
+for (const file of globSync('src/**/*.{astro,ts,js,html}')) {
+  for (const [old, say] of [
+    [/\bpadlock\b/i, 'browsers no longer show a padlock: say HTTPS'],
+    [/(ringgit( \(RM\))?|RM) first\b/, 'visitors abroad see US dollars first: say RM or US dollars'],
+    [/\bgot in touch (through|on) your website/i, 'a lead can be a tap on WhatsApp or Call: say what was counted'],
+    [/also get free high speed cloud hosting(?! while)/i, 'free hosting has a condition: a paid XpertRank plan'],
+  ]) assert.doesNotMatch(read(file), old, file + ': ' + say);
+}
 const details = guides.split("id: 'company-details'")[1]?.split(/<h3>|\{ id: '/).slice(0, 2).join('') ?? '';
 assert.doesNotMatch(details, /adding (the number|them there) is your choice|doesn['’]t mention websites/i, 'company guide: SSM name and number on websites are required, not a choice');
 assert.match(details, /Sole owner or partnership[^<]*<\/th><td>[^<]*business name and registration number\. Required/i, 'company guide: the table row for registered businesses');
@@ -15,7 +24,7 @@ assert.match(details, /pua-20200505-PUA140\.pdf[^<]*>rule 13\(2\)\(b\)/, 'compan
 assert.match(details, /Companies Act 2016/, 'company guide: the law for companies');
 
 const hitPay = guides.match(/<h3>HitPay<\/h3>.*?<\/p>/)?.[0] ?? '';
-assert.match(hitPay, /FPX RM2\.50 per payment/, 'payment guide: HitPay FPX fee');
+assert.match(hitPay, /FPX RM2\.50 per payment/, 'payment guide: HitPay FPX fee (when it changes: check the source, then update both)');
 assert.match(hitPay, /WeChat Pay 1\.5%.*Alipay 2\.7%/, 'payment guide: HitPay wallet fees');
 assert.match(hitPay, /bigger payments by Malaysian card.*Above RM125, the base FPX fee is lower/, 'payment guide: who HitPay may suit');
 assert.ok(/>HitPay<\/th><td>1\.2% \+ RM1<\/td><td>RM2\.50<\/td>.*1\.5% to 2\.7%.*Shopify.*0\.5%/.test(guides), 'payment guide: HitPay row in the fee table');
@@ -33,7 +42,7 @@ for (const text of [guides, read('src/data/faq-more.ts'), read('src/pages/websit
 const tools = read('src/pages/seo-tools.astro');
 assert.ok(!tools.includes('page 1 of Google right now') && /saved results.*fresh search/i.test(tools), 'keyword overview: saved and fresh results');
 const demo = read('src/components/InsightDemo.astro');
-assert.ok(demo.includes('58 lead actions') && !demo.includes('58 of them got in touch'), 'dashboard example: recorded lead actions');
+assert.ok(demo.includes('58 times, someone tapped WhatsApp or Call, or sent the form.') && !demo.includes('58 of them got in touch'), 'dashboard example: recorded lead actions');
 const study = read('src/pages/case-studies.astro');
 assert.ok(/description: .*latest\.range.*nearRange/.test(study) && !study.includes('first four days'), 'case study: each Search Console measure needs its own reporting period');
 assert.ok(/posts\.filter\(.*\.date\s*<=\s*updated\)\.length/.test(study), 'case study: count only guides published by the reporting date');
@@ -50,13 +59,13 @@ assert.match(combined, /fmt\(starter, cur\).*upfront.*fmt\(basic, cur\).*rankNot
 const cards = read('src/components/Packages.astro');
 assert.equal(cards.split('{refundPromise}').length - 1, 2, 'packages: reuse the refund promise in both places');
 assert.equal(cards.split('{refundCoverage}').length - 1, 2, 'packages: reuse paid-plan coverage in both places');
-assert.ok(cards.includes('It covers every paid XpertRank plan') && cards.includes('If none of your tracked keywords reaches'), 'packages: refund promise on paid XpertRank plans');
-assert.ok(cards.includes('{offer.text}') && !cards.includes('free months of XpertRank shown below'), 'packages: banner explains free months on SEO-only pages');
+assert.ok(cards.includes('It covers every paid XpertRank plan') && cards.includes("If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."), 'packages: refund promise on paid XpertRank plans');
+assert.ok((!offerOn() || cards.includes('{offer.text}')) && !cards.includes('free months of XpertRank shown below'), 'packages: banner explains free months on SEO-only pages');
 assert.ok(build.all.some(row => /Google Business Profile.*if your business qualifies/.test(row)), 'package extras: business profile eligibility');
 assert.ok(/if your business qualifies.*Google Business Profile/i.test(read('src/pages/seo-services-malaysia.astro')), 'SEO services: business profile eligibility');
 assert.ok(/If your business qualifies, the .*Starter, Business and Growth packages.*Google Business Profile/.test(guides), 'local SEO guide: business profile eligibility');
 assert.ok(guides.includes('billed separately?</b> ${buyer.hosting}'), 'maintenance guide: use shared hosting terms');
-assert.ok(fillPrices(read('src/fragments/home-lower.html')).includes(buyer.hosting), 'home FAQ: use shared hosting terms');
+assert.ok(read('src/fragments/home-lower.html').includes('Hosting is free while you keep a paid plan on a website we build.'), 'home FAQ: free hosting has a condition');
 assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'), 'website price guide: both available currencies');
 const instructions = read('AGENTS.md');
 assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`), 'launch instructions: match the XpertRank signup limit');
@@ -69,9 +78,9 @@ assert.ok(!guides.includes('when the customer is happiest'), 'local SEO guide: a
 
 for (const [point, oldWords, fact] of [
   ['AI search', /no extra requirements/, /Search generative AI.*Search Console/],
-  ['Analytics', /Only events marked as key events/, /event or a key event.*Google Ads/],
+  ['Analytics', /Only events marked as key events/, /event or key event to use in Google Ads/],
   ['Duplicate profiles', /Close duplicate listings/, /12756178.*request a merge/],
-  ['Connection details', /padlock/i, /HTTPS.*connection/],
+  ['Connection details', /padlock/i, /(HTTPS[^\n]*connection details[^]*){3}/],
   ['Indexing', /Google reads each page and stores/, /may add it to its index/],
   ['Page titles', /It is the blue link/, /helps Google choose the headline/],
   ['Links', /Do not buy links\.|Buying links goes against/, /Buying links to change search rankings/],
