@@ -119,6 +119,10 @@ const quoteNames = [...build.tiers, ...care.tiers].map((tier) => {
   };
 });
 
+// A website and a plan named as one thing: "Starter and a year of Basic", "Basic with the Starter website".
+const anyName = (tiers) => '(?:' + tiers.map(shortName).join('|') + ')';
+const joined = new RegExp('\\b' + anyName(build.tiers) + '\\b(?: (?:website|site|package|build))?,? (?:and|plus|with|together with|&|\\+) [^,.;:$]{0,40}\\b' + anyName(care.tiers) + '\\b|\\b' + anyName(care.tiers) + '\\b(?: plan)?,? (?:and|plus|with|together with|&|\\+) [^,.;:$]{0,40}\\b' + anyName(build.tiers) + '\\b', 'i');
+
 /** Spots the mistakes the AI has made before (Suhen's screenshot, 2026-11-16): a build size that is not its real page count, or a price that is not in packages.ts.
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
 export function checkReply(text, at = new Date()) {
@@ -140,12 +144,15 @@ export function checkReply(text, at = new Date()) {
     const every = term?.[1].toLowerCase();
     const spoken = before.split(/[!?;\n]|\.(?=\s)/).pop().replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''); // this sentence, up to the price
     // Twelve monthly payments are only right as the price a year is compared with ("instead of RM...") or for paying monthly.
-    const twelve = /\b(?:(?:instead of|rather than|compared (?:with|to)|full price of)(?: paying)?|(?:normally|usually|would) (?:be|cost|costs|is|come to)|worth)\s*$/i.test(spoken) || /(?<!\b(?:instead of|rather than|not|than) )\bpa(?:id|y|ying) (?:it )?monthly\b|(?<!\b(?:instead of|rather than|not|than) )\bmonth by month\b/i.test(sentence);
+    const twelve = /\b(?:instead of|rather than|compared (?:with|to))(?: paying)?\s*$/i.test(spoken) || /(?<!\b(?:instead of|rather than|not|than) )\bpa(?:id|y|ying) (?:it )?monthly\b|(?<!\b(?:instead of|rather than|not|than) )\bmonth by month\b/i.test(sentence);
     // "The total is RM..." with a website and a plan in the sentence: only the two together are right, unless this price stands beside its own name.
     const site1 = (s) => quoteNames.some((q) => !q.tier.kw && q.any.test(s)), plan1 = (s) => quoteNames.some((q) => q.tier.kw && q.any.test(s));
     const [, summed] = spoken.match(/.*(?<!\bpages? (?:in )?)\b(?:total|together|altogether|combined|in all|comes? to)\b([^;]*)$/i) || (/^(?:\s*\((?:RM|US\$|\$)\s?[\d,]+\)|\))?\s*(?:in total|in all|together|altogether|combined)\b/i.test(rest) ? ['', ''] : []);
     const upNext = rest.split(/(?:RM|\$)\s?\d/)[0], own = near.length > 0 || /^\s*\)?\s*for (?:the |a |one )?(?:first )?(?:month|year) of (?:XpertRank )?(?:Basic|Plus|Pro|Elite)\b/.test(rest);
-    const together = !every && summed !== undefined && site1(sentence) && plan1(sentence) && site1(summed) === plan1(summed)
+    // "Starter and a year of Basic cost RM...", the only price in the sentence: also the two together.
+    const pairOf = (s) => site1(s) && plan1(s) && joined.test(s), alone = !/(?:RM|\$)\s?\d/.test((spoken + ' ' + rest).replace(/\(\s*(?:RM|US\$|\$)\s?[\d,]+\s*\)/g, ' ').replace(/(?:RM|US\$|\$)\s?[\d,]+\s*$/, ' '));
+    const pair = !every && (pairOf(spoken) || pairOf(rest.split(/[!?;\n]|\.(?=\s|$)/)[0]));
+    const together = (pair && alone) || !every && summed !== undefined && site1(sentence) && plan1(sentence) && site1(summed) === plan1(summed)
       && !(own && !([summed, upNext].some((s) => site1(s) && plan1(s)) && !/RM|\$/.test(summed)));
     const right = (when) => {
       const price = (q) => currentPrice(q, cur, when);
@@ -158,7 +165,7 @@ export function checkReply(text, at = new Date()) {
       const planPrices = (p) => (every === 'month' ? [1] : every ? [yearly.pay] : [...(!forYear || written(price(p) * yearly.pay) ? [1] : []), ...(year.test(says) ? [yearly.pay, ...(twelve ? [12] : [])] : [])]).map((x) => x * price(p));
       const sums = (b, p) => (every ? [] : [...(forMonth ? [1] : []), ...(year.test(says) ? [yearly.pay] : [])].map((x) => price(b) + x * price(p)));
       const fits = ({ tier }) => (tier.kw ? planPrices(tier).includes(n) : !every && price(tier) === n);
-      const total = inSentence.some((b) => !b.tier.kw && inSentence.some((p) => p.tier.kw && (names.includes(b) || names.includes(p)) && sums(b.tier, p.tier).includes(n)));
+      const total = (pair || summed !== undefined || !near.length) && inSentence.some((b) => !b.tier.kw && inSentence.some((p) => p.tier.kw && (names.includes(b) || names.includes(p)) && sums(b.tier, p.tier).includes(n)));
       if (together) return total;
       // A price of something without its name: "SEO from RM... a month", "a website from RM...", "the pass". "From" and "starts at" are for the cheapest one.
       const from = /\b(?:from|starts?(?: at)?|starting(?: at)?)\s*$/i.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''));
@@ -177,12 +184,12 @@ export function checkReply(text, at = new Date()) {
     // "Before" and "until 1 February" mean today's price; the date nearest to the price decides.
     const next = rest.replace(/^\s*\((?:RM|US\$|\$)\s?[\d,]+\)/, '').split(/[!?;\n]|\.(?=\s|$)|(?:RM|\$)\s?\d|\b(?:and|but|while|then)\b/)[0]
       .replace(/^\s*,\s*(?:from|after|on)\s(?:1(?:st)?\s(?:of\s)?)?February(?:\s2027)?,?\s*(?:it(?:'s| is| costs)\s*)?$/i, (d) => (/^(?:RM|US\$|\$)/.test(rest.slice(rest.indexOf(d) + d.length)) ? '' : d)); // ", from 1 February RM..." belongs to that next price
-    const dates = (s) => [...s.matchAll(/(\b(?:before|until|till|by|through)\s(?:the\s)?(?:(?:start|end|beginning) of\s)?(?:1(?:st)?\s(?:of\s)?)?)?\bFebruary\b|\blater\b|\bafter (?:that|the (?:launch )?offer|(?:31(?:st)? )?January)\b|\bgoes? up to\b|(?<=\b(?:until|till|before|January)\b.*)\bthen (?:it(?:'s| is| costs?) |(?:goes|rises) (?:up )?to |becomes )?$/gi)].filter((d) => !/^then/i.test(d[0]) || !quoteNames.some((q) => q.after.test(rest))).map((d) => !d[1]);
+    const dates = (s) => [...s.matchAll(/(\b(?:before|until|till|by|through)\s(?:the\s)?(?:(?:start|end|beginning) of\s)?(?:1(?:st)?\s(?:of\s)?)?)?\bFebruary\b|\blater\b|\bafter (?:that|the (?:launch )?offer|(?:31(?:st)? )?January)\b|\bgoes? up to\b|(?<=\b(?:until|till|before|January)\b.*)\bthen (?:it(?:'s| is| costs?) |(?:goes|rises) (?:up )?to |becomes )?$|\b(?:now|today|currently|at the moment)\b/gi)].filter((d) => !/^then/i.test(d[0]) || !quoteNames.some((q) => q.after.test(rest))).map((d) => !d[1] && !/^(?:now|today|currently|at)/i.test(d[0]));
     const past = dates(spoken), coming = dates(next), beside = /^[\s,(]*(?:from|after|on|starting|as of|once)\b/i.test(next);
     const later = offerOn(at) && ((beside && coming.length) || !past.length ? coming[0] : past[past.length - 1]) === true;
     // "From 1 February Starter is RM..." is the later price only.
     const from1 = /\b(?:from|after|starting|as of)\s(?:1(?:st)?\s(?:of\s)?)?February\b/i;
-    const onlyLater = later && (from1.test(spoken) || (beside && from1.test(next))) && !/\b(?:from|instead of|than)\s*$|\b(?:now|today|currently|until|before)\b/i.test(spoken) && !/^\s*\)?\s*(?:now|today|currently|until|before)\b/i.test(rest);
+    const onlyLater = later && (from1.test(spoken) || (beside && from1.test(next))) && !/\b(?:from|instead of|than)\s*$/i.test(spoken) && !/^\s*\)?\s*(?:now|today|currently|until|before)\b/i.test(rest);
     if (!(right(at) && !onlyLater) && !(later && right(new Date(offerCutoff)))) out.push('"' + m[0].trim() + '" is not a current price in the facts.');
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
@@ -203,7 +210,7 @@ export function checkReply(text, at = new Date()) {
   // After the end a free month, or months of free hosting, may only be promised to an order made in time. When in doubt the AI writes the answer once more.
   const count = '(?:\\d+|one|two|three|four|five|six|first)';
   const freely = '(?:\\bfree\\b|\\bcomplimentary\\b|\\bon (?:us|the house)\\b|\\b(?:no|without) (?:any )?(?:extra |additional |further )?(?:cost|charge)\\b)';
-  const extra = new RegExp('launch offer (?:includes|extras)|\\b(?:6|six)[ -]months?\\b[^.!?]*\\bhosting\\b|\\bhosting\\b[^.!?]*\\b(?:6|six)[ -]months?\\b|' + freely + ' (?:\\w+ )?months?\\b|\\b' + count + ' (?:\\w+ )?months?\\b[^.!?]{0,60}' + freely + '|' + freely + '[^.!?;,]{0,40}\\b(?:' + count + ' (?:\\w+ )?months?|for (?:a|the|your) (?:\\w+ )?month)\\b|\\ba month of XpertRank\\b[^.!?;,]{0,30}' + freely + '|\\bhalf a year\\b[^.!?]*\\bhosting\\b|\\bhosting\\b[^.!?]*\\bhalf a year\\b', 'i');
+  const extra = new RegExp('launch offer (?:includes|extras)|\\b(?:6|six)[ -]months?\\b[^.!?]*\\bhosting\\b|\\bhosting\\b[^.!?]*\\b(?:6|six)[ -]months?\\b|' + freely + ' (?:\\w+ )?months?\\b|\\b' + count + ' (?:\\w+ )?months?\\b[^.!?]{0,60}' + freely + '|' + freely + '[^.!?;,]{0,40}\\b(?:' + count + ' (?:\\w+ )?months?|for (?:a|the|your) (?:\\w+ )?month)\\b|\\b(?:[1-6]|one|two|three|four|five|six|first|a) months? of (?:XpertRank\\b|Basic\\b|Plus\\b|Pro\\b|Elite\\b)[^.!?;,]{0,40}\\b(?:included|part of)\\b|\\b(?:includes?|gets?|comes? with|gives you) (?:your |the )?(?:[1-6]|one|two|three|four|five|six|first|a) months? of (?:XpertRank|Basic|Plus|Pro|Elite)\\b|\\ba month of XpertRank\\b[^.!?;,]{0,30}' + freely + '|\\bhalf a year\\b[^.!?]*\\bhosting\\b|\\bhosting\\b[^.!?]*\\bhalf a year\\b', 'i');
   const yearly2 = /\b(?:2|two) (?:free )?months?\b[^.!?]*\b(?:yearly|annual|year)|\b(?:yearly|annual|year)[^.!?]*\b(?:2|two) (?:free )?months?\b/i; // paying for a year: 12 months for the price of 10
   const order = /\b(?:orders?|ordered|buy|bought|paid|purchases?|sign(?:ed)? up|websites?|clients?|customers?|buyers?)\b/i;
   const inTime = /\b(?:orders?|ordered|bought|paid|purchases?|signed up)\b[^.!?]*\b(?:by|before|until|in|during|with|on)\s+(?:the end of\s+|the\s+)?(?:31(?:st)?\s+)?(?:January|launch offer)\b|\bJanuary (?:\w+ ){0,3}(?:orders?|purchases?|buyers?|clients?|customers?)\b|\b(?:earlier|past|previous) (?:orders?|buyers?|clients?|customers?)\b/i;
@@ -227,13 +234,14 @@ export function checkReply(text, at = new Date()) {
   for (const s of lines) {
     const sites = quoteNames.filter((q) => !q.tier.kw && q.any.test(s));
     if (sites.length !== 1) continue;
+    const given = /\b(?:includ(?:es?|ed)|gets?|comes? with|keeps?|gives you)\b/i.test(s) && !/(?:RM|\$)\s?\d/.test(s) && !yearly2.test(s);
     const [, own, ownPlan] = freeMonths(sites[0].tier).match(/^(\d+) months? of XpertRank (\w+)/) || [];
-    for (const m of s.matchAll(new RegExp('\\bXpertRank(?: (Basic|Plus|Pro|Elite))?\\b[^.!?;,]{0,40}?' + freely + '[^.!?;,]{0,20}?\\b(?:for|in) (?:the |your )?(first|a|\\d+|one|two|three|four|five|six) (?:full )?(?:(\\d+|one|two|three|four|five|six) )?months?\\b', 'gi'))) {
+    for (const m of s.matchAll(new RegExp('\\b(?:(?:XpertRank )?(Basic|Plus|Pro|Elite)|XpertRank)\\b[^.!?;,]{0,40}?' + freely + '[^.!?;,]{0,20}?\\b(?:for|in) (?:the |your )?(first|a|\\d+|one|two|three|four|five|six) (?:full )?(?:(\\d+|one|two|three|four|five|six) )?months?\\b', 'gi'))) {
       const said = (m[3] || m[2]).toLowerCase(), n = counts[said] || (/^(?:first|a)$/.test(said) ? 1 : +said);
       if (n !== +own || (m[1] && m[1] !== ownPlan)) out.push(`Free months of XpertRank with ${sites[0].tier.name}: ${freeMonths(sites[0].tier) || 'none'}.`);
     }
-    for (const m of s.matchAll(new RegExp('\\b(\\d+|one|two|three|four|five|six) (free |complimentary )?months? of (free )?XpertRank(?: (Basic|Plus|Pro|Elite))?([^.!?;,]{0,12}' + freely + ')?', 'gi'))) {
-      if ((m[2] || m[3] || m[5]) && ((counts[m[1].toLowerCase()] || +m[1]) !== +own || (m[4] && m[4] !== ownPlan))) out.push(`Free months of XpertRank with ${sites[0].tier.name}: ${freeMonths(sites[0].tier) || 'none'}.`);
+    for (const m of s.matchAll(new RegExp('\\b(\\d+|one|two|three|four|five|six) (free |complimentary )?months? of (free )?(?:(?:XpertRank )?(Basic|Plus|Pro|Elite)|XpertRank)([^.!?;,]{0,12}' + freely + ')?', 'gi'))) {
+      if ((m[2] || m[3] || m[5] || given) && ((counts[m[1].toLowerCase()] || +m[1]) !== +own || (m[4] && m[4] !== ownPlan))) out.push(`Free months of XpertRank with ${sites[0].tier.name}: ${freeMonths(sites[0].tier) || 'none'}.`);
     }
   }
   if (/\b(1|one|a)\s+(full\s+)?year\s+(of\s+)?free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting|free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting\s+for\s+(a|1|one)\s+(full\s+)?year|\b12\s+months\s+of\s+free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting/i.test(t)) out.push(`Free hosting with the launch offer is ${hostMonths} months, not a year.`);

@@ -1,5 +1,6 @@
 // Test sentences for the chat's fact check, used by check-code.mjs. Built from patterns for every website and plan, in January and
 // February 2027, each with a known answer: say(isWrong, date, sentence). Prices come from packages.ts.
+// This checks the sums only, for every pair; which plan fits which website is the plan picker's rule and has its own checks.
 import { build, care, rankFull } from '../src/data/packages.ts';
 
 const january = new Date('2027-01-20T12:00:00+08:00'), february = new Date('2027-02-03T12:00:00+08:00');
