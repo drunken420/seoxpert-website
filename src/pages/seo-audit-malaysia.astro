@@ -16,7 +16,7 @@ import Packages from '../components/Packages.astro';
 import TrialBox from '../components/TrialBox.astro';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, trial, px, offersLd, rankNote } from '../data/packages';
+import { care, trial, px, offersLd, rankNoteHtml } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 const pages = (t: typeof care.tiers[number]) => t.rows.join(' ').match(/audit of up to <b>(\d+)<\/b>/)?.[1];
 const [basic, , , elite] = care.tiers;
@@ -68,7 +68,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO audit in Malaysia: XpertCore s
 <section id="trial" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Start small</span>
   <h2 class="rv">How much does an SEO audit cost in Malaysia?</h2>
-  <div class="pshort rv"><b>Short answer</b><p>With SEOXpert, a weekly SEO audit with fixes is included in every XpertRank plan, from <Fragment set:html={px(basic)} /> to <Fragment set:html={px(elite)} /> a month for a website we build{rankNote(true)}. There is no extra charge for the audit.</p></div>
+  <div class="pshort rv"><b>Short answer</b><p>With SEOXpert, a weekly SEO audit with fixes is included in every XpertRank plan, from <Fragment set:html={px(basic)} /> to <Fragment set:html={px(elite)} /> a month for a website we build<Fragment set:html={rankNoteHtml(true)} />. There is no extra charge for the audit.</p></div>
   <p class="sub rv">See what else you get in our <a href="/seo-services-malaysia/">SEO services</a> and <a href="/seo-packages-malaysia/">SEO packages</a>.</p>
   <div class="atrial"><TrialBox /></div>
   <h3 class="rv atrialh">Or go straight to a paid XpertRank plan, with a weekly audit of up to {pages(elite)} pages</h3>

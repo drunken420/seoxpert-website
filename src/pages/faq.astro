@@ -15,13 +15,13 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$
   <Fragment slot="cta"><button class="btn" type="button" data-chat-open>Ask in the chat</button><a class="btn ghost" href="/contact/">Contact us</a></Fragment>
 </PageHero>
 <section class="solid band"><div class="wrap faqlay">
-  <nav class="faqtopics rv" aria-label="Topics">{byTopic.map((g) => <a href={`#${slug(g.topic)}`}>{g.topic}<b>{g.items.length}</b></a>)}</nav>
+  <nav class="faqtopics rv" aria-label="Topics">{byTopic.map((g) => <a href={`#${slug(g.topic)}`}>{g.topic}<b data-after={g.items.some((f) => f.until) ? g.items.filter((f) => !f.until).length : undefined}>{g.items.length}</b></a>)}</nav>
   <div class="faqmain">
   {byTopic.map((g, k) => (
     <div class="faqgroup" id={slug(g.topic)}>
       <h2 class="rv">{g.topic}</h2>
       <div class="acc">
-        {g.items.map((f, i) => <details class="rv" open={k === 0 && i === 0}><summary>{f.q}</summary><div class="ans"><p class={f.ready ? '' : 'ph'} set:html={f.html}></p></div></details>)}
+        {g.items.map((f, i) => <details class="rv" data-pk-offer={f.until} open={k === 0 && i === 0}><summary>{f.q}</summary><div class="ans"><p class={f.ready ? '' : 'ph'} set:html={f.html}></p></div></details>)}
       </div>
     </div>
   ))}

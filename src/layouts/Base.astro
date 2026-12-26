@@ -8,11 +8,19 @@ import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.
 import '../styles/site.css';
 import logo from '../fragments/logo.svg?raw';
 import { updated, pageType } from '../data/updated';
+import { build, care, fmt, fmtNew, offerCutoff, offerOn } from '../data/packages';
 import { site, whatsappLink, talkLabel, phoneLink, emailLink, areaText, areaLd } from '../config';
 
 // lang: the page's language (W-88, 2026-11-30: only /privasi/ is Malay, "ms"); alternates: the same page in other languages, as hreflang links.
 interface Props { title: string; description?: string; path?: string; crumb?: string; extraLd?: object[]; noindex?: boolean; image?: string; article?: { published: string; modified: string }; lang?: 'en' | 'ms'; alternates?: { lang: string; path: string }[] }
 const { title, description = site.description, path = '/', crumb, extraLd = [], noindex = false, image = '/og.png', article, lang = 'en', alternates = [] } = Astro.props;
+// The browser tab and the contact form hints use plain text rather than price spans.
+const launchBuild = offerOn();
+const titleTier = launchBuild && build.tiers.find((t) => title.includes(fmt(t)));
+const afterTitle = titleTier ? title.replace(fmt(titleTier), fmtNew(titleTier)) : undefined;
+const hintPrices = launchBuild && path === '/contact/' ? Object.fromEntries(
+  [...build.tiers, care.tiers[0]].flatMap((tier) => (['RM', 'USD'] as const).map((cur) => [fmt(tier, cur), fmtNew(tier, cur)]))
+) : undefined;
 // On a non-English page (only /privasi/) the shared header, footer, skip link and chat stay English: mark them lang="en" so only
 // the page's own content is read as Malay (WCAG 3.1.2, /team-review 2026-11-30).
 const en = lang === 'en' ? undefined : 'en';
@@ -158,7 +166,8 @@ if (location.hostname === live) (function () {
 <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
 <slot name="head" />
 </head>
-<body data-wa={site.whatsapp || undefined} data-tel={site.phone.tel}>
+<body data-wa={site.whatsapp || undefined} data-tel={site.phone.tel} data-offer-cutoff={launchBuild ? offerCutoff : undefined}
+  data-after-title={afterTitle} data-hint-prices={hintPrices && JSON.stringify(hintPrices)}>
 {/* data-wa and data-tel are our own WhatsApp and phone number, for ui.js: only a tap on a link to these counts as a lead. */}
 <Fragment set:html="<!--email_off-->" />
 <a class="skip" href="#main" lang={en}>Skip to content</a>
@@ -187,7 +196,7 @@ if (location.hostname === live) (function () {
   <div class="cp-chips"></div>
   <form class="cp-form" autocomplete="off"><input type="text" maxlength="600" placeholder="Type your question" aria-label="Your question"><button type="submit">Send</button></form>
 </div>
-<script is:inline>
+<script is:inline data-currency>
 /* Prices by the visitor's country (Suhen 2026-11-16). Every page is the same HTML for everyone, with prices in RM.
    Visitors outside Malaysia see USD: functions/_middleware.js leaves Cloudflare's country in the sx-cc cookie, and this
    swaps every <span data-rm data-usd> before the page shows. A choice made with a switch (footer, Packages) is kept in
@@ -202,7 +211,65 @@ if (location.hostname === live) (function () {
     else if (cc && cc !== 'XX' && cc !== 'T1') c = cc === 'MY' ? 'RM' : 'USD';
     else try { c = /^Asia\/(Kuala_Lumpur|Kuching)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'RM' : 'USD'; } catch (e) { c = 'RM'; }
   }
+  // A tab can remain open, sleep or return from the browser cache. Use one clock for
+  // the page and the picker. Answers inserted later by chat also pass through paint().
+  var cutoff = Number(d.body.dataset.offerCutoff), ended = !cutoff, timer;
+  function afterOffer(root) {
+    root.querySelectorAll('[data-pk-offer], [data-after]').forEach(function (el) {
+      if (el.hasAttribute('data-after')) {
+        el.textContent = el.dataset.after;
+        el.removeAttribute('data-after');
+        el.removeAttribute('data-pk-offer');
+      } else {
+        var card = el.parentNode;
+        if (card.classList.contains('pkcard')) card.style.setProperty('--rows', Number(card.style.getPropertyValue('--rows')) - 1);
+        el.remove();
+      }
+    });
+    root.querySelectorAll('span[data-rm-n]').forEach(function (el) {
+      ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (key) {
+        var next = 'data-' + key + '-n';
+        if (el.hasAttribute(next)) el.setAttribute('data-' + key, el.getAttribute(next));
+      });
+    });
+  }
+  function endOffer() {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer);
+    afterOffer(d);
+    if (d.body.dataset.afterTitle) d.title = d.body.dataset.afterTitle;
+    if (d.body.dataset.hintPrices) {
+      var prices = JSON.parse(d.body.dataset.hintPrices);
+      function later(text) { return text.replace(/(?:RM|US\$)\d+(?:,\d{3})*/g, function (s) { return prices[s] || s; }); }
+      d.querySelectorAll('[data-hint]').forEach(function (el) {
+        el.dataset.hint = later(el.dataset.hint);
+        if (el.dataset.hintUsd) el.dataset.hintUsd = later(el.dataset.hintUsd);
+      });
+      var hint = d.getElementById('chint');
+      if (hint) hint.textContent = later(hint.textContent);
+      d.querySelectorAll('.cpick .cpextra').forEach(function (el) {
+        if (el.textContent.includes('free months of XpertRank')) el.remove();
+        else el.textContent = el.textContent.replace(/ Launch price for our first \d+ XpertRank clients\./, '');
+      });
+    }
+    paint();
+    d.dispatchEvent(new Event('offerend'));
+  }
+  function offerCheck() {
+    clearTimeout(timer);
+    if (ended) return;
+    var left = cutoff - Date.now();
+    if (left <= 0) { endOffer(); return; }
+    var days = Math.ceil(left / 864e5);
+    d.querySelectorAll('[data-pk-left]').forEach(function (tag) {
+      tag.textContent = days === 1 ? 'Last day' : days + ' days left';
+      tag.hidden = false;
+    });
+    timer = setTimeout(offerCheck, Math.min(left, 36e5));
+  }
   function paint() {
+    if (ended) afterOffer(d.getElementById('chatpanel') || d);
     d.documentElement.setAttribute('data-cur', c);
     // packages.js draws the price cards and plan picker itself (monthly and yearly prices)
     [].forEach.call(d.querySelectorAll('span[data-rm][data-usd]'), function (el) { if (el.hasAttribute('data-rm-y') || el.closest('[data-pk],#planpicker')) return; el.textContent = el.getAttribute(c === 'USD' ? 'data-usd' : 'data-rm'); });
@@ -217,6 +284,12 @@ if (location.hostname === live) (function () {
   };
   d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cur-switch] button'); if (b) window.sxCur.set(b.getAttribute('data-c'), true); });
   [].forEach.call(d.querySelectorAll('[data-cur-switch]'), function (el) { el.hidden = false; });
+  if (cutoff) {
+    offerCheck();
+    addEventListener('pageshow', offerCheck);
+    d.addEventListener('visibilitychange', offerCheck);
+    d.addEventListener('checkoutpricechange', function (e) { if (!e.detail.launch) endOffer(); });
+  }
   paint();
 })();
 </script>

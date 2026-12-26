@@ -13,7 +13,7 @@ import PlanPicker from '../components/PlanPicker.astro';
 import AfterPay from '../components/AfterPay.astro';
 import { site } from '../config';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch
-import { build, landing, care, trial, rmNow, offersLd, fmt, px, hostMonths, offerOn, rankNote } from '../data/packages';
+import { build, landing, care, trial, rmNow, offersLd, fmt, px, hostMonths, offerOn, rankNoteHtml } from '../data/packages';
 // A real table of the XpertForge builds (2026-11-18 SEO review: the "at a glance" version was only a picture, which Google and AI tools cannot read)
 const bshort = (n: string) => n.replace('XpertForge ', '');
 const num = (row: string) => (String(row || '').match(/[0-9]+/) || [''])[0];
@@ -29,7 +29,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
 <main id="main">
 <PageHero kicker="Packages" brand="XpertForge" art="packages" crumb="Packages" word="Packages">
   <Fragment slot="title">Web design and SEO packages in Malaysia, <em>in plain language</em>.</Fragment>
-  <Fragment slot="lede">Choose an XpertForge landing page from <Fragment set:html={px(landing)} /> or a website from <Fragment set:html={px(build.tiers[0])} />, paid once. Add XpertRank SEO for a website or landing page we build, from <Fragment set:html={px(care.tiers[0])} /> a month{rankNote()}. XpertInsight is included with every XpertRank plan.</Fragment>
+  <Fragment slot="lede">Choose an XpertForge landing page from <Fragment set:html={px(landing)} /> or a website from <Fragment set:html={px(build.tiers[0])} />, paid once. Add XpertRank SEO for a website or landing page we build, from <Fragment set:html={px(care.tiers[0])} /> a month<Fragment set:html={rankNoteHtml()} />. XpertInsight is included with every XpertRank plan.</Fragment>
   <Fragment slot="cta"><a class="btn" href="#prices">See the packages</a><a class="btn ghost" href="#plan" data-pk-planlink>Build your plan</a></Fragment>
 </PageHero>
 
@@ -42,7 +42,7 @@ const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web
   <div class="cmpwrap rv" tabindex="0" role="region" aria-label="XpertForge packages compared">
     <table class="cmptab">
       <thead><tr><th scope="col">XpertForge</th>{build.tiers.map((t) => <th scope="col" class:list={[t.hot && "hot"]}>{bshort(t.name)}<small>{t.for}</small></th>)}</tr></thead>
-      <tbody>{brows.map(([h, f]) => <tr><th scope="row">{h}</th>{build.tiers.map((t) => <td class:list={[t.hot && "hot"]}><b set:html={f(t)} /></td>)}</tr>)}</tbody>
+      <tbody>{brows.map(([h, f]) => <tr data-pk-offer={h === 'Launch offer' || undefined}><th scope="row">{h}</th>{build.tiers.map((t) => <td class:list={[t.hot && "hot"]}><b set:html={f(t)} /></td>)}</tr>)}</tbody>
     </table>
   </div>
   <p class="sub rv" style="margin-top:22px">Not sure which size you need? Read <a href="/blog/website-design-packages-malaysia/">website design packages compared, with examples</a>, or see how our <a href="/website-development/">website development packages</a> are built.</p>

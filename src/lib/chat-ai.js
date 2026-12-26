@@ -102,6 +102,17 @@ export function allowedMoney(at = new Date()) {
   return ok;
 }
 
+// A launch amount for one tier can be the later price of another. Check either
+// "Starter costs RM..." or "RM... (Starter)" when the answer names the item.
+const quoteNames = [...build.tiers, ...care.tiers].map((tier) => {
+  const name = tier.name.replace(/^Xpert\w+ /, '');
+  return {
+    tier,
+    before: new RegExp('\\b' + name + '\\s*(?:(?:is|costs?|from|at)\\s+|[:(–-]\\s*)?$'),
+    after: new RegExp('^\\s*(?:for (?:the )?|\\(\\s*)(?:Xpert(?:Forge|Rank) )?' + name + '\\b'),
+  };
+});
+
 /** Spots the mistakes the AI has made before (Suhen's screenshot, 2026-11-16): a build size that is not its real page count, or a price that is not in packages.ts.
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
 export function checkReply(text, at = new Date()) {
@@ -110,12 +121,14 @@ export function checkReply(text, at = new Date()) {
   const ok = allowedMoney(at);
   for (const m of t.matchAll(/(RM|US\$|USD\s?|\$)\s?(\d{1,3}(?:,\d{3})+|\d+)(?![\d,]*\s*(?:%|pages|keywords))/g)) {
     const cur = m[1] === 'RM' ? 'RM' : 'USD', n = Number(m[2].replace(/,/g, ''));
-    // Some amounts are shared by different tiers on opposite sides of the cutoff.
     const before = t.slice(0, m.index);
-    const named = [...build.tiers, ...care.tiers].find((tier) =>
-      new RegExp('\\b' + tier.name.replace(/^Xpert\w+ /, '') + '\\s*(?:(?:is|costs?|from|at)\\s+|[:(–-]\\s*)?$', 'i').test(before));
+    const after = t.slice(m.index + m[0].length);
+    const term = after.match(/^\s*(?:a |per |\/\s*)?(month|year)(?:ly)?\b/i);
+    const rest = after.slice(term?.[0].length || 0);
+    const named = quoteNames.find(q => q.before.test(before) || q.after.test(rest))?.tier;
     const price = named && currentPrice(named, cur, at);
-    if (!ok[cur].has(n) || (named && n !== price && !(named.kw && [yearly.pay, 12].includes(n / price)))) {
+    const factors = !named?.kw ? [1] : term ? [term[1].toLowerCase() === 'year' ? yearly.pay : 1] : [1, yearly.pay, 12];
+    if (!ok[cur].has(n) || (named && !factors.includes(n / price))) {
       out.push('"' + m[0].trim() + '" is not a current price in the facts.');
     }
   }

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
-import { build, care } from '../src/data/packages.ts';
+import { build, care, rankFull, yearly } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
@@ -677,6 +677,11 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
       }
     }
   }
+  // A January price can still belong to a different product in February.
+  for (const quote of ['RM799 (Starter)', 'RM199 a month for XpertRank Plus', 'Basic is RM1,990 a month', 'Plus is RM399 a year']) {
+    assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
+  }
+  assert.deepEqual(checkReply('RM799 for the landing page, then RM199 a month for Basic.', new Date(cutoff)), []);
 });
 
 test('chat refreshes the brief at midnight even with a January copy of the site', async (t) => {
@@ -1004,20 +1009,114 @@ const chrome = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/goo
 ].find(p => p && existsSync(p));
 const browserOptions = { skip: !chrome && !process.env.CI && 'Set CHROME_PATH to run checkout browser checks' };
 
+// Run the same January markup on either side of midnight, changing only the browser clock.
+function offerClock(at) {
+  window.now = at;
+  Date.now = () => window.now;
+  const wait = window.setTimeout;
+  window.setTimeout = (fn, delay, ...args) => {
+    if (fn.name === 'offerCheck') window.offerTimer = { fn, delay };
+    return wait(fn, delay, ...args);
+  };
+}
+
+async function exerciseOffer({ way, end, tiers, full, months, answer }) {
+  const find = (s) => document.querySelector(s);
+  const equal = (a, b, label) => { if (a !== b) throw new Error(label + ': ' + a + ' instead of ' + b); };
+  if (way === 'contact') {
+    const chat = find('#chatpanel');
+    chat.innerHTML = answer;
+    const hints = [...document.querySelectorAll('input[data-hint]')];
+    for (const [key, cur, mark] of [['hint', 'rmNew', 'RM'], ['hintUsd', 'usdNew', 'US$']]) {
+      window.sxCur.set(mark === 'RM' ? 'RM' : 'USD', false);
+      window.sxCur.paint();
+      const price = id => mark + tiers.find(t => t.id === id)[cur].toLocaleString('en-US');
+      for (const id of ['landing', 'starter']) equal(hints[0].dataset[key].includes(price(id)), true, id + ' hint');
+      for (const el of hints.slice(1, 3)) equal(el.dataset[key].includes(price('basic')), true, 'SEO hint');
+      equal(chat.textContent.includes(price('basic')), true, 'saved FAQ price');
+      equal(/launch (?:offer|price)|free months of XpertRank/i.test(chat.textContent + find('.cpicks').textContent), false, 'contact and FAQ terms');
+    }
+    return;
+  }
+  const sum = (k) => find('[data-sum="' + k + '"]');
+  const pay = sum('pay');
+  function check(live, cur, bill) {
+    const price = (tier, annual = false) => {
+      const key = cur.toLowerCase() + (live && !(tier.kw && full) ? '' : 'New');
+      return (cur === 'RM' ? 'RM' : 'US$') + (tier[key] * (annual ? months : 1)).toLocaleString('en-US');
+    };
+    const year = bill === 'year';
+    const lead = [...document.querySelectorAll('.lede span[data-rm]')].map((el) => el.textContent);
+    const get = id => tiers.find(t => t.id === id);
+    equal(lead.join(' '), ['landing', 'starter', 'basic'].map(id => price(get(id))).join(' '), 'introduction');
+    const row = [...document.querySelectorAll('#prices .cmptab tbody tr:first-child td')];
+    tiers.forEach((tier, i) => {
+      const card = document.querySelectorAll('[data-pk] .pkcard')[i];
+      const expected = price(tier, tier.kw && year);
+      equal(card.querySelector('.pkprice span').textContent, expected, tier.id + ' card');
+      equal(find('#planpicker [data-id="' + tier.id + '"] > span').textContent, expected, tier.id + ' choice');
+      if (tier.kw) equal(card.querySelector('.pkyear .m span').textContent, price(tier, true), 'yearly alternative');
+      else equal(row[i].textContent.trim(), expected, tier.id + ' table');
+    });
+    equal(sum('bp').textContent, price(get('business')), 'website total');
+    equal(sum('cp').firstChild.textContent.trim(), price(get('plus'), year), 'SEO total');
+    equal(pay.querySelector('[data-pay-price]').textContent, price(get('business')), 'Pay');
+    equal(pay.dataset.launch, String(live), 'Pay terms');
+    equal(!sum('later').hidden, live, 'later prices');
+    equal(!!find('.pkgift'), live, 'gift');
+    equal(!!find('[data-set=care] .pkwas'), live && !full, 'SEO price note');
+    equal(sum('terms').textContent.includes('free launch-offer months'), live, 'terms');
+    equal(sum('list').textContent.includes('Launch offer:'), live, 'summary');
+    const main = find('main').cloneNode(true);
+    main.querySelectorAll('[hidden], script, style').forEach(el => el.remove());
+    equal(/launch (offer|price)|31 January 2027|1 Feb(?:ruary)? 2027|6 months (?:of )?free/i.test(main.textContent), live, 'offer words');
+  }
+  const both = (live) => {
+    for (const cur of ['RM', 'USD']) for (const bill of ['month', 'year']) {
+      window.sxCur.set(cur, false);
+      find('#planpicker [data-b=' + bill + ']').click();
+      check(live, cur, bill);
+    }
+  };
+  if (way !== 'open') {
+    both(true);
+    equal(window.offerTimer?.delay, 3600000, 'hourly timer');
+    window.now = end - 1000;
+    window.offerTimer.fn();
+    equal(window.offerTimer.delay, 1000, 'timer at midnight');
+    let respond;
+    window.fetch = () => new Promise(resolve => { respond = resolve; });
+    pay.click();
+    window.now = end;
+    if (way === 'timer') window.offerTimer.fn();
+    else (way === 'pageshow' ? window : document).dispatchEvent(new Event(way));
+    check(false, 'USD', 'year');
+    const amount = tiers.find(t => t.id === 'business').usd * 100;
+    respond({ json: async () => ({ ok: true, currency: 'USD', prices: { USD: amount, MYR: 1 }, amount, launch: true, url: '#earlier' }) });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    equal(location.hash, '', 'earlier checkout stays closed');
+    equal(pay.hasAttribute('aria-busy'), false, 'Pay ready');
+  }
+  both(false);
+}
+
 function checkInChrome(dir, html, at, options) {
   assert.ok(chrome, 'Set CHROME_PATH to run the browser checkout test');
   const fixturePath = join(dir, 'picker-test.html');
   const scripts = ['packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
-  const body = html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-  writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'"><body>' +
-    body + '<script>Date.now = () => ' + at + '; sessionStorage.setItem("sx-payon","1");</script>' +
+  const body = html.match(/<body\b[^>]*>[\s\S]*?(?=<\/body>)/i)[0].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const currency = html.match(/<script\b[^>]*data-currency[^>]*>([\s\S]*?)<\/script>/i)[1];
+  const exercise = options.way ? exerciseOffer : exerciseCheckout;
+  writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'">' +
+    body + '<script>(' + offerClock + ')(' + at + '); sessionStorage.setItem("sx-payon","1");</script>' +
+    '<script>' + currency + '</script>' +
     scripts.map(s => '<script>' + s + '</script>').join('') +
-    '<script>(' + exerciseCheckout + ')(' + JSON.stringify(options) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
+    '<script>(' + exercise + ')(' + JSON.stringify(options) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
   const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking',
     '--user-data-dir=' + join(dir, 'chrome'), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
     '--virtual-time-budget=2000', '--dump-dom', pathToFileURL(fixturePath).href],
     { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
-  assert.equal(output.match(/<body>([^<]*)<\/body>/)?.[1], 'PASS');
+  assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
 }
 
 test('built landing card, MYR Offer and checkout agree across the February switch', async (t) => {
@@ -1035,6 +1134,20 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       await build({ outDir: process.argv[2], publicDir: process.argv[3], logLevel: 'error' });
     `, String(at), dir, join(dir, 'empty-public')], { stdio: 'pipe' });
     const html = readFileSync(join(dir, 'packages/index.html'), 'utf8');
+    if (at < cutoff) await t.test('February contact choices and a saved January chat answer', browserOptions, () => {
+      const { faqs } = JSON.parse(readFileSync(join(dir, 'chat.json'), 'utf8'));
+      const answer = faqs.find(f => f.q === 'Do your web design packages include SEO?').a;
+      checkInChrome(dir, readFileSync(join(dir, 'contact/index.html'), 'utf8'), cutoff, {
+        way: 'contact', answer, tiers: [...build.tiers, ...care.tiers],
+      });
+    });
+    for (const way of at < cutoff ? ['open', 'timer', 'pageshow', 'visibilitychange'] : ['open']) {
+      await t.test('February prices on ' + way, browserOptions, () => {
+        checkInChrome(dir, html, way === 'open' ? cutoff : at, {
+          way, end: cutoff, tiers: [...build.tiers, ...care.tiers], full: rankFull, months: yearly.pay,
+        });
+      });
+    }
     const card = [...html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].find(m => m[1].includes('XpertForge Landing page'))?.[1];
     assert.ok(card, 'built landing card');
     const price = card.match(/class="pkprice"[^>]*>\s*<span([^>]*)>([^<]*)/);

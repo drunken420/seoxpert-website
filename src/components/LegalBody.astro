@@ -9,7 +9,7 @@ const { toc, label = 'On this page' } = Astro.props;
   <div class="wrap legal-layout">
     <nav class="legal-toc" aria-label={label}>
       <p><b>{label}</b></p>
-      <ul>{toc.map(([id, title]) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+      <ul>{toc.map(([id, title]) => <li data-pk-offer={id === 'offer' || undefined}><a href={`#${id}`}>{title}</a></li>)}</ul>
     </nav>
     <div class="prose legal-copy"><slot /></div>
   </div>
