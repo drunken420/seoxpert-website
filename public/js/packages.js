@@ -35,6 +35,10 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
+  // Is the SEO plan the visitor's own choice? This is the only place that remembers it: true after a click on a plan (or on "No SEO plan"), or when
+  // the address names one. While it is false the plan is the website's usual one, worked out from the website alone (usualCare), and planState()
+  // leaves it out of the address. While it is true, switching websites no longer changes the plan, except for the size rule.
+  var ownCare = false;
   var quotedLaunch, renderedLaunch;
   function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
   function refreshPickerPrices() {
@@ -63,6 +67,11 @@
   }
   function sum(k) { return box.querySelector('[data-sum="' + k + '"]'); }
   function chosen(set) { return box.querySelector('[data-pick-set="' + set + '"] button[data-i="' + sel[set] + '"]'); }
+  function isLanding() { return chosen('build').dataset.id === 'landing'; }
+  // The landing page starts with "No SEO plan", Starter with Basic, Business and Growth with Plus (decided 2026-12-25).
+  function usualCare() { return isLanding() ? -1 : Math.min(1, capFor(sel.build)); }
+  function chooseBuild(index) { sel.build = index; if (!ownCare) sel.care = usualCare(); }
+  function chooseCare(index) { ownCare = true; sel.care = index; }
   function plain(h) { return h.replace(/<[^>]+>/g, ''); }
   function draw() {
     if (!box) return;
@@ -91,6 +100,9 @@
         : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
       tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
     }
+    // The money-back promise is about XpertRank, so the summary shows it only with an XpertRank plan (decided 2026-12-25). This is the only place that decides it.
+    var seal = document.getElementById('promise');
+    if (seal) { seal.hidden = !c; if (!c) seal.classList.remove('glow'); }
     sum('list').innerHTML = rows.map(function (r) { return '<li>' + r + '</li>'; }).join('');
     var msg = 'Hello SEOXpert, I would like this plan: ' + b.dataset.name + ' website (' + bp + ')' + (c ? ' with ' + c.dataset.name + ' (' + cp + ' ' + per + (yr ? ', paid yearly' : '') + ').' : ', no SEO plan.');
     // Pay and start (only when online payments are switched on, site.payments in src/config.ts; Suhen 2026-11-16).
@@ -98,7 +110,8 @@
     var pay = sum('pay');
     if (pay) {
       pay.dataset.pay = b.dataset.id;
-      pay.dataset.care = c ? c.dataset.id : 'none';
+      // The payment page's back arrow brings back what goes along here. The plan goes along only when the visitor chose it (ownCare).
+      if (ownCare) pay.dataset.care = c ? c.dataset.id : 'none'; else delete pay.dataset.care;
       pay.dataset.launch = String(live);
       pay.dataset.bill = bill;
       pay.previousElementSibling.textContent = '';
@@ -120,47 +133,41 @@
       draw();
     });
     box.hidden = false;
-    var sec = box.closest('section'); if (sec) sec.hidden = false;
-    box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; sel[b.parentNode.getAttribute('data-pick-set')] = +b.dataset.i; draw(); });
+    var sec = box.closest('[data-planbody]') || box.closest('section'); if (sec) sec.hidden = false;
+    box.addEventListener('click', function (e) { var b = e.target.closest('.pkpick button'); if (!b || b.classList.contains('off')) return; (b.parentNode.getAttribute('data-pick-set') === 'build' ? chooseBuild : chooseCare)(+b.dataset.i); draw(); keep(); });
   }
+  // The visitor's choice is kept in the page address (the ?plan= form), so coming Back, or opening the page again, shows the same
+  // order: /packages/?plan=build:landing,care:none,bill:year#plan. Parts: build:landing or build:0 to 2, care:none or care:0 to 3,
+  // bill:year. Nothing is saved in the browser's storage. Only a plan the visitor chose is written (ownCare); without a care part the plan
+  // is still the website's usual one, and it is worked out again.
+  function planState() {
+    var parts = ['build:' + (isLanding() ? 'landing' : sel.build)];
+    if (ownCare) parts.push('care:' + (sel.care < 0 ? 'none' : sel.care));
+    if (bill === 'year') parts.push('bill:year');
+    return parts.join(',');
+  }
+  function keep() {
+    if (!box || !history.replaceState) return;
+    var other = new URLSearchParams(location.search); other.delete('plan');
+    var rest = other.toString();
+    try { history.replaceState(history.state, '', location.pathname + '?plan=' + planState() + (rest ? '&' + rest : '') + location.hash); } catch (e) {}
+    shownPlan = addressPlan();
+  }
+  function buildIndex(name) { return name === 'landing' ? Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i) : Number(name); }
+  function growBuild() { if (sel.care > capFor(sel.build)) sel.build = Math.min(sel.care, 2); }
   // "Choose ..." buttons on the cards fill in the picker
   function pick(value) {
-    if (!box) return false;
-    if (value === 'build:landing') {
-      sel.build = Number(box.querySelector('[data-pick-set="build"] [data-id="landing"]').dataset.i);
-      draw();
-      return true;
-    }
-    var choice = /^(build:[0-2]|care:[0-3])$/.test(value) && value.split(':');
-    if (!choice) return false;
-    var set = choice[0], index = Number(choice[1]);
-    sel[set] = index;
-    if (set === 'care' && index > capFor(sel.build)) sel.build = Math.min(index, 2);
+    var choice = /^(?:build:(landing|[0-2])|care:([0-3]))$/.exec(value);
+    if (!box || !choice) return false;
+    if (choice[1]) chooseBuild(buildIndex(choice[1]));
+    else { chooseCare(Number(choice[2])); growBuild(); }
     draw();
     return true;
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-pick]'); if (!a || !box) return;
-    if (pick(a.dataset.pick)) { e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+    if (pick(a.dataset.pick)) { keep(); e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   });
-  // Arriving from another page: /packages/?plan=care:2#plan
-  var plans = new URLSearchParams(location.search).getAll('plan');
-  var requestedPlan = plans.length === 1 && plans[0];
-  if (requestedPlan === 'build:3') {
-    var explanation = document.getElementById('rebuild-tools');
-    if (explanation) {
-      explanation.closest('[data-pk]').showKind('care');
-      location.replace('#rebuild-tools');
-    }
-  } else if (requestedPlan) {
-    // A return keeps the website fixed. draw() caps the SEO plan for that website.
-    var returned = /^(build:(?:landing|[0-2]))(?:,care:(none|[0-3]))?(?:,bill:(month|year))?$/.exec(requestedPlan);
-    if (returned && box) {
-      pick(returned[1]);
-      if (returned[2]) sel.care = returned[2] === 'none' ? -1 : Number(returned[2]);
-      if (returned[3] === 'year') bill = 'year';
-    } else pick(requestedPlan);
-  }
 
   // Currency
   var curBtns = all('[data-pk-cur] button');
@@ -178,10 +185,44 @@
   var billBtns = all('[data-pk-bill] button');
   all('[data-pk-bill]').forEach(function (el) { el.hidden = false; });
   function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
-  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; showBill(); setCur(cur); }); });
+  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; showBill(); setCur(cur); keep(); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
-  showBill();
-  setCur(cur, false);
+
+  // The one place that reads the choice from the page address. It runs when the page loads, when the browser brings the page back as it
+  // was left (pageshow), and on Back or Forward between two addresses of this same page (popstate). It puts the picker back to its normal
+  // start, applies the address, and only then draws the summary and the pay button, together.
+  // Two forms: a plan alone (?plan=care:0 to care:3), or a website (?plan=build:0 to build:2, build:landing) with an optional care part and an optional
+  // bill part after it, as keep() and the payment page's back arrow write it: build:0,care:2,bill:year. Anything else is ignored.
+  var shownPlan; // the ?plan= the picker shows now
+  function addressPlan() { var plans = new URLSearchParams(location.search).getAll('plan'); return plans.length === 1 ? plans[0] : ''; }
+  function showAddress(event) {
+    var plan = addressPlan(), changed = plan !== shownPlan;
+    // A link to a part of this page (#plan) also sends popstate. The choice in the address is the same then, so nothing is touched.
+    if (event && !changed) { if (event.persisted) setCur(cur, false); return; }
+    shownPlan = plan;
+    if (box) { ownCare = false; chooseBuild(1); bill = 'month'; }
+    var asked = /^(?:care:([0-3])|build:(landing|[0-2])(?:,care:(none|[0-3]))?(?:,bill:(month|year))?)$/.exec(plan);
+    if (asked && box) {
+      if (asked[1]) { chooseCare(Number(asked[1])); growBuild(); } // a plan alone takes a website big enough for it
+      else {
+        chooseBuild(buildIndex(asked[2]));
+        if (asked[3]) chooseCare(asked[3] === 'none' ? -1 : Number(asked[3])); // the website stays, and draw() caps the plan to it
+        if (asked[4]) bill = asked[4];
+      }
+    }
+    showBill();
+    setCur(cur, false);
+    if (plan === 'build:3' && !event) { // an old bookmark
+      var explanation = document.getElementById('rebuild-tools');
+      if (explanation) {
+        explanation.closest('[data-pk]').showKind('care');
+        location.replace('#rebuild-tools');
+      }
+    }
+  }
+  showAddress();
+  addEventListener('pageshow', function (e) { if (e.persisted) showAddress(e); });
+  addEventListener('popstate', showAddress);
 
   // Links that land in the right place (Suhen 2026-11-15): /packages/#xpertrank opens the XpertRank cards and scrolls to them,
   // and the "Backed by our money-back promise" chip shows the promise inside the plan summary. That summary is sticky on
@@ -199,14 +240,22 @@
       e.preventDefault();
       var care = u.hash === '#xpertrank';
       if (pkc.showKind) pkc.showKind(care ? 'care' : 'build');
-      if (history.replaceState) history.replaceState(null, '', care ? '#xpertrank' : location.pathname);
+      if (history.replaceState) history.replaceState(null, '', care ? '#xpertrank' : location.pathname + location.search);
       pkc.scrollIntoView({ behavior: reduce, block: 'start' });
     });
   });
+  function showTerms() {
+    var pm = document.getElementById('money-back'); if (!pm) return false;
+    pm.scrollIntoView({ behavior: reduce, block: 'center' });
+    pm.classList.remove('glow'); void pm.offsetWidth; pm.classList.add('glow');
+    return true;
+  }
   all('a[href="#promise"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var pm = document.getElementById('promise'); if (!pm) return;
       e.preventDefault();
+      // With "No SEO plan" the summary has no promise to show: open the XpertRank cards at the same promise and its terms. The order stays as it is.
+      if (pm.hidden) { pkc.showKind('care'); showTerms(); return; }
       var r = pm.getBoundingClientRect(), head = (document.querySelector('header') || { offsetHeight: 70 }).offsetHeight;
       if (r.top < head + 8 || r.bottom > innerHeight - 8) {
         var sum = pm.closest('.pksum'), sticky = sum && getComputedStyle(sum).position === 'sticky';
@@ -219,11 +268,9 @@
   // The "Money-back promise included" chip on every XpertRank card goes to the promise under the cards (Suhen 2026-11-15)
   all('a[href="#money-back"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      var pm = document.getElementById('money-back'); if (!pm) return;
+      if (!showTerms()) return;
       e.preventDefault();
-      pm.scrollIntoView({ behavior: reduce, block: 'center' });
       if (history.replaceState) history.replaceState(null, '', '#money-back');
-      pm.classList.remove('glow'); void pm.offsetWidth; pm.classList.add('glow');
     });
   });
 })();

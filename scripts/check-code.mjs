@@ -853,6 +853,8 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   const box = find('#planpicker');
   const pass = scenario === 'pass';
   if (!pass) box.querySelector('[data-pk-bill] [data-b=year]').click();
+  const ownPlan = scenario === 'pending item'; // here the visitor clicks a plan; in the other cases the website's usual plan stays
+  if (ownPlan) box.querySelector('[data-pick-set="care"] [data-id="plus"]').click();
   const pay = pass ? find('.pktrial [data-pay]') : box.querySelector('[data-sum="pay"]');
   const currentPrice = () => pay.querySelector('[data-pay-price]').textContent;
   const before = currentPrice();
@@ -871,7 +873,7 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   pay.click();
   equal(requests[0].cur, cur, 'currency sent');
   equal(requests[0].item, pass ? 'trial' : 'business', 'item sent');
-  equal(requests[0].care, pass ? undefined : 'plus', 'selected SEO plan sent for builds only');
+  equal(requests[0].care, ownPlan ? 'plus' : undefined, 'SEO plan sent only when the visitor chose it');
   equal(requests[0].bill, pass ? 'month' : 'year', 'billing switch sent for builds only');
   if (scenario === 'pending item' || scenario === 'pending currency') {
     if (scenario === 'pending item') {
@@ -1278,6 +1280,26 @@ test('WhatsApp link maker: number rules, messages and stale confirmations', asyn
     let stopped = false; page.activeElement = active;
     button.on.mousedown({ preventDefault() { stopped = true; } });
     assert.equal(stopped, held);
+  }
+});
+
+// 2026-12-25: the landing page card got longer rows (the words, 1 round of changes, the Google Ads account), but the list in the
+// order email keeps the three lines it had (Blackhouse: "keep that list as it is today"). Only one sentence of that email changed.
+test('landing page order email keeps its list of three lines', () => {
+  const mail = orderMail({ customer_email: 'buyer@example.com', metadata: { kind: 'build', item: 'landing' }, currency: 'myr', amount_subtotal: 59900, amount_total: 59900 }, new Date('2026-12-25T04:00:00Z'));
+  const list = mail.text.split('Your XpertForge Landing page includes\n')[1].split('\n\n')[0];
+  assert.equal(list, '- 1 page\n- Landing page setup and Google Ads setup\n- 7 days of fixes after launch');
+  for (const body of [mail.text, mail.html]) assert.doesNotMatch(body, /round of changes|written for you|WhatsApp button or a short form|Google Ads account setup, with counting/);
+  const items = [...mail.html.matchAll(/Landing page setup and Google Ads setup/g)];
+  assert.equal(items.length, 1);
+});
+
+test('landing page order email says who sets up the account and who makes the campaign', () => {
+  const mail = orderMail({ customer_email: 'buyer@example.com', metadata: { kind: 'build', item: 'landing' }, currency: 'myr', amount_subtotal: 59900, amount_total: 59900 }, new Date('2026-12-25T04:00:00Z'));
+  for (const body of [mail.text, mail.html]) {
+    assert.ok(body.includes('We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes. You make the ad campaign and pay Google for the ads.'));
+    assert.doesNotMatch(body, /set up Google Ads and provide/);
+    assert.ok(body.includes('We email you within one working day to agree the setup and launch date.'));
   }
 });
 

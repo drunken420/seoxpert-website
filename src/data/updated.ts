@@ -8,10 +8,10 @@ export const updated: Record<string, string> = {
   '/ai-seo-advisor/': '2026-12-16',
   '/ai-seo-services-malaysia/': '2026-12-25',
   '/case-studies/': '2026-12-25',
-  '/contact/': '2026-12-19',
+  '/contact/': '2026-12-30',
   '/demos/': '2026-12-16',
-  '/faq/': '2026-12-25',
-  '/packages/': '2026-12-25',
+  '/faq/': '2026-12-30',
+  '/packages/': '2026-12-30',
   '/privacy/': '2026-12-22',
   '/privasi/': '2026-12-22',
   '/refunds/': '2026-12-22',
@@ -19,14 +19,15 @@ export const updated: Record<string, string> = {
   '/seo-packages-malaysia/': '2026-12-25',
   '/seo-services-malaysia/': '2026-12-25',
   '/web-app-development-malaysia/': '2026-12-25',
-  '/website-design/': '2026-12-26',
-  '/website-development/': '2026-12-25',
+  '/website-design/': '2026-12-30',
+  '/website-development/': '2026-12-30',
   '/website-maintenance/': '2026-12-25',
   '/website-report-dashboard/': '2026-12-25',
   '/seo-tools/': '2026-12-25',
   '/terms/': '2026-12-25',
   '/blog/': '2026-12-26', // the guides page: move it with every new guide (check-site.mjs fails if a guide is newer)
   '/website-security/': '2026-12-21',
+  '/landing-page-design/': '2026-12-30',
 };
 
 // What kind of page it is, for structured data (default WebPage).

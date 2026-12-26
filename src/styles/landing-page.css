@@ -1,0 +1,465 @@
+/* /landing-page-design/ only (2026-12-25): look A, "The order page". The product shown big, and an order card that follows the reader.
+   It sits on the site's global styles (site.css) and loads on no other page, so this page can be taken out alone.
+   Own classes start with la-. Its script is public/js/landing-page.js. */
+
+:root{--la-r:26px;--la-shadow:0 30px 60px -30px rgba(74,16,128,.42),0 8px 22px -12px rgba(74,16,128,.18);--la-lav:#f1e6fc;--la-lav2:#e9d9fb;--la-deep:#5a1196}
+main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
+/* The two versions of an offer-dependent text (launch, and after the offer): the hidden one stays hidden whatever its box is styled as. */
+[data-la-on][hidden],[data-la-off][hidden]{display:none!important}
+:is(.la-hero,.la-shop,.la-end) a:not(.btn){color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1.5px}
+:is(.la-hero,.la-shop,.la-end) a:not(.btn):hover{color:var(--la-deep)}
+.la-pet{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:100% 0 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));opacity:var(--o,.22);transform:rotate(var(--r));pointer-events:none}
+
+/* ---------- First screen ---------- */
+.la-hero{position:relative;isolation:isolate;overflow:hidden;padding-block:18px 44px;background:linear-gradient(180deg,#fdfbff 0%,#f4eafd 62%,#efe2fc 100%)}
+.la-hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(123,24,193,.22) 1.2px,transparent 1.5px);background-size:26px 26px;-webkit-mask-image:radial-gradient(52% 70% at 76% 46%,#000,transparent 78%);mask-image:radial-gradient(52% 70% at 76% 46%,#000,transparent 78%);pointer-events:none}
+.la-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc2),var(--acc),transparent);opacity:.45}
+.la-hfx{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.la-aur{position:absolute;left:-12%;bottom:-30%;width:46vw;height:46vw;max-width:720px;max-height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(176,108,255,.26),transparent 72%)}
+.la-aur.b{left:auto;right:-8%;bottom:auto;top:-34%;background:radial-gradient(closest-side,rgba(123,24,193,.16),transparent 72%)}
+/* Phones: the first sentence of the answer, then "RM599 paid once" and the order button, all before the picture, so they show
+   on the first screen at 360 x 740 (Blackhouse 2026-12-25). The page order in the HTML stays: heading, answer, price, buttons, picture. */
+.la-hgrid{display:grid;grid-template-columns:minmax(0,1fr);row-gap:14px;grid-template-areas:"head" "a1" "buy" "acts" "know" "stage" "a2"}
+.la-hhead{grid-area:head}.la-stage{grid-area:stage}
+@media (max-width:699px){
+  .la-hbody,.la-answer,.la-answer>b{display:contents}
+  .la-a1{grid-area:a1}
+  .la-hero .la-a2{grid-area:a2;margin-top:0}
+  .la-hero .la-buy{grid-area:buy;margin-top:0;gap:8px 14px}
+  .la-hero .la-acts{grid-area:acts;margin-top:0;gap:6px 12px}
+  .la-hero .la-acts li:first-child{flex:1 0 100%;margin-bottom:4px}
+  .la-hero .la-acts li:first-child .btn{width:100%}
+  .la-hero .la-know{grid-area:know;margin-top:0}
+  .la-stage{margin-top:8px}
+}
+@media (min-width:700px){.la-hgrid{row-gap:18px}.la-hbody{grid-area:body}}
+.la-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 18px;font-size:14px;color:var(--mute)}
+.la-crumbs p,.la-upd{margin:0}
+.la-crumbs p{display:flex;align-items:center;gap:8px}
+.la-hero .la-crumbs a{color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.la-hero .la-crumbs a:hover{color:var(--acc)}
+.la-crumbs [aria-current]{color:var(--soft)}
+.la-hero h1{font-size:clamp(30px,1.75vw + 23.6px,48px);line-height:1.07;letter-spacing:-.04em;margin:10px 0 0;max-width:15.5em}
+.la-answer{margin:0;max-width:40em}
+.la-answer b{font-weight:inherit}
+.la-a1{display:block;font:600 clamp(18px,.4vw + 16.4px,21px)/1.42 var(--f-b);color:var(--ink);letter-spacing:-.01em}
+.la-a2{display:block;margin-top:12px;font-size:16px;line-height:1.6;font-weight:450;color:var(--soft)}
+.la-a2 span[data-rm]{font-weight:700;color:var(--ink)}
+.la-buy{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:20px}
+.la-buy p{margin:0}
+.la-buy-p{display:flex;align-items:baseline;gap:10px}
+.la-buy .la-price{font-size:clamp(40px,1.2vw + 34px,52px);color:var(--acc)}
+.la-buy .la-card-n{margin-top:0!important;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.la-full{flex:1 0 100%;font:600 15px/1.4 var(--f-b);color:var(--ink)}
+.la-full span{display:inline-block}
+.la-know{margin-top:16px;max-width:38em}
+.la-know p,.la-card .la-next{margin:0;font-size:14.5px;line-height:1.5;color:var(--soft)}
+.la-know p+p{margin-top:8px}
+.la-acts{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.la-acts .btn{min-height:52px;padding-block:0}
+.la-more{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 6px;font-weight:600;font-size:16px;text-decoration:none}
+.la-more::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+.la-more:hover::after{transform:translateY(1px) rotate(45deg)}
+
+/* low laptop windows: the order button stays on the first screen */
+@media (min-width:1000px) and (max-height:800px){.la-hero .la-a2{margin-top:8px}.la-hero .la-buy,.la-hbody .la-acts{margin-top:12px}}
+@media (min-width:1000px) and (max-height:720px){.la-hero{padding-top:8px}.la-hgrid{row-gap:12px}.la-hero h1{font-size:clamp(30px,1.75vw + 14px,38px);margin-top:6px}}
+
+/* ---------- The product on its stand (the at-a-glance picture) ---------- */
+.la-stage{margin:0;position:relative;justify-self:center;width:100%;max-width:548px;-webkit-user-select:none;user-select:none}
+.la-scene{position:relative;height:528px;perspective:1500px;--pw:196px;--ph:400px;--px:41%;--pb:56px}
+.la-halo{position:absolute;left:var(--px);top:44%;width:520px;height:520px;max-width:150%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(176,108,255,.5),rgba(176,108,255,.16) 52%,transparent 74%)}
+.la-ring{position:absolute;left:var(--px);top:44%;width:108%;aspect-ratio:1;max-width:560px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed rgba(123,24,193,.2)}
+.la-stand{position:absolute;left:var(--px);bottom:0;width:calc(var(--pw) * 1.32);height:66px;transform:translateX(-50%)}
+.la-stand i{position:absolute;left:0;right:0;border-radius:50%}
+.la-st-glow{bottom:-20px;height:74px;left:-14%!important;right:-14%!important;background:radial-gradient(closest-side,rgba(123,24,193,.5),rgba(123,24,193,.12) 60%,transparent);filter:blur(10px)}
+.la-st-side{top:0;height:52px;background:#d5bcf2;box-shadow:0 2px 0 #d2b7f1,0 4px 0 #ceb1ef,0 6px 0 #c9aaed,0 8px 0 #c4a2ea,0 10px 0 #be99e7,0 12px 0 #b78fe4,0 14px 0 #ae82df,0 26px 40px rgba(90,17,150,.34)}
+.la-st-top{top:0;height:52px;background:radial-gradient(ellipse at 50% 34%,#fff 0%,#f7efff 48%,#e6d3fb 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),inset 0 -8px 16px rgba(123,24,193,.16)}
+.la-st-top::before{content:"";position:absolute;inset:16% 15%;border-radius:50%;border:2px solid rgba(176,108,255,.75);box-shadow:0 0 14px rgba(176,108,255,.9),inset 0 0 12px rgba(176,108,255,.55)}
+.la-st-top::after{content:"";position:absolute;inset:30% 30%;border-radius:50%;background:radial-gradient(closest-side,rgba(42,13,71,.34),transparent)}
+.la-tilt{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:var(--px) 86%;transform:rotateX(var(--rx,5deg)) rotateY(var(--ry,-15deg))}
+.la-phone{position:absolute;left:var(--px);bottom:var(--pb);width:var(--pw);height:var(--ph);margin-left:calc(var(--pw) / -2);transform-style:preserve-3d;animation:la-float 6.5s ease-in-out infinite alternate}
+.la-phone::before,.la-phone::after,.la-ph-back{content:"";position:absolute;inset:0;border-radius:36px;background:linear-gradient(140deg,#8a4bd0,#3c1168)}
+.la-phone::before{transform:translateZ(-5px)}.la-phone::after{transform:translateZ(-10px)}
+.la-ph-back{transform:translateZ(-15px);box-shadow:0 40px 60px -22px rgba(60,12,108,.6)}
+.la-ph-body{position:absolute;inset:0;border-radius:36px;background:linear-gradient(140deg,#fbf7ff 0%,#d9c2f5 42%,#9a62dc 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.5)}
+.la-scr{position:absolute;inset:4px;border-radius:32px;border:5px solid #170b25;background:linear-gradient(180deg,#fff 0%,#fbf8ff 100%);overflow:hidden;display:flex;flex-direction:column;padding:30px 12px 12px;color:var(--ink);font-family:var(--f-b)}
+.la-notch{position:absolute;left:50%;top:7px;width:58px;height:16px;margin-left:-29px;border-radius:10px;background:#170b25}
+.la-ex{align-self:flex-start;font:600 12px/1 var(--f-b);color:var(--acc);background:var(--la-lav);border-radius:999px;padding:5px 9px}
+.la-scr-h{font:700 17px/1.12 var(--f-d);letter-spacing:-.035em;margin-top:9px}
+.la-scr-s{font-size:12px;line-height:1.38;color:var(--soft);margin-top:6px}
+.la-scr-pic{position:relative;flex:1;min-height:70px;margin-top:10px;border-radius:14px;background:linear-gradient(140deg,#f0e2ff,#d6baf6);overflow:hidden;display:block}
+.la-scr-pic i{position:absolute;border-radius:9px;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.5));box-shadow:0 6px 12px -6px rgba(74,16,128,.45)}
+.la-scr-pic i:nth-child(1){left:8%;top:12%;width:40%;height:46%}
+.la-scr-pic i:nth-child(2){right:8%;top:12%;width:38%;height:28%;background:linear-gradient(150deg,#b06cff,#7b18c1)}
+.la-scr-pic i:nth-child(3){right:8%;top:46%;width:38%;height:22%}
+.la-scr-pic span{position:absolute;left:6px;right:6px;bottom:6px;font:600 12px/1.2 var(--f-b);color:var(--ink);background:rgba(255,255,255,.92);border-radius:8px;padding:5px 7px;text-align:center}
+.la-scr-p{font:600 12px/1.2 var(--f-b);margin-top:9px;display:flex;align-items:center;gap:6px}
+.la-scr-p::before{content:"";width:7px;height:7px;border-radius:100% 0 0 0;background:var(--acc)}
+.la-scr-btn{margin-top:9px;display:flex;align-items:center;justify-content:center;gap:5px;min-height:38px;border-radius:12px;background:linear-gradient(135deg,#9a35e8,#7b18c1);color:#fff;font:600 12px/1.15 var(--f-b);text-align:center;padding:4px 6px;box-shadow:0 10px 18px -8px rgba(123,24,193,.8)}
+.la-scr-btn svg{width:14px;height:14px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.la-glare{position:absolute;inset:4px;border-radius:32px;background:linear-gradient(112deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 24%,rgba(255,255,255,0) 74%,rgba(255,255,255,.16) 100%);pointer-events:none}
+.la-chip{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--f-b);color:var(--ink);letter-spacing:.01em}
+.la-chip::before{content:"";width:8px;height:8px;border-radius:100% 0 0 0;background:var(--acc)}
+.la-ad,.la-enq{position:absolute;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 26px 44px -20px rgba(60,12,108,.55),0 0 0 1px rgba(123,24,193,.1),inset 0 1.5px 0 #fff}
+.la-ad{left:0;top:0;width:150px;padding:11px 12px 12px;transform:translateZ(64px);animation:la-float 7.5s ease-in-out -2s infinite alternate}
+.la-ad b{display:block;font:600 14.5px/1.2 var(--f-d);letter-spacing:-.02em;color:var(--acc);margin:7px 0 0}
+.la-ad .la-ln{display:none}
+.la-ln{display:block;height:6px;border-radius:4px;background:var(--line)}
+.la-ln.s{width:62%;margin-top:6px}
+.la-enq{right:0;bottom:226px;display:flex;align-items:center;gap:9px;padding:10px 12px 10px 10px;transform:translateZ(84px);animation:la-float 5.8s ease-in-out -3.5s infinite alternate}
+.la-enq-ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#9a35e8,#6a12ad);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 8px 14px -8px rgba(123,24,193,.8)}
+.la-enq-ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.la-enq-t{display:block;min-width:62px}
+.la-enq-t .la-ln{margin-top:7px}.la-enq-t .la-ln.s{margin-top:5px}
+.la-enq::after{content:"";position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 3px #fff,0 0 14px var(--acc2)}
+.la-enq::before{content:"";position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:50%;border:2px solid var(--acc2);animation:la-ping 2.6s ease-out infinite}
+@keyframes la-ping{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(3.2);opacity:0}}
+.la-pg{position:absolute;right:6px;top:118px;padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 14px 26px -14px rgba(60,12,108,.5),0 0 0 1px rgba(123,24,193,.1);transform:translateZ(40px)}
+.la-cap{display:flex;justify-content:center;flex-wrap:wrap;gap:0 .32em;margin:14px auto 0;font:600 17px/1.3 var(--f-d);letter-spacing:-.02em;color:var(--ink);text-align:center}
+.la-cap span{white-space:nowrap}
+@keyframes la-float{from{translate:0 5px}to{translate:0 -7px}}
+.la-stage.la-off .la-phone,.la-stage.la-off .la-ad,.la-stage.la-off .la-enq,.la-stage.la-off .la-enq::before{animation-play-state:paused}
+
+@media (min-width:520px) and (max-width:699px),(min-width:1000px){
+  .la-scene{height:548px;--pw:230px;--ph:462px;--px:50%;--pb:60px}
+  .la-phone::before,.la-phone::after,.la-ph-back,.la-ph-body{border-radius:40px}
+  .la-scr,.la-glare{border-radius:36px}
+  .la-scr{padding:34px 14px 14px}
+  .la-scr-h{font-size:19px}.la-scr-s{font-size:12.5px}.la-scr-p,.la-scr-btn{font-size:12.5px}
+  .la-scr-btn{min-height:42px}
+  .la-ad{top:78px;width:176px;padding:14px 15px 15px}
+  .la-ad b{font-size:15.5px;margin:8px 0 10px}
+  .la-ad .la-ln{display:block}
+  .la-enq{bottom:142px;padding:12px 16px 12px 12px;gap:11px}
+  .la-enq-ic{width:42px;height:42px}.la-enq-t{min-width:84px}
+  .la-pg{right:auto;left:50%;top:4px;translate:-50% 0}
+  .la-cap{font-size:19px;margin-top:16px}
+}
+
+@media (min-width:700px) and (max-width:999px){
+  .la-hgrid{grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"head head" "body stage";column-gap:30px;row-gap:22px}
+  .la-stage{align-self:start}
+  .la-hero h1{max-width:none}
+}
+@media (max-width:699px){.la-hfx .la-pet{display:none}}
+
+@media (min-width:1000px){
+  .la-hero{padding-block:16px 40px}
+  .la-hgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"head stage" "body stage";column-gap:44px;row-gap:20px}
+  .la-stage{justify-self:end;align-self:center}
+  .la-meta{justify-content:flex-start}
+  .la-upd::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:middle;margin-right:18px;opacity:.6}
+}
+
+/* ---------- The description and the order card ---------- */
+.la-shop{position:relative;padding-block:26px 48px;background:var(--bg)}
+.la-shopgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.la-lane{display:none}
+.la-rail{position:relative;min-width:0}
+.la-card{position:relative;z-index:1;background:linear-gradient(180deg,#fff 0%,#fdfaff 100%);border-radius:24px;padding:22px;box-shadow:var(--la-shadow),inset 0 0 0 1px var(--line)}
+.la-card p{margin:0}
+/* the chat button steps aside while the order card rides past it (js/landing-page.js). Tab still reaches it, and it shows again at once */
+.chatfab{transition:opacity .35s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+.chatfab.la-away{opacity:0;pointer-events:none}
+.chatfab.la-away:focus-visible{opacity:1;pointer-events:auto}
+.la-card-k{display:flex;align-items:center;gap:10px}
+.la-tag{display:inline-flex;align-items:center;font:600 14px/1 var(--f-b);color:#fff;background:linear-gradient(135deg,#9a35e8,#6a12ad);border-radius:999px;padding:7px 11px;letter-spacing:.01em}
+.la-card-t{font:600 16px/1 var(--f-d);letter-spacing:-.02em;color:var(--ink)}
+.la-card-p{display:flex;align-items:baseline;gap:10px;margin-top:16px!important}
+.la-price{font:700 46px/1 var(--f-d);letter-spacing:-.045em;color:var(--ink)}
+.la-once{font:600 16px/1 var(--f-b);color:var(--soft)}
+.la-card-n{display:inline-flex;align-items:center;gap:8px;margin-top:12px!important;font:600 14px/1.25 var(--f-b);color:var(--la-deep);background:var(--la-lav);border-radius:10px;padding:8px 11px}
+.la-card-n::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(123,24,193,.18)}
+.la-ticks{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}
+.la-ticks li{display:flex;align-items:center;gap:10px;font:500 15.5px/1.3 var(--f-b);color:var(--ink)}
+.la-ticks li::before,.la-check li::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.la-card .la-full{margin-top:12px}
+.la-card .la-next{margin-top:12px}
+.la-card-b{display:grid;gap:10px;margin-top:18px}
+.la-card-b .btn{min-height:52px;padding-block:0;width:100%}
+
+/* phones: the list stands right below in "What do you get", so the card is only price, terms and buttons */
+@media (max-width:599px){.la-ticks{display:none}}
+@media (min-width:600px) and (max-width:999px){
+  .la-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;padding:26px 28px}
+  .la-card-k,.la-card-p,.la-card-n,.la-card .la-full{grid-column:1}
+  .la-card-n{justify-self:start}
+  .la-ticks{grid-column:2;grid-row:1 / span 4;margin:0;padding:0 0 0 28px;border-top:0;border-left:1px solid var(--line);align-content:center}
+  .la-card-b,.la-card .la-next{grid-column:1 / -1}
+  .la-card-b{grid-template-columns:1fr 1fr}
+}
+
+@media (min-width:1000px){
+  .la-shop{padding-block:48px 56px}
+  .la-shopgrid{grid-template-columns:minmax(0,1fr) 340px;column-gap:36px;align-items:start}
+  .la-read{grid-column:1;grid-row:1}
+  .la-rail{grid-column:2;grid-row:1;align-self:stretch;padding:12px}
+  .la-lane{display:block;position:absolute;inset:0;border-radius:30px;overflow:hidden;background:radial-gradient(60% 9% at 20% 30%,rgba(176,108,255,.26),transparent),radial-gradient(70% 10% at 85% 52%,rgba(123,24,193,.14),transparent),radial-gradient(60% 9% at 25% 76%,rgba(176,108,255,.24),transparent),linear-gradient(180deg,rgba(176,108,255,.2),rgba(176,108,255,.08) 18%,rgba(176,108,255,.08) 82%,rgba(176,108,255,.2));box-shadow:inset 0 0 0 1px rgba(123,24,193,.08)}
+  .la-lane::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(123,24,193,.2) 1.2px,transparent 1.5px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+  .la-card{position:sticky;top:calc(var(--head-h) + 20px)}
+  .la-card .la-card-n{padding-inline:9px;gap:7px}
+}
+
+/* The card stays on screen while the reader scrolls, so it must fit the window. Narrower than 1420px it also shares its column
+   with the chat button (bottom right, 60px with an 18px edge), so there it must end above that button: it gets smaller sooner,
+   leaves WhatsApp to the button in the top bar, then leaves out the list (it stands beside the card). On a very low window it
+   stops following. check-fluid.mjs measures where it rests (2026-12-25). */
+@media (min-width:1000px) and (max-width:1419px) and (max-height:969px),(min-width:1420px) and (max-height:889px){
+  .la-card{padding:16px 18px}
+  .la-card .la-price{font-size:38px}
+  .la-card-p{margin-top:10px!important}
+  .la-card-n{margin-top:8px!important}
+  .la-ticks{margin-top:10px;padding-top:10px;gap:6px}
+  .la-card-b{margin-top:12px;gap:8px}
+  .la-card-b .btn{min-height:44px}
+}
+@media (min-width:1000px) and (max-width:1419px) and (max-height:893px),(min-width:1420px) and (max-height:809px){.la-card-b .btn.ghost{display:none}}
+@media (min-width:1000px) and (max-width:1419px) and (max-height:833px),(min-width:1420px) and (max-height:759px){.la-ticks{display:none}}
+@media (min-width:1000px) and (max-width:1419px) and (max-height:599px),(min-width:1420px) and (max-height:529px){.la-card{position:relative;top:auto}}
+
+/* sections */
+.la-read{display:grid;gap:18px;min-width:0}
+.la-sec{background:var(--bg2);border-radius:var(--la-r);padding:24px 18px 24px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 1px var(--line),0 18px 40px -34px rgba(74,16,128,.5);min-width:0}
+.la-sec h2{font-size:clamp(25px,1.1vw + 21px,36px);line-height:1.1;max-width:17em;margin:0 0 14px}
+.la-sec p{margin:0 0 14px;max-width:700px;color:var(--soft)}
+.la-sec>p:last-child,.la-sec>:last-child{margin-bottom:0}
+.la-sec b{color:var(--ink)}
+@media (min-width:700px){.la-sec{padding:34px 40px 34px}.la-read{gap:20px}}
+
+.la-answer,.la-endp p{text-wrap:pretty}
+
+/* what you get */
+.la-box{list-style:none;margin:20px 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px;background:linear-gradient(180deg,#fdfaff,#f6eefe);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.la-box li{display:flex;align-items:flex-start;gap:14px;padding:16px 16px 17px;font-size:15.5px;line-height:1.45;color:var(--soft);border-left:1px solid var(--line);border-top:1px solid var(--line);margin:-1px 0 0 -1px}
+.la-box li>span{min-width:0}
+.la-box b{display:block;margin-bottom:3px;font:600 16.5px/1.25 var(--f-d);letter-spacing:-.02em;color:var(--ink)}
+.la-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#a445ee,#6a12ad);box-shadow:0 12px 20px -10px rgba(123,24,193,.75),inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -8px 12px rgba(42,13,71,.28)}
+.la-ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:700px) and (max-width:999px),(min-width:1160px){.la-box{grid-template-columns:repeat(2,minmax(0,1fr))}.la-box li{padding:20px 20px 21px}.la-box .la-wide{grid-column:1 / -1}}
+
+/* cost */
+.la-lead{font-size:17px}
+.la-lead>b{display:block;margin-bottom:8px;font:600 24px/1.1 var(--f-d);letter-spacing:-.03em}
+.la-bigp{font:700 clamp(44px,1.4vw + 38px,56px)/1 var(--f-d);letter-spacing:-.045em;color:var(--acc)}
+.la-tbl{width:100%;border-collapse:separate;border-spacing:0;margin:22px 0;font-size:16px;line-height:1.45}
+.la-tbl th{font:600 14px/1.3 var(--f-b);color:var(--mute);text-align:left;padding:0 14px 10px;border-bottom:1.5px solid var(--line);vertical-align:bottom}
+.la-tbl td{padding:15px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+.la-tbl tbody tr:last-child td{border-bottom:0}
+.la-tbl td:first-child{color:var(--ink);font-weight:600}
+.la-tbl th:first-child,.la-tbl td:first-child{padding-left:0}
+.la-tbl th:last-child,.la-tbl td:last-child{padding-right:0}
+.la-mark{display:inline-flex;align-items:center;gap:7px;font:600 14.5px/1 var(--f-b);padding:6px 12px 6px 7px;border-radius:999px;white-space:nowrap}
+.la-mark::before{content:"";width:18px;height:18px;border-radius:50%;background:center/12px no-repeat}
+.la-yes{background:#e6f7ee;color:#0f6a3a}
+.la-yes::before{background-color:#17834a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")}
+.la-no{background:#f3eef8;color:#51465f}
+.la-no::before{background-color:#786c88;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E")}
+.la-part{background:var(--la-lav);color:var(--la-deep)}
+.la-part::before{background-color:var(--acc);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v5.500l3.500 2'/%3E%3C/svg%3E")}
+.la-tcost td:nth-child(2){white-space:nowrap}
+@media (min-width:640px){.la-tcost td:first-child{width:39%}.la-tfit td:nth-child(2){white-space:nowrap}.la-task td:first-child{width:44%}}
+.la-tfit th:nth-child(3){white-space:nowrap}
+.la-tfit td:nth-child(2){font:600 16.5px/1.3 var(--f-d);letter-spacing:-.02em;color:var(--ink)}
+.la-tfit td:nth-child(3){font:700 19px/1.2 var(--f-d);letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.la-tfit td:nth-child(3) a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;background:var(--la-lav);font:600 15.5px/1 var(--f-b);letter-spacing:0;text-decoration:none}
+.la-tfit td:nth-child(3) a:hover{background:var(--la-lav2)}
+.la-tfit .la-this td{background:linear-gradient(180deg,#faf4ff,#f4e9fe)}
+.la-tfit .la-this td:first-child{border-radius:14px 0 0 14px;padding-left:14px;box-shadow:inset 3px 0 0 var(--acc)}
+.la-tfit .la-this td:last-child{border-radius:0 14px 14px 0;padding-right:14px;color:var(--acc)}
+.la-tfit .la-this td{border-bottom-color:transparent}
+.la-task td:first-child{font-family:var(--f-d);letter-spacing:-.02em}
+.la-ex-note{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:inset 3px 0 0 var(--acc),0 0 0 1px var(--line)}
+.la-sec .la-ex-note{margin:0;max-width:none}
+.la-ex-note b{color:var(--acc)}
+
+/* tables become stacked cards on phones; the column headings are there for screen readers only (they looked like buttons) */
+@media (max-width:639px){
+  .la-tbl,.la-tbl tbody,.la-tbl td{display:block}
+  .la-tbl{position:relative}
+  .la-tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .la-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start;margin-top:10px;padding:14px 14px 15px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .la-tbl td,.la-tbl td:first-child,.la-tbl td:last-child{padding:0;border:0}
+  .la-tcost td:nth-child(3){grid-column:1 / -1}
+  .la-tcost td:nth-child(2){justify-self:end}
+  .la-tfit td:first-child{grid-column:1 / -1;font-weight:500;color:var(--soft)}
+  .la-tfit td:nth-child(2),.la-tfit td:nth-child(3){align-self:center}
+  .la-tfit .la-this{background:linear-gradient(180deg,#faf4ff,#f4e9fe);box-shadow:inset 0 0 0 1.5px var(--acc)}
+  .la-tfit .la-this td,.la-tfit .la-this td:first-child,.la-tfit .la-this td:last-child{background:none;box-shadow:none;border-radius:0;padding:0}
+  .la-task tbody tr{grid-template-columns:minmax(0,1fr)}
+  .la-task td:first-child{width:auto}
+}
+
+/* steps */
+.la-steps{list-style:none;margin:-4px 0 -16px;padding:0;counter-reset:la;display:grid}
+.la-steps li{counter-increment:la;position:relative;padding:16px 0 16px 58px;border-top:1px solid var(--line);color:var(--soft);max-width:760px}
+.la-steps li:first-child{border-top:0}
+.la-steps li::before{content:counter(la);position:absolute;left:0;top:17px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:700 19px/1 var(--f-d);color:var(--acc);background:var(--la-lav);box-shadow:inset 0 0 0 1px rgba(123,24,193,.14)}
+.la-steps b{display:block;font:600 18px/1.25 var(--f-d);letter-spacing:-.02em;margin-bottom:4px}
+@media (max-width:699px){.la-steps li{padding-left:0}.la-steps b{display:flex;align-items:center;min-height:42px;padding-left:56px;margin-bottom:8px}}
+.la-steps li:nth-child(2)::before{background:linear-gradient(145deg,#a445ee,#6a12ad);color:#fff;box-shadow:0 10px 18px -10px rgba(123,24,193,.8),inset 0 1.5px 0 rgba(255,255,255,.4)}
+
+@media (min-width:700px){.la-steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:40px}.la-steps li:nth-child(4){border-top:0}}
+
+/* what to send */
+.la-check{list-style:none;margin:18px 0 20px;padding:0;display:grid;gap:0;align-content:start}
+.la-check li{position:relative;padding:11px 0 11px 34px;border-top:1px solid var(--line);color:var(--soft);line-height:1.45}
+.la-check li:first-child{border-top:0;padding-top:2px}
+.la-check li::before{position:absolute;left:0;top:12px}
+.la-check li:first-child::before{top:3px}
+.la-brief{list-style:none;margin:0;padding:0}
+.la-brief li{padding:10px 0;border-top:1px dashed var(--line);font-size:15.5px;line-height:1.4;color:var(--ink)}
+.la-brief li:first-child{border-top:0}
+.la-brief li b{display:block;font:600 14px/1.2 var(--f-b);color:var(--mute);margin-bottom:2px}
+@media (min-width:700px){.la-check{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.la-check li:nth-child(2){border-top:0;padding-top:2px}.la-check li:nth-child(2)::before{top:3px}.la-check li:last-child:nth-child(odd){grid-column:1 / -1}}
+
+/* SEO after launch */
+.la-rank{margin:0 0 14px;padding:20px 20px 20px;border-radius:20px;background:linear-gradient(135deg,#faf4ff,#f1e4fd);box-shadow:inset 0 0 0 1px var(--line)}
+.la-rank p{margin:12px 0 0}
+.la-rp{font:700 24px/1 var(--f-d);letter-spacing:-.035em;color:var(--acc)}
+@media (min-width:700px){.la-rank{padding:24px 28px}}
+
+/* questions, and the parts a buyer opens only when wanted (.la-fold): plain <details>, so they work without a script and from the keyboard */
+.la-faq{margin-top:4px;border-top:1px solid var(--line)}
+.la-faq details{border-bottom:1px solid var(--line)}
+.la-fold{margin:20px 0 14px;border-radius:20px;padding:0 18px;background:linear-gradient(180deg,#faf5ff,#f5ecfe);box-shadow:inset 0 0 0 1px var(--line)}
+.la-fold[open]{padding-bottom:18px}
+.la-fold>:last-child{margin-bottom:0}
+.la-fold>.la-tbl{margin-top:4px}
+@media (min-width:700px){.la-fold{padding-inline:28px}.la-fold[open]{padding-bottom:26px}}
+:is(.la-faq,.la-fold) summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:14px 0;cursor:pointer;border-radius:10px}
+:is(.la-faq,.la-fold) summary::-webkit-details-marker{display:none}
+:is(.la-faq,.la-fold) h3{font:600 17.5px/1.3 var(--f-d);letter-spacing:-.02em;text-wrap:pretty}
+:is(.la-faq,.la-fold) summary i{flex:none;position:relative;width:32px;height:32px;border-radius:50%;background:var(--la-lav);transition:transform .25s ease,background .2s ease}
+:is(.la-faq,.la-fold) summary i::before,:is(.la-faq,.la-fold) summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:var(--acc)}
+:is(.la-faq,.la-fold) summary i::after{transform:rotate(90deg);transition:transform .25s ease}
+:is(.la-faq details,.la-fold)[open] summary i{background:var(--acc)}
+:is(.la-faq details,.la-fold)[open] summary i::before{background:#fff}
+:is(.la-faq details,.la-fold)[open] summary i::after{transform:rotate(0);background:#fff}
+:is(.la-faq,.la-fold) summary:hover h3{color:var(--acc)}
+.la-faq details p{margin:0;padding:0 0 18px;max-width:700px}
+
+/* closing panel */
+.la-end{background:var(--bg);padding-block:0 60px}
+.la-endp{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;padding:36px 22px;color:#fff;background:linear-gradient(125deg,#2a0d47 0%,#5a1196 52%,#7b18c1 100%);box-shadow:0 40px 70px -40px rgba(74,16,128,.8);display:grid;gap:22px}
+.la-end-g{position:absolute;z-index:-1;right:-12%;top:-70%;width:620px;height:620px;border-radius:50%;background:radial-gradient(closest-side,rgba(176,108,255,.7),transparent 70%)}
+.la-endp::after{content:"";position:absolute;z-index:-1;inset:0;background-image:radial-gradient(rgba(255,255,255,.2) 1.2px,transparent 1.5px);background-size:24px 24px;-webkit-mask-image:linear-gradient(100deg,transparent 30%,#000);mask-image:linear-gradient(100deg,transparent 30%,#000)}
+.la-endp h2{font-size:clamp(30px,2vw + 22px,50px);line-height:1.04;color:#fff}
+.la-endp p{margin:12px 0 0;font-size:18px;line-height:1.5;color:rgba(255,255,255,.9);max-width:33em}
+.la-end-a{margin:0}
+.la-btn-w.btn{min-height:58px;padding:0 28px;font-size:17px;background:#fff;color:var(--la-deep);box-shadow:0 18px 34px -14px rgba(0,0,0,.55)}
+.la-btn-o.btn{min-height:58px;padding:0 28px;font-size:17px;background:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.la-btn-o.btn:hover{background:rgba(255,255,255,.14)}
+@media (min-width:860px){.la-endp{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:40px;padding:56px 60px}}
+@media (min-width:860px) and (max-width:1199px){.la-end-a{flex-direction:column;align-items:stretch}}
+
+/* phones and tablets: the slim order bar */
+.la-bar{position:fixed;left:max(10px,env(safe-area-inset-left));right:90px;bottom:max(18px,env(safe-area-inset-bottom));z-index:30;max-width:400px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 5px 5px 12px;border-radius:18px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 16px 34px -10px rgba(60,10,110,.45),inset 0 0 0 1px var(--line);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .25s ease,visibility 0s linear .3s}
+.la-bar.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+/* Keyboard: the page keeps the bar's height free at the bottom (landing-page.js measures it), so the focused control is never behind the bar. */
+html{scroll-padding-bottom:var(--la-bar,0px)}
+.la-bar p{margin:0;display:flex;align-items:baseline;gap:8px}
+.la-bar .la-price{font-size:18px;letter-spacing:-.03em}
+.la-bar .la-once{display:none;font-size:14px}
+.la-bar .btn{min-height:46px;padding:0 11px;font-size:14px;border-radius:13px;white-space:nowrap;box-shadow:0 8px 16px -8px rgba(123,24,193,.7)}
+@media (min-width:480px){.la-bar .la-once{display:inline}.la-bar .btn{padding:0 18px;font-size:15.5px}}
+@media (min-width:1000px){.la-bar{display:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .la-phone,.la-ad,.la-enq{animation:none}
+  .la-enq::before{animation:none;transform:scale(2);opacity:.45}
+  .chatfab,.la-bar,:is(.la-faq,.la-fold) summary i,:is(.la-faq,.la-fold) summary i::after,.la-more::after{transition:none}
+}
+
+/* "More from SEOXpert" (Related.astro). Its card rules live in page.css, which this page does not load, so the few it needs are here. */
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.rcard{display:flex;flex-direction:column;min-width:0;background:var(--bg);border-radius:22px;padding:24px;box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:inherit;transition:transform .3s ease,box-shadow .3s ease}
+.rcard:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1.5px var(--acc2),0 20px 40px rgba(123,24,193,.12)}
+.rcard h3{font-size:20px;line-height:1.2;margin-bottom:8px}
+.rcard p{margin:0 0 auto;color:var(--soft);font-size:15.5px}
+.rcard .more{margin-top:18px}
+@media (max-width:1100px){.rgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:560px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.rcard{transition:none}}
+
+/* ---------- Enlarged text (200%) ----------
+   Our sizes follow the root font size, but breakpoints are real px. So with doubled text a tablet would keep its columns and squeeze them.
+   Here each part is measured in its own text size (rem): once it holds no more letters than a phone does, it takes the phone layout.
+   At normal text size no line below changes anything (compared picture by picture, 2026-12-25). check-fluid.mjs measures the page with doubled text. */
+.la-buy-p{flex-wrap:wrap}
+:is(.la-hero,.la-shop,.la-end,.la-bar){overflow-wrap:break-word}
+.la-hero{container:la-hero / inline-size}
+.la-shop{container:la-shop / inline-size}
+.la-sec{container:la-sec / inline-size}
+.la-end{container:la-end / inline-size}
+.la-bar{container:la-bar / inline-size}
+section:has(.rgrid){container:la-more / inline-size}
+@media (min-width:700px){
+  @container la-hero (max-width:40rem){
+    .la-hgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "body" "stage"}
+    .la-stage{justify-self:center}
+  }
+  @container la-shop (max-width:40rem){.la-sec{padding:24px 18px}}
+}
+@media (min-width:600px){
+  @container la-shop (max-width:34rem){
+    .la-card{display:block;padding:22px}
+    .la-ticks{margin:16px 0 0;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}
+    .la-card-b{grid-template-columns:minmax(0,1fr)}
+  }
+}
+@media (min-width:1000px){
+  @container la-shop (max-width:58rem){
+    .la-shopgrid{grid-template-columns:minmax(0,1fr)}
+    .la-read,.la-rail{grid-column:1;grid-row:auto}
+    .la-rail{padding:0}
+    .la-lane{display:none}
+    .la-card{position:relative;top:auto}
+  }
+}
+@container la-sec (max-width:30rem){
+  .la-box,.la-check,.la-steps{grid-template-columns:minmax(0,1fr)}
+  .la-steps{grid-template-rows:none;grid-auto-flow:row}
+  .la-steps li:nth-child(4),.la-check li:nth-child(2){border-top:1px solid var(--line)}
+  .la-tbl,.la-tbl tbody,.la-tbl td{display:block}
+  .la-tbl{position:relative}
+  .la-tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .la-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start;margin-top:10px;padding:14px 14px 15px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .la-tbl td,.la-tbl td:first-child,.la-tbl td:last-child{width:auto;padding:0;border:0}
+  .la-tcost td:nth-child(3),.la-tfit td:first-child{grid-column:1 / -1}
+  .la-tfit .la-this{background:linear-gradient(180deg,#faf4ff,#f4e9fe);box-shadow:inset 0 0 0 1.5px var(--acc)}
+  .la-tfit .la-this td,.la-tfit .la-this td:first-child,.la-tfit .la-this td:last-child{background:none;box-shadow:none;border-radius:0;padding:0}
+  .la-task tbody tr{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:860px){@container la-end (max-width:50rem){.la-endp{grid-template-columns:minmax(0,1fr);padding:36px 22px}}}
+@media (min-width:1101px){@container la-more (max-width:60rem){.rgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}}
+@media (min-width:561px){@container la-more (max-width:31rem){.rgrid{grid-template-columns:minmax(0,1fr)}}}
+@container la-shop (max-width:17rem){.la-card-k,.la-card-p{flex-wrap:wrap}}
+@container la-more (max-width:12rem){section:has(.rgrid) h2{font-size:15.5cqi}}
+/* a phone with doubled text: fewer letters on a line than any normal phone has */
+@container la-hero (max-width:14rem){.la-buy .la-price{font-size:26cqi}.la-scene{zoom:.5}.la-acts .btn{padding-inline:12px}}
+@container la-shop (max-width:14rem){.la-card .la-price{font-size:22cqi}.la-sec{padding:20px 10px}.la-card{padding:18px 12px}.la-card .btn{padding-inline:8px}}
+@container la-sec (max-width:14rem){
+  .la-bigp{font-size:24cqi}
+  .la-read summary{gap:8px}
+  .la-read summary h3{min-width:0}
+  .la-read summary i{width:20px;height:20px}
+  .la-box li{display:block;padding:14px 10px}
+  .la-ic{margin-bottom:8px}
+  .la-tbl tbody tr{grid-template-columns:minmax(0,1fr);padding:12px 10px}
+  .la-tcost td:nth-child(2){justify-self:start;white-space:normal}
+  .la-tfit td:nth-child(3),.la-mark{white-space:normal}
+  .la-steps b{display:block;padding:50px 0 0}
+  .la-fold{padding-inline:10px}
+  .la-ex-note{padding:12px 10px}
+  .la-rank{padding:14px 10px}
+}
+@container la-end (max-width:14rem){.la-endp{padding:24px 12px}.la-end-a .btn{padding-inline:12px}}
+/* Narrower than its price and one-line button together (phones from 320 to 359px): the button's label may wrap (GPT review round 1, 2026-12-25).
+   15.15rem is the bar's inner width on a 359px screen; from 360px up the bar is as it was. */
+@container la-bar (max-width:15.15rem){.la-bar .btn{white-space:normal;padding:6px 10px;min-width:0;flex:0 1 auto}}
+@container la-bar (max-width:12rem){.la-bar p{display:none}.la-bar .btn{width:100%;padding:6px 4px;white-space:normal}}
+/* Set by landing-page.js when even the wrapped label does not fit its button: the bar steps aside. */
+.la-bar.la-nofit{display:none}
+@media (min-width:480px){@container la-bar (max-width:20rem){.la-bar .la-once{display:none}}}
+@media (min-width:480px){@container la-bar (max-width:16rem){.la-bar p{display:none}}}

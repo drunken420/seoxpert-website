@@ -45,9 +45,15 @@ export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? n
 /** The price after the launch offer, shown crossed out while the offer runs. */
 export const fmtNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? t.rmNew : t.usdNew, cur);
 export const rmNow = (t: Tier) => now(t).rm;
+/** How we name the Google Ads part of the landing page, everywhere: the client's ACCOUNT, never a campaign (2026-12-25). */
+export const landingAds = 'your Google Ads account set up';
 export const landing: Tier = { id: 'landing', name: 'XpertForge Landing page', rm: 599, usd: 139, rmNew: 799, usdNew: 179,
-      for: 'For one campaign', time: 'Agreed before we start', short: '1 page with setup, Google Ads setup and 7 days of fixes',
-      rows: ['<b>1 page</b>', 'Landing page setup and Google Ads setup', '<b>7 days</b> of fixes after launch'] };
+      for: 'For one campaign', time: 'Agreed before we start', short: `1 page with the words written for you, ${landingAds} and 7 days of fixes`,
+      // Suhen 2026-12-25 (W-346, W-347): the words, one way to contact, 1 round of changes, and the Google Ads ACCOUNT only (the client makes the campaign and pays Google).
+      rows: ['<b>1 page</b>, designed for you', 'The words, written for you from the facts you send', 'A WhatsApp button or a short form', '<b>1</b> round of changes on the first draft', 'Google Ads account setup, with counting for your one action', '<b>7 days</b> of fixes after launch'] };
+/** The landing page list in the ORDER EMAIL (functions/api/order-mail.js). It keeps the three lines it had before the rows above grew
+    (Blackhouse 2026-12-25: "keep that list as it is today"). Change it only together with that email. */
+export const landingMailRows = ['<b>1 page</b>', 'Landing page setup and Google Ads setup', '<b>7 days</b> of fixes after launch'];
 
 export const build = {
   key: 'build', label: 'XpertForge website build', unit: '', allTitle: 'Included with Starter, Business and Growth',
@@ -69,7 +75,8 @@ export const build = {
     build AND manage with XpertRank. The editing dashboard is not built (Suhen 2026-11-30), so never promise one: without XpertRank,
     changes are made by the client or a developer they choose. */
 const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
-const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
+/** Rounds of changes in a build: "<b>2</b> revision rounds" (Starter, Business, Growth) or "<b>1</b> round of changes" (the landing page). */
+export const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> (?:revision|round)/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
 // Suhen 2026-11-20: six months with the launch offer, then free while a paid XpertRank plan runs, for websites we build.
 export const buyerHosting = (at?: Date) => offerOn(at)
@@ -83,7 +90,9 @@ export const buyer = {
   times: `${shortName(bStarter)} usually takes ${bStarter.time}, ${shortName(bBusiness)} ${bBusiness.time} and ${shortName(bGrowth)} ${bGrowth.time}`,
   from: 'counted from the day we have your details: your business information, your logo and photos (or we use good stock photos)',
   revision: 'Each revision round usually takes 2 to 3 working days once we have your feedback.',
-  rounds: `${roundsOf(bStarter)} with ${shortName(bStarter)}, ${roundsOf(bBusiness)} with ${shortName(bBusiness)} and Growth`,
+  rounds: `${roundsOf(landing)} with the landing page, ${roundsOf(bStarter)} with ${shortName(bStarter)}, ${roundsOf(bBusiness)} with ${shortName(bBusiness)} and Growth`,
+  /** /terms/ only: it keeps the text it had before the landing page got its round (Blackhouse 2026-12-25). Never use it anywhere else, and never point /terms/ back at `rounds`. */
+  roundsTerms: `${roundsOf(bStarter)} with ${shortName(bStarter)}, ${roundsOf(bBusiness)} with ${shortName(bBusiness)} and Growth`,
   bigger: 'For bigger websites, online shops, bookings and web apps, we agree the plan and the dates with you before we start.',
   // 2026-12-14: no "you own it". MYNIC Registrant Agreement clause 3.2 gives the registrant a right to use the name for a set period, not ownership (https://www.mynic.my/my-registrant-agreement).
   domain: `The domain name (your website address) is not included: you pay for it, and it is registered in your name, so you keep it for as long as you renew it. ${domainBuy}`,
@@ -106,7 +115,7 @@ buyer.steps = [
   { t: 'A short call or a simple form', d: 'You give us your details: your business information, your logo and your photos. No photos yet? We use good stock photos.' },
   { t: 'Your first draft', d: 'XpertCore, our own AI SEO advisor, guides the page plan and the words, and we design every page by hand.' },
   { t: 'Your revision rounds', d: `You check the design and the words, and we refine them in your revision rounds (${buyer.rounds}). ${buyer.revision}` },
-  { t: 'Launch', d: 'Your website goes live with the Google and AI setup in place, and we complete the setup included with your package.' },
+  { t: 'Launch', d: 'We launch your page or website and complete the setup included in your package. Starter, Business and Growth include Google and AI search setup.' },
   { t: 'Fixes after launch', d: 'The landing page includes 7 days of fixes. Starter, Business and Growth include 14 days.' },
 ];
 

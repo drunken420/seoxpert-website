@@ -408,6 +408,20 @@ for (const p of pages) {
   const n = (text.match(/\[(PLACEHOLDER|DRAFT)\]/g) || []).length; placeholders += n;
   if (n) console.log(`NOTE ${p}: ${n} placeholder(s) still to fill in`);
 }
+// /packages/#plan is where every order button leads. Without JavaScript the order step cannot work, so that address must show a way to
+// order anyway (GPT review round 1, 2026-12-25): the section is never hidden itself, and it holds the sentence with a link to /contact/.
+{
+  const noScriptOrder = (html) => {
+    const section = (html.match(/<section\b[^>]*\bid="?plan"?[^>]*>[\s\S]*?<\/section>/) || [''])[0];
+    return /^<section\b[^>]*\shidden\b/.test(section) || !/<noscript>\s*<p\b[^>]*>To order without JavaScript, <a href="?\/contact\/"?>contact us about your order<\/a>\.(?:<\/p>)?\s*<\/noscript>/.test(section);
+  };
+  if (noScriptOrder(packageHtml)) fail('/packages/', 'the order step (#plan) must show "To order without JavaScript, contact us about your order." with a link to /contact/ when scripts are off');
+  const line = '<noscript><p>To order without JavaScript, <a href="/contact/">contact us about your order</a>.</p></noscript>';
+  for (const bad of ['<section id="plan" class="band" hidden><div>' + line + '</div></section>', '<section id="plan" class="band"><div><p>Build your plan</p></div></section>']) {
+    if (!noScriptOrder(bad)) fail('check-site.mjs', 'the no-JavaScript order check no longer catches: ' + bad.slice(0, 60));
+  }
+  if (noScriptOrder('<section id="plan" class="band"><div>' + line + '<div hidden></div></div></section>')) fail('check-site.mjs', 'the no-JavaScript order check wrongly fails a good page');
+}
 // Visible date, schema and sitemap must match the page revision.
 {
   const page = '/website-maintenance/';
@@ -430,6 +444,87 @@ for (const p of pages) {
     .map((d) => fs.readFileSync(path.join(dist, 'blog', d.name, 'index.html'), 'utf8').match(/"datePublished":"(\d{4}-\d{2}-\d{2})/)?.[1]).filter(Boolean).sort();
   if (!born.length) fail('/blog/', 'no guide with a datePublished was found');
   else if (updated['/blog/'] < born.at(-1)) fail('/blog/', `its date in updated.ts (${updated['/blog/']}) is older than the newest guide (${born.at(-1)})`);
+}
+// 2026-12-25 (landing page design): the landing page has 1 round of changes. The pages that sell or explain the builds say so,
+// and /terms/ keeps the line it had (Blackhouse: "/terms/ keeps today's text"), from its own text value, buyer.roundsTerms.
+{
+  const seen = (page) => words(fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
+  const rounds = '1 with the landing page, 2 with Starter, 3 with Business and Growth';
+  for (const page of ['/packages/', '/faq/', '/website-design/', '/paid/']) if (!seen(page).includes(rounds)) fail(page, 'must give the rounds of changes as: ' + rounds);
+  const termsLine = 'Revision rounds: 2 with Starter, 3 with Business and Growth. Each revision round usually takes 2 to 3 working days once we have your feedback.';
+  const terms = seen('/terms/');
+  if (!terms.includes(termsLine)) fail('/terms/', 'the revision rounds line must stay as it was: ' + termsLine);
+  if (/with the landing page/i.test(terms)) fail('/terms/', 'must not take the new rounds text (buyer.rounds): it keeps its own, buyer.roundsTerms');
+}
+// 2026-12-25 (landing page design, Suhen: "Only the account"): we set up the client's Google Ads ACCOUNT. The client makes the
+// campaign and pays Google. So the page, its structured data and its line in llms.txt never say we make, run or manage a campaign
+// or the ads, and no page carries Google Ads code (text only: we add no ads code to our own site).
+{
+  const doer = String.raw`\b(?:we|our team|seoxpert)\b[^.?!]{0,80}?\b`;
+  const campaignClaims = [
+    new RegExp(doer + String.raw`(?:make|makes|create|creates|build|builds|run|runs|manage|manages|launch|launches|set up|sets up|setting up|start|starts|write|writes|plan|plans|optimi[sz]e|optimi[sz]es|handle|handles|look after|looks after|take care of|takes care of|advertise|advertises)\b[^.?!]{0,40}?\b(?:campaigns?|(?<!\bour )(?:google )?ads(?! account))\b`, 'i'),
+    // "We advertise your offer on Google.", "Your campaign is built by our team.", "The price covers your first campaign." (fresh review, 2026-12-25)
+    new RegExp(doer + String.raw`(?:advertise|advertises|promote|promotes)\b[^.?!]{0,60}?\bon google\b`, 'i'),
+    /\b(?:campaigns?|ads(?! account))\b[^.?!]{0,30}?\b(?:is|are|gets?|will be) (?:\w+ )?(?:built|made|run|managed|created|set up|written|planned|handled|launched|optimi[sz]ed|looked after) (?:for you|by (?:us|our|seoxpert))\b/i,
+    /(?<!\bnot |\bnever |n't )\b(?:covers?|pays for)\b(?:(?!\bnot\b)[^.?!]){0,40}?\bcampaign\b/i,
+    /\bcampaign (?:set-?up|management|creation|optimi[sz]ation)\b|\bads? management\b/i,
+    /\b(?:campaign|ads) (?:is|are) (?:included|made for you|run for you|managed for you)\b/i,
+    /\b(?:includes?|including|comes with)\b[^.?!]{0,40}?\b(?:a |an |your |the )?(?:ad |ads |google ads )?campaign\b/i,
+  ];
+  const mustCatch = ['We run ads for you.', 'We set up your Google Ads campaign.', 'We create and run the campaign for you.', 'Our team manages your ads every month.', 'Campaign setup is part of the price.', 'It includes 1 page and a Google Ads campaign.', 'SEOXpert will launch the campaign on day one.',
+    'We set up Google Ads for you.', 'Your campaign is built by our team.', 'We handle your Google Ads.', 'We look after your ads for you.', 'Your ads are run by SEOXpert.', 'We advertise your offer on Google.', 'The price covers your first campaign.', 'We optimise your Google Ads every week.'];
+  for (const bad of mustCatch) if (!campaignClaims.some((r) => r.test(bad))) fail('check-site.mjs', 'the campaign check no longer catches: ' + bad);
+  const mustPass = ['We set up your Google Ads account. You make the campaign, and you pay Google for the ads.', 'Your page goes live, and we finish setting up your Google Ads account, so it counts presses on your WhatsApp button or sent forms. You make the campaign in it when you are ready.', 'The account only, not a campaign', 'What does "Google Ads setup" cover?',
+    'For Google Ads, you open the account with your own Google account, enter your payment details and give us access, so we can set up the account and the counting. You stay the owner.', 'We write the words, build your landing page, set up your Google Ads account and provide 7 days of fixes.',
+    'Your Google Ads account is set up by us.', 'Dates: we start our ads on the first Monday of next month.', 'The RM599 does not cover the campaign or the ads.', 'The price covers the account, not the campaign.'];
+  for (const good of mustPass) if (campaignClaims.some((r) => r.test(good))) fail('check-site.mjs', 'the campaign check wrongly fails our own approved words: ' + good);
+  const lp = '/landing-page-design/';
+  const html = fs.readFileSync(path.join(dist, lp, 'index.html'), 'utf8');
+  const said = decodeHTML(html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const llms = (fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8').match(/^- \[Landing page design\].*$/m) || [''])[0];
+  if (!llms) fail('/llms.txt', 'the Landing page design line is missing');
+  for (const [where, text] of [[lp, said], ['/llms.txt', llms]]) for (const r of campaignClaims) {
+    const hit = text.match(r);
+    if (hit) fail(where, 'must never say we make, run or manage a campaign or the ads (we set up the account only): "' + hit[0].slice(0, 120) + '"');
+  }
+  // The client opens the Google Ads account and stays its owner: no page and no line in llms.txt says that we open it or own it (2026-12-25).
+  const ownerClaims = [new RegExp(doer + String.raw`(?:open|opens|opening|create|creates|creating|register|registers|own|owns|keep|keeps)\b[^.?!]{0,40}?\bads account\b`, 'i'),
+    /\bads account\b[^.?!]{0,30}?\b(?:opened|created|registered|owned|kept) (?:for you|by (?:us|our|seoxpert))\b/i, /\bour (?:google )?ads account\b/i];
+  for (const bad of ['We open your Google Ads account.', 'Our team creates a Google Ads account for you.', 'SEOXpert owns the ads account.', 'Your Google Ads account is opened for you.', 'Your ads run in our Google Ads account.']) if (!ownerClaims.some((r) => r.test(bad))) fail('check-site.mjs', 'the Google Ads owner check no longer catches: ' + bad);
+  for (const good of mustPass) if (ownerClaims.some((r) => r.test(good))) fail('check-site.mjs', 'the Google Ads owner check wrongly fails our own approved words: ' + good);
+  for (const file of [...pages, path.join(dist, 'llms.txt')]) {
+    const text = decodeHTML(fs.readFileSync(file, 'utf8').replace(/<(style|script)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+    for (const r of ownerClaims) if (r.test(text)) fail(path.relative(dist, file), 'must not say we open or own the Google Ads account: "' + text.match(r)[0].slice(0, 120) + '"');
+  }
+  for (const need of ['you open the account with your own Google account', 'You stay the owner.', 'You make the campaign', 'pay Google for the ads', 'it counts the press, not whether the message was sent', 'https://support.google.com/google-ads/answer/6366720?hl=en']) {
+    if (!(need.startsWith('https') ? html : said).includes(need)) fail(lp, 'must keep: ' + need);
+  }
+  // "Not refunded" stands before the first order button and in the order card (where it shows on screen is checked in check-fluid.mjs).
+  const termsFirst = (page) => {
+    const main = page.slice(page.search(/<main\b/)), card = main.slice(main.search(/<div[^>]*\bid="?order"?[\s>]/)), link = (part) => part.search(/<a\b[^>]*href="\/packages\/\?plan=build:landing#plan"/);
+    const said = (part) => /it is not refunded/i.test(part.slice(0, link(part)).replace(/<[^>]+>/g, ''));
+    return [link(main) > 0 && said(main) ? '' : 'the first order button', card !== main && link(card) > 0 && said(card) ? '' : 'the button in the order card'].filter(Boolean);
+  };
+  for (const place of termsFirst(html)) fail(lp, '"It is not refunded." must stand before ' + place);
+  const buy = '<a class="btn" href="/packages/?plan=build:landing#plan">Order</a>', note = '<p>You pay in full. <span>It is not refunded.</span></p>';
+  if (termsFirst(`<main>${note}${buy}<div class="la-card" id="order">${note}${buy}</div></main>`).length || termsFirst(`<main>${buy}${note}<div class="la-card" id="order">${buy}${note}</div></main>`).length !== 2) fail('check-site.mjs', 'the "not refunded" check no longer tells a good page from a bad one');
+  // The line under the order button names a choice on /packages/: it must be there, in those words.
+  // The order step starts with no monthly plan for the landing page (check-fluid.mjs clicks through it), so the page must not say that it suggests one.
+  const suggests = /next page[^.?!]{0,40}\b(?:suggests?|adds?|chooses|has)\b|choose "?no seo plan/i;
+  if (!suggests.test('The next page also suggests XpertRank Basic, our monthly SEO plan.')) fail('check-site.mjs', 'the next-page check no longer catches its bad example');
+  if (suggests.test(said)) fail(lp, 'must not say the next page suggests a monthly plan: the order step starts with "No SEO plan"');
+  // One line says what the landing page includes (landing.short): the packages page and its picture text use it too.
+  {
+    const { landing } = await import('../src/data/packages.ts');
+    const packs = decodeHTML(fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+    const alt = JSON.parse(fs.readFileSync('src/data/pictures.json', 'utf8')).packages.alt;
+    for (const [where, text] of [['/packages/', packs], ['src/data/pictures.json (packages)', alt]]) if (!text.includes(`The landing page includes ${landing.short}.`)) fail(where, 'must say: The landing page includes ' + landing.short + '.');
+  }
+  if (!html.includes('href="/packages/?plan=build:landing#plan"')) fail(lp, 'the order button must lead to the existing order step, /packages/?plan=build:landing#plan');
+  if (/checkout\.stripe\.com|\/api\/checkout|js\/pay\.js/.test(html)) fail(lp, 'must not start a checkout: it only links to the order step on /packages/');
+  for (const file of pages) {
+    if (/googleadservices\.com|googlesyndication\.com|googleads\.g\.doubleclick\.net|['"]AW-\d/.test(fs.readFileSync(file, 'utf8'))) fail(path.relative(dist, file), 'Google Ads code found: we add no ads code to our own site');
+  }
 }
 // 2026-12-23: the WhatsApp link maker needs its own script, and no other page should download it.
 for (const file of pages) {

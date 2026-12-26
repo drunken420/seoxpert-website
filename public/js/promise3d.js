@@ -344,11 +344,14 @@
     var run = false, raf = 0, seen = false;
     function frame() { draw(now()); run = seen && !still; if (run) raf = requestAnimationFrame(frame); }
     function kick() { if (still) { if (seen) draw(now()); return; } if (seen && !run) { run = true; raf = requestAnimationFrame(frame); } }
-    new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) kick(); else { run = false; cancelAnimationFrame(raf); } }).observe(box);
-    window.addEventListener('resize', function () {
-      var w2 = box.clientWidth, h2 = box.clientHeight; if (!w2 || !h2) return;
-      renderer.setSize(w2, h2); cam.aspect = w2 / h2; cam.updateProjectionMatrix(); if (!run) draw(now());
-    });
+    new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) { fit(); kick(); } else { run = false; cancelAnimationFrame(raf); } }).observe(box);
+    // The box can be hidden (no size) while the 3D loads or the window changes, so its size is checked again each time it comes into view.
+    function fit() {
+      var w2 = box.clientWidth, h2 = box.clientHeight; if (!w2 || !h2 || (w2 === w && h2 === h)) return;
+      w = w2; h = h2;
+      renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (!run) draw(now());
+    }
+    window.addEventListener('resize', fit);
     // the site's fonts may still be on their way: draw the words again once they are here
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("800 80px 'Sora Variable'"), document.fonts.load("600 24px 'Inter Variable'")]).then(function () { shown.num = -1; tab(); kick(); if (still) draw(now()); }, function () {});
     // for making the stand-in picture (scripts, by hand): box.__at(seconds) draws the finished moment and returns it as a PNG

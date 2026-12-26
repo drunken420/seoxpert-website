@@ -55,9 +55,6 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 <li>A WhatsApp button and a contact page</li>
 <li>${starter.name}: 2 revision rounds. ${business.name} and ${growth.name}: 3</li></ul>`;
 
-// The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup and 7 days of fixes after launch"). Read from packages.ts, never typed.
-const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) => r[0].toLowerCase() + r.slice(1));
-const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 // How many pages and launch posts a build includes, read from its package rows, never typed. The build stops if a row is ever reworded.
 const sizeOf = (t: typeof starter, re: RegExp) => { const n = t.rows.join(' ').match(re)?.[1]; if (!n) throw new Error(`blog.ts: no size found in the rows of ${t.name}`); return n; };
@@ -681,9 +678,9 @@ ${buildTable}
   // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 19 Dec 2026):
   // landing page lead generation 70 / 6. No numbers are shown on the page.
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
-  // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
+  // What the XpertForge Landing page package includes and costs lives on /landing-page-design/ (2026-12-25): this guide only links there, and shows no price.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-30',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -738,7 +735,7 @@ ${buildTable}
 <li><b>Allow time.</b> Google says a new key event can take up to 24 hours to show in standard reports.</li>
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
-      { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
+      { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>Want the page made for you? See what our <a href="/landing-page-design/">landing page design</a> service includes and costs.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 22 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
@@ -755,7 +752,7 @@ ${buildTable}
       { q: 'How do I know if my landing page is working?', a: 'Count successful forms, WhatsApp enquiries and calls about your offer, and compare them with how many visitors reached the page. Keep button taps separate.' },
       { q: 'Can a landing page rank on Google?', a: 'It can appear in Google results, but a single page focused on one offer usually has less content than a full website. Nobody can promise a ranking.' },
     ],
-    cta: { pill: 'XpertForge', title: 'One focused page for your next campaign', href: '/packages/', label: 'See the Landing page package' },
+    cta: { pill: 'XpertForge', title: 'One focused page for your next campaign', href: '/landing-page-design/', label: 'See landing page design' },
     related: ['landing-page-examples-malaysia', 'google-business-profile-malaysia', 'choose-web-design-company-malaysia'],
   },
   // Keyword research (Google Malaysia, English, 12-month average, monthly searches / difficulty, checked 19 Dec 2026):
@@ -854,7 +851,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-24',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-30',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -924,8 +921,7 @@ ${buildTable}
 <li>Find your page address in the list and look at its <b>Sessions</b> and <b>key events</b>.</li></ol>
 <p>The report shows the first page a visitor lands on. If you cannot find it, Google says it "may have been removed or isn't in your default view", and Editors (and above) can add it back to the left navigation (<a href="https://support.google.com/analytics/answer/12931766?hl=en" rel="noopener">Google Analytics Help: Landing page report</a>).</p>
 <p>Check what your key events measure before you use them to judge enquiries or bookings.</p>` },
-      { id: 'website-designer', h: 'When should you ask a website designer for help?', html: `<p>If one focused page is enough, SEOXpert builds it with the XpertForge™ Landing page package: 1 page, setup, Google Ads setup and 7 days of fixes. If customers need to compare several services or learn about your business before getting in touch, a full website may make sense.</p>
-<p>Compare both on our <a href="/packages/">XpertForge packages</a> page, or see our <a href="/website-design/">website design in Malaysia</a> page for what a complete website can include.</p>` },
+      { id: 'website-designer', h: 'When should you ask a website designer for help?', html: `<p>If one focused page is enough, see our <a href="/landing-page-design/">landing page design</a> service. If customers need to compare several services, see <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 16 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/14086?hl=en" rel="noopener">Google Ads Help: landing page definition</a> and <a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: landing page advice</a></li>
 <li><a href="https://support.google.com/analytics/answer/12931766?hl=en" rel="noopener">Google Analytics Help: Landing page report</a></li>
@@ -1764,7 +1760,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-30',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
@@ -1796,7 +1792,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <div class="btip"><b>Tip</b>One clear topic per page is easier to find than one long page about everything. If a service matters to your business, it deserves its own page.</div>` },
       { id: 'why-a-blog', h: 'Why the blog matters', html: `<p>Your pages say what you sell. Your blog answers everything customers wonder about before they buy: how much things cost, how to choose, what to watch out for. Those questions are searched every day, and each good answer is another way for people to find you.</p>
 <p>Blog posts also help with AI tools, which look for clear, direct answers to quote. The posts written at launch give your blog a start, and an XpertRank plan adds new ones every month.</p>` },
-      { id: 'revision-rounds', h: 'How revision rounds work', html: `<p>A revision round is one batch of changes you ask for after seeing the design and writing. ${starter.name} includes 2 rounds, and ${business.name} and ${growth.name} include 3.</p>
+      { id: 'revision-rounds', h: 'How revision rounds work', html: `<p>A revision round is one batch of changes you ask for after seeing the design and writing. The landing page includes 1 round, ${starter.name} includes 2 rounds, and ${business.name} and ${growth.name} include 3.</p>
 <p>To get the most from each round, collect all your changes in one list before you send them, and ask anyone else who needs to approve the website to add theirs to the same list. Clear, complete feedback in one go gives a better result than many small messages.</p>` },
       { id: 'add-xpertrank', h: 'Adding XpertRank after launch', html: `<p>After launch you can add XpertRank, our optional expert SEO service, with free high speed cloud hosting for the websites we build. With every plan we actively check your website every few days, fix what we find, and make SEO and AI search improvements when they are needed. Our <a href="/seo-packages-malaysia/">SEO packages</a> page compares every plan.</p>${careTable}
 <p>Your care plan can be as big as your website, not bigger: ${basic.name} fits any XpertForge website, ${plus.name} needs Business or Growth, and ${pro.name} and ${elite.name} need Growth. Pay yearly and you get ${yearly.text}.</p>
@@ -1809,7 +1805,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { q: 'What is the cheapest website design package?', a: `${landing.name} is the cheapest at ${px(landing)}, paid once. ${starter.name} is our cheapest multi-page build at ${px(starter)}.` },
       { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Do blog posts count as pages?', a: 'Starter, Business and Growth include 2, 5 and 10 blog posts respectively, in addition to the website pages. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
-      { q: 'Do all packages include the writing?', a: 'Starter, Business and Growth include highly rankable content and full keyword research. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
+      { q: 'Do all packages include the writing?', a: 'Yes. We write the landing page from the facts you send us. Starter, Business and Growth also include highly rankable content and full keyword research.' },
       { q: 'Can I take a small website with the biggest care plan?', a: `No. A care plan can be as big as the website, not bigger. ${starter.name} takes ${basic.name}.` },
       { q: 'Is SEO included in the web design package?', a: `Starter, Business and Growth include keyword research, a page plan around those keywords and search setup on every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Monthly SEO after launch is separate and optional: compare the <a href="/packages/">web design and SEO packages</a>.` },
       { q: 'Is hosting included?', a: `${buyer.hosting} ${buyer.handover}` },

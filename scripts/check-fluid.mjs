@@ -523,7 +523,8 @@ try {
     const page = await checkoutReturn({ item: tier.id, care: choice, bill });
     await check(page, 390, async () => {
       const actual = await evaluate('(' + probeReturn + ')()');
-      const allowed = care.tiers[Math.min(index ?? 1, caps[tier.id])];
+      const usual = tier.id === 'landing' ? -1 : 1; // without a choice of the visitor's own: the website's usual plan, and Pay sends no plan
+      const allowed = care.tiers[Math.min(index ?? usual, caps[tier.id])];
       const id = allowed?.id || 'none';
       const suffix = (choice ? ',care:' + (index < 0 ? 'none' : index) : '') + (bill ? ',bill:' + bill : '');
       const term = bill || 'month';
@@ -533,7 +534,7 @@ try {
       if (actual.pay !== tier.id) problems.push('Pay button must select ' + tier.id);
       if (actual.care !== id || actual.plan !== (allowed?.name || 'No SEO plan')) problems.push('Expected SEO choice ' + id);
       if (actual.bill !== term || actual.period !== (allowed ? 'a ' + term : undefined)) problems.push('Expected billing by ' + term);
-      if (actual.sent?.item !== tier.id || actual.sent.care !== id || actual.sent.bill !== term) problems.push('Pay sent the wrong selection');
+      if (actual.sent?.item !== tier.id || actual.sent.care !== (choice && id) || actual.sent.bill !== term) problems.push('Pay sent the wrong selection');
       return problems;
     });
   }
@@ -566,7 +567,8 @@ try {
   for (const value of ['build:9', 'build:landing2', '<script>', '', 'build:0,care:4', 'build:2,care:none&x',
     'build:2,care:0,care:1', 'care:none,build:0', 'build:2,care:', 'build:landing,care:<script>', 'build:2,',
     'build:2,bill:weekly', 'build:0,care:none,bill:year,', 'build:2,bill:year,care:0', 'build:2,bill:year,bill:month',
-    'build:3,care:none,bill:year', 'build:landing,bill:yеar', 'build:2,care:0,bill:<script>']) {
+    'build:3,care:none,bill:year', 'build:landing,bill:yеar', 'build:2,care:0,bill:<script>',
+    ',care:3', ',care:none,bill:year', ',build:0', 'bill:year', 'care:none', 'care:3,bill:year', 'care:3,']) {
     await check('/packages/?plan=' + encodeURIComponent(value) + '#plan', 390, async () => {
       const state = await evaluate(pickerState);
       const echoed = value && await evaluate(`[...document.querySelectorAll('*')].some(el =>
@@ -591,6 +593,58 @@ try {
   })()`);
   await check('/packages/?plan=build:landing#plan', 390, `document.querySelector('[data-sum="pay"]').dataset.pay === 'landing' &&
     document.querySelector('[data-pick="build:landing"]') ? [] : ['Landing bookmark must select the landing package']`);
+  // The order step: the landing page starts with "No SEO plan", the other three with their usual plan (decided 2026-12-25). And what goes to the checkout is
+  // what the summary shows: the website, the currency, monthly or yearly, and the plan only when the visitor chose it (all for the way back from the payment page; the charge is the website alone). The answer is held back, so nothing opens.
+  const orderStep = (build, plan, breakIt = '') => `(async () => {
+    const problems = new Set(), box = document.querySelector('#planpicker'), q = (s) => box.querySelector(s), text = (s) => q('[data-sum="' + s + '"]').textContent;
+    const pressed = (set) => q('[data-pick-set="' + set + '"] [aria-pressed="true"]'), pause = () => new Promise((done) => setTimeout(done, 0));
+    let sent = null, answer; window.fetch = (path, options) => { sent = JSON.parse(options.body); return new Promise((done) => { answer = () => done({ json: async () => ({}) }); }); };
+    document.documentElement.classList.add('payon');
+    ${breakIt}
+    if (pressed('build').dataset.id !== '${build}' || pressed('care').querySelector('b').textContent !== '${plan}') problems.add('The order step must start with ${build} and ${plan}');
+    for (const cur of ['USD', 'RM']) for (const bill of ['year', 'month']) {
+      document.querySelector('[data-pk-cur] [data-c="' + cur + '"]').click(); document.querySelector('#planpicker [data-pk-bill] [data-b="' + bill + '"]').click();
+      const site = pressed('build'), care = pressed('care'), none = care.dataset.i === '-1', price = (button) => button.querySelector(':scope > span').textContent;
+      const mail = decodeURIComponent(q('[data-sum="send"]').href), per = bill === 'year' ? ' a year' : ' a month';
+      const shown = text('bn') === site.dataset.name && text('bp') === price(site) && (none
+        ? text('cn') === 'No SEO plan' && text('cp') === (cur === 'USD' ? '$0' : 'RM0') && mail.includes(', no SEO plan.') && !/XpertRank/.test(text('terms') + text('later')) && !text('list').includes('visibility report') && !/ a (month|year)/.test(text('later'))
+        : text('cn').startsWith(care.dataset.name) && text('cp') === price(care) + per && mail.includes(' with ' + care.dataset.name + ' (' + price(care) + per) && text('terms').includes(care.dataset.name));
+      const pay = q('[data-sum="pay"]'); sent = null; pay.click(); const got = sent, own = /(^|,)care:/.test(new URLSearchParams(location.search).get('plan')); /* the address names a plan only when the visitor chose it */
+      if (!shown || !got || Object.keys(got).sort().join() !== (own ? 'bill,care,cur,item' : 'bill,cur,item') || (own && got.care !== (care.dataset.id || 'none')) || got.item !== site.dataset.id || got.cur !== cur || got.bill !== bill || pay.querySelector('[data-pay-price]').textContent !== price(site)) problems.add('The summary and the data sent must agree: ' + cur + ', ' + bill);
+      document.querySelector('[data-pk-cur] [data-c="' + (cur === 'USD' ? 'RM' : 'USD') + '"]').click(); answer?.(); await pause(); await pause(); /* another currency is on screen by now, so the late answer is dropped */
+    }
+    return [...problems];
+  })()`;
+  // Switching websites: the landing page takes nothing away from the others, and the visitor's own click stays.
+  const orderSwitch = (breakIt = '') => `(() => {
+    const problems = [], box = document.querySelector('#planpicker'), care = () => box.querySelector('[data-pick-set="care"] [aria-pressed="true"] b').textContent;
+    const site = (id) => box.querySelector('[data-pick-set="build"] [data-id="' + id + '"]').click(), plan = (i) => box.querySelector('[data-pick-set="care"] [data-i="' + i + '"]').click();
+    const must = (what, name) => { if (care() !== name) problems.push('Switching websites must keep the right plan: ' + what + ' has ' + care() + ', not ' + name); };
+    document.querySelector('a[data-pick="build:landing"]').click(); must('the landing page card', 'No SEO plan');
+    ${breakIt}
+    site('business'); must('Business after the landing page', 'XpertRank Plus');
+    site('starter'); must('Starter after Business', 'XpertRank Basic');
+    site('growth'); must('Growth after Starter', 'XpertRank Plus');
+    site('landing'); must('the landing page again', 'No SEO plan');
+    site('starter'); must('Starter after the landing page', 'XpertRank Basic');
+    site('landing'); plan(0); must('the landing page with its own click', 'XpertRank Basic');
+    site('starter'); must('Starter after that click', 'XpertRank Basic');
+    site('landing'); must('the landing page after that click', 'XpertRank Basic');
+    plan(-1); site('growth'); must('Growth after a click on No SEO plan', 'No SEO plan');
+    plan(3); site('landing'); must('the landing page after Elite (size rule)', 'XpertRank Basic');
+    return problems;
+  })()`;
+  for (const [query, build, plan] of [['?plan=build:landing&fluid=start#plan', 'landing', 'No SEO plan'], ['?plan=build:0&fluid=start#plan', 'starter', 'XpertRank Basic'], ['?plan=build:1&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=build:2&fluid=start#plan', 'growth', 'XpertRank Plus'], ['?fluid=start#plan', 'business', 'XpertRank Plus'],
+    // a plan on its own takes a website big enough for it; a website named in the address stays, and the plan is capped to it; anything else is ignored
+    ['?plan=care:2&fluid=start#plan', 'growth', 'XpertRank Pro'], ['?plan=build:0,care:2,bill:year&fluid=start#plan', 'starter', 'XpertRank Basic'], ['?plan=build:landing,care:none,bill:month&fluid=start#plan', 'landing', 'No SEO plan'],
+    ['?plan=build:0,care:9&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=%3Cb%3Ebuild:0&fluid=start#plan', 'business', 'XpertRank Plus'], ['?plan=build:0&plan=build:2&fluid=start#plan', 'business', 'XpertRank Plus']]) {
+    await check('/packages/' + query, 390, orderStep(build, plan));
+  }
+  await check('/packages/?plan=build:landing&fluid=start-bad#plan', 390, orderStep('landing', 'No SEO plan', `q('[data-pick-set="care"] [data-i="0"]').click();`), { expected: 'must start with landing and No SEO plan' });
+  await check('/packages/?plan=build:0&fluid=start-bad#plan', 390, orderStep('starter', 'XpertRank Basic', `q('[data-pick-set="care"] [data-i="-1"]').click();`), { expected: 'must start with starter and XpertRank Basic' });
+  await check('/packages/?plan=build:landing&fluid=sent-bad#plan', 390, orderStep('landing', 'No SEO plan', `const real = window.fetch; window.fetch = (path, options) => real(path, { body: JSON.stringify({ ...JSON.parse(options.body), item: 'starter' }) });`), { expected: 'The summary and the data sent must agree' });
+  await check('/packages/?fluid=order-switch', 390, orderSwitch());
+  await check('/packages/?fluid=order-switch-bad', 390, orderSwitch('plan(-1);'), { expected: 'Switching websites must keep the right plan' });
   await check('/packages/?fluid=switch', 390, async () => {
     await evaluate("document.querySelector('button[data-k=care]').click()");
     await settled();
@@ -695,6 +749,529 @@ try {
       });
       if (noScript) await send('Emulation.setScriptExecutionDisabled', { value: false });
     }
+  }
+
+  // 2026-12-25 (landing page design, fresh review). "Not refunded" and the order button show on the first screen, in that order, and the order
+  // card says it too. Computers: the order card follows and never fades out, it rests clear of the chat button, and that button steps aside while
+  // the card rides past and then comes back. Each rule also runs once on a page broken on purpose ("expected"): if the rule no longer sees the fault, the check fails.
+  const lp = '/landing-page-design/';
+  const sized = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  const termsFirst = (breakIt = '') => `(async () => {
+    await document.fonts.ready; ${breakIt}
+    const box = (el) => el && el.offsetHeight ? el.getBoundingClientRect() : null, problems = [];
+    for (const [where, name] of [['.la-hero', 'first screen'], ['#order', 'order card']]) {
+      const note = box([...document.querySelectorAll(where + ' .la-full')].find((el) => el.textContent.includes('It is not refunded.')));
+      const button = box(document.querySelector(where + ' a[href^="/packages/?plan=build:landing"]'));
+      if (!note || !button || note.bottom > button.top) problems.push('"It is not refunded." must show above the order button: ' + name);
+      if (where === '.la-hero' && (!button || button.bottom > innerHeight)) problems.push('The order button must show on the first screen');
+    }
+    return problems;
+  })()`;
+  const cardAndChat = (breakIt = '') => `(async () => {
+    await document.fonts.ready; ${breakIt}
+    const card = document.querySelector('#order'), chat = document.querySelector('.chatfab'), problems = new Set();
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const touch = () => { const c = card.getBoundingClientRect(), f = chat.getBoundingClientRect(); return c.left < f.right && c.right > f.left && c.top < f.bottom && c.bottom > f.top; };
+    const look = () => {
+      if (getComputedStyle(card).opacity !== '1') problems.add('The order card must never fade out');
+      if (touch() && getComputedStyle(chat).opacity !== '0') problems.add('The chat button must step aside while the order card passes it');
+    };
+    for (let y = 0; y <= 900; y += 150) { scrollTo({ top: y, behavior: 'instant' }); await wait(60); look(); }
+    scrollTo({ top: document.querySelector('#how').offsetTop + card.closest('.la-shop').offsetTop, behavior: 'instant' }); await wait(350); look(); /* the page looks again every 250 ms */
+    const rest = card.getBoundingClientRect();
+    if (touch() || rest.bottom > innerHeight) problems.add('The order card must rest inside the window and clear of the chat button');
+    if (!rest.height || rest.top < 0) problems.add('The order card must follow the reader');
+    if (!touch() && (chat.classList.contains('la-away') || getComputedStyle(chat).opacity !== '1')) problems.add('The chat button must come back once the card rests');
+    return [...problems];
+  })()`;
+  for (const [width, height] of [[360, 740], [1280, 900], [1366, 650]]) { await sized(width, height); await check(lp + '?fluid=terms', width, termsFirst()); }
+  await sized(360, 740);
+  await check(lp + '?fluid=terms-bad-first', 360, termsFirst("document.querySelector('.la-hero .la-acts').after(document.querySelector('.la-hero .la-full')); document.querySelector('.la-hero .la-full').style.gridArea = 'a2';"), { expected: 'must show above the order button: first screen' });
+  await check(lp + '?fluid=terms-bad-card', 360, termsFirst("document.querySelector('#order .la-full').remove();"), { expected: 'must show above the order button: order card' });
+  await check(lp + '?fluid=terms-bad-low', 360, termsFirst("document.querySelector('.la-hero h1').style.paddingBottom = '700px';"), { expected: 'must show on the first screen' });
+  for (const [width, height] of [[1024, 768], [1280, 620], [1280, 720], [1280, 800], [1280, 834], [1280, 894], [1280, 970], [1366, 768], [1440, 730], [1440, 760], [1440, 810], [1440, 900], [1920, 1080]]) { await sized(width, height); await check(lp + '?fluid=card-' + height, width, cardAndChat()); }
+  await sized(1280, 800);
+  const breakWith = (css) => `{ const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s); }`;
+  for (const [css, expected] of [['.la-card{opacity:0!important}', 'must never fade out'], ['.chatfab{opacity:1!important}', 'must step aside'], ['.la-card{padding-bottom:500px!important}', 'must rest inside the window'],
+    ['.chatfab{opacity:0!important}', 'must come back'], ['.la-card{position:relative!important;top:auto!important}', 'must follow the reader'], ['.la-card{display:none!important}', 'must follow the reader']]) {
+    await check(lp + '?fluid=card-bad', 1280, cardAndChat(breakWith(css)), { expected });
+  }
+  // The parts that fold away are checked open too (sideways scrolling, clipped text, columns).
+  const openAll = (width, breakIt = '', options) => check(lp + '?fluid=open' + (breakIt && '-bad'), width, async () => {
+      const shut = await evaluate("(() => { " + breakIt + " const all = [...document.querySelectorAll('.la-read details')]; const n = all.filter((d) => d.querySelector('summary h3')).length; all.forEach((d) => { d.open = true; }); return n === all.length && n > 4; })()");
+      return [...(shut ? [] : ['Every fold must have a real heading in its summary']), ...await evaluate(layout)];
+    }, options);
+  for (const width of widths) { await viewport(width); await openAll(width); }
+  await openAll(1920, "document.querySelector('.la-read summary h3').replaceWith('No heading');", { expected: 'Every fold must have a real heading' });
+
+  // Text enlarged to 200% (the root font size doubled), folds open: no words, price or fold button may run out of the window or out of their own box, and
+  // a price stays on one line. Only inside <main>: the menu bar on top is the same on every page. The bad examples take the wrap and the measured boxes away.
+  const bigText = (breakIt = '') => `(async () => {
+    await document.fonts.ready; document.documentElement.style.fontSize = '200%'; ${breakIt}
+    document.querySelectorAll('.la-read details').forEach((d) => { d.open = true; }); document.querySelector('#la-bar').classList.add('on');
+    await new Promise((done) => setTimeout(done, 150));
+    const problems = new Set(), wide = document.documentElement.clientWidth;
+    for (const el of document.querySelectorAll('main *')) {
+      const button = el.matches('summary i'), words = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!el.offsetHeight || !button && (!words || el.closest('[aria-hidden=true],.la-stage,thead'))) continue;
+      const range = document.createRange(); range.selectNodeContents(el);
+      const rects = button ? [el.getBoundingClientRect()] : [...range.getClientRects()], box = el.closest('.la-fold,.la-card,.la-sec,.la-endp,.la-bar,.rcard');
+      const edge = box ? Math.min(wide, box.getBoundingClientRect().right) : wide;
+      if (rects.some((r) => r.right > edge + 1 || r.left < -1)) problems.add('Enlarged text runs out of its box: ' + (el.textContent.trim().slice(0, 40) || 'fold button'));
+      if (el.closest('.la-price,.la-bigp') && new Set(rects.map((r) => Math.round(r.top))).size > 1) problems.add('Enlarged price breaks over two lines');
+    }
+    return [...problems];
+  })()`;
+  for (const width of [320, 360, 768, 1000, 1280]) { await sized(width, 800); await check(lp + '?fluid=text-200', width, bigText()); }
+  for (const [width, css, expected] of [[320, '.la-card-p{flex-wrap:nowrap!important}.la-card .la-price{font-size:46px!important;white-space:nowrap}', 'Enlarged text runs out'], [768, '.la-sec{container-type:normal!important}', 'Enlarged text runs out'], [320, '.la-bigp{font-size:3.5rem!important}', 'Enlarged price breaks']]) {
+    await sized(width, 800); await check(lp + '?fluid=text-200-bad', width, bigText(breakWith(css)), { expected });
+  }
+
+  // The order step on /packages/ says next to its pay button that a website build is not refunded: for all four builds, with the pay button on or off
+  // (it is off on a preview), without opening anything, and also with text enlarged to 200% (decided 2026-12-25).
+  const paidInFull = (breakIt = '', size = '100%') => `(async () => {
+    await document.fonts.ready; ${breakIt}
+    document.documentElement.style.fontSize = '${size}';
+    const problems = new Set(), box = document.querySelector('#planpicker .pksum'), pay = box.querySelector('[data-sum="pay"]');
+    for (const id of ['landing', 'starter', 'business', 'growth']) for (const on of [true, false]) {
+      document.documentElement.classList.toggle('payon', on);
+      document.querySelector('#planpicker [data-pick-set="build"] [data-id="' + id + '"]').click();
+      const line = [...box.querySelectorAll('p')].find((p) => p.textContent.trim() === 'Website builds are paid in full and are not refunded.');
+      const r = line?.getBoundingClientRect(), b = pay.getBoundingClientRect(), edge = box.getBoundingClientRect(), css = line && getComputedStyle(line);
+      const seen = r && line.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.left >= edge.left && r.right <= Math.min(edge.right, innerWidth) && line.scrollWidth <= line.clientWidth + 1 && parseFloat(css.fontSize) >= 13;
+      if (!seen || pay.dataset.pay !== id || pay.nextElementSibling !== line || on && !(b.height && r.top >= b.bottom && r.top - b.bottom <= 40)) problems.add('"Not refunded" must stand right under the pay button: ' + id);
+    }
+    return [...problems];
+  })()`;
+  for (const [width, size] of [[360, '100%'], [360, '200%'], [1280, '100%']]) { await sized(width, 800); await check('/packages/?fluid=paid-in-full', width, paidInFull('', size)); }
+  for (const bad of [breakWith('.pkfull{display:none!important}'), "{ const line = document.querySelector('.pkfull'); line.closest('.pksum').append(line); }"]) {
+    await check('/packages/?fluid=paid-in-full-bad', 1280, paidInFull(bad), { expected: 'must stand right under the pay button' });
+  }
+
+  // On a 360px phone nothing in the order step reaches past the right edge of the screen (2026-12-25): every box, word and button, for all websites with
+  // every plan they allow, monthly and yearly, in RM and in USD, with the pay button on. The page itself cannot scroll sideways, so its width would not
+  // show it. The bad example brings back the old column with the promise pill on one line.
+  const orderFits = (breakIt = '') => `(async () => {
+    await document.fonts.ready; ${breakIt}
+    document.documentElement.classList.add('payon');
+    const box = document.querySelector('#planpicker'), edge = document.documentElement.clientWidth, problems = new Map(), seen = new Set();
+    const measure = (order) => {
+      for (const el of [box, ...box.querySelectorAll('*')]) {
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
+        const words = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { const range = document.createRange(); range.selectNodeContents(n); return [...range.getClientRects()]; });
+        const right = Math.max(...[...el.getClientRects(), ...words].map((r) => r.right));
+        if (right > edge + 0.5) { const name = el.localName + (el.classList.length ? '.' + [...el.classList].join('.') : ''); if (!problems.has(name)) problems.set(name, Math.round(right) + 'px of ' + edge + ' with ' + order); }
+      }
+    };
+    for (const cur of ['USD', 'RM']) for (const bill of ['year', 'month']) {
+      document.querySelector('[data-pk-cur] [data-c="' + cur + '"]').click(); box.querySelector('[data-pk-bill] [data-b="' + bill + '"]').click();
+      for (const site of box.querySelectorAll('[data-pick-set="build"] button')) {
+        site.click();
+        for (const plan of box.querySelectorAll('[data-pick-set="care"] button:not(.off)')) {
+          plan.click();
+          const order = [site.dataset.id, plan.querySelector('b').textContent, bill, cur].join(', ');
+          if (site.getAttribute('aria-pressed') === 'true' && plan.getAttribute('aria-pressed') === 'true') seen.add(order);
+          measure(order);
+        }
+      }
+    }
+    const all = [...problems].map(([name, where]) => name + ' ' + where);
+    return [...(seen.size === 48 ? [] : ['The 360px check of the order step must see all 48 orders, not ' + seen.size]),
+      ...(all.length ? ['The order step reaches past the right edge of the screen (' + all.length + ' parts): ' + all.slice(0, 4).join('; ')] : [])];
+  })()`;
+  await sized(360, 740);
+  await check('/packages/?fluid=order-fits', 360, orderFits());
+  await check('/packages/?fluid=order-fits-bad', 360, orderFits(breakWith('.pkbuilder{grid-template-columns:1fr!important}.pkbuilder .pkmbchip{white-space:nowrap!important}')), { expected: 'reaches past the right edge of the screen' });
+
+  // The order step keeps the visitor's choice in the page address (GPT review round 1, 2026-12-25): choose, leave and come back to that address,
+  // and the same website, plan and monthly or yearly show again. Nothing new goes into the browser's storage. The bad example comes back without the address.
+  const planShown = `(() => { const box = document.querySelector('#planpicker'), t = (k) => box.querySelector('[data-sum="' + k + '"]').textContent.trim();
+    return [t('bn'), t('bp'), t('cn'), t('cp'), box.querySelector('[data-pk-bill] [aria-pressed=true]').dataset.b].join(' | '); })()`;
+  const choosePlan = (clicks) => `(async () => {
+    await document.fonts.ready; const stored = localStorage.length + sessionStorage.length;
+    for (const s of ${JSON.stringify(clicks)}) document.querySelector('#planpicker ' + s).click();
+    return { search: location.search, shown: ${planShown}, stored: localStorage.length + sessionStorage.length - stored };
+  })()`;
+  const planCases = [
+    [['[data-pick-set="build"] [data-id="landing"]'], 'plan=build:landing&', ['XpertForge Landing page | ', ' | No SEO plan | ', '0 | month']],
+    [['[data-pick-set="build"] [data-id="landing"]', '[data-pick-set="care"] [data-i="0"]'], 'plan=build:landing,care:0&', ['XpertForge Landing page | ', ' | XpertRank Basic', ' | month']],
+    [['[data-pick-set="build"] [data-id="growth"]', '[data-pick-set="care"] [data-i="2"]', '[data-pk-bill] [data-b="year"]'], 'plan=build:2,care:2,bill:year&', ['XpertForge Growth | ', ' | XpertRank Pro', ' | year']],
+    [['[data-pick-set="build"] [data-id="starter"]'], 'plan=build:0&', ['XpertForge Starter | ', ' | XpertRank Basic', ' | month']],
+    [['[data-pick-set="build"] [data-id="starter"]', '[data-pick-set="build"] [data-id="growth"]'], 'plan=build:2&', ['XpertForge Growth | ', ' | XpertRank Plus', ' | month']],
+    [['[data-pick-set="build"] [data-id="starter"]', '[data-pick-set="care"] [data-i="-1"]'], 'plan=build:0,care:none&', ['XpertForge Starter | ', ' | No SEO plan | ', '0 | month']],
+  ];
+  await sized(1280, 800);
+  let firstPlan;
+  for (const [n, [clicks, address, needs]] of planCases.entries()) {
+    let left;
+    await check('/packages/?fluid=keep-' + n, 1280, async () => {
+      left = await evaluate(choosePlan(clicks));
+      firstPlan ??= left;
+      return [...(left.search.includes(address) && needs.every((part) => left.shown.includes(part)) ? [] : ['The order step must write the choice into the page address: ' + left.search + ' for ' + left.shown]),
+        ...(left.stored ? ['The order step must not save anything in the browser storage'] : [])];
+    });
+    if (left) await check('/packages/' + left.search.replace('fluid=keep', 'fluid=back') + '#plan', 1280, async () => {
+      const back = await evaluate(planShown);
+      return back === left.shown ? [] : ['Coming back to the order step must show the same choice: ' + left.shown + ' became ' + back];
+    });
+  }
+  if (firstPlan) await check('/packages/?fluid=back-bad#plan', 1280, async () => {
+    const back = await evaluate(planShown);
+    return back === firstPlan.shown ? [] : ['Coming back to the order step must show the same choice: ' + firstPlan.shown + ' became ' + back];
+  }, { expected: 'must show the same choice' });
+
+  // Back and Forward on /packages/ itself (GPT review round 2, 2026-12-25): choosing, following "Build your plan" and choosing again leaves two addresses
+  // of the same page. Each one must show its own order again: the address, the summary and the pay button always name the same website, in RM and in USD.
+  // These steps are the browser's own Back, Forward and reload. The bad example takes the page's popstate listener away.
+  const jump = async (by) => {
+    const { currentIndex, entries } = await send('Page.getNavigationHistory');
+    await send('Page.navigateToHistoryEntry', { entryId: entries[currentIndex + by].id });
+  };
+  const until = async (expression, what, tries = 100) => {
+    for (let i = 0; i < tries; i++) {
+      if (await evaluate(expression).catch(() => false)) return;
+      await new Promise((done) => setTimeout(done, 50));
+    }
+    throw new Error('Timed out: ' + what);
+  };
+  const orderNow = `(() => {
+    const box = document.querySelector('#planpicker'), q = (s) => box.querySelector(s), pay = q('[data-sum="pay"]'), text = (k) => q('[data-sum="' + k + '"]').textContent.trim();
+    const site = q('[data-pick-set="build"] [aria-pressed=true]'), price = site.querySelector(':scope > span').textContent, bill = q('[data-pk-bill] [aria-pressed=true]').dataset.b;
+    const agree = text('bn') === site.dataset.name && text('bp') === price && pay.dataset.pay === site.dataset.id && pay.textContent === 'Pay ' + price + ' and start';
+    const cur = document.querySelector('[data-pk-cur] [aria-pressed=true]').dataset.c, seo = q('[data-pick-set="care"] [aria-pressed=true]').dataset.i !== '-1';
+    if ((q('#promise').getClientRects().length > 0) !== seo) return 'money-back promise ' + (seo ? 'missing' : 'shown') + ' with ' + site.dataset.id + ', ' + text('cn');
+    return [site.dataset.id, q('[data-pick-set="care"] [aria-pressed=true] b').textContent, bill, cur, price.startsWith(cur === 'USD' ? 'US$' : 'RM') && window.__sxCur === cur ? 'price in ' + cur : 'price ' + price, agree ? 'agree' : 'summary ' + text('bn') + ' ' + text('bp') + ', button ' + pay.dataset.pay + ' ' + pay.textContent].join(' | ');
+  })()`;
+  // Runs before the page's own scripts, on every page opened until the returned function is called.
+  const beforeScripts = async (source) => {
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source });
+    return () => send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  };
+  // A click by the visitor, not by a script. It matters once the browser's history is full (50 pages, long before this point of a full run): to make
+  // room, Chrome first drops an address of the page that was left without any click by the visitor, so a scripted click lost the one that Back must reach.
+  const press = async (selector) => {
+    const { exceptionDetails } = await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)}).click()`, userGesture: true });
+    if (exceptionDetails) throw new Error('Could not click ' + selector);
+  };
+  const card = 'a[data-pick="build:landing"]', planLink = '[data-pk-planlink]', site = (id) => '#planpicker [data-pick-set="build"] [data-id="' + id + '"]';
+  const plan = (i) => '#planpicker [data-pick-set="care"] [data-i="' + i + '"]', inCur = (c) => '[data-pk-cur] [data-c="' + c + '"]', billed = (b) => '#planpicker [data-pk-bill] [data-b="' + b + '"]';
+  // Each step: what the visitor does (a click, or a number of steps back or forward), the ?plan= that must follow, and what the order step must show.
+  const orderWalk = (steps) => async () => {
+    const problems = new Set();
+    let shownCur = 'RM';
+    for (const [n, [action, address, shows]] of steps.entries()) {
+      if (action === 'reload') { await evaluate('window.beforeReload = true'); await send('Page.reload'); await until("!window.beforeReload && document.readyState === 'complete'", 'the reload'); }
+      else if (typeof action === 'number') await jump(action);
+      else await press(action);
+      shownCur = /data-c="(\w+)"/.exec(action)?.[1] ?? shownCur;
+      await until(`new URLSearchParams(location.search).get('plan') === ${JSON.stringify(address)}`, 'step ' + (n + 1) + ' must lead to ?plan=' + address);
+      await settled(60);
+      const now = await evaluate(orderNow), wanted = shows + ' | ' + shownCur + ' | price in ' + shownCur + ' | agree';
+      if (now !== wanted) problems.add('Back and Forward must show the order of that address: step ' + (n + 1) + ', ?plan=' + address + ' shows ' + now + ', not ' + wanted);
+    }
+    return [...problems];
+  };
+  const walkFrom = (cur) => [
+    [inCur(cur), null, 'business | XpertRank Plus | month'], [card, 'build:landing', 'landing | No SEO plan | month'], [planLink, 'build:landing', 'landing | No SEO plan | month'],
+    [site('business'), 'build:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1', 'business | XpertRank Plus | month'],
+  ];
+  const otherCur = (cur) => (cur === 'RM' ? 'USD' : 'RM');
+  const walks = (cur) => [
+    // the order GPT found, then a third address (yearly), Back twice, Forward twice, a reload, and a change of currency before Back
+    [...walkFrom(cur), ['a[href="#prices"]', 'build:1', 'business | XpertRank Plus | month'],
+      [site('growth'), 'build:2', 'growth | XpertRank Plus | month'], [plan(2), 'build:2,care:2', 'growth | XpertRank Pro | month'], [billed('year'), 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
+      [-1, 'build:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'],
+      ['reload', 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year'], [-2, 'build:landing', 'landing | No SEO plan | month'], [1, 'build:1', 'business | XpertRank Plus | month'],
+      [inCur(otherCur(cur)), 'build:1', 'business | XpertRank Plus | month'], [-1, 'build:landing', 'landing | No SEO plan | month'], [2, 'build:2,care:2,bill:year', 'growth | XpertRank Pro | year']],
+    // back to an address without a choice: the normal start
+    [[inCur(cur), null, 'business | XpertRank Plus | month'], [planLink, null, 'business | XpertRank Plus | month'], [site('landing'), 'build:landing', 'landing | No SEO plan | month'], [billed('year'), 'build:landing,bill:year', 'landing | No SEO plan | year'],
+      [-1, null, 'business | XpertRank Plus | month'], [1, 'build:landing,bill:year', 'landing | No SEO plan | year']],
+  ];
+  for (const cur of ['USD', 'RM']) for (const [n, steps] of walks(cur).entries()) await check('/packages/?fluid=back-forward-' + cur + n, 1280, orderWalk(steps));
+  const deafToBack = await beforeScripts("addEventListener('popstate', (e) => e.stopImmediatePropagation());");
+  await check('/packages/?fluid=back-forward-bad', 1280, orderWalk(walkFrom('RM')), { expected: 'Back and Forward must show the order of that address' });
+  await deafToBack();
+
+  // Leaving the page and coming back does not turn the website's usual SEO plan into the visitor's own choice, and it does not forget a real choice
+  // (GPT review round 2, 2026-12-25). Each case leaves through "Get a quote" and comes back twice: with the browser's Back, and by loading the address
+  // again. The bad example writes the usual plan into the address, as a plan the visitor chose.
+  const leaveAndReturn = (steps, address, after, { spoil } = {}) => async () => {
+    const problems = new Set();
+    await until("document.querySelector('#planpicker [data-sum=bn]').textContent", 'the order step');
+    for (const how of ['Back', 'Back, then a reload']) {
+      if (how === 'Back') for (const step of steps) await press(step);
+      const left = await evaluate("new URLSearchParams(location.search).get('plan')");
+      if (!spoil && left !== address) problems.add('Only a plan the visitor chose may stand in the address: ?plan=' + left + ', not ' + address);
+      if (spoil) await evaluate("history.replaceState(null, '', location.pathname + '?plan=" + spoil + "')");
+      const before = await evaluate(orderNow);
+      await press('.pkquote a[href="/contact/"]');
+      await until("location.pathname === '/contact/' && document.readyState === 'complete'", 'the contact page');
+      await jump(-1);
+      await until("location.pathname === '/packages/' && document.readyState === 'complete' && document.querySelector('#planpicker [data-sum=bn]').textContent", 'the order step after Back');
+      if (how !== 'Back') { await evaluate('window.beforeReload = true'); await send('Page.reload'); await until("!window.beforeReload && document.readyState === 'complete'", 'the reload'); }
+      await settled(60);
+      const back = await evaluate(orderNow);
+      if (back !== before) problems.add('Coming back must show the same order: ' + before + ' became ' + back);
+      for (const [selector, shows] of after) {
+        await press(selector);
+        const now = await evaluate(orderNow);
+        if (!now.startsWith(shows + ' | ') || !now.endsWith('| agree')) problems.add('An automatic SEO plan must stay automatic, and a chosen one must stay chosen (' + how + '): ' + now + ', not ' + shows);
+      }
+      if (how === 'Back') for (const step of steps) await press(step);
+    }
+    return [...problems];
+  };
+  for (const cur of ['USD', 'RM']) {
+    // GPT's sequence: Starter, no click on a plan
+    await check('/packages/?fluid=usual-plan-' + cur + '#plan', 1280, leaveAndReturn([inCur(cur), site('starter')], 'build:0', [[site('landing'), 'landing | No SEO plan | month'], [site('growth'), 'growth | XpertRank Plus | month']]));
+    // the opposite: a real click on Basic, then the landing page
+    await check('/packages/?fluid=own-plan-' + cur + '#plan', 1280, leaveAndReturn([inCur(cur), site('starter'), plan(0)], 'build:0,care:0', [[site('landing'), 'landing | XpertRank Basic | month'], [site('growth'), 'growth | XpertRank Basic | month']]));
+    await check('/packages/?fluid=own-none-' + cur + '#plan', 1280, leaveAndReturn([inCur(cur), site('starter'), plan(-1)], 'build:0,care:none', [[site('growth'), 'growth | No SEO plan | month'], [site('landing'), 'landing | No SEO plan | month']]));
+  }
+  await check('/packages/?fluid=usual-plan-bad#plan', 1280, leaveAndReturn([site('starter')], 'build:0', [[site('landing'), 'landing | No SEO plan | month']], { spoil: 'build:0,care:0' }), { expected: 'An automatic SEO plan must stay automatic' });
+
+  // The money-back promise in the summary is about XpertRank: it shows with every XpertRank plan and is gone with "No SEO plan" (decided 2026-12-25), for all
+  // four websites, after a click and when the page opens at that address (orderNow above looks at it after every Back, Forward and reload). "Gone" counts for
+  // everyone: nothing drawn, nothing for a screen reader, nothing for the Tab key. The bad examples ignore the hidden mark, and hide it for the eye only.
+  const sealProblems = async (order) => {
+    const { result } = await send('Runtime.evaluate', { expression: "document.querySelector('#planpicker #promise')" });
+    const read = (await send('Accessibility.queryAXTree', { objectId: result.objectId })).nodes.some((node) => !node.ignored);
+    const { seo, drawn, focus } = await evaluate(`(() => { const box = document.querySelector('#planpicker'), seal = box.querySelector('#promise');
+      return { seo: box.querySelector('[data-pick-set="care"] [aria-pressed=true]').dataset.i !== '-1', drawn: seal.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && seal.offsetHeight > 40,
+        focus: [seal, ...seal.querySelectorAll('*')].some((el) => { el.focus(); return document.activeElement === el; }) }; })()`);
+    if (seo ? drawn && read : !drawn && !read && !focus) return [];
+    return ['The money-back promise must show with an XpertRank plan and be gone without one: ' + order + ', ' + (drawn ? 'drawn' : 'not drawn') + ', ' + (read ? 'read out' : 'not read out')];
+  };
+  const sealAfterClicks = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt} })()`);
+    const problems = [];
+    let orders = 0;
+    for (const [id, biggest] of [['landing', 0], ['starter', 0], ['business', 1], ['growth', 3]]) {
+      await press(site(id));
+      for (let i = -1; i <= biggest; i++) { await press(plan(i)); orders++; problems.push(...await sealProblems(id + ' with plan ' + i)); }
+    }
+    return [...(orders === 12 ? [] : ['All 12 orders must be looked at, not ' + orders]), ...problems.slice(0, 3)];
+  };
+  for (const [w, h] of [[360, 740], [1280, 800]]) { await sized(w, h); await check('/packages/?fluid=seal', w, sealAfterClicks()); }
+  await check('/packages/?fluid=seal-bad', 1280, sealAfterClicks(breakWith('.pkmb[hidden]{display:flex!important}')), { expected: 'be gone without one' });
+  await check('/packages/?fluid=seal-bad-eye-only', 1280, sealAfterClicks(breakWith('.pkmb[hidden]{display:flex!important;opacity:0}')), { expected: 'be gone without one' });
+  for (const [address, order] of [['', 'no choice'], ['&plan=build:landing', 'the landing page'], ['&plan=build:landing,care:0', 'the landing page with Basic'], ['&plan=build:0', 'Starter'], ['&plan=build:0,care:none', 'Starter, none'],
+    ['&plan=build:1,care:none', 'Business, none'], ['&plan=build:2', 'Growth'], ['&plan=build:2,care:none,bill:year', 'Growth, none, yearly']]) await check('/packages/?fluid=seal-open' + address + '#plan', 1280, () => sealProblems('opened with ' + order));
+
+  // The 3D shield in the promise still appears when its file arrived while the promise was hidden (a plan, then "No SEO plan", then a plan again). The bad
+  // example keeps its box without a size, so the shield stays empty.
+  const shieldAfterHiding = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt}
+      window.__pm3dThree = new Promise((done) => { window.fileArrives = () => { const s = document.createElement('script'); s.src = '/vendor/three-r128.min.js'; s.onload = () => done(window.THREE); document.head.append(s); }; }); })()`);
+    const toSeal = "document.querySelector('#promise').scrollIntoView({ block: 'end', behavior: 'instant' })";
+    await press(site('landing')); await press(plan(0)); await evaluate(toSeal); await settled(400);
+    await press(plan(-1)); await settled(100); await evaluate('fileArrives()');
+    await until("document.querySelector('#promise canvas')", 'the 3D shield');
+    await press(plan(0)); await evaluate(toSeal);
+    return await until("(() => { const c = document.querySelector('#promise canvas'); return c.width >= 100 && c.height >= 100; })()", 'its size').then(() => [], () => ['The 3D shield must appear when the money-back promise shows again']);
+  };
+  if (await evaluate("!!document.createElement('canvas').getContext('webgl')")) {
+    await check('/packages/?fluid=shield', 1280, shieldAfterHiding());
+    await check('/packages/?fluid=shield-bad', 1280, shieldAfterHiding("Object.defineProperty(document.querySelector('#promise .pm3d'), 'clientWidth', { get: () => 0 });"), { expected: '3D shield must appear' });
+  } else console.log('NOTE: no WebGL in this browser, so the 3D shield was not looked at.');
+
+  // The pill "Backed by our money-back promise" beside the plans always leads to the promise: in the summary, or with "No SEO plan" to the same promise and
+  // its terms under the XpertRank cards. The order and the address stay as they were. The bad example leaves those cards closed.
+  const pillLeads = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt} })()`);
+    const problems = [];
+    const inView = (selector) => `(() => { const el = document.querySelector('${selector}'), r = el.getBoundingClientRect(), head = document.querySelector('header').offsetHeight;
+      return el.checkVisibility() && el.classList.contains('glow') && r.top >= head && r.bottom <= innerHeight; })()`;
+    for (const id of ['landing', 'growth']) for (const [i, target] of [[-1, '#money-back'], [0, '#promise'], [-1, '#money-back']]) {
+      await press(site(id)); await press(plan(i));
+      const before = await evaluate(`location.href + ' ' + ${orderNow}`);
+      await press('#planpicker .pkmbchip');
+      await until(inView(target), 'x').catch(() => problems.push('The money-back pill must lead to the promise on the screen: ' + id + ' with plan ' + i + ', ' + target));
+      const after = await evaluate(`location.href + ' ' + ${orderNow}`);
+      if (after !== before) problems.push('The money-back pill must not change the order: ' + before + ' became ' + after);
+    }
+    return problems.slice(0, 2);
+  };
+  for (const [w, h] of [[360, 740], [1280, 800]]) { await sized(w, h); await check('/packages/?fluid=pill#plan', w, pillLeads()); }
+  await check('/packages/?fluid=pill-bad#plan', 1280, pillLeads("document.querySelector('[data-pk]').showKind = () => {};"), { expected: 'must lead to the promise on the screen' });
+
+  // Keyboard on phones: the slim order bar never covers the control that has the focus (GPT review round 1, 2026-12-25). Tab through every control
+  // of the page at two phone sizes. The bad example takes the free room at the bottom away.
+  const focusAndBar = (breakIt = '') => async () => {
+    await evaluate(`(async () => { await document.fonts.ready; ${breakIt} })()`);
+    const problems = new Set();
+    let first, count = 0;
+    for (; count < 500; count++) {
+      await key('Tab', 9);
+      const now = await evaluate(`(async () => {
+        for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+        const el = document.activeElement, bar = document.querySelector('#la-bar');
+        if (!el || el === document.body) return { end: true };
+        const r = el.getBoundingClientRect(), b = bar.getBoundingClientRect(), on = bar.classList.contains('on') && getComputedStyle(bar).visibility === 'visible' && !bar.contains(el);
+        const name = (el.textContent.trim() || el.getAttribute('aria-label') || el.tagName).replace(/\\s+/g, ' ').slice(0, 50);
+        return { name, id: name + ' ' + Math.round(r.top + scrollY), hit: on && r.width > 0 && r.bottom > b.top + 1 && r.top < b.bottom - 1 && r.right > b.left + 1 && r.left < b.right - 1 };
+      })()`);
+      if (now.end || now.id === first) break;
+      first ??= now.id;
+      if (now.hit) problems.add('The focused control sits behind the order bar: ' + now.name);
+    }
+    if (count < 40) problems.add('The keyboard walk stopped after ' + count + ' controls');
+    return [...problems];
+  };
+  await motion('reduce');
+  for (const [width, height] of [[360, 740], [320, 640]]) { await sized(width, height); await check(lp + '?fluid=focus-bar-' + width, width, focusAndBar()); }
+  await sized(360, 740);
+  await check(lp + '?fluid=focus-bar-bad', 360, focusAndBar(breakWith('html{scroll-padding-bottom:0!important}')), { expected: 'sits behind the order bar' });
+
+  // Narrow phones and enlarged text (GPT review round 1, 2026-12-25): every button holds its own words, the slim bar's button stays inside the bar, the
+  // header stays inside the screen, and at normal text size the whole page (header and footer included) is no wider than the screen.
+  // 160px wide stands for a 320px phone zoomed to 200%; '200%' doubles the text size instead. Widths are the room left of this browser's scrollbar.
+  const narrow = (size, breakIt = '') => `(async () => {
+    await document.fonts.ready; document.documentElement.style.fontSize = '${size}'; ${breakIt}
+    const bar = document.querySelector('#la-bar'); bar.classList.add('on'); dispatchEvent(new Event('resize'));
+    await new Promise((done) => setTimeout(done, 200));
+    const problems = new Set(), wide = document.documentElement.clientWidth;
+    for (const el of document.querySelectorAll('.btn, .burger, .la-more, summary')) {
+      if (!el.offsetHeight || !el.checkVisibility()) continue;
+      const r = el.getBoundingClientRect(), box = el.closest('.la-bar')?.getBoundingClientRect(), name = (el.textContent.trim() || el.getAttribute('aria-label') || '').slice(0, 30);
+      if (el.scrollWidth > el.clientWidth + 1) problems.add('A button is narrower than its own words: ' + name + ' (' + el.clientWidth + 'px for ' + el.scrollWidth + 'px)');
+      if (box && (r.right > box.right + 0.5 || r.left < box.left - 0.5)) problems.add('The order bar\\'s button runs out of the bar: ' + Math.round(r.right - box.right) + 'px');
+    }
+    for (const el of document.querySelectorAll('.site-head .wrap > *')) { const r = el.getBoundingClientRect(); if (r.width && (r.right > wide + 0.5 || r.left < -0.5)) problems.add('Wider than the screen: the header (' + (el.className || el.tagName) + ' reaches ' + Math.round(r.right) + 'px of ' + wide + ')'); }
+    if ('${size}' === '100%' && wide >= 340 && !document.querySelector('.site-head .wrap > .btn').offsetWidth) problems.add('From 340px up at normal text size the header must keep its button');
+    if ('${size}' === '100%' && wide >= 300 && document.documentElement.scrollWidth > wide + 1) problems.add('Wider than the screen: the page (' + document.documentElement.scrollWidth + 'px of ' + wide + ')');
+    return [...problems];
+  })()`;
+  for (const [width, size] of [[160, '100%'], [200, '100%'], [240, '100%'], [320, '100%'], [339, '100%'], [340, '100%'], [360, '100%'], [320, '200%'], [360, '200%'], [768, '200%']]) {
+    await sized(width, 640); await check(lp + '?fluid=narrow-' + size.replace('%', ''), width, narrow(size));
+  }
+  for (const [width, size, css, expected] of [[320, '100%', '.la-bar .btn{white-space:nowrap!important;flex:none!important;width:auto!important;min-width:300px!important}.la-bar.la-nofit{display:flex!important}', "The order bar's button runs out of the bar"], [320, '200%', '.la-bar.la-nofit{display:flex!important}', 'A button is narrower than its own words'],
+    [320, '100%', '.site-head .wrap>.btn{display:inline-flex!important}.site-head .brand{flex:none!important}', 'Wider than the screen'], [320, '100%', 'footer.foot{min-width:420px}', 'Wider than the screen: the page'], [360, '100%', '.site-head .wrap>.btn{display:none!important}', 'the header must keep its button']]) {
+    await sized(width, 640); await check(lp + '?fluid=narrow-bad', width, narrow(size, breakWith(css)), { expected });
+  }
+
+  // With JavaScript off, the order address (/packages/#plan, where every order button leads) shows a way to order (GPT review round 1, 2026-12-25).
+  const orderNoScript = (breakIt = '') => `(() => { ${breakIt}
+    const line = [...document.querySelectorAll('#plan noscript p, #plan p')].find((p) => p.textContent.trim() === 'To order without JavaScript, contact us about your order.');
+    const link = line?.querySelector('a[href="/contact/"]'), r = line?.getBoundingClientRect();
+    const seen = link && line.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.height > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+    return seen ? [] : ['The order address must show a way to order without JavaScript'];
+  })()`;
+  await send('Emulation.setScriptExecutionDisabled', { value: true });
+  for (const [width, height] of [[360, 740], [1280, 800]]) { await sized(width, height); await check('/packages/?plan=build:landing&fluid=no-js-' + width + '#plan', width, orderNoScript()); }
+  await check('/packages/?plan=build:landing&fluid=no-js-bad#plan', 1280, orderNoScript("document.querySelector('#plan').hidden = true;"), { expected: 'must show a way to order without JavaScript' });
+  await send('Emulation.setScriptExecutionDisabled', { value: false });
+
+  // After 31 January 2027 the landing page must not show the launch offer, even when the site was not rebuilt (GPT review round 1, 2026-12-25).
+  // Every price and hosting sentence on the page is read, in RM and in USD. The prices come from the order step's own data.
+  // The date of this computer decides nothing here (GPT review round 2, 2026-12-25): the browser clock starts at a fixed moment, ten minutes before the end
+  // of 31 January 2027 in Malaysia or on 2 February 2027, and what a page must show follows from that moment and from the build. A build from before the
+  // cutoff carries both versions of every offer-dependent text (launchBuild) and is read at both moments. A later build has only the after-offer version,
+  // so it is read on 2 February.
+  const offerOver = Date.parse('2027-02-01T00:00:00+08:00'), lastEvening = Date.parse('2027-01-31T23:50:00+08:00'), afterOffer = Date.parse('2027-02-02T12:00:00+08:00');
+  // Every page opened from here on starts at that moment and runs on at normal speed; moveClock() in the page sets it to another moment.
+  const startClock = (moment) => beforeScripts(`(() => { const Real = Date, opened = Real.now(); let start = ${moment};
+    const now = () => start + Real.now() - opened;
+    window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } };
+    window.moveClock = (to) => { start = to - (Real.now() - opened); }; })();`);
+  const builtPage = (file) => fs.readFileSync(path.join(dist, file, 'index.html'), 'utf8');
+  const launchBuild = /<main\b[^>]*\bdata-offer-ends=/.test(builtPage('landing-page-design'));
+  let offerPrices;
+  await check('/packages/?fluid=offer-prices', 1280, async () => {
+    offerPrices = await evaluate(`(() => Object.fromEntries(['landing', 'starter', 'business', 'basic'].map((id) => { const b = document.querySelector('#planpicker button[data-id="' + id + '"]');
+      return [id, { rm: b.dataset.rm, usd: b.dataset.usd, rmN: b.dataset.rmN, usdN: b.dataset.usdN }]; })))()`);
+    return [...(Object.values(offerPrices).every((x) => x.rm && x.usd && x.rmN && x.usdN) ? [] : ['The order step no longer carries both prices of every build']),
+      ...(/id="planpicker"[^>]*\bdata-offer-ends=/.test(builtPage('packages')) === launchBuild ? [] : ['The landing page and the order step must be built for the same side of the offer'])];
+  });
+  const offerWords = (after, cur, breakIt = '') => `(async () => {
+    await document.fonts.ready; window.sxCur.set('${cur}', false); ${breakIt}
+    const p = ${JSON.stringify(offerPrices)}, main = document.querySelector('main'), problems = new Set(), after = ${after};
+    document.querySelectorAll('.la-read details').forEach((d) => { d.open = true; });
+    const text = main.innerText.replace(/\\s+/g, ' '), open = (el) => !el.closest('[hidden]');
+    if ((Date.now() >= ${offerOver}) !== after) problems.add('The test clock is wrong');
+    if (${launchBuild} ? main.dataset.offerEnds !== '2027-01-31' : main.querySelector('[data-la-on], [data-la-off]')) problems.add('The page does not fit the build: both versions until 31 January 2027, one version after it');
+    for (const el of main.querySelectorAll('span[data-rm]')) if (open(el) && el.textContent.trim() !== el.dataset['${cur.toLowerCase()}']) problems.add('A price does not show in ${cur}: ' + el.textContent.trim());
+    if (!after) {
+      for (const el of main.querySelectorAll('[data-la-on]')) if (!open(el)) problems.add('While the offer runs the launch words must show: ' + el.textContent.trim().slice(0, 50));
+      for (const el of main.querySelectorAll('[data-la-off]')) if (open(el)) problems.add('While the offer runs the after-offer words must stay hidden: ' + el.textContent.trim().slice(0, 50));
+      if (main.querySelectorAll('[data-la-on]').length < 12 || main.querySelectorAll('[data-la-off]').length < 10) problems.add('While the offer runs the page must carry both versions of every offer-dependent text');
+      return [...problems];
+    }
+    for (const el of main.querySelectorAll('[data-la-on]')) if (open(el)) problems.add('After 31 January the page still shows the launch offer: ' + el.textContent.trim().slice(0, 50));
+    for (const el of main.querySelectorAll('[data-la-off]')) if (!open(el)) problems.add('After 31 January the after-offer words are missing: ' + el.textContent.trim().slice(0, 50));
+    const later = new Set(Object.values(p).flatMap((x) => [x.rmN, x.usdN])), gone = Object.values(p).flatMap((x) => [x.rm, x.usd]).filter((x) => !later.has(x));
+    for (const el of main.querySelectorAll('span[data-rm]')) if (open(el) && [el.dataset.rm, el.dataset.usd, el.textContent.trim()].some((x) => gone.includes(x))) problems.add('After 31 January the page still shows the launch offer: the price ' + el.textContent.trim());
+    for (const word of [...gone, 'Launch price', 'launch price', 'launch offer', 'first 6 months', 'After the 6 months', 'For orders by', 'no free XpertRank months']) {
+      if (text.includes(word + ' ') || text.includes(word + '.') || text.includes(word + ',')) problems.add('After 31 January the page still shows the launch offer: ' + word);
+    }
+    const priceIn = (where) => [...main.querySelectorAll(where + ' span[data-rm]')].filter(open).map((s) => s.textContent.trim() + ' ' + s.dataset.usd).join(' + ');
+    for (const [where, t] of [['.la-a2', p.landing], ['.la-buy .la-price', p.landing], ['#order .la-price', p.landing], ['.la-bigp', p.landing], ['.la-tcost thead', p.landing], ['.la-tfit tr.la-this', p.landing], ['#la-bar .la-price', p.landing], ['.la-rp', p.basic]]) {
+      if (![t.rmN, t.usdN].some((shown) => priceIn(where) === shown + ' ' + t.usdN)) problems.add('After 31 January the price in ' + where + ' must be ' + t.rmN + ' (' + t.usdN + '), not ' + priceIn(where));
+    }
+    for (const need of ['The ads, the domain name and hosting are separate.', 'We charge no monthly fee for the page. Hosting is separate: see the table.', 'Free while you keep a paid XpertRank plan', 'Hosting is free while you keep a paid XpertRank plan. Without one, we hand the page over']) {
+      if (!text.includes(need)) problems.add('After 31 January the after-offer words are missing: ' + need);
+    }
+    return [...problems];
+  })()`;
+  const inBoth = async (name, after) => { for (const width of [360, 1280]) for (const cur of ['RM', 'USD']) { await sized(width, 800); await check(lp + '?fluid=' + name + '-' + cur, width, offerWords(after, cur)); } };
+  if (launchBuild) {
+    const runOn = await startClock(lastEvening);
+    await inBoth('offer-on', false);
+    await check(lp + '?fluid=offer-on-bad', 1280, offerWords(false, 'RM', "document.querySelector('[data-la-off]').hidden = false;"), { expected: 'after-offer words must stay hidden' });
+    await runOn();
+  }
+  const later = await startClock(afterOffer);
+  await inBoth('after-offer', true);
+  const afterBad = (breakIt, expected) => check(lp + '?fluid=after-offer-bad', 1280, offerWords(true, 'RM', breakIt), { expected });
+  // Bad examples made from what the after-offer page itself shows, so they hold on every build.
+  await afterBad("document.querySelector('#order .la-card-p').insertAdjacentHTML('afterend', '<p>Launch price until 31 January 2027</p>');", 'still shows the launch offer: Launch price');
+  await afterBad("[...document.querySelectorAll('#cost p')].find((p) => p.textContent.startsWith('Hosting is free while you keep a paid XpertRank plan.') && !p.closest('[hidden]')).hidden = true;", 'after-offer words are missing');
+  await afterBad("document.querySelector('#la-bar .la-price').innerHTML = '<span data-rm=RM599 data-usd=US$139>RM599</span>';", 'the price');
+  if (launchBuild) await afterBad("document.querySelector('#order .la-card-n[data-la-on]').hidden = false;", 'still shows the launch offer');
+  await later();
+
+  // A tab that stays open across the end of the offer (GPT review round 2, 2026-12-25). The page is opened in the last minutes of 31 January, Malaysian
+  // time, and read; then the offer ends, and every price and hosting sentence is read again, in RM and in USD. Each of the three ways to notice it is
+  // tested alone: the tab is shown again, the browser brings the page back, or only the timer fires. Each bad example takes one of them away.
+  if (launchBuild) {
+    const readBoth = async (after) => [...await evaluate(offerWords(after, 'RM')), ...await evaluate(offerWords(after, 'USD'))];
+    // The offer ends about 5 seconds after the page opens. 100 looks take 6 seconds on Windows but only 5 on Linux, so this wait gets more of them.
+    const waitFor = (moment) => until('Date.now() > ' + (moment + 200), 'the end of the offer', 300);
+    const tab = (state) => evaluate(`(() => { for (const [name, value] of [['visibilityState', '${state}'], ['hidden', ${state === 'hidden'}]]) Object.defineProperty(document, name, { configurable: true, get: () => value });
+      document.dispatchEvent(new Event('visibilitychange')); })()`);
+    // These two move the clock while nothing else happens, so the old words must still be there until the page is shown again.
+    const jumpAhead = async () => {
+      await evaluate('moveClock(' + afterOffer + ')'); await settled(100);
+      return await evaluate("document.querySelector('main [data-la-on]').hidden") ? ['The test no longer shows which event makes the page look again'] : [];
+    };
+    const ways = {
+      'tab shown again': [lastEvening, async () => { await tab('hidden'); const early = await jumpAhead(); await tab('visible'); return early; }],
+      'page brought back': [lastEvening, async () => { const early = await jumpAhead(); await evaluate("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))"); return early; }],
+      'timer alone': [offerOver - 5000, async () => { await waitFor(offerOver); return []; }],
+    };
+    const openTab = async (way, { before = '', expected } = {}) => {
+      const [moment, end] = ways[way], stop = await startClock(moment), undo = before && await beforeScripts(before);
+      await sized(1280, 800);
+      await check(lp + '?fluid=open-tab-' + way.replaceAll(' ', '-') + (expected ? '-bad' : ''), 1280, async () => {
+        const problems = [...await readBoth(false), ...await end()], left = await readBoth(true);
+        return left.length ? [...problems, 'A tab left open across the end of the offer keeps the old offer (' + left.length + ' places): ' + left.slice(0, 3).join('; ')] : problems;
+      }, { expected });
+      if (undo) await undo();
+      await stop();
+    };
+    for (const way of Object.keys(ways)) await openTab(way);
+    const deafTo = (target, name) => target + ".addEventListener('" + name + "', (e) => e.stopImmediatePropagation());";
+    const noTimer = '{ const wait = window.setTimeout; window.setTimeout = (f, ms, ...rest) => ms > 2000 ? 0 : wait(f, ms, ...rest); }';
+    await openTab('tab shown again', { before: deafTo('document', 'visibilitychange'), expected: 'keeps the old offer' });
+    await openTab('page brought back', { before: deafTo('window', 'pageshow'), expected: 'keeps the old offer' });
+    await openTab('timer alone', { before: noTimer, expected: 'keeps the old offer' });
+    // Long before the end the page still sets a timer, and never one that a browser cannot hold (more than 24 days fires at once).
+    const waits = async (breakIt = '') => { const set = await evaluate(breakIt + '; window.waits'); return set.length && set.every((ms) => ms <= 24 * 864e5) ? [] : ['A page opened long before the end must set only timers of up to 24 days: ' + set]; };
+    const watchTimers = await beforeScripts('{ const wait = window.setTimeout; window.waits = []; window.setTimeout = (f, ms, ...rest) => { if (ms > 6e4) window.waits.push(ms); return wait(f, ms, ...rest); }; }');
+    const early = await startClock(Date.parse('2026-12-25T12:00:00+08:00'));
+    await check(lp + '?fluid=open-tab-early', 1280, waits);
+    await check(lp + '?fluid=open-tab-early-bad', 1280, () => waits('clearTimeout(setTimeout(() => {}, 38 * 864e5))'), { expected: 'only timers of up to 24 days' });
+    await early(); await watchTimers();
   }
 
   const desktopPages = [maintenance, '/ai-seo-services-malaysia/', '/packages/', '/seo-audit-malaysia/',

@@ -184,6 +184,9 @@ pre.codecard{margin:0;overflow-x:auto}
 .pkall li{font:600 13.5px/1.2 var(--f-b);padding:9px 12px;border-radius:99px;background:var(--bg);color:var(--soft)}
 .pkbuilder{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start;margin-top:28px}
 .pkbuilder[hidden]{display:none}
+/* /packages/#plan: until packages.js opens the order step, the section takes no room. Without scripts one sentence shows in its place. */
+#plan:has(>.wrap>[data-planbody][hidden]){padding-block:0;border:0}
+#plan .pknojs{margin:0;padding-block:44px;max-width:none}
 .pkstep{background:#fff;border-radius:26px;padding:26px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
 .pkstep h3{font-size:22px;margin-bottom:4px}
 .pkstep>p{margin:0 0 16px;color:var(--soft);font-size:15px}
@@ -543,6 +546,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .pkmbchip::before{content:"";width:14px;height:14px;background:currentColor;clip-path:polygon(50% 0,100% 18%,94% 62%,50% 100%,6% 62%,0 18%)}
 .pkmbchip:hover{background:linear-gradient(90deg,#efd9ff,#ffe9b8)}
 .pkmb{display:flex;align-items:center;gap:18px;margin:18px 0 0;padding:16px 18px;border-radius:20px;background:linear-gradient(120deg,rgba(255,214,120,.16),rgba(176,108,255,.18));box-shadow:inset 0 0 0 1px rgba(255,214,120,.45);position:relative;overflow:hidden}
+.pkmb[hidden]{display:none}
 .pkmb::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-100%);animation:mbshine 5s ease-in-out infinite}
 .mbcoin{flex:none;width:76px;height:76px;perspective:500px}
 .mbspin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:mbturn 7s cubic-bezier(.6,0,.4,1) infinite}
@@ -694,6 +698,8 @@ a.pkmbadge:hover,a.pkmbadge:focus-visible{transform:translateY(-1px);box-shadow:
 /* Online payments (Stripe, Suhen 2026-11-16): pay buttons in the plan picker and the Trial box, and the thank-you page */
 .pksum .btn+.btn{margin-top:12px}
 .pksum .pkmb{margin-top:20px}
+.pksum .pkfull{color:#fff;font-weight:600}
+.pksum .pknote+.btn{margin-top:16px}
 
 .pktpay{margin:0;font-size:12.5px;color:var(--mute)}
 .btn.busy{opacity:.75;pointer-events:none}
