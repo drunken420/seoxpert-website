@@ -369,7 +369,7 @@ ${waMaker}
   // Read on the official pages, 23 Dec 2026: Companies Act 2016 section 30 (SSM copy, as at 31 January 2025), Limited Liability Partnerships Act 2012 section 20
   // (SSM copy, as at 1 March 2017), SSM owner responsibilities (registered businesses), SSM notice on the 12-digit number (2019), SSM Annual Report 2023 (enforcement),
   // the Personal Data Protection Commissioner's notice guidance (January 2022) and quick guide (2017), Google's SEO Starter Guide (updated 1 Dec 2026).
-  // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
+  // Registered businesses: rule 13(2)(b), P.U. (A) 140/2020 p. 9, effective 7 May 2020. Companies: Companies Act 2016 s. 30(2)(b).
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
     slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
@@ -432,10 +432,10 @@ ${companyLayouts.branches}
 <div class="btable fit" tabindex="0" role="region" aria-label="Company details to show by type of registration"><table><thead><tr><th scope="col">Registered as</th><th scope="col">What to show on the website</th></tr></thead><tbody>
 <tr><th scope="row">Company (Sdn. Bhd. or Bhd.)</th><td>Registered name and company registration number. Required.</td></tr>
 <tr><th scope="row">LLP (PLT)</th><td>Name and registration number. Required.</td></tr>
-<tr><th scope="row">Sole owner or partnership</th><td>Business name. SSM's list doesn't mention websites, so adding the number is your choice.</td></tr>
+<tr><th scope="row">Sole owner or partnership registered with SSM</th><td>Registered business name and registration number. Required.</td></tr>
 </tbody></table></div>
 <p>For companies, the rule is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/Companies%20Act%202016_as%20at%2031%20January%202025.pdf" rel="noopener">section 30 of the Companies Act 2016</a>, which names websites as well as letters, invoices and receipts. For LLPs, it is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/LLPA%202012_Act%20743_as%20at%201%20March%202017.pdf" rel="noopener">section 20 of the Limited Liability Partnerships Act 2012</a>. After a name change, the former name must also appear under the new one: for at least 12 months for a company, and for 12 months for an LLP.</p>
-<p>For sole owners and partnerships, <a href="https://www.ssm.com.my/Pages/Legal_Framework/PDF%20Tab%204/OWNER%20RESPONSIBILITY_new.pdf" rel="noopener">SSM's list of owner responsibilities</a> asks for the name and number on every letterhead, invoice, bill or other document. It doesn't mention websites. Adding them there is your choice, and it helps people check who you are.</p>
+<p>If you run a sole proprietorship or partnership registered with SSM, you must show the business name and registration number from your certificate on your business websites, social media pages and online marketplaces. See <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/pua-20200505-PUA140.pdf#page=9" rel="noopener">rule 13(2)(b) of the Registration of Businesses Rules 1957</a>, in force since 7 May 2020.</p>
 <p>Copy the number exactly as SSM shows it. SSM moved to a <a href="https://www.ssm.com.my/Lists/Announcement/AnnouncementDetails.aspx?ID=134" rel="noopener">12-digit number in October 2019</a>, and its notice shows the older number in brackets after the new one. The footer is a good place, because it appears on every page.</p>
 <div class="btip"><b>Example</b>Example Sdn. Bhd. · Registration No. [12-digit number] ([older number])</div>
 <h3>Your privacy notice</h3>
