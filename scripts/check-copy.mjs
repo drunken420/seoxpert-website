@@ -27,3 +27,17 @@ for (const text of [guides, read('src/data/faq-more.ts'), read('src/pages/websit
 }
 assert.equal(guides.split('Give every customer the same invitation, whether their experience was good or bad.').length - 1, 2);
 assert.ok(!guides.includes('when the customer is happiest'));
+
+for (const [point, oldWords, fact] of [
+  ['AI search', /no extra requirements/, /Search generative AI.*Search Console/],
+  ['Analytics', /Only events marked as key events/, /event or a key event.*Google Ads/],
+  ['Duplicate profiles', /Close duplicate listings/, /12756178.*request a merge/],
+  ['Connection details', /padlock/i, /HTTPS.*connection/],
+  ['Indexing', /Google reads each page and stores/, /may add it to its index/],
+  ['Page titles', /It is the blue link/, /helps Google choose the headline/],
+  ['Links', /Do not buy links\.|Buying links goes against/, /Buying links to change search rankings/],
+  ['Keyword difficulty', /Keyword difficulty<\/b>: a score from 0/, /tools calculate it differently/],
+  ['Landing pages', /"(?:choose a landing page|be clear about|make it easy to contact you|keep it quick)|mobile device,"/, /6238826/],
+]) {
+  assert.ok(!oldWords.test(guides) && fact.test(guides), point);
+}

@@ -700,7 +700,7 @@ ${buildTable}
 <li><b>Put the important parts near the top.</b> Google suggests putting important information towards the top so visitors see it without scrolling.</li></ul>
 <div class="btip"><b>Example</b>An example home cleaning company in Kuala Lumpur runs a page for move-out cleaning only. Every button says <b>Get a quote</b>, and the page does not link to its office cleaning service.</div>` },
       { id: 'clear-offer', h: 'How do you make the offer clear?', html: `<p>People should know in a few seconds what you offer, who it is for and what happens next.</p>
-<ol><li><b>Match the ad.</b> Google says to "choose a landing page that closely matches your ad and keywords". If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
+<ol><li><b>Match the ad.</b> Google recommends choosing a page that matches your ad and keywords. If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
 <li><b>Say what is included</b> in two or three short lines: the service, the area you cover and the usual time.</li>
 <li><b>Mirror the call to action.</b> Google says your page "should also mirror the call-to-action in your ad text".</li>
 <li><b>Say what happens after they send it,</b> for example "We reply on WhatsApp during working hours."</li></ol>` },
@@ -719,13 +719,13 @@ ${buildTable}
 <p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20I%20would%20like%20a%20quote</code></p>
 <p>Our guide shows how to <a href="/blog/whatsapp-link-malaysia/">create a WhatsApp link</a>, with a free link maker.</p>
 <div class="btip"><b>Tip</b>Use a different pre-filled message on each landing page, such as "Hi, I saw your move-out cleaning page". The visitor can change the message, so if you cannot tell which page they came from, mark the source as unknown.</div>` },
-      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for "useful, original information" and to "be clear about your product or service and what it does".</p>
+      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also recommends using your own words to explain what you offer and what it does.</p>
 <ul class="bcheck"><li><b>Real reviews,</b> with the customer's permission, or a link to your Google reviews.</li>
 <li><b>Photos of your real work,</b> your team or your shop.</li>
 <li><b>Plain facts,</b> such as the areas you cover, your opening hours and your business registration.</li>
-<li><b>A real way to reach you,</b> such as a phone number and an address. Google lists "make it easy to contact you" as a way to build an effective mobile site.</li></ul>
+<li><b>A real way to reach you,</b> such as a phone number and an address. Google recommends making it easy for people on phones to contact you.</li></ul>
 <p>Use only real reviews and real results. Invented proof loses trust when customers notice.</p>` },
-      { id: 'speed', h: 'How fast should a landing page load?', html: `<p>Many visitors use a phone. Google says: "Many of your customers will be visiting your website on a mobile device," and lists "keep it quick" first in its tips.</p>
+      { id: 'speed', h: 'How fast should a landing page load?', html: `<p>Many visitors use a phone. Google puts speed first in its tips for mobile websites.</p>
 <p>Google's Core Web Vitals give clear targets for a good experience:</p>
 <ul><li><b>Loading (LCP):</b> the main content should appear "within 2.5 seconds" of the page starting to load.</li>
 <li><b>Response (INP):</b> 200 milliseconds or less after a tap.</li>
@@ -734,7 +734,7 @@ ${buildTable}
       { id: 'tracking', h: 'How do you track leads from a landing page?', html: `<p>Without tracking, you cannot tell which ad, post or change brings enquiries. Google Ads conversion tracking lets you choose what you count as valuable, "like a purchase, sign-up, or phone call", and shows which keywords, ads and campaigns lead to it.</p>
 <ol><li><b>Decide what counts as a lead:</b> a form sent, a WhatsApp message received or a call about your offer. Track WhatsApp and phone button taps separately, as signs of interest.</li>
 <li><b>Measure form leads in Google Analytics.</b> Google says to "create or identify an event that measures the important user interaction and then mark the event as a key event". A successful form submission fits this well.</li>
-<li><b>Use it in Google Ads.</b> Only events marked as key events in Google Analytics can be imported into Google Ads as conversions.</li>
+<li><b>Use it in Google Ads.</b> You can choose an event or a key event from Google Analytics when you <a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">set up a Google Ads conversion</a>. If you choose an ordinary event, Google marks it as a key event in Analytics.</li>
 <li><b>Allow time.</b> Google says a new key event can take up to 24 hours to show in standard reports.</li>
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
@@ -1280,7 +1280,7 @@ ${buildTable}
 <p>The quickest way to check intent is to search the keyword yourself and look at page 1. If Google shows guides, people want to learn. If it shows shops and price pages, they want to buy. Build the kind of page Google already shows.</p>` },
       { id: 'searches-and-difficulty', h: '3. How many searches, and how hard?', html: `<p>Two numbers help you choose between keywords:</p>
 <ul><li><b>Searches a month</b> (also called search volume): how many times people search the keyword in a month, usually an average over the last 12 months.</li>
-<li><b>Keyword difficulty</b>: a score from 0 to 100 that estimates how hard it is to reach page 1 of Google, based on how strong the pages already there are. Higher means harder.</li></ul>
+<li><b>Keyword difficulty</b> estimates how hard it is to reach page 1 of Google. Many tools use a scale from 0 to 100. A higher score means a harder keyword, but tools calculate it differently.</li></ul>
 <p>A new or small website usually does best with keywords that have a fair number of searches and a low difficulty, and with longer, more exact searches such as "wedding cake delivery Petaling Jaya" rather than "cake". They bring fewer visitors, but the visitors are closer to buying, and you can win them sooner.</p>
 <div class="btip"><b>Watch the trend, not only the average</b>A 12-month average can hide a spike. Look at the last few months too, and at the yearly pattern: many searches in Malaysia rise and fall around festive seasons, school holidays and sales. <a href="https://trends.google.com/trends/" rel="noopener">Google Trends</a> shows this pattern for free.</div>
 <p>Bigger is not always better. A keyword with a small number of searches from people ready to book is often worth more than a big one from people who only want to read.</p>` },
@@ -1404,12 +1404,12 @@ ${buildTable}
 <ul><li>Search each competitor's business name on Google and note the websites that mention them: news, associations, suppliers, events, local guides.</li>
 <li>Ask whether you could be mentioned there too: a supplier's list of partners, an industry association, a local event you take part in.</li>
 <li>Check your own links in Google Search Console. Its <a href="https://support.google.com/webmasters/answer/9049606" rel="noopener">Links report</a> shows the websites that link to you most, your most linked pages and the words used in those links. It only shows your own website, so seeing a competitor's full list of links needs a backlink tool.</li></ul>
-<div class="btip"><b>Never do this</b>Do not buy links. Google's <a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">spam policies</a> say that paying for links, or trading goods or services for them, to change rankings goes against its rules. A few real links from relevant websites are worth far more.</div>` },
+<div class="btip"><b>Never do this</b>Do not buy links to change search rankings. Google's <a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">spam policies</a> say that paying for links, or trading goods or services for them, to change rankings goes against its rules. A few real links from relevant websites are worth far more.</div>` },
       { id: 'site-health', h: '5. Is their website healthier than yours?', html: `<p>Two websites with the same words can still rank differently if one is slow or hard to use. Compare these for each competitor and for your own website:</p>
 <ul class="bcheck"><li><b>Speed on phones.</b> Run the main pages through <a href="https://pagespeed.web.dev/" rel="noopener">PageSpeed Insights</a>, which reports how a page performs on mobile and desktop (<a href="https://developers.google.com/speed/docs/insights/v5/about" rel="noopener">about PageSpeed Insights</a>).</li>
 <li><b>Core Web Vitals.</b> Google's <a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Core Web Vitals</a> measure loading, how quickly a page responds and whether the layout jumps around.</li>
 <li><b>Phone layout.</b> Open each website on your own phone. Can you read it and tap the buttons easily?</li>
-<li><b>Secure address.</b> Does it open with https and the padlock?</li>
+<li><b>Secure address.</b> Does the site use HTTPS? Check the connection details in your browser.</li>
 <li><b>Broken pages and links.</b> Click around: missing pages and dead links cost trust.</li></ul>
 <p>For your own website, a site audit finds these problems page by page. XpertForesight includes the weekly XpertCore site audit, and our <a href="/seo-audit-malaysia/">SEO audit in Malaysia</a> page explains what it checks and how we fix it.</p>` },
       { id: 'ai-answers', h: '6. Who do AI answers name?', html: `<p>Many people now ask AI tools instead of searching. Check who gets named there too:</p>
@@ -1417,7 +1417,7 @@ ${buildTable}
 <li>Ask them in a few AI tools, such as ChatGPT, Gemini, Perplexity and the AI answers in Google.</li>
 <li>Note which competitors are named, and which of their pages are shown as sources.</li>
 <li>Open those pages. They are usually clear, well organised and full of plain facts.</li></ol>
-<p>Google says there are <a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener">no extra requirements</a> to appear in its AI Overviews or AI Mode: the same SEO basics apply. XpertForesight's AI questions tool finds the questions people ask about a topic. Read our <a href="/blog/ai-seo-malaysia/">AI SEO guide</a> for how to write answers AI tools can quote.</p>` },
+<p>The same SEO basics apply to AI Overviews and AI Mode. To qualify, Google must have indexed the page and be able to show a short preview in search results. Your site must also be included in <a href="https://support.google.com/webmasters/answer/16908024?hl=en" rel="noopener">Search generative AI</a> in Search Console. Google includes sites by default. XpertForesight's AI questions tool finds the questions people ask about a topic. Read our <a href="/blog/ai-seo-malaysia/">AI SEO guide</a> for how to write answers AI tools can quote.</p>` },
       { id: 'make-a-plan', h: 'How do you turn it into a plan?', html: `<p>An analysis is only useful if it changes what you do. Sort what you found into four groups, then pick three to five actions for the next month or two:</p>
 <ul><li><b>Quick fixes</b> on pages you already have: better titles, a direct answer at the top, missing questions, lighter photos.</li>
 <li><b>New pages</b> for keyword gaps and content gaps that match what you sell.</li>
@@ -1449,13 +1449,13 @@ ${buildTable}
 <p><a href="/seo-tools/">XpertForesight</a>, our own SEO research tool, does the research steps in one place: <b>Domain overview</b> shows any website's keywords, estimated visits and real competitors, <b>Keyword gap</b> lists what a competitor ranks for and you do not, <b>Keyword ideas</b> and <b>AI questions</b> fill in the gaps, and <b>XpertBlueprint</b> runs every scan and writes an SEO plan. PDF reports make it easy for agencies to share the findings.</p>
 <h3>Done for you</h3>
 <p>Our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> (XpertRank) include competitor tracking on Google page 1 from the Plus plan up, with a weekly technical audit and monthly AI answer checks. See the <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>The rules and tools mentioned in this guide come from Google's own pages, checked on 19 November 2026:</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked Google's AI search guidance and spam policies on 26 December 2026 and the other pages on 19 November 2026.</p>
 <ul><li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" rel="noopener">Google Search Central: Creating helpful, reliable, people-first content</a></li>
 <li><a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">Google Search Central: Spam policies for Google web search</a></li>
 <li><a href="https://support.google.com/webmasters/answer/9049606" rel="noopener">Search Console Help: Links report</a></li>
 <li><a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Google Search Central: Understanding Core Web Vitals</a></li>
 <li><a href="https://developers.google.com/speed/docs/insights/v5/about" rel="noopener">About PageSpeed Insights</a></li>
-<li><a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener">Google Search Central: AI features and your website</a></li></ul>` },
+<li><a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">Google Search Central: SEO for AI search</a></li></ul>` },
     ],
     faqs: [
       { q: 'What is competitor analysis in SEO?', a: 'It is studying the websites that appear on Google for the searches you want: which keywords they rank for, which pages work best, who links to them, how healthy their website is and whether AI answers name them. Then you use what you learn to improve your own website.' },
@@ -1541,7 +1541,7 @@ ${buildTable}
 <p>Whichever way you choose, your website should only treat an order as paid when the gateway confirms it. Gateways do this with a message to your server, called a webhook, which your server checks before it confirms the order or unlocks access.</p>` },
       { id: 'security-basics', h: 'Is a payment gateway safe for your customers?', html: `<p>A good set up keeps the risky part away from your website. Card payments must follow a security standard called PCI DSS. <a href="https://docs.stripe.com/security/guide" rel="noopener">Stripe explains</a> that a business that handles card details itself can face more than 300 security controls, while low risk integrations send the payment details straight to Stripe without passing through the business's servers.</p>
 <ul class="bcheck"><li><b>Use a hosted payment page.</b> The customer types their card details on the gateway's own page, so the details never touch your website.</li>
-<li><b>Use HTTPS everywhere.</b> Your website and payment pages should show the padlock in the browser.</li>
+<li><b>Use HTTPS everywhere.</b> Check the connection details in your browser for both your website and the payment pages.</li>
 <li><b>Keep secret keys on the server.</b> Never put a gateway's secret key in your website's pages.</li>
 <li><b>Check every webhook.</b> Confirm it really came from the gateway before you mark an order as paid.</li>
 <li><b>Keep your own records small.</b> Store the order and the gateway's payment reference, never full card numbers.</li></ul>
@@ -1601,7 +1601,7 @@ ${buildTable}
 <p>Neither kind makes a badly built website fast. Heavy pictures and too many add-ons slow a website down on any hosting. Good hosting and a well built website work together. See how we build for speed in <a href="/website-development/">website development</a>.</p>` },
       { id: 'what-to-check', h: 'What to check in cloud hosting in Malaysia', html: `<p>Hosting plans are sold with long lists of technical words. These are the questions that matter for a business website in Malaysia:</p>
 <ul><li><b>Is your website served from somewhere near your customers?</b> A network with a location in or near Malaysia answers local visitors faster. This matters more than where the hosting company has its office.</li>
-<li><b>Is the security certificate included?</b> This is the padlock in the browser (SSL). Without it, browsers warn visitors that the website is not secure.</li>
+<li><b>Is the security certificate included?</b> It lets your site use HTTPS. Open the site and check the connection details in your browser.</li>
 <li><b>Are backups made for you?</b> Ask how often, and how you get a copy back if something breaks.</li>
 <li><b>Who watches if the website goes offline?</b> Many plans leave that to you.</li>
 <li><b>What does it cost after the first year?</b> Some plans are cheap at the start and renew at a much higher price. Read the renewal price before you pay.</li>
@@ -1678,7 +1678,7 @@ ${careTable}
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
 <li>When you move or change numbers, update your website and Google profile first, then the rest.</li>
-<li>Close duplicate listings instead of leaving two versions online.</li></ul>` },
+<li>Follow <a href="https://support.google.com/business/answer/12756178?hl=en" rel="noopener">Google's steps for duplicate profiles</a>. If you created a second profile by mistake, check which one to remove. If both profiles are on Google Maps for the same business, suggest an edit there to request a merge.</li></ul>` },
       { id: 'real-reviews', h: '4. Earn real reviews, and reply to them', html: `<p>Reviews help people choose between businesses that look similar, and they are part of how prominent your business appears. Give every customer the same invitation, whether their experience was good or bad.</p>
 <h3>How to ask</h3>
 <ul><li>Ask for an honest review at the same point each time, such as after you complete an order.</li>
@@ -1879,13 +1879,13 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>It is not a trick, and it is not instant. Nobody can buy a place in the normal results, and nobody can honestly promise page 1. What you can do is make your website the clearest, most useful answer you can, and keep improving it.</p>` },
       { id: 'how-google-works', h: 'How does Google find and rank pages?', html: `<p>Google works in three steps, and SEO helps with each one.</p>
 <ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found.</li>
-<li><b>Understanding.</b> Google reads each page and stores what it is about. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
+<li><b>Understanding.</b> When Google crawls a page, it reads the content and may add it to its index. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
 <li><b>Ranking.</b> When someone searches, Google picks the pages it thinks answer best, looking at how relevant, useful and trustworthy each one seems, and whether it works well on the device being used.</li></ol>` },
       { id: 'keyword-research', h: 'Keyword research: start with what people type', html: `<p>Keyword research means finding the words people actually use when they search for what you offer. Businesses often describe themselves one way while customers search another. A company may say "climate control solutions" while customers type "aircon service".</p>
 <p>Give each important search its own page, and match what the searcher wants: someone searching a price wants prices, someone searching "how to" wants steps. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research for SEO guide</a> walks through it step by step, with free tools. Starter, Business and Growth include full keyword research with XpertCore before anything is designed. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'on-page-seo', h: 'On page SEO: the part inside your pages', html: `<p>On page SEO is the work done on the pages themselves. It is the part you control most.</p>
 <ul><li><b>One clear topic per page</b>, chosen from what people actually search for.</li>
-<li><b>A title</b> that says plainly what the page is about. It is the blue link people see in Google.</li>
+<li><b>A title</b> that says plainly what the page is about. It helps Google choose the headline people see in search results.</li>
 <li><b>A description</b> that sums up the page in a sentence or two, often shown under the title.</li>
 <li><b>Headings</b> in a sensible order that read like the questions people ask.</li>
 <li><b>Answer first writing:</b> a short, plain answer at the top, then the detail.</li>
@@ -1899,7 +1899,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <ul><li>Answer the question fully, but get to the point.</li><li>Show real experience: your own photos, your own process, what you have learned doing the work.</li><li>Keep it accurate and up to date. Old prices and old opening hours cost trust.</li><li>Write for one reader at a time, in plain words.</li></ul>
 <p>A blog is the easiest way to keep adding useful content. Each post that answers a real customer question is another way to be found.</p>` },
       { id: 'links', h: 'Links from other websites', html: `<p>When other websites link to yours, it is a sign that you are worth knowing about. Quality matters far more than quantity. A few links from relevant, real websites are worth more than many from unrelated ones.</p>
-<p>Good links usually come from real relationships: suppliers and partners, industry associations, local news, events you take part in, and directories your customers actually use. Buying links goes against Google's rules and can hurt your website.</p>` },
+<p>Good links usually come from real relationships: suppliers and partners, industry associations, local news, events you take part in, and directories your customers actually use. Buying links to change search rankings goes against Google's rules and can hurt your website.</p>` },
       { id: 'local-seo', h: 'Local SEO: being found in your area', html: `<p>If customers come to you, or you go to them, local SEO helps people nearby find you, including on Google Maps. The basics: say clearly where you work, complete your free Google Business Profile, keep your details the same everywhere, and earn real reviews.</p>
 <p>Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> goes through it step by step.</p>` },
       { id: 'starts-with-the-website', h: 'Why SEO starts with how the website is built', html: `<p>A website designed first and fixed for search later often needs pages rewritten or drawn again, so you pay twice. Our guide to <a href="/blog/seo-and-website-design/">SEO and website design</a> shows who decides what, and what to settle before the design starts.</p>
