@@ -15,7 +15,7 @@ import Packages from '../components/Packages.astro';
 // "website maintenance malaysia", "website maintenance", cost, what-is, how often, the checklist and the one WordPress section.
 // Link to the guide for those; never repeat its title start, H1, H2s or FAQ questions here. Every number comes from packages.ts.
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, trial, offersLd, fmt, px, yearly, terms, rankFirst, rankNote, rankLaunch } from '../data/packages';
+import { care, trial, offersLd, fmt, px, yearly, terms, rankFirst, rankNote, rankLaunch, rankShort } from '../data/packages';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 const [basic, , , elite] = care.tiers;
 const short = (n: string) => n.replace('XpertRank ', '');
@@ -36,10 +36,10 @@ const cmp: [string, string, string][] = [
 ];
 // Yes and No answers get a tick or a cross beside the same words, so the table scans quickly (2026-12-03)
 const mark = (s: string) => (/^Yes(,|$)/.test(s) ? ' y' : /^(No$|Not included)/.test(s) ? ' n' : '');
-const extraLd = [{ '@type': 'Service', name: 'Website maintenance services', serviceType: 'Website maintenance service', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, areaServed: areaLd, description: 'XpertRank: website maintenance services with expert SEO for websites and landing pages we build. Checks every few days with fixes, on-page SEO edits and new SEO blog posts every month, target keywords tracked every week, a weekly technical SEO audit, backups, uptime watch and security, and a live report dashboard. Websites built by SEOXpert also get free high speed cloud hosting.', offers: offersLd(care) }];
+const extraLd = [{ '@type': 'Service', name: 'Website maintenance services', serviceType: 'Website maintenance service', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, areaServed: areaLd, description: 'XpertRank: website maintenance services with expert SEO for websites and landing pages we build. Checks every few days with fixes, on-page SEO edits and new SEO blog posts every month, target keywords tracked every week, a weekly technical SEO audit, backups, uptime watch and security, and a live report dashboard. Websites built by SEOXpert also get free high speed cloud hosting while a paid XpertRank plan runs.', offers: offersLd(care) }];
 const pf = pageFaq(['What do your website maintenance services include?', 'How much do your website maintenance plans cost?', 'What is the difference between the XpertRank plans?', 'Can you look after a website built by someone else?', 'Is hosting included?', 'How often do you check my website?', 'Is XpertRank a subscription? How do I cancel?', 'Is there a money-back promise?', 'Is XpertRank an SEO service?', 'Can I try XpertInsight first?']);
 ---
-<Base title="Website Maintenance Services Malaysia: Monthly Plans | SEOXpert" image={`/img/${pictures["website-maintenance"].file}.jpg`} description={`Website maintenance services in Malaysia with expert SEO: XpertRank plans from ${fmt(basic)} a month for websites we build.`} path="/website-maintenance/" crumb="Website maintenance services" extraLd={[...extraLd, pf.ld]}>
+<Base title="Website Maintenance Services Malaysia: Monthly Plans | SEOXpert" image={`/img/${pictures["website-maintenance"].file}.jpg`} description={`Website maintenance services in Malaysia with expert SEO: XpertRank plans from ${fmt(basic)} a month${rankShort()} for websites we build.`} path="/website-maintenance/" crumb="Website maintenance services" extraLd={[...extraLd, pf.ld]}>
 <main id="main">
 <PageHero kicker="Website maintenance and expert SEO" brand="XpertRank" art="care" crumb="Website maintenance services" word="Care">
   <Fragment slot="title">Website maintenance services in Malaysia, <em>with expert SEO built in</em>.</Fragment>
@@ -56,7 +56,7 @@ const pf = pageFaq(['What do your website maintenance services include?', 'How m
     <div class="fcard rv" style="--d:1"><div class="pet" style="--r:90deg"></div><h3>Your changes, made for you</h3><p>New prices, new photos, new opening hours. Our team makes the changes for you: {edits} on-page SEO edits a month, by plan.</p></div>
     <div class="fcard rv" style="--d:2"><div class="pet" style="--r:180deg"></div><h3>New SEO blog posts</h3><p>{blogs} new SEO blog posts a month, by plan, written with XpertCore, our AI core, and checked by our experts, so your website keeps growing instead of standing still.</p></div>
     <div class="fcard rv" style="--d:0"><div class="pet" style="--r:270deg"></div><h3>Keywords and AI search</h3><p>{kws} target keywords, by plan, optimised for Google and AI search (LLM) and tracked every week, plus {aiq} AI search questions checked every month. See our <a href="/seo-services-malaysia/">SEO services</a>.</p></div>
-    <div class="fcard rv" style="--d:1"><div class="pet" style="--r:45deg"></div><h3>Backups, uptime watch and security</h3><p>Regular copies of your website are saved, so nothing is lost if something goes wrong, and someone notices when the website is down or at risk.</p></div>
+    <div class="fcard rv" style="--d:1"><div class="pet" style="--r:45deg"></div><h3>Backups, uptime watch and security</h3><p>Regular backups help us restore an earlier version of your website if something goes wrong. We also watch for downtime and security risks.</p></div>
     <div class="fcard rv" style="--d:2"><div class="pet" style="--r:135deg"></div><h3>Clear reporting</h3><p><a href="/website-report-dashboard/">XpertInsight</a>, your live website report dashboard, plus a monthly XpertRecap PDF, so you always know where you stand and what we are working on.</p></div>
   </div>
 </div></section>

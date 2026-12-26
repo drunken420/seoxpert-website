@@ -34,6 +34,8 @@ export const offerOn = (at = new Date()) => at.getTime() < offerCutoff;
 export const rankLaunch = () => offerOn() && !rankFull;
 /** Is the launch price on for this tier? XpertRank tiers (the ones with target keywords) follow rankLaunch(), the rest offerOn(). */
 export const launchOn = (t: Tier) => (t.kw != null ? rankLaunch() : offerOn());
+/** The launch limit in few words, for search descriptions and small cards. */
+export const rankShort = () => (rankLaunch() ? ` (first ${rankFirst} clients)` : '');
 /** " (launch price for our first 10 XpertRank clients)" after an XpertRank price for websites we build, while those launch prices run (Suhen 2026-11-20). */
 export const rankNote = (many = false) => (rankLaunch() ?` (launch ${many ? 'prices' : 'price'} for our first ${rankFirst} XpertRank clients)` : '');
 
@@ -57,7 +59,7 @@ export const landingMailRows = ['<b>1 page</b>', 'Landing page setup and Google 
 
 export const build = {
   key: 'build', label: 'XpertForge website build', unit: '', allTitle: 'Included with Starter, Business and Growth',
-  all: ['Your own blog, with posts written for you', 'Highly rankable content, written for you', 'Google SEO + AI search optimisation', 'Secure by design: no database or admin login to break into while we manage it with XpertRank, HTTPS on every page', 'Full keyword research with XpertCore, with a keyword plan for you', 'WhatsApp button + contact', 'Google Business Profile set up, so you show on Google Maps', 'Google Search Console and Analytics set up', 'A business email address on your domain, forwarded to your inbox', `${fixDays} days of free fixes after launch`, 'Live help with your setup'],
+  all: ['Your own blog, with posts written for you', 'Highly rankable content, written for you', 'Google SEO + AI search optimisation', 'Secure by design: no database or admin login to break into while we manage it with XpertRank, HTTPS on every page', 'Full keyword research with XpertCore, with a keyword plan for you', 'WhatsApp button + contact', 'Help setting up a Google Business Profile if your business qualifies', 'Google Search Console and Analytics set up', 'A business email address on your domain, forwarded to your inbox', `${fixDays} days of free fixes after launch`, 'Live help with your setup'],
   // Build prices raised and six extras added by Suhen 2026-11-15: RM799/1,499/2,499 now, RM1,199/1,999/2,999 from 1 Feb 2027 (Growth lowered from 3,499 by Suhen the same day). USD prices picked by Suhen 2026-11-15 (about RM4.45 to US$1, clean numbers).
   // `up` is the "why take the next package" line on each card (Suhen 2026-11-15). It must stay true for the launch and the later prices, in RM and USD.
   tiers: [
@@ -151,7 +153,7 @@ export const trial: Tier & { days: number; product: string; duration: string } =
 const monthlyLd = (rm: number) => ({ priceSpecification: { '@type': 'UnitPriceSpecification', price: rm, priceCurrency: 'MYR', billingDuration: 'P1M', unitCode: 'MON' } });
 /** Structured data: the same names and RM prices people see on the page. XpertRank plans are monthly; the Trial and builds are paid once. */
 export const offersLd = (set: typeof build | typeof care) =>
-  set.tiers.map((t) => ({ '@type': 'Offer', name: t.name, price: now(t).rm, priceCurrency: 'MYR', description: t.short,
+  set.tiers.map((t) => ({ '@type': 'Offer', name: t.name, price: now(t).rm, priceCurrency: 'MYR', description: t.short + (set.key === 'care' ? rankNote() : ''),
     ...(set.key === 'care' ? monthlyLd(now(t).rm) : {}),
     // a launch price (it changes on 1 February 2027, as every card says) is valid until the last day of the offer (2026-11-19)
     ...(launchOn(t) && t.rmNew !== t.rm ?{ priceValidUntil: offer.ends } : {}) }));
