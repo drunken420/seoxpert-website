@@ -310,6 +310,8 @@ async function sendOrderMails(ev, env, m, timeout, state) {
     text: m.rows.map((r) => `${r[0]}: ${r[1] ?? ''}`).join('\n') + `\n\n${m.next}\n${m.link}`, html: paymentMail(ev, m),
   }, timeout, state);
   const o = ev.data.object;
+  // Keep the quoted launch terms in session metadata. The session date (or event date)
+  // dates the receipt and supplies the offer decision only for older orders.
   const om = ev.type === 'checkout.session.completed' && !m.pending ? orderMail(o, new Date((o.created ?? ev.created) * 1000)) : null;
   const buyer = !om || attemptMail(ev, env, m, 'buyer', {
     to: [om.to], reply_to: to, subject: om.subject, text: om.text, html: om.html,

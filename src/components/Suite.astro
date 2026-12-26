@@ -13,7 +13,7 @@
 //   from-price (.stalt) so the block stays short.
 // Styles: "product suite" at the end of src/styles/site.css. The mouse light comes from ui.js (.stc).
 import icon from '../fragments/icon.svg?raw';
-import { build, landing, care, offer, offerOn, rankNote, hostMonths, px } from '../data/packages';
+import { build, landing, care, offer, offerHtml, rankNoteHtml, hostMonths, px } from '../data/packages';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 type Product = 'forge' | 'rank' | 'insight' | 'foresight';
 interface Props { here?: Product; title?: string; eyebrow?: string; intro?: string; tint?: boolean; compact?: boolean }
@@ -34,9 +34,9 @@ const link = (opts: [string, string][]) => opts.find(([h]) => h !== path) ?? opt
 const basic = care.tiers[0];
 const cards = {
   forge: { name: 'XpertForge', h: 'We design and build your website', p: 'A custom website, SEO and AI search optimised from day one. Choose a landing page, Starter, Business or Growth.',
-    from: `Landing page from <b>${px(landing)}</b>${offerOn() ? ' (launch price)' : ''}, a one-time payment`, go: link([['/website-design/', 'See website design'], ['/packages/', 'Compare website packages']]) },
+    from: `Landing page from <b>${px(landing)}</b>${offerHtml(' (launch price)')}, a one-time payment`, go: link([['/website-design/', 'See website design'], ['/packages/', 'Compare website packages']]) },
   rank: { name: 'XpertRank', h: 'We do your SEO, every month', p: 'Our expert SEO service for websites and landing pages we build: target keywords optimised for Google and AI search, SEO blog posts and fixes.',
-    from: `From <b>${px(basic)}</b> a month for websites we build${rankNote()}. A subscription: cancel any time`, go: link([['/seo-services-malaysia/', 'See our SEO services'], ['/seo-packages-malaysia/', 'Compare SEO packages']]) },
+    from: `From <b>${px(basic)}</b> a month for websites we build${rankNoteHtml()}. A subscription: cancel any time`, go: link([['/seo-services-malaysia/', 'See our SEO services'], ['/seo-packages-malaysia/', 'Compare SEO packages']]) },
   insight: { name: 'XpertInsight', h: 'See your results, live', p: 'Your live report dashboard: visitors, keywords, AI answers and site health, plus a monthly XpertRecap PDF.',
     go: link([['/website-report-dashboard/', 'Look inside XpertInsight'], ['/website-maintenance/', 'What XpertRank covers']]) },
   foresight: { name: 'XpertForesight', h: 'Do your own SEO research', p: 'Our SEO tools for agencies, freelancers and business owners: keywords, competitors, AI questions, a weekly site audit and XpertBlueprint plans.',
@@ -49,7 +49,7 @@ const showList = (k: Product) => !compact && !Here(k);
 const short = (n: string) => n.replace(/^Xpert\w+ /, '');
 const lists: Partial<Record<Product, { rows: [string, string, string][]; note: string }>> = {
   forge: { rows: build.tiers.map((t): [string, string, string] => [short(t.name), (t.short.match(/^\d+ pages?/) ?? [''])[0], px(t)]),
-    note: `A one-time payment each, no monthly fee for the website.${offerOn() ? ` Launch prices until ${offer.endsText}, with free months of XpertRank on Starter, Business and Growth and ${hostMonths} months of free high speed cloud hosting with every website we build.` : ''}` },
+    note: `<span>A one-time payment each, no monthly fee for the website.${offerHtml(` Launch prices until ${offer.endsText}, with free months of XpertRank on Starter, Business and Growth and ${hostMonths} months of free high speed cloud hosting with every website we build.`)}</span>` },
 
 };
 ---

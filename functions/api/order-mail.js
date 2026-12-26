@@ -12,7 +12,7 @@
 // Rules (CLAUDE.md): free high speed cloud hosting only for websites we build (6 months with the launch offer, then while a paid
 // XpertRank plan runs; Suhen 2026-11-20); 14 days of free fixes after launch; no money-back promise in these emails
 // (it covers only a first paid month on websites we build, which is never bought here); never promise rankings.
-import { build, care, trial, yearly, offer, offerOn, terms, fixDays, buyer, buyerHosting } from '../../src/data/packages.ts';
+import { build, care, trial, yearly, offer, offerOn, terms, fixDays, buyer, hostingForOffer } from '../../src/data/packages.ts';
 import { clientMail } from '../../src/lib/client-mail.js';
 
 /** A founder's invite (free code) and the Trial both run this long. Keep matching GUEST_DAYS in xpertinsight lib/stripe.js. */
@@ -38,7 +38,8 @@ export function orderOf(o, at = o.created == null ? new Date() : new Date(o.crea
   const t = kind === 'trial' ? (insightPass ? trial : oldTrial) : kind === 'build' ? build.tiers.find((x) => x.id === id) : care.tiers.find((x) => x.id === id);
   if (!t) return null;
   const day = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
-  return { at, insightPass, date: day(at), ends: insightPass ? null : day(new Date(at.getTime() + GUEST_DAYS * 864e5)), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency) };
+  const launch = kind === 'build' && (m.launch === 'true' || (m.launch !== 'false' && offerOn(at)));
+  return { at, launch, insightPass, date: day(at), ends: insightPass ? null : day(new Date(at.getTime() + GUEST_DAYS * 864e5)), ref: String(o.id || '').slice(-8).toUpperCase(), kind, id, t, free, email, first: name.split(/\s+/)[0] || 'there', site: box.website || '', company: box.company || '', bill: m.bill || 'once', built: m.built === 'us' ? 'us' : 'other', from: m.from || '', guestDays: GUEST_DAYS, paid: money(o.amount_total || 0, o.currency), full: money(o.amount_subtotal || o.amount_total || 0, o.currency) };
 }
 
 /** Subject, header picture, words and lists for one order. */
@@ -77,11 +78,11 @@ export function content(d) {
     pass: free ? 'Nothing is charged. This is an invite order, so I will contact you myself before any work starts.' : '', reach: free ? 'Found a bug while ordering, or have an idea to make it better? Feel free to reach out: just reply to this email. I read every message.' : 'As our customer you have a direct line to me. A question, a change of mind or an idea for your website? Feel free to reach out: just reply to this email. I read every message.',
     tiles: t.id === 'landing' ? [['1', 'landing page'], ['7', 'days of fixes']] : [[(t.short.match(/^\d+/) || [''])[0], 'pages in total'], [num(t.rows[2]), 'revision rounds'], [String(fixDays), 'days of free fixes']],
     steps: free ? ['I will email you to ask what you would like to do next.'] : t.id === 'landing' ? ['We email you within one working day to agree the setup and launch date.', 'We build your landing page, set up Google Ads and provide 7 days of fixes.'] : ['Our team emails you shortly to plan your pages, words and pictures with you.', 'XpertCore, our own AI SEO advisor, guides our team on what to plan, write and mark up on every page, then our experts check it.', `You see your design and words before launch, with ${num(t.rows[2])} revision rounds.`, 'We launch your website, ready for Google and AI search, and set up the extras below.'],
-    offer: !free && offerOn(d.at) && t.free ? `Launch offer included: ${t.free}. ${offer.months}` : '',
+    offer: !free && d.launch && t.free ? `Launch offer included: ${t.free}. ${offer.months}` : '',
     // Suhen 2026-11-20: say plainly that a build is paid once (XpertRank is the subscription).
     billing: free ? '' : `You paid ${d.paid} once. No monthly fee for the website.`, manage: '',
     // the hosting terms in writing (Suhen 2026-11-20): 6 months from launch with the offer, then only while a paid XpertRank plan runs
-    hosting: free ? '' : `${buyerHosting(d.at)} ${buyer.handover}`,
+    hosting: free ? '' : `${hostingForOffer(d.launch)} ${buyer.handover}`,
     incTitle: `Your ${t.name} includes`, inc: t.id === 'landing' ? t.rows : [...t.rows, ...build.all], cta: free ? null : ['See what we build', `${SITE}/website-design/`],
   };
   const yr = d.bill === 'year';

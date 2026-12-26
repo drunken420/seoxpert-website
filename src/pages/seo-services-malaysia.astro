@@ -14,7 +14,7 @@ import Packages from '../components/Packages.astro';
 import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, fmt, px, offersLd, offerOn, rankNote, rankLaunch } from '../data/packages';
+import { care, fmt, px, offersLd, rankNoteHtml, rankLaunch } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 const [basic, , , elite] = care.tiers;
@@ -26,7 +26,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
 <main id="main">
 <PageHero kicker="SEO services" brand="XpertRank" art="seo" crumb="SEO services" word="SEO">
   <Fragment slot="title">SEO services in Malaysia, <em>built into your website</em>.</Fragment>
-  <Fragment slot="lede">XpertRank is our expert SEO service for websites and landing pages we build. We optimise your target keywords for Google and AI search (LLM), write new content every month and fix what holds you back. It starts from <Fragment set:html={px(basic)} /> a month for websites we build{rankNote()}, backed by our money-back promise. It is a subscription: cancel any time.</Fragment>
+  <Fragment slot="lede">XpertRank is our expert SEO service for websites and landing pages we build. We optimise your target keywords for Google and AI search (LLM), write new content every month and fix what holds you back. It starts from <Fragment set:html={px(basic)} /> a month for websites we build<Fragment set:html={rankNoteHtml()} />, backed by our money-back promise. It is a subscription: cancel any time.</Fragment>
   <Fragment slot="cta"><a class="btn" href="#plans">See XpertRank plans</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
 </PageHero>
 

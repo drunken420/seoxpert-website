@@ -12,6 +12,7 @@
 //   RESEND_API_KEY     already set for the contact form: used to email us the chat when a visitor leaves their email.
 // Hard money cap: set a monthly spend limit on the API key's workspace in console.anthropic.com.
 import Anthropic from '@anthropic-ai/sdk';
+import { offerCutoff } from '../../src/data/packages.ts';
 import { systemPrompt, replySchema, cleanHistory, findEmail, checkReply } from '../../src/lib/chat-ai.js';
 import { teamMail } from '../../src/lib/team-mail.js';
 
@@ -21,9 +22,9 @@ const PER_HOUR = 30; // AI answers per visitor (IP) per hour
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let brief = null, briefAt = 0; // the system prompt, kept for an hour per server
-async function getBrief(env, request) {
-  if (brief && Date.now() - briefAt < 3600e3) return brief;
+let brief = null, briefUntil = 0;
+export async function getBrief(env, request) {
+  if (brief && Date.now() < briefUntil) return brief;
   const get = async (path) => {
     const u = new URL(path, request.url);
     const r = env.ASSETS ? await env.ASSETS.fetch(new Request(u)) : await fetch(u);
@@ -31,7 +32,9 @@ async function getBrief(env, request) {
     return r;
   };
   const [llms, chat] = await Promise.all([get('/llms.txt').then((r) => r.text()), get('/chat.json').then((r) => r.json())]);
-  brief = systemPrompt({ llms, faqs: chat.faqs }); briefAt = Date.now();
+  const now = Date.now(), hour = now + 3600e3;
+  brief = systemPrompt({ llms, faqs: chat.faqs }, new Date(now));
+  briefUntil = now < offerCutoff ? Math.min(hour, offerCutoff) : hour;
   return brief;
 }
 
@@ -85,7 +88,7 @@ export async function onRequestPost({ request, env }) {
   const country = String((request.cf && request.cf.country) || request.headers.get('CF-IPCountry') || '').toUpperCase();
   const usd = body.cur ? body.cur === 'USD' : !!country && !['MY', 'XX', 'T1'].includes(country);
   const notes = [usd
-    ? 'Website note: this visitor sees prices in USD (outside Malaysia, or they chose USD). Write EVERY price with US$ first and RM after it in brackets, for example "US$349 (RM1,499)".'
+    ? 'Website note: this visitor sees prices in USD (outside Malaysia, or they chose USD). Write EVERY price with US$ first and RM after it in brackets.'
     : 'Website note: show prices in RM (add US$ only if the visitor asks).'];
   if (email) notes.push(lead
     ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email.'
@@ -121,6 +124,7 @@ export async function onRequestPost({ request, env }) {
     if (problems.length) {
       console.log('chat fact check', problems.join(' | '));
       const fix = `Website note: a draft of this answer had mistakes: ${problems.join(' ')} Avoid them, and copy every number exactly from the WEBSITE FACTS.`;
+      params.system[0].text = await getBrief(env, request);
       const again = await ask({ ...params, messages: [...messages, { role: 'system', content: `${extra[0].content}\n${fix}` }] });
       if (again && checkReply(again.reply).length) {
         // Still wrong: better the instant FAQ answers (the browser falls back to them) than a wrong price.

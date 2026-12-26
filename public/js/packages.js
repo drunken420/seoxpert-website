@@ -8,14 +8,6 @@
   var key = function () { return cur === 'USD' ? 'usd' : 'rm'; };
   var bill = 'month'; // XpertRank: pay monthly, or yearly with 2 months free
 
-  // Launch offer: hide it by itself once the last day has passed.
-  // After the offer, the new price (kept under the launch price) takes its place, until the site is next rebuilt.
-  all('.pkwas[data-pk-offer]').forEach(function (el) { var end = new Date(el.getAttribute('data-pk-offer') + 'T00:00:00+08:00').getTime() + 864e5; if (Date.now() < end) return;
-    var n = el.querySelector('span[data-rm]'), p = el.parentNode.querySelector('.pkprice span[data-rm]'); if (!n || !p) return;
-    ['data-rm', 'data-usd', 'data-rm-y', 'data-usd-y'].forEach(function (a) { if (n.hasAttribute(a)) p.setAttribute(a, n.getAttribute(a)); }); p.textContent = n.textContent; n.removeAttribute('data-rm'); });
-  all('[data-pk-offer]').forEach(function (el) { var end = new Date(el.getAttribute('data-pk-offer') + 'T00:00:00+08:00').getTime() + 864e5, left = Math.ceil((end - Date.now()) / 864e5); if (left <= 0) { el.hidden = true; return; }
-    var tag = el.querySelector('[data-pk-left]'); if (tag) { tag.textContent = left === 1 ? 'Last day' : left + ' days left'; tag.hidden = false; } });
-
   // Build / XpertRank switch (cards)
   all('[data-pk]').forEach(function (pk) {
     var kind = pk.querySelector('[data-pk-kind]'); if (!kind) return;
@@ -180,6 +172,16 @@
   function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
   billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; showBill(); setCur(cur); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
+  // Base.astro moves every price label to the later values together. Redraw the
+  // selected term and replace the Pay label so an earlier pending quote is ignored.
+  document.addEventListener('offerend', function () {
+    quotedLaunch = false;
+    setCur(cur, false);
+  });
+  document.addEventListener('offerback', function () {
+    quotedLaunch = true;
+    setCur(cur, false);
+  });
   showBill();
   setCur(cur, false);
 

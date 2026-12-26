@@ -4,7 +4,7 @@
 import icon from '../fragments/icon.svg?raw';
 // second copy of the mark on one page (back of the cube) needs its own gradient id
 const icon2 = icon.replace('id="pg"', 'id="pgb"').replace('url(#pg)', 'url(#pgb)');
-import { build, care, trial, fmt, offerOn, hostMonths } from '../data/packages';
+import { build, care, trial, fmt, priceData, offerOn, hostMonths } from '../data/packages';
 interface Props { kind: string }
 const { kind } = Astro.props;
 const at = (x: number, y: number, extra = '') => `--x:${x}%;--y:${y}%;${extra}`;
@@ -115,16 +115,16 @@ const short = (n: string) => n.replace('XpertForge ', '');
     {build.tiers.filter(t => t.id !== 'landing').map((t, i) => (
       <div class={'hc hpk hfl' + (t.hot ? ' dk' : '')} style={`--i:${i};--t:${7 + i}s;--dl:${-i * 2}s`}>
         <span class="xp sm">XpertForge</span><b>{short(t.name)}</b>
-        <span class="pr" data-rm={fmt(t, 'RM')} data-usd={fmt(t, 'USD')}>{fmt(t)}</span>
+        <span class="pr" {...priceData(t)}>{fmt(t)}</span>
         <i></i><i></i><i></i>
       </div>
     ))}
     <div class="hc hcare hfl" style={at(12, 70, '--t:8s;--dl:-3s')}>
       <span class="xp sm">XpertRank</span>
-      <b>Expert SEO from <span data-rm={fmt(care.tiers[0], 'RM')} data-usd={fmt(care.tiers[0], 'USD')}>{fmt(care.tiers[0])}</span> a month</b>
+      <b>Expert SEO from <span {...priceData(care.tiers[0])}>{fmt(care.tiers[0])}</span> a month</b>
       <small>XpertInsight pass: <span data-rm={fmt(trial, 'RM')} data-usd={fmt(trial, 'USD')}>{fmt(trial)}</span> for {trial.days} days</small>
     </div>
-    {offerOn() && <span class="hchip hfl" style={at(-3, 4, '--t:7s;--dl:-1s')}>{hostMonths} months free cloud hosting</span>}
+    {offerOn() && <span data-pk-offer class="hchip hfl" style={at(-3, 4, '--t:7s;--dl:-1s')}>{hostMonths} months free cloud hosting</span>}
   </>}
 
   {kind === 'aiseo' && <>

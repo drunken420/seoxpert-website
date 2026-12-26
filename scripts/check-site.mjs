@@ -515,16 +515,18 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
   const { priceFacts, checkReply } = await import('../src/lib/chat-ai.js');
-  const { build, care } = await import('../src/data/packages.ts');
+  const { build, care, rankFull, money } = await import('../src/data/packages.ts');
+  const before = new Date('2027-01-31T23:59:59.999+08:00'), after = new Date('2027-02-01T00:00:00+08:00');
   const facts = priceFacts();
   for (const t of build.tiers) {
     if (!facts.includes(t.id === 'landing' ? t.short : parseInt(t.short, 10) + ' pages in total')) fail('chat-ai.js', t.name + ': build size missing');
   }
   for (const t of care.tiers) if (!facts.includes(`${t.kw} target keywords`)) fail('chat-ai.js', `${t.name}: keywords missing from the chat facts`);
   const bad = 'For the rebuild: RM799 (Starter, up to 5 pages), RM1,499 (Business, up to 10 pages) or RM2,499 (Growth, up to 20 pages). Pro is RM350 a month.';
-  if (checkReply(bad).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad)));
-  const good = 'XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **RM349** a month (US$79). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.';
-  if (checkReply(good).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good)));
+  if (checkReply(bad, before).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad, before)));
+  const pro = care.tiers.find((t) => t.id === 'pro');
+  const good = `XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **${money(rankFull ? pro.rmNew : pro.rm, 'RM')}** a month (${money(rankFull ? pro.usdNew : pro.usd, 'USD')}). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.`;
+  if (checkReply(good, before).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good, before)));
   // Where the standalone tools are bought follows the one switch in src/data/tool-shop.ts (2026-12-24); the full check,
   // which also fails on any BuySERP word or link while the switch is off, is scripts/tool-links.mjs (run alone: node scripts/tool-links.mjs).
   const { shop } = await import('../src/data/tool-shop.ts');
@@ -533,10 +535,16 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   if (!shop.links.every((u) => facts.includes(u)) || !facts.includes('XpertInsight 14-day pass')) fail('chat-ai.js', 'missing standalone tools or dashboard pass');
   // Launch offer terms (Suhen 2026-11-20): the fact check catches the old 1 year of hosting and 30 days of fixes, and lets the new ones through.
   const oldTerms = 'Growth comes with 4 months of XpertRank Plus free and 1 year of free high speed cloud hosting, plus 30 days of free fixes.';
-  if (checkReply(oldTerms).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms)));
+  if (checkReply(oldTerms, before).length !== 2) fail('chat-ai.js', 'the fact check missed the old hosting or fixes terms: ' + JSON.stringify(checkReply(oldTerms, before)));
   const newTerms = 'Growth comes with 4 months of XpertRank Plus free and 6 months of free high speed cloud hosting, plus 14 days of free fixes.';
-  if (checkReply(newTerms).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms)));
-  if (!facts.includes('6 months of free high speed cloud hosting') || !facts.includes('first 10 XpertRank clients')) fail('chat-ai.js', 'the chat facts miss the 6 months of hosting or the first 10 clients limit');
+  if (checkReply(newTerms, before).length) fail('chat-ai.js', 'the fact check flagged the new offer terms: ' + JSON.stringify(checkReply(newTerms, before)));
+  if (!checkReply(newTerms, after).length) fail('chat-ai.js', 'the February check missed January extras');
+  for (const at of [before, after]) {
+    const quote = priceFacts(at), on = at === before;
+    if (quote.includes('6 months of free high speed cloud hosting') !== on ||
+        quote.includes('launch prices for the first 10 XpertRank clients only') !== (on && !rankFull) ||
+        quote.includes('The launch offer has ended.') !== !on) fail('chat-ai.js', 'wrong offer terms on ' + at.toISOString());
+  }
   const fsPage = path.join(dist, 'seo-tools', 'index.html');
   if (!fs.existsSync(fsPage)) fail('seo-tools', 'the /seo-tools/ page is missing');
   else {
