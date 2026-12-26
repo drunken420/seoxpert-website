@@ -144,7 +144,7 @@ export const trial: Tier & { days: number; product: string; duration: string } =
 const monthlyLd = (rm: number) => ({ priceSpecification: { '@type': 'UnitPriceSpecification', price: rm, priceCurrency: 'MYR', billingDuration: 'P1M', unitCode: 'MON' } });
 /** Structured data: the same names and RM prices people see on the page. XpertRank plans are monthly; the Trial and builds are paid once. */
 export const offersLd = (set: typeof build | typeof care) =>
-  set.tiers.map((t) => ({ '@type': 'Offer', name: t.name, price: now(t).rm, priceCurrency: 'MYR', description: t.short,
+  set.tiers.map((t) => ({ '@type': 'Offer', name: t.name, price: now(t).rm, priceCurrency: 'MYR', description: t.short + (set.key === 'care' ? rankNote() : ''),
     ...(set.key === 'care' ? monthlyLd(now(t).rm) : {}),
     // a launch price (it changes on 1 February 2027, as every card says) is valid until the last day of the offer (2026-11-19)
     ...(launchOn(t) && t.rmNew !== t.rm ?{ priceValidUntil: offer.ends } : {}) }));

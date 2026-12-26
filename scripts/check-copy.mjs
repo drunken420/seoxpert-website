@@ -1,7 +1,7 @@
 // Source checks for guide and package facts. Run alone with node scripts/check-copy.mjs.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
-import { build, offerOn, rankFirst } from '../src/data/packages.ts';
+import { build, care, offerOn, offersLd, rankFirst, rankNote } from '../src/data/packages.ts';
 
 const read = file => readFileSync(file, 'utf8');
 const guides = read('src/data/blog.ts');
@@ -58,6 +58,13 @@ assert.ok(/:global\(html\[data-cur="USD"\]\) \.pkfpx\s*{\s*display:\s*none/.test
 for (const page of ['ai-seo-services-malaysia', 'packages', 'seo-services-malaysia', 'website-maintenance']) {
   assert.ok(/description=\{`[^`]*a month\$\{rankShort\(\)\}/.test(read(`src/pages/${page}.astro`)), page + ': the launch price in the description says who gets it');
 }
+for (const offer of offersLd(care)) assert.ok(offer.description.endsWith(rankNote()), offer.name + ': the launch price in the structured data says who gets it');
+for (const offer of offersLd(build)) assert.ok(!offer.description.includes('XpertRank clients'), offer.name + ': a website price has no client limit');
+assert.ok(read('src/pages/contact.astro').includes('XpertRank for a website we built, from ${fmt(basic, cur)} a month${rankNote()}'), 'contact: the SEO hint says who gets the launch price');
+assert.ok(/rankLaunch\(\)[^\n]*rankFirst/.test(read('src/components/HeroArt.astro')), 'package picture: the launch price says who gets it');
+assert.ok(guides.includes('XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month${rankShort()}'), 'maintenance guide: the description says who gets the launch price');
+assert.ok(!/how many people (search|look) for/i.test(tools), 'XpertForesight: searches a month are not people');
+assert.ok(!/form messages and calls\b/.test(read('src/pages/website-report-dashboard.astro')), 'dashboard picture: a click on Call is not a call');
 const development = read('src/pages/website-development.astro');
 assert.ok(/<Base title=.*multi-page.*fmt\(build\.tiers\[0\]\).*description=.*multi-page.*fmt\(build\.tiers\[0\]\)/i.test(development), 'development page: title and description qualify the Starter price');
 const combined = read('src/pages/contact.astro').split("'A website and SEO',")[1]?.split('\n')[0] ?? '';
