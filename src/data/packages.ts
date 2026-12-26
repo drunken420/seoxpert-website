@@ -132,6 +132,10 @@ export const care = {
 };
 
 export const passCredit = "The credit is used once, on your first paid XpertInsight plan, and can't be combined with a discount code.";
+/** What the XpertInsight pass includes and leaves out (2026-12-25). The limits match 'XpertRank Trial', Basic and Plus in lib/plans.js of the
+    dashboard: change both together. For the pass box, the AI ranking file and the chat facts only: `trial.short` and `trial.rows` stay as they
+    are, because the legal pages, the payment page and the order email use them. */
+export const passLimits = 'Includes 5 Google keywords, a site audit of up to 20 pages, one refresh of your numbers and a PDF report with a watermark. AI answer tracking and backlink checks start with the XpertInsight Basic plan. Competitor tracking starts with the XpertInsight Plus plan.';
 export const trial: Tier & { days: number; product: string; duration: string } = {
   id: 'trial', product: 'seoxpert-insight-trial', name: 'XpertInsight 14-day pass', rm: 25, usd: 5, rmNew: 25, usdNew: 5,
   days: 14, duration: '14 days from when your dashboard opens', for: 'One website',

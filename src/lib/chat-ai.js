@@ -3,7 +3,7 @@
 // plus /llms.txt and /chat.json (the FAQ) that the build makes, so the AI only ever knows what the website already says.
 // The rules below are SEOXpert's own rules from CLAUDE.md and project memory: keep them in step when those change.
 import { site, whatsappLink } from '../config.ts';
-import { build, care, trial, offer, yearly, offerOn, rankLaunch, launchOn, buyer, foresight, terms, hostMonths, fixDays, rankFirst } from '../data/packages.ts';
+import { build, care, trial, passLimits, offer, yearly, offerOn, rankLaunch, launchOn, buyer, foresight, terms, hostMonths, fixDays, rankFirst } from '../data/packages.ts';
 // Where the standalone tools are bought (our own sign-up pages, or BuySERP when its switch is on): every such word and link
 // in the rules and facts below comes from the one switch in tool-shop.ts. Never type a tool address or shop name here.
 import { shop } from '../data/tool-shop.ts';
@@ -59,7 +59,7 @@ export function priceFacts(now = new Date()) {
   lines.push(`HOW IT IS PAID: XpertRank is a SUBSCRIPTION, not a one-time payment: it renews automatically every month (or every year when paid yearly) until the client cancels. ${terms.cancel} An XpertForge website build is a one-time payment (no monthly fee for the website). The ${trial.name} is one payment for ${trial.days} days and does not renew. Say only this about cancelling; never describe a refund policy beyond the money-back promise: say a real person will answer by email.`);
   lines.push(`Every XpertRank plan includes: ${care.all.join('; ')}.`);
   lines.push(`${care.oursTitle} (never websites built elsewhere; the promise never covers the Trial): ${care.ours.join('; ')}.`);
-  lines.push(`- ${trial.name}: ${money(trial.rm, 'RM')} (${money(trial.usd, 'USD')}) for ${trial.days} days. ${trial.short}. It is not covered by the money-back promise.`);
+  lines.push(`- ${trial.name}: ${money(trial.rm, 'RM')} (${money(trial.usd, 'USD')}) for ${trial.days} days. ${trial.short} ${passLimits} It is not covered by the money-back promise.`);
 
   // Which plan for how many keywords, and the smallest build that can take it (same rule as the plan picker: a plan can be as big as the website, not bigger).
   const fits = (i) => build.tiers[Math.min(i, 2)];
@@ -151,6 +151,7 @@ QUOTING PRICES (most visitors ask this; get it exactly right)
 - Find what they want: a new or rebuilt website (XpertForge), SEO every month (XpertRank), or both. "Rebuild", "redo" or "new website" means XpertForge. A number of keywords means XpertRank: use WHICH XPERTRANK PLAN FOR HOW MANY KEYWORDS.
 - Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price, the plan's monthly price after launch, and the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting). Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
 - A build's size is always its TOTAL pages with the split, for example "15 pages in total (10 website pages + 5 blog posts)".
+- Give the XpertInsight pass audit limit in its own sentence. Leave it out of website build quotes.
 - XpertRank is our expert SEO service that grows the website after launch. Recommend it with a website we build; never call it "separate" or "just an add-on".
 - Outside websites: offer an XpertForge rebuild or ${shop.chat.outsideTools}.
 - While the launch offer runs, add one short line with the price from 1 February 2027 only if it helps; never let it crowd out the answer.

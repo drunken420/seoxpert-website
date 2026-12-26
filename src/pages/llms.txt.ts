@@ -1,8 +1,8 @@
 import { site, phoneLink, whatsappLink } from '../config';
-import { build, care, trial, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
+import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
-const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short}.`;
+const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short.replace(/\.$/, '')}.`;
 // The conditions on the prices travel with them (2026-11-19 review: AI tools quote this file on its own).
 const list = (ts: any[], f: (t: any, cur?: 'RM' | 'USD') => string) => ts.map((t) => `${t.name} ${f(t)} (${f(t, 'USD')})`).join(', ');
 const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (rankFull in packages.ts)
@@ -61,7 +61,7 @@ Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${ran
 ${care.tiers.map((t) => line(t, 'a month')).join('\n')}${rl ? `
 From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month.` : ''}
 ${shop.outsideLlms}
-${line(trial, `for ${trial.days} days`)}
+${line(trial, `for ${trial.days} days`)} ${passLimits}
 Every XpertRank plan includes: ${care.all.join(', ')}.
 ${care.oursTitle} (not websites built elsewhere; the money-back promise never covers the Trial): ${care.ours.join(', ').toLowerCase()}.
 

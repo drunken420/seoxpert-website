@@ -170,7 +170,33 @@
     all('span[data-rm][data-usd]').forEach(function (el) { el.textContent = el.getAttribute('data-' + key() + (bill === 'year' && el.hasAttribute('data-rm-y') ? '-y' : '')); });
     all('[data-unit]').forEach(function (el) { el.textContent = bill === 'year' ? 'a year' : 'a month'; });
     draw();
+    linkPlans();
     if (save && window.sxCur) window.sxCur.set(c, true); // remembered, and the footer switch and other prices follow
+  }
+  // The XpertForesight plan buttons (FsPlans.astro). Their addresses come ready from src/data/tool-shop.ts, each with its own plan.
+  // The sign-up page remembers the billing and the currency it is given, so they go along only when the visitor chose them here:
+  // the billing after a press on the monthly / yearly switch, the currency when it was not just their country that decided it.
+  // Base.astro knows the chosen currency (sxCur.chosen, asked each time the links are written): the saved choice, so one that
+  // another tab or a later page changed or removed counts here at once, or a press here that the browser could not save.
+  var planLinks = all('.fscards a[href*="?plan="]'), billChosen = false;
+  function linkPlans() {
+    var chosenCur = window.sxCur && window.sxCur.chosen ? window.sxCur.chosen() : ''; // a page from before this change has no chosen
+    planLinks.forEach(function (a) {
+      var u = new URL(a.href);
+      u.searchParams.delete('bill'); u.searchParams.delete('cur');
+      if (billChosen) u.searchParams.set('bill', bill);
+      if (chosenCur === cur) u.searchParams.set('cur', cur);
+      a.href = u.href;
+    });
+  }
+  if (planLinks.length) {
+    // Runs after the switch itself, and also when the visitor presses the currency that is already on.
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cur-switch] button,[data-pk-cur] button')) linkPlans();
+    });
+    // Another tab changed or removed the saved choice, or the browser shows this page again as it was left (going back):
+    // Base.astro has already switched the shown currency to the chosen one, and the links follow here.
+    if (window.sxCur && window.sxCur.onSaved) window.sxCur.onSaved(linkPlans); // a page from before this change has no onSaved
   }
   if (window.sxCur) window.sxCur.on(function (c) { if (c !== cur) setCur(c, false); }); // the footer switch
   all('[data-pk-curbar]').forEach(function (el) { el.hidden = false; });
@@ -178,7 +204,7 @@
   var billBtns = all('[data-pk-bill] button');
   all('[data-pk-bill]').forEach(function (el) { el.hidden = false; });
   function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
-  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; showBill(); setCur(cur); }); });
+  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billChosen = true; showBill(); setCur(cur); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
   showBill();
   setCur(cur, false);
