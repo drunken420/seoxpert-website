@@ -3,13 +3,14 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer, fixDays } from './packages';
 import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
+import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'both' | 'freelance' | 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -55,7 +56,195 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 <li>${starter.name}: 2 revision rounds. ${business.name} and ${growth.name}: 3</li></ul>`;
 
 
+// How many pages and launch posts a build includes, read from its package rows, never typed. The build stops if a row is ever reworded.
+const sizeOf = (t: typeof starter, re: RegExp) => { const n = t.rows.join(' ').match(re)?.[1]; if (!n) throw new Error(`blog.ts: no size found in the rows of ${t.name}`); return n; };
+const pagesOf = (t: typeof starter) => sizeOf(t, /<b>(\d+)<\/b> website pages/);
+const postsOf = (t: typeof starter) => sizeOf(t, /<b>(\d+)<\/b> blog posts/);
+
 export const posts: Post[] = [
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): seo and website design 50 / 16,
+  // search engine optimization website design 70 / 11, how to seo your company website 10 / 5. "technical seo website" stays with seo-malaysia-guide.
+  // Google facts read on Google's own pages on 24 Dec 2026 (claim by claim, with the exact sentences: business folder, plans/draft-seo-and-website-design-2026-12-24.md).
+  // Our advice, not Google's: the "who decides what" table, the "fair way to settle it" table, the curtain shop example and the questions for two teams.
+  {
+    slug: 'seo-and-website-design', tag: 'SEO and design', art: 'both', date: '2026-12-26',
+    h1: 'SEO and website design: what to decide before the design starts',
+    title: 'SEO and Website Design: How They Work Together, Explained',
+    description: 'SEO and website design are two jobs that need one plan. See who decides what and when, which design choices affect Google, and what to approve first.',
+    card: 'Who decides what, and when: the searches, the pages, the words and the layout, in the right order.',
+    short: 'SEO decides which pages your website needs and what each one must answer. Design decides how people read and use those pages. Settle both before anyone draws a layout: agree which Google searches you want to be found for, then the list of pages, then the words. Let the design grow around them. You can improve a finished site too, but some changes will mean redoing work.',
+    sections: [
+      { id: 'who-decides', h: 'Who decides what, and when?', html: `<p><b>SEO</b> (search engine optimisation, also spelled optimization) means helping Google find, understand and show your pages. <b>Website design</b> is how those pages look and work for people. This table shows who does what at each step.</p>
+<div class="btable four" tabindex="0" role="region" aria-label="Who decides what at each step of a website"><table><thead><tr><th scope="col">Step</th><th scope="col">The SEO job</th><th scope="col">The design job</th><th scope="col">What you approve</th></tr></thead><tbody>
+<tr><th scope="row">1. List of searches</th><td>Finds the words customers type and groups them</td><td>Notes what visitors came to do</td><td>The services and areas that matter most</td></tr>
+<tr><th scope="row">2. List of pages</th><td>Gives each main search one page</td><td>Plans the menu and the path to a call or form</td><td>The final list of pages</td></tr>
+<tr><th scope="row">3. Words</th><td>Checks that each page answers its search</td><td>Marks where a photo or table explains it better</td><td>Every fact, price and claim</td></tr>
+<tr><th scope="row">4. Layout</th><td>Checks that the main words still show on a phone</td><td>Draws each page around the real words</td><td>The look, on a phone first</td></tr>
+<tr><th scope="row">5. Build</th><td>Checks page addresses, links and speed</td><td>Checks that the pages match the design</td><td>A preview on your own phone</td></tr>
+<tr><th scope="row">6. Launch</th><td>Makes sure Google is allowed to see the site</td><td>Tests the buttons and forms</td><td>The go-ahead, after your own test enquiry</td></tr>
+<tr><th scope="row">7. First months</th><td>Reads which searches show your site</td><td>Fixes places where visitors get stuck</td><td>What to improve next</td></tr>
+</tbody></table></div>
+<p>For step 1, use our <a href="/blog/keyword-research-seo-malaysia/">keyword research</a> guide. For step 2, see <a href="/blog/company-website-malaysia/">which pages a company website needs</a>.</p>
+<div class="btip"><b>Tip</b>Do not approve a layout filled with sample text. Ask to see it with your real headings and your longest service name.</div>` },
+      { id: 'design-first', h: 'What goes wrong when design comes first?', html: `<div class="btip"><b>Example</b>A curtain shop in Petaling Jaya approves a beautiful layout. The menu says Story, Collection and Moments. Curtains, roller blinds and office blinds share one Collection page, and the areas served appear only inside a photo.<br><br>Then someone checks what customers search for. The shop needs separate pages for roller blinds, office blinds and installation, and a clearer menu. The layout has no room for them, so part of the design is drawn again.</div>
+<p>Now change the order. The shop agrees its list first: Home, Curtains, Roller blinds, Office blinds, Installation, About and Contact. Then the designer draws a menu that fits. The site can look just as good.</p>
+<p>Google gives similar advice. For a redesign, it says of bringing in SEO help “the earlier, the better”, so that your site is “designed to be search engine-friendly from the bottom up” (<a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Google Search Central</a>).</p>` },
+      { id: 'design-choices', h: 'Which design choices affect Google?', html: `<p>Check these six things before you approve a layout. We read the Google pages linked here on 24 December 2026.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Design choices that affect Google"><table><thead><tr><th scope="col">Design choice</th><th scope="col">What Google says</th><th scope="col">What to ask for</th></tr></thead><tbody>
+<tr><th scope="row">Menu and links</th><td>Every page you care about should have a link from another page on your site (<a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable" rel="noopener">links</a>)</td><td>Main pages in the menu, with plain names</td></tr>
+<tr><th scope="row">Headings</th><td>The main title should stand out from other text (<a href="https://developers.google.com/search/docs/appearance/title-link" rel="noopener">titles</a>)</td><td>One clear title that says what the page is about</td></tr>
+<tr><th scope="row">Pictures</th><td>Text near a picture helps Google understand the picture (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">starter guide</a>)</td><td>Prices, areas and services typed on the page, not only shown inside a picture</td></tr>
+<tr><th scope="row">Phone layout</th><td>Google uses the phone version of your pages (<a href="https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing" rel="noopener">phone pages</a>)</td><td>The same facts on a phone as on a computer</td></tr>
+<tr><th scope="row">Large pictures</th><td>Pictures are often the largest part of a page and can slow it down (<a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">pictures</a>)</td><td>Main content that shows <a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">within 2.5 seconds</a>. Test a page with Google’s <a href="https://pagespeed.web.dev/" rel="noopener">PageSpeed Insights</a></td></tr>
+<tr><th scope="row">Page addresses</th><td>Readable words are better than long ID numbers (<a href="https://developers.google.com/search/docs/crawling-indexing/url-structure" rel="noopener">addresses</a>)</td><td><code>/office-blinds/</code>, not <code>/page?id=42</code></td></tr>
+</tbody></table></div>
+<p>Two of these are easy to overrate. Google says the words in a page address have <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">“hardly any effect”</a> on ranking, and that good speed scores <a href="https://developers.google.com/search/docs/appearance/page-experience" rel="noopener">do not guarantee a top place</a>.</p>
+<p>Watch for text that loads only after a visitor taps or swipes, because <a href="https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing" rel="noopener">Google will not load it</a>. Text already on the page but folded under a heading is fine.</p>
+<p>The part of this work that sits in the code is called <a href="/blog/seo-malaysia-guide/#technical-seo">technical SEO</a>. Our <a href="/website-development/">website development</a> page shows what we build in.</p>` },
+      { id: 'disagree', h: 'What if good design and SEO want different things?', html: `<p>Settle it with one question: which version helps a customer find the answer and act on it?</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Fair ways to settle design and SEO differences"><table><thead><tr><th scope="col">SEO asks for</th><th scope="col">Design asks for</th><th scope="col">A fair way to settle it</th></tr></thead><tbody>
+<tr><th scope="row">More words, to answer questions</th><td>Fewer words, more space</td><td>A short answer first, with details further down</td></tr>
+<tr><th scope="row">Plain page names</th><td>A clever name</td><td>Plain name in the menu, clever name on the page</td></tr>
+<tr><th scope="row">A page for each service</th><td>One long, smooth page</td><td>Separate pages for services people search for separately</td></tr>
+<tr><th scope="row">A light page</th><td>A large video</td><td>One strong picture first; the video plays after a tap</td></tr>
+</tbody></table></div>` },
+      { id: 'one-team-or-two', h: 'One team or two: what should you ask?', html: `<p>Either can work. With two teams, the risk is a job that each thinks the other is doing. Ask these questions and write a name beside each answer.</p>
+<ul><li>Who makes the list of pages?</li>
+<li>Who writes the words, and when does the designer get them?</li>
+<li>Who writes the title and short description that can show in Google?</li>
+<li>Who checks speed and the phone layout after the last design change?</li>
+<li>Who sets up Google Search Console, the free Google tool that shows which searches bring up your site?</li>
+<li>Who fixes a page that looks right but does not work, and is that in the quote?</li></ul>
+<p>Avoid anyone who guarantees first place. <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Google says nobody can</a>.</p>` },
+      { id: 'fix-or-rebuild', h: 'Already have a website: small fixes or a rebuild?', html: `<p>If your site looks good but few people find it, try these three checks.</p>
+<ol><li>Type <code>site:example.com</code> into Google, with your own address in place of example.com. If no pages show, the site may be new to Google, or a setting may be hiding it.</li>
+<li>Write down your main services. Next to each, write the page that answers it. A gap means a missing page.</li>
+<li>Open those pages on your phone. Can you see what you offer, where you work and how to contact you?</li></ol>
+<p><b>Small fixes</b> are enough when you need clearer titles, fuller answers or one or two extra pages. <b>Consider a rebuild</b> when the menu cannot hold the pages you need, or the same fault repeats on almost every page. Our <a href="/blog/website-redesign-malaysia/">website redesign</a> guide has a fuller fix or redesign table, and shows which old pages to keep.</p>` },
+      { id: 'launch-checks', h: 'What should you check before, on and after launch day?', html: `<h3>Before launch</h3>
+<ul class="bcheck"><li>Every page on your approved list can be reached from a menu or another page.</li>
+<li>Each page has its own title.</li>
+<li>Your test enquiry, sent from your own phone, has arrived.</li></ul>
+<h3>On launch day</h3>
+<ul class="bcheck"><li>Remove any setting that hid the unfinished site from Google. One of these is called noindex: once Google reads it, <a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" rel="noopener">the page drops out of its results</a>.</li>
+<li>Send the sitemap, <a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview" rel="noopener">a file that lists your pages for search engines</a>, through Search Console.</li>
+<li>Send one more test enquiry from the live site.</li></ul>
+<h3>In the months after</h3>
+<ul class="bcheck"><li>Look in <a href="https://support.google.com/webmasters/answer/7576553?hl=en" rel="noopener">Search Console</a> for searches that show your site but bring few clicks. Click the search, then open the Pages tab to see which page Google showed. Would its title make a customer click?</li>
+<li>Count enquiries, not only visitors.</li>
+<li>After a change, wait a few weeks before you judge it. Google says some changes take hours, others take several months, and some make no visible difference (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">starter guide</a>).</li></ul>
+<p>Our SEO guide explains <a href="/blog/seo-malaysia-guide/">how SEO works</a>.</p>` },
+      { id: 'how-we-help', h: 'How can SEOXpert help with both?', html: `<p>XpertForge™ is our website build. We plan, write, design and code it in house. Starter, Business and Growth all start with full keyword research (finding the words customers type into Google) before anything is designed. We plan the website with you. Your first draft shows the words in the design, so you check both together, and we refine them in your revision rounds.</p>
+<ul>${[starter, business, growth].map((t) => `<li><b>${t.name}:</b> up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts, ${px(t)}</li>`).join('\n')}</ul>
+<p>Each is paid once.${offerOn() ? ` These are launch prices until ${offer.endsText}, then ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}.` : ''} All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>.</p>
+<p>Want movement or 3D? Try <a href="/demos/">XpertLab</a>. Its effects load only when needed.</p>
+<p>After launch, XpertRank is our optional monthly SEO service, from ${px(basic)} a month${rankNote()}. It is only for websites and landing pages we build, so a site made by someone else would need a rebuild first. We do not promise a place on Google.</p>
+<p>See our <a href="/website-design/">website design in Malaysia</a>, or what our <a href="/seo-services-malaysia/">SEO services</a> cover each month.</p>
+<h3>Your next step</h3>
+<p>Write down every service you sell and every area you cover, one per line. That is the start of your list of pages. <a href="/contact/">Send it to us</a> and tell us what your site should do.</p>` },
+    ],
+    faqs: [
+      { q: 'Should I hire the SEO person or the designer first?', a: 'Start with whoever will make the list of pages, and bring in the other before any layout is drawn.' },
+      { q: 'How many words does each page need?', a: 'There is no set number. Google says length alone does not matter for ranking. Answer what a customer asks before contacting you, then stop.' },
+      { q: 'Can I use a template and still plan for Google?', a: 'Yes. Make your list of pages first, then choose a template that fits it. Check that you can rename the menu, add pages and give every page its own title.' },
+      { q: 'Does a small business website need a page for every service?', a: 'No. Give a service its own page when people search for it by name and you have enough to say. Group small, related services together.' },
+      { q: 'Will a new design alone bring more visitors from Google?', a: 'Do not count on it. A new look helps the people who arrive. To be found for more searches, the site also needs pages that answer them.' },
+      { q: 'Does planning for Google also help with its AI answers?', a: 'Yes. Google says the <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">best practices for SEO continue to be relevant</a> for its AI features. See <a href="/blog/ai-seo-malaysia/">what AI SEO is</a>.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Start with your list of pages', href: '/contact/', label: 'Send us your list' },
+    related: ['seo-malaysia-guide', 'company-website-malaysia', 'website-redesign-malaysia'],
+  },
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): freelance web designer malaysia 480 / 35, web designer malaysia freelance 390 / 43.
+  // Never use "web designer malaysia" alone in a heading here: /website-design/ owns it. The choosing guide keeps the ten questions, the price guide keeps every price search.
+  // Sources read on 24 Dec 2026 (exact sentences: business folder, plans/draft-freelance-web-designer-or-company-malaysia-2026-12-24.md).
+  // The Minister can add services to the Gig Workers Act list: read it again before any change to that answer. No freelancer prices: we have no public source.
+  // The page asks every designer who steps in when they are away. It says nothing about our own cover (Suhen was not asked, 24 Dec 2026): never add a promise.
+  // ${askMessage} is the message to copy (src/data/ask-message.ts); its script public/js/askcopy.js loads only on this guide.
+  {
+    slug: 'freelance-web-designer-or-company-malaysia', tag: 'Freelancer or company', art: 'freelance', date: '2026-12-26',
+    h1: 'Freelance web designer or web design company: which should you hire?',
+    title: 'Freelance Web Designer or Company in Malaysia: How to Pick',
+    description: 'Hire a freelance web designer in Malaysia, or a web design company? Compare the two, see what to check before you pay, and what to do if replies stop.',
+    card: 'When a freelancer is the better choice, when a company is, and what to check before you pay either one.',
+    short: 'Hire a freelance web designer in Malaysia when the job is small and clear, you like dealing with one person, and you have a plan for the days they are not free. Hire a web design company when the website needs several skills, or when you want steady help after launch. Either can do good work, so check who will do yours.',
+    sections: [
+      { id: 'compare', h: 'How do a freelancer and a company compare?', html: `<p>We are a web design company, so we have a side in this. Still deciding whether to pay anyone? Start with <a href="/blog/website-builder-or-web-designer-malaysia/">build it yourself or pay someone</a>.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Freelancer and company compared"><table><thead><tr><th scope="col">What to compare</th><th scope="col">Freelancer</th><th scope="col">Company</th></tr></thead><tbody>
+<tr><th scope="row">Who you talk to</th><td>The person doing the work</td><td>Often one contact, who may not be the person building it</td></tr>
+<tr><th scope="row">Skills covered</th><td>What that person does well. Ask who writes the words</td><td>Can include design, writing, code and setting the website up for Google Search. Ask what is in the price</td></tr>
+<tr><th scope="row">Illness and holidays</th><td>Work may pause, unless they have a stand-in</td><td>Someone can step in, if a second person knows your website</td></tr>
+<tr><th scope="row">Asking for changes</th><td>A direct message. The wait depends on their other jobs</td><td>May go through a set process. Ask how long it takes</td></tr>
+<tr><th scope="row">What is written down</th><td>Sometimes only a chat. Ask for one page in writing</td><td>Often a quote and terms. Read both</td></tr>
+</tbody></table></div>
+<p>The label alone proves little. A company can be one person, and a freelancer can have a regular writer or developer to call on. Ask both the same thing: who will work on my website, and who steps in if that person is away?</p>` },
+      { id: 'choose-freelancer', h: 'When is a freelancer the better choice?', html: `<p>Often. Pick a freelancer when most of these are true:</p>
+<ul class="bcheck"><li>The job is small and clear, such as one repair, one new page or a simple website with a few pages.</li>
+<li>You want to speak to the person doing the work.</li>
+<li>You already have the words and photos, or you need only one skill.</li>
+<li>You like the websites they made themselves.</li>
+<li>You want terms made to suit you, such as evening calls or payment in stages.</li>
+<li>You or your staff can handle small updates later.</li></ul>
+<div class="btip"><b>Example</b>A tuition centre in Petaling Jaya is happy with its website. It needs one new page for holiday classes and a repair to the enquiry form. The owner has the words and photos, and a clerk who can update the fees later. She likes two websites a freelancer built. She should hire the freelancer. A team would add people this job does not need.</div>` },
+      { id: 'choose-company', h: 'When is a company the better choice?', html: `<p>Pick a company when most of these are true:</p>
+<ul class="bcheck"><li>You need several skills at once, such as writing, design, code and setting the website up for Google Search.</li>
+<li>The website brings in enquiries every week, so a long gap in help would cost you.</li>
+<li>You want one place to call for changes and fixes after launch.</li>
+<li>There are many pages to plan.</li>
+<li>Your office needs a formal quote, an invoice and written terms.</li></ul>
+<div class="btip"><b>Example</b>A clinic with three branches needs a page for each branch and treatment, a booking form, and someone to update the doctors’ hours after launch.</div>
+<p>If this sounds like you, use our <a href="/blog/choose-web-design-company-malaysia/#questions-to-ask">ten questions to ask</a> before you choose one.</p>` },
+      { id: 'before-you-pay', h: 'What should you check before you pay a freelancer?', html: `<p>Check these seven things first:</p>
+<ol><li><b>Live work.</b> Open two of their websites on your phone. Ask which parts they did: the design, the words or the code.</li>
+<li><b>A written scope.</b> This is a list of what you will get: pages, words, photos, rounds of changes, dates, the price and what costs extra. One page is enough.</li>
+<li><b>Payment in stages.</b> Tie each payment to something you can see, as in the example below.</li>
+<li><b>Your website address.</b> Have the <a href="/blog/register-domain-name-malaysia/">domain name in your own name</a>, and keep the login.</li>
+<li><b>Your own accounts.</b> Give access, not your password. On a Google Business Profile, for example, you can stay the primary owner and add the designer as a manager, who cannot add or remove users (<a href="https://support.google.com/business/answer/3403100?hl=en" rel="noopener">Google’s guide to owners and managers</a>).</li>
+<li><b>The files, and the right to use them.</b> Agree which files you get at the end, and which photos, fonts or paid add-ons have their own licence.</li>
+<li><b>The months after launch.</b> Agree <a href="/blog/website-maintenance-malaysia/">who looks after it later</a>, and who to call if the freelancer is away.</li></ol>
+<div class="btable fit" tabindex="0" role="region" aria-label="Example of payment in stages"><table><thead><tr><th scope="col">Example stage</th><th scope="col">What you should have</th><th scope="col">Example payment</th></tr></thead><tbody>
+<tr><th scope="row">Start</th><td>A written scope you both agree</td><td>30%</td></tr>
+<tr><th scope="row">Draft</th><td>A private link to check the pages and words</td><td>40%</td></tr>
+<tr><th scope="row">Launch</th><td>A tested website, with the logins and files in your hands</td><td>30%</td></tr>
+</tbody></table></div>
+<p>The split is only an example, so agree your own. Some sellers, including us, ask for full payment before starting. In that case, read the terms and refund rules first.</p>
+<p>Malaysia’s <a href="https://www.wipo.int/wipolex/en/text/597931" rel="noopener">Copyright Act</a> says copyright in work you commission is treated as transferred to you, unless you and the maker agree otherwise (section 26, text as amended to 30 June 2022). Put what you agree in the written scope, so nobody has to guess later.</p>` },
+      { id: 'stops-replying', h: 'What should you do if your freelancer stops replying?', html: `<p>Stay calm. People fall ill and change numbers, and your website may still be running. Collect these before you change anything:</p>
+<ol><li><b>Domain name.</b> For a .my name, <a href="https://mynic.my/whois" rel="noopener">MYNIC’s WHOIS lookup</a> shows the expiry date and the registrar, which is the company it is registered through. It does not show whose name it is in, so check your receipts and emails, then ask the registrar. If it is in the freelancer’s name, make this the first request in your message below. MYNIC accepts a change of holder only from the domain’s administrative contact, the person listed to act for the holder, and only before the name expires (<a href="https://mynic.my/domains/managing-a-domain" rel="noopener">MYNIC’s guide</a>). If that person is the freelancer, ask the registrar what you can do.</li>
+<li><b>Hosting.</b> This is the service that keeps your website online. Find out which company it is with and who pays the bill. Keep it paid for now.</li>
+<li><b>A copy of the website.</b> Ask the hosting company what it can give the account holder. If you cannot get in, save the words and photos from each live page.</li>
+<li><b>Google Business Profile.</b> If the freelancer holds it, request ownership. The current owner has 3 days to reply. If nobody replies, Google may offer a claim option. If you serve customers at their place and have no shop or office, contact Google support instead (<a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">Google’s steps</a>). Our <a href="/blog/google-business-profile-malaysia/#create-or-claim">Google Business Profile guide</a> shows where to click.</li>
+<li><b>Your records.</b> Put the quote, messages and receipts in one folder.</li></ol>
+<p>Then send one polite message that lists what you need and gives a date. Try a second way to reach them, such as email. Do not cancel the hosting or change the domain settings until you have a copy, because your website or email could stop working.</p>
+<p>If you paid for work you did not receive, say so in the same message: list what was agreed, what you got, and whether you want the rest of the work or your money back.</p>` },
+      { id: 'message', h: 'What message can you send to both?', html: `<p>Copy this, fill in the gaps and send the same words to each one.</p>
+${askMessage}
+<p>Try two freelancers and two companies. Put the answers side by side before you look at the totals. For the money side, see <a href="/blog/website-design-price-malaysia/">website design prices in Malaysia</a>.</p>` },
+      { id: 'where-we-fit', h: 'Where does SEOXpert fit?', html: `<p>We are a founder led <a href="/">web design company in Malaysia</a>. The planning, words, design and code are done in house, with no outsourcing. We suit you if you want all of that from one place. Our <a href="/website-design/">website design in Malaysia</a> builds are called XpertForge:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="XpertForge packages, prices and sizes"><table><thead><tr><th scope="col">Package</th><th scope="col">Price, paid once</th><th scope="col">Size</th></tr></thead><tbody>
+${[starter, business, growth].map((t) => `<tr><th scope="row">${t.name}</th><td>${px(t)}</td><td>Up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts</td></tr>`).join('\n')}
+</tbody></table></div>
+<p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, they are ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}. ` : ''}The domain name is separate and stays registered in your name.</p>
+<p>Know these before you choose us:</p>
+<ul><li><b>You pay in full before we start, and website builds are not refunded.</b> We do not split the price into stages. Read our <a href="/refunds/">refund policy</a> and ask us anything you are unsure about before you order.</li>
+<li><b>There is no drag-and-drop screen.</b> We write the website in code. Later changes are made by you or a developer you choose, or by our team if you take XpertRank, our optional monthly SEO service. It is only for websites and landing pages we build.</li>
+<li><b>Free fixes last ${fixDays} days after launch.</b></li>
+<li><b>Free hosting has conditions.</b> ${buyer.hosting} ${buyer.handover}</li></ul>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these pages on 24 December 2026. The comparison table, the examples and the payment split are our own advice.</p>
+<ul><li>Google Business Profile Help: <a href="https://support.google.com/business/answer/3403100?hl=en" rel="noopener">owners and managers</a> and <a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">requesting ownership</a></li>
+<li>MYNIC, which runs .my names: <a href="https://mynic.my/whois" rel="noopener">WHOIS lookup</a>, <a href="https://mynic.my/domains/managing-a-domain" rel="noopener">managing a domain</a> and <a href="https://mynic.my/resources/domains/faq" rel="noopener">questions and answers</a></li>
+<li><a href="https://www.wipo.int/wipolex/en/text/597931" rel="noopener">Copyright Act 1987</a>, as amended to 30 June 2022</li>
+<li><a href="https://www.mohr.gov.my/aktapekerjagig2025/assets/documents/Act%20872.pdf" rel="noopener">Gig Workers Act 2025</a> and the <a href="https://www.mohr.gov.my/aktapekerjagig2025/assets/documents/faq.pdf" rel="noopener">questions and answers in Malay</a>, from the Ministry of Human Resources</li>
+<li><a href="https://bernama.com/en/news.php?id=2539439" rel="noopener">Bernama: the Gig Workers Act comes into force</a>, 31 March 2026</li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is a freelance web designer cheaper than a company?', a: 'It can be. One person may have fewer costs to cover than a team, but prices vary on both sides. Check that each quote covers the same things: the words, photos, hosting and later changes.' },
+      { q: 'Does the Gig Workers Act cover a freelance web designer?', a: 'It depends how you hire them. The <a href="https://www.mohr.gov.my/aktapekerjagig2025/assets/documents/Act%20872.pdf" rel="noopener">Gig Workers Act 2025</a>, in force since <a href="https://bernama.com/en/news.php?id=2539439" rel="noopener">31 March 2026</a>, covers individuals who are Malaysian citizens or permanent residents. If you hire your designer through a digital platform, check the rules: the Act covers any paid service done in Malaysia under a service agreement with the platform. For freelancers you hire directly, it covers nine listed services. Website design is not one of them, but photography and videography are.' },
+      { q: 'Can a freelancer build my website and a company look after it?', a: 'Sometimes, but ask the company before the build starts. We only look after websites and landing pages we build ourselves.' },
+      { q: 'Can I ask for a free sample design first?', a: 'You can ask, but a design made for your business takes real work. A small paid first step, such as the home page, shows you more about how the person works.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Send us the message too. We reply within one working day.', href: '/contact/', label: 'Send us your message' },
+    related: ['choose-web-design-company-malaysia', 'website-builder-or-web-designer-malaysia', 'register-domain-name-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -306,7 +495,7 @@ ${buildTable}
   // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
   // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
   {
-    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24',
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-26',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
     title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
@@ -314,7 +503,7 @@ ${buildTable}
     short: 'Choose a website builder if your site is small, money is tight and you are happy to do the work yourself. Choose a web designer if you are short of time, need the words and Google setup done for you, or need something the builder cannot do. Both can look good, and both can be found on Google.',
     sections: [
       { id: 'difference', h: 'What is the difference between the two?', html: `<p>A <b>website builder</b> is an online tool. You pick a template, drag in text and photos, and publish. The company behind it runs the hosting, and you pay for a plan.</p>
-<p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work.</p>
+<p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work. Not sure which? Compare a <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <p>There is a middle way too: some companies design the site for you on a builder. Ask which one your quote covers, because it affects who can change the site and how easily it moves.</p>` },
       { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable fit" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
 <tr><th scope="row">Who does the work</th><td>You</td><td>The designer, using your details and feedback</td></tr>
@@ -411,7 +600,7 @@ ${buildTable}
   // Google Malaysia, 19 Dec 2026: website redesign services, 110 monthly searches, difficulty 21.
   // Google sources checked 23 Dec 2026. Package details come from packages.ts and the shared build table.
   {
-    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24',
+    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24', updated: '2026-12-26',
     h1: 'Website Redesign Services in Malaysia',
     title: 'Website Redesign Services in Malaysia | Fix or Rebuild?',
     description: 'Decide when to fix or redesign your website in Malaysia. Use a launch checklist to keep useful pages, redirect old links and check Google Search traffic.',
@@ -438,7 +627,8 @@ ${buildTable}
 <tr><th scope="row">Redesign</th><td>On a phone, people must zoom in or scroll sideways on page after page.</td></tr>
 <tr><th scope="row">Redesign</th><td>Nearly every main page needs new words and a new order.</td></tr>
 </tbody></table></div>
-<p>Try the smallest change that could solve the problem. If you correct the number, tap it on your phone and check which number appears.</p>` },
+<p>Try the smallest change that could solve the problem. If you correct the number, tap it on your phone and check which number appears.</p>
+<p>If you do redesign, settle the pages and the words before the look. Our guide to <a href="/blog/seo-and-website-design/">SEO and website design</a> shows the order.</p>` },
       { id: 'google', h: 'How can you protect Google rankings?', html: `<p>Make a list of old page addresses before anyone changes the site. Beside each address, write what to keep, where the page will go and who will test it.</p>
 <ol><li><b>Keep the address when you can.</b> You can change a page layout without renaming the page.</li>
 <li><b>Keep the useful words.</b> Save the service details, areas covered and answers customers rely on. Follow the advice in <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google’s SEO Starter Guide</a> and use words your customers recognise.</li>
@@ -1626,7 +1816,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-26',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1637,7 +1827,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
 <h3>Who writes the words</h3><p>Many quotes leave the writing to you. Writing is slow, and a website with thin writing is hard to find. A quote that includes proper writing will look higher, but it saves you weeks.</p>
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
-<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>.</p>
+<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>. Who you hire matters too: compare a <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
@@ -1673,7 +1863,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-26',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -1708,8 +1898,8 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>Good links usually come from real relationships: suppliers and partners, industry associations, local news, events you take part in, and directories your customers actually use. Buying links goes against Google's rules and can hurt your website.</p>` },
       { id: 'local-seo', h: 'Local SEO: being found in your area', html: `<p>If customers come to you, or you go to them, local SEO helps people nearby find you, including on Google Maps. The basics: say clearly where you work, complete your free Google Business Profile, keep your details the same everywhere, and earn real reviews.</p>
 <p>Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> goes through it step by step.</p>` },
-      { id: 'starts-with-the-website', h: 'Why SEO starts with how the website is built', html: `<p>Most websites are designed first and fixed for search later. That order causes the same problems again and again: pages with no clear topic, important words placed inside pictures where machines cannot read them, heavy pages that load slowly on phones.</p>
-<p>Fixing these later often means rebuilding pages, so you pay twice. Our <a href="/website-design/">website design in Malaysia</a> works the other way round: every page is planned for Google and AI search before it is designed. Planning for search does not mean a plain website. You can try live animation and 3D in <a href="/demos/">XpertLab</a>.</p><p>Want it done for you? See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a>, and <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
+      { id: 'starts-with-the-website', h: 'Why SEO starts with how the website is built', html: `<p>A website designed first and fixed for search later often needs pages rewritten or drawn again, so you pay twice. Our guide to <a href="/blog/seo-and-website-design/">SEO and website design</a> shows who decides what, and what to settle before the design starts.</p>
+<p>Want it done for you? See our <a href="/website-design/">website design in Malaysia</a>, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a>, and <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
       { id: 'how-long', h: 'How long does SEO take?', html: `<p>SEO is slow by nature. Google needs time to find and trust new pages, and how long it takes depends on how many others compete for the same searches and how much useful content you have. Think in months, not days, and be wary of anyone who promises fast results. To see who you are up against for your own searches, follow our <a href="/blog/seo-competitor-analysis/">SEO competitor analysis guide</a>.</p>
 <p>Search visibility also builds on itself, which is why a website needs looking after once it is live. Read more in <a href="/blog/website-maintenance-malaysia/">website maintenance in Malaysia</a>. More and more people also ask AI tools instead of searching, and the same clear website helps there too. See <a href="/blog/ai-seo-malaysia/">what AI SEO is</a>.</p>` },
       { id: 'free-tools', h: 'Free tools to start with', html: `<ul><li><b>Google Search Console:</b> which searches you appear for, which pages are found, and any problems Google sees.</li>
@@ -1871,7 +2061,7 @@ ${maintTable}
     related: ['cloud-hosting-malaysia', 'website-design-price-malaysia', 'seo-malaysia-guide'],
   },
   {
-    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-12-26',
     h1: 'How to choose a web design company in Malaysia',
     title: 'How to Choose a Web Design Company in Malaysia | SEOXpert',
     description: 'Choose a web design company in Malaysia by checking real work, a clear price, a plan for search, who does the work, what you own and who looks after the website.',
@@ -1889,8 +2079,8 @@ ${maintTable}
 <ul><li>Is the writing included, or do you have to supply every word?</li><li>How many pages do you get?</li><li>How many rounds of changes are included?</li><li>Is anything charged every month or year, and is it optional?</li></ul>
 <p>Our prices are public on the <a href="/packages/">packages and prices</a> page, and our <a href="/blog/website-design-packages-malaysia/">web design packages guide</a> shows which size fits. Read more in <a href="/blog/website-design-price-malaysia/">website design price in Malaysia</a>.</p>` },
       { id: 'ask-about-search', h: '3. Ask how they plan for search', html: `<p>A website nobody can find does not help your business. Ask how the company plans for Google and for AI tools. A good answer mentions keyword research before design, one clear topic per page, titles and descriptions, fast pages and structured data.</p>
-<p>If search is described as an extra to add later, expect to pay for it twice. Read more in our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a>.</p>` },
-      { id: 'who-does-the-work', h: '4. Ask who actually does the work', html: `<p>Some companies sell the website and pass the work to someone else. That is not always bad, but you should know, because it affects quality, speed and who answers when something goes wrong.</p>
+<p>If search is described as an extra to add later, expect to pay for it twice. See what to settle first in <a href="/blog/seo-and-website-design/">SEO and website design</a>, or read more in our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a>.</p>` },
+      { id: 'who-does-the-work', h: '4. Ask who actually does the work', html: `<p>Some companies sell the website and pass the work to someone else. That is not always bad, but you should know, because it affects quality, speed and who answers when something goes wrong. Still open to one person instead of a team? See <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <p>Ask who will plan, write, design and build your website, and who you will talk to. At SEOXpert every website is designed and coded in house and personally planned and overseen. There is no outsourcing and no white labelling. See what you get from our <a href="/">web design company in Malaysia</a>, or read <a href="/about/">more about us</a>.</p>` },
       { id: 'what-you-own', h: '5. Ask what you will own', html: `<ul><li><b>Domain name:</b> registered in your name, and who renews it.</li><li><b>Content:</b> the words and photos made for your website.</li><li><b>Accounts:</b> access to tools like Google Search Console and Google Analytics.</li></ul>
 <p>Clear answers now prevent problems later, for example if you ever change providers.</p>` },

@@ -1302,3 +1302,34 @@ test('landing page order email says who sets up the account and who makes the ca
     assert.ok(body.includes('We email you within one working day to agree the setup and launch date.'));
   }
 });
+
+// 2026-12-24: the message to copy on the freelancer guide. It must copy exactly what is shown, say so only when it worked, and keep the button hidden without the script.
+test('Copy the message: exact words, fallback and honest status', async () => {
+  const run = async ({ secure = true, allow = true, command = true }) => {
+    const say = { textContent: '' }, text = { textContent: 'Hi, one\n\nPages: [two]' }, copies = [], made = [], timers = [];
+    const btn = { hidden: true, focus() {}, addEventListener(name, fn) { this[name] = fn; } };
+    const ids = { 'askm-t': text, 'askm-copy': btn, 'askm-say': say };
+    runInNewContext(readFileSync(new URL('../public/js/askcopy.js', import.meta.url), 'utf8'), {
+      document: {
+        getElementById: (id) => ids[id],
+        createElement: () => { const el = { style: {}, value: '', setAttribute() {}, select() {} }; made.push(el); return el; },
+        body: { appendChild() {}, removeChild() {} },
+        execCommand: () => { if (command) copies.push(made.at(-1).value); return command; },
+      },
+      window: { isSecureContext: secure },
+      navigator: { clipboard: { writeText: (t) => (allow ? (copies.push(t), Promise.resolve()) : Promise.reject(new Error('blocked'))) } },
+      setTimeout: (fn) => timers.push(fn), clearTimeout: () => { timers.length = 0; },
+    });
+    assert.equal(btn.hidden, false, 'the button shows once the script runs');
+    btn.click(); await new Promise((done) => setImmediate(done)); timers.forEach((fn) => fn());
+    return { copies, said: say.textContent };
+  };
+  for (const way of [{}, { secure: false }, { allow: false }]) {
+    const { copies, said } = await run(way);
+    assert.deepEqual(copies, ['Hi, one\n\nPages: [two]']); assert.match(said, /^Message copied\./);
+  }
+  for (const way of [{ secure: false, command: false }, { allow: false, command: false }]) {
+    const { copies, said } = await run(way);
+    assert.deepEqual(copies, []); assert.match(said, /^Copying is blocked/);
+  }
+});
