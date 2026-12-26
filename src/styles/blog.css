@@ -76,6 +76,7 @@
   .btable :is(tbody th,td:first-child){background:#fff}
   .btable thead th:first-child{background:#f7f2fc}
 }
+@media (max-width:640px){.btable{scroll-padding:0 51% 0 49%}.btable a{scroll-margin-left:0}.btable:has(a:focus-visible) :is(tbody th,td:first-child,thead th:first-child){position:static}} /* 2026-12-25: a link you tab to slides to the middle of the table, and the first column lets go meanwhile, so no link is cut off or covered */
 @media (max-width:540px){.btable::after{content:"Swipe sideways to see every column \2192";position:sticky;left:0;display:block;padding:10px 14px;font:600 12.5px/1.2 var(--f-b);color:var(--mute);border-top:1px solid var(--line);background:#fff}}
 /* A two-column table (a short label, then a sentence) fits a phone as it is: no sideways swipe and no hint (maintenance guide, 2026-11-25). */
 .btable.fit table{min-width:0}
@@ -119,6 +120,8 @@
 
 /* Row names in a table are headers too (screen readers read them with each cell); they look like the first column */
 .btable tbody th{font:inherit;font-weight:600;color:var(--ink);background:none;white-space:nowrap}
+/* A table whose first column holds whole phrases: let them wrap from 641px up, so the other columns keep their room (law firm and online shop guides, 2026-12-25). */
+@media (min-width:641px){.btable.wrap tbody th{white-space:normal;width:30%}}
 .btable tr:last-child th{border-bottom:0}
 
 /* Wide tables (2026-11-19): the 8-column competitor template keeps readable columns and scrolls sideways on every screen, with the
