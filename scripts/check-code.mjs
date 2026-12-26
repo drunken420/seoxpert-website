@@ -679,10 +679,12 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
   }
   // In January the later price is right only beside its date.
   const january = new Date('2027-01-20T12:00:00+08:00');
-  for (const quote of ['Starter is RM799 now. From 1 February 2027 it is RM1,199.', 'Basic is RM' + (rankFull ? 199 : 99) + ' a month, from 1 February 2027 RM199 (US$49).', 'The price of Starter goes up to RM1,199 on 1 February 2027.', 'Business costs RM1,499 (US$349) until the end of January and RM1,999 (US$449) from 1 February.']) {
+  for (const quote of ['Starter is RM799 now. From 1 February 2027 it is RM1,199.', 'Basic is RM' + (rankFull ? 199 : 99) + ' a month, from 1 February 2027 RM199 (US$49).', 'The price of Starter goes up to RM1,199 on 1 February 2027.', 'Business costs RM1,499 (US$349) until the end of January and RM1,999 (US$449) from 1 February.',
+    'If you order Starter before 1 February, you pay RM799.', 'Starter is RM799 until 1 February 2027, then RM1,199.', 'Starter is RM799 before 1 February and RM1,199 from 1 February.', 'On 1 February Starter goes up from RM799 to RM1,199.', 'After 31 January Starter is RM1,199.']) {
     assert.deepEqual(checkReply(quote, january), [], quote);
   }
-  for (const quote of ['Starter is RM1,199 today.', 'Starter costs RM1,199 now, and the offer runs until 31 January.', 'From 1 February 2027 Starter is RM1,999.']) assert.ok(checkReply(quote, january).length, quote);
+  for (const quote of ['Starter is RM1,199 today.', 'Starter costs RM1,199 now, and the offer runs until 31 January.', 'From 1 February 2027 Starter is RM1,999.', 'If you order Starter before 1 February, you pay RM1,199.', 'Until 1 February Starter is RM1,199.', 'Starter is RM1,199 until 1 February 2027.',
+    'Before 1 February Starter is RM1,199 and from 1 February RM799.', 'From 1 February 2027 Starter costs RM799.']) assert.ok(checkReply(quote, january).length, quote);
   // A January price can still belong to a different product in February.
   for (const quote of ['RM799 (Starter)', 'RM199 a month for XpertRank Plus', 'Basic is RM1,990 a month', 'Plus is RM399 a year']) {
     assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
@@ -694,7 +696,9 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
     'For Starter, you pay RM799 up front.', 'Starter and one month of Basic cost RM3,189 in total.', 'Starter is RM1,199 a month.', 'The Starter package is RM1,999 and the Business package is RM1,199.',
     'With annual billing, Basic costs RM199.', 'Starter and a year of Basic cost RM1,398 in total.', 'The total for Business and a year of Plus is RM2,398.', 'Our SEO plans start at RM199 per year.', 'XpertRank starts at RM799 per month.',
     'XpertRank costs RM799.', 'Basic costs RM1,990.', 'SEO starts from RM399 a month.', 'Starter and one month of Basic cost RM1,199 in total.', 'The website and one month of SEO come to RM1,298.',
-    'With Plus, our growth plan, you pay RM199 a month.', 'Business, with 15 pages, is US$349.', 'A landing page is RM599.', 'Starter with a year of Basic is RM1,398 a year.']) {
+    'With Plus, our growth plan, you pay RM199 a month.', 'Business, with 15 pages, is US$349.', 'A landing page is RM599.', 'Starter with a year of Basic is RM1,398 a year.',
+    'With annual billing, XpertRank Basic costs RM2,388.', 'A year of Basic is RM2,388.', 'For Starter and a year of Basic, the total is RM1,199.', 'Starter and Basic paid yearly come to RM1,990.', 'The total is RM1,199 (US$279) for Starter with a year of Basic.',
+    'Our XpertRank plans start at RM799 for websites we build.']) {
     assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
   }
   for (const quote of ['For Starter, you pay RM1,199 up front.', 'Starter and one month of Basic cost RM1,398 in total.', 'Starter and Basic paid yearly come to RM3,189 in the first year.', 'A new website from RM1,199, then Basic at RM199 a month.',
@@ -702,7 +706,8 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
     'For a Starter site, the one-time fee is RM1,199.', 'We charge US$449 (RM1,999) for Business and US$89 (RM399) per month for Plus.', 'Business and a year of Plus together cost RM5,989.', 'The first month of Basic and a Starter website come to RM1,398.',
     'If you pay yearly, XpertRank Basic is RM1,990.', 'Basic is RM199, or RM1,990 if you pay for a year.', 'The landing page gets you started for RM799, and Basic adds RM199 per month.', 'Our XpertInsight pass costs RM25 for 14 days.', 'If you choose a paid XpertInsight plan, the RM25 (US$5) comes off your first payment.',
     'Growth is US$699 (RM2,999) up front, with Pro at US$159 (RM699) a month.', 'XpertRank starts from US$49 (RM199) a month.', 'Websites start at RM799 for a landing page.', 'You get 12 months for the price of 10 when you pay for Basic yearly.',
-    'Between Starter at RM1,199 and Business at RM1,999, most shops choose Business.', 'Growth costs RM2,999 once. It can take XpertRank Pro, which is RM699 a month.']) {
+    'Between Starter at RM1,199 and Business at RM1,999, most shops choose Business.', 'Growth costs RM2,999 once. It can take XpertRank Pro, which is RM699 a month.',
+    'With annual billing, Basic costs RM1,990 instead of RM2,388.', 'For Starter and a year of Basic, the total is RM3,189.', 'Business has 15 pages in total and costs RM1,999, and Basic is RM199 a month.', 'The total for Starter is RM1,199, and Basic is RM199 a month.', 'Paid monthly, a year of Basic is RM2,388.']) {
     assert.deepEqual(checkReply(quote, new Date(cutoff)), [], quote);
   }
   const plan = (n) => care.tiers.find((tier) => tier.id === n), site = (n) => build.tiers.find((tier) => tier.id === n);
@@ -728,13 +733,17 @@ test('after the offer the chat still tells earlier buyers what they keep', async
     'Your January Starter order includes one free month of XpertRank Basic.', 'If you bought Business during the launch offer, your two months of XpertRank Basic are still free.', 'The launch offer is over, so new orders no longer include 6 months of free cloud hosting.',
     'Your January landing page order keeps six months of free hosting but no free months of XpertRank.', 'Growth orders placed by 31 January 2027 keep four free months of XpertRank Plus.', 'A paid XpertRank plan includes hosting for a site we built.',
     'Your January order keeps 6 months of free hosting, even if you launch in February.', 'New orders do not get it, but January orders keep 6 months of free hosting.', 'Basic is RM199 a month and comes with free high speed cloud hosting.', 'Pay yearly and you get two months free.',
-    'Your January order still includes six months of free hosting from launch.', 'If you ordered in January, you keep the launch offer. That means 6 months of free hosting from launch.', 'A Business website ordered by 31 January 2027 keeps its 2 free months of XpertRank Basic.']) assert.deepEqual(checkReply(reply, after), [], reply);
+    'Your January order still includes six months of free hosting from launch.', 'If you ordered in January, you keep the launch offer. That means 6 months of free hosting from launch.', 'A Business website ordered by 31 January 2027 keeps its 2 free months of XpertRank Basic.',
+    'If you ordered before 1 February 2027, you keep your six months of free hosting.', 'The launch offer, with free months of XpertRank and six months of free hosting, has ended.', 'New orders do not get the extras, such as 6 months of free hosting.',
+    'Free months of XpertRank and six months of free hosting are no longer included.', 'If you pay for a year, you get two months free.', 'The free months of XpertRank ended with the launch offer.', 'We do not offer free months of XpertRank any more.', 'If none of your tracked keywords reaches the top 50 in your first month, we refund that month of XpertRank in full.']) assert.deepEqual(checkReply(reply, after), [], reply);
   for (const reply of ['Starter comes with 6 months of free cloud hosting.', 'The launch offer includes 1 month of XpertRank Basic free.', 'Order by 31 January 2027 for 6 months of free hosting.',
     'The launch offer has ended, but you still get 6 months of free hosting.', 'If you ordered in January, your hosting stays. Starter also has 6 months of free hosting.',
     'Order Starter today and get one free month of XpertRank Basic.', 'Every new Business website comes with two months of free XpertRank Basic.', 'You still get six months of hosting for free with a new website.', "You don't get free SEO today, but you do get six months of free hosting.",
     'If you ordered after 31 January 2027, you still get 6 months of free hosting.', 'Your first month of XpertRank is free with Starter.', 'January orders keep the offer, but every new website still gets 6 months of free hosting.', 'Your January landing page includes two free months of XpertRank Basic.',
     'Your order today includes the launch offer with 6 months of free hosting.', 'If you order now, you get the January offer with 6 months of free hosting.', 'A landing page ordered in January has 1 free month of XpertRank Basic.',
-    'A Starter website ordered by 31 January 2027 keeps its 3 free months of XpertRank Basic.', 'A Starter website ordered by 31 January 2027 keeps its 4 free months of XpertRank Plus.']) assert.ok(checkReply(reply, after).length, reply);
+    'A Starter website ordered by 31 January 2027 keeps its 3 free months of XpertRank Basic.', 'A Starter website ordered by 31 January 2027 keeps its 4 free months of XpertRank Plus.',
+    'With Starter, XpertRank Basic is free for the first month.', 'Even though the launch offer has ended, Starter still includes six months of free hosting.', 'Although the launch offer has ended Starter still includes six months of free hosting.', 'The launch offer has ended and Starter includes six months of free hosting.',
+    'Starter still includes six months of free hosting, though the launch offer has ended.', 'Hosting is free for half a year with Starter.', 'Starter comes with a month of XpertRank Basic for free.', 'Pay yearly for two months free, and get six months of free hosting too.', 'If you order before 1 February, you get six months of free hosting.']) assert.ok(checkReply(reply, after).length, reply);
 });
 
 test('the chat leaves out old questions only while the site copy is from January', async () => {
@@ -1192,7 +1201,7 @@ function checkInChrome(dir, html, at, options) {
   const fixturePath = join(dir, 'picker-test.html');
   // With a fast clock: also the site's own styles and the script that reveals the blocks.
   const fast = options.way === 'fast';
-  if (fast) html = html.replace(/<body\b/i, '<body data-after-title="Example later title"');
+  if (fast) html = html.replace(/<body\b/i, '<body data-after-title="' + options.title + '"');
   const scripts = [...(fast ? ['ui'] : []), 'packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
   const body = html.match(/<body\b[^>]*>[\s\S]*?(?=<\/body>)/i)[0].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   const currency = html.match(/<script\b[^>]*data-currency[^>]*>([\s\S]*?)<\/script>/i)[1];
@@ -1224,6 +1233,9 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       await build({ outDir: process.argv[2], publicDir: process.argv[3], logLevel: 'error' });
     `, String(at), dir, join(dir, 'empty-public')], { stdio: 'pipe' });
     const html = readFileSync(join(dir, 'packages/index.html'), 'utf8');
+    // The one page with a price in its title must bring its February title along.
+    const [, title = ''] = readFileSync(join(dir, 'website-development/index.html'), 'utf8').match(/<body\b[^>]*data-after-title="([^"]*)"/) || [];
+    assert.equal(title.includes('RM799'), at < cutoff, 'the later title of the page with a price in its title');
     if (at < cutoff) await t.test('February contact choices and a saved January chat answer', browserOptions, () => {
       const { faqs } = JSON.parse(readFileSync(join(dir, 'chat.json'), 'utf8'));
       const answer = faqs.find(f => f.q === 'Do your web design packages include SEO?').a;
@@ -1234,7 +1246,7 @@ test('built landing card, MYR Offer and checkout agree across the February switc
     for (const way of at < cutoff ? ['open', 'timer', 'pageshow', 'visibilitychange', 'fast'] : ['open']) {
       await t.test('February prices on ' + way, browserOptions, () => {
         checkInChrome(dir, html, ['open', 'fast'].includes(way) ? cutoff : at, {
-          way, end: cutoff, tiers: [...build.tiers, ...care.tiers], full: rankFull, months: yearly.pay,
+          way, title, end: cutoff, tiers: [...build.tiers, ...care.tiers], full: rankFull, months: yearly.pay,
         });
       });
     }
