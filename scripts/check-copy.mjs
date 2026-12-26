@@ -16,3 +16,14 @@ assert.match(hitPay, /WeChat Pay 1\.5%.*Alipay 2\.7%/);
 assert.match(hitPay, /Above RM125, the base FPX fee is lower/);
 assert.ok(/>HitPay<\/th><td>1\.2% \+ RM1<\/td><td>RM2\.50<\/td>.*1\.5% to 2\.7%.*Shopify.*0\.5%/.test(guides));
 assert.ok(guides.includes('>HitPay</th><td>RM2.50</td><td>RM2.50</td><td>RM2.20</td><td>RM13.00</td>'));
+
+const billplz = guides.match(/<h3>Billplz<\/h3>.*?<\/p>/)?.[0] ?? '';
+assert.match(billplz, /FPX.*next business day.*card payments three business days after the transaction/i);
+assert.doesNotMatch(billplz, /e-wallets and DuitNow QR 1\.5%/);
+assert.ok(guides.includes('nine gateways, with published fees from six'));
+assert.ok(!guides.includes('published fees from nine'));
+for (const text of [guides, read('src/data/faq-more.ts'), read('src/pages/website-maintenance.astro')]) {
+  assert.ok(!text.includes('nothing is lost') && text.includes('restore an earlier version'), 'Backup wording');
+}
+assert.equal(guides.split('Give every customer the same invitation, whether their experience was good or bad.').length - 1, 2);
+assert.ok(!guides.includes('when the customer is happiest'));
