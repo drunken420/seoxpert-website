@@ -228,7 +228,11 @@ if (location.hostname === live) (function () {
   }
   function take(el) {
     var parent = el.parentNode, next = el.nextSibling;
-    undo.push(function () { parent.insertBefore(el, next && next.parentNode === parent ? next : null); });
+    undo.push(function () {
+      parent.insertBefore(el, next && next.parentNode === parent ? next : null);
+      if (el.classList.contains('rv')) el.classList.add('in'); // ui.js reveals only what stood on the page when it started
+      each(el.querySelectorAll('.rv'), function (x) { x.classList.add('in'); });
+    });
     parent.removeChild(el);
   }
   function afterOffer(root) {

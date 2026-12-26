@@ -670,13 +670,19 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
       const launch = live && (!tier.kw || !rankFull);
       for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
         for (const factor of tier.kw ? [1, yearly.pay] : [1]) {
-          const quote = (on) => tier.name + ' is ' + money(tier[on ? key : key + 'New'] * factor, cur);
+          const quote = (on) => tier.name + ' is ' + money(tier[on ? key : key + 'New'] * factor, cur) + (factor === 1 ? '' : ' a year');
           assert.deepEqual(checkReply(quote(launch), at), []);
           assert.ok(checkReply(quote(!launch), at).length, quote(!launch));
         }
       }
     }
   }
+  // In January the later price is right only beside its date.
+  const january = new Date('2027-01-20T12:00:00+08:00');
+  for (const quote of ['Starter is RM799 now. From 1 February 2027 it is RM1,199.', 'Basic is RM' + (rankFull ? 199 : 99) + ' a month, from 1 February 2027 RM199 (US$49).', 'The price of Starter goes up to RM1,199 on 1 February 2027.', 'Business costs RM1,499 (US$349) until the end of January and RM1,999 (US$449) from 1 February.']) {
+    assert.deepEqual(checkReply(quote, january), [], quote);
+  }
+  for (const quote of ['Starter is RM1,199 today.', 'Starter costs RM1,199 now, and the offer runs until 31 January.', 'From 1 February 2027 Starter is RM1,999.']) assert.ok(checkReply(quote, january).length, quote);
   // A January price can still belong to a different product in February.
   for (const quote of ['RM799 (Starter)', 'RM199 a month for XpertRank Plus', 'Basic is RM1,990 a month', 'Plus is RM399 a year']) {
     assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
@@ -686,11 +692,16 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
   for (const quote of ['The Starter package is RM799.', 'The Plus plan is RM199 a month.', 'Our Business website costs RM1,499 one-time.', 'With Growth you pay RM2,499.',
     'You pay RM349 a month on Pro.', 'RM898 for Starter plus the first month of Basic.', 'Together, Business and Basic: RM1,598.', 'Starter is RM1,398.',
     'For Starter, you pay RM799 up front.', 'Starter and one month of Basic cost RM3,189 in total.', 'Starter is RM1,199 a month.', 'The Starter package is RM1,999 and the Business package is RM1,199.',
+    'With annual billing, Basic costs RM199.', 'Starter and a year of Basic cost RM1,398 in total.', 'The total for Business and a year of Plus is RM2,398.', 'Our SEO plans start at RM199 per year.', 'XpertRank starts at RM799 per month.',
+    'XpertRank costs RM799.', 'Basic costs RM1,990.', 'SEO starts from RM399 a month.', 'Starter and one month of Basic cost RM1,199 in total.', 'The website and one month of SEO come to RM1,298.',
     'With Plus, our growth plan, you pay RM199 a month.', 'Business, with 15 pages, is US$349.', 'A landing page is RM599.', 'Starter with a year of Basic is RM1,398 a year.']) {
     assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
   }
   for (const quote of ['For Starter, you pay RM1,199 up front.', 'Starter and one month of Basic cost RM1,398 in total.', 'Starter and Basic paid yearly come to RM3,189 in the first year.', 'A new website from RM1,199, then Basic at RM199 a month.',
     'Starter is RM1,199 (US$279), and SEO starts from RM199 (US$49) a month.', 'The 14-day pass is RM25, while Basic is RM199 a month.', 'XpertRank Plus is RM399 a month, or RM3,990 a year.', 'A landing page is RM799 (US$179) one-time.',
+    'For a Starter site, the one-time fee is RM1,199.', 'We charge US$449 (RM1,999) for Business and US$89 (RM399) per month for Plus.', 'Business and a year of Plus together cost RM5,989.', 'The first month of Basic and a Starter website come to RM1,398.',
+    'If you pay yearly, XpertRank Basic is RM1,990.', 'Basic is RM199, or RM1,990 if you pay for a year.', 'The landing page gets you started for RM799, and Basic adds RM199 per month.', 'Our XpertInsight pass costs RM25 for 14 days.', 'If you choose a paid XpertInsight plan, the RM25 (US$5) comes off your first payment.',
+    'Growth is US$699 (RM2,999) up front, with Pro at US$159 (RM699) a month.', 'XpertRank starts from US$49 (RM199) a month.', 'Websites start at RM799 for a landing page.', 'You get 12 months for the price of 10 when you pay for Basic yearly.',
     'Between Starter at RM1,199 and Business at RM1,999, most shops choose Business.', 'Growth costs RM2,999 once. It can take XpertRank Pro, which is RM699 a month.']) {
     assert.deepEqual(checkReply(quote, new Date(cutoff)), [], quote);
   }
@@ -714,9 +725,14 @@ test('after the offer the chat still tells earlier buyers what they keep', async
   for (const reply of [kept, 'If you ordered by 31 January 2027, you still get 6 months of free cloud hosting.',
     'Yes. Websites ordered during the launch offer keep their 6 months of free high speed cloud hosting.', 'Your order in January includes 2 free months of XpertRank Basic.',
     'The launch offer has ended, so free months of XpertRank are no longer included.', 'New orders do not get 6 months of free hosting.',
+    'Your January Starter order includes one free month of XpertRank Basic.', 'If you bought Business during the launch offer, your two months of XpertRank Basic are still free.', 'The launch offer is over, so new orders no longer include 6 months of free cloud hosting.',
+    'Your January landing page order keeps six months of free hosting but no free months of XpertRank.', 'Growth orders placed by 31 January 2027 keep four free months of XpertRank Plus.', 'A paid XpertRank plan includes hosting for a site we built.',
+    'Your January order keeps 6 months of free hosting, even if you launch in February.', 'New orders do not get it, but January orders keep 6 months of free hosting.', 'Basic is RM199 a month and comes with free high speed cloud hosting.', 'Pay yearly and you get two months free.',
     'Your January order still includes six months of free hosting from launch.', 'If you ordered in January, you keep the launch offer. That means 6 months of free hosting from launch.', 'A Business website ordered by 31 January 2027 keeps its 2 free months of XpertRank Basic.']) assert.deepEqual(checkReply(reply, after), [], reply);
   for (const reply of ['Starter comes with 6 months of free cloud hosting.', 'The launch offer includes 1 month of XpertRank Basic free.', 'Order by 31 January 2027 for 6 months of free hosting.',
     'The launch offer has ended, but you still get 6 months of free hosting.', 'If you ordered in January, your hosting stays. Starter also has 6 months of free hosting.',
+    'Order Starter today and get one free month of XpertRank Basic.', 'Every new Business website comes with two months of free XpertRank Basic.', 'You still get six months of hosting for free with a new website.', "You don't get free SEO today, but you do get six months of free hosting.",
+    'If you ordered after 31 January 2027, you still get 6 months of free hosting.', 'Your first month of XpertRank is free with Starter.', 'January orders keep the offer, but every new website still gets 6 months of free hosting.', 'Your January landing page includes two free months of XpertRank Basic.',
     'Your order today includes the launch offer with 6 months of free hosting.', 'If you order now, you get the January offer with 6 months of free hosting.', 'A landing page ordered in January has 1 free month of XpertRank Basic.',
     'A Starter website ordered by 31 January 2027 keeps its 3 free months of XpertRank Basic.', 'A Starter website ordered by 31 January 2027 keeps its 4 free months of XpertRank Plus.']) assert.ok(checkReply(reply, after).length, reply);
 });
@@ -1125,7 +1141,8 @@ async function exerciseOffer({ way, end, tiers, full, months, answer }) {
   if (way === 'fast') {
     // The device clock is past the end, our server is not: its answer puts the whole page back, and the clock no longer decides.
     both(false);
-    const business = tiers.find(t => t.id === 'business'), title = document.title;
+    const business = tiers.find(t => t.id === 'business');
+    equal(document.title, 'Example later title', 'title after the end');
     let respond;
     window.fetch = () => new Promise(resolve => { respond = resolve; });
     const quote = { json: async () => ({ ok: true, currency: 'USD', prices: { USD: business.usd * 100, MYR: business.rm * 100 }, amount: business.usd * 100, launch: true, url: '#checkout' }) };
@@ -1137,7 +1154,11 @@ async function exerciseOffer({ way, end, tiers, full, months, answer }) {
     check(true, 'USD', 'year');
     window.dispatchEvent(new Event('pageshow'));
     both(true);
-    equal(document.title, title, 'title');
+    equal(document.title, 'Example title', 'title');
+    const back = [...document.querySelectorAll('[data-pk-offer].rv, [data-pk-offer] .rv')];
+    equal(back.length > 0, true, 'the offer comes back');
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    for (const el of back) equal(getComputedStyle(el).opacity, '1', 'the offer can be seen again');
     pay.click();
     respond(quote);
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -1169,18 +1190,21 @@ async function exerciseOffer({ way, end, tiers, full, months, answer }) {
 function checkInChrome(dir, html, at, options) {
   assert.ok(chrome, 'Set CHROME_PATH to run the browser checkout test');
   const fixturePath = join(dir, 'picker-test.html');
-  const scripts = ['packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
+  // With a fast clock: also the site's own styles and the script that reveals the blocks.
+  const fast = options.way === 'fast';
+  if (fast) html = html.replace(/<body\b/i, '<body data-after-title="Example later title"');
+  const scripts = [...(fast ? ['ui'] : []), 'packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
   const body = html.match(/<body\b[^>]*>[\s\S]*?(?=<\/body>)/i)[0].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   const currency = html.match(/<script\b[^>]*data-currency[^>]*>([\s\S]*?)<\/script>/i)[1];
   const exercise = options.way ? exerciseOffer : exerciseCheckout;
-  writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'">' +
-    body + '<script>(' + offerClock + ')(' + at + '); sessionStorage.setItem("sx-payon","1");</script>' +
+  writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'"><title>Example title</title>' +
+    (fast ? '<style>' + readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8') + '</style>' : '') + body + '<script>(' + offerClock + ')(' + at + '); sessionStorage.setItem("sx-payon","1");</script>' +
     '<script>' + currency + '</script>' +
     scripts.map(s => '<script>' + s + '</script>').join('') +
     '<script>(' + exercise + ')(' + JSON.stringify(options) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
   const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking',
     '--user-data-dir=' + join(dir, 'chrome'), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
-    '--virtual-time-budget=2000', '--dump-dom', pathToFileURL(fixturePath).href],
+    '--virtual-time-budget=' + (fast ? 6000 : 2000), '--dump-dom', pathToFileURL(fixturePath).href],
     { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
   assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
 }

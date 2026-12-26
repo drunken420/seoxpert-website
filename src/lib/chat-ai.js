@@ -3,7 +3,7 @@
 // plus /llms.txt and /chat.json (the FAQ) that the build makes, so the AI only ever knows what the website already says.
 // The rules below are SEOXpert's own rules from CLAUDE.md and project memory: keep them in step when those change.
 import { site, whatsappLink } from '../config.ts';
-import { build, care, trial, offer, yearly, offerOn, rankLaunch, launchOn, buyer, buyerHosting, money, foresight, terms, hostMonths, fixDays, rankFirst } from '../data/packages.ts';
+import { build, care, trial, offer, yearly, offerOn, rankLaunch, launchOn, buyer, buyerHosting, money, foresight, terms, hostMonths, fixDays, rankFirst, offerCutoff } from '../data/packages.ts';
 // Where the standalone tools are bought (our own sign-up pages, or BuySERP when its switch is on): every such word and link
 // in the rules and facts below comes from the one switch in tool-shop.ts. Never type a tool address or shop name here.
 import { shop } from '../data/tool-shop.ts';
@@ -137,17 +137,33 @@ export function checkReply(text, at = new Date()) {
     const near = quoteNames.filter((q) => q.before.test(before) || q.after.test(rest)).slice(0, 1);
     const inClause = quoteNames.filter((q) => q.any.test(clause)), inSentence = quoteNames.filter((q) => q.any.test(sentence));
     const names = near.length ? near : inClause.length === 1 ? inClause : inSentence;
-    const every = term?.[1].toLowerCase(), price = (q) => currentPrice(q.tier, cur, at);
-    const yearly12 = /\b(?:year|annual|12 months)/i.test(sentence);
-    const fits = (q) => (q.tier.kw ? (every === 'month' ? [1] : every ? [yearly.pay] : [1, yearly.pay, 12]).some((x) => price(q) * x === n) : !every && price(q) === n);
-    // A website and a plan added up: "RM... for Starter plus the first month of Basic".
-    const total = !every && inSentence.some((b) => !b.tier.kw && inSentence.some((c) => c.tier.kw && (names.includes(b) || names.includes(c))
-      && (price(b) + price(c) === n || (yearly12 && price(b) + price(c) * yearly.pay === n))));
-    // The price of something the sentence describes without its name: "Starter, with SEO from RM... a month", "a website from RM..., then Basic".
-    const other = !near.length && ((every && !inSentence.some((q) => q.tier.kw) && quoteNames.some((q) => q.tier.kw && fits(q)))
-      || (!inSentence.some((q) => !q.tier.kw) && /website|build/i.test(sentence) && quoteNames.some((q) => !q.tier.kw && fits(q)))
-      || (/\b(?:pass|trial)\b/i.test(sentence) && currentPrice(trial, cur, at) === n));
-    if (names.length ? !names.some(fits) && !total && !other : !ok[cur].has(n)) out.push('"' + m[0].trim() + '" is not a current price in the facts.');
+    const every = term?.[1].toLowerCase();
+    const right = (when) => {
+      const price = (q) => currentPrice(q, cur, when);
+      // A year is meant when the sentence says so beside its prices ("a year of Basic", "with annual billing"), not when only another price is per year.
+      const year = /\b(?:years?|yearly|annual(?:ly)?|(?:10|ten|12|twelve) months)\b/i, says = sentence + ' ' + (term?.[0] || '');
+      const bare = sentence.replace(/(?:RM|US\$|USD\s?|\$)\s?[\d,]+\)?(?:\s*\((?:RM|US\$|\$)\s?[\d,]+\))?\s*(?:a |per |\/\s*)?(?:month|year)(?:ly)?\b/gi, ' ');
+      const written = (x) => says.replace(/,(?=\d{3})/g, '').includes((cur === 'RM' ? 'RM' : '$') + x);
+      const forYear = !every && year.test(bare), forMonth = !forYear || /\b(?:first|one|1|a) month\b|\bmonthly\b/i.test(bare);
+      // Each amount that is right for a plan here, and for a website with a plan.
+      const planPrices = (p) => (every === 'month' ? [1] : every ? [yearly.pay] : [...(!forYear || written(price(p) * yearly.pay) ? [1] : []), ...(year.test(says) ? [yearly.pay, 12] : [])]).map((x) => x * price(p));
+      const sums = (b, p) => (every ? [] : [...(forMonth ? [1] : []), ...(year.test(says) ? [yearly.pay] : [])].map((x) => price(b) + x * price(p)));
+      const fits = ({ tier }) => (tier.kw ? planPrices(tier).includes(n) : !every && price(tier) === n);
+      const total = inSentence.some((b) => !b.tier.kw && inSentence.some((p) => p.tier.kw && (names.includes(b) || names.includes(p)) && sums(b.tier, p.tier).includes(n)));
+      // A price of something without its name: "SEO from RM... a month", "a website from RM...", "the pass". "From" and "starts at" are for the cheapest one.
+      const from = /\b(?:from|starts?(?: at)?|starting(?: at)?)\s*$/i.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''));
+      const plans = from ? care.tiers.slice(0, 1) : care.tiers, sites = from ? build.tiers.filter((b) => b.id === 'landing' || b.id === 'starter') : build.tiers;
+      const site = /\b(?:web)?sites?\b|\bbuil[dt]|\bpages?\b|XpertForge/i.test(sentence), seo = /\bSEO\b|XpertRank|\bplans?\b/i.test(sentence);
+      const aPlan = plans.some((p) => planPrices(p).includes(n)), aSite = !every && sites.some((b) => price(b) === n);
+      const other = !near.length && ((every && !inSentence.some((q) => q.tier.kw) && aPlan) || (site && !inSentence.some((q) => !q.tier.kw) && aSite)
+        || (!every && /\b(?:pass|trial|XpertInsight)\b/i.test(sentence) && price(trial) === n));
+      const unnamed = !names.length && (aPlan || (aSite && (site || !seo)) || build.tiers.some((b) => care.tiers.some((p) => sums(b, p).includes(n))));
+      return names.some(fits) || total || other || unnamed;
+    };
+    // While the offer runs, the later price is right beside its date: "from 1 February 2027 RM...".
+    const next = rest.replace(/^\s*\((?:RM|US\$|\$)\s?[\d,]+\)/, '').split(/[!?;\n]|\.(?=\s|$)|(?:RM|\$)\s?\d/)[0], date = /\bFebruary\b|\blater\b|\bafter the (?:launch )?offer\b|\bgoes? up to\b/i;
+    const later = offerOn(at) && (date.test(before.split(/[!?;\n]|\.(?=\s)/).pop()) || date.test(next));
+    if (!right(at) && !(later && right(new Date(offerCutoff)))) out.push('"' + m[0].trim() + '" is not a current price in the facts.');
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
   const names = build.tiers.map((b) => b.name.replace('XpertForge ', ''));
@@ -164,14 +180,20 @@ export function checkReply(text, at = new Date()) {
     }
   }
   // Launch offer terms (Suhen 2026-11-20): free hosting is 6 months (was 1 year), free fixes 14 days (was 30).
-  const extras = /launch offer (?:includes|extras)|(?:6|six) months (?:of )?free (?:high speed )?(?:cloud )?hosting|free (?:high speed )?(?:cloud )?hosting for (?:6|six) months|free months of XpertRank|months? of XpertRank (?:Basic |Plus )?free/i;
-  // True after the end: what an order made in time keeps, and that new orders do not get it.
-  const inTime = /\b(?:ordered|bought|paid|signed up)\b[^.!?\n]*\b(?:January|launch offer)\b|\bJanuary (?:orders?|purchases?|buyers?|clients?|customers?)\b|\b(?:orders?|purchases?) (?:made |placed )?(?:by|before|from|in|during)\b[^.!?\n]*\b(?:January|launch offer)\b|\b(?:earlier|past|previous) (?:orders?|buyers?|clients?|customers?)\b/i;
-  const buyNow = /\b(?:orders?|ordered|buy|bought|sign up) (?:now|today)\b|\btoday's order|\bnew (?:orders?|websites?|buyers?|clients?|customers?)\b|\b(?:in|from|since) February\b|(?:^|\bto |\bcan |\bplease |\bplace (?:an|your) |\bif you )order\b/i;
-  const denied = /\bno longer (?:included|include|available|offered|offer|part|apply|come|get)\b|\b(?:do not|don't|does not|doesn't) (?:get|include|come)\b|\bnot included\b/i;
+  // After the end a free month, or months of free hosting, may only be promised to an order made in time. When in doubt the AI writes the answer once more.
+  const count = '(?:\\d+|one|two|three|four|five|six|first)';
+  const extra = new RegExp('launch offer (?:includes|extras)|\\b(?:6|six)[ -]months?\\b[^.!?]*\\bhosting\\b|\\bhosting\\b[^.!?]*\\b(?:6|six)[ -]months?\\b|\\bfree (?:\\w+ )?months?\\b|\\b' + count + ' (?:\\w+ )?months?\\b[^.!?]{0,60}(?:\\bfree\\b|\\bon us\\b|\\bno (?:extra )?(?:cost|charge)\\b)', 'i');
+  const yearly2 = /\b(?:2|two) (?:free )?months?\b[^.!?]*\b(?:yearly|annual|year)|\b(?:yearly|annual|year)[^.!?]*\b(?:2|two) (?:free )?months?\b/i; // paying for a year: 12 months for the price of 10
+  const order = /\b(?:orders?|ordered|buy|bought|paid|purchases?|sign(?:ed)? up|websites?|clients?|customers?|buyers?)\b/i;
+  const inTime = /\b(?:orders?|ordered|bought|paid|purchases?|signed up)\b[^.!?]*\b(?:by|before|until|in|during|with|on)\s+(?:the end of\s+|the\s+)?(?:31(?:st)?\s+)?(?:January|launch offer)\b|\bJanuary (?:\w+ ){0,3}(?:orders?|purchases?|buyers?|clients?|customers?)\b|\b(?:earlier|past|previous) (?:orders?|buyers?|clients?|customers?)\b/i;
+  const tooLate = /\b(?:orders?|ordered|buy|bought|paid|purchases?|sign(?:ed)? up)\b[^.!?,]*\b(?:after|since|now|today|February)\b|\btoday's order|\bnew (?:\w+ )?(?:orders?|websites?|buyers?|clients?|customers?)\b|(?:^|\bto |\bcan |\bplease |\bplace (?:an|your) |\bif you )order\b/i;
+  const denied = /\bno longer (?:included|include|available|offered|offer|part|apply|come|get)\b|\b(?:do not|don't|does not|doesn't) (?:get|include|come)\b|\bnot (?:included|free)\b|\bno (?:more )?free\b|\b(?:has|have) (?:ended|expired)\b/i;
   const lines = t.split(/[.!?](?=\s|$)|\n/).map((s) => s.trim());
-  const ofEarlier = (s, i) => (inTime.test(s) && !buyNow.test(s)) || (i > 0 && inTime.test(lines[i - 1]) && !buyNow.test(lines[i - 1]) && /^(?:that|this|it|so|they|you (?:keep|still)|your (?:order|hosting))\b/i.test(s) && !buyNow.test(s));
-  if (!offerOn(at) && lines.some((s, i) => extras.test(s) && !denied.test(s) && !ofEarlier(s, i))) out.push(`The launch offer has ended. Leave out the offer extras for new orders. ${earlierOrders}`);
+  const early = (s) => inTime.test(s) && !tooLate.test(s);
+  const promised = (s, i) => s.split(/;|\s(?:but|while|whereas)\s/).some((part) => extra.test(part) && !yearly2.test(part) && !denied.test(part) && !early(part)
+    && !(!order.test(part) && early(s))
+    && !(i > 0 && early(lines[i - 1]) && !tooLate.test(s) && /^(?:that|this|it|so|they|you (?:keep|still)|your (?:order|hosting))\b/i.test(s)));
+  if (!offerOn(at) && lines.some(promised)) out.push(`The launch offer has ended. Leave out the offer extras for new orders. ${earlierOrders}`);
   // The free months belong to one website each: Starter's are not Growth's, and a landing page has none.
   const counts = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
   for (const s of lines) {
