@@ -9,7 +9,7 @@ export const updated: Record<string, string> = {
   '/ai-seo-services-malaysia/': '2026-12-30',
   '/case-studies/': '2026-12-29',
   '/contact/': '2026-12-30',
-  '/demos/': '2026-12-16',
+  '/demos/': '2026-12-29',
   '/faq/': '2026-12-30',
   '/packages/': '2026-12-30',
   '/privacy/': '2026-12-22',
