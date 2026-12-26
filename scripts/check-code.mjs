@@ -1362,10 +1362,19 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
     /business name/i.test(find('.cstatus').textContent) && f.elements.message.value === 'Example question', 'business name and draft');
   biz.value = 'Example';
   f.requestSubmit();
+  // The spam check takes a second here: what was written when Send was pressed is what we send.
+  const spam = f.querySelector('.cf-turnstile');
   const locked = () => [biz, f.elements.message].every(x => x.readOnly) && [...f.elements.need].every(x => x.disabled) && f.querySelector('button').disabled;
   check(locked(), 'no edits while sending');
   find('[data-need]').click();
   check(f.elements.need.value === 'Website design', 'no other choice while sending');
+  if (spam) {
+    check(form1 === null, 'nothing is sent before the spam check');
+    f.requestSubmit();
+    spam.innerHTML = '<input type="hidden" name="cf-turnstile-response" value="example">';
+    await wait(400);
+    check(form1 !== null && locked(), 'sent once after the spam check, still without edits');
+  }
   await wait(personFirst ? 35500 : 0);
   check(!locked() && !biz.readOnly && !f.elements.need[0].disabled && !f.querySelector('button').disabled, 'the form can be changed and sent again');
   check(/can't be sure your message reached us/.test(find('.cstatus').textContent) && !leads.length && !f.querySelector('.cdone'), 'a lost answer');
@@ -1427,7 +1436,9 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
     for (const [q] of [...cases]) if (/^How much/.test(q)) cases.push(['Hi, ' + q, q], ['Good morning! ' + q.replace('?', ''), q]);
     const website = 'How much does a website cost?';
     cases.push(['How much for an SEO package?', 'How much is an SEO package in Malaysia?'], ['How much does a web app cost?', 'How much does a web app or dashboard cost?'], ['Hello, how much is XpertForesight?', 'How much does XpertForesight cost?'],
-      ['How much is website maintenance?', 'How much do your website maintenance plans cost?'], ['How much is a website for my bakery?', website], ['How much does a website cost in Malaysia?', website], ['How much are your services?', website], ['How much?', website], ['Hi, prices?', website]);
+      ['How much is website maintenance?', 'How much do your website maintenance plans cost?'], ['How much is a website for my bakery?', website], ['How much does a website cost in Malaysia?', website], ['How much are your services?', website], ['How much?', website], ['Hi, prices?', website],
+      ['How much does it cost to set up a website?', website], ['How much would a website cost us?', website], ['How much for a landing page with Google Ads setup?', website], ['How much is SEO?', 'How much do SEO services cost in Malaysia?'],
+      ['How much for a website with SEO?', 'How much do web design and SEO cost together?'], ['How much is the XpertInsight pass?', 'Can I try XpertInsight first?'], ['How much is XpertInsight?', 'Does XpertInsight cost extra?'], ['How much is XpertRank?', 'How much do your website maintenance plans cost?']);
     for (const [typed, q] of cases) {
       send(typed);
       await wait(400);
@@ -1588,7 +1599,7 @@ test('chat and contact confirmations with keyboard submission', leadTapOptions, 
   assert.ok(faqs.length > 80);
   for (const options of [{ retry: false, copy: false }, { retry: true, copy: true }, { personFirst: true, copy: true }, { faqs, copy: true }]) {
     await t.test(options.faqs ? 'greetings with the real questions' : options.personFirst ? 'a person first, a load that hangs, the same email again' : options.retry ? 'retry and visitor copy' : 'first question and contact choices', () => {
-      checkMessagePage(dir, 'messages-' + (options.faqs ? 'faqs' : options.personFirst ? 'person' : options.retry), page + scripts.map(s => '<script>' + s + '</script>').join('') +
+      checkMessagePage(dir, 'messages-' + (options.faqs ? 'faqs' : options.personFirst ? 'person' : options.retry), (options.personFirst ? page.replace('<button type="submit">', '<div class="cf-turnstile"></div><button type="submit">') : page) + scripts.map(s => '<script>' + s + '</script>').join('') +
         '<script>(' + exerciseMessages + ')(' + JSON.stringify(options).replaceAll('<', '\\u003c') + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
     });
   }

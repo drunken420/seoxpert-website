@@ -44,6 +44,7 @@
   }
   f.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (sending) return;
     var bad = null;
     ['name', 'email', 'biz', 'message'].forEach(function (n) {
       var el = f.elements[n], ok = el.value.trim() && (n !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
@@ -55,8 +56,12 @@
       if (bad.name === 'biz') message = 'Please enter your company or business name.';
       say(message, 'err'); bad.focus(); return;
     }
-    btn.disabled = true;
-    ready(function (ok) { if (ok) send(); else { btn.disabled = false; say('The spam check did not finish. Please complete it above the Send button, then press Send again.', 'err'); } });
+    lock(true);
+    ready(function (ok) {
+      lock(false);
+      if (ok) send();
+      else say('The spam check did not finish. Please complete it above the Send button, then press Send again.', 'err');
+    });
   });
   // The same for every try from this page: when our answer got lost, a second press does not send the message twice.
   var tryId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'form-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);

@@ -64,16 +64,17 @@
     another: 'else', other: 'else', someone: 'else', elsewhere: 'else', existing: 'else', agency: 'else', previous: 'else', team: 'founder', owner: 'founder', who: 'founder', blogs: 'blog', posts: 'blog', articles: 'blog', start: 'start', begin: 'start', process: 'start', steps: 'start', area: 'areas', location: 'areas', overseas: 'areas', abroad: 'areas', international: 'areas', worldwide: 'areas', world: 'areas', global: 'areas', remote: 'areas', remotely: 'areas', countries: 'areas', country: 'areas', build: 'start', make: 'start', create: 'start', new: 'start' };
   // a few questions people ask in many ways: these phrases go straight to their answer
   var INTENT = [[/guarantee|promise|page (1|one)|first page|top of google|number one|#1/, 'Can you guarantee first page on Google?'], [/someone else|another (company|agency|developer|designer)|built elsewhere|wordpress|wix|shopify|already have a (web)?site/, 'Can you look after a website built by someone else?'], [/^how much\b(?!.*(hosting|care|month|usd|dollar))|^what does (it|a website) cost|^(cost|costs|price|prices|pricing)\??$/, 'How much does a website cost?'], [/overseas|abroad|international|worldwide|outside malaysia|other countr|remote|which areas|where do you work/, 'Which areas do you work in?'], [/(want|need|like) (to )?(build|make|create|get|have) (a |my |an )?(new )?(web)?site|new website/, 'How does a website project start?']];
-  // Words that fit every price question: "How much is an SEO package?" is about SEO, "How much is your package?" about a website.
-  var ANY = 'cost website web design page start malaysia service package plan'.split(' ');
-  function priceOf(w) {
-    var top = 0, found = null;
-    index.forEach(function (it) {
-      var hit = uniq(w).filter(function (x) { return it.q.indexOf(x) >= 0; }), s = hit.length / uniq(it.q).length;
-      if (it.q.indexOf('cost') >= 0 && s > top && hit.some(function (x) { return ANY.indexOf(x) < 0; })) { top = s; found = it.f; }
-    });
-    return found;
-  }
+  // The price of something else than a website build: these come before the website price.
+  INTENT.splice(2, 0,
+    [/^how much\b.*\bxpertforesight\b/, 'How much does XpertForesight cost?'],
+    [/^how much\b(?=.*\bxpertinsight\b).*\b(pass|trial)\b/, 'Can I try XpertInsight first?'],
+    [/^how much\b.*\bxpertinsight\b/, 'Does XpertInsight cost extra?'],
+    [/^how much\b.*\b(apps?|applications?|dashboards?)\b/, 'How much does a web app or dashboard cost?'],
+    [/^how much\b.*\b(maintenance|maintain|xpertrank)\b/, 'How much do your website maintenance plans cost?'],
+    [/^how much\b(?=.*\bseo\b).*\b(web(site)? design|websites? (and|with|plus) seo|seo (and|with|plus) (a )?website)\b/, 'How much do web design and SEO cost together?'],
+    [/^how much\b(?=.*\bseo\b).*\bpackages?\b/, 'How much is an SEO package in Malaysia?'],
+    [/^how much\b.*\bseo\b/, 'How much do SEO services cost in Malaysia?']
+  );
   function letters(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function words(t) { return t.toLowerCase().replace(/how much/g, 'cost').replace(/who (are|is) (you|seoxpert|behind)/g, 'founder').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && STOP.indexOf(w) < 0; }).map(function (w) { var b = w.length > 3 ? w.replace(/s$/, '') : w; return SAME[w] || SAME[b] || b; }); }
   function contact() {
@@ -156,7 +157,7 @@
     // The greeting and the email address are not part of the question.
     var hi = /^(hi|hello|hey|good (morning|afternoon|evening))\b( there\b)?[\s,.!]*/, said = text.replace(EMAIL, ' ').toLowerCase().trim(), t = said.replace(hi, ''), w = words(t), best = pick || null, score = pick ? 9 : 0;
     if (!pick && letters(t)) { best = data.faqs.filter(function (f) { return letters(f.q) === letters(t); })[0] || null; score = best ? 9 : 0; } // one of our own questions, word for word
-    if (!best) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = (it[1] === 'How much does a website cost?' && priceOf(w)) || data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
+    if (!best) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
     if (!best) index.forEach(function (it) { var s = 0; uniq(w).forEach(function (x) { if (it.q.indexOf(x) >= 0) s += 2 / Math.sqrt(dq[x]); else if (it.a.indexOf(x) >= 0) s += 1 / Math.sqrt(da[x]); }); if (s > score) { score = s; best = it.f; } });
     if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return [contactNotice + ' Please reach us ' + contact() + '.', null];
     if (!pick && score < 1.3 && hi.test(said)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
