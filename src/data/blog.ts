@@ -680,7 +680,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // What the XpertForge Landing page package includes and costs lives on /landing-page-design/ (2026-12-25): this guide only links there, and shows no price.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-25',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-30',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -851,7 +851,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-25',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-30',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -1760,7 +1760,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-25',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-30',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
