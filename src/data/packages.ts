@@ -77,6 +77,8 @@ const [bStarter, bBusiness, bGrowth] = build.tiers;
 export const buyerHosting = (at?: Date) => offerOn(at)
   ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
   : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.';
+/** The same terms in a few words, after "free high speed cloud hosting" (2026-12-26: the condition never stands without the free launch months). */
+export const hostingShort = (at?: Date) => (offerOn(at) ? ` for ${hostMonths} months from launch, and after that while you keep a paid XpertRank plan` : ' while you keep a paid XpertRank plan');
 
 const domainBuy = 'Prices differ by name and ending, so we guide you to buy it in your own name, or we can buy it for you and transfer it to you.';
 
@@ -166,6 +168,8 @@ export const fillPrices = (html: string, show = false) =>
     // {{launch:seo}} = " for websites we build (launch price for our first 10 XpertRank clients)", the short form for the homepage lede.
     // "for websites we build" stays after the offer too: the lower XpertRank price is only ever for websites we build.
     .replace(/\{\{launch:seo\}\}/g, () => ` for websites we build${rankNote()}`)
+    // {{hosting}} = the hosting terms in full, the same words as on the packages page (2026-12-26)
+    .replace(/\{\{hosting\}\}/g, () => buyerHosting())
     // {{time:<build tier id>}} = how long that build usually takes (Suhen 2026-11-19)
     .replace(/\{\{time:(\w+)\}\}/g, (all, id) => { const t = build.tiers.find((x) => x.id === id); if (!t || !t.time) throw new Error('Unknown build time ' + all); return t.time; });
 

@@ -14,7 +14,7 @@ import Packages from '../components/Packages.astro';
 import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, fmt, px, offersLd, offerOn, rankNote, rankShort } from '../data/packages';
+import { care, fmt, px, offersLd, offerOn, rankNote, rankShort, hostingShort } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 const [basic, , , elite] = care.tiers;
@@ -77,7 +77,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
 <section id="plans" class="solid band"><div class="wrap">
   <span class="eyebrow rv">XpertRank plans</span>
   <h2 class="rv">How much do SEO services cost in Malaysia?</h2>
-  <p class="sub rv">Four plan sizes: Essential, Growth, Competitive and Market-leading SEO. Every plan includes your XpertInsight dashboard and the monthly XpertRecap PDF. Websites we build with XpertForge also get free high speed cloud hosting while you keep a paid XpertRank plan, so the same team looks after the code, the content and the hosting. See every <a href="/seo-packages-malaysia/">SEO price in Malaysia</a> side by side, or the <a href="/packages/">web design and SEO packages</a>.</p>
+  <p class="sub rv">Four plan sizes: Essential, Growth, Competitive and Market-leading SEO. Every plan includes your XpertInsight dashboard and the monthly XpertRecap PDF. Websites we build with XpertForge also get free high speed cloud hosting{hostingShort()}, so the same team looks after the code, the content and the hosting. See every <a href="/seo-packages-malaysia/">SEO price in Malaysia</a> side by side, or the <a href="/packages/">web design and SEO packages</a>.</p>
   <Packages show="care" pickHref="/packages/#plan" />
 </div></section>
 
