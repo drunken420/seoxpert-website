@@ -14,6 +14,8 @@
 .crumbs{align-items:center}.crumbs a{color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}.crumbs a:hover{color:var(--acc)}
 .split{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start}.split>*{min-width:0}
 .split .stick{position:sticky;top:calc(var(--head-h,70px) + 28px)}
+/* .solid.tint hides its overflow, and then nothing inside can stay in view while you scroll: this long checklist clips instead (2026-12-26) */
+#not-on-google{overflow:clip}
 .nsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:n}
 .nsteps li{counter-increment:n;display:grid;grid-template-columns:54px 1fr;gap:4px 18px;background:var(--bg);border-radius:22px;padding:22px 24px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .3s ease,box-shadow .3s ease}
 .nsteps li:hover{transform:translateX(6px);box-shadow:inset 0 0 0 1.5px var(--acc2),0 16px 34px rgba(123,24,193,.1)}
