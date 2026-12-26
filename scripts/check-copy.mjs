@@ -22,47 +22,50 @@ assert.ok(/>HitPay<\/th><td>1\.2% \+ RM1<\/td><td>RM2\.50<\/td>.*1\.5% to 2\.7%.
 assert.ok(guides.includes('>HitPay</th><td>RM2.50</td><td>RM2.50</td><td>RM2.20</td><td>RM13.00</td>'), 'payment guide: HitPay worked examples');
 
 const billplz = guides.match(/<h3>Billplz<\/h3>.*?<\/p>/)?.[0] ?? '';
-assert.match(billplz, /FPX.*next business day.*card payments three business days after the transaction/i);
-assert.doesNotMatch(billplz, /e-wallets and DuitNow QR 1\.5%/);
-assert.ok(guides.includes('nine gateways, with published fees from six'));
-assert.ok(!guides.includes('published fees from nine'));
+assert.match(billplz, /FPX.*next business day.*card payments three business days after the transaction/i, 'payment guide: Billplz payout timing');
+assert.doesNotMatch(billplz, /e-wallets and DuitNow QR 1\.5%/, 'payment guide: Billplz wallet fee only');
+assert.ok(guides.includes('nine gateways, with published fees from six'), 'payment guide: six providers with published rates');
+assert.ok(!guides.includes('published fees from nine'), 'payment guide: nine providers compared');
 for (const text of [guides, read('src/data/faq-more.ts'), read('src/pages/website-maintenance.astro')]) {
   assert.ok(!text.includes('nothing is lost') && text.includes('restore an earlier version'), 'Backup wording');
 }
 
 const tools = read('src/pages/seo-tools.astro');
-assert.ok(!tools.includes('page 1 of Google right now') && /saved results.*fresh search/i.test(tools));
+assert.ok(!tools.includes('page 1 of Google right now') && /saved results.*fresh search/i.test(tools), 'keyword overview: saved and fresh results');
 const demo = read('src/components/InsightDemo.astro');
-assert.ok(demo.includes('58 lead actions') && !demo.includes('58 of them got in touch'));
+assert.ok(demo.includes('58 lead actions') && !demo.includes('58 of them got in touch'), 'dashboard example: recorded lead actions');
 const study = read('src/pages/case-studies.astro');
-assert.ok(/description: .*latest\.range.*nearRange/.test(study) && !study.includes('first four days'));
-assert.ok(study.includes('posts.filter(post => post.date <= updated).length'));
-assert.ok(read('public/js/demos.js').includes("['XpertRank', 'Expert SEO']"));
-assert.ok(read('src/components/Related.astro').includes('checks every few days'));
+assert.ok(/description: .*latest\.range.*nearRange/.test(study) && !study.includes('first four days'), 'case study: each Search Console measure needs its own reporting period');
+assert.ok(/posts\.filter\(.*\.date\s*<=\s*updated\)\.length/.test(study), 'case study: count only guides published by the reporting date');
+assert.ok(read('public/js/demos.js').includes("['XpertRank', 'Expert SEO']"), 'XpertLab: XpertRank label');
+assert.ok(read('src/components/Related.astro').includes('checks every few days'), 'related pages: XpertRank check frequency');
 const trial = read('src/components/TrialBox.astro');
-assert.ok(trial.includes('<i class="pkfpx">FPX</i>'));
-assert.ok(/:global\(html\[data-cur="USD"\]\) \.pkfpx\s*{\s*display:\s*none/.test(trial));
+assert.ok(trial.includes('<i class="pkfpx">FPX</i>'), 'pass: FPX badge');
+assert.ok(/:global\(html\[data-cur="USD"\]\) \.pkfpx\s*{\s*display:\s*none/.test(trial), 'pass: FPX hidden for US dollars');
 
 const development = read('src/pages/website-development.astro');
-assert.ok(/<Base title=.*multi-page.*fmt\(build\.tiers\[0\]\).*description=.*multi-page.*fmt\(build\.tiers\[0\]\)/i.test(development));
+assert.ok(/<Base title=.*multi-page.*fmt\(build\.tiers\[0\]\).*description=.*multi-page.*fmt\(build\.tiers\[0\]\)/i.test(development), 'development page: title and description qualify the Starter price');
 const combined = read('src/pages/contact.astro').split("'A website and SEO',")[1]?.split('\n')[0] ?? '';
-assert.match(combined, /fmt\(starter, cur\).*upfront.*fmt\(basic, cur\).*rankNote\(\)/);
+assert.match(combined, /fmt\(starter, cur\).*upfront.*fmt\(basic, cur\).*rankNote\(\)/, 'contact: separate website and SEO amounts and eligibility');
 const cards = read('src/components/Packages.astro');
-assert.equal(cards.split('{refundPromise}').length - 1, 2);
-assert.equal(cards.split('{refundCoverage}').length - 1, 2);
-assert.ok(cards.includes('It covers every paid XpertRank plan') && cards.includes('If none of your tracked keywords reaches'));
-assert.ok(cards.includes('{offer.text}') && !cards.includes('free months of XpertRank shown below'));
-assert.ok(build.all.some(row => /Google Business Profile.*if your business qualifies/.test(row)));
-assert.ok(/if your business qualifies.*Google Business Profile/i.test(read('src/pages/seo-services-malaysia.astro')));
-assert.ok(!guides.includes('Google Business Profile setup comes with'));
-assert.ok(guides.includes('billed separately?</b> ${buyer.hosting}'));
-assert.ok(fillPrices(read('src/fragments/home-lower.html')).includes(buyer.hosting));
-assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'));
+assert.equal(cards.split('{refundPromise}').length - 1, 2, 'packages: reuse the refund promise in both places');
+assert.equal(cards.split('{refundCoverage}').length - 1, 2, 'packages: reuse paid-plan coverage in both places');
+assert.ok(cards.includes('It covers every paid XpertRank plan') && cards.includes('If none of your tracked keywords reaches'), 'packages: refund promise on paid XpertRank plans');
+assert.ok(cards.includes('{offer.text}') && !cards.includes('free months of XpertRank shown below'), 'packages: banner explains free months on SEO-only pages');
+assert.ok(build.all.some(row => /Google Business Profile.*if your business qualifies/.test(row)), 'package extras: business profile eligibility');
+assert.ok(/if your business qualifies.*Google Business Profile/i.test(read('src/pages/seo-services-malaysia.astro')), 'SEO services: business profile eligibility');
+assert.ok(/If your business qualifies, the .*Starter, Business and Growth packages.*Google Business Profile/.test(guides), 'local SEO guide: business profile eligibility');
+assert.ok(guides.includes('billed separately?</b> ${buyer.hosting}'), 'maintenance guide: use shared hosting terms');
+assert.ok(fillPrices(read('src/fragments/home-lower.html')).includes(buyer.hosting), 'home FAQ: use shared hosting terms');
+assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'), 'website price guide: both available currencies');
 const instructions = read('AGENTS.md');
-assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`));
+assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`), 'launch instructions: match the XpertRank signup limit');
 
-assert.equal(guides.split('Give every customer the same invitation, whether their experience was good or bad.').length - 1, 2);
-assert.ok(!guides.includes('when the customer is happiest'));
+for (const slug of ['google-business-profile-malaysia', 'local-seo-malaysia']) {
+  const article = guides.split(`slug: '${slug}'`)[1]?.split("slug: '")[0] ?? '';
+  assert.ok(article.includes('Give every customer the same invitation, whether their experience was good or bad.'), slug + ' review requests');
+}
+assert.ok(!guides.includes('when the customer is happiest'), 'local SEO guide: ask all customers');
 
 for (const [point, oldWords, fact] of [
   ['AI search', /no extra requirements/, /Search generative AI.*Search Console/],
