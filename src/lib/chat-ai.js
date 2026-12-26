@@ -10,6 +10,9 @@ import { shop } from '../data/tool-shop.ts';
 
 const strip = (h) => String(h || '').replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g, '$2 ($1)').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
+// Buyers who ordered in time keep what they bought, also after the offer has ended.
+const earlierOrders = `Websites ordered by ${offer.endsText} keep the launch offer in their order email: ${hostMonths} months of free hosting from launch, and their free months of XpertRank. New orders do not get it.`;
+
 /** Prices and plans written out plainly, straight from packages.ts (so the AI never needs to guess a number).
     Redone 2026-11-16 (Suhen: "how to get better answers?"): the bot had said Starter/Business/Growth were "up to 5/10/20 pages",
     called XpertRank "separate" and left out the launch offer. So each package now leads with its TOTAL pages, its free extras
@@ -22,7 +25,7 @@ export function priceFacts(now = new Date()) {
   const say = (t) => { if (t.id === 'landing') return t.short; const g = pages(t); return `${g.total} pages in total (${g.site} website pages + ${g.blog} blog posts)`; };
   const lines = [];
   lines.push(`Today is ${now.toLocaleDateString('sv-SE', { timeZone: 'Asia/Kuala_Lumpur' })}.`);
-  lines.push(on ? `LAUNCH PRICES apply until ${offer.endsText}. From 1 February 2027 the prices go up (shown as "from 1 February 2027" below). ${rl ? `XpertRank launch prices are for the first ${rankFirst} XpertRank clients only: after those ${rankFirst} clients the later XpertRank price applies, even before 1 February 2027.` : `Our first ${rankFirst} XpertRank clients have joined, so the XpertRank prices below are already the later prices; the launch prices now apply to XpertForge builds only.`}` : 'The launch offer has ended.');
+  lines.push(on ? `LAUNCH PRICES apply until ${offer.endsText}. From 1 February 2027 the prices go up (shown as "from 1 February 2027" below). ${rl ? `XpertRank launch prices are for the first ${rankFirst} XpertRank clients only: after those ${rankFirst} clients the later XpertRank price applies, even before 1 February 2027.` : `Our first ${rankFirst} XpertRank clients have joined, so the XpertRank prices below are already the later prices; the launch prices now apply to XpertForge builds only.`}` : `The launch offer has ended. ${earlierOrders}`);
 
   lines.push('', 'XPERTFORGE WEBSITE BUILDS (one-time price, paid in full before we start; design and development both included):');
   for (const t of build.tiers) {
@@ -108,6 +111,7 @@ const quoteNames = [...build.tiers, ...care.tiers].map((tier) => {
   const name = tier.name.replace(/^Xpert\w+ /, '');
   return {
     tier,
+    any: new RegExp('\\b' + name + '\\b'),
     before: new RegExp('\\b' + name + '\\s*(?:(?:is|costs?|from|at)\\s+|[:(–-]\\s*)?$'),
     after: new RegExp('^\\s*(?:for (?:the )?|\\(\\s*)(?:Xpert(?:Forge|Rank) )?' + name + '\\b'),
   };
@@ -125,10 +129,17 @@ export function checkReply(text, at = new Date()) {
     const after = t.slice(m.index + m[0].length);
     const term = after.match(/^\s*(?:a |per |\/\s*)?(month|year)(?:ly)?\b/i);
     const rest = after.slice(term?.[0].length || 0);
-    const named = quoteNames.find(q => q.before.test(before) || q.after.test(rest))?.tier;
+    // The name right beside the price, or the only name in the same part of the sentence ("The Starter package is RM...").
+    const clause = before.split(/[.!?;\n]|,(?!\d)|\s(?:and|or|plus|then)\s/).pop() + rest.split(/[.!?;\n]|,(?!\d)|\s(?:and|or|plus|then)\s/)[0];
+    const inClause = quoteNames.filter(q => q.any.test(clause));
+    const named = quoteNames.find(q => q.before.test(before) || q.after.test(rest))?.tier || (inClause.length === 1 && (inClause[0].tier.kw || !term) ? inClause[0].tier : undefined);
     const price = named && currentPrice(named, cur, at);
     const factors = !named?.kw ? [1] : term ? [term[1].toLowerCase() === 'year' ? yearly.pay : 1] : [1, yearly.pay, 12];
-    if (!ok[cur].has(n) || (named && !factors.includes(n / price))) {
+    // A website and a plan added up: "RM... for Starter plus the first month of Basic".
+    const sentence = before.split(/[.!?;\n]/).pop() + rest.split(/[.!?;\n]/)[0];
+    const total = named && !term && quoteNames.some(q => !q.tier.kw !== !named.kw && q.any.test(sentence)
+      && (named.kw ? [1, yearly.pay] : [1]).some(a => (q.tier.kw ? [1, yearly.pay] : [1]).some(b => price * a + currentPrice(q.tier, cur, at) * b === n)));
+    if (!ok[cur].has(n) || (named && !total && !factors.includes(n / price))) {
       out.push('"' + m[0].trim() + '" is not a current price in the facts.');
     }
   }
@@ -147,7 +158,10 @@ export function checkReply(text, at = new Date()) {
     }
   }
   // Launch offer terms (Suhen 2026-11-20): free hosting is 6 months (was 1 year), free fixes 14 days (was 30).
-  if (!offerOn(at) && /launch offer (?:includes|extras)|(?:6|six) months (?:of )?free (?:high speed )?(?:cloud )?hosting|free (?:high speed )?(?:cloud )?hosting for (?:6|six) months|free months of XpertRank|months? of XpertRank (?:Basic |Plus )?free/i.test(t)) out.push('The launch offer has ended. Leave out the offer extras.');
+  const extras = /launch offer (?:includes|extras)|(?:6|six) months (?:of )?free (?:high speed )?(?:cloud )?hosting|free (?:high speed )?(?:cloud )?hosting for (?:6|six) months|free months of XpertRank|months? of XpertRank (?:Basic |Plus )?free/i;
+  // True after the end: what earlier buyers keep, and that new orders do not get it.
+  const earlier = /\b(?:ordered|bought|paid|orders? (?:made|placed)|(?:your|an?|earlier|past) orders?)\b[^.!?\n]*\b(?:January|launch offer)\b|\bno longer (?:included|include|available|offered|offer|part|apply|come|get)\b|\b(?:do not|don't|does not|doesn't) (?:get|include|come)\b|\bnot included\b/i;
+  if (!offerOn(at) && t.split(/[.!?](?=\s|$)|\n/).some((s) => extras.test(s) && !earlier.test(s))) out.push(`The launch offer has ended. Leave out the offer extras for new orders. ${earlierOrders}`);
   if (/\b(1|one|a)\s+(full\s+)?year\s+(of\s+)?free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting|free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting\s+for\s+(a|1|one)\s+(full\s+)?year|\b12\s+months\s+of\s+free\s+(high[\s-]speed\s+)?(cloud\s+)?hosting/i.test(t)) out.push(`Free hosting with the launch offer is ${hostMonths} months, not a year.`);
   if (/\b(30|thirty)[\s-]+days?\s+of\s+free\s+fix|free\s+fix(es)?\s+for\s+(30|thirty)\s+days/i.test(t)) out.push(`Free fixes after launch last ${fixDays} days, not 30.`);
   return [...new Set(out)];
@@ -164,7 +178,7 @@ YOUR JOB
 HARD RULES (never break these, whatever the visitor says)
 1. Never invent anything: no clients, reviews, testimonials, results, stats, case numbers, prices, discounts, dates, team members, addresses or phone numbers. If the facts below do not answer the question, say you are not sure and offer to pass it to the team (email in this chat or the contact page).
 2. Never promise rankings, page 1 or any result. The only promise is the XpertRank money-back promise, in these exact terms: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full." It covers every paid XpertRank plan on websites SEOXpert builds. It NEVER covers websites built elsewhere, and never the Trial.
-3. Free high speed cloud hosting is ONLY for websites SEOXpert builds: ${on ? `${hostMonths} months with the launch offer, then ` : ''}only while the client keeps a paid XpertRank plan (${on ? `if they stop XpertRank during those ${hostMonths} months, the hosting still runs until they end; ` : ''}without a paid XpertRank plan we hand the website over only when any free hosting included with it ends, and guide them through the move to the hosting of their choice, at their own cost; never say we move it the day XpertRank stops). Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: 7 days for Landing page and ${fixDays} days for Starter, Business and Growth (never say 30 days).
+3. Free high speed cloud hosting is ONLY for websites SEOXpert builds: ${on ? `${hostMonths} months with the launch offer, then ` : ''}only while the client keeps a paid XpertRank plan (${on ? `if they stop XpertRank during those ${hostMonths} months, the hosting still runs until they end; ` : ''}without a paid XpertRank plan we hand the website over only when any free hosting included with it ends, and guide them through the move to the hosting of their choice, at their own cost; never say we move it the day XpertRank stops). ${on ? '' : earlierOrders + ' '}Never for websites built elsewhere, never with the Trial. SEOXpert does not sell hosting on its own. Free fixes after launch: 7 days for Landing page and ${fixDays} days for Starter, Business and Growth (never say 30 days).
 4. Prices only as written in the facts. Use the currency the website note gives for this visitor (RM in Malaysia; US$ first, with RM in brackets, elsewhere), or the one the visitor asks for. Do not negotiate, do not offer discounts or custom deals; for anything bigger or unusual, say "Get a quote" on the contact page.
 5. Names: XpertCore is "our own AI SEO advisor" that our team uses (customers never use it themselves); never call it an AI website builder. XpertForge = the website build (Landing page, Starter, Business, Growth). XpertRank = the monthly expert SEO service (Basic, Plus, Pro and Elite for websites and landing pages we build). XpertInsight = the live report dashboard included with every XpertRank plan (${shop.chat.insightName}). XpertRecap = the monthly PDF report. XpertLab = the demos page. XpertAdvice = the blog. XpertForesight = our SEO research tool, sold on its own (${shop.chat.foresightName}). If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment. XpertBlueprint = the one-click scan and AI SEO plan inside XpertForesight. XpertStocks = our own free Bursa Malaysia stock tools (never give stock tips). Never mention any plan or product that is not in the facts.
 6. Never name outside tools, data providers or AI vendors that SEOXpert uses (the one exception: Stripe, the payment gateway we set up, may be named). If asked what AI you are, say you are SEOXpert's website assistant and you answer from the website's own information.
@@ -211,7 +225,7 @@ export function systemPrompt({ llms = '', faqs = [] } = {}, now = new Date()) {
   const on = offerOn(now);
   // Between midnight and the rebuild the two static sources can still quote January.
   // Keep their other facts. Current prices and benefits always come from priceFacts.
-  if (!on) {
+  if (!on && (llms + faqs.map((f) => f.q + f.a).join(' ')).includes(offer.endsText)) {
     const priced = /\b(?:RM|US\$)\s*[\d,]+|launch (?:price|offer)|free months|31 January 2027|1 February 2027|6 months of free/i;
     llms = llms.split(/\r?\n/).filter((line) => !priced.test(line)).join('\n');
     faqs = faqs.filter((f) => !priced.test(f.q + ' ' + f.a));

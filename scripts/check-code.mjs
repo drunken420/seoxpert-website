@@ -682,6 +682,40 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
     assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
   }
   assert.deepEqual(checkReply('RM799 for the landing page, then RM199 a month for Basic.', new Date(cutoff)), []);
+  // The name need not stand right beside the price, and a correct total names two packages.
+  for (const quote of ['The Starter package is RM799.', 'The Plus plan is RM199 a month.', 'Our Business website costs RM1,499 one-time.', 'With Growth you pay RM2,499.',
+    'You pay RM349 a month on Pro.', 'RM898 for Starter plus the first month of Basic.', 'Together, Business and Basic: RM1,598.', 'Starter is RM1,398.']) {
+    assert.ok(checkReply(quote, new Date(cutoff)).length, quote);
+  }
+  const plan = (n) => care.tiers.find((tier) => tier.id === n), site = (n) => build.tiers.find((tier) => tier.id === n);
+  for (const when of [cutoff - 1, cutoff]) {
+    const at = new Date(when), live = when < cutoff, now = (tier) => live && (!tier.kw || !rankFull) ? tier.rm : tier.rmNew;
+    for (const [b, c] of [['starter', 'basic'], ['business', 'basic'], ['growth', 'plus']]) {
+      const total = money(now(site(b)) + now(plan(c)), 'RM'), B = site(b).name.split(' ').pop(), C = plan(c).name.split(' ').pop();
+      for (const quote of [`${total} for ${B} plus the first month of ${C}.`, `Together, ${B} and ${C}: ${total}.`, `The ${B} package is ${money(now(site(b)), 'RM')} and the ${C} plan is ${money(now(plan(c)), 'RM')} a month.`,
+        `${B} is a one-time ${money(now(site(b)), 'RM')}, and hosting stays free with a paid plan from ${money(now(plan('basic')), 'RM')} a month.`]) assert.deepEqual(checkReply(quote, at), [], quote);
+    }
+  }
+});
+
+const kept = 'Websites ordered by 31 January 2027 keep the launch offer in their order email: 6 months of free hosting from launch, and their free months of XpertRank. New orders do not get it.';
+test('after the offer the chat still tells earlier buyers what they keep', async () => {
+  const { checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
+  const after = new Date(cutoff);
+  assert.equal(systemPrompt({}, after).split(kept).length, 3, 'once in the rules and once in the facts');
+  assert.ok(!systemPrompt({}, new Date(cutoff - 1)).includes(kept));
+  for (const reply of [kept, 'If you ordered by 31 January 2027, you still get 6 months of free cloud hosting.',
+    'Yes. Websites ordered during the launch offer keep their 6 months of free high speed cloud hosting.', 'Your order in January includes 2 free months of XpertRank Basic.',
+    'The launch offer has ended, so free months of XpertRank are no longer included.', 'New orders do not get 6 months of free hosting.']) assert.deepEqual(checkReply(reply, after), [], reply);
+  for (const reply of ['Starter comes with 6 months of free cloud hosting.', 'The launch offer includes 1 month of XpertRank Basic free.', 'Order by 31 January 2027 for 6 months of free hosting.',
+    'The launch offer has ended, but you still get 6 months of free hosting.', 'If you ordered in January, your hosting stays. Starter also has 6 months of free hosting.']) assert.ok(checkReply(reply, after).length, reply);
+});
+
+test('the chat leaves out old questions only while the site copy is from January', async () => {
+  const { systemPrompt } = await import('../src/lib/chat-ai.js');
+  const after = new Date(cutoff), faqs = [{ ready: true, q: 'How much is Starter?', a: 'Example answer: RM1,199.' }];
+  assert.ok(systemPrompt({ faqs }, after).includes('Example answer: RM1,199.'));
+  assert.ok(!systemPrompt({ faqs: [...faqs, { ready: true, q: 'Until when?', a: 'Until 31 January 2027.' }] }, after).includes('Example answer: RM1,199.'));
 });
 
 test('chat refreshes the brief at midnight even with a January copy of the site', async (t) => {
@@ -702,7 +736,7 @@ test('chat refreshes the brief at midnight even with a January copy of the site'
   assert.equal(reads, 4);
   assert.match(after, /The launch offer has ended/);
   assert.match(after, /Example summary/);
-  assert.doesNotMatch(after, /launch offer extras|6 months of free high speed|Starter costs RM799|31 January 2027/i);
+  assert.doesNotMatch(after.replaceAll(kept, ''), /launch offer extras|6 months of free high speed|Starter costs RM799|31 January 2027/i);
   await read();
   assert.equal(reads, 4);
 });
