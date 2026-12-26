@@ -1,6 +1,6 @@
 // Parts of the guide /blog/restaurant-website-malaysia/ (W-374, 25 Dec 2026). Styles: src/styles/restaurant-layouts.css (classes start with grs).
 // Plain HTML text, so Google and AI crawlers read every label. The site styles every <p>, <b>, <a> and <code> in a guide, so these use only <div> and <span>.
-// Everything here is an example drawn for the guide. We have no restaurant client to show, and nothing here suggests one: no restaurant names, no places.
+// Everything here is an example drawn for the guide. No restaurant names, no places.
 // No prices: a price is shown as the word "Price", never as a number.
 
 // The same browser frame as the company guide's layouts (classes glay-*, src/styles/company-layouts.css).

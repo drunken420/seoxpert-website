@@ -61,9 +61,7 @@ const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) =
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
 export const posts: Post[] = [
-  // Keyword research (Google Malaysia, 24 Dec 2026, monthly searches / difficulty): restaurant website 170 / 33, restaurant website design 30 / 23,
-  // web design for restaurants 40 / 18, website design for food 260 / 36, seo for restaurants 10 / 28. No numbers are shown on the page.
-  // WE HAVE NO RESTAURANT CLIENT: never suggest we do, and never name a client. The four layouts are our own drawings (restaurantLayouts), always called "Example".
+  // Never name a client here. The four layouts are our own drawings (restaurantLayouts), always called "Example".
   // One owner page per search: google-business-profile-malaysia keeps creating and verifying the profile, whatsapp-link-malaysia keeps the link maker,
   // ecommerce-website-malaysia and payment-gateway-malaysia keep online ordering and payment. This guide links to them.
   // Google facts read on Google's own pages on 25 Dec 2026 (guidelines 3038177, menu editor 9455840, special hours 6303076, business links 6218037,
@@ -149,7 +147,7 @@ ${restaurantLayouts.menu}
       { id: 'delivery', h: 'Should you link to delivery apps?', html: `<p>Yes. Add a button marked "Order delivery" that links to your own page on each delivery app you are on. Then keep your own website as the place every other link points to.</p>
 <h3>Why does your own page still matter?</h3>
 <ul><li><b>It is yours.</b> The menu, the hours, the photos and the words are in your control.</li>
-<li><b>It holds what an app page does not:</b> table bookings, parking, events, catering and your story.</li>
+<li><b>It brings everything together:</b> table bookings, parking, events, catering and your story on one website of your own.</li>
 <li><b>Google's menu link needs it.</b> For the menu link on a Business Profile, Google's guidelines say: "Menu URLs can’t be direct links to third-party ordering or delivery services" (<a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>). A menu page on your own website can be that link.</li>
 <li><b>One address to print.</b> One web address on the signboard, the receipt and the takeaway bag leads to everything.</li></ul>
 <p>Keep the dish names the same on your website and on the apps. If a price is different on an app, say so on your menu page.</p>
@@ -193,7 +191,7 @@ ${restaurantLayouts.menu}
 <li><b>More than one outlet?</b> Check each one. JAKIM's search lists food premises by address, each with its own end date.</li>
 <li><b>Tell customers where to check.</b> JAKIM's <a href="https://www.halal.gov.my/" rel="noopener">Halal Malaysia Portal</a> has a "Verify Halal Status" search, with a category for food premises.</li>
 <li><b>No certificate in hand?</b> Leave the wording out until you have one, and take it down when one ends.</li></ul>
-<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 25 December 2026. Later amendments, up to November 2026, are about foreign certification bodies and do not change the wording quoted here. For your own case, ask JAKIM or your state Islamic Religious Council.</p>` },
+<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 25 December 2026. The order has been amended again since then, so ask JAKIM or your state Islamic Religious Council about the current rules and your own case.</p>` },
       { id: 'found-on-google', h: 'How does a restaurant get found on Google?', html: `<p>SEO for restaurants is mostly the work in this guide, kept up to date: a menu of real text, the right hours everywhere, a complete Google Business Profile and real reviews. Three things add to it:</p>
 <ul><li><b>Say the food and the area in words,</b> in the page title and the first line. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the words customers use.</li>
 <li><b>Keep your name, address and phone number the same</b> on the website, the profile and the delivery apps. Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> covers the rest.</li>
@@ -387,7 +385,7 @@ ${buildTable}
 <li>The call button and the WhatsApp button work from a phone, and a test enquiry reached the right person.</li>
 <li>Every photo is your own work, and the customer agreed to it.</li>
 <li>Your full list of areas is in one place, with no copied page for each town.</li>
-<li>Your Google Business Profile shows a service area, and the same phone number and service names as the website.</li>
+<li>If you visit customers and qualify for a Google Business Profile, it shows your service area, with the same phone number and service names as the website.</li>
 <li>Licence and registration numbers match your documents, letter by letter.</li></ul>
 <p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>We read these official pages on 25 December 2026. The tests, tables, example forms and example wording are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
