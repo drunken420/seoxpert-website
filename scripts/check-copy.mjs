@@ -83,6 +83,13 @@ assert.ok(read('src/fragments/home-lower.html').includes('{{hosting}} Every plan
 assert.match(hostingShort(new Date('2027-01-31T04:00:00Z')), /^ for 6 months from launch, and after that while you keep a paid XpertRank plan$/, 'short hosting terms: the free launch months come first');
 assert.equal(hostingShort(new Date('2027-02-01T04:00:00Z')), ' while you keep a paid XpertRank plan', 'short hosting terms after the offer');
 for (const page of ['src/data/faq-more.ts', 'src/pages/seo-services-malaysia.astro', 'src/pages/website-maintenance.astro']) assert.ok(read(page).includes('hostingShort()') && !read(page).includes('hosting while you keep'), page + ': the condition never stands without the free launch months');
+// 2026-12-26 (GPT look at the order step): a launch price or a free hosting time never stands alone.
+const picker = read('src/components/PlanPicker.astro'), landingPage = read('src/pages/landing-page-design.astro');
+assert.ok(picker.includes('hidden={!on || rankFull}>Launch price{rankShort()}. From 1 Feb 2027:'), 'order step: every XpertRank launch price says who gets it, before a plan is picked');
+assert.ok(picker.includes('free high speed cloud hosting from launch`'), 'order step: the free hosting months count from launch');
+assert.ok(read('src/pages/contact.astro').includes('free high speed cloud hosting${hostingShort()}'), 'contact: the hosting line uses the short hosting terms');
+for (const part of landingPage.match(/first \$\{hostMonths\} months(?: from launch)?/g) ?? []) assert.ok(part.endsWith('from launch'), 'landing page: the free hosting months count from launch');
+assert.ok(landingPage.includes('Counted from launch. Part of the launch offer'), 'landing page cost table: the free hosting months count from launch');
 assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'), 'website price guide: both available currencies');
 const instructions = read('AGENTS.md');
 assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`), 'launch instructions: match the XpertRank signup limit');

@@ -49,8 +49,8 @@ const g = {
 
 const includes = `1 page with the words written for you, one way for customers to contact you, ${rounds} round of changes, the setup of your Google Ads account and 7 days of fixes after launch`;
 // What is not in the price. Hosting is in it for the launch offer's months only, and not at all after the offer (fresh review, 2026-12-25).
-const alsoSeparate = on ? `the domain name and hosting after the first ${hostMonths} months` : 'the domain name and hosting';
-const alsoSeparateShown = `the domain name and hosting${only(` after the first ${hostMonths} months`)}`;
+const alsoSeparate = on ? `the domain name and hosting after the first ${hostMonths} months from launch` : 'the domain name and hosting';
+const alsoSeparateShown = `the domain name and hosting${only(` after the first ${hostMonths} months from launch`)}`;
 // "Not refunded" stands above the first order button and in the order card (check-fluid.mjs checks both).
 const payNote = 'You pay in full when you order. <span>It is not refunded.</span>';
 // The order step (/packages/) starts with "No SEO plan" for the landing page (decided 2026-12-25), so there is nothing to warn about: ''. A line put here shows under both order buttons.
@@ -79,7 +79,7 @@ const costs: [string, string, string, string?][] = [
   [`1 page with the words, a WhatsApp button or short form, and ${rounds} round of changes`, yes, 'Paid once'],
   ['Setup of your Google Ads account, with counting for the one action', yes, 'The account only, not a campaign'],
   ['7 days of fixes', yes, 'Counted from launch'],
-  ...(on ? [['Hosting (where the page lives online)', `<span class="la-mark la-part">First ${hostMonths} months</span>`, `Part of the launch offer, for orders by ${offer.endsText}`, 'on'] as [string, string, string, string?]] : []),
+  ...(on ? [['Hosting (where the page lives online)', `<span class="la-mark la-part">First ${hostMonths} months</span>`, `Counted from launch. Part of the launch offer, for orders by ${offer.endsText}`, 'on'] as [string, string, string, string?]] : []),
   hostAfter,
   ['Domain name (your web address)', no, 'You pay for it and its renewals, and it is registered in your name'],
   ['The ad campaign and the ads', no, 'You make the campaign, choose the daily budget and pay Google'],
@@ -227,7 +227,7 @@ const pets = [[12, 18, 34, 200, .3], [16.5, 66, 58, 110, .22], [22, 26, 26, 290,
 
       <section class="la-sec" id="cost">
         <h2>How much does landing page design cost?</h2>
-        <p class="la-lead"><b><span class="la-bigp" set:html={P} />, paid once.</b> Landing page design and development are covered by that one price.<Fragment set:html={only(` It is a launch price until ${offer.endsText}. From 1 February 2027 it is ${px(landing, 'new')}.`)} /> We charge no monthly fee for the page. <Fragment set:html={two(`Hosting is free for the first ${hostMonths} months. Below the table you can read what happens after that.`, 'Hosting is separate: see the table.')} /></p>
+        <p class="la-lead"><b><span class="la-bigp" set:html={P} />, paid once.</b> Landing page design and development are covered by that one price.<Fragment set:html={only(` It is a launch price until ${offer.endsText}. From 1 February 2027 it is ${px(landing, 'new')}.`)} /> We charge no monthly fee for the page. <Fragment set:html={two(`Hosting is free for the first ${hostMonths} months from launch. Below the table you can read what happens after that.`, 'Hosting is separate: see the table.')} /></p>
         <p>You pay in full before we start, and website builds are not refunded. If you are unsure about anything, ask us before you order. Our <a href="/refunds/">refund policy</a> has the details. This is what the <Fragment set:html={P} /> pays for, and what it does not:</p>
         <table class="la-tbl la-tcost">
           <thead><tr><th scope="col">Cost</th><th scope="col">In the <Fragment set:html={P} />?</th><th scope="col">What to know</th></tr></thead>
