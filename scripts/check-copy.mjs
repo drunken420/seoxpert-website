@@ -1,7 +1,7 @@
 // Source checks for guide and package facts. Run alone with node scripts/check-copy.mjs.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
-import { build, care, offerOn, offersLd, rankFirst, rankNote } from '../src/data/packages.ts';
+import { build, care, offerOn, offersLd, rankFirst, rankNote, hostingShort } from '../src/data/packages.ts';
 
 const read = file => readFileSync(file, 'utf8');
 const guides = read('src/data/blog.ts');
@@ -11,7 +11,7 @@ for (const file of globSync('src/**/*.{astro,ts,js,html}')) {
     [/\bpadlock\b/i, 'browsers no longer show a padlock: say HTTPS'],
     [/(ringgit( \(RM\))?|RM) first\b/, 'visitors abroad see US dollars first: say RM or US dollars'],
     [/\bgot in touch (through|on) your website/i, 'a lead can be a tap on WhatsApp or Call: say what was counted'],
-    [/also get free high speed cloud hosting(?! while)|Free hosting on our builds|hosting comes with websites we build/i, 'free hosting has a condition: a paid XpertRank plan'],
+    [/also get free high speed cloud hosting(?!\$?\{hostingShort)|Free hosting on our builds|hosting comes with websites we build/i, 'free hosting has a condition: a paid XpertRank plan'],
     [/we refund that month(?! of XpertRank in full)/, 'the refund promise has fixed words'],
     [/(mostly|on the) (second )?page (5|2|of Google)/, 'an average position does not prove a page of Google'],
   ]) assert.doesNotMatch(read(file), old, file + ': ' + say);
@@ -47,6 +47,7 @@ assert.ok(!tools.includes('page 1 of Google right now') && /saved results.*fresh
 const demo = read('src/components/InsightDemo.astro');
 assert.ok(demo.includes('58 times, someone tapped WhatsApp or Call, or sent the form.') && !demo.includes('58 of them got in touch'), 'dashboard example: recorded lead actions');
 const study = read('src/pages/case-studies.astro');
+assert.ok(study.includes('dateModified: revised') && study.includes('datetime={revised}'), 'case study: the page shows the day its words changed');
 assert.ok(/description: .*latest\.range.*nearRange/.test(study) && !study.includes('first four days'), 'case study: each Search Console measure needs its own reporting period');
 assert.ok(/posts\.filter\(.*\.date\s*<=\s*updated\)\.length/.test(study), 'case study: count only guides published by the reporting date');
 assert.ok(read('public/js/demos.js').includes("['XpertRank', 'Expert SEO']"), 'XpertLab: XpertRank label');
@@ -78,7 +79,10 @@ assert.ok(build.all.some(row => /Google Business Profile.*if your business quali
 assert.ok(/if your business qualifies.*Google Business Profile/i.test(read('src/pages/seo-services-malaysia.astro')), 'SEO services: business profile eligibility');
 assert.ok(/If your business qualifies, the .*Starter, Business and Growth packages.*Google Business Profile/.test(guides), 'local SEO guide: business profile eligibility');
 assert.ok(guides.includes('billed separately?</b> ${buyer.hosting}'), 'maintenance guide: use shared hosting terms');
-assert.ok(read('src/fragments/home-lower.html').includes('Hosting is free while you keep a paid plan on a website we build.'), 'home FAQ: free hosting has a condition');
+assert.ok(read('src/fragments/home-lower.html').includes('{{hosting}} Every plan includes'), 'home FAQ: use shared hosting terms');
+assert.match(hostingShort(new Date('2027-01-31T04:00:00Z')), /^ for 6 months from launch, and after that while you keep a paid XpertRank plan$/, 'short hosting terms: the free launch months come first');
+assert.equal(hostingShort(new Date('2027-02-01T04:00:00Z')), ' while you keep a paid XpertRank plan', 'short hosting terms after the offer');
+for (const page of ['src/data/faq-more.ts', 'src/pages/seo-services-malaysia.astro', 'src/pages/website-maintenance.astro']) assert.ok(read(page).includes('hostingShort()') && !read(page).includes('hosting while you keep'), page + ': the condition never stands without the free launch months');
 assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'), 'website price guide: both available currencies');
 const instructions = read('AGENTS.md');
 assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`), 'launch instructions: match the XpertRank signup limit');

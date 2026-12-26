@@ -14,8 +14,10 @@ import '../styles/page.css';
 import '../styles/blog.css';
 import { site, whatsappLink, talkLabel } from '../config';
 import { posts } from '../data/blog';
+import { updated as pageDates, niceDate } from '../data/updated';
 
-const updated = '2026-11-30';
+const updated = '2026-11-30'; // the day the numbers were taken: the guide count below goes by it
+const revised = pageDates['/case-studies/']; // the day the words last changed
 // seoxpert.my, our own website. The new version went live on 11 November 2026.
 const first = { range: '10 to 13 November 2026', impressions: 410, clicks: 5, searches: 84, position: '54.9' };
 const day = { range: '1 PM on 14 November to 12 PM on 15 November 2026, Malaysia time', impressions: 237, clicks: 1, searches: 73, position: '55.7' };
@@ -39,7 +41,7 @@ const queries = [
 ];
 const guides = posts.filter(post => post.date <= updated).length;
 const url = `${site.url}/case-studies/`;
-const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my in November 2026', description: `From ${latest.range}, Google showed seoxpert.my ${shown} times in search results across all countries. From ${nearRange}, ${near.length} searches had average positions of 15 to 19.`, url, mainEntityOfPage: url, datePublished: updated, dateModified: updated, inLanguage: 'en', author: { '@id': `${site.url}/#org` }, publisher: { '@id': `${site.url}/#org` }, about: { '@type': 'WebSite', name: 'SEOXpert', url: site.url }, image: { '@type': 'ImageObject', url: `${site.url}/work/gsc-seoxpert-first-days.jpg`, width: 1400, height: 936 } }];
+const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my in November 2026', description: `From ${latest.range}, Google showed seoxpert.my ${shown} times in search results across all countries. From ${nearRange}, ${near.length} searches had average positions of 15 to 19.`, url, mainEntityOfPage: url, datePublished: updated, dateModified: revised, inLanguage: 'en', author: { '@id': `${site.url}/#org` }, publisher: { '@id': `${site.url}/#org` }, about: { '@type': 'WebSite', name: 'SEOXpert', url: site.url }, image: { '@type': 'ImageObject', url: `${site.url}/work/gsc-seoxpert-first-days.jpg`, width: 1400, height: 936 } }];
 ---
 <Base title="SEO Case Studies Malaysia: Live Results | SEOXpert" image="/work/gsc-seoxpert-first-days.jpg" description={`Live SEO results from a website we built, straight from Google. seoxpert.my was shown ${shown} times in Google search results from ${latest.range}.`} path="/case-studies/" crumb="Case studies" extraLd={extraLd}>
 <main id="main">
@@ -52,7 +54,7 @@ const extraLd = [{ '@type': 'Article', headline: 'SEO case study: seoxpert.my in
 <section id="seoxpert" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Case study 1: seoxpert.my</span>
   <h2 class="rv">Our own website, in its first weeks on Google.</h2>
-  <p class="sub rv">We rebuilt seoxpert.my with XpertForge and XpertCore, the same way we build every client website, and the new version went live on 11 November 2026. Updated <time datetime={updated}>30 November 2026</time>. The Search Console numbers below cover all countries.</p>
+  <p class="sub rv">We rebuilt seoxpert.my with XpertForge and XpertCore, the same way we build every client website, and the new version went live on 11 November 2026. Updated <time datetime={revised}>{niceDate(revised)}</time>. The Search Console numbers below cover all countries.</p>
   <div class="cstats">
     <div class="cstat rv" style="--d:0"><b>{shown}</b><span>times shown in Google search results</span><small>{latest.range}, all countries</small></div>
     <div class="cstat rv" style="--d:1"><b>{latest.clicks}</b><span>clicks from Google search results</span><small>{latest.range}, all countries</small></div>
