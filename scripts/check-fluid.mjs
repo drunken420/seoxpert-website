@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
+import { plans, planAddress, planButton } from './tool-links.mjs';
 import { mock } from 'node:test';
 import { createCheckout } from '../functions/api/checkout.js';
 import { build, care } from '../src/data/packages.ts';
@@ -63,8 +64,13 @@ const fixtures = new Map([
   ['/__fluid-test__/document', { html: '<p>Missing page</p>', status: 404, expected: 'Document HTTP 404' }],
 ]);
 
+// The monthly / yearly switch as /packages/ is built with, put above the XpertForesight plan cards of a page that has none (2026-12-25).
+const billRow = fs.readFileSync(path.join(dist, 'packages/index.html'), 'utf8').match(/<div\b[^>]*\sdata-pk-bill\b[\s\S]*?<\/div>/)?.[0] ?? '';
+const billSwitch = (html) => html.replace(/<div\b[^>]*\sclass="?fsplans\b/, (cards) => billRow + cards);
+
 const server = http.createServer((req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  const { pathname: requested, searchParams } = new URL(req.url, 'http://localhost');
+  const pathname = decodeURIComponent(requested);
   const fixture = fixtures.get(pathname);
   if (fixture) {
     const html = fixture.html ?? '<div class="wrap" style="display:flex;gap:16px;width:96%;max-width:1200px">' +
@@ -78,6 +84,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+  if (searchParams.get('fluid')?.startsWith('plan-switch')) return res.end(billSwitch(fs.readFileSync(file, 'utf8')));
   fs.createReadStream(file).pipe(res);
 });
 
@@ -418,6 +425,54 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'Layout check did not run');
     return result.result?.value;
   }
+  // A second tab of the same browser: it shares the saved RM / USD choice with the first one, like two tabs of a visitor (2026-12-25).
+  async function secondTab() {
+    const port = new URL(wsUrl).port;
+    const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+    const socket = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      socket.addEventListener('open', resolve, { once: true });
+      socket.addEventListener('error', reject, { once: true });
+    });
+    let calls = 0;
+    const waiting = new Map();
+    const call = (method, params = {}) => new Promise((resolve, reject) => {
+      const request = ++calls;
+      const timer = setTimeout(() => { waiting.delete(request); reject(new Error(`${method} timed out in the second tab`)); }, 15000);
+      waiting.set(request, ({ error, result }) => { clearTimeout(timer); waiting.delete(request); if (error) reject(new Error(error.message)); else resolve(result); });
+      socket.send(JSON.stringify({ id: request, method, params }));
+    });
+    socket.addEventListener('message', ({ data }) => {
+      const message = JSON.parse(data);
+      if (message.method === 'Fetch.requestPaused') { // only this checker's own pages, like the first tab
+        const { requestId, request } = message.params;
+        const local = request.url.startsWith(base + '/');
+        call(local ? 'Fetch.continueRequest' : 'Fetch.failRequest', local ? { requestId } : { requestId, errorReason: 'BlockedByClient' }).catch((error) => console.error(error.message));
+      }
+      waiting.get(message.id)?.(message);
+    });
+    await call('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
+    const run = async (expression) => {
+      const result = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'The second tab did not run');
+      return result.result?.value;
+    };
+    return {
+      run,
+      async open(address) {
+        await call('Page.navigate', { url: base + address });
+        for (let i = 0; i < 200; i++) { // 10 seconds, like every other page here
+          if (await run(`location.pathname + location.search === '${address}' && document.readyState === 'complete'`).catch(() => false)) return;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        throw new Error('The second tab did not arrive at ' + address);
+      },
+      async close() {
+        socket.close();
+        await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`).catch(() => {});
+      },
+    };
+  }
 
   let errors = 0;
   async function check(page, width, expression, { keyboard = false, expected } = {}) {
@@ -583,7 +638,222 @@ try {
   }
 
   // The tool links in that explanation follow the one switch in src/data/tool-shop.ts (our sign-up pages, or BuySERP when on).
-  const { shop: { links: toolLinks } } = await import('../src/data/tool-shop.ts');
+  const { shop: { links: toolLinks, on: buyserpOn } } = await import('../src/data/tool-shop.ts');
+
+  // XpertForesight plan buttons (2026-12-25: every button opened the same place). On every page that has them, each button keeps
+  // its own plan; the billing and the currency go along only once the visitor has pressed that switch. BuySERP has one address for all.
+  const planPages = pages.filter((page) => page.endsWith('/') && planButton.test(fs.readFileSync(path.join(dist, page, 'index.html'), 'utf8')));
+  if (!planPages.length) { errors++; console.log('FAIL no page with XpertForesight plan buttons found'); }
+  if (!billRow) { errors++; console.log('FAIL /packages/ has no monthly / yearly switch to test the plan buttons with'); }
+  if (!buyserpOn) for (const page of planPages) {
+    const press = (selector) => evaluate(`document.querySelector('${selector}').click()`);
+    const shown = (cur) => `[data-cur-switch] [data-c="${cur}"]`; // the footer switch is on every page
+    const problems = [];
+    const expectPlans = async (when, bill, cur = '') => {
+      const found = Object.fromEntries(await evaluate(`[...document.querySelectorAll('a[data-track^="foresight-plan-"]')].map(a => [a.dataset.track.slice(15), a.href])`));
+      for (const [id, name] of plans) if (found[id] !== planAddress(id, bill, cur)) problems.push(`${when}: the ${name} button leads to ${found[id]}, it must lead to ${planAddress(id, bill, cur)}`);
+      if (cur && await evaluate(`document.documentElement.dataset.cur`) !== cur) problems.push(`${when}: the page must show ${cur}`);
+    };
+    const forget = () => evaluate('localStorage.clear()');
+    await check(page + '?fluid=plan-first', 390, async () => { await forget(); return []; });
+    await check(page + '?fluid=plan-links', 390, async () => {
+      await expectPlans('No choice made', '');
+      await press('[data-cur-switch] [aria-pressed="true"]');
+      await expectPlans('The currency already shown is pressed', '', await evaluate('document.documentElement.dataset.cur'));
+      for (const cur of ['USD', 'RM', 'USD']) { await press(shown(cur)); await expectPlans(cur + ' pressed', '', cur); }
+      return problems.splice(0);
+    });
+    await check(page + '?fluid=plan-switch', 390, async () => {
+      await expectPlans('USD chosen on an earlier page', '', 'USD');
+      let billed = ''; // nobody has pressed the monthly / yearly switch yet; the first press is on Monthly, which is already on
+      for (const cur of ['RM', 'USD']) {
+        await press(shown(cur));
+        await expectPlans(`${cur} pressed, ${billed || 'no'} billing chosen`, billed, cur);
+        for (const bill of ['month', 'year']) { billed = bill; await press(`[data-pk-bill] [data-b="${bill}"]`); await expectPlans(`${bill} and ${cur} pressed`, bill, cur); }
+      }
+      return problems.splice(0);
+    });
+    // A currency chosen on another page, then the Back button.
+    await check(page + '?fluid=plan-back', 390, async () => {
+      await press(shown('RM'));
+      const go = async (step, address) => {
+        await evaluate(step);
+        for (let i = 0; i < 200; i++) { // 10 seconds, like every other page here
+          if (await evaluate(`location.pathname + location.search === '${address}' && document.readyState === 'complete'`).catch(() => false)) return;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        throw new Error('Did not arrive at ' + address);
+      };
+      await go(`void setTimeout(() => location.assign('/packages/?fluid=plan-away'))`, '/packages/?fluid=plan-away');
+      await press('[data-pk-cur] [data-c="USD"]');
+      await go('void setTimeout(() => history.back())', page + '?fluid=plan-back');
+      await expectPlans('Back after USD was chosen on /packages/', '', 'USD');
+      // The same when the browser kept the page as it was left (Chrome does not under this checker, so its event is sent by hand).
+      await evaluate(`localStorage.setItem('sx-cur', 'RM'); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
+      await expectPlans('Back to a kept page after RM was chosen elsewhere', '', 'RM');
+      return problems.splice(0);
+    });
+    // The saved choice changes outside this page (2026-12-25, review of #118: USD stayed on screen and in all four links after RM
+    // was chosen in a second tab). The page and its links follow the saved choice at once; a value that is not RM or USD,
+    // or no value, leaves the screen alone and takes the currency out of the links.
+    const first = plans[0][0];
+    const follows = async (when, cur, screen, bill = '') => {
+      const want = planAddress(first, bill, cur);
+      for (let i = 0; i < 60; i++) { // the other tab's news takes a moment: up to 3 seconds
+        if (await evaluate(`document.querySelector('a[data-track="foresight-plan-${first}"]').href === '${want}' && document.documentElement.dataset.cur === '${screen}'`)) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      await expectPlans(when, bill, cur);
+      const seen = await evaluate(`(() => {
+        const prices = [...document.querySelectorAll('span[data-rm][data-usd]')].filter((el) => !el.hasAttribute('data-rm-y') && !el.closest('[data-pk],#planpicker'));
+        return [document.documentElement.dataset.cur, ...[...document.querySelectorAll('[data-cur-switch] [aria-pressed="true"]')].map((b) => b.dataset.c),
+          prices.every((el) => el.textContent === el.getAttribute('data-${screen.toLowerCase()}')) ? '${screen}' : 'other prices'].join(' ');
+      })()`);
+      if (seen !== [screen, screen, screen].join(' ')) problems.push(`${when}: the page, its footer switch and its prices must show ${screen}, they show ${seen}`);
+    };
+    const restored = () => evaluate(`void dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`);
+    let tab;
+    try {
+      await check(page + '?fluid=plan-tabs', 390, async () => {
+        await press(shown('USD'));
+        await follows('USD pressed', 'USD', 'USD');
+        tab = await secondTab();
+        await tab.open('/packages/?fluid=plan-other-tab');
+        const there = (cur) => tab.run(`document.querySelector('[data-pk-cur] [data-c="${cur}"]').click()`);
+        await there('RM');
+        await follows('RM chosen on /packages/ in another tab', 'RM', 'RM');
+        await there('USD');
+        await follows('USD chosen on /packages/ in another tab', 'USD', 'USD');
+        await tab.run(`localStorage.setItem('sx-cur', 'EUR')`);
+        await follows('A choice that is not RM or USD saved in another tab', '', 'USD');
+        await there('USD');
+        await follows('The currency already shown here chosen in another tab', 'USD', 'USD');
+        await tab.run(`localStorage.removeItem('sx-cur')`);
+        await follows('The saved choice removed in another tab', '', 'USD');
+        await there('RM');
+        await follows('RM chosen in another tab after the choice was removed', 'RM', 'RM');
+        await tab.run('localStorage.clear()');
+        await follows('Everything saved removed in another tab', '', 'RM');
+        return problems.splice(0);
+      });
+      // A page the browser kept as it was left, after the saved choice was removed (the review: USD stayed in the links).
+      await check(page + '?fluid=plan-restored', 390, async () => {
+        await press(shown('USD'));
+        await follows('USD pressed', 'USD', 'USD');
+        await evaluate(`localStorage.removeItem('sx-cur')`); // on this page itself, so only the restore can tell the links
+        await restored();
+        await follows('A kept page shown again after the saved choice was removed', '', 'USD');
+        await press(shown('USD'));
+        await follows('USD pressed again', 'USD', 'USD');
+        if (tab) {
+          await tab.run(`localStorage.removeItem('sx-cur')`);
+          await follows('The saved choice removed in another tab', '', 'USD');
+          await restored();
+          await follows('A kept page shown again after the choice was removed in another tab', '', 'USD');
+          await tab.run(`localStorage.setItem('sx-cur', 'RM')`);
+          await follows('RM saved in another tab', 'RM', 'RM');
+          await restored();
+          await follows('A kept page shown again after RM was saved in another tab', 'RM', 'RM');
+        } else problems.push('The second tab did not open, so the saved choice could not be changed from it');
+        return problems.splice(0);
+      });
+    } finally {
+      await tab?.close().catch(() => {});
+    }
+    // A browser that cannot keep the choice: a press on this page still counts, also when the page is shown again.
+    await forget();
+    await check(page + '?fluid=plan-no-store', 390, async () => {
+      const start = await evaluate('document.documentElement.dataset.cur'), other = start === 'USD' ? 'RM' : 'USD';
+      await expectPlans('No choice made', '');
+      await evaluate(`void (Storage.prototype.setItem = () => { throw new Error('The browser refused to save') })`);
+      await press(shown(start));
+      await follows('The currency already shown is pressed where nothing can be saved', start, start);
+      await restored();
+      await follows('A kept page shown again where nothing can be saved', start, start);
+      await evaluate(`void (Storage.prototype.getItem = () => { throw new Error('The browser refused to read') })`);
+      await press(shown(other));
+      await follows(other + ' pressed where the saved choice cannot be read', other, other);
+      await restored();
+      await follows('A kept page shown again where the saved choice cannot be read', other, other);
+      return problems.splice(0);
+    });
+    // A choice is saved and can be read, but the browser refuses to save the next press (2026-12-25, second review of #118: with
+    // RM saved, USD pressed showed USD on the page and lost it from all four links). The press counts on this page, on screen
+    // and in the links, until the saved choice itself changes.
+    const refused = `void (Storage.prototype.setItem = () => { throw new DOMException('The browser refused to save', 'QuotaExceededError') })`;
+    let other;
+    try {
+      other = await secondTab();
+      await other.open('/packages/?fluid=plan-other-tab');
+    } catch (error) { problems.push('The second tab did not open: ' + error.message); }
+    try {
+      for (const [saved, pressed] of [['RM', 'USD'], ['USD', 'RM']]) {
+        const having = `${saved} saved, saving refused, `;
+        // On a fresh page: the page before this one refuses to save.
+        await check(page + '?fluid=plan-save-' + saved, 390, async () => { await evaluate(`localStorage.setItem('sx-cur', '${saved}')`); return []; });
+        await check(page + '?fluid=plan-switch-refused-' + saved, 390, async () => {
+          await follows(saved + ' saved', saved, saved);
+          await evaluate(refused);
+          await press(shown(pressed));
+          await follows(having + pressed + ' pressed', pressed, pressed);
+          for (const bill of ['year', 'month']) {
+            await press(`[data-pk-bill] [data-b="${bill}"]`);
+            await follows(`${having}${pressed} and ${bill} pressed`, pressed, pressed, bill);
+          }
+          await restored();
+          await follows(having + pressed + ' pressed, a kept page shown again', pressed, pressed, 'month');
+          for (const cur of [pressed, saved, pressed]) {
+            await press(shown(cur));
+            await follows(`${having}then ${cur} pressed`, cur, cur, 'month');
+          }
+          const kept = await evaluate(`localStorage.getItem('sx-cur')`);
+          if (kept !== saved) problems.push(`${having}${pressed} pressed: the saved choice must still be ${saved}, it is ${kept}`);
+          // Later choices in another tab take effect.
+          await other.run(`localStorage.removeItem('sx-cur')`);
+          await follows(having + 'the saved choice removed in another tab', '', pressed, 'month');
+          await other.run(`localStorage.setItem('sx-cur', '${saved}')`);
+          await follows(`${having}${saved} saved in another tab after that`, saved, saved, 'month');
+          await press(shown(pressed));
+          await follows(`${having}${pressed} pressed once more`, pressed, pressed, 'month');
+          await other.run(`localStorage.setItem('sx-cur', '${pressed}'); localStorage.setItem('sx-cur', '${saved}')`);
+          await follows(`${having}${pressed} and then ${saved} saved in another tab`, saved, saved, 'month');
+          // A change this page was not told about, found when the kept page is shown again.
+          await press(shown(pressed));
+          await evaluate(`localStorage.removeItem('sx-cur')`);
+          await restored();
+          await follows(having + 'the choice removed before a kept page is shown again', '', pressed, 'month');
+          await other.run(`localStorage.setItem('sx-cur', '${saved}')`);
+          await follows(`${having}${saved} saved in another tab at the end`, saved, saved, 'month');
+          await press(shown(pressed));
+          await follows(having + pressed + ' pressed before the page is loaded again', pressed, pressed, 'month');
+          return problems.splice(0);
+        });
+        await check(page + '?fluid=plan-switch-again-' + saved, 390, async () => {
+          await follows(`${having}${pressed} pressed, the page loaded again`, saved, saved);
+          return problems.splice(0);
+        });
+      }
+    } finally {
+      await other?.close().catch(() => {});
+    }
+    // A browser that gives the page no storage at all, from the first moment.
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('No storage here', 'SecurityError'); } })` });
+    await check(page + '?fluid=plan-switch-no-storage', 390, async () => {
+      await expectPlans('No storage, no choice made', '');
+      for (const cur of ['USD', 'RM', 'USD']) {
+        await press(shown(cur));
+        await follows(`No storage, ${cur} pressed`, cur, cur);
+        await restored();
+        await follows(`No storage, ${cur} pressed, a kept page shown again`, cur, cur);
+      }
+      await press('[data-pk-bill] [data-b="year"]');
+      await follows('No storage, USD and year pressed', 'USD', 'USD', 'year');
+      return problems.splice(0);
+    });
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+    await check(page + '?fluid=plan-last', 390, async () => { await forget(); return problems.splice(0); }); // a page with storage again, and the checks below start without a saved currency
+  }
+
   await check('/packages/?plan=build:3#plan', 390, `(() => {
     const explanation = document.querySelector('#rebuild-tools');
     return location.hash === '#rebuild-tools' && explanation?.offsetHeight &&
