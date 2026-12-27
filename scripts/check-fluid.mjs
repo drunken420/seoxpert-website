@@ -1010,7 +1010,14 @@ try {
         scrollTo({ top: box.getBoundingClientRect().top + scrollY + 600, behavior: 'instant' }); await frame();
         const b = box.querySelector('.btn').getBoundingClientRect(), c = document.querySelector('.chatfab').getBoundingClientRect();
         if (b.right > c.left && b.bottom > c.top) problems.push('The chat button covers the button beside the guide at ${height} px high');
+        // The whole dark box stays clear of the chat button (Suhen 2026-12-27)
+        const k = box.querySelector('.bbox.dk').getBoundingClientRect(); if (k.right > c.left && k.bottom > c.top) problems.push('The chat button covers the box beside the guide at ${height} px high');
       }
+      // A headline of at most four lines, the price on its own and the button on one line (Suhen 2026-12-27: a whole sentence as the headline "does not look good")
+      const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; };
+      const head = box.querySelector('.bbox.dk h3'), press = box.querySelector('.bbox.dk .btn');
+      if (lines(head) > 4 || head.querySelector('[data-rm]')) problems.push('The box beside the guide needs a short headline, without the price');
+      if (lines(press) > 1 || press.scrollWidth > press.clientWidth) problems.push('The button beside the guide must fit on one line');
       for (const link of [before, ...links, ...links.slice().reverse()]) {
         link.focus({ preventScroll: true }); link.scrollIntoView({ block: link === before ? 'start' : 'nearest', behavior: 'instant' }); await frame(); // start at the end of the guide, then the least scrolling, as the Tab key does
         if (link === before) continue;

@@ -72,6 +72,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Claim real features only. Optimise custom builds for SEO and AI from day one. Claim security only on sites we build and manage. No security numbers.
 - Quote web apps by scope. Omit prices and timelines. Never offer App Store or Play Store apps.
 - Say XpertStocks offers free Bursa Malaysia tools and education. Never give tips. Match `Work.astro`, the web app page and Home's Our work panel.
+- 2026-12-27: The dark box beside each guide (`cta` in `blog.ts`) has a short headline. A price goes in `price`, the words after it in `unit` and its conditions in `note` (Suhen: "this part does not look good", then "a but check the spacing"). Keep the button on one line. `check-fluid.mjs` checks it.
 
 ## Terms and privacy
 - Reuse `buyer`, `terms`, `offer` and `trial` throughout. From client details, usual build times are 1–2 weeks for Starter/Business and 2–4 for Growth. Never promise these times. Revisions usually take 2–3 working days. Agree bigger schedules up front. Email within one working day of payment.
