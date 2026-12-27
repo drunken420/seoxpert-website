@@ -1168,7 +1168,7 @@ ${buildTable}
       { q: 'How do I show a one-day holiday closure?', a: 'Set special hours for that date in your profile, and mark it closed. Your regular weekly hours stay the same.' },
       { q: 'Does a call in Performance mean someone spoke to us?', a: 'No. Google counts taps on the call button in your profile. Check your own call records to see how many calls really happened.' },
     ],
-    cta: { pill: 'XpertForge', title: 'A website built for Google, with help setting up an eligible Business Profile', href: '/website-design/', label: 'Website design in Malaysia' },
+    cta: { pill: 'XpertForge', title: 'A website built for Google', note: 'With help setting up an eligible Business Profile.', href: '/website-design/', label: 'Website design in Malaysia' },
     related: ['local-seo-malaysia', 'keyword-research-seo-malaysia', 'seo-malaysia-guide'],
   },
   {
