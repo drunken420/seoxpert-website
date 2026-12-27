@@ -1013,7 +1013,7 @@ try {
   // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
   const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
   if (!guides.length) throw new Error('No guide with a box beside it found.');
-  for (const [width, height] of [[1280, 540], [1280, 600], [1000, 768], [1280, 768]]) {
+  for (const [width, height] of [[1280, 540], [1280, 600], [1280, 690], [1000, 768], [1280, 768]]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     for (const page of guides) await check(page + '?fluid=aside' + width + 'x' + height, width, `(async () => {
       await document.fonts.ready;
@@ -1023,10 +1023,19 @@ try {
         scrollTo({ top: box.getBoundingClientRect().top + scrollY + 600, behavior: 'instant' }); await frame();
         const b = box.querySelector('.btn').getBoundingClientRect(), c = document.querySelector('.chatfab').getBoundingClientRect();
         if (b.right > c.left && b.bottom > c.top) problems.push('The chat button covers the button beside the guide at ${height} px high');
+        // The whole dark box stays clear of the chat button (Suhen 2026-12-27)
+        const k = box.querySelector('.bbox.dk').getBoundingClientRect(); if (k.right > c.left && k.bottom > c.top) problems.push('The chat button covers the box beside the guide at ${height} px high');
       }
+      // A headline of at most three lines, the price on its own and the button on one line (Suhen 2026-12-27: a whole sentence as the headline "does not look good")
+      const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; };
+      const head = box.querySelector('.bbox.dk h3'), press = box.querySelector('.bbox.dk .btn');
+      if (lines(head) > 3 || head.querySelector('[data-rm]')) problems.push('The box beside the guide needs a short headline, without the price');
+      if (lines(press) > 1 || press.scrollWidth > press.clientWidth) problems.push('The button beside the guide must fit on one line');
       for (const link of [before, ...links, ...links.slice().reverse()]) {
         link.focus({ preventScroll: true }); link.scrollIntoView({ block: link === before ? 'start' : 'nearest', behavior: 'instant' }); await frame(); // start at the end of the guide, then the least scrolling, as the Tab key does
         if (link === before) continue;
+        const list = link.closest('.toc ol'); // elementFromPoint sees through the soft fade at the end of the list, so a focused link must switch it off
+        if (list && link.matches(':focus-visible') && getComputedStyle(list).maskImage !== 'none' && list.scrollHeight > list.clientHeight + 1) problems.push('The list beside the guide fades over the focused link at ${height} px high');
         // both ends of every line of text, near its top and its bottom
         for (const [x, y] of [...link.getClientRects()].flatMap((r) => [r.left + 4, r.right - 4].flatMap((x) => [r.top + r.height * .2, r.bottom - r.height * .2].map((y) => [x, y])))) {
           const top = document.elementFromPoint(x, y);

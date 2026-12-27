@@ -3,7 +3,7 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, rankShort, buyer, fixDays } from './packages';
+import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, rankFirst, terms, hostMonths, rankNote, rankShort, buyer, fixDays } from './packages';
 import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
@@ -19,7 +19,9 @@ export interface Post {
   short: string; card: string;
   sections: { id: string; h: string; html: string }[];
   faqs: { q: string; a: string }[];
-  cta: { pill: string; title: string; href: string; label: string };
+  /** The box beside the guide. `title` is a short headline: a price goes in `price` (px()), the words after it in `unit`, its conditions in `note`
+      (Suhen 2026-12-27: a whole sentence with the price in it did not look good as a headline). Keep `label` short enough for one line. */
+  cta: { pill: string; title: string; price?: string; unit?: string; note?: string; href: string; label: string };
   /** Slugs of the three guides shown under "Keep reading" (default: the three newest). */
   related?: string[];
   /** The summary picture's file name, when it isn't guide-<slug>. A redrawn picture gets a new name, because browsers keep /img/ files for a week. */
@@ -1572,7 +1574,7 @@ ${buildTable}
       { q: 'How do I show a one-day holiday closure?', a: 'Set special hours for that date in your profile, and mark it closed. Your regular weekly hours stay the same.' },
       { q: 'Does a call in Performance mean someone spoke to us?', a: 'No. Google counts taps on the call button in your profile. Check your own call records to see how many calls really happened.' },
     ],
-    cta: { pill: 'XpertForge', title: 'A website built for Google, with help setting up an eligible Business Profile', href: '/website-design/', label: 'Website design in Malaysia' },
+    cta: { pill: 'XpertForge', title: 'A website built for Google', note: 'With help setting up an eligible Business Profile.', href: '/website-design/', label: 'Website design in Malaysia' },
     related: ['local-seo-malaysia', 'keyword-research-seo-malaysia', 'seo-malaysia-guide'],
   },
   {
@@ -2185,7 +2187,7 @@ ${careTable}
       { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services and the questions customers ask you most.' },
       { q: 'How do I start?', a: 'Just send us a message. Tell us a little about your business and what you would love your website to do, and we will happily suggest the package that fits you best.' },
     ],
-    cta: { pill: 'XpertForge', title: `Website design from ${px(starter)}, paid once`, href: '/packages/', label: 'See packages' },
+    cta: { pill: 'XpertForge', title: 'Website design', price: px(starter), unit: 'paid once', href: '/packages/', label: 'See packages' },
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
@@ -2288,7 +2290,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${buyer.hosting} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNote()}.` },
       { q: 'How long does a website take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
     ],
-    cta: { pill: 'XpertForge', title: `Get a website from ${px(starter)}`, href: '/packages/', label: 'See packages' },
+    cta: { pill: 'XpertForge', title: 'Get a website', price: px(starter), href: '/packages/', label: 'See packages' },
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
@@ -2541,7 +2543,7 @@ ${maintTable}
       { q: 'Do you offer WordPress maintenance?', a: 'No. XpertRank is for websites and landing pages we build, and those do not run on WordPress. They are published as static files when we build and manage them, so there is no WordPress or plugin to keep updated. We can <a href="/website-design/">rebuild your website with XpertForge</a>, then look after it with XpertRank. To keep your WordPress website, make sure someone owns its updates, backups and checks.' },
       { q: 'Does website maintenance guarantee better rankings?', a: 'No. Nobody can promise rankings. Maintenance keeps your website healthy and improves the pages that are not ranking yet.' },
     ],
-    cta: { pill: 'XpertRank', title: `Website maintenance with expert SEO, from ${px(basic)} a month for websites we build${rankNote()}`, href: '/website-maintenance/', label: 'See website maintenance services' },
+    cta: { pill: 'XpertRank', title: 'Website maintenance with expert SEO', price: px(basic), unit: 'a month', note: `For websites we build.${rankLaunch() ? ` Launch price for our first ${rankFirst} XpertRank clients.` : ''}`, href: '/website-maintenance/', label: 'See website maintenance' },
     related: ['cloud-hosting-malaysia', 'website-design-price-malaysia', 'seo-malaysia-guide'],
   },
   {
