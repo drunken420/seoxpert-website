@@ -1,13 +1,14 @@
 ---
 // The XpertInsight dashboard pass: under the care cards (Packages.astro) and on its own on the SEO audit page.
-import { trial, fmt, type Tier } from '../data/packages';
+import { trial, passLimits, fmt, type Tier } from '../data/packages';
 import { site } from '../config';
 interface Props { id?: string }
 const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD') });
 ---
 <div class="pktrial rv" id={Astro.props.id}>
   <div><h3>{trial.name}</h3>
-    <p>{trial.short}</p></div>
+    <p>{trial.short}</p>
+    <p>{passLimits}</p></div>
   <div class="pktside">
     <p class="pktprice"><span {...price(trial)}>{fmt(trial)}</span><small>for {trial.days} days</small></p>
     {site.payments && <p class="paynotice" role="status"></p>}
