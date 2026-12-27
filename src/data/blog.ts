@@ -257,7 +257,7 @@ ${[starter, business, growth].map((t) => `<tr><th scope="row">${t.name}</th><td>
   // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
   // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
   {
-    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-30',
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-27',
     h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
     title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
     description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
@@ -387,7 +387,7 @@ ${waMaker}
   // Registered businesses (read 26 Dec 2026): rule 13(2)(b), P.U. (A) 140/2020 p. 9, effective 7 May 2020. Companies: Companies Act 2016 s. 30(2)(b).
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-30',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-27',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -726,7 +726,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-29',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-27',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -898,7 +898,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-30',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-27',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -1133,7 +1133,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-30',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-27',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -1245,7 +1245,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-30',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-27',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -1337,7 +1337,7 @@ ${buildTable}
     // Only these numbers may be quoted. The worked example shows them as checked on 19 November 2026.
     // XpertForesight facts come from the xpertinsight repo (src/foresight.js: Easy wins = difficulty under 30 and at least 100 searches).
     // No XpertForesight prices here on purpose: the /seo-tools/ page shows them. Never name other paid SEO tools or our data provider.
-    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'keywords', date: '2026-11-19', updated: '2026-12-29',
+    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'keywords', date: '2026-11-19', updated: '2026-12-27',
     h1: 'How to do keyword research for SEO in Malaysia',
     title: 'Keyword Research for SEO in Malaysia: A Step by Step Guide',
     description: 'How to do keyword research for SEO in Malaysia, step by step: seed words, search intent, searches and difficulty, local words, AI questions and the free tools to use.',
@@ -1448,7 +1448,7 @@ ${buildTable}
     // how to do competitor analysis 20 (56), keyword competitor analysis 20 (66). No numbers are shown on the page.
     // The worked example is an example bakery with no figures. The "set aside" list mirrors realRivals() in xpertinsight lib/foresight.js.
     // XpertForesight has no backlink tool: never say it does. Competitor tracking in XpertRank is Plus and up (`locked` in packages.ts).
-    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'rivals', date: '2026-11-19', updated: '2026-12-29',
+    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'rivals', date: '2026-11-19', updated: '2026-12-27',
     h1: 'SEO competitor analysis: a step by step guide (with a template)',
     title: 'SEO Competitor Analysis: Step-by-Step Guide and Template',
     description: 'How to do an SEO competitor analysis, step by step: find your real search competitors, compare keywords, pages, links, site health and AI answers. Free template inside.',
@@ -1560,7 +1560,7 @@ ${buildTable}
     // malaysia payment gateway 1,300, stripe payment gateway malaysia 90, online payment gateway malaysia 70, cheapest payment gateway malaysia 50,
     // best payment gateway malaysia 40. See the Sources section for the providers' pages and dates checked.
     // We only set up Stripe: never say we have used the other gateways. A provider with no published fees says "fees on request".
-    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-29',
+    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-27',
     h1: 'Payment gateways in Malaysia: fees, methods and how to choose',
     title: 'Payment Gateway in Malaysia: Fees, Methods and How to Choose',
     description: 'Payment gateways in Malaysia compared: fees at Stripe, Billplz, toyyibPay, CHIP, senangPay and HitPay for cards, FPX and e-wallets, plus iPay88, Fiuu and eGHL.',
@@ -1665,7 +1665,7 @@ ${buildTable}
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
   },
   {
-    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-12-29',
+    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-12-27',
     h1: 'Cloud hosting in Malaysia: what it is, and when it is free',
     title: 'Cloud Hosting in Malaysia: What It Is and When It Is Free',
     description: 'Cloud hosting in Malaysia in plain words: what it is, how it differs from shared hosting, what to check before you pay, and when free cloud hosting is real.',
@@ -1725,7 +1725,7 @@ ${careTable}
     related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-29',
+    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-27',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
     description: 'Local SEO in Malaysia, step by step: say where you work, complete your Google Business Profile, keep your details the same, earn real reviews and make contact easy.',
@@ -1851,7 +1851,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-29',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-27',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
@@ -1907,7 +1907,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-29',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-27',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1954,7 +1954,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-30',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-27',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -2008,7 +2008,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-30',
+    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-27',
     h1: 'What is AI SEO, and does it work for businesses in Malaysia?',
     title: 'What Is AI SEO, and Does It Work? For Malaysian Businesses',
     description: 'AI SEO means making your website easy for AI tools like ChatGPT and Gemini to read, trust and quote. How it works, how to write for it, and how to check it.',
@@ -2076,7 +2076,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-30',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-27',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
     description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month${rankShort()} for websites we build. What it covers, plus a checklist.`,
