@@ -57,7 +57,7 @@ html:not(.xb-pin) .xb-story .scrollcue{margin-top:16px}
 @media (min-width:901px){
   .xb-tower .sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
   .xb-tower .herocopy{grid-column:1;grid-row:1}
-  .xb-tower .herocopy h1{font-size:clamp(2.25rem,4vw,3.5rem)}
+  .xb-tower .herocopy h1{font-size:clamp(2.25rem,4vw,3.25rem)}
   .xb-tower .steps{grid-column:1;grid-row:2}
   .xb-tower .scenecol{grid-column:2;grid-row:1/3;position:sticky;top:calc(var(--head-h) + 20px)}
 }
