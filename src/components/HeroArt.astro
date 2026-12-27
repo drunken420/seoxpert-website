@@ -4,7 +4,7 @@
 import icon from '../fragments/icon.svg?raw';
 // second copy of the mark on one page (back of the cube) needs its own gradient id
 const icon2 = icon.replace('id="pg"', 'id="pgb"').replace('url(#pg)', 'url(#pgb)');
-import { build, care, trial, fmt, offerOn, hostMonths } from '../data/packages';
+import { build, care, trial, fmt, offerOn, hostMonths, rankLaunch, rankFirst } from '../data/packages';
 interface Props { kind: string }
 const { kind } = Astro.props;
 const at = (x: number, y: number, extra = '') => `--x:${x}%;--y:${y}%;${extra}`;
@@ -32,7 +32,7 @@ const short = (n: string) => n.replace('XpertForge ', '');
     <i class="hpulse"></i><i class="hpulse" style="--dl:-1.6s"></i>
     <div class="hc dk hdisc"><svg viewBox="0 0 48 48"><path d="M24 5 8 11v11c0 10 6.6 17.6 16 21 9.4-3.4 16-11 16-21V11L24 5Z"/><path class="ck" d="m16.5 24.5 5.5 5.5 10-11"/></svg></div>
     <span class="xp hfl" style={at(36, 0, '--t:7s')}>XpertRank</span>
-    <span class="hchip seq hfl" style={at(0, 22, '--n:0;--t:8s')}>Free hosting on our builds</span>
+    <span class="hchip seq hfl" style={at(0, 22, '--n:0;--t:8s')}>Free hosting with XpertRank</span>
     <span class="hchip seq hfl" style={at(66, 26, '--n:1;--t:7s;--dl:-2s')}>Backups</span>
     <span class="hchip seq hfl" style={at(2, 68, '--n:2;--t:9s;--dl:-4s')}>Security</span>
     <span class="hchip seq hfl" style={at(60, 72, '--n:3;--t:7.5s;--dl:-1s')}>Fixes and updates</span>
@@ -122,6 +122,7 @@ const short = (n: string) => n.replace('XpertForge ', '');
     <div class="hc hcare hfl" style={at(12, 70, '--t:8s;--dl:-3s')}>
       <span class="xp sm">XpertRank</span>
       <b>Expert SEO from <span data-rm={fmt(care.tiers[0], 'RM')} data-usd={fmt(care.tiers[0], 'USD')}>{fmt(care.tiers[0])}</span> a month</b>
+      {rankLaunch() && <small>Launch price for our first {rankFirst} clients</small>}
       <small>XpertInsight pass: <span data-rm={fmt(trial, 'RM')} data-usd={fmt(trial, 'USD')}>{fmt(trial)}</span> for {trial.days} days</small>
     </div>
     {offerOn() && <span class="hchip hfl" style={at(-3, 4, '--t:7s;--dl:-1s')}>{hostMonths} months free cloud hosting</span>}
