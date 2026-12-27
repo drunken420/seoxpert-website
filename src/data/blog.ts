@@ -256,7 +256,7 @@ ${[starter, business, growth].map((t) => `<tr><th scope="row">${t.name}</th><td>
   // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
   // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
   {
-    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24',
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-27',
     h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
     title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
     description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
@@ -341,10 +341,24 @@ ${waMaker}
 <li><b>Never share your 6-digit registration code,</b> whoever asks for it.</li>
 <li><b>Block and report</b> people who send spam. If they are using a QR code you posted online, you can reset it.</li>
 <li><b>Set an away message</b> for the hours you are closed, so customers know when to expect a reply (<a href="https://faq.whatsapp.com/2565868990219715" rel="noopener">WhatsApp's away message guide</a>).</li></ul>` },
+      // Added 25 Dec 2026. WhatsApp's own pages, read that day; the law is section 43 only,
+      // from the official reprint of Act 709 as at 15 September 2026 (printed pages 47 and 48). Never write it wider than "by notice in writing" and "direct marketing".
+      { id: 'broadcasts', h: 'Can you send broadcast messages to your customers?', html: `<p>Yes, to people who said yes first. WhatsApp's policy says you may only contact people who gave you their number or username, and from whom "you have received opt-in permission" for further messages or calls (<a href="https://business.whatsapp.com/policy" rel="noopener">WhatsApp Business Messaging Policy</a>). An old invoice with a phone number on it is not that permission.</p>
+<h3>What does the WhatsApp Business app offer?</h3>
+<ul><li><b>Broadcast list.</b> One message goes to many customers as separate chats. Only people who saved your number receive it (<a href="https://faq.whatsapp.com/653415899610349" rel="noopener">WhatsApp's guide</a>).</li>
+<li><b>Paid business broadcast.</b> You pay for each message delivered after any free ones, and Meta can review it before it goes out. WhatsApp says it is only in some countries for now. Both kinds can sit under <b>Tools</b> with almost the same name, so check the price before you send (<a href="https://faq.whatsapp.com/1711086883148106" rel="noopener">WhatsApp's guide</a>).</li></ul>
+<p>The two features above are WhatsApp's own. Be careful with outside "WhatsApp blast" tools that don't use WhatsApp's Business Platform. WhatsApp says its products "are not intended for bulk or automated messaging, both of which have always been a violation of our Terms of Service" (<a href="https://faq.whatsapp.com/5957850900902049" rel="noopener">WhatsApp's notice</a>), and it bans accounts for it. Customers then can't reach you there on the number they know.</p>
+<h3>How do you ask for permission?</h3>
+<ol><li><b>Ask in a chat the customer started,</b> at your counter or on a form. Say what you will send.</li>
+<li><b>Ask separately</b> for offers and for order updates.</li>
+<li><b>Write down</b> who agreed, when and how.</li>
+<li><b>Stop when someone asks,</b> on WhatsApp or anywhere else. Take them off the list and out of your contacts.</li></ol>
+<div class="btip"><b>Example</b>May we send you our new menu and offers on WhatsApp, about twice a month? Reply YES to join. You can reply STOP at any time.</div>
+<p>Malaysian law gives people a say too. Under section 43 of the <a href="https://www.pdp.gov.my/wp-content/uploads/2026/10/Akta-709-cetakan-semula-2026-BI.pdf" rel="noopener">Personal Data Protection Act 2010</a>, a person can tell a business in writing to stop, or not to start, using their personal data for direct marketing, and the business must be given a reasonable time to do it. WhatsApp also requires businesses to publish a privacy policy: see <a href="/blog/company-website-malaysia/#company-details">what a privacy notice covers</a>.</p>` },
       { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries.</p>
 <p>Already have a website? Ask whoever looks after it to link a button to the address you made above.</p>
 <p>Planning a new one? Our XpertForge Starter, Business and Growth builds include a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026, and the pages linked in the part on broadcast messages on 25 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
 <ul><li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp: how to use click to chat</a> and <a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">international phone number format</a></li>
 <li><a href="https://faq.whatsapp.com/502291734918768" rel="noopener">WhatsApp Business: short links</a> and <a href="https://faq.whatsapp.com/888878128766436" rel="noopener">QR codes</a></li>
 <li><a href="https://faq.whatsapp.com/3307102709559968" rel="noopener">WhatsApp: privacy settings</a> and <a href="https://faq.whatsapp.com/1131753190029163" rel="noopener">usernames on WhatsApp Business</a></li>
@@ -447,6 +461,34 @@ ${companyLayouts.branches}
 <li>How people can see their data, correct it or withdraw their consent.</li>
 <li>Whom to contact with a question or complaint, and any cookies the website uses.</li></ul>
 <p>The notice must be in both Malay and English. The guide also says to keep it easy to find, not hidden behind many links. Link it in the footer and beside every form.</p>` },
+      // Two sections added 25 Dec 2026: corporate website and contact page.
+      // The page plan and the contact page words are our own, always called "Example". "Form or WhatsApp button" stays with landing-page-lead-generation.
+      { id: 'corporate-website', h: 'What does a corporate website hold?', html: `<p>It holds the same core pages as any company website, plus pages for the people who check a larger company before they sign: its divisions, leaders, certificates and news. This <b>Example</b> shows what an engineering group with three divisions adds.</p>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="Example: pages a corporate website adds"><table><thead><tr><th scope="col">Page</th><th scope="col">What it holds</th><th scope="col">Pages</th></tr></thead><tbody>
+<tr><th scope="row">Divisions</th><td>One page each: services, industries, and who to ask</td><td>3</td></tr>
+<tr><th scope="row">Leadership</th><td>Names, roles and photos of the people in charge</td><td>1</td></tr>
+<tr><th scope="row">Certificates</th><td>Licences, certificates and policies, each with its expiry or review date</td><td>1</td></tr>
+<tr><th scope="row">News</th><td>Dated announcements</td><td>1</td></tr>
+</tbody></table></div>
+<p>That is 6 extra pages. With one page each for Home, About, Projects, Careers, Contact and the privacy notice (Malay and English on one page), the plan comes to 12.</p>
+<p>Three rules keep it useful:</p>
+<ul class="bcheck"><li><b>Give every page an owner.</b> If nobody will write news, leave News out. An old last date looks worse than no page.</li>
+<li><b>Let people pick a division on the home page and a team on the contact page,</b> so they reach the right person in one tap.</li>
+<li><b>Show the registered company name and number on every division page,</b> so readers know which company they are signing with.</li></ul>
+<p>Twelve website pages is more than our ${business.name} build covers and fits ${growth.name}: see <a href="#size-and-cost">how many pages you need</a>.</p>` },
+      { id: 'contact-page', h: 'What makes a contact page work?', html: `<p>A contact page works when people can reach the right person in one tap, know when you will answer, and their message really arrives. Put these on it:</p>
+<ul class="bcheck"><li><b>Phone, WhatsApp and email at the top.</b> Ask for the number to be a <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#linking_to_telephone_numbers" rel="noopener">telephone link</a>, so a tap on a phone starts the call.</li>
+<li><b>A short form:</b> name, phone or email, and what they need. Our guide helps you choose between <a href="/blog/landing-page-lead-generation/#form-or-whatsapp">a form and a WhatsApp button</a>.</li>
+<li><b>Your address, a map link, opening hours and parking.</b> If customers don't come to you, name the areas you cover instead.</li>
+<li><b>The privacy notice,</b> linked beside the form.</li>
+<li><b>A clear message after they press send.</b></li></ul>
+<div class="btip"><b>Example: after sending</b>Thank you, we have your message. We reply within one working day, Monday to Friday, 9am to 6pm. Is it urgent? Call 03-XXXX XXXX.</div>
+<h3>How do you test it?</h3>
+<ol><li><b>Send a message from a phone,</b> using an email address outside your company.</li>
+<li><b>Look in the inbox and the spam folder.</b> If it went to spam, ask whoever runs your website to fix it.</li>
+<li><b>Press reply.</b> Your answer should go to the customer, not back to your own website.</li>
+<li><b>Make a mistake on purpose,</b> such as leaving out both phone and email. The page should say what is wrong and keep what you typed.</li>
+<li><b>Test again when staff change,</b> so enquiries don't go to someone who has left.</li></ol>` },
       { id: 'prepare', h: 'What words and photos should you prepare?', html: `<p>Clear notes and real photos are enough to start. The text doesn't have to be finished.</p>
 <h3>Words</h3>
 <ul class="bcheck"><li>One sentence that says what you do, for whom and where.</li>
@@ -855,7 +897,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-24',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-27',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -939,6 +981,7 @@ ${buildTable}
       { q: 'Does a landing page need a form?', a: 'No. The main action could be a phone call, a WhatsApp message, a booking link or a purchase, whichever suits your business.' },
       { q: 'Can a website have more than one landing page?', a: 'Yes. A business can make separate pages for different offers or audiences, each with its own goal.' },
       { q: 'Can I use a landing page without running ads?', a: 'Yes. Try sharing the page through an email, a social media post or a QR code on a flyer.' },
+      { q: 'What is a microsite, and do you need one?', a: 'A microsite is a small website of a few pages for one campaign, product or event, often with its own address and its own look. Most small businesses do not need one: a landing page on your main website does the same job, and there is no second website to look after. Think about one when a campaign needs several pages of its own, such as a yearly event with a programme, speakers and tickets.' },
     ],
     cta: { pill: 'XpertForge', title: 'When one page is not enough, plan your website', href: '/website-design/', label: 'Website design in Malaysia' },
     related: ['landing-page-lead-generation', 'choose-web-design-company-malaysia', 'google-business-profile-malaysia'],
@@ -1089,7 +1132,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-24',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-27',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -1147,7 +1190,32 @@ ${buildTable}
 <li>You have a review link ready to send to every customer, with no gifts or discounts attached</li></ul>
 <p>A profile is one part of being found nearby. Your website, your service areas and your other listings matter too: read our <a href="/blog/local-seo-malaysia/">guide to local SEO in Malaysia</a>.</p>
 <p>Every <a href="/website-design/">website we design and build</a> with an XpertForge Starter, Business or Growth <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
+      // Added 25 Dec 2026. Google's own order and words, read that day. Never a way around Google's rules.
+      // The appeals steps are the ones for businesses outside the UK and the EEA.
+      { id: 'stuck-suspended-moved', h: 'What if verification is stuck, your profile is suspended or you move?', html: `<p>If your profile is stuck or suspended, fix the one you have. Google says not to create a second one while it is suspended. Moved? Change the address on the same profile, unless you run a restaurant, hotel or similar place.</p>
+<h3>Verification is stuck</h3>
+<ol><li><b>Less than 5 business days?</b> Wait for the review to finish.</li>
+<li><b>Waiting for a postcard?</b> Most codes arrive within 14 days. Don't ask for a second one while you wait: that cancels the first. After 30 days a code stops working: ask for a new one or try another method you are offered.</li>
+<li><b>Do you see Get verified again?</b> Google could not fully verify you. Try again, with another method if you have one.</li>
+<li><b>Do you see Review issues?</b> Your video was not accepted. Select it and follow the steps on the screen.</li>
+<li><b>Tried every method you were offered?</b> Contact support from <a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Google's verification page</a>.</li></ol>
+<h3>The profile is suspended</h3>
+<p>Can't add or claim other profiles either? Your Google account may be restricted. Appeal that first, on its My accounts page.</p>
+<ol><li><b>Read the guidelines and fix the profile first,</b> such as extra words in the name or a wrong address.</li>
+<li><b>Collect your proof:</b> business registration, licence, tax certificate or a utility bill. The name and address must match the profile.</li>
+<li><b>Open the appeals tool</b> from <a href="https://support.google.com/business/answer/4569145?hl=en" rel="noopener">Google's page on suspended profiles</a>, with the account that manages the profile.</li>
+<li><b>Attach everything before you submit.</b> You can only appeal once.</li>
+<li><b>Wait for the email.</b> It <a href="https://support.google.com/business/answer/13597551?hl=en" rel="noopener">can take up to 5 business days</a>. Refused? You can ask for an additional review and add new proof.</li></ol>
+<h3>The business moved</h3>
+<ul><li><b>Restaurant, hotel, entertainment venue or similar?</b> <a href="https://support.google.com/business/answer/13762416?hl=en" rel="noopener">Google rejects address changes for these</a>. Once you have moved, mark the old profile permanently closed and create a new one. Not moved, but the address is wrong? Contact Google.</li>
+<li><b>Customers never visit you?</b> Keep your address hidden and update your service area.</li></ul>
+<p>Any other business that moved:</p>
+<ol><li><b>Wait until the new place is ready.</b> A shop needs its permanent sign, and must be able to serve customers there. Closed for more than 7 days in between? Set <b>Temporarily closed</b> under <b>Hours</b>, then <a href="https://support.google.com/business/answer/15300196?hl=en" rel="noopener">mark it reopened</a> when you open.</li>
+<li><b>Change the address:</b> <b>Edit profile</b>, <b>Location</b>, then <b>Edit</b> next to Business location. Check the map pin, then <b>Save</b>.</li>
+<li><b>Verify again.</b> <a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google requires it after a move</a>.</li>
+<li><b>Look again later.</b> Changes usually show in about 10 minutes, but <a href="https://support.google.com/business/answer/2853879?hl=en" rel="noopener">can take up to 30 days</a>.</li>
+<li><b>Update your website</b> and other listings on the day you move.</li></ol>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. The part on stuck verification, suspended profiles and moving was checked on 25 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
 <ul><li><a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Business Profile eligibility</a></li>
 <li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Service-area businesses</a> and <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">guidelines for representing your business</a></li>
 <li><a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Add or claim your Business Profile</a> and <a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">request ownership of a profile</a></li>
@@ -1176,7 +1244,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-27',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -1212,7 +1280,24 @@ ${buildTable}
 <ul><li><b>The payment provider's fee.</b> Stripe Malaysia lists 3% + RM1 for a successful domestic card payment on standard pricing. On a RM100 sale, that fee alone is RM4 (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe Malaysia pricing</a>).</li>
 <li><b>The platform's own fee.</b> Check it as a separate line. Shopify Basic lists a 2% fee when you use a third-party payment provider, which adds RM2 on that same RM100 sale (manual payments, such as a bank transfer you confirm yourself, are excluded). The provider's rate alone can understate your cost.</li></ul>
 <p>Fees differ a lot between providers and payment methods. Our <a href="/blog/payment-gateway-malaysia/">guide to Malaysian payment gateway fees and methods</a> compares published rates.</p>
-<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>` },
+<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>
+<h3 id="shopify-full-year">What does Shopify cost in a full year?</h3>
+<p>For a small shop, the payment fees can cost more than the plan. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="Example: a full year of Shopify Basic with 240 orders"><table><thead><tr><th scope="col">Cost</th><th scope="col">How we counted it</th><th scope="col">One year</th></tr></thead><tbody>
+<tr><th scope="row">Plan</th><td>RM89 × 12 months</td><td>RM1,068</td></tr>
+<tr><th scope="row">Shopify's fee</th><td>2% of RM24,000 in sales</td><td>RM480</td></tr>
+<tr><th scope="row">Card fee</th><td>3% of RM24,000, plus RM1 × 240 orders</td><td>RM960</td></tr>
+<tr><th scope="row">Paid apps</th><td>None in this example</td><td>RM0</td></tr>
+<tr><th scope="row">Total</th><td>Before the domain and SST</td><td><b>RM2,508</b></td></tr>
+</tbody></table></div>
+<ul><li><b>Why Shopify's 2% applies.</b> It is charged when you use another company's payment provider. Malaysia is not on <a href="https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries" rel="noopener">Shopify's list of countries for its own Shopify Payments</a>. Cash on delivery and bank transfers you confirm yourself are <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/third-party-charges/third-party-transaction-fees" rel="noopener">not charged this fee</a>.</li>
+<li><b>The card fee</b> uses Stripe Malaysia's standard rate above. Your provider's rate can differ.</li>
+<li><b>Domain.</b> Shopify says its domains <a href="https://www.shopify.com/my/domains" rel="noopener">typically start at US$9 a year</a>. You can also connect one you already own.</li>
+<li><b>SST.</b> Shopify <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/taxes/billing-taxes-india-malaysia-singapore-thailand" rel="noopener">adds it to its fees</a> for shops in Malaysia, on your bill. Your payment provider may charge tax too.</li>
+<li><b>Apps.</b> Each RM50 a month you spend on apps adds RM600 a year.</li></ul>
+<p>With 40 orders a month the fees double, so the same sum comes to RM3,948.</p>
+<p>The next plan, Grow, is RM235 a month billed yearly and lowers Shopify's fee to 1%. It costs RM1,752 a year more (RM146 × 12) and saves 1% of your sales. On that fee alone, it pays back once you sell more than RM175,200 a year.</p>
+<p>Prices were read on 25 December 2026, without the starting offer or any credits.</p>` },
       { id: 'quote', h: 'What should you put in a shop build quote?', html: `<p>A clear brief gets you clear, comparable quotes. Include these four things:</p>
 <ol><li><b>Products and variations.</b> Give the number of products and the number of choices on each. A shirt in three sizes can need its own stock count, photo or price for each size (<a href="https://woocommerce.com/document/variable-product/" rel="noopener">WooCommerce variable products</a>).</li>
 <li><b>Delivery areas and rates.</b> Say where you deliver and what buyers should see at checkout. For example, if you charge one rate for Selangor and another for Sabah, ask for a checkout test with an address in each. Shipping zones decide which methods and rates a buyer sees, based on their address (<a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">WooCommerce shipping zones</a>).</li>
@@ -1225,7 +1310,7 @@ ${buildTable}
 <li>Stripe checkout by card or FPX, with GrabPay on request</li>
 <li>Customer logins, staff order screens and payment links when you need them</li></ul>
 <p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, and the <a href="/packages/">packages and prices</a> for business websites. For a shop, <a href="/contact/">get a quote</a>.</p>` },
-      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
+      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026, and the full-year Shopify example on 25 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify pricing, Malaysia</a></li>
 <li><a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>, <a href="https://woocommerce.com/document/variable-product/" rel="noopener">variable products</a> and <a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">shipping zones</a></li>
 <li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a></li>
@@ -1879,7 +1964,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>When someone searches Google for something you sell, Google chooses which websites to show and in what order. SEO is everything you do to help Google choose yours: the right words, clear pages, a fast website and genuinely useful answers.</p>
 <p>It is not a trick, and it is not instant. Nobody can buy a place in the normal results, and nobody can honestly promise page 1. What you can do is make your website the clearest, most useful answer you can, and keep improving it.</p>` },
       { id: 'how-google-works', h: 'How does Google find and rank pages?', html: `<p>Google works in three steps, and SEO helps with each one.</p>
-<ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found.</li>
+<ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found. Is yours missing? <a href="/seo-audit-malaysia/#not-on-google">Check these steps in order</a>.</li>
 <li><b>Understanding.</b> When Google crawls a page, it reads the content and may add it to its index. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
 <li><b>Ranking.</b> When someone searches, Google picks the pages it thinks answer best, looking at how relevant, useful and trustworthy each one seems, and whether it works well on the device being used.</li></ol>` },
       { id: 'keyword-research', h: 'Keyword research: start with what people type', html: `<p>Keyword research means finding the words people actually use when they search for what you offer. Businesses often describe themselves one way while customers search another. A company may say "climate control solutions" while customers type "aircon service".</p>
@@ -1922,7 +2007,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-27',
     h1: 'What is AI SEO, and does it work for businesses in Malaysia?',
     title: 'What Is AI SEO, and Does It Work? For Malaysian Businesses',
     description: 'AI SEO means making your website easy for AI tools like ChatGPT and Gemini to read, trust and quote. How it works, how to write for it, and how to check it.',
@@ -1955,8 +2040,22 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li>Fix the source: make the facts clear on your website and your Google profile.</li></ol>
 <p>Answers change over time and from one person to the next, so check again every month or two rather than relying on one test. To see which competitors AI answers name instead of you, follow step 6 of our <a href="/blog/seo-competitor-analysis/">SEO competitor analysis guide</a>.</p>` },
       { id: 'does-it-work', h: 'Does AI SEO work?', html: `<p>It helps, with honest limits. Nobody can promise that an AI tool will name your business, because the companies that make those tools decide how they choose sources, and they change it often.</p>
-<p>What you can control is how clear, consistent and well structured your website is. The good news is that the same work also helps on Google, so nothing is wasted. Be careful with anyone who guarantees results in AI answers.</p>` },
+<p>What you can control is how clear, consistent and well structured your website is. The good news is that most of the same work also helps on Google. Be careful with anyone who guarantees results in AI answers.</p>` },
       { id: 'other-names', h: 'Other names you may hear', html: `<p>AI SEO goes by several names. GEO means generative engine optimisation (also spelled generative engine optimization). AEO means answer engine optimisation. Some people say LLM optimisation, after the large language models behind the AI tools. They all describe the same idea: helping AI tools understand and use your content.</p>` },
+      // GEO or SEO (25 Dec 2026). Every fact is about Google Search only, from Google's AI optimization guide
+      // (updated 2 Dec 2026) and the Search Console help page on the Generative AI performance report. Never write it wider: other AI tools do not publish the same rules.
+      { id: 'geo-or-seo', h: 'GEO or SEO: is there a difference?', html: `<p>For Google, GEO is part of SEO. Its guide says: "From Google Search's perspective, optimizing for generative AI search is optimizing for the search experience, and thus still SEO" (<a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">Google's guide to AI search</a>). That covers Google only. ChatGPT and Perplexity are run by other companies and choose their sources in their own way.</p>
+<p>The two words are still useful, because they look at different results:</p>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="SEO and GEO compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">SEO</th><th scope="col">GEO</th></tr></thead><tbody>
+<tr><th scope="row">Goal</th><td>Be found in the search results</td><td>Be named or linked in a written AI answer</td></tr>
+<tr><th scope="row">Where</th><td>Google and other search engines</td><td>AI Overviews and AI Mode on Google, and tools such as ChatGPT</td></tr>
+<tr><th scope="row">What Google needs</th><td>A page it can find, read and index</td><td>A page Google has indexed and can show with a snippet (a short preview text), on a website you have not switched off for AI features in Search Console</td></tr>
+<tr><th scope="row">How to check</th><td>Search Console: clicks, impressions (times your link was shown) and position</td><td>Search Console for Google. For other tools, ask them your customers' questions</td></tr>
+</tbody></table></div>
+<h3>What does Google say you can skip?</h3>
+<p>For Google Search, its guide says you don't need AI text files, special markup for AI, content cut into tiny pieces or pages rewritten just for AI systems. It still calls structured data a good idea as part of normal SEO. What it does ask for is useful content of your own, on pages Google can read.</p>
+<h3>Where can you see AI search in Search Console?</h3>
+<p>Open the Generative AI performance report, under the performance reports. It shows clicks and impressions from AI Overviews and AI Mode, by page, country, device and date. Google says it reached all properties worldwide by 31 August 2026. If you can't see it, your website usually hasn't had enough impressions there yet, or it is switched off for AI features. The report leaves out the Gemini app (<a href="https://support.google.com/webmasters/answer/16984139?hl=en" rel="noopener">Search Console Help</a>, checked on 25 December 2026).</p>` },
       { id: 'how-we-do-it', h: 'How we build it in', html: `<p>We plan Starter, Business and Growth websites for Google and AI search before design begins. <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts the page plan, headings and answer first copy, and adds structured data and an AI ranking file. Then our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
 <p>After launch, every XpertRank plan includes active checks every few days with SEO and AI search (LLM) optimisation when needed, plus a monthly Google and AI visibility report, so you can see how you are doing in both places. AI SEO builds on normal SEO, so it is part of our <a href="/seo-services-malaysia/">SEO services</a> too.</p><p>To have it done for you every month, see our <a href="/ai-seo-services-malaysia/">AI SEO services in Malaysia</a>.</p>` },
     ],
@@ -1970,6 +2069,9 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertCore', title: 'See how our AI SEO advisor guides every page', href: '/ai-seo-advisor/', label: 'How XpertCore works' },
   },
   {
+    // 2026-12-25: additions only, nothing rewritten. Added: what moves the cost and what a quote
+    // should list (inside the cost section), the WordPress jobs table (inside the WordPress section), the online shop section and one question.
+    // WordPress and WooCommerce facts were read on their own pages on 25 Dec 2026 (links on the page). The first six headings stay as they are: the picture reads them.
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
@@ -2002,6 +2104,22 @@ ${maintTable}
 <li>Standalone hosting. We only host websites we build.</li>
 <li>A new website or a <a href="/blog/website-redesign-malaysia/">website redesign</a>. That is an <a href="/packages/">XpertForge website package</a>, paid once.</li>
 <li>Online shops, bookings and web apps, which are quoted on their scope.</li></ul>
+<h3>What makes website maintenance cost more or less?</h3>
+<p>Compare these five things before you compare the numbers:</p>
+<ul><li><b>How much is done each month.</b> Our own plans differ by this, as the table above shows: how many on-page SEO edits and new SEO blog posts we publish each month, and how many target keywords we track every week.</li>
+<li><b>What the website runs on.</b> A <a href="#wordpress">WordPress website</a> has WordPress itself, a theme and plugins to update and test. A website with none of these has less to look after.</li>
+<li><b>Whether it sells online.</b> An <a href="#online-shop">online shop</a> should get a test order after every update.</li>
+<li><b>What is inside the price.</b> Hosting, backups and SEO can be included or billed on top. With XpertRank on a website we build, all three are included.</li>
+<li><b>How the work is counted.</b> A fixed monthly plan, a block of hours, or a bill for each job. Ask which one it is, and what an extra change costs.</li></ul>
+<h3>What should a website maintenance quote list?</h3>
+<p>A fair quote puts the work, the limits and how to stop in writing. Look for these six lines, then use our <a href="#checklist">10 questions</a> before you pay:</p>
+<ul class="bcheck"><li><b>The monthly work, in numbers.</b> How many changes, new pages or posts, or hours you get.</li>
+<li><b>What counts as extra, and its price.</b> For example a new page, a redesign or an online shop.</li>
+<li><b>Updates and backups.</b> Who updates the website software, how often backups are made, where the copies are kept, and whether a backup has ever been put back as a test.</li>
+<li><b>Hosting and domain.</b> Whether they are in the price, and whose name the domain is registered in.</li>
+<li><b>Logins and handover.</b> Who holds the logins, and what you receive if you stop.</li>
+<li><b>Term and notice.</b> Any minimum period, and how to cancel.</li></ul>
+<p>With XpertRank most of these are public before you ask. The monthly work and the price are on each plan, the extras are listed under "What is not in the monthly fee" above, and our answers on hosting, cancelling and ownership are in the checklist.</p>
 <p>Website maintenance prices in Malaysia vary a lot from one company to the next, and so does what is included, so compare the work you get each month, not only the number. The <a href="#checklist">checklist below</a> helps.</p>` },
       { id: 'how-often', h: 'How often should a website be maintained?', html: `<p><b>Little and often.</b> A website that is only looked at when something breaks has usually been broken for a while. With XpertRank, a website is checked every few days, measured every week and improved every month:</p>
 <div class="btable fit" role="region" aria-label="How often each website maintenance task is done"><table><thead><tr><th>How often</th><th>What is done</th></tr></thead><tbody>
@@ -2019,10 +2137,31 @@ ${maintTable}
 <li>Search visibility slips while competitors keep publishing and improving.</li></ul>
 <p>Each of these costs customers. Regular checks catch them while they are small.</p>` },
       { id: 'wordpress', h: 'Does a WordPress website need maintenance?', html: `<p><b>Yes. A WordPress website needs regular updates to WordPress itself, its theme and its plugins, plus backups and security checks.</b> WordPress runs on a database, a login page and add-on plugins, and each part gets new versions. WordPress says so in its own guide: "You should always update WordPress to the latest version" (<a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">WordPress documentation</a>). So if your website runs on WordPress, make sure someone owns those updates: you, your developer or your hosting company.</p>
+<h3>What does WordPress maintenance include?</h3>
+<p>Six jobs. Each one comes from WordPress's own guides, which we read on 25 December 2026:</p>
+<div class="btable fit" role="region" aria-label="What WordPress maintenance includes"><table><thead><tr><th>Job</th><th>What WordPress says</th></tr></thead><tbody>
+<tr><td>WordPress updates</td><td>Small and security updates of WordPress itself install by themselves on most websites. Big new versions usually do too on websites first set up on WordPress 5.6 or later. On older websites someone usually has to click Update Now. The Updates screen in WordPress shows your setting.</td></tr>
+<tr><td>Plugins and theme</td><td>Keep every plugin updated and delete the ones you no longer use. Before a WordPress update, check that your plugins and theme work with the new version.</td></tr>
+<tr><td>Backups</td><td>Your posts and comments sit in a database. Your pictures, theme and plugins sit in files. You need a copy of both to put a website back. WordPress suggests a backup once a week for a small website and every day for one with a lot of new posts, and "always before an upgrade".</td></tr>
+<tr><td>PHP and database</td><td>This is the software your hosting runs. On 25 December 2026, WordPress recommended PHP 8.3, MariaDB 10.11 or MySQL 8.4, or a newer version of each, plus HTTPS. It warns that older versions which have reached the end of their life "may expose your site to security vulnerabilities". Your hosting company provides these, so ask which versions you are on.</td></tr>
+<tr><td>Logins</td><td>A strong password for the admin accounts, with two-step login switched on.</td></tr>
+<tr><td>A check afterwards</td><td>After a WordPress update, open the website and make sure everything still works.</td></tr>
+</tbody></table></div>
+<p>Sources: <a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">Updating WordPress</a>, <a href="https://developer.wordpress.org/advanced-administration/upgrade/upgrading/" rel="noopener">Upgrading WordPress</a>, <a href="https://developer.wordpress.org/advanced-administration/security/backup/" rel="noopener">WordPress Backups</a>, <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">Hardening WordPress</a> and <a href="https://wordpress.org/about/requirements/" rel="noopener">WordPress requirements</a>.</p>
+<p>A hosting bill often does not cover all six. WordPress's security guide says web hosts are often responsible for the server a website sits on, and not for the application you choose to install on it. So ask your hosting company which of these jobs it does, and who does the rest. If the website has already been broken into, read <a href="/blog/website-hacked-what-to-do-malaysia/">what to do first when a website is hacked</a>.</p>
 <p>Websites we build work differently. Every XpertForge website is built into secure static files, with no database and no admin login on the live website when we build and manage it with XpertRank, so there is no password to guess and no plugin to fall out of date. Our team makes changes in the code and publishes them. <a href="/website-development/#secure">See how our websites are secured</a>.</p>
 <p>${shop.outside}</p>` },
       { id: 'hosting', h: 'Is website maintenance the same as hosting?', html: `<p><b>No. Hosting is the place your website lives; maintenance is the work done on it.</b> A hosting bill keeps the website online, but it does not check your forms, update your prices, write new content or improve your pages for search.</p>
 <p>We do not sell hosting on its own. ${buyer.hosting} Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
+      { id: 'online-shop', h: 'What extra maintenance does an online shop need?', html: `<p><b>The same upkeep as any website, plus a test order after every update.</b> An online shop has more parts that can stop working without anyone noticing: the cart, the checkout, the payment page, delivery fees, tax and the emails a customer gets after paying.</p>
+<p>WooCommerce, the shop plugin for WordPress, sets out this routine in its own guide, <a href="https://woocommerce.com/document/how-to-update-woocommerce/" rel="noopener">How to update WooCommerce</a>, which we read on 25 December 2026:</p>
+<ol><li>Check for updates about once a month, and sooner when an update fixes a security problem.</li>
+<li>Make a fresh backup first.</li>
+<li>Try the updates on a test copy of the shop first, called a staging site: the shop plugin, its add-ons, the payment gateway and the theme together.</li>
+<li>Then put the live shop in Coming soon mode, so nobody pays halfway through, and update it: the shop plugin first, then its add-ons, the theme and the payment gateway. If WooCommerce asks for a database update, run that too.</li>
+<li>Then open a few product pages, add a product to the cart, place a test order, and check delivery, tax, payment and the order emails. If all is well, switch Coming soon mode off.</li></ol>
+<p>The same test order is worth doing on any online shop, whatever it is built with. On top of the updates come the shop's own changes: new products, prices, stock and delivery fees.</p>
+<p>With SEOXpert, online shops are quoted on their scope, so their upkeep is not part of the XpertRank prices above. Read our guides to <a href="/blog/ecommerce-website-malaysia/">ecommerce website design in Malaysia</a> and <a href="/blog/payment-gateway-malaysia/">payment gateways in Malaysia</a>.</p>` },
       { id: 'seo', h: 'Does website maintenance include SEO?', html: `<p><b>Not always, so ask before you pay.</b> Keeping a website running and helping it get found are two different jobs, and a plan can do one without the other. XpertRank is our expert SEO service and monthly website maintenance in one: keyword research and an SEO plan, target keywords optimised for Google and AI search (LLM) and tracked every week, on-page SEO edits, new SEO blog posts and a weekly technical SEO audit. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
 <p>Nobody can promise rankings. For websites we build, every paid XpertRank plan has one promise in writing: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."</p>` },
       { id: 'do-it-yourself', h: 'Can you maintain a website yourself?', html: `<p><b>Yes, if the website is small and you have the time each week.</b> A simple routine:</p>
@@ -2060,6 +2199,7 @@ ${maintTable}
       { q: 'What do you call someone who maintains websites?', a: 'Usually a webmaster or a web developer. Many small businesses use a <a href="/website-maintenance/">website maintenance company</a> instead, so one team handles the checks, the fixes and the new content. That is what our website maintenance services do.' },
       { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel. ${terms.cancel}` },
       { q: 'What happens if my website goes down or something breaks?', a: 'With XpertRank we keep backups, watch uptime and check your website every few days, and we fix what we find. On a website we build, every version is kept, so we can put an earlier version back quickly.' },
+      { q: 'Do you offer WordPress maintenance?', a: 'No. XpertRank is for websites and landing pages we build, and those do not run on WordPress. They are published as static files when we build and manage them, so there is no WordPress or plugin to keep updated. We can <a href="/website-design/">rebuild your website with XpertForge</a>, then look after it with XpertRank. To keep your WordPress website, make sure someone owns its updates, backups and checks.' },
       { q: 'Does website maintenance guarantee better rankings?', a: 'No. Nobody can promise rankings. Maintenance keeps your website healthy and improves the pages that are not ranking yet.' },
     ],
     cta: { pill: 'XpertRank', title: `Website maintenance with expert SEO, from ${px(basic)} a month for websites we build${rankNote()}`, href: '/website-maintenance/', label: 'See website maintenance services' },
