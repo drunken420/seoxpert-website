@@ -102,6 +102,24 @@ function probe() {
   const excluded = 'script, style, noscript, template, .marquee[aria-hidden="true"], .phfx[aria-hidden="true"]';
   if (root.scrollWidth > viewport + 1) problems.add(`html: document scrolls sideways (${root.scrollWidth}px)`);
 
+  // Every section starts and ends in line with the header (2026-12-27: /website-security/ stood 64px further out than its header).
+  const head = document.querySelector('.site-head .wrap');
+  if (head && viewport >= 1280) {
+    const edges = (el) => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)].map(Math.round);
+    };
+    const [left, right] = edges(head);
+    for (const wrap of document.querySelectorAll('main .wrap:not(.btable)')) {
+      if (wrap.parentElement.closest('.wrap') || !visible(wrap)) continue;
+      const [start, end] = edges(wrap);
+      if (Math.abs(start - left) > 1 || Math.abs(end - right) > 1) {
+        problems.add(`${selector(wrap)}: not in line with the header (${start} to ${end}px, header ${left} to ${right}px)`);
+      }
+    }
+  }
+
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   const rowContent = [];

@@ -76,7 +76,7 @@ html:not(.xb-pin) .xb-story .scrollcue{margin-top:16px}
 .xb-pin .xb-tower:not(.xb-scroll-ready) .herocopy{top:calc(var(--stage-height) / 2)}
 .xb-pin .xb-tower:not(.xb-scroll-ready) .steps{position:relative;top:auto;transform:none;margin-top:var(--stage-height)}
 .xb-pin .xb-tower:not(.xb-scroll-ready) .poster{position:sticky;top:var(--head-h);display:block;margin-left:48%;height:var(--stage-height)}
-.xb-pin .xb-tower .herocopy h1{font-size:clamp(2rem,min(3.7vw,6.6vh),4rem);margin:clamp(12px,2.2vh,22px) 0 clamp(10px,2vh,18px)}
+.xb-pin .xb-tower .herocopy h1{font-size:clamp(2rem,min(3.7vw,6.6vh),3.25rem);margin:clamp(12px,2.2vh,22px) 0 clamp(10px,2vh,18px)}
 .xb-pin .xb-tower .crumbs{margin-bottom:clamp(8px,2vh,22px)}
 .xb-pin .xb-tower .lede{font-size:clamp(1rem,min(1.25vw,2.4vh),1.25rem);margin-bottom:clamp(14px,2.6vh,26px)}
 .xb-pin .xb-tower .steps h2{font-size:clamp(1.5rem,min(2.6vw,4.6vh),2.75rem);margin:10px 0 clamp(10px,2.2vh,20px)}
@@ -131,7 +131,7 @@ html:not(.xb-pin) .xb-story .scrollcue{margin-top:16px}
 .xb-pin .sealed{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1.4)}
 .xb-pin .xb-scroll-ready .sealed:not(.in){opacity:0;transform:translateY(14px) scale(.9)}
 .xb-pin .xb-armour .pin::before{-webkit-mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%);mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%)}
-.xb-story .wide{max-width:min(1560px,100%)}
+.xb-story .wide{max-width:calc(1240px + var(--gl) + var(--gr))} /* in line with the header: .wrap plus the gutters this box carries itself (2026-12-27) */
 .xb-story .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .xb-story .herocopy h1 em{color:var(--acc);font-style:normal}
 .xb-story .phupd{margin:0 0 12px}

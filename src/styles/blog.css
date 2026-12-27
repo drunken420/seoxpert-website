@@ -41,6 +41,7 @@
 .bhead .bmeta{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .bshort{background:linear-gradient(160deg,#14081f,#2a0d47 70%,#3d0a66);color:#fff;border-radius:22px;padding:24px;margin-top:26px;max-width:860px}
 .bshort b{font:600 13px/1 var(--f-m);color:#d9b8ff;letter-spacing:.04em;text-transform:uppercase}.bshort p{margin:10px 0 0;font-size:19px;line-height:1.5}
+.bshort a{color:#e9d8ff;font-weight:600;text-underline-offset:3px} /* a link on the dark box (2026-12-27) */
 .bart{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:start}
 .bbody{font-size:18px;color:var(--soft);max-width:44em}
 .bbody h2{font-size:clamp(24px,2.6vw,32px);line-height:1.15;color:var(--ink);margin:44px 0 14px;scroll-margin-top:calc(var(--head-h,70px) + 20px)}
