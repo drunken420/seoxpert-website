@@ -529,8 +529,10 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
     }
     return html.slice(open.index); // never closed: the rest of the page
   });
+  // Astro marks every tag of a component that has its own <style> with data-astro-cid-…; the words and tags are compared without it.
+  const unscoped = (page) => page.replace(/ data-astro-cid-[a-z0-9]+(?:="")?(?=[\s/>])/g, '');
   const passProblems = (page) => {
-    const html = decodeHTML(page), boxes = passBoxes(html), heading = `<h3>${trial.name}</h3>`, out = [];
+    const html = decodeHTML(unscoped(page)), boxes = passBoxes(html), heading = `<h3>${trial.name}</h3>`, out = [];
     boxes.forEach((box, i) => {
       if (times(box, heading) !== 1) out.push(`pass box ${i + 1} of ${boxes.length} must have the heading "${trial.name}" once, found ${times(box, heading)}`);
       if (times(box, passLimits) !== 1) out.push(`pass box ${i + 1} of ${boxes.length} must say once what the pass includes, found ${times(box, passLimits)} time(s)`);
@@ -551,7 +553,7 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   for (const page of passPages) if (!found.has(page)) fail(`/${page}/`, 'the XpertInsight pass box is missing');
   // The check itself, on wrong copies of a real page with two boxes: each must be caught, and the real page must pass.
   {
-    const real = fs.readFileSync(path.join(dist, 'packages', 'index.html'), 'utf8'), line = `<p>${passLimits}</p>`;
+    const real = unscoped(fs.readFileSync(path.join(dist, 'packages', 'index.html'), 'utf8')), line = `<p>${passLimits}</p>`;
     const cut = (html, nth) => { let i = -1; for (let n = 0; n <= nth; n++) i = html.indexOf(line, i + 1); return i < 0 ? html : html.slice(0, i) + html.slice(i + line.length); };
     const wrong = [
       ['two copies in the first box and none in the second', cut(real, 1).replace(line, line + line), 2],
