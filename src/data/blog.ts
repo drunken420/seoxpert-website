@@ -84,7 +84,7 @@ export const posts: Post[] = [
   // The links to the Gazette and the Rulings end in #page=N (the page of the PDF, not the printed number). Check every number again when the Bar publishes a new edition.
   // We must fit the rules too: no fee page, no "best" or "expert" wording, no outcome promise, no playful example and no celebration effect is offered to a firm here.
   {
-    slug: 'law-firm-seo-malaysia', tag: 'Law firms', art: 'lawfirm', date: '2026-12-31',
+    slug: 'law-firm-seo-malaysia', tag: 'Law firms', art: 'lawfirm', date: '2026-12-28',
     h1: 'Law firm SEO in Malaysia: a law firm website that follows the publicity rules',
     title: 'Law Firm SEO and Law Firm Website Guide for Malaysia',
     description: 'Law firm SEO and websites in Malaysia: what the Publicity Rules 2025 and the Bar Council rulings allow, words to avoid, practice pages, lawyer profiles and a checklist.',
@@ -248,7 +248,7 @@ export const posts: Post[] = [
   // The shop, its products and its price are an Example. SEOXpert shop builds have NO published price: always "Get a quote". No package is named here.
   // Nothing about reviews or star ratings: Google has separate rules for review markup, and this guide does not cover them.
   {
-    slug: 'ecommerce-seo-malaysia', tag: 'Ecommerce SEO', art: 'shopseo', date: '2026-12-31',
+    slug: 'ecommerce-seo-malaysia', tag: 'Ecommerce SEO', art: 'shopseo', date: '2026-12-28',
     h1: 'Ecommerce SEO in Malaysia: how an online shop gets found on Google',
     title: 'Ecommerce SEO in Malaysia: How Online Shops Get Found',
     description: 'Ecommerce SEO in Malaysia, step by step: category and product pages, product text, colours and sizes, sold-out items, price and stock on Google, and free listings.',
@@ -726,7 +726,7 @@ ${waMaker}
   // Registered businesses (read 26 Dec 2026): rule 13(2)(b), P.U. (A) 140/2020 p. 9, effective 7 May 2020. Companies: Companies Act 2016 s. 30(2)(b).
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-31',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-28',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -1472,7 +1472,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-31',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-28',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -1584,7 +1584,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-31',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-28',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -2294,7 +2294,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-28',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
