@@ -217,7 +217,9 @@ pre.codecard{margin:0;overflow-x:auto}
 .pkcore::before{content:"";width:11px;height:11px;background:var(--acc2);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 @media (max-width:900px){
   .pkcards,.pkcards.n4{grid-template-columns:1fr;gap:22px}.pkall{grid-template-columns:1fr}
-  .pkbuilder{grid-template-columns:1fr}.pksum{position:static}
+  .pkbuilder{grid-template-columns:minmax(0,1fr)}.pksum{position:static}
+  /* the promise pill, the monthly or yearly switch and the pay button may wrap: one long line pushed the whole order step off a 360 px screen (2026-12-25) */
+  .pkbuilder .pkmbchip{white-space:normal;border-radius:18px}.pkbuilder .pkbill{flex-wrap:wrap;border-radius:40px}.pksum .btn{flex-wrap:wrap;white-space:normal;text-align:center}
   .pkpick,.pkpick.four{grid-template-columns:1fr}
   .pkpick button{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.pkpick button small{flex-basis:100%}
 }
