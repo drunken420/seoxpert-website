@@ -8,7 +8,6 @@ import { shop } from './tool-shop'; // where the standalone tools are bought: on
 import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
-import { aiFileNote } from '../config';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
 export type ArtKind = 'both' | 'freelance' | 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
@@ -2054,7 +2053,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <tr><th scope="row">How to check</th><td>Search Console: clicks, impressions (times your link was shown) and position</td><td>Search Console for Google. For other tools, ask them your customers' questions</td></tr>
 </tbody></table></div>
 <h3>What does Google say you can skip?</h3>
-<p>For Google Search, its guide says you don't need AI text files, special markup for AI, content cut into tiny pieces or pages rewritten just for AI systems. It still calls structured data a good idea as part of normal SEO. What it does ask for is useful content of your own, on pages Google can read. An AI ranking file is only for AI tools that read such files: Google ignores it, and says it neither helps nor harms.</p>
+<p>For Google Search, its guide says you don't need AI text files, special markup for AI, content cut into tiny pieces or pages rewritten just for AI systems. It still calls structured data a good idea as part of normal SEO. What it does ask for is useful content of your own, on pages Google can read.</p>
 <h3>Where can you see AI search in Search Console?</h3>
 <p>Open the Generative AI performance report, under the performance reports. It shows clicks and impressions from AI Overviews and AI Mode, by page, country, device and date. Google says it reached all properties worldwide by 31 August 2026. If you can't see it, your website usually hasn't had enough impressions there yet, or it is switched off for AI features. The report leaves out the Gemini app (<a href="https://support.google.com/webmasters/answer/16984139?hl=en" rel="noopener">Search Console Help</a>, checked on 25 December 2026).</p>` },
       { id: 'how-we-do-it', h: 'How we build it in', html: `<p>We plan Starter, Business and Growth websites for Google and AI search before design begins. <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts the page plan, headings and answer first copy, and adds structured data and an AI ranking file. Then our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
@@ -2063,7 +2062,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     faqs: [
       { q: 'Is AI SEO different from normal SEO?', a: 'It builds on normal SEO. The basics are the same: clear pages, good structure and useful answers. AI SEO adds short answer blocks, consistent facts, structured data and an AI ranking file.' },
       { q: 'Does Google still matter now that people use AI tools?', a: 'Yes. People still use Google, and more and more of them also ask AI tools. A website should be easy to find in both.' },
-      { q: 'What is an AI ranking file?', a: `It is a short text file that sums up your website for AI tools: who you are, what you offer and where the key pages are. ${aiFileNote}` },
+      { q: 'What is an AI ranking file?', a: 'It is a short text file that sums up your website for AI tools: who you are, what you offer and where the key pages are.' },
       { q: 'How can I see what AI tools say about my business?', a: 'Ask a few AI tools the questions your customers would ask, note any wrong or missing facts, and fix them on your website and Google profile.' },
       { q: 'Can you guarantee an AI tool will recommend my business?', a: 'No, and nobody honestly can. We make your website clear, well structured and easy to quote, which gives it the best chance.' },
     ],
@@ -2120,7 +2119,7 @@ ${maintTable}
 <li><b>Hosting and domain.</b> Whether they are in the price, and whose name the domain is registered in.</li>
 <li><b>Logins and handover.</b> Who holds the logins, and what you receive if you stop.</li>
 <li><b>Term and notice.</b> Any minimum period, and how to cancel.</li></ul>
-<p>With XpertRank most of these are public before you ask. The monthly work and the price are on each plan, the extras are listed under "What is not in the monthly fee" above, and our answers on backups, hosting, cancelling and ownership are in the checklist.</p>
+<p>With XpertRank most of these are public before you ask. The monthly work and the price are on each plan, the extras are listed under "What is not in the monthly fee" above, and our answers on hosting, cancelling and ownership are in the checklist.</p>
 <p>Website maintenance prices in Malaysia vary a lot from one company to the next, and so does what is included, so compare the work you get each month, not only the number. The <a href="#checklist">checklist below</a> helps.</p>` },
       { id: 'how-often', h: 'How often should a website be maintained?', html: `<p><b>Little and often.</b> A website that is only looked at when something breaks has usually been broken for a while. With XpertRank, a website is checked every few days, measured every week and improved every month:</p>
 <div class="btable fit" role="region" aria-label="How often each website maintenance task is done"><table><thead><tr><th>How often</th><th>What is done</th></tr></thead><tbody>
