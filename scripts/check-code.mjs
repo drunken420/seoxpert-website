@@ -1067,7 +1067,11 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
     const benefits = box.querySelector('[data-sum="list"]').textContent;
     equal(benefits.includes('6 months of free high speed cloud hosting'), launch, 'hosting months');
     equal(benefits.includes('2 months of XpertRank Basic free'), launch, 'free XpertRank months');
-    equal(box.querySelector('[data-sum="terms"]').textContent.includes('free launch-offer months'), launch, 'billing terms');
+    equal(box.querySelector('[data-sum="terms"]').textContent.includes('Your 2 free months are XpertRank Basic. If you choose to continue after them, XpertRank '), launch, 'billing terms name the free plan');
+    const units = [...box.querySelectorAll('[data-pick-set="care"] button:not([data-i="-1"]) [data-unit]')];
+    equal(units.length, 4, 'every SEO plan has a unit beside its price');
+    const billed = box.querySelector('[data-pk-bill] [aria-pressed="true"]').dataset.b === 'year' ? 'a year' : 'a month';
+    equal(units.every(unit => unit.textContent === billed), true, 'SEO plan prices say a month or a year');
   }
   pay.click();
   pay.click(); // Repeated input while the confirmation is pending must share the second request.

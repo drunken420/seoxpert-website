@@ -40,7 +40,7 @@
   // leaves it out of the address. While it is true, switching websites no longer changes the plan, except for the size rule.
   var ownCare = false;
   var quotedLaunch, renderedLaunch;
-  function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
+  function pickerPrice(button) { return button.querySelector('span[data-rm]'); }
   function refreshPickerPrices() {
     var live = quotedLaunch;
     if (live === undefined) {
@@ -94,9 +94,11 @@
     if (tm) {
       // A build with free launch-offer months ("option A", Suhen 2026-11-20): the free months come first, and the subscription only
       // starts if the client chooses to continue, so say that plainly instead of "a subscription that starts after launch".
+      // The free months are always the plan named with the package (packages.ts), also when a bigger plan is chosen for after them (2026-12-29).
       var optIn = c && live && b.dataset.free;
+      var gift = optIn && b.dataset.free.match(/^(\d+) months? of (XpertRank \w+)/), one = gift && gift[1] === '1';
       var subLine = !c ? '' : optIn
-        ? '<b>' + c.dataset.name + '</b>: your free launch-offer months of XpertRank come first. If you choose to continue, it is ' + cp + ' ' + per + ' and renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
+        ? (gift ? 'Your ' + gift[1] + ' free month' + (one ? ' is ' : 's are ') + gift[2] : 'Your free launch-offer months of XpertRank come first') + '. If you choose to continue after ' + (one ? 'it' : 'them') + ', <b>' + c.dataset.name + '</b> is ' + cp + ' ' + per + ' and renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
         : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
       tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
     }
