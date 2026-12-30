@@ -1009,23 +1009,31 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   if (!pass) {
     const gifts = { starter: 'Your 1 free month is XpertRank Basic. ', business: 'Your 2 free months are XpertRank Basic. ', growth: 'Your 4 free months are XpertRank Plus. ', landing: '' };
     const suffix = cur.toLowerCase() === 'usd' ? 'usd' : 'rm';
+    const read = new Set();
     for (const bill of ['month', 'year']) {
+      const yearly = bill === 'year', per = yearly ? ' a year' : ' a month';
       box.querySelector('[data-pk-bill] [data-b=' + bill + ']').click();
       for (const [id, gift] of Object.entries(gifts)) {
         box.querySelector('[data-pick-set="build"] [data-id="' + id + '"]').click();
-        const plan = box.querySelector('[data-pick-set="care"] [aria-pressed="true"]');
-        const live = !box.querySelector('[data-sum="later"]').hidden;
-        const text = box.querySelector('[data-sum="terms"]').textContent;
-        const per = bill === 'year' ? ' a year' : ' a month';
-        const price = plan.querySelector('span[data-rm]').textContent + per;
-        const next = plan.dataset[suffix + (bill === 'year' ? 'YN' : 'N')] + per;
-        const label = id + ', ' + bill + ': ' + text;
-        equal(plan.querySelector('[data-unit]').textContent, per.trim(), 'unit, ' + label);
-        equal(/free months? (is|are) XpertRank/.test(text), live && !!gift, 'free months, ' + label);
-        if (live) equal(text.includes(gift), true, 'free plan, ' + label);
-        equal(text.includes(live ? 'the price of that day: ' + price + ' until 31 January 2027, and ' + next + ' from 1 February 2027.' : 'charged at ' + price + '.'), true, 'price, ' + label);
+        for (const plan of box.querySelectorAll('[data-pick-set="care"] button:not([data-i="-1"]):not(.off)')) {
+          plan.click();
+          read.add(plan.dataset.id);
+          const live = !box.querySelector('[data-sum="later"]').hidden;
+          const text = box.querySelector('[data-sum="terms"]').textContent;
+          const price = plan.querySelector('span[data-rm]').textContent + per;
+          const next = plan.dataset[suffix + (yearly ? 'YN' : 'N')] + per;
+          const both = live && box.dataset.offerRank; // one price only once the first 10 clients have joined (rankFull)
+          const label = id + ', ' + plan.dataset.id + ', ' + bill + ': ' + text;
+          equal(plan.getAttribute('aria-pressed'), 'true', 'plan chosen, ' + label);
+          equal(plan.querySelector('[data-unit]').textContent, per.trim(), 'unit, ' + label);
+          equal(/free months? (is|are) XpertRank/.test(text), live && !!gift, 'free months, ' + label);
+          if (live) equal(text.includes(gift), true, 'free plan, ' + label);
+          equal(text.includes(plan.dataset.name + (gift && live ? ' is charged at ' : ' is a subscription that starts after launch. It is charged at ')
+            + (both ? 'the price of that day: ' + price + ' until 31 January 2027, and ' + next + ' from 1 February 2027.' : price + '.')), true, 'price, ' + label);
+        }
       }
     }
+    equal(read.size, 4, 'every SEO plan was read');
     box.querySelector('[data-pk-bill] [data-b=month]').click();
     box.querySelector('[data-pick-set="build"] [data-id="business"]').click();
     box.querySelector('[data-pick-set="care"] [data-id="plus"]').click();
