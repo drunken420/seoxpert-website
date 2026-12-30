@@ -1005,6 +1005,31 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   tickCurrency(cur);
   const box = find('#planpicker');
   const pass = scenario === 'pass';
+  // Every package, monthly and yearly: which months are free, and what the plan costs after them (2026-12-30).
+  if (!pass) {
+    const gifts = { starter: 'Your 1 free month is XpertRank Basic. ', business: 'Your 2 free months are XpertRank Basic. ', growth: 'Your 4 free months are XpertRank Plus. ', landing: '' };
+    const suffix = cur.toLowerCase() === 'usd' ? 'usd' : 'rm';
+    for (const bill of ['month', 'year']) {
+      box.querySelector('[data-pk-bill] [data-b=' + bill + ']').click();
+      for (const [id, gift] of Object.entries(gifts)) {
+        box.querySelector('[data-pick-set="build"] [data-id="' + id + '"]').click();
+        const plan = box.querySelector('[data-pick-set="care"] [aria-pressed="true"]');
+        const live = !box.querySelector('[data-sum="later"]').hidden;
+        const text = box.querySelector('[data-sum="terms"]').textContent;
+        const per = bill === 'year' ? ' a year' : ' a month';
+        const price = plan.querySelector('span[data-rm]').textContent + per;
+        const next = plan.dataset[suffix + (bill === 'year' ? 'YN' : 'N')] + per;
+        const label = id + ', ' + bill + ': ' + text;
+        equal(plan.querySelector('[data-unit]').textContent, per.trim(), 'unit, ' + label);
+        equal(/free months? (is|are) XpertRank/.test(text), live && !!gift, 'free months, ' + label);
+        if (live) equal(text.includes(gift), true, 'free plan, ' + label);
+        equal(text.includes(live ? 'the price of that day: ' + price + ' until 31 January 2027, and ' + next + ' from 1 February 2027.' : 'charged at ' + price + '.'), true, 'price, ' + label);
+      }
+    }
+    box.querySelector('[data-pk-bill] [data-b=month]').click();
+    box.querySelector('[data-pick-set="build"] [data-id="business"]').click();
+    box.querySelector('[data-pick-set="care"] [data-id="plus"]').click();
+  }
   if (!pass) box.querySelector('[data-pk-bill] [data-b=year]').click();
   const pay = pass ? find('.pktrial [data-pay]') : box.querySelector('[data-sum="pay"]');
   const currentPrice = () => pay.querySelector('[data-pay-price]').textContent;
