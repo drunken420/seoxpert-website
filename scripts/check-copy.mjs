@@ -11,7 +11,7 @@ for (const file of globSync('src/**/*.{astro,ts,js,html}')) {
     [/\bpadlock\b/i, 'browsers no longer show a padlock: say HTTPS'],
     [/(ringgit( \(RM\))?|RM) first\b/, 'visitors abroad see US dollars first: say RM or US dollars'],
     [/\bgot in touch (through|on) your website/i, 'a lead can be a tap on WhatsApp or Call: say what was counted'],
-    [/also get free high speed cloud hosting(?!\$?\{hostingShort)|Free hosting on our builds|hosting comes with websites we build/i, 'free hosting has a condition: a paid XpertRank plan'],
+    [/also get free high speed cloud hosting(?!(?:<Fragment set:html=)?\$?\{hostingShort)|Free hosting on our builds|hosting comes with websites we build/i, 'free hosting has a condition: a paid XpertRank plan'],
     [/we refund that month(?! of XpertRank in full)/, 'the refund promise has fixed words'],
     [/(mostly|on the) (second )?page (5|2|of Google)/, 'an average position does not prove a page of Google'],
   ]) assert.doesNotMatch(read(file), old, file + ': ' + say);
