@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { test } from 'node:test';
 import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -11,6 +11,7 @@ import { build, care, rankFull, yearly } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
+import { onRequestPost as webhook } from '../functions/api/stripe-webhook.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
@@ -999,6 +1000,158 @@ test('paid retired trial emails preserve credit in text and HTML', () => {
       assert.doesNotMatch(body, /choose a paid XpertRank|see XpertRank plans|packages\/#xpertrank/i);
     }
   }
+});
+
+function orderWebhook(t) {
+  const created = 1798000000;
+  let now = created, replies;
+  t.mock.method(Date, 'now', () => now * 1000);
+  const f = fixture(t, undefined, ({ url, headers }) => {
+    const who = url.pathname.startsWith('/hooks/') ? 'dashboard' : headers['Idempotency-Key'].split('-').at(-1);
+    const answer = replies[who];
+    return answer instanceof Response ? answer : Response.json({ ok: answer === 200 }, { status: answer });
+  });
+  return async ({ type = 'checkout.session.completed', kind = 'build', fields, id = 'evt_example', dashboard = 404, team = 422, buyer = 200, hour = 0, store = new Map(), ...settings } = {}) => {
+    now = created + hour * 3600;
+    replies = { dashboard, team, buyer };
+    const object = {
+      id: 'cs_test_example', created, payment_status: 'paid', amount_total: 79900, amount_subtotal: 79900, currency: 'myr',
+      metadata: { kind, item: 'starter' }, customer_details: { email: 'buyer@example.com', name: 'Example Buyer' }, ...fields,
+    };
+    const event = { id, type, created, data: { object } };
+    const env = {
+      STRIPE_WEBHOOK_SECRET: 'whsec_example', RESEND_API_KEY: 're_example',
+      CHAT_KV: { get: async key => store.get(key)?.value, put: async (key, value, options) => store.set(key, { value, ...options }) },
+    };
+    if ('kv' in settings) env.CHAT_KV = settings.kv;
+    const sig = createHmac('sha256', env.STRIPE_WEBHOOK_SECRET).update(now + '.' + JSON.stringify(event)).digest('hex');
+    const request = f.request('/api/stripe-webhook', event, { 'stripe-signature': 't=' + now + ',v1=' + sig });
+    const { status } = await webhook({ request, env, waitUntil: settings.waitUntil });
+    const calls = f.calls.splice(0), logs = f.logs.splice(0);
+    assert.doesNotMatch(logs.join(' '), /cs_test_example|buyer@example\.com|Example Buyer/);
+    const keys = calls.map(c => c.headers['Idempotency-Key'] || c.url.pathname).sort();
+    return { status, keys, reviews: logs.filter(line => line.includes('Paid order to check')), logs };
+  };
+}
+
+for (const [type, kind] of [['checkout.session.completed', 'build'], ['checkout.session.async_payment_succeeded', 'trial']]) {
+  test('order notice outcomes for ' + type, async (t) => {
+    const run = orderWebhook(t);
+    for (const dashboard of [200, 503, 404]) for (const team of [200, 503, 422]) for (const buyer of [200, 503, 422]) {
+      const result = await run({ type, kind, dashboard, team, buyer });
+      const label = 'dashboard ' + dashboard + ', team ' + team + ', buyer ' + buyer;
+      assert.deepEqual(result.keys, ['/hooks/paid', 'sx-cs_test_example-paid-buyer', 'sx-cs_test_example-paid-team']);
+      const review = dashboard === 404 && team === 422;
+      assert.equal(result.logs.includes('Team email not sent (422) for event evt_example: check Stripe'), team === 422, label);
+      assert.equal(result.status, review || [dashboard, team, buyer].includes(503) ? 500 : 200, label);
+      assert.deepEqual(result.reviews, review ? ['Paid order to check in Stripe: event evt_example'] : [], label);
+    }
+  });
+}
+
+test('order notice retries keep accepted emails and the 23-hour rule', async (t) => {
+  const run = orderWebhook(t);
+  const store = new Map();
+  assert.equal((await run({ store })).status, 500);
+  assert.equal(store.get('sx-webhook-sent:sx-cs_test_example-paid-buyer')?.expirationTtl, 4 * 86400);
+  assert.deepEqual((await run({ store, hour: 22 })).keys, ['/hooks/paid', 'sx-cs_test_example-paid-team']);
+  const late = await run({ store, hour: 26 });
+  assert.equal(late.status, 500);
+  assert.deepEqual(late.keys, ['/hooks/paid']);
+  assert.equal(late.reviews.length, 1);
+  const recovered = await run({ store, hour: 50, dashboard: 200 });
+  assert.equal(recovered.status, 200);
+  assert.deepEqual(recovered.keys, ['/hooks/paid']);
+
+  store.clear();
+  assert.equal((await run({ store, dashboard: 503, team: 200, buyer: 422 })).status, 500);
+  const accepted = await run({ store, hour: 26 });
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(accepted.keys, ['/hooks/paid']);
+
+  store.clear();
+  assert.equal((await run({ store, dashboard: 503 })).status, 500);
+  const early = await run({ store, hour: 2, dashboard: 503, team: 200 });
+  assert.deepEqual(early.keys, ['/hooks/paid', 'sx-cs_test_example-paid-team']);
+  const told = await run({ store, hour: 26 });
+  assert.deepEqual([told.status, told.keys, told.reviews], [200, ['/hooks/paid'], []]);
+
+  store.clear();
+  assert.equal((await run({ store, buyer: 503 })).status, 500);
+  const buyerRetry = await run({ store, hour: 26, team: 200 });
+  assert.equal(buyerRetry.status, 200);
+  assert.deepEqual(buyerRetry.keys, ['/hooks/paid', 'sx-cs_test_example-paid-buyer', 'sx-cs_test_example-paid-team']);
+});
+
+test('order notice for a paid order without a dashboard call', async (t) => {
+  const run = orderWebhook(t), store = new Map(), order = { store, fields: { metadata: {} } };
+  for (const hour of [0, 5]) {
+    const result = await run({ ...order, hour });
+    assert.equal(result.status, 500);
+    assert.ok(!result.keys.includes('/hooks/paid'));
+    assert.equal(result.reviews.length, 1);
+  }
+  const accepted = await run({ ...order, hour: 26, team: 200 });
+  assert.deepEqual([accepted.status, accepted.reviews], [200, []]);
+  const again = await run({ ...order, hour: 50 });
+  assert.deepEqual([again.status, again.keys, again.reviews], [200, [], []]);
+  store.clear();
+  assert.equal((await run({ ...order, team: 200 })).status, 200);
+  assert.equal((await run({ store: new Map(), fields: { metadata: {}, payment_status: 'unpaid' } })).status, 200);
+});
+
+test('order notice reads what earlier deliveries reached', async (t) => {
+  const run = orderWebhook(t);
+  // A record from an earlier version.
+  const old = new Map([['sx-webhook-mail:test:evt_example', { value: '1' }], ['sx-webhook-sent:sx-cs_test_example-paid-buyer', { value: '1' }]]);
+  const flagged = await run({ store: old, hour: 26 });
+  assert.deepEqual([flagged.status, flagged.keys, flagged.reviews.length], [500, ['/hooks/paid'], 1]);
+  // The dashboard accepts it, then the same event comes once more.
+  assert.equal((await run({ store: old, hour: 27, dashboard: 200 })).status, 200);
+  const repeated = await run({ store: old, hour: 28 });
+  assert.deepEqual([repeated.status, repeated.keys, repeated.reviews], [200, ['/hooks/paid'], []]);
+  // The dashboard's acceptance counts for later deliveries.
+  for (const kind of ['build', 'trial']) {
+    const store = new Map();
+    assert.equal((await run({ kind, store, dashboard: 200, buyer: 503 })).status, 500);
+    const later = await run({ kind, store, hour: 1 });
+    assert.deepEqual([later.status, later.reviews], [200, []]);
+  }
+  // It also counts for another event of the same checkout.
+  const accepted = new Map();
+  assert.equal((await run({ store: accepted, dashboard: 200 })).status, 200);
+  for (const again of [{}, { id: 'evt_other', type: 'checkout.session.async_payment_succeeded' }]) {
+    const later = await run({ store: accepted, hour: 1, ...again });
+    assert.deepEqual([later.status, later.reviews], [200, []]);
+  }
+  // Records that can only be read.
+  const full = { get: async () => null, put: async () => { throw Error('offline'); } };
+  for (const buyer of [200, 422]) for (const waitUntil of [undefined, (work) => work.catch(() => {})]) {
+    const result = await run({ kv: full, buyer, waitUntil });
+    assert.deepEqual([result.status, result.reviews.length], [200, 1]);
+  }
+  // No email records.
+  const broken = { get: async () => { throw Error('offline'); }, put: async () => { throw Error('offline'); } };
+  for (const kv of [undefined, broken]) for (const hour of [0, 26]) {
+    const result = await run({ kv, hour });
+    assert.deepEqual([result.status, result.reviews.length], [200, 1]);
+  }
+});
+
+test('order notice scope and dashboard acknowledgements', async (t) => {
+  const run = orderWebhook(t);
+  for (const options of [
+    { fields: { payment_status: 'unpaid' } }, { type: 'checkout.session.async_payment_failed' },
+    { fields: { payment_status: 'no_payment_required', amount_total: 0, amount_subtotal: 0 } }, { fields: { amount_total: 0 } },
+    { kind: 'foresight' }, { type: 'invoice.payment_failed' }, { type: 'customer.subscription.deleted' }, { type: 'other' },
+    { dashboard: Response.json({ already: true, ok: false }) }, { dashboard: new Response('ok') }, { dashboard: new Response(null, { status: 204 }) },
+    { team: Response.json({ name: 'invalid_idempotent_request' }, { status: 409 }) },
+  ]) {
+    const result = await run(options);
+    assert.equal(result.status, 200);
+    assert.deepEqual(result.reviews, []);
+  }
+  assert.equal((await run({ kind: 'insight', dashboard: Response.json({ ok: false }) })).status, 500);
 });
 
 // Run inside Chrome on the built Packages markup, with the production click and quote handlers.

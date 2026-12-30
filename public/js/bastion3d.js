@@ -523,7 +523,7 @@
       function resize(w, h, a) {
         view.w = w; view.h = h; view.a = a; cam.aspect = w / h;
         var k = 2 * Math.tan(14 * Math.PI / 180);
-        if (a) view.dist = Math.max(3.3 / (k * .62), 3.85 * h / (k * a.w));
+        if (a) view.dist = Math.max(3.3 / (k * .62), 4.4 * h / (k * a.w));
         else view.dist = Math.max(3.4 / (k * .7), 4.6 / (k * (w / h) * .93));
       }
 

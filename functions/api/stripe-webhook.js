@@ -170,7 +170,7 @@ async function dashboardHook(env, path, payload, f, ms) {
     }
     if (r.status >= 400 && r.status < 500) {
       console.log(`Dashboard ${path} answered ${r.status}`);
-      return { retry: false, confirmed: false };
+      return { retry: false, confirmed: false, refused: true };
     }
 
     // A non-JSON reply is valid. A read failure or a timeout is a network error and should retry.
@@ -181,7 +181,8 @@ async function dashboardHook(env, path, payload, f, ms) {
     if (retry || (r.ok && j?.ok === false)) {
       console.log(`hook ${path} answered ${r.status} (${retry ? 'pending, retry' : 'ok: false'})`);
     }
-    return { retry, confirmed: !retry && !!((r.ok && j?.ok) || j?.already) };
+    const confirmed = !retry && !!((r.ok && j?.ok) || j?.already);
+    return { retry, confirmed, refused: !retry && !confirmed && j?.ok === false };
   } catch {
     console.log(`hook ${path}: ${signal?.aborted ? 'timeout' : 'network error'}`);
     return { retry: true, confirmed: false };
@@ -255,6 +256,7 @@ async function withMailState(state, operation) {
   }
 }
 
+const sentMarker = (key) => `sx-webhook-sent:${key}`;
 const recordMailState = (state, key) => withMailState(state, (kv) => kv.put(key, '1', { expirationTtl: MAIL_RECORD_TTL }));
 
 async function sendMail(env, key, body, ms) {
@@ -274,7 +276,7 @@ async function sendMail(env, key, body, ms) {
 
 async function attemptMail(ev, env, m, who, body, ms, state) {
   const key = mailKey(ev, who, m);
-  const marker = `sx-webhook-sent:${key}`;
+  const marker = sentMarker(key);
   if (state.kv) {
     const deadline = performance.now() + ms;
     if (await withMailState(state, (kv) => kv.get(marker)) === '1') return true;
@@ -293,8 +295,7 @@ async function attemptMail(ev, env, m, who, body, ms, state) {
   const { status } = result;
   if (retryableMailStatus(status) || (who === 'team' && status < 400)) return false;
   if (who === 'team') {
-    // The Stripe event id only: a Checkout Session id could open /paid/ details, so it never goes in the logs.
-    console.log(`Team email not sent (${status}) for event ${ev.id}: check Stripe`);
+    state.teamRefusal = status;
   } else {
     console.log(`Buyer email not sent (${status}) for event ${ev.id}: send it by hand`);
   }
@@ -379,13 +380,14 @@ async function handle(ev, env, followUps, waitUntil) {
   }
   if (followUps) m.next += ` ${retryNote('XpertInsight follow-up')}`;
 
-  let warned = false;
   const state = {
     kv: env.CHAT_KV,
     permanentFailure: false,
+    teamRefusal: null,
+    unavailable: false,
     warn() {
-      if (warned) return;
-      warned = true;
+      if (state.unavailable) return;
+      state.unavailable = true;
       console.log('Stripe webhook: email retry state unavailable; using Resend idempotency');
     },
   };
@@ -404,12 +406,28 @@ async function handle(ev, env, followUps, waitUntil) {
 
   const [res, inviteResult, followUpResults] = await Promise.all([emails, hook, followUps]);
   const retryHook = inviteResult?.retry || followUpResults?.some((result) => result.retry);
-  if (!res.ok || !retryHook) return res;
+  const paid = ev.type === 'checkout.session.completed' && o.payment_status === 'paid' && !m.free && kind !== 'foresight';
+  const results = [inviteResult, ...(followUpResults || [])].filter(Boolean);
+  // One record per checkout, shared by every event about it.
+  const dashboardMarker = `sx-webhook-dashboard:${o.id || ev.id}`;
+  if (paid && (skipMail || !res.ok || state.teamRefusal !== null) && state.kv && results.some((result) => result.confirmed)) await recordMailState(state, dashboardMarker);
+  // The dashboard or the team email confirms each paid order. An earlier delivery counts too.
+  let review = paid && (skipMail || state.teamRefusal !== null) && (!results.length || results.some((result) => result.refused));
+  if (review && state.kv) {
+    const earlier = await Promise.all([sentMarker(mailKey(ev, 'team', m)), dashboardMarker].map((marker) => withMailState(state, (kv) => kv.get(marker))));
+    review = !earlier.includes('1');
+  }
+  // Log only the event id, never the Checkout Session id or customer details.
+  if (review) console.log(`Paid order to check in Stripe: event ${ev.id}`);
+  if (state.teamRefusal) console.log(`Team email not sent (${state.teamRefusal}) for event ${ev.id}: check Stripe`);
+  // One confirmation per buyer: ask for another delivery only with working email records.
+  if (!res.ok || (!retryHook && (!review || state.unavailable))) return res;
   if (state.kv && state.permanentFailure) {
     // Preserve the 23-hour rule for permanent failures when only the hook needs a retry.
     const record = recordMailState(state, key);
-    if (waitUntil) waitUntil(record);
+    if (waitUntil && retryHook) waitUntil(record);
     else await record;
   }
+  if (!retryHook && state.unavailable) return res;
   return dashboardRetry();
 }
