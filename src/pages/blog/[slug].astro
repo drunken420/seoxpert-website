@@ -6,6 +6,7 @@ import '../../styles/page.css';
 import '../../styles/blog.css';
 import '../../styles/wa-maker.css';
 import '../../styles/company-layouts.css';
+import '../../styles/ask-message.css';
 import { site } from '../../config';
 import { posts, postUrl, niceDate, type Post } from '../../data/blog';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
@@ -46,7 +47,7 @@ const extraLd = [
   </div>
   <div class="baside">
     <nav class="bbox toc" aria-label="In this guide"><b>In this guide</b><ol class={numbered ? 'nonum' : undefined}>{post.sections.map((s) => <li><a href={`#${s.id}`}>{s.h}</a></li>)}<li><a href="#questions">Questions people ask</a></li></ol></nav>
-    <div class="bbox dk"><span class="xp lt">{post.cta.pill}</span><h3 set:html={post.cta.title} /><a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
+    <div class="bbox dk"><span class="xp lt">{post.cta.pill}</span><h3>{post.cta.title}</h3>{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}{post.cta.note && <p class="bnote" set:html={post.cta.note} />}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
   </div>
 </div></section>
 </article>
@@ -61,7 +62,15 @@ const extraLd = [
 <Cta />
 </main>
 {post.art === 'walink' && <script slot="scripts" is:inline src="/js/walink.js" defer></script>}
+{post.art === 'freelance' && <script slot="scripts" is:inline src="/js/askcopy.js" defer></script>}
 <script slot="scripts" is:inline>
+// A link you tab to in a wide table: slide the table until the whole link shows (Chrome leaves it past the right edge at about 600 to 640px).
+document.addEventListener('focusin', function (e) {
+  var box = e.target.closest && e.target.closest('.btable');
+  if (!box || box === e.target || !e.target.matches(':focus-visible')) return; // keyboard only: a click must not move under the mouse
+  var over = e.target.getBoundingClientRect().right + 6 - box.getBoundingClientRect().right;
+  if (over > 0) box.scrollLeft += over;
+});
 /* Guides: a thin bar under the menu shows how far through the guide you are, and the phone jump menu closes after a tap */
 (function () {
   var bar = document.querySelector('.bprog i'), art = document.querySelector('.bbody'), toc = document.querySelector('.btoc'), raf = 0;

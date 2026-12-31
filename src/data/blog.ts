@@ -3,12 +3,14 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, rankLaunch, terms, hostMonths, rankNote, buyer } from './packages';
+import { build, landing, care, fmt, px, yearly, offer, offerOn, offerHtml, hostingHtml, hostingForOffer, rankLaunch, terms, hostMonths, rankNoteHtml, rankRenew, rankRenewHtml, rankCardLine, buyer, fixDays, rankFirst, rankShort } from './packages';
+import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
+import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose';
+export type ArtKind = 'both' | 'freelance' | 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'shopseo' | 'lawfirm';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -17,7 +19,9 @@ export interface Post {
   short: string; card: string;
   sections: { id: string; h: string; html: string }[];
   faqs: { q: string; a: string }[];
-  cta: { pill: string; title: string; href: string; label: string };
+  /** The box beside the guide. `title` is a short headline: a price goes in `price` (px()), the words after it in `unit`, its conditions in `note`
+      (Suhen 2026-12-27: a whole sentence with the price in it did not look good as a headline). Keep `label` short enough for one line. */
+  cta: { pill: string; title: string; price?: string; unit?: string; note?: string; href: string; label: string };
   /** Slugs of the three guides shown under "Keep reading" (default: the three newest). */
   related?: string[];
   /** The summary picture's file name, when it isn't guide-<slug>. A redrawn picture gets a new name, because browsers keep /img/ files for a week. */
@@ -36,7 +40,7 @@ const careTable = `<div class="btable" tabindex="0" role="region" aria-label="Xp
 <tr><td>${plus.name}</td><td>${px(plus)}</td><td>${px(plus, 'year')}</td><td>4 on-page SEO edits, 2 new SEO blog posts, 20 target keywords optimised and tracked weekly</td></tr>
 <tr><td>${pro.name}</td><td>${px(pro)}</td><td>${px(pro, 'year')}</td><td>6 on-page SEO edits, 4 new SEO blog posts, 30 target keywords optimised and tracked weekly</td></tr>
 <tr><td>${elite.name}</td><td>${px(elite)}</td><td>${px(elite, 'year')}</td><td>10 on-page SEO edits, 8 new SEO blog posts, 50 target keywords optimised and tracked weekly</td></tr>
-</tbody></table></div>${rankLaunch() ? `<p>Prices for websites we build. ${offer.rank}</p>` : ''}`;
+</tbody></table></div>${rankLaunch() ? `<p data-pk-offer>Prices for websites we build. ${offer.rank} ${rankRenew}</p>` : ''}`;
 // Maintenance guide helpers (SEO round 2026-11-25): every number is read from packages.ts, never typed.
 const rowNum = (t: typeof basic, re: RegExp) => t.rows.join(' ').match(re)?.[1] ?? '';
 const nEdits = (t: typeof basic) => rowNum(t, /<b>(\d+)<\/b> on-page SEO edit/);
@@ -45,7 +49,7 @@ const byPlan = (f: (t: typeof basic) => string | number) => { const v = care.tie
 const mEdits = byPlan(nEdits), mPosts = byPlan(nPosts), mKw = byPlan((t) => t.kw ?? ''), mAi = byPlan((t) => rowNum(t, /<b>(\d+)<\/b> AI search questions/)), mAudit = byPlan((t) => rowNum(t, /audit of up to <b>(\d+)<\/b>/));
 const maintTable = `<div class="btable" tabindex="0" role="region" aria-label="Website maintenance cost table"><table><thead><tr><th>Plan</th><th>Website we build, a month</th><th>Every month</th></tr></thead><tbody>
 ${care.tiers.map((t) => `<tr><td>${t.name}</td><td>${px(t)}</td><td>${nEdits(t)} on-page SEO edits, ${nPosts(t)} new SEO blog post${nPosts(t) === '1' ? '' : 's'}, ${t.kw} target keywords optimised and tracked weekly</td></tr>`).join('\n')}
-</tbody></table></div>${rankLaunch() ? `<p>${offer.rank}</p>` : ''}`;
+</tbody></table></div>${rankLaunch() ? `<p data-pk-offer>${offer.rank} ${rankRenew}</p>` : ''}`;
 const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first copy for every page, checked by our experts</li>
 <li>Full keyword research with XpertCore, before anything is designed</li>
 <li>Google SEO and AI search optimisation, including structured data and an AI ranking file</li>
@@ -57,7 +61,533 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) => r[0].toLowerCase() + r.slice(1));
 const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
 
+// How many pages and launch posts a build includes, read from its package rows, never typed. The build stops if a row is ever reworded.
+const sizeOf = (t: typeof starter, re: RegExp) => { const n = t.rows.join(' ').match(re)?.[1]; if (!n) throw new Error(`blog.ts: no size found in the rows of ${t.name}`); return n; };
+const pagesOf = (t: typeof starter) => sizeOf(t, /<b>(\d+)<\/b> website pages/);
+const postsOf = (t: typeof starter) => sizeOf(t, /<b>(\d+)<\/b> blog posts/);
+
 export const posts: Post[] = [
+  // One page for the SEO and the website searches of a law firm.
+  // THE RULES: the Legal Profession (Publicity) Rules 2001 are REVOKED. The Legal Profession (Publicity) Rules 2025 [P.U. (A) 462/2025] apply since
+  // 1 January 2026 (Gazette of 26 Dec 2025; Bar Circular 471/2025). "Specialisation" may be claimed if justified; "expert" may not; fees may not be specified.
+  // BUT Ruling 17.07(d) names "Publicity Rule 5", and Ruling 17.01(a) says a numbered reference means the 2001 Rules, whose Rule 5(1)(b)(i) barred specialist claims.
+  // The published texts do not settle how the two fit, so never say plainly that a website may use "specialises in": say to check with the Bar Council first (25 Dec 2026).
+  // The Bar Council's website rulings (Chapter 17, edition as at 14 Oct 2026) were written under the 2001 Rules and are under review: say so, never more.
+  // Every rule was read on the Malaysian Bar's website or the Gazette it links to, on 25 Dec 2026.
+  // THE RULINGS ARE IN OUR OWN WORDS (25 Dec 2026). Page 3 of the Rules and Rulings document prohibits using its content for commercial gain, and the
+  // terms of the Malaysian Bar's website do not allow copying from it, circulars included. So never quote the Rulings or a circular here. Only single terms that must stay exact
+  // may stay (Approved Information, the Bar's web address). Where our own words can't be exact, say less and let the link do the rest. Quotations from the Gazette (the 2025 Rules) stay.
+  // Each rule on the page links to the rule itself. Never state a rule wider than its words. Read the Bar's pages again before changing any rule sentence.
+  // REVIEWS: one careful line only, in the city-searches section (25 Dec 2026). Neither the 2025 Rules nor the Rulings mention reviews, but the two
+  // guides we link to tell every business to ask for them and to thank people by name, which could show who a firm's client is (Rule 7(c), Ruling 5.17(f)).
+  // Keep it to that one line. Never write that reviews are allowed or banned, and add nothing about ratings or testimonials.
+  // The links to the Gazette and the Rulings end in #page=N (the page of the PDF, not the printed number). Check every number again when the Bar publishes a new edition.
+  // We must fit the rules too: no fee page, no "best" or "expert" wording, no outcome promise, no playful example and no celebration effect is offered to a firm here.
+  {
+    slug: 'law-firm-seo-malaysia', tag: 'Law firms', art: 'lawfirm', date: '2026-12-28',
+    h1: 'Law firm SEO in Malaysia: a law firm website that follows the publicity rules',
+    title: 'Law Firm SEO and Law Firm Website Guide for Malaysia',
+    description: 'Law firm SEO and websites in Malaysia: what the Publicity Rules 2025 and the Bar Council rulings allow, words to avoid, practice pages, lawyer profiles and a checklist.',
+    card: 'What the Publicity Rules 2025 allow on a law firm website, the Bar Council website rulings, sober wording, practice pages, lawyer profiles and a checklist.',
+    short: `In Malaysia, a law firm under the Malaysian Bar can have a website, as long as the site keeps to information that the profession's rules permit. What the firm tells the public there, on Google or in a directory has to follow the Legal Profession (Publicity) Rules 2025, in operation since 1 January 2026. In short: nothing misleading or impossible to verify, no claim to be an expert, no fees, no comparison with or criticism of another lawyer's or firm's fees or quality of service, and no breach of a client's confidence. The Bar Council's website rulings add duties, such as reporting the website address within 1 month. The firm stays responsible, so far as it is or should be within its control, for what anyone publishes on its behalf.`,
+    sections: [
+      { id: 'which-rules', h: 'Which publicity rules apply to a law firm website in Malaysia?', html: `<p>The Legal Profession (Publicity) Rules 2025 [P.U. (A) 462/2025]. They came into operation on 1 January 2026 (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">the 2025 Rules in the Federal Gazette</a>, linked from <a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025" rel="noopener">the Malaysian Bar's page</a>). The Legal Profession (Publicity) Rules 2001 have been revoked, although the published website rulings still refer to some of their provisions.</p>
+<ul><li><b>Who they apply to.</b> <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=10" rel="noopener">Rule 2</a>: "every advocate and solicitor, foreign lawyer, Malaysian law firm, international partnership and qualified foreign law firm". They do not apply to a web design or SEO company directly.</li>
+<li><b>What counts as publicity.</b> <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=10" rel="noopener">Rule 3</a>: to make known to the public "through any medium", including "any form or medium whether in printed or electronic form" and "any exposure, whether paid for or not, in any public medium". A website, a Google Business Profile and a directory listing are all electronic publicity. The rule also counts "any contact with a prospective client initiated by or on behalf of the person", such as a message the firm or its agency sends first.</li>
+<li><b>Who answers for it.</b> <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 9(1)</a>: the firm, and each lawyer for their own publicity, is responsible, so far as it is or should be within their control, "whether such publicity is done by the person, any employee of the person or any party acting on behalf of the person". What an agency writes for the firm is the firm's publicity.</li></ul>
+<p>The Bar Council also publishes its Rules and Rulings, with a chapter on law firm websites. The current edition is dated 14 October 2026. The Bar's circular on the new Rules says the rulings are being looked at again: some may be changed, paused or dropped, and new ones may be added (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20471-2025.pdf" rel="noopener">Circular No 471/2025</a>). So read the current copy before you rely on a ruling.</p>
+<p>We read the Malaysian Bar's rules and rulings only. If your firm answers to another law society, check its rules.</p>` },
+      { id: 'may-and-may-not', h: 'What may a law firm put on its website, and what may it not?', html: `<p>The 2025 Rules set principles. They do not give a list of approved information. Check every fact against the rules in this table, then against the website rulings in the next section.</p>
+<div class="btable" tabindex="0" role="region" aria-label="The Legal Profession (Publicity) Rules 2025 and what each means on a law firm website"><table><thead><tr><th scope="col">Rule</th><th scope="col">What it says</th><th scope="col">On the website</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=11" rel="noopener">Rule 4</a></th><td>Publicity "shall not adversely affect the dignity and standing of the legal profession". The firm must also act with integrity, in the best interest of each client, and in a way that upholds the trust of clients and the public</td><td>Sober words and a sober design</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=11" rel="noopener">Rule 5(1)</a></th><td>Not "misleading, deceptive, false, offensive, prohibited by law", and nothing that "may reasonably be regarded" that way. Nothing that harms the profession's dignity and standing, or "brings or is calculated to bring" it into disrepute</td><td>Every statement is true, and nobody could fairly call it misleading</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(a) and (b)</a></th><td>Publicity is misleading if it "contains a material misrepresentation" or "omits a material fact"</td><td>Leave nothing out that would change what a reader understands</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(c)</a></th><td>Or if it "contains information that cannot be verified"</td><td>Keep proof of each year, number, membership and award</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(d)</a></th><td>Or if it "is likely to create an unjustified expectation about the results that can be achieved"</td><td>No promise about how a matter will end</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 6(1)</a></th><td>"Any person may claim specialisation in his or its publicity but shall not claim to be an expert in any area of practice."</td><td>No "expert". Check with the Bar Council before a page says "specialises in"</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 6(2) and (3)</a></th><td>The claim must be one that "can be justified". The factors include qualifications, experience, the proportion of time spent in the field and the level of success achieved</td><td>Keep a note of what justifies each claim of specialisation</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(a)</a></th><td>Shall not "specify the fees charged by the person for his or its services"</td><td>No fee list and no "from RM" price</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(b)</a></th><td>No "comparison or criticism in relation to the fees charged or the quality of the services provided by any other person"</td><td>No comparing or criticising another lawyer's or firm's fees or quality of service</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(c)</a></th><td>No reference to a case the firm acted in, where giving the information "will result in a breach of confidentiality owed to any client or former client"</td><td>Mention a matter only when no confidence is breached</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=14" rel="noopener">Rule 9(3)</a></th><td>On learning of an impropriety, use "best endeavours to rectify or withdraw the publicity", so far as it is or should be within the firm's control. Keep the Bar Council "informed in writing"</td><td>Fix or remove the page, and write to the Bar Council</td></tr>
+<tr><th scope="row"><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=14" rel="noopener">Rule 9(2) and (4)</a></th><td>It is for the firm to satisfy the Bar Council that its publicity "complies with the overriding principles" in Rule 4. After due inquiry, the Bar Council may order publicity that appears to break the Rules to be changed or removed</td><td>Be ready to show why each statement complies</td></tr>
+</tbody></table></div>
+<p>Some of the Bar Council's rulings name things that may be shown. <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=26" rel="noopener">Ruling 5.17</a> covers qualifications, jobs held outside law firms, memberships, and published writing and talks, among others. <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=26" rel="noopener">Ruling 5.18</a> lets a firm mention the awards it has received, on its website too. <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=24" rel="noopener">Ruling 5.10</a> lets publicity carry a lawyer's photograph, as long as the picture does not clash with the profession's dignity.</p>` },
+      { id: 'website-rulings', h: 'What do the Bar Council website rulings ask for?', html: `<p>Chapter 17 of the Rules and Rulings is about law firm websites. It lets a firm have a website, and it limits what the site may hold: Approved Information about the firm and its lawyers, plus whatever else the rulings, the publicity rules and the Bar Council's other rules permit. Approved Information is a term from the 2001 Rules. The 2025 Rules do not use it.</p>
+<p>The table gives the main points in our own words. It is shorter than the rulings, so open the number beside each point to read the ruling itself. We used the edition dated 14 October 2026.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Bar Council website rulings in our own words, and what each means for a law firm website"><table><thead><tr><th scope="col">Ruling</th><th scope="col">What it asks, in our words</th><th scope="col">On the website</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=68" rel="noopener">17.02</a></th><td>The website has to follow the publicity rules, the rulings and the other laws that apply. So does its address, with or without the firm's name in it</td><td>Check the domain name as well as the pages</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=68" rel="noopener">17.04</a></th><td>The address has to be one the Bar Council accepts. Tell the Council what it is within 1 month of the site going online, and again within 1 month of any change. If the Council stays silent, that is not approval</td><td>Choose a sober domain. Put the report in the launch plan</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=69" rel="noopener">17.05(a)</a> and <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=58" rel="noopener">14.14</a></th><td>A disclaimer may sit on the home page, or elsewhere if the home page has a link to it that visitors will notice. No statement may try to escape responsibility for what a lawyer or the firm did or failed to do</td><td>You may say that articles are general information. Do not say that the firm or its lawyers accept no responsibility for their work</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=69" rel="noopener">17.05(b)</a></th><td>The home page has to link to the Malaysian Bar's own website: www.malaysianbar.org.my, unless the Council names a newer address. Links to other websites are usually fine if those websites also follow the publicity rules, the rulings and the other laws that apply</td><td>Add the link to the home page. Check every other website you link to</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=69" rel="noopener">17.05(c)</a></th><td>Text or graphics hidden in the website's code are allowed only where the website needs them. They also have to respect Rule 5(1)(a) of the 2001 Rules</td><td>Titles and descriptions say what the page says. No hidden keyword lists</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=69" rel="noopener">17.05(d)</a></th><td>Counting visitors is allowed. Letting the public see the count is not</td><td>Use analytics, but show no visitor counter</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=69" rel="noopener">17.05(e)</a> and <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=70" rel="noopener">(g)</a></th><td>Visitors may be given a way to contact the firm about what the site says, or to find out more before they choose a lawyer. But nobody should become a client on the website itself, or just by using it</td><td>A form may take an enquiry. Say beside it that an enquiry does not make the firm your lawyer</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=70" rel="noopener">17.07(d) and (e)</a></th><td>The site may not carry adverts or publicity about anyone except the lawyer or the firm. It also has to respect Rule 5 of the 2001 Rules, which this ruling still names</td><td>No adverts, sponsors or promotion for other businesses. Check with the Bar Council before you use "specialist"</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=70" rel="noopener">17.08</a></th><td>None of the website rulings is permission to tout, openly or in a roundabout way, or to do something made to come across as touting. The Bar Council judges what counts</td><td>Write pages that inform. Leave out anything that touts for work</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=71" rel="noopener">17.09</a></th><td>The firm has to take suitable steps so that building and showing the site does not infringe anyone else's rights, such as copyright</td><td>Use only photos and fonts the firm has the right to use</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=71" rel="noopener">17.10(a)</a></th><td>A site with no multimedia effects: print every page, and every new version after a change. Keep the prints at the firm's main place of business for 12 months or more after each goes online. If the Bar Council asks, show them by its deadline</td><td>Print at launch and after every change, and write the date on each print</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=71" rel="noopener">17.10(b)</a></th><td>A site with multimedia effects: give the Bar Council a copy of every page and version, by the date it sets. The copy has to show the site as it was, effects included, and the Council must be able to open it at its office</td><td>Keep a dated copy of every version, in a format that still plays effects such as video</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=71" rel="noopener">17.11</a></th><td>Rule 52 of the Etiquette Rules covers the website too: no sharing of costs or profits with an unqualified person, and nothing of value given to one for obtaining or influencing legal work. Agreeing to it counts too. Ordinary staff bonuses are allowed (<a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-practice-and-etiquette-rules-1978/rule-52-no-division-of-costs-or-profits-with-unqualified-person-" rel="noopener">Rule 52</a>)</td><td>Pay a website company for its work, never by the client or by the case</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=62" rel="noopener">14.23</a></th><td>A lawyer may not pay anyone for sending clients. This ruling does not stop a lawyer from sharing the fees for their own legal work with a qualified person</td><td>Do not buy enquiries or clients from a lead seller</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=71" rel="noopener">17.12</a></th><td>A firm that closes or stops practising has to take its website off the internet at once</td><td>Know who can take the website down</td></tr>
+<tr><th scope="row"><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=45" rel="noopener">11.10</a></th><td>Lawyers and pupils may not photograph, film or record court proceedings (online too), any courtroom, exhibits in it, court holding areas or other banned court areas. They may not get someone else to do it, or post the result. The court's written permission is one exception</td><td>No pictures, clips or recordings from a courtroom or another restricted court area, unless an exception applies</td></tr>
+</tbody></table></div>` },
+      { id: 'words-to-avoid', h: 'Which words should a law firm avoid, and what can it write instead?', html: `<p>Avoid words that claim more than a fact can show. The table gives our reading of the 2025 Rules, with an Example of a sober version beside each. The Bar Council decides what complies, so ask it when a phrase is in doubt.</p>
+<div class="btable wrap" tabindex="0" role="region" aria-label="Words for a law firm website to avoid, with an example of a sober version"><table><thead><tr><th scope="col">Avoid</th><th scope="col">Rule to check it against</th><th scope="col">Example of a sober version</th></tr></thead><tbody>
+<tr><th scope="row">"Experts in family law"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 6(1)</a>: no claim to be an expert</td><td>"Our family law work covers divorce, custody and maintenance."</td></tr>
+<tr><th scope="row">"The best conveyancing lawyers in Selangor"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(c)</a>: it cannot be verified. It also reads as a comparison with other lawyers' or firms' services (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(b)</a>)</td><td>"Conveyancing for house buyers and sellers in Selangor."</td></tr>
+<tr><th scope="row">"We will win your case"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(d)</a>: an unjustified expectation about results</td><td>"We explain the steps and the options at the first meeting."</td></tr>
+<tr><th scope="row">"Fees from RM..."</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(a)</a>: no specifying of fees</td><td>"Ask us about fees when you enquire."</td></tr>
+<tr><th scope="row">"Unlike other firms, we return calls"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(b)</a>: no criticism of another lawyer's or firm's quality of service</td><td>"We reply to enquiries within one working day." Only if it is true</td></tr>
+<tr><th scope="row">"Trusted by thousands"</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(c)</a>: it cannot be verified</td><td>"Established in 2009. Three partners and five lawyers."</td></tr>
+<tr><th scope="row">A client's name or the details of a matter</th><td><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(c)</a>: no breach of confidentiality. <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=26" rel="noopener">Ruling&nbsp;5.17</a>: in a deal you describe, name the client only if the client agreed first</td><td>"Acted for a developer in the sale of a commercial building." Published with the client's consent</td></tr>
+</tbody></table></div>
+<p><b>"Specialises in" needs care.</b> The 2025 Rules allow a claim of specialisation that can be justified (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 6</a>). But the published website rulings still refer to the former Rule 5 (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=70" rel="noopener">Ruling 17.07(d)</a>), which barred claims to be a specialist (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Legal%20Profession%20(Publicity)%20Rules%202001%20-%20P.U.(A)%20345%20of%202001.pdf#page=5" rel="noopener">2001 Rules</a>). Check with the Bar Council before you use such a claim on a website.</p>` },
+      { id: 'practice-pages', h: 'How do you write a page for each area of practice?', html: `<p>Give each area of practice its own page, written in the words a client would use. A person looking for help types "divorce lawyer" or "buying a house lawyer", not the name of a practice group. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find those words.</p>
+<p>A practice page that is useful to a reader, and plain enough for Google to understand, has six parts:</p>
+<ol><li><b>Who the page is for,</b> in one or two sentences.</li>
+<li><b>What the work covers,</b> as a short list.</li>
+<li><b>How a matter usually goes:</b> the steps, and the documents to bring.</li>
+<li><b>Who in the firm does this work,</b> with a link to each lawyer's profile.</li>
+<li><b>How to enquire,</b> and what happens after the first message.</li>
+<li><b>The date the page was last reviewed.</b></li></ol>
+<p>Leave out fees (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(a)</a>), any promise about the result (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(d)</a>) and the word "expert" (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 6(1)</a>).</p>
+<div class="btip"><b>Example: a page title</b>Family Law: Divorce, Custody and Maintenance | Example &amp; Co</div>
+<p>One page per area also helps a search engine, because each page then answers one kind of search. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains why.</p>` },
+      { id: 'lawyer-profiles', h: 'What goes on a lawyer profile?', html: `<p>Facts a reader could check, and nothing else. <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(c)</a> treats information that cannot be verified as misleading.</p>
+<ul class="bcheck"><li>Name and position in the firm</li>
+<li>Year of admission as an advocate and solicitor</li>
+<li>Academic and professional qualifications</li>
+<li>Areas of practice, described without "expert" or "specialist"</li>
+<li>Languages spoken</li>
+<li>Memberships, committee work, and a place on a recognised body's panel of arbitrators or mediators</li>
+<li>Published writing and talks</li>
+<li>A sober photograph</li>
+<li>How to contact the lawyer</li></ul>
+<p><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=26" rel="noopener">Ruling 5.17</a> covers three of these items: qualifications, memberships and panels, and writing and talks. It also covers work done outside law firms, such as teaching. The photograph comes from <a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=24" rel="noopener">Ruling 5.10</a>. The rest is our suggestion. Leave out adjectives about the lawyer, results in past cases and the names of clients who have not agreed.</p>
+<div class="btip"><b>Example: a profile opening</b>Partner. Admitted as an advocate and solicitor in 2012. LLB (Hons). Practises in family law and estate administration. Speaks English, Malay and Mandarin.</div>` },
+      { id: 'google-business-profile', h: 'How do you set up a Google Business Profile for a law firm?', html: `<p>Treat the profile as publicity. Under <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=10" rel="noopener">Rule 3</a>, publicity includes "any exposure, whether paid for or not, in any public medium", so the name, description and photos on the profile follow the same rules as the website.</p>
+<p>Google has its own rules for profiles, and several fit a law firm closely (<a href="https://support.google.com/business/answer/3038177" rel="noopener">Google's guidelines for representing your business</a>):</p>
+<ul><li><b>Use the firm's real name.</b> Google says the name should reflect the "real-world name" of the business. Do not add an area of practice or a town to it.</li>
+<li><b>Use the real office.</b> A virtual office "isn't eligible for a Business Profile". An office in a co-working space qualifies only if it has clear signage, receives clients there during business hours and is staffed by the firm's own people during those hours. That is Google's rule. The Bar Council has its own: a virtual office is allowed only as a firm's one and only office, and on conditions (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=33" rel="noopener">Ruling 7A</a>).</li>
+<li><b>The firm and its lawyers.</b> Google counts lawyers as individual practitioners. A lawyer may have a profile of their own if they deal with the public and can be contacted directly at that office during its stated hours. Where several lawyers work at one office, the firm has its own profile, and a lawyer's profile carries "only the name of the practitioner". Where only one lawyer meets the public at an office and represents a branded organisation, Google says it is best to share one profile with it, named "[brand/company]: [practitioner name]".</li>
+<li><b>No extra profiles for each area of practice.</b> "A practitioner shouldn't have multiple Business Profiles to cover all of their specializations."</li>
+<li><b>Few, exact categories.</b> Google asks for "the fewest number of categories it takes to describe your overall core business".</li>
+<li><b>No prices in the description.</b> Google does not allow a description that focuses on promotions and prices. <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(a)</a> rules out fees in any case.</li></ul>
+<p>For photos, show the office and the team. Leave out pictures taken in a courtroom (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=45" rel="noopener">Ruling 11.10</a>, which has a few exceptions). To create and verify the profile, see our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>. It is written for every kind of business, so for a law firm the points above come first.</p>` },
+      { id: 'city-searches', h: 'How does a law firm get found for searches with a city in them?', html: `<p>Say plainly where the office is and which areas of practice it handles there. Many people add a place to the search, such as "law firm in Kuala Lumpur" or "divorce lawyer Petaling Jaya".</p>
+<ul><li><b>Put the office address on the home page, the contact page and the footer,</b> written the same way each time, and the same as on the Google Business Profile.</li>
+<li><b>Say so if the address is shared.</b> A firm that works from a virtual office must tell the public, wherever its website gives the address, that others share that address and its facilities and services (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=34" rel="noopener">Ruling 7A.02(e)</a>).</li>
+<li><b>Name the place on the practice page</b> where it is true and natural, in the title and the first paragraph.</li>
+<li><b>Give each real office its own page,</b> with its address, phone number, hours, the lawyers based there and directions.</li>
+<li><b>Do not suggest an office where the firm has none.</b> That would be a material misrepresentation (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(a)</a>).</li></ul>
+<div class="btip"><b>Example: a page title</b>Family Law in Petaling Jaya | Example &amp; Co</div>
+<p>The Malaysian Bar's own Legal Directory is one more place to be found. A firm can show two areas of practice there for free. Each further one costs RM150 a year (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20167-2026.pdf" rel="noopener">Circular No 167/2026</a>, dated 25 May 2026).</p>
+<p>Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> covers the general steps, and here too the publicity rules come first. That guide and the Google Business Profile guide both talk about reviews, which the 2025 Rules do not mention. Ask the Bar Council before you invite any. Never let a reply give away a confidence (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(c)</a>), and name no client who has not agreed.</p>` },
+      { id: 'articles', h: 'Which articles should a law firm write?', html: `<p>Write the answers to the questions people ask before they call.</p>
+<div class="btip"><b>Example questions</b>What documents do I need before I buy a house? What happens to a bank account when someone dies without a will? How do I reply to a letter of demand?</div>
+<p>For each article:</p>
+<ul class="bcheck"><li>Answer the question in the first paragraph, in plain words</li>
+<li>Name the law you rely on</li>
+<li>Name the lawyer who wrote or checked it, with a link to the profile</li>
+<li>Show the date it was written and the date it was last reviewed</li>
+<li>Leave out the details of real matters, unless no confidence is breached (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=13" rel="noopener">Rule 7(c)</a>)</li>
+<li>Make no promise about a result (<a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf#page=12" rel="noopener">Rule 5(2)(d)</a>)</li></ul>
+<p>A firm's journal, magazine or newsletter may go on its website too, as long as it follows the publicity rules, the rulings and the other laws that apply (<a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf#page=70" rel="noopener">Ruling 17.06</a>, which uses rule numbers from the 2001 Rules). Review old articles on a set date each year.</p>` },
+      { id: 'checklist', h: 'What should you check before a law firm website goes live?', html: `<p>Go through this list with the partner who will approve the website.</p>
+<ul class="bcheck"><li>A partner has read and approved every page, title and description</li>
+<li>Every year, number, membership and award can be shown to be true, and no fact that matters is left out</li>
+<li>No page says "expert". Any "specialises in" can be justified and was checked with the Bar Council first</li>
+<li>No fees, and no comparison with or criticism of another lawyer's or firm's fees or quality of service</li>
+<li>No promise about a result</li>
+<li>No client or matter is named without consent, and no confidence is breached</li>
+<li>The home page links to www.malaysianbar.org.my, and every other website you link to has been checked against the same rules</li>
+<li>Any disclaimer is on the home page or one clear link from it, and nothing tries to escape responsibility for what a lawyer or the firm did or failed to do</li>
+<li>No visitor counter, and no hidden text except what the website needs</li>
+<li>The contact form says an enquiry does not make the firm your lawyer</li>
+<li>The firm has the right to use every photo and font, and no photo shows a courtroom or a court area where the court bans photos</li>
+<li>Nothing on the website advertises another business</li>
+<li>A dated copy of every page is kept, printed or, for a website with multimedia effects, in a format that plays them. Someone is named to add a new copy after each change</li>
+<li>The date to report the website address to the Bar Council is in the diary: within 1 month of launch</li>
+<li>If the firm works from a virtual office, the website says that others share the address, its facilities and services</li>
+<li>The Google Business Profile uses the firm's real name and real office</li></ul>
+<p>The virtual office item, and the items from the Malaysian Bar link down to the address report, are our way of meeting the Bar Council's rulings. Those rulings are under review, so check the current edition first.</p>` },
+      { id: 'how-we-work', h: 'How does SEOXpert work with a law firm?', html: `<p>We plan, write and build the website, and the firm reviews the draft and the words before launch.</p>
+<ul class="bcheck"><li>We use XpertCore to research the searches for each area of practice, and agree with you which pages fit your package or quote</li>
+<li>Plain, factual wording, written for a partner to check against the rules</li>
+<li>Our prices are for the work itself, not for each enquiry or each client</li>
+<li>No promise of a place on Google. Nobody controls Google</li></ul>
+<p>We will not write a fee page, a page that calls the firm the best or its lawyers experts, or a promise about results, because the firm's rules do not allow them.</p>
+<p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, the <a href="/packages/">packages and prices</a>, and our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>. XpertRank, our monthly SEO service, is for websites and landing pages we build. See what the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a> checks, our <a href="/ai-seo-services-malaysia/">AI SEO services</a> for AI answers, and the <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>
+<p>For what any company website needs, read <a href="/blog/company-website-malaysia/">what to put on a company website</a>. Where its advice and the publicity rules differ, follow the rules.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read each rule cited here on the Malaysian Bar's website, or in the Federal Gazette it links to, on 25 and 26 December 2026. Rules and rulings change, so look at the date on each one.</p>
+<ul><li><a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3272266/PUA%20462_2025.pdf" rel="noopener">Legal Profession (Publicity) Rules 2025 [P.U. (A) 462/2025]</a>, Federal Gazette, 26 December 2025, and <a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025/legal-profession-publicity-rules-2025" rel="noopener">the Malaysian Bar's page on the 2025 Rules</a></li>
+<li><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20471-2025.pdf" rel="noopener">Malaysian Bar Circular No 471/2025</a>, 31 December 2025</li>
+<li><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Rules%20and%20Rulings%20BC%202026-14%20oct%202026.pdf" rel="noopener">Rules and Rulings of the Bar Council</a>, updated as at 14 October 2026, listed on <a href="https://www.malaysianbar.org.my/list/members/laws-bc-rulings-and-practice-directions/rules-and-rulings-of-the-bar-council" rel="noopener">the Malaysian Bar's rulings page</a></li>
+<li><a href="https://www.malaysianbar.org.my/article/members/laws-bc-rulings-and-practice-directions/legal-profession-practice-and-etiquette-rules-1978/rule-52-no-division-of-costs-or-profits-with-unqualified-person-" rel="noopener">Legal Profession (Practice and Etiquette) Rules 1978, Rule 52</a></li>
+<li><a href="https://www.malaysianbar.org.my/cms/upload_files/document/Circular%20No%20167-2026.pdf" rel="noopener">Malaysian Bar Circular No 167/2026</a> on the Legal Directory, 25 May 2026</li>
+<li><a href="https://support.google.com/business/answer/3038177" rel="noopener">Google Business Profile Help: guidelines for representing your business on Google</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Can a law firm in Malaysia do SEO?', a: 'The publicity rules do not name search engines or SEO. The Legal Profession (Publicity) Rules 2025 cover publicity through any medium. The Bar Council website rulings let a firm have a website that keeps to permitted information, but they do not give permission to tout, openly or in a roundabout way. So every page must follow the rules, and so must any contact with a prospective client that the firm or its agency starts.' },
+      { q: 'Are the Legal Profession (Publicity) Rules 2001 still in force?', a: 'No. Rule 10 of the Legal Profession (Publicity) Rules 2025 revokes them. The 2025 Rules came into operation on 1 January 2026.' },
+      { q: 'Can a law firm show its fees on its website?', a: 'No. Rule 7(a) of the Legal Profession (Publicity) Rules 2025 says publicity shall not specify the fees charged for services.' },
+      { q: 'Can a lawyer say they specialise in an area of practice?', a: 'Rule 6 of the 2025 Rules allows a claim of specialisation that can be justified, but not a claim to be an expert. The published website rulings still refer to Rule 5 of the 2001 Rules, which barred claims to be a specialist. So check with the Bar Council before you use such a claim on a website.' },
+      { q: 'Does a law firm have to tell the Bar Council about its website?', a: 'Yes, under the Bar Council rulings dated 14 October 2026. The firm has to report the website address within 1 month of going online, and any new address within 1 month of the change. The rulings are under review, so check the current edition.' },
+      { q: 'Who is responsible for what a web agency writes for a law firm?', a: 'The firm, and each lawyer for publicity about their own practice. Rule 9(1) of the 2025 Rules covers what they, their employees or anyone acting for them put out, so far as it is or should be within their control.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'A law firm website, planned for search', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['company-website-malaysia', 'google-business-profile-malaysia', 'local-seo-malaysia'],
+  },
+  // This guide is ONLY about being found. Building and platform prices stay with ecommerce-website-malaysia, payments with payment-gateway-malaysia,
+  // SEO in general with seo-malaysia-guide; service and price searches stay with /seo-services-malaysia/ and /seo-packages-malaysia/.
+  // Every Google fact was read on Google's own page on 25 Dec 2026 (Search Central and Merchant Center Help: the list is the sources section).
+  // Malaysia is on Google's list for Shopping ads and free listings, in ringgit (support.google.com/merchants/answer/160637). Malay is not on its
+  // list of supported languages. Read that page again before changing the free listings section.
+  // The shop, its products and its price are an Example. SEOXpert shop builds have NO published price: always "Get a quote". No package is named here.
+  // Nothing about reviews or star ratings: Google has separate rules for review markup, and this guide does not cover them.
+  {
+    slug: 'ecommerce-seo-malaysia', tag: 'Ecommerce SEO', art: 'shopseo', date: '2026-12-28',
+    h1: 'Ecommerce SEO in Malaysia: how an online shop gets found on Google',
+    title: 'Ecommerce SEO in Malaysia: How Online Shops Get Found',
+    description: 'Ecommerce SEO in Malaysia, step by step: category and product pages, product text, colours and sizes, sold-out items, price and stock on Google, and free listings.',
+    card: 'What a category page and a product page can each win, how Google shows price and stock, free listings in Malaysia, and a plan for the first month.',
+    short: `Ecommerce SEO is the work of getting your category pages and product pages found on Google. Give each category page one broad search and each product page one exact search. Write your own product text, give every colour and size its own address, keep sold-out pages honest, and label price, stock, delivery and returns in the code so Google can show them. Malaysia is on Google's list for free product listings, with prices in ringgit (checked on 25 December 2026).`,
+    sections: [
+      { id: 'what-is-different', h: 'What is ecommerce SEO, and what is different for an online shop?', html: `<p>SEO for any website is about clear pages that answer a search. Our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> explains that part. An online shop adds four problems of its own:</p>
+<ul><li><b>Many pages that look alike.</b> Fifty products can share one supplier text, and one product can sit at many addresses.</li>
+<li><b>Pages that come and go.</b> Products sell out, come back and end.</li>
+<li><b>Facts that change every day.</b> The price and stock Google shows must match the page.</li>
+<li><b>Filters and sorting.</b> Each choice can create a new address for the same list of products.</li></ul>
+<p>Google publishes its own set of guides for shops (<a href="https://developers.google.com/search/docs/specialty/ecommerce" rel="noopener">Google's best practices for ecommerce sites</a>). This guide follows them, in plain words, for a shop in Malaysia.</p>
+<p>Still deciding how to build the shop? Start with <a href="/blog/ecommerce-website-malaysia/">ecommerce website design in Malaysia: options and costs</a>.</p>` },
+      { id: 'category-or-product', h: 'Which searches can a category page and a product page win?', html: `<p>A category page suits a broad search, where the shopper wants to compare. A product page suits an exact search, where the shopper already knows the item.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example searches and the page that should answer each"><table><thead><tr><th scope="col">Example search</th><th scope="col">The shopper wants</th><th scope="col">Page that should answer</th></tr></thead><tbody>
+<tr><th scope="row">baju kurung moden</th><td>To look through a range</td><td>Category page</td></tr>
+<tr><th scope="row">baju kurung moden plus size</th><td>A narrower range</td><td>Sub-category page</td></tr>
+<tr><th scope="row">baju kurung songket maroon size M</th><td>One item</td><td>Product page</td></tr>
+<tr><th scope="row">how to wash songket</th><td>An answer</td><td>A guide or blog post</td></tr>
+</tbody></table></div>
+<p>Not sure which kind a search is? Type it into Google and look at the results. If most are lists of products, plan a category page. If most are single products, plan a product page. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the searches in the first place.</p>
+<h3>What goes on a category page?</h3>
+<ul class="bcheck"><li>A title and a heading that name the range in the shopper's words</li>
+<li>Two or three sentences above the products: what the range is, who it suits and where you deliver</li>
+<li>A normal link to every product in the range, and to each sub-category</li></ul>
+<h3>How does Google find the products?</h3>
+<p>By following links: from your menu to the categories, then the sub-categories, then the products. It generally does not use the search box in your shop. So give every product you want found a link from a category page. Google strongly recommends it, names a sitemap or a product file as the fallback, and suggests linking a best seller from the home page too (<a href="https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure" rel="noopener">Google on shop structure</a>).</p>
+<p>If a category runs over several pages, give each page its own address and link the pages with normal links. Google's crawlers do not press a "load more" button (<a href="https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading" rel="noopener">Google on pagination</a>).</p>` },
+      { id: 'product-text', h: 'How do you write product text of your own?', html: `<p>Write it from what you know about the product. Google's advice for any page is: "don't copy others' content in part or in its entirety: create the content yourself based on what you know about the topic" (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's SEO Starter Guide</a>). Other shops that sell the same item may use the supplier's text too, and then it says nothing that their pages do not.</p>
+<p>Put the facts a shopper asks about first. For its product listings, Google asks sellers to put "the most important details in the first 160 - 500 characters" of a description (<a href="https://support.google.com/merchants/answer/6324468" rel="noopener">Google Merchant Center Help: description</a>).</p>
+<ul class="bcheck"><li><b>What it is and who it is for,</b> in one sentence</li>
+<li><b>Material and measurements,</b> in centimetres, with your own size chart</li>
+<li><b>What is in the parcel</b></li>
+<li><b>Care,</b> such as hand wash only</li>
+<li><b>Delivery and returns,</b> in a line or two on the page, with a link to the full policy. Leave them out of the Merchant Center description: delivery has its own settings there</li></ul>
+<div class="btip"><b>Example: a supplier's text</b>Premium quality ladies dress. Comfortable fabric. Many colours available. Fast shipping.</div>
+<div class="btip"><b>Example: your own text</b>Baju kurung moden in maroon cotton with a songket print. Cut loose at the waist, with two side pockets and a zip at the back. Size M fits a bust of up to 96 cm, and the full size chart is below. Hand wash in cold water.</div>
+<h3>What if you have hundreds of products?</h3>
+<p>Start with the products that sell most. Use one list of questions for every product, so the writing goes quickly and no fact is missed.</p>` },
+      { id: 'variants', h: 'How do you handle one product in many colours and sizes?', html: `<p>On your website, keep it as one product, give each colour and size its own address, and tell Google they belong together.</p>
+<p>Google asks shops to "make sure that each variant can be identified by a separate URL", and suggests two ways to do it (<a href="https://developers.google.com/search/docs/specialty/ecommerce/designing-a-url-structure-for-ecommerce-sites" rel="noopener">Google on addresses for shops</a>):</p>
+<ul><li>A path, such as <code>/baju-kurung-songket/maroon</code></li>
+<li>A query parameter, such as <code>/baju-kurung-songket?colour=maroon</code></li></ul>
+<ul><li><b>One page, where a parameter picks the colour or size.</b> Google asks you to name the address without the parameter as the main one (the canonical address). Its results then usually point to that address (<a href="https://developers.google.com/search/docs/crawling-indexing/canonicalization" rel="noopener">Google on canonical addresses</a>), so give it a title that fits every colour.</li>
+<li><b>A separate page for each colour.</b> In Google's example no single address stands for the whole group, and the code of each page links to the others (<a href="https://developers.google.com/search/docs/appearance/structured-data/product-variants" rel="noopener">Google on product variants</a>). Google still wants a canonical address named on every one of them, so agree with your developer which one.</li></ul>
+<p>Either way, each address should open with its colour or size already chosen, so the picture, price and stock on the page match it.</p>
+<p>In the code, the family is labelled as a product group. It names what changes, such as colour and size, and lists each variant with its own ID, price and stock. Google Merchant Center works differently: send each colour and size as a separate product with its own ID and details, and give them all the same item group ID (<a href="https://support.google.com/merchants/answer/6324507" rel="noopener">Google Merchant Center Help: item group ID</a>).</p>
+<div class="btip"><b>Tip</b>On the website, we suggest one product text with clear choices, not a new text for every colour. It is easier for a shopper to compare and easier for you to keep up to date.</div>` },
+      { id: 'sold-out', h: 'What should you do with sold-out and ended products?', html: `<p>Keep the page while the product is coming back. Redirect or remove it only when the product has ended.</p>
+<div class="btable wrap" tabindex="0" role="region" aria-label="What to do with sold-out and ended products"><table><thead><tr><th scope="col">Situation</th><th scope="col">What to do</th><th scope="col">What Google says</th></tr></thead><tbody>
+<tr><th scope="row">Sold out, coming back</th><td>Keep the page. Show "Sold out" clearly and label it out of stock in the code and in your product data</td><td>Stock in your product data "should always match the information on your website" (<a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>)</td></tr>
+<tr><th scope="row">Sold out, but you take orders for a later date</th><td>Label it as a back order, and show on the page the date it will ship</td><td>Pre-order is only for new products that have not been released yet. A back order needs an availability date, shown on the page (<a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>)</td></tr>
+<tr><th scope="row">Ended, and another product truly replaces it</th><td>Send the old address to that product with a permanent (301) redirect. Take the ended product out of your product data</td><td>"Only redirect when you have an equivalent replacement page" (<a href="https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors" rel="noopener">crawling errors</a>). "Remove any discontinued products from your product data" (<a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>)</td></tr>
+<tr><th scope="row">Ended, and nothing on your shop is a true replacement</th><td>Let the address answer "not found" (404). Take the product out of your category pages and your product data</td><td>"404 responses are not necessarily a problem, if the page has been removed without any replacement" (<a href="https://support.google.com/webmasters/answer/7440203" rel="noopener">Page indexing report</a>)</td></tr>
+<tr><th scope="row">A category with no products</th><td>Ask your developer to add a noindex tag, or let it answer 404 if the category is gone</td><td>"If a category has no items, use a noindex robots meta tag" (<a href="https://developers.google.com/search/docs/specialty/ecommerce/designing-a-url-structure-for-ecommerce-sites" rel="noopener">addresses for shops</a>)</td></tr>
+</tbody></table></div>
+<p>If you list products in Google Merchant Center, a mismatch has a cost. When a product is sold out on the page but in stock in the data, Google disapproves the product.</p>
+<div class="btip"><b>Good to know</b>To stop showing a product for a short time, Google says not to delete it from your product data: "Adding an offer back after deletion will take a significant amount of time before it can show again." It offers a pause setting instead, for up to 14 days (<a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>).</div>` },
+      { id: 'price-stock-delivery', h: 'How does Google show price, stock, delivery and returns?', html: `<p>Through structured data: labels in the code of the page that state the facts. With them, Google can show a price, stock, delivery and returns beside your result (<a href="https://developers.google.com/search/docs/appearance/structured-data/product" rel="noopener">Google on product structured data</a>). Google chooses what to show, and does not promise to show any of it.</p>
+<div class="btable" tabindex="0" role="region" aria-label="What to label on a product page so Google can show it"><table><thead><tr><th scope="col">What a shopper can see</th><th scope="col">What the page states in its code</th><th scope="col">Check</th></tr></thead><tbody>
+<tr><th scope="row">Name, picture and price</th><td>A product with its name, a picture and an offer with a price and a currency</td><td>For ringgit, the currency code is MYR. The price must be more than zero</td></tr>
+<tr><th scope="row">In stock or sold out</th><td>The availability of the offer</td><td>It matches what the page shows today</td></tr>
+<tr><th scope="row">Delivery cost and time</th><td>A delivery policy for the whole shop, or delivery details on one product</td><td>The same cost and time as your delivery page</td></tr>
+<tr><th scope="row">Returns</th><td>A return policy for the whole shop, or for one product</td><td>The same number of days as your returns page</td></tr>
+<tr><th scope="row">Colours and sizes</th><td>A product group that lists each variant</td><td>Each variant has its own address</td></tr>
+<tr><th scope="row">Where the page sits in the shop</th><td>A breadcrumb: Home, category, product</td><td>Each step is a real page</td></tr>
+</tbody></table></div>
+<p>Two points from Google decide which pages qualify (<a href="https://developers.google.com/search/docs/appearance/structured-data/merchant-listing" rel="noopener">Google on merchant listings</a>):</p>
+<ul><li><b>Shoppers must be able to buy on the page.</b> "Only pages where a shopper can purchase a product are eligible for merchant listing experiences, not pages with links to other sites that sell the product."</li>
+<li><b>Label product pages, not lists.</b> Google recommends "focusing on adding markup to product pages instead of pages that list products or a category of products".</li></ul>
+<p>You do not have to type these labels by hand for every product. Your shop can fill them in from the product details you enter, and Google notes that on a shop platform a plugin may be the easier way to add them. Your job is to check the result: paste a product address into Google's <a href="https://search.google.com/test/rich-results" rel="noopener">Rich Results Test</a> and read what it found. The details for delivery and returns are in Google's guides to <a href="https://developers.google.com/search/docs/appearance/structured-data/shipping-policy" rel="noopener">delivery policies</a> and <a href="https://developers.google.com/search/docs/appearance/structured-data/return-policy" rel="noopener">return policies</a>.</p>` },
+      { id: 'free-listings', h: 'Are free listings in Google Merchant Center open to Malaysia?', html: `<p>Yes. Malaysia is on Google's list of countries for Shopping ads and free listings, with prices in Malaysian ringgit (MYR). The list also marks Malaysia as a country where the Shopping tab is available to users (<a href="https://support.google.com/merchants/answer/160637" rel="noopener">Google Merchant Center Help: supported countries and currencies</a>, checked on 25 December 2026).</p>
+<p>With a free listing, your products "can appear at no cost on Google Search, Google Maps, Gemini, YouTube, the Shopping tab, Google Images, and Google Lens" (<a href="https://support.google.com/merchants/answer/9199328" rel="noopener">Google Merchant Center Help: free listings</a>). That is Google's general list, and not every place is open in every country: it says YouTube, for example, is available "in limited countries". Three things to know first:</p>
+<ul><li><b>They are for product pages.</b> Google says free listings "help your product pages appear in search results, not other pages like homepages, shipping and return policies, or product category pages".</li>
+<li><b>Switched on does not mean shown.</b> The setting gives Google permission to show your products. Google says it does not mean they will be shown to shoppers.</li>
+<li><b>Use a language Google supports.</b> Malay was not on its list when we checked. A shop written only in Malay needs one supported language, such as English, for its product data and for the parts of the product page and checkout that shoppers need to choose and buy.</li></ul>
+<h3>How do you start?</h3>
+<ol><li><b>Open a Merchant Center account</b> and follow its set-up steps for your shop.</li>
+<li><b>Add your products.</b> Google can read them from your website, but it says its crawler may not find every product, so a product file from your shop platform is the surer way (<a href="https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google" rel="noopener">Google on sharing product data</a>).</li>
+<li><b>Open the Free listings page</b> in Merchant Center and read its status. Google says it is switched on by default in most cases.</li>
+<li><b>Keep price and stock the same</b> in the product data and on the page, every day.</li></ol>
+<p>You do not need Merchant Center to appear in the normal search results. Google says it "isn't mandatory" there, but is mandatory for some places, such as listings in the Shopping tab (<a href="https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google" rel="noopener">Google on sharing product data</a>).</p>` },
+      { id: 'marketplace', h: 'Should you keep your own shop beside a marketplace shop?', html: `<p>You can run both, as long as each one is looked after. They do different jobs.</p>
+<ul><li><b>A marketplace shop,</b> such as one on Shopee, Lazada or TikTok Shop, sits on the marketplace's address. Its layout and its rules are the marketplace's to set.</li>
+<li><b>Your own shop</b> is the page you control: the title, the text, the pictures, the labels in the code and where the shopper goes next.</li></ul>
+<p>Three habits keep the two from getting in each other's way:</p>
+<ol><li><b>Let people buy on your own page.</b> A product page that only sends shoppers to your marketplace listing does not qualify for Google's merchant listings, which are for "pages where a shopper can purchase a product" (<a href="https://developers.google.com/search/docs/appearance/structured-data/merchant-listing" rel="noopener">Google on merchant listings</a>).</li>
+<li><b>Write a text for your own shop.</b> We suggest not pasting the marketplace listing onto your own product page. Use the extra room for your full size chart, care and delivery details.</li>
+<li><b>Keep name, price and stock in step.</b></li></ol>` },
+      { id: 'pictures', h: 'How do you show many pictures without a slow page?', html: `<p>Load the first picture at once and let the rest wait. Google's own guide says that "images are often the largest contributor to overall page size, which can make pages slow and expensive to load" (<a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Images best practices</a>).</p>
+<ul class="bcheck"><li><b>Use real image tags.</b> Google finds pictures in the <code>img</code> elements of a page, and "doesn't index CSS images".</li>
+<li><b>Save them in a modern format.</b> Google Search supports WebP and AVIF, as well as JPEG and PNG.</li>
+<li><b>Send the size the screen needs.</b> A small picture in a category list does not need the full-size photo behind it.</li>
+<li><b>Show the main product photo straight away,</b> and let pictures lower down load as the shopper scrolls. Google warns: "Don't add lazy-loading to content that is likely to be immediately visible when a user opens a page" (<a href="https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading" rel="noopener">Google on lazy loading</a>).</li>
+<li><b>Name and describe each picture.</b> A file name such as <code>baju-kurung-songket-maroon.webp</code> and a short alt text tell Google what it shows.</li></ul>
+<p>To check the result, look at Core Web Vitals. Google's targets are: the main content appears within 2.5 seconds, the page answers a tap in under 200 milliseconds, and the layout shift score stays under 0.1 (<a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Google on Core Web Vitals</a>). The Core Web Vitals report in Search Console shows how your pages perform.</p>` },
+      { id: 'filters', h: 'How do you stop category filters creating endless addresses?', html: `<p>Decide which filter pages should be found, and keep Google's crawlers away from the rest.</p>
+<p>Each filter and sort choice, such as colour, size, price or newest first, can add a piece to the address. Together they make a huge number of addresses for the same products. Google says this "can generate infinite URL spaces", with two results: its crawlers spend their time on addresses that add nothing, and they have less time for your new, useful pages (<a href="https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation" rel="noopener">Google on filter addresses</a>).</p>
+<h3>When nobody searches for the filter page</h3>
+<p>Google gives two ways to stop its crawlers opening these addresses. Block them in the robots.txt file. Or build the filters so the choice sits after a # in the address, because Google Search "generally doesn't support URL fragments in crawling and indexing". It adds that canonical tags and nofollow links are "generally less effective in the long term".</p>
+<p>Take care with the first way. It stops the crawling, but a blocked address can still appear in search results (<a href="https://developers.google.com/search/docs/crawling-indexing/robots/intro" rel="noopener">Google on robots.txt</a>). And if your product addresses also use <code>?colour=</code> or <code>?size=</code>, the rule must cover the category pages only, or it blocks those product pages too.</p>
+<h3>When people do search for it</h3>
+<p>Some filters match a real search, such as "baju kurung moden plus size". We suggest giving that one a proper sub-category page, with its own address, title and short text, and a link from the category.</p>
+<p>For filter pages you leave open, Google asks for three things: the standard &amp; sign between parameters, filters written into the path of the address always in the same order and never repeated, and a "not found" (404) answer when a combination has no products.</p>
+<div class="btip"><b>Tip</b>This is developer work. Ask whoever built the shop which of Google's two ways it uses, and to show you the robots.txt file.</div>` },
+      { id: 'first-month', h: 'What should you do in the first month?', html: `<p>Work from the pages that earn most to the ones that earn least. Here is an order that fits most small shops.</p>
+<div class="btable" tabindex="0" role="region" aria-label="A first-month plan for ecommerce SEO, week by week"><table><thead><tr><th scope="col">Week</th><th scope="col">What to do</th><th scope="col">Done when</th></tr></thead><tbody>
+<tr><th scope="row">1. See what Google has</th><td>Verify the shop in Google Search Console and send it your sitemap. Read the Page indexing report. List your categories and your 20 main products, and choose one search for each</td><td>You have one list: page, search, and whether Google has the page</td></tr>
+<tr><th scope="row">2. Categories</th><td>Give each category its title, heading and short text. Check that every product has a link from a category. Agree with your developer what happens to filter addresses</td><td>Every category names its range, and no product is left without a link</td></tr>
+<tr><th scope="row">3. Main products</th><td>Write your own text for the 20 main products. Sort out colours and sizes. Check pictures. Test the labels for price, stock, delivery and returns</td><td>The Rich Results Test reads each of the 20 pages without errors</td></tr>
+<tr><th scope="row">4. Listings and upkeep</th><td>Set up Google Merchant Center and check the Free listings status. Agree the rule for sold-out and ended products. Note this month's clicks in Search Console</td><td>Product data matches the website, and you have a starting number to compare with</td></tr>
+</tbody></table></div>
+<p>Google's own launch list for shops starts the same way: verify the site, ask Google to index it (with a sitemap when there are many pages), then read the Page indexing report (<a href="https://developers.google.com/search/docs/specialty/ecommerce/how-to-launch-an-ecommerce-website" rel="noopener">Google on launching an ecommerce website</a>).</p>
+<p>After the first month, carry on product by product. SEO works over months, not days: see <a href="/blog/seo-malaysia-guide/#how-long">how long SEO takes</a>.</p>` },
+      { id: 'example', h: 'Example: a category page and a product page for a Malaysian shop', html: `<p>The shop here is an Example: a small clothing shop in Petaling Jaya that sells baju kurung online and delivers across Malaysia. Its name, products and price are examples only.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example category page and product page for an online shop"><table><thead><tr><th scope="col">Part</th><th scope="col">Category page</th><th scope="col">Product page</th></tr></thead><tbody>
+<tr><th scope="row">Search it answers</th><td>baju kurung moden</td><td>baju kurung songket</td></tr>
+<tr><th scope="row">Address</th><td>/baju-kurung-moden/</td><td>/baju-kurung-songket/, with ?colour=maroon for the colour</td></tr>
+<tr><th scope="row">Title</th><td>Baju Kurung Moden | Example Kurung</td><td>Baju Kurung Songket | Example Kurung</td></tr>
+<tr><th scope="row">First words</th><td>What the range is, the sizes it comes in and where the shop delivers</td><td>What it is, the fabric, the cut, and which size fits which measurements</td></tr>
+<tr><th scope="row">Links</th><td>To every product in the range, and to the plus size sub-category</td><td>Back to the category, and to the size chart, delivery and returns pages</td></tr>
+<tr><th scope="row">Labels in the code</th><td>Breadcrumb</td><td>Product group with every colour and size; price 129, currency MYR; in stock; delivery and returns</td></tr>
+<tr><th scope="row">When stock runs out</th><td>The range stays. A range with no products is hidden from Google</td><td>The page stays, shows "Sold out" and is labelled out of stock</td></tr>
+</tbody></table></div>
+<p>The two pages do not compete. The category page answers the broad search and passes the shopper on. The product page answers the exact search and takes the order.</p>` },
+      { id: 'services', h: 'What should ecommerce SEO services include?', html: `<p>If you would rather hire someone, use this guide as the list of work to ask for. SEO services for ecommerce should cover:</p>
+<ul class="bcheck"><li>One search chosen for each category page and each main product page</li>
+<li>Product and category text written for your shop</li>
+<li>Colours, sizes, sold-out and ended products handled the way Google asks</li>
+<li>Labels for price, stock, delivery and returns, tested</li>
+<li>Google Merchant Center set up, with product data that matches the website</li>
+<li>Filter addresses under control</li>
+<li>A plain report of what was done each month</li></ul>
+<p>Nobody controls Google, so be careful with anyone who promises a place on page 1.</p>
+<h3>Where SEOXpert fits</h3>
+<p>We build online shops on a quote, and plan the category and product pages for Google and AI search before anything is designed. Read <a href="/blog/ecommerce-website-malaysia/">how SEOXpert builds online shops</a>, or <a href="/contact/">get a quote</a>. Tell us which parts of the list above you need, and the quote will say what is included.</p>
+<p>XpertRank, our expert SEO service, is for websites and landing pages we build. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a>, <a href="/seo-packages-malaysia/">SEO packages and prices</a>, and <a href="/ai-seo-services-malaysia/">AI SEO services</a> for being named in AI answers.</p>
+<p>If your shop runs on another platform, this guide is yours to follow. XpertForesight, our own <a href="/seo-tools/">SEO tools</a> for keyword research, competitors and site audits, is sold separately.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every statement about Google in this guide was read on Google's own pages on 25 and 26 December 2026. Google changes its guides and its country list from time to time, so open the page before you act on a detail.</p>
+<ul><li><a href="https://developers.google.com/search/docs/specialty/ecommerce" rel="noopener">Google Search Central: best practices for ecommerce sites</a>, with its guides on <a href="https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure" rel="noopener">site structure</a>, <a href="https://developers.google.com/search/docs/specialty/ecommerce/designing-a-url-structure-for-ecommerce-sites" rel="noopener">addresses</a>, <a href="https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading" rel="noopener">pagination</a>, <a href="https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google" rel="noopener">product data</a> and <a href="https://developers.google.com/search/docs/specialty/ecommerce/how-to-launch-an-ecommerce-website" rel="noopener">launching a shop</a></li>
+<li>Google Search Central on structured data: <a href="https://developers.google.com/search/docs/appearance/structured-data/product" rel="noopener">products</a>, <a href="https://developers.google.com/search/docs/appearance/structured-data/merchant-listing" rel="noopener">merchant listings</a>, <a href="https://developers.google.com/search/docs/appearance/structured-data/product-variants" rel="noopener">product variants</a>, <a href="https://developers.google.com/search/docs/appearance/structured-data/shipping-policy" rel="noopener">delivery policy</a> and <a href="https://developers.google.com/search/docs/appearance/structured-data/return-policy" rel="noopener">return policy</a></li>
+<li>Google Search Central: <a href="https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors" rel="noopener">crawling errors</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation" rel="noopener">filter addresses</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/robots/intro" rel="noopener">robots.txt</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/canonicalization" rel="noopener">canonical addresses</a>, <a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Images best practices</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading" rel="noopener">lazy loading</a>, <a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Core Web Vitals</a> and the <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a></li>
+<li>Google Search Console Help: <a href="https://support.google.com/webmasters/answer/7440203" rel="noopener">Page indexing report</a></li>
+<li>Google Merchant Center Help: <a href="https://support.google.com/merchants/answer/160637" rel="noopener">supported countries, languages and currencies</a>, <a href="https://support.google.com/merchants/answer/9199328" rel="noopener">free listings</a>, <a href="https://support.google.com/merchants/answer/6324448" rel="noopener">availability</a>, <a href="https://support.google.com/merchants/answer/6324468" rel="noopener">description</a> and <a href="https://support.google.com/merchants/answer/6324507" rel="noopener">item group ID</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'What is the difference between SEO and ecommerce SEO?', a: 'Ecommerce SEO is SEO for an online shop. On top of the usual work, it deals with category and product pages, colours and sizes, sold-out products, filters, and the price and stock that Google shows.' },
+      { q: 'Are free product listings on Google available in Malaysia?', a: 'Yes. Malaysia is on the list of countries for Shopping ads and free listings in Google Merchant Center Help, with prices in Malaysian ringgit. The product data, and the parts of the page and checkout that shoppers need to buy, must be in the same supported language. English is one. Malay was not on the list when we checked, on 25 December 2026.' },
+      { q: 'Do I need Google Merchant Center to appear on Google?', a: 'No. Google says uploading product data to Merchant Center is not mandatory to appear in its search results. It is mandatory for some places, such as listings in the Shopping tab.' },
+      { q: 'Should I delete the page of a sold-out product?', a: 'Not if the product is coming back. Keep the page, show that it is sold out and label it out of stock. If the product has ended, take it out of your product data. Redirect its address only if another product truly replaces it. If none does, let it answer not found.' },
+      { q: 'Does a category page need text?', a: 'A short text helps shoppers. Two or three sentences above the products can say what the range is, who it suits and where you deliver, in the words shoppers use.' },
+      { q: 'How long does ecommerce SEO take?', a: 'Think in months, not days. It depends on how many shops compete for the same searches and how many of your pages are useful and your own. Nobody can promise a place on Google.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning an online shop that is easy to find?', href: '/contact/', label: 'Get a quote' },
+    related: ['ecommerce-website-malaysia', 'keyword-research-seo-malaysia', 'seo-malaysia-guide'],
+  },
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): seo and website design 50 / 16,
+  // search engine optimization website design 70 / 11, how to seo your company website 10 / 5. "technical seo website" stays with seo-malaysia-guide.
+  // Google facts read on Google's own pages on 24 Dec 2026 (claim by claim, with the exact sentences: business folder, plans/draft-seo-and-website-design-2026-12-24.md).
+  // Our advice, not Google's: the "who decides what" table, the "fair way to settle it" table, the curtain shop example and the questions for two teams.
+  {
+    slug: 'seo-and-website-design', tag: 'SEO and design', art: 'both', date: '2026-12-26', updated: '2026-12-31',
+    h1: 'SEO and website design: what to decide before the design starts',
+    title: 'SEO and Website Design: How They Work Together, Explained',
+    description: 'SEO and website design are two jobs that need one plan. See who decides what and when, which design choices affect Google, and what to approve first.',
+    card: 'Who decides what, and when: the searches, the pages, the words and the layout, in the right order.',
+    short: 'SEO decides which pages your website needs and what each one must answer. Design decides how people read and use those pages. Settle both before anyone draws a layout: agree which Google searches you want to be found for, then the list of pages, then the words. Let the design grow around them. You can improve a finished site too, but some changes will mean redoing work.',
+    sections: [
+      { id: 'who-decides', h: 'Who decides what, and when?', html: `<p><b>SEO</b> (search engine optimisation, also spelled optimization) means helping Google find, understand and show your pages. <b>Website design</b> is how those pages look and work for people. This table shows who does what at each step.</p>
+<div class="btable four" tabindex="0" role="region" aria-label="Who decides what at each step of a website"><table><thead><tr><th scope="col">Step</th><th scope="col">The SEO job</th><th scope="col">The design job</th><th scope="col">What you approve</th></tr></thead><tbody>
+<tr><th scope="row">1. List of searches</th><td>Finds the words customers type and groups them</td><td>Notes what visitors came to do</td><td>The services and areas that matter most</td></tr>
+<tr><th scope="row">2. List of pages</th><td>Gives each main search one page</td><td>Plans the menu and the path to a call or form</td><td>The final list of pages</td></tr>
+<tr><th scope="row">3. Words</th><td>Checks that each page answers its search</td><td>Marks where a photo or table explains it better</td><td>Every fact, price and claim</td></tr>
+<tr><th scope="row">4. Layout</th><td>Checks that the main words still show on a phone</td><td>Draws each page around the real words</td><td>The look, on a phone first</td></tr>
+<tr><th scope="row">5. Build</th><td>Checks page addresses, links and speed</td><td>Checks that the pages match the design</td><td>A preview on your own phone</td></tr>
+<tr><th scope="row">6. Launch</th><td>Makes sure Google is allowed to see the site</td><td>Tests the buttons and forms</td><td>The go-ahead, after your own test enquiry</td></tr>
+<tr><th scope="row">7. First months</th><td>Reads which searches show your site</td><td>Fixes places where visitors get stuck</td><td>What to improve next</td></tr>
+</tbody></table></div>
+<p>For step 1, use our <a href="/blog/keyword-research-seo-malaysia/">keyword research</a> guide. For step 2, see <a href="/blog/company-website-malaysia/">which pages a company website needs</a>.</p>
+<div class="btip"><b>Tip</b>Do not approve a layout filled with sample text. Ask to see it with your real headings and your longest service name.</div>` },
+      { id: 'design-first', h: 'What goes wrong when design comes first?', html: `<div class="btip"><b>Example</b>A curtain shop in Petaling Jaya approves a beautiful layout. The menu says Story, Collection and Moments. Curtains, roller blinds and office blinds share one Collection page, and the areas served appear only inside a photo.<br><br>Then someone checks what customers search for. The shop needs separate pages for roller blinds, office blinds and installation, and a clearer menu. The layout has no room for them, so part of the design is drawn again.</div>
+<p>Now change the order. The shop agrees its list first: Home, Curtains, Roller blinds, Office blinds, Installation, About and Contact. Then the designer draws a menu that fits. The site can look just as good.</p>
+<p>Google gives similar advice. For a redesign, it says of bringing in SEO help “the earlier, the better”, so that your site is “designed to be search engine-friendly from the bottom up” (<a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Google Search Central</a>).</p>` },
+      { id: 'design-choices', h: 'Which design choices affect Google?', html: `<p>Check these six things before you approve a layout. We read the Google pages linked here on 24 December 2026.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Design choices that affect Google"><table><thead><tr><th scope="col">Design choice</th><th scope="col">What Google says</th><th scope="col">What to ask for</th></tr></thead><tbody>
+<tr><th scope="row">Menu and links</th><td>Every page you care about should have a link from another page on your site (<a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable" rel="noopener">links</a>)</td><td>Main pages in the menu, with plain names</td></tr>
+<tr><th scope="row">Headings</th><td>The main title should stand out from other text (<a href="https://developers.google.com/search/docs/appearance/title-link" rel="noopener">titles</a>)</td><td>One clear title that says what the page is about</td></tr>
+<tr><th scope="row">Pictures</th><td>Text near a picture helps Google understand the picture (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">starter guide</a>)</td><td>Prices, areas and services typed on the page, not only shown inside a picture</td></tr>
+<tr><th scope="row">Phone layout</th><td>Google uses the phone version of your pages (<a href="https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing" rel="noopener">phone pages</a>)</td><td>The same facts on a phone as on a computer</td></tr>
+<tr><th scope="row">Large pictures</th><td>Pictures are often the largest part of a page and can slow it down (<a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">pictures</a>)</td><td>Main content that shows <a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">within 2.5 seconds</a>. Test a page with Google’s <a href="https://pagespeed.web.dev/" rel="noopener">PageSpeed Insights</a></td></tr>
+<tr><th scope="row">Page addresses</th><td>Readable words are better than long ID numbers (<a href="https://developers.google.com/search/docs/crawling-indexing/url-structure" rel="noopener">addresses</a>)</td><td><code>/office-blinds/</code>, not <code>/page?id=42</code></td></tr>
+</tbody></table></div>
+<p>Two of these are easy to overrate. Google says the words in a page address have <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">“hardly any effect”</a> on ranking, and that good speed scores <a href="https://developers.google.com/search/docs/appearance/page-experience" rel="noopener">do not guarantee a top place</a>.</p>
+<p>Watch for text that loads only after a visitor taps or swipes, because <a href="https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing" rel="noopener">Google will not load it</a>. Text already on the page but folded under a heading is fine.</p>
+<p>The part of this work that sits in the code is called <a href="/blog/seo-malaysia-guide/#technical-seo">technical SEO</a>. Our <a href="/website-development/">website development</a> page shows what we build in.</p>` },
+      { id: 'disagree', h: 'What if good design and SEO want different things?', html: `<p>Settle it with one question: which version helps a customer find the answer and act on it?</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Fair ways to settle design and SEO differences"><table><thead><tr><th scope="col">SEO asks for</th><th scope="col">Design asks for</th><th scope="col">A fair way to settle it</th></tr></thead><tbody>
+<tr><th scope="row">More words, to answer questions</th><td>Fewer words, more space</td><td>A short answer first, with details further down</td></tr>
+<tr><th scope="row">Plain page names</th><td>A clever name</td><td>Plain name in the menu, clever name on the page</td></tr>
+<tr><th scope="row">A page for each service</th><td>One long, smooth page</td><td>Separate pages for services people search for separately</td></tr>
+<tr><th scope="row">A light page</th><td>A large video</td><td>One strong picture first; the video plays after a tap</td></tr>
+</tbody></table></div>` },
+      { id: 'one-team-or-two', h: 'One team or two: what should you ask?', html: `<p>Either can work. With two teams, the risk is a job that each thinks the other is doing. Ask these questions and write a name beside each answer.</p>
+<ul><li>Who makes the list of pages?</li>
+<li>Who writes the words, and when does the designer get them?</li>
+<li>Who writes the title and short description that can show in Google?</li>
+<li>Who checks speed and the phone layout after the last design change?</li>
+<li>Who sets up Google Search Console, the free Google tool that shows which searches bring up your site?</li>
+<li>Who fixes a page that looks right but does not work, and is that in the quote?</li></ul>
+<p>Avoid anyone who guarantees first place. <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Google says nobody can</a>.</p>` },
+      { id: 'fix-or-rebuild', h: 'Already have a website: small fixes or a rebuild?', html: `<p>If your site looks good but few people find it, try these three checks.</p>
+<ol><li>Type <code>site:example.com</code> into Google, with your own address in place of example.com. If no pages show, the site may be new to Google, or a setting may be hiding it.</li>
+<li>Write down your main services. Next to each, write the page that answers it. A gap means a missing page.</li>
+<li>Open those pages on your phone. Can you see what you offer, where you work and how to contact you?</li></ol>
+<p><b>Small fixes</b> are enough when you need clearer titles, fuller answers or one or two extra pages. <b>Consider a rebuild</b> when the menu cannot hold the pages you need, or the same fault repeats on almost every page. Our <a href="/blog/website-redesign-malaysia/">website redesign</a> guide has a fuller fix or redesign table, and shows which old pages to keep.</p>` },
+      { id: 'launch-checks', h: 'What should you check before, on and after launch day?', html: `<h3>Before launch</h3>
+<ul class="bcheck"><li>Every page on your approved list can be reached from a menu or another page.</li>
+<li>Each page has its own title.</li>
+<li>Your test enquiry, sent from your own phone, has arrived.</li></ul>
+<h3>On launch day</h3>
+<ul class="bcheck"><li>Remove any setting that hid the unfinished site from Google. One of these is called noindex: once Google reads it, <a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" rel="noopener">the page drops out of its results</a>.</li>
+<li>Send the sitemap, <a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview" rel="noopener">a file that lists your pages for search engines</a>, through Search Console.</li>
+<li>Send one more test enquiry from the live site.</li></ul>
+<h3>In the months after</h3>
+<ul class="bcheck"><li>Look in <a href="https://support.google.com/webmasters/answer/7576553?hl=en" rel="noopener">Search Console</a> for searches that show your site but bring few clicks. Click the search, then open the Pages tab to see which page Google showed. Would its title make a customer click?</li>
+<li>Count enquiries, not only visitors.</li>
+<li>After a change, wait a few weeks before you judge it. Google says some changes take hours, others take several months, and some make no visible difference (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">starter guide</a>).</li></ul>
+<p>Our SEO guide explains <a href="/blog/seo-malaysia-guide/">how SEO works</a>.</p>` },
+      { id: 'how-we-help', h: 'How can SEOXpert help with both?', html: `<p>XpertForge™ is our website build. We plan, write, design and code it in house. Starter, Business and Growth all start with full keyword research (finding the words customers type into Google) before anything is designed. We plan the website with you. Your first draft shows the words in the design, so you check both together, and we refine them in your revision rounds.</p>
+<ul>${[starter, business, growth].map((t) => `<li><b>${t.name}:</b> up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts, ${px(t)}</li>`).join('\n')}</ul>
+<p>Each is paid once.${offerHtml(` These are launch prices until ${offer.endsText}, then ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}.`)} All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>.</p>
+<p>Want movement or 3D? Try <a href="/demos/">XpertLab</a>. Its effects load only when needed.</p>
+<p>After launch, XpertRank is our optional monthly SEO service, from ${px(basic)} a month${rankNoteHtml()}. It is only for websites and landing pages we build, so a site made by someone else would need a rebuild first.${rankRenewHtml()} We do not promise a place on Google.</p>
+<p>See our <a href="/website-design/">website design in Malaysia</a>, or what our <a href="/seo-services-malaysia/">SEO services</a> cover each month.</p>
+<h3>Your next step</h3>
+<p>Write down every service you sell and every area you cover, one per line. That is the start of your list of pages. <a href="/contact/">Send it to us</a> and tell us what your site should do.</p>` },
+    ],
+    faqs: [
+      { q: 'Should I hire the SEO person or the designer first?', a: 'Start with whoever will make the list of pages, and bring in the other before any layout is drawn.' },
+      { q: 'How many words does each page need?', a: 'There is no set number. Google says length alone does not matter for ranking. Answer what a customer asks before contacting you, then stop.' },
+      { q: 'Can I use a template and still plan for Google?', a: 'Yes. Make your list of pages first, then choose a template that fits it. Check that you can rename the menu, add pages and give every page its own title.' },
+      { q: 'Does a small business website need a page for every service?', a: 'No. Give a service its own page when people search for it by name and you have enough to say. Group small, related services together.' },
+      { q: 'Will a new design alone bring more visitors from Google?', a: 'Do not count on it. A new look helps the people who arrive. To be found for more searches, the site also needs pages that answer them.' },
+      { q: 'Does planning for Google also help with its AI answers?', a: 'Yes. Google says the <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">best practices for SEO continue to be relevant</a> for its AI features. See <a href="/blog/ai-seo-malaysia/">what AI SEO is</a>.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Start with your list of pages', href: '/contact/', label: 'Send us your list' },
+    related: ['seo-malaysia-guide', 'company-website-malaysia', 'website-redesign-malaysia'],
+  },
+  // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): freelance web designer malaysia 480 / 35, web designer malaysia freelance 390 / 43.
+  // Never use "web designer malaysia" alone in a heading here: /website-design/ owns it. The choosing guide keeps the ten questions, the price guide keeps every price search.
+  // Sources read on 24 Dec 2026 (exact sentences: business folder, plans/draft-freelance-web-designer-or-company-malaysia-2026-12-24.md).
+  // The Minister can add services to the Gig Workers Act list: read it again before any change to that answer. No freelancer prices: we have no public source.
+  // The page asks every designer who steps in when they are away. It says nothing about our own cover (Suhen was not asked, 24 Dec 2026): never add a promise.
+  // ${askMessage} is the message to copy (src/data/ask-message.ts); its script public/js/askcopy.js loads only on this guide.
+  {
+    slug: 'freelance-web-designer-or-company-malaysia', tag: 'Freelancer or company', art: 'freelance', date: '2026-12-26',
+    h1: 'Freelance web designer or web design company: which should you hire?',
+    title: 'Freelance Web Designer or Company in Malaysia: How to Pick',
+    description: 'Hire a freelance web designer in Malaysia, or a web design company? Compare the two, see what to check before you pay, and what to do if replies stop.',
+    card: 'When a freelancer is the better choice, when a company is, and what to check before you pay either one.',
+    short: 'Hire a freelance web designer in Malaysia when the job is small and clear, you like dealing with one person, and you have a plan for the days they are not free. Hire a web design company when the website needs several skills, or when you want steady help after launch. Either can do good work, so check who will do yours.',
+    sections: [
+      { id: 'compare', h: 'How do a freelancer and a company compare?', html: `<p>We are a web design company, so we have a side in this. Still deciding whether to pay anyone? Start with <a href="/blog/website-builder-or-web-designer-malaysia/">build it yourself or pay someone</a>.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Freelancer and company compared"><table><thead><tr><th scope="col">What to compare</th><th scope="col">Freelancer</th><th scope="col">Company</th></tr></thead><tbody>
+<tr><th scope="row">Who you talk to</th><td>The person doing the work</td><td>Often one contact, who may not be the person building it</td></tr>
+<tr><th scope="row">Skills covered</th><td>What that person does well. Ask who writes the words</td><td>Can include design, writing, code and setting the website up for Google Search. Ask what is in the price</td></tr>
+<tr><th scope="row">Illness and holidays</th><td>Work may pause, unless they have a stand-in</td><td>Someone can step in, if a second person knows your website</td></tr>
+<tr><th scope="row">Asking for changes</th><td>A direct message. The wait depends on their other jobs</td><td>May go through a set process. Ask how long it takes</td></tr>
+<tr><th scope="row">What is written down</th><td>Sometimes only a chat. Ask for one page in writing</td><td>Often a quote and terms. Read both</td></tr>
+</tbody></table></div>
+<p>The label alone proves little. A company can be one person, and a freelancer can have a regular writer or developer to call on. Ask both the same thing: who will work on my website, and who steps in if that person is away?</p>` },
+      { id: 'choose-freelancer', h: 'When is a freelancer the better choice?', html: `<p>Often. Pick a freelancer when most of these are true:</p>
+<ul class="bcheck"><li>The job is small and clear, such as one repair, one new page or a simple website with a few pages.</li>
+<li>You want to speak to the person doing the work.</li>
+<li>You already have the words and photos, or you need only one skill.</li>
+<li>You like the websites they made themselves.</li>
+<li>You want terms made to suit you, such as evening calls or payment in stages.</li>
+<li>You or your staff can handle small updates later.</li></ul>
+<div class="btip"><b>Example</b>A tuition centre in Petaling Jaya is happy with its website. It needs one new page for holiday classes and a repair to the enquiry form. The owner has the words and photos, and a clerk who can update the fees later. She likes two websites a freelancer built. She should hire the freelancer. A team would add people this job does not need.</div>` },
+      { id: 'choose-company', h: 'When is a company the better choice?', html: `<p>Pick a company when most of these are true:</p>
+<ul class="bcheck"><li>You need several skills at once, such as writing, design, code and setting the website up for Google Search.</li>
+<li>The website brings in enquiries every week, so a long gap in help would cost you.</li>
+<li>You want one place to call for changes and fixes after launch.</li>
+<li>There are many pages to plan.</li>
+<li>Your office needs a formal quote, an invoice and written terms.</li></ul>
+<div class="btip"><b>Example</b>A clinic with three branches needs a page for each branch and treatment, a booking form, and someone to update the doctors’ hours after launch.</div>
+<p>If this sounds like you, use our <a href="/blog/choose-web-design-company-malaysia/#questions-to-ask">ten questions to ask</a> before you choose one.</p>` },
+      { id: 'before-you-pay', h: 'What should you check before you pay a freelancer?', html: `<p>Check these seven things first:</p>
+<ol><li><b>Live work.</b> Open two of their websites on your phone. Ask which parts they did: the design, the words or the code.</li>
+<li><b>A written scope.</b> This is a list of what you will get: pages, words, photos, rounds of changes, dates, the price and what costs extra. One page is enough.</li>
+<li><b>Payment in stages.</b> Tie each payment to something you can see, as in the example below.</li>
+<li><b>Your website address.</b> Have the <a href="/blog/register-domain-name-malaysia/">domain name in your own name</a>, and keep the login.</li>
+<li><b>Your own accounts.</b> Give access, not your password. On a Google Business Profile, for example, you can stay the primary owner and add the designer as a manager, who cannot add or remove users (<a href="https://support.google.com/business/answer/3403100?hl=en" rel="noopener">Google’s guide to owners and managers</a>).</li>
+<li><b>The files, and the right to use them.</b> Agree which files you get at the end, and which photos, fonts or paid add-ons have their own licence.</li>
+<li><b>The months after launch.</b> Agree <a href="/blog/website-maintenance-malaysia/">who looks after it later</a>, and who to call if the freelancer is away.</li></ol>
+<div class="btable fit" tabindex="0" role="region" aria-label="Example of payment in stages"><table><thead><tr><th scope="col">Example stage</th><th scope="col">What you should have</th><th scope="col">Example payment</th></tr></thead><tbody>
+<tr><th scope="row">Start</th><td>A written scope you both agree</td><td>30%</td></tr>
+<tr><th scope="row">Draft</th><td>A private link to check the pages and words</td><td>40%</td></tr>
+<tr><th scope="row">Launch</th><td>A tested website, with the logins and files in your hands</td><td>30%</td></tr>
+</tbody></table></div>
+<p>The split is only an example, so agree your own. Some sellers, including us, ask for full payment before starting. In that case, read the terms and refund rules first.</p>
+<p>Malaysia’s <a href="https://www.wipo.int/wipolex/en/text/597931" rel="noopener">Copyright Act</a> says copyright in work you commission is treated as transferred to you, unless you and the maker agree otherwise (section 26, text as amended to 30 June 2022). Put what you agree in the written scope, so nobody has to guess later.</p>` },
+      { id: 'stops-replying', h: 'What should you do if your freelancer stops replying?', html: `<p>Stay calm. People fall ill and change numbers, and your website may still be running. Collect these before you change anything:</p>
+<ol><li><b>Domain name.</b> For a .my name, <a href="https://mynic.my/whois" rel="noopener">MYNIC’s WHOIS lookup</a> shows the expiry date and the registrar, which is the company it is registered through. It does not show whose name it is in, so check your receipts and emails, then ask the registrar. If it is in the freelancer’s name, make this the first request in your message below. MYNIC accepts a change of holder only from the domain’s administrative contact, the person listed to act for the holder, and only before the name expires (<a href="https://mynic.my/domains/managing-a-domain" rel="noopener">MYNIC’s guide</a>). If that person is the freelancer, ask the registrar what you can do.</li>
+<li><b>Hosting.</b> This is the service that keeps your website online. Find out which company it is with and who pays the bill. Keep it paid for now.</li>
+<li><b>A copy of the website.</b> Ask the hosting company what it can give the account holder. If you cannot get in, save the words and photos from each live page.</li>
+<li><b>Google Business Profile.</b> If the freelancer holds it, request ownership. The current owner has 3 days to reply. If nobody replies, Google may offer a claim option. If you serve customers at their place and have no shop or office, contact Google support instead (<a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">Google’s steps</a>). Our <a href="/blog/google-business-profile-malaysia/#create-or-claim">Google Business Profile guide</a> shows where to click.</li>
+<li><b>Your records.</b> Put the quote, messages and receipts in one folder.</li></ol>
+<p>Then send one polite message that lists what you need and gives a date. Try a second way to reach them, such as email. Do not cancel the hosting or change the domain settings until you have a copy, because your website or email could stop working.</p>
+<p>If you paid for work you did not receive, say so in the same message: list what was agreed, what you got, and whether you want the rest of the work or your money back.</p>` },
+      { id: 'message', h: 'What message can you send to both?', html: `<p>Copy this, fill in the gaps and send the same words to each one.</p>
+${askMessage}
+<p>Try two freelancers and two companies. Put the answers side by side before you look at the totals. For the money side, see <a href="/blog/website-design-price-malaysia/">website design prices in Malaysia</a>.</p>` },
+      { id: 'where-we-fit', h: 'Where does SEOXpert fit?', html: `<p>We are a founder led <a href="/">web design company in Malaysia</a>. The planning, words, design and code are done in house, with no outsourcing. We suit you if you want all of that from one place. Our <a href="/website-design/">website design in Malaysia</a> builds are called XpertForge:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="XpertForge packages, prices and sizes"><table><thead><tr><th scope="col">Package</th><th scope="col">Price, paid once</th><th scope="col">Size</th></tr></thead><tbody>
+${[starter, business, growth].map((t) => `<tr><th scope="row">${t.name}</th><td>${px(t)}</td><td>Up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts</td></tr>`).join('\n')}
+</tbody></table></div>
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, they are ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}. `)}The domain name is separate and stays registered in your name.</p>
+<p>Know these before you choose us:</p>
+<ul><li><b>You pay in full before we start, and website builds are not refunded.</b> We do not split the price into stages. Read our <a href="/refunds/">refund policy</a> and ask us anything you are unsure about before you order.</li>
+<li><b>There is no drag-and-drop screen.</b> We write the website in code. Later changes are made by you or a developer you choose, or by our team if you take XpertRank, our optional monthly SEO service. It is only for websites and landing pages we build.</li>
+<li><b>Free fixes last ${fixDays} days after launch.</b></li>
+<li><b>Free hosting has conditions.</b> ${hostingHtml()} ${buyer.handover}</li></ul>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these pages on 24 December 2026. The comparison table, the examples and the payment split are our own advice.</p>
+<ul><li>Google Business Profile Help: <a href="https://support.google.com/business/answer/3403100?hl=en" rel="noopener">owners and managers</a> and <a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">requesting ownership</a></li>
+<li>MYNIC, which runs .my names: <a href="https://mynic.my/whois" rel="noopener">WHOIS lookup</a>, <a href="https://mynic.my/domains/managing-a-domain" rel="noopener">managing a domain</a> and <a href="https://mynic.my/resources/domains/faq" rel="noopener">questions and answers</a></li>
+<li><a href="https://www.wipo.int/wipolex/en/text/597931" rel="noopener">Copyright Act 1987</a>, as amended to 30 June 2022</li>
+<li><a href="https://www.mohr.gov.my/aktapekerjagig2025/assets/documents/Act%20872.pdf" rel="noopener">Gig Workers Act 2025</a> and the <a href="https://www.mohr.gov.my/aktapekerjagig2025/assets/documents/faq.pdf" rel="noopener">questions and answers in Malay</a>, from the Ministry of Human Resources</li>
+<li><a href="https://bernama.com/en/news.php?id=2539439" rel="noopener">Bernama: the Gig Workers Act comes into force</a>, 31 March 2026</li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is a freelance web designer cheaper than a company?', a: 'It can be. One person may have fewer costs to cover than a team, but prices vary on both sides. Check that each quote covers the same things: the words, photos, hosting and later changes.' },
+      { q: 'Does the Gig Workers Act cover a freelance web designer?', a: 'It depends how you hire them. The <a href="https://www.mohr.gov.my/aktapekerjagig2025/assets/documents/Act%20872.pdf" rel="noopener">Gig Workers Act 2025</a>, in force since <a href="https://bernama.com/en/news.php?id=2539439" rel="noopener">31 March 2026</a>, covers individuals who are Malaysian citizens or permanent residents. If you hire your designer through a digital platform, check the rules: the Act covers any paid service done in Malaysia under a service agreement with the platform. For freelancers you hire directly, it covers nine listed services. Website design is not one of them, but photography and videography are.' },
+      { q: 'Can a freelancer build my website and a company look after it?', a: 'Sometimes, but ask the company before the build starts. We only look after websites and landing pages we build ourselves.' },
+      { q: 'Can I ask for a free sample design first?', a: 'You can ask, but a design made for your business takes real work. A small paid first step, such as the home page, shows you more about how the person works.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Send us the message too. We reply within one working day.', href: '/contact/', label: 'Send us your message' },
+    related: ['choose-web-design-company-malaysia', 'website-builder-or-web-designer-malaysia', 'register-domain-name-malaysia'],
+  },
   // Keyword research (Google Malaysia, 23 Dec 2026, monthly searches / difficulty): create whatsapp link 4,400 / 24,
   // how to create whatsapp link 880 / 30, how to create whatsapp link for my number 880 / 24, whatsapp link malaysia 210 / 19.
   // No numbers are shown on the page. This guide owns "create whatsapp link"; landing-page-lead-generation keeps "form or WhatsApp button".
@@ -66,7 +596,7 @@ export const posts: Post[] = [
   // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
   // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
   {
-    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24',
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-27',
     h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
     title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
     description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
@@ -151,10 +681,24 @@ ${waMaker}
 <li><b>Never share your 6-digit registration code,</b> whoever asks for it.</li>
 <li><b>Block and report</b> people who send spam. If they are using a QR code you posted online, you can reset it.</li>
 <li><b>Set an away message</b> for the hours you are closed, so customers know when to expect a reply (<a href="https://faq.whatsapp.com/2565868990219715" rel="noopener">WhatsApp's away message guide</a>).</li></ul>` },
+      // Added 25 Dec 2026. WhatsApp's own pages, read that day; the law is section 43 only,
+      // from the official reprint of Act 709 as at 15 September 2026 (printed pages 47 and 48). Never write it wider than "by notice in writing" and "direct marketing".
+      { id: 'broadcasts', h: 'Can you send broadcast messages to your customers?', html: `<p>Yes, to people who said yes first. WhatsApp's policy says you may only contact people who gave you their number or username, and from whom "you have received opt-in permission" for further messages or calls (<a href="https://business.whatsapp.com/policy" rel="noopener">WhatsApp Business Messaging Policy</a>). An old invoice with a phone number on it is not that permission.</p>
+<h3>What does the WhatsApp Business app offer?</h3>
+<ul><li><b>Broadcast list.</b> One message goes to many customers as separate chats. Only people who saved your number receive it (<a href="https://faq.whatsapp.com/653415899610349" rel="noopener">WhatsApp's guide</a>).</li>
+<li><b>Paid business broadcast.</b> You pay for each message delivered after any free ones, and Meta can review it before it goes out. WhatsApp says it is only in some countries for now. Both kinds can sit under <b>Tools</b> with almost the same name, so check the price before you send (<a href="https://faq.whatsapp.com/1711086883148106" rel="noopener">WhatsApp's guide</a>).</li></ul>
+<p>The two features above are WhatsApp's own. Be careful with outside "WhatsApp blast" tools that don't use WhatsApp's Business Platform. WhatsApp says its products "are not intended for bulk or automated messaging, both of which have always been a violation of our Terms of Service" (<a href="https://faq.whatsapp.com/5957850900902049" rel="noopener">WhatsApp's notice</a>), and it bans accounts for it. Customers then can't reach you there on the number they know.</p>
+<h3>How do you ask for permission?</h3>
+<ol><li><b>Ask in a chat the customer started,</b> at your counter or on a form. Say what you will send.</li>
+<li><b>Ask separately</b> for offers and for order updates.</li>
+<li><b>Write down</b> who agreed, when and how.</li>
+<li><b>Stop when someone asks,</b> on WhatsApp or anywhere else. Take them off the list and out of your contacts.</li></ol>
+<div class="btip"><b>Example</b>May we send you our new menu and offers on WhatsApp, about twice a month? Reply YES to join. You can reply STOP at any time.</div>
+<p>Malaysian law gives people a say too. Under section 43 of the <a href="https://www.pdp.gov.my/wp-content/uploads/2026/10/Akta-709-cetakan-semula-2026-BI.pdf" rel="noopener">Personal Data Protection Act 2010</a>, a person can tell a business in writing to stop, or not to start, using their personal data for direct marketing, and the business must be given a reasonable time to do it. WhatsApp also requires businesses to publish a privacy policy: see <a href="/blog/company-website-malaysia/#company-details">what a privacy notice covers</a>.</p>` },
       { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries.</p>
 <p>Already have a website? Ask whoever looks after it to link a button to the address you made above.</p>
 <p>Planning a new one? Our XpertForge Starter, Business and Growth builds include a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026, and the pages linked in the part on broadcast messages on 25 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
 <ul><li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp: how to use click to chat</a> and <a href="https://faq.whatsapp.com/1294841057948784" rel="noopener">international phone number format</a></li>
 <li><a href="https://faq.whatsapp.com/502291734918768" rel="noopener">WhatsApp Business: short links</a> and <a href="https://faq.whatsapp.com/888878128766436" rel="noopener">QR codes</a></li>
 <li><a href="https://faq.whatsapp.com/3307102709559968" rel="noopener">WhatsApp: privacy settings</a> and <a href="https://faq.whatsapp.com/1131753190029163" rel="noopener">usernames on WhatsApp Business</a></li>
@@ -177,12 +721,12 @@ ${waMaker}
   // company website examples 70 / 27, corporate website design 70 / 20. No numbers are shown on the page.
   // "company website design malaysia" (390 / 15) and every "website design company" keyword stay with /website-design/ and Home: one line and a link here.
   // Read on the official pages, 23 Dec 2026: Companies Act 2016 section 30 (SSM copy, as at 31 January 2025), Limited Liability Partnerships Act 2012 section 20
-  // (SSM copy, as at 1 March 2017), SSM owner responsibilities (registered businesses), SSM notice on the 12-digit number (2019), SSM Annual Report 2023 (enforcement),
+  // (SSM copy, as at 1 March 2017), SSM notice on the 12-digit number (2019), SSM Annual Report 2023 (enforcement),
   // the Personal Data Protection Commissioner's notice guidance (January 2022) and quick guide (2017), Google's SEO Starter Guide (updated 1 Dec 2026).
-  // The SSM page for registered businesses does not name websites, so the guide calls it the owner's choice. Never write that it is required.
+  // Registered businesses (read 26 Dec 2026): rule 13(2)(b), P.U. (A) 140/2020 p. 9, effective 7 May 2020. Companies: Companies Act 2016 s. 30(2)(b).
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-28',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -222,7 +766,7 @@ ${waMaker}
 <p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come.</p>
 ${companyLayouts.local}
 <h3>Example 2: a professional firm</h3>
-<p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation.</p>
+<p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation. A law firm also has publicity rules to follow: see our guide to <a href="/blog/law-firm-seo-malaysia/">law firm SEO and websites in Malaysia</a>.</p>
 ${companyLayouts.firm}
 <h3>Example 3: a supplier or manufacturer</h3>
 <p>This suits a company that sells to other businesses. The product range comes first, so a buyer can go straight to the right item and its specifications. The main button is <b>Request a quote</b>, with minimum order, delivery areas and certificates close by.</p>
@@ -242,10 +786,10 @@ ${companyLayouts.branches}
 <div class="btable fit" tabindex="0" role="region" aria-label="Company details to show by type of registration"><table><thead><tr><th scope="col">Registered as</th><th scope="col">What to show on the website</th></tr></thead><tbody>
 <tr><th scope="row">Company (Sdn. Bhd. or Bhd.)</th><td>Registered name and company registration number. Required.</td></tr>
 <tr><th scope="row">LLP (PLT)</th><td>Name and registration number. Required.</td></tr>
-<tr><th scope="row">Sole owner or partnership</th><td>Business name. SSM's list doesn't mention websites, so adding the number is your choice.</td></tr>
+<tr><th scope="row">Sole owner or partnership registered with SSM</th><td>Registered business name and registration number. Required.</td></tr>
 </tbody></table></div>
 <p>For companies, the rule is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/Companies%20Act%202016_as%20at%2031%20January%202025.pdf" rel="noopener">section 30 of the Companies Act 2016</a>, which names websites as well as letters, invoices and receipts. For LLPs, it is in <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/LLPA%202012_Act%20743_as%20at%201%20March%202017.pdf" rel="noopener">section 20 of the Limited Liability Partnerships Act 2012</a>. After a name change, the former name must also appear under the new one: for at least 12 months for a company, and for 12 months for an LLP.</p>
-<p>For sole owners and partnerships, <a href="https://www.ssm.com.my/Pages/Legal_Framework/PDF%20Tab%204/OWNER%20RESPONSIBILITY_new.pdf" rel="noopener">SSM's list of owner responsibilities</a> asks for the name and number on every letterhead, invoice, bill or other document. It doesn't mention websites. Adding them there is your choice, and it helps people check who you are.</p>
+<p>If you run a sole proprietorship or partnership registered with SSM, you must show the business name and registration number from your certificate on your business websites, social media pages and online marketplaces. See <a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/pua-20200505-PUA140.pdf#page=9" rel="noopener">rule 13(2)(b) of the Registration of Businesses Rules 1957</a>, in force since 7 May 2020.</p>
 <p>Copy the number exactly as SSM shows it. SSM moved to a <a href="https://www.ssm.com.my/Lists/Announcement/AnnouncementDetails.aspx?ID=134" rel="noopener">12-digit number in October 2019</a>, and its notice shows the older number in brackets after the new one. The footer is a good place, because it appears on every page.</p>
 <div class="btip"><b>Example</b>Example Sdn. Bhd. · Registration No. [12-digit number] ([older number])</div>
 <h3>Your privacy notice</h3>
@@ -257,6 +801,34 @@ ${companyLayouts.branches}
 <li>How people can see their data, correct it or withdraw their consent.</li>
 <li>Whom to contact with a question or complaint, and any cookies the website uses.</li></ul>
 <p>The notice must be in both Malay and English. The guide also says to keep it easy to find, not hidden behind many links. Link it in the footer and beside every form.</p>` },
+      // Two sections added 25 Dec 2026: corporate website and contact page.
+      // The page plan and the contact page words are our own, always called "Example". "Form or WhatsApp button" stays with landing-page-lead-generation.
+      { id: 'corporate-website', h: 'What does a corporate website hold?', html: `<p>It holds the same core pages as any company website, plus pages for the people who check a larger company before they sign: its divisions, leaders, certificates and news. This <b>Example</b> shows what an engineering group with three divisions adds.</p>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="Example: pages a corporate website adds"><table><thead><tr><th scope="col">Page</th><th scope="col">What it holds</th><th scope="col">Pages</th></tr></thead><tbody>
+<tr><th scope="row">Divisions</th><td>One page each: services, industries, and who to ask</td><td>3</td></tr>
+<tr><th scope="row">Leadership</th><td>Names, roles and photos of the people in charge</td><td>1</td></tr>
+<tr><th scope="row">Certificates</th><td>Licences, certificates and policies, each with its expiry or review date</td><td>1</td></tr>
+<tr><th scope="row">News</th><td>Dated announcements</td><td>1</td></tr>
+</tbody></table></div>
+<p>That is 6 extra pages. With one page each for Home, About, Projects, Careers, Contact and the privacy notice (Malay and English on one page), the plan comes to 12.</p>
+<p>Three rules keep it useful:</p>
+<ul class="bcheck"><li><b>Give every page an owner.</b> If nobody will write news, leave News out. An old last date looks worse than no page.</li>
+<li><b>Let people pick a division on the home page and a team on the contact page,</b> so they reach the right person in one tap.</li>
+<li><b>Show the registered company name and number on every division page,</b> so readers know which company they are signing with.</li></ul>
+<p>Twelve website pages is more than our ${business.name} build covers and fits ${growth.name}: see <a href="#size-and-cost">how many pages you need</a>.</p>` },
+      { id: 'contact-page', h: 'What makes a contact page work?', html: `<p>A contact page works when people can reach the right person in one tap, know when you will answer, and their message really arrives. Put these on it:</p>
+<ul class="bcheck"><li><b>Phone, WhatsApp and email at the top.</b> Ask for the number to be a <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#linking_to_telephone_numbers" rel="noopener">telephone link</a>, so a tap on a phone starts the call.</li>
+<li><b>A short form:</b> name, phone or email, and what they need. Our guide helps you choose between <a href="/blog/landing-page-lead-generation/#form-or-whatsapp">a form and a WhatsApp button</a>.</li>
+<li><b>Your address, a map link, opening hours and parking.</b> If customers don't come to you, name the areas you cover instead.</li>
+<li><b>The privacy notice,</b> linked beside the form.</li>
+<li><b>A clear message after they press send.</b></li></ul>
+<div class="btip"><b>Example: after sending</b>Thank you, we have your message. We reply within one working day, Monday to Friday, 9am to 6pm. Is it urgent? Call 03-XXXX XXXX.</div>
+<h3>How do you test it?</h3>
+<ol><li><b>Send a message from a phone,</b> using an email address outside your company.</li>
+<li><b>Look in the inbox and the spam folder.</b> If it went to spam, ask whoever runs your website to fix it.</li>
+<li><b>Press reply.</b> Your answer should go to the customer, not back to your own website.</li>
+<li><b>Make a mistake on purpose,</b> such as leaving out both phone and email. The page should say what is wrong and keep what you typed.</li>
+<li><b>Test again when staff change,</b> so enquiries don't go to someone who has left.</li></ol>` },
       { id: 'prepare', h: 'What words and photos should you prepare?', html: `<p>Clear notes and real photos are enough to start. The text doesn't have to be finished.</p>
 <h3>Words</h3>
 <ul class="bcheck"><li>One sentence that says what you do, for whom and where.</li>
@@ -286,7 +858,7 @@ ${companyLayouts.branches}
 <p>The cost depends mostly on the number of pages, who writes the words and any extra features, such as bookings or online payment. Our <a href="/blog/website-design-price-malaysia/">website design price guide</a> explains each part.</p>
 <p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
 ${buildTable}
-<p>${offerOn() ? `These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. ` : ''}Compare everything included on the <a href="/packages/">packages page</a>.</p>` },
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>.</p>` },
     ],
     faqs: [
       { q: 'Is a corporate website the same as a company website?', a: 'Yes. In this guide both mean the official website of a business. A larger company may need extra pages, such as news, investor information or a page for each division.' },
@@ -308,7 +880,7 @@ ${buildTable}
   // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
   // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
   {
-    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24',
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-26',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
     title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
@@ -316,7 +888,7 @@ ${buildTable}
     short: 'Choose a website builder if your site is small, money is tight and you are happy to do the work yourself. Choose a web designer if you are short of time, need the words and Google setup done for you, or need something the builder cannot do. Both can look good, and both can be found on Google.',
     sections: [
       { id: 'difference', h: 'What is the difference between the two?', html: `<p>A <b>website builder</b> is an online tool. You pick a template, drag in text and photos, and publish. The company behind it runs the hosting, and you pay for a plan.</p>
-<p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work.</p>
+<p>A <b>web designer</b> is a person or a team. You explain your business, and they plan, design and build the website for you. You check the drafts and pay for the work. Not sure which? Compare a <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <p>There is a middle way too: some companies design the site for you on a builder. Ask which one your quote covers, because it affects who can change the site and how easily it moves.</p>` },
       { id: 'compare', h: 'How do they compare side by side?', html: `<div class="btable fit" tabindex="0" role="region" aria-label="Website builder and web designer compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Website builder</th><th scope="col">Web designer</th></tr></thead><tbody>
 <tr><th scope="row">Who does the work</th><td>You</td><td>The designer, using your details and feedback</td></tr>
@@ -375,8 +947,8 @@ ${buildTable}
 <h3>What goes in the designer column if you choose us?</h3>
 <p>${terms.build} These are our website builds:</p>
 ${buildTable}
-<p>${offerOn() ? `These are launch prices until ${offer.endsText}. The <a href="/packages/">packages page</a> shows what each build costs after that, and has a smaller landing page option.` : 'The <a href="/packages/">packages page</a> has the full list, with a smaller landing page option.'}</p>
-<p>${buyer.hosting} The domain name is a separate cost, paid by you. All three builds include the writing, and a business email address on your domain that forwards to your inbox.</p>` },
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. `)}The <a href="/packages/">packages page</a> ${offerHtml('shows what each build costs after that, and has a smaller landing page option.', 'has the full list, with a smaller landing page option.')}</p>
+<p>${hostingHtml()} The domain name is a separate cost, paid by you. All three builds include the writing, and a business email address on your domain that forwards to your inbox.</p>` },
       { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
 <ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
 <li><b>Squarespace</b> <a href="https://support.squarespace.com/hc/en-us/articles/206566687-Exporting-your-site" rel="noopener">exports some content</a> as a file for WordPress, such as layout pages, one blog, text and images. Style settings, store pages and drafts stay behind.</li>
@@ -413,7 +985,7 @@ ${buildTable}
   // Google Malaysia, 19 Dec 2026: website redesign services, 110 monthly searches, difficulty 21.
   // Google sources checked 23 Dec 2026. Package details come from packages.ts and the shared build table.
   {
-    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24',
+    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24', updated: '2026-12-26',
     h1: 'Website Redesign Services in Malaysia',
     title: 'Website Redesign Services in Malaysia | Fix or Rebuild?',
     description: 'Decide when to fix or redesign your website in Malaysia. Use a launch checklist to keep useful pages, redirect old links and check Google Search traffic.',
@@ -440,7 +1012,8 @@ ${buildTable}
 <tr><th scope="row">Redesign</th><td>On a phone, people must zoom in or scroll sideways on page after page.</td></tr>
 <tr><th scope="row">Redesign</th><td>Nearly every main page needs new words and a new order.</td></tr>
 </tbody></table></div>
-<p>Try the smallest change that could solve the problem. If you correct the number, tap it on your phone and check which number appears.</p>` },
+<p>Try the smallest change that could solve the problem. If you correct the number, tap it on your phone and check which number appears.</p>
+<p>If you do redesign, settle the pages and the words before the look. Our guide to <a href="/blog/seo-and-website-design/">SEO and website design</a> shows the order.</p>` },
       { id: 'google', h: 'How can you protect Google rankings?', html: `<p>Make a list of old page addresses before anyone changes the site. Beside each address, write what to keep, where the page will go and who will test it.</p>
 <ol><li><b>Keep the address when you can.</b> You can change a page layout without renaming the page.</li>
 <li><b>Keep the useful words.</b> Save the service details, areas covered and answers customers rely on. Follow the advice in <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google’s SEO Starter Guide</a> and use words your customers recognise.</li>
@@ -467,7 +1040,7 @@ ${buildTable}
 <p>${terms.build} Compare the website builds below and check the <a href="/packages/">full XpertForge packages</a> against your page list.</p>
 ${buildTable}
 <p>These packages include ${buyer.fixes}. ${buyer.bigger}</p>
-<p>${offerOn() ? `These prices run until ${offer.endsText}, and the packages page shows what each build costs after that. Every website we build that is ordered by ${offer.endsText} also gets ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan.` : buyer.hosting}</p>
+<p>${offerHtml(`These prices run until ${offer.endsText}, and the packages page shows what each build costs after that. Every website we build that is ordered by ${offer.endsText} also gets ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan.`, hostingForOffer(false))}</p>
 <p>Your domain name is not included. If you already have one, keep renewing it.</p>
 <p>XpertRank™, our monthly SEO service, is separate and optional. For websites and landing pages we build, see what its <a href="/seo-audit-malaysia/">SEO audit</a> checks after launch.</p>` },
       { id: 'brief', h: 'What should you bring and ask?', html: `<p>Bring your page list, logo, photos and current service details. Include a customer question the site fails to answer and a link to a page that already brings enquiries.</p>
@@ -492,7 +1065,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-24',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-27',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -509,7 +1082,7 @@ ${buildTable}
 <li><b>Put the important parts near the top.</b> Google suggests putting important information towards the top so visitors see it without scrolling.</li></ul>
 <div class="btip"><b>Example</b>An example home cleaning company in Kuala Lumpur runs a page for move-out cleaning only. Every button says <b>Get a quote</b>, and the page does not link to its office cleaning service.</div>` },
       { id: 'clear-offer', h: 'How do you make the offer clear?', html: `<p>People should know in a few seconds what you offer, who it is for and what happens next.</p>
-<ol><li><b>Match the ad.</b> Google says to "choose a landing page that closely matches your ad and keywords". If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
+<ol><li><b>Match the ad.</b> Google recommends choosing a page that matches your ad and keywords. If the ad says "Aircon cleaning in Petaling Jaya", the headline should say the same.</li>
 <li><b>Say what is included</b> in two or three short lines: the service, the area you cover and the usual time.</li>
 <li><b>Mirror the call to action.</b> Google says your page "should also mirror the call-to-action in your ad text".</li>
 <li><b>Say what happens after they send it,</b> for example "We reply on WhatsApp during working hours."</li></ol>` },
@@ -528,13 +1101,13 @@ ${buildTable}
 <p><code>https://wa.me/60XXXXXXXXX?text=Hi%2C%20I%20would%20like%20a%20quote</code></p>
 <p>Our guide shows how to <a href="/blog/whatsapp-link-malaysia/">create a WhatsApp link</a>, with a free link maker.</p>
 <div class="btip"><b>Tip</b>Use a different pre-filled message on each landing page, such as "Hi, I saw your move-out cleaning page". The visitor can change the message, so if you cannot tell which page they came from, mark the source as unknown.</div>` },
-      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for "useful, original information" and to "be clear about your product or service and what it does".</p>
+      { id: 'proof', h: 'What proof helps visitors trust you?', html: `<p>Google suggests adding "reviews that show real opinions from other customers". It also asks for useful, original information and a clear explanation of what you offer.</p>
 <ul class="bcheck"><li><b>Real reviews,</b> with the customer's permission, or a link to your Google reviews.</li>
 <li><b>Photos of your real work,</b> your team or your shop.</li>
 <li><b>Plain facts,</b> such as the areas you cover, your opening hours and your business registration.</li>
-<li><b>A real way to reach you,</b> such as a phone number and an address. Google lists "make it easy to contact you" as a way to build an effective mobile site.</li></ul>
+<li><b>A real way to reach you,</b> such as a phone number and an address. Google recommends making it easy for people on phones to contact you.</li></ul>
 <p>Use only real reviews and real results. Invented proof loses trust when customers notice.</p>` },
-      { id: 'speed', h: 'How fast should a landing page load?', html: `<p>Many visitors use a phone. Google says: "Many of your customers will be visiting your website on a mobile device," and lists "keep it quick" first in its tips.</p>
+      { id: 'speed', h: 'How fast should a landing page load?', html: `<p>Many visitors use a phone. Google puts speed first in its tips for mobile websites.</p>
 <p>Google's Core Web Vitals give clear targets for a good experience:</p>
 <ul><li><b>Loading (LCP):</b> the main content should appear "within 2.5 seconds" of the page starting to load.</li>
 <li><b>Response (INP):</b> 200 milliseconds or less after a tap.</li>
@@ -543,18 +1116,19 @@ ${buildTable}
       { id: 'tracking', h: 'How do you track leads from a landing page?', html: `<p>Without tracking, you cannot tell which ad, post or change brings enquiries. Google Ads conversion tracking lets you choose what you count as valuable, "like a purchase, sign-up, or phone call", and shows which keywords, ads and campaigns lead to it.</p>
 <ol><li><b>Decide what counts as a lead:</b> a form sent, a WhatsApp message received or a call about your offer. Track WhatsApp and phone button taps separately, as signs of interest.</li>
 <li><b>Measure form leads in Google Analytics.</b> Google says to "create or identify an event that measures the important user interaction and then mark the event as a key event". A successful form submission fits this well.</li>
-<li><b>Use it in Google Ads.</b> Only events marked as key events in Google Analytics can be imported into Google Ads as conversions.</li>
+<li><b>Use it in Google Ads.</b> In Google Analytics, open Advertising, then Conversion management, and <a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">choose the event or key event to use in Google Ads</a>. An ordinary event is then marked as a key event. Not every account has this screen yet.</li>
 <li><b>Allow time.</b> Google says a new key event can take up to 24 hours to show in standard reports.</li>
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
       { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked on 22 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked between 22 and 26 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
 <li><a href="https://faq.whatsapp.com/5913398998672934" rel="noopener">WhatsApp Help Center: How to use click to chat</a></li>
 <li><a href="https://web.dev/articles/vitals" rel="noopener">web.dev (Google): Web Vitals</a></li>
 <li><a href="https://support.google.com/analytics/answer/13128484?hl=en" rel="noopener">Google Analytics Help: Mark events as key events</a></li>
-<li><a href="https://support.google.com/google-ads/answer/1722022?hl=en" rel="noopener">Google Ads Help: About conversion measurement</a></li></ul>` },
+<li><a href="https://support.google.com/google-ads/answer/1722022?hl=en" rel="noopener">Google Ads Help: About conversion measurement</a></li>
+<li><a href="https://support.google.com/google-ads/answer/10632359?hl=en" rel="noopener">Google Ads Help: Create Google Ads conversions based on Google Analytics key events</a></li></ul>` },
     ],
     faqs: [
       { q: 'How does a landing page generate leads?', a: 'It gives visitors from an ad or post one clear offer and one easy way to get in touch, such as a short form or a WhatsApp button. Every enquiry becomes a lead your team can answer.' },
@@ -663,7 +1237,7 @@ ${buildTable}
   // Since 16 Dec 2026 (#82) we sell the XpertForge Landing page package: mention it once, in the last section only, with its facts from packages.ts (no price typed here).
   // Describe the four example pages neutrally; no claims about their ads, sales or results.
   {
-    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-24',
+    slug: 'landing-page-examples-malaysia', tag: 'Landing pages', art: 'examples', date: '2026-12-21', updated: '2026-12-27',
     h1: '4 Landing Page Examples from Malaysia and When to Use Each',
     title: '4 Landing Page Examples from Malaysia and When to Use Each',
     description: 'See four landing page examples from Malaysia, including a gym trial and a car booking. Learn when one page is enough and when to plan a full website.',
@@ -747,6 +1321,7 @@ ${buildTable}
       { q: 'Does a landing page need a form?', a: 'No. The main action could be a phone call, a WhatsApp message, a booking link or a purchase, whichever suits your business.' },
       { q: 'Can a website have more than one landing page?', a: 'Yes. A business can make separate pages for different offers or audiences, each with its own goal.' },
       { q: 'Can I use a landing page without running ads?', a: 'Yes. Try sharing the page through an email, a social media post or a QR code on a flyer.' },
+      { q: 'What is a microsite, and do you need one?', a: 'A microsite is a small website of a few pages for one campaign, product or event, often with its own address and its own look. Most small businesses do not need one: a landing page on your main website does the same job, and there is no second website to look after. Think about one when a campaign needs several pages of its own, such as a yearly event with a programme, speakers and tickets.' },
     ],
     cta: { pill: 'XpertForge', title: 'When one page is not enough, plan your website', href: '/website-design/', label: 'Website design in Malaysia' },
     related: ['landing-page-lead-generation', 'choose-web-design-company-malaysia', 'google-business-profile-malaysia'],
@@ -897,14 +1472,14 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-24',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-28',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'How to Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
     card: 'Find, claim or create your Google Business Profile, get it verified, then check what customers see on Search and Maps.',
     short: `Search Google Maps for your business name and city first. If your business is there and unclaimed, claim it. If it is missing and you meet customers in person, add it at business.google.com/add. Then finish a verification method Google offers you. Once verified, check the phone number, location or service area, opening hours and photos that customers see. The profile, formerly called Google My Business, is free, and nobody can promise where it shows on Google Maps.`,
     sections: [
-      { id: 'qualify', h: 'Does your business qualify, and which address should it show?', html: `<p>As a general rule, Google gives a Business Profile to businesses that meet customers in person during their stated hours, with a few exceptions listed on its eligibility page. An online-only shop that never meets customers usually does not qualify (<a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Google's eligibility rules</a>).</p>
+      { id: 'qualify', h: 'Does your business qualify, and which address should it show?', html: `<p>As a general rule, Google gives a Business Profile to businesses that meet customers in person during their stated hours, with a few exceptions listed on its eligibility page. An online-only shop that never meets customers usually does not qualify (<a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Google's eligibility rules</a>). A law firm has a few extra points, for the firm and for each lawyer: see our <a href="/blog/law-firm-seo-malaysia/#google-business-profile">law firm SEO guide</a>.</p>
 <p>What you show depends on how you meet customers:</p>
 <div class="btable" tabindex="0" role="region" aria-label="Which address a Google Business Profile should show"><table><thead><tr><th scope="col">Type</th><th scope="col">Example</th><th scope="col">What to show</th></tr></thead><tbody>
 <tr><th scope="row">Storefront</th><td>A walk-in salon in Petaling Jaya</td><td>The address where customers arrive. You need a permanent sign there.</td></tr>
@@ -955,7 +1530,32 @@ ${buildTable}
 <li>You have a review link ready to send to every customer, with no gifts or discounts attached</li></ul>
 <p>A profile is one part of being found nearby. Your website, your service areas and your other listings matter too: read our <a href="/blog/local-seo-malaysia/">guide to local SEO in Malaysia</a>.</p>
 <p>Every <a href="/website-design/">website we design and build</a> with an XpertForge Starter, Business or Growth <a href="/packages/">package</a> includes help setting up a Google Business Profile if your business qualifies. You own the profile, and we work with you on verification. For a website we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> keep the work going every month.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
+      // Added 25 Dec 2026. Google's own order and words, read that day. Never a way around Google's rules.
+      // The appeals steps are the ones for businesses outside the UK and the EEA.
+      { id: 'stuck-suspended-moved', h: 'What if verification is stuck, your profile is suspended or you move?', html: `<p>If your profile is stuck or suspended, fix the one you have. Google says not to create a second one while it is suspended. Moved? Change the address on the same profile, unless you run a restaurant, hotel or similar place.</p>
+<h3>Verification is stuck</h3>
+<ol><li><b>Less than 5 business days?</b> Wait for the review to finish.</li>
+<li><b>Waiting for a postcard?</b> Most codes arrive within 14 days. Don't ask for a second one while you wait: that cancels the first. After 30 days a code stops working: ask for a new one or try another method you are offered.</li>
+<li><b>Do you see Get verified again?</b> Google could not fully verify you. Try again, with another method if you have one.</li>
+<li><b>Do you see Review issues?</b> Your video was not accepted. Select it and follow the steps on the screen.</li>
+<li><b>Tried every method you were offered?</b> Contact support from <a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Google's verification page</a>.</li></ol>
+<h3>The profile is suspended</h3>
+<p>Can't add or claim other profiles either? Your Google account may be restricted. Appeal that first, on its My accounts page.</p>
+<ol><li><b>Read the guidelines and fix the profile first,</b> such as extra words in the name or a wrong address.</li>
+<li><b>Collect your proof:</b> business registration, licence, tax certificate or a utility bill. The name and address must match the profile.</li>
+<li><b>Open the appeals tool</b> from <a href="https://support.google.com/business/answer/4569145?hl=en" rel="noopener">Google's page on suspended profiles</a>, with the account that manages the profile.</li>
+<li><b>Attach everything before you submit.</b> You can only appeal once.</li>
+<li><b>Wait for the email.</b> It <a href="https://support.google.com/business/answer/13597551?hl=en" rel="noopener">can take up to 5 business days</a>. Refused? You can ask for an additional review and add new proof.</li></ol>
+<h3>The business moved</h3>
+<ul><li><b>Restaurant, hotel, entertainment venue or similar?</b> <a href="https://support.google.com/business/answer/13762416?hl=en" rel="noopener">Google rejects address changes for these</a>. Once you have moved, mark the old profile permanently closed and create a new one. Not moved, but the address is wrong? Contact Google.</li>
+<li><b>Customers never visit you?</b> Keep your address hidden and update your service area.</li></ul>
+<p>Any other business that moved:</p>
+<ol><li><b>Wait until the new place is ready.</b> A shop needs its permanent sign, and must be able to serve customers there. Closed for more than 7 days in between? Set <b>Temporarily closed</b> under <b>Hours</b>, then <a href="https://support.google.com/business/answer/15300196?hl=en" rel="noopener">mark it reopened</a> when you open.</li>
+<li><b>Change the address:</b> <b>Edit profile</b>, <b>Location</b>, then <b>Edit</b> next to Business location. Check the map pin, then <b>Save</b>.</li>
+<li><b>Verify again.</b> <a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google requires it after a move</a>.</li>
+<li><b>Look again later.</b> Changes usually show in about 10 minutes, but <a href="https://support.google.com/business/answer/2853879?hl=en" rel="noopener">can take up to 30 days</a>.</li>
+<li><b>Update your website</b> and other listings on the day you move.</li></ol>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>Every step in this guide comes from Google Business Profile Help, checked on 11 December 2026. The part on stuck verification, suspended profiles and moving was checked on 25 December 2026. Google changes its screens and rules from time to time, so follow what your own profile shows.</p>
 <ul><li><a href="https://support.google.com/business/answer/13763036?hl=en" rel="noopener">Business Profile eligibility</a></li>
 <li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Service-area businesses</a> and <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">guidelines for representing your business</a></li>
 <li><a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Add or claim your Business Profile</a> and <a href="https://support.google.com/business/answer/4566671?hl=en" rel="noopener">request ownership of a profile</a></li>
@@ -974,7 +1574,7 @@ ${buildTable}
       { q: 'How do I show a one-day holiday closure?', a: 'Set special hours for that date in your profile, and mark it closed. Your regular weekly hours stay the same.' },
       { q: 'Does a call in Performance mean someone spoke to us?', a: 'No. Google counts taps on the call button in your profile. Check your own call records to see how many calls really happened.' },
     ],
-    cta: { pill: 'XpertForge', title: 'A website built for Google, with help setting up an eligible Business Profile', href: '/website-design/', label: 'Website design in Malaysia' },
+    cta: { pill: 'XpertForge', title: 'A website built for Google', note: 'With help setting up an eligible Business Profile.', href: '/website-design/', label: 'Website design in Malaysia' },
     related: ['local-seo-malaysia', 'keyword-research-seo-malaysia', 'seo-malaysia-guide'],
   },
   {
@@ -984,7 +1584,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-28',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -1020,7 +1620,24 @@ ${buildTable}
 <ul><li><b>The payment provider's fee.</b> Stripe Malaysia lists 3% + RM1 for a successful domestic card payment on standard pricing. On a RM100 sale, that fee alone is RM4 (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe Malaysia pricing</a>).</li>
 <li><b>The platform's own fee.</b> Check it as a separate line. Shopify Basic lists a 2% fee when you use a third-party payment provider, which adds RM2 on that same RM100 sale (manual payments, such as a bank transfer you confirm yourself, are excluded). The provider's rate alone can understate your cost.</li></ul>
 <p>Fees differ a lot between providers and payment methods. Our <a href="/blog/payment-gateway-malaysia/">guide to Malaysian payment gateway fees and methods</a> compares published rates.</p>
-<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>` },
+<div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>
+<h3 id="shopify-full-year">What does Shopify cost in a full year?</h3>
+<p>For a small shop, the payment fees can cost more than the plan. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="Example: a full year of Shopify Basic with 240 orders"><table><thead><tr><th scope="col">Cost</th><th scope="col">How we counted it</th><th scope="col">One year</th></tr></thead><tbody>
+<tr><th scope="row">Plan</th><td>RM89 × 12 months</td><td>RM1,068</td></tr>
+<tr><th scope="row">Shopify's fee</th><td>2% of RM24,000 in sales</td><td>RM480</td></tr>
+<tr><th scope="row">Card fee</th><td>3% of RM24,000, plus RM1 × 240 orders</td><td>RM960</td></tr>
+<tr><th scope="row">Paid apps</th><td>None in this example</td><td>RM0</td></tr>
+<tr><th scope="row">Total</th><td>Before the domain and SST</td><td><b>RM2,508</b></td></tr>
+</tbody></table></div>
+<ul><li><b>Why Shopify's 2% applies.</b> It is charged when you use another company's payment provider. Malaysia is not on <a href="https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries" rel="noopener">Shopify's list of countries for its own Shopify Payments</a>. Cash on delivery and bank transfers you confirm yourself are <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/third-party-charges/third-party-transaction-fees" rel="noopener">not charged this fee</a>.</li>
+<li><b>The card fee</b> uses Stripe Malaysia's standard rate above. Your provider's rate can differ.</li>
+<li><b>Domain.</b> Shopify says its domains <a href="https://www.shopify.com/my/domains" rel="noopener">typically start at US$9 a year</a>. You can also connect one you already own.</li>
+<li><b>SST.</b> Shopify <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/taxes/billing-taxes-india-malaysia-singapore-thailand" rel="noopener">adds it to its fees</a> for shops in Malaysia, on your bill. Your payment provider may charge tax too.</li>
+<li><b>Apps.</b> Each RM50 a month you spend on apps adds RM600 a year.</li></ul>
+<p>With 40 orders a month the fees double, so the same sum comes to RM3,948.</p>
+<p>The next plan, Grow, is RM235 a month billed yearly and lowers Shopify's fee to 1%. It costs RM1,752 a year more (RM146 × 12) and saves 1% of your sales. On that fee alone, it pays back once you sell more than RM175,200 a year.</p>
+<p>Prices were read on 25 December 2026, without the starting offer or any credits.</p>` },
       { id: 'quote', h: 'What should you put in a shop build quote?', html: `<p>A clear brief gets you clear, comparable quotes. Include these four things:</p>
 <ol><li><b>Products and variations.</b> Give the number of products and the number of choices on each. A shirt in three sizes can need its own stock count, photo or price for each size (<a href="https://woocommerce.com/document/variable-product/" rel="noopener">WooCommerce variable products</a>).</li>
 <li><b>Delivery areas and rates.</b> Say where you deliver and what buyers should see at checkout. For example, if you charge one rate for Selangor and another for Sabah, ask for a checkout test with an address in each. Shipping zones decide which methods and rates a buyer sees, based on their address (<a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">WooCommerce shipping zones</a>).</li>
@@ -1032,8 +1649,9 @@ ${buildTable}
 <li>Pages planned for Google and AI search from day one</li>
 <li>Stripe checkout by card or FPX, with GrabPay on request</li>
 <li>Customer logins, staff order screens and payment links when you need them</li></ul>
+<p>Once the shop is built, it has to be found: our <a href="/blog/ecommerce-seo-malaysia/">ecommerce SEO guide for Malaysia</a> covers category pages, product pages and free listings on Google.</p>
 <p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, and the <a href="/packages/">packages and prices</a> for business websites. For a shop, <a href="/contact/">get a quote</a>.</p>` },
-      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
+      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026, and the full-year Shopify example on 25 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify pricing, Malaysia</a></li>
 <li><a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>, <a href="https://woocommerce.com/document/variable-product/" rel="noopener">variable products</a> and <a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">shipping zones</a></li>
 <li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a></li>
@@ -1059,7 +1677,7 @@ ${buildTable}
     // Only these numbers may be quoted. The worked example shows them as checked on 19 November 2026.
     // XpertForesight facts come from the xpertinsight repo (src/foresight.js: Easy wins = difficulty under 30 and at least 100 searches).
     // No XpertForesight prices here on purpose: the /seo-tools/ page shows them. Never name other paid SEO tools or our data provider.
-    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'keywords', date: '2026-11-19', updated: '2026-12-22',
+    slug: 'keyword-research-seo-malaysia', tag: 'Keyword research', art: 'keywords', date: '2026-11-19', updated: '2026-12-27',
     h1: 'How to do keyword research for SEO in Malaysia',
     title: 'Keyword Research for SEO in Malaysia: A Step by Step Guide',
     description: 'How to do keyword research for SEO in Malaysia, step by step: seed words, search intent, searches and difficulty, local words, AI questions and the free tools to use.',
@@ -1089,7 +1707,7 @@ ${buildTable}
 <p>The quickest way to check intent is to search the keyword yourself and look at page 1. If Google shows guides, people want to learn. If it shows shops and price pages, they want to buy. Build the kind of page Google already shows.</p>` },
       { id: 'searches-and-difficulty', h: '3. How many searches, and how hard?', html: `<p>Two numbers help you choose between keywords:</p>
 <ul><li><b>Searches a month</b> (also called search volume): how many times people search the keyword in a month, usually an average over the last 12 months.</li>
-<li><b>Keyword difficulty</b>: a score from 0 to 100 that estimates how hard it is to reach page 1 of Google, based on how strong the pages already there are. Higher means harder.</li></ul>
+<li><b>Keyword difficulty</b> estimates how hard it is to reach page 1 of Google. Many tools use a scale from 0 to 100. A higher score means a harder keyword, but tools calculate it differently.</li></ul>
 <p>A new or small website usually does best with keywords that have a fair number of searches and a low difficulty, and with longer, more exact searches such as "wedding cake delivery Petaling Jaya" rather than "cake". They bring fewer visitors, but the visitors are closer to buying, and you can win them sooner.</p>
 <div class="btip"><b>Watch the trend, not only the average</b>A 12-month average can hide a spike. Look at the last few months too, and at the yearly pattern: many searches in Malaysia rise and fall around festive seasons, school holidays and sales. <a href="https://trends.google.com/trends/" rel="noopener">Google Trends</a> shows this pattern for free.</div>
 <p>Bigger is not always better. A keyword with a small number of searches from people ready to book is often worth more than a big one from people who only want to read.</p>` },
@@ -1170,7 +1788,7 @@ ${buildTable}
     // how to do competitor analysis 20 (56), keyword competitor analysis 20 (66). No numbers are shown on the page.
     // The worked example is an example bakery with no figures. The "set aside" list mirrors realRivals() in xpertinsight lib/foresight.js.
     // XpertForesight has no backlink tool: never say it does. Competitor tracking in XpertRank is Plus and up (`locked` in packages.ts).
-    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'rivals', date: '2026-11-19', updated: '2026-11-30',
+    slug: 'seo-competitor-analysis', tag: 'Competitor analysis', art: 'rivals', date: '2026-11-19', updated: '2026-12-27',
     h1: 'SEO competitor analysis: a step by step guide (with a template)',
     title: 'SEO Competitor Analysis: Step-by-Step Guide and Template',
     description: 'How to do an SEO competitor analysis, step by step: find your real search competitors, compare keywords, pages, links, site health and AI answers. Free template inside.',
@@ -1213,12 +1831,12 @@ ${buildTable}
 <ul><li>Search each competitor's business name on Google and note the websites that mention them: news, associations, suppliers, events, local guides.</li>
 <li>Ask whether you could be mentioned there too: a supplier's list of partners, an industry association, a local event you take part in.</li>
 <li>Check your own links in Google Search Console. Its <a href="https://support.google.com/webmasters/answer/9049606" rel="noopener">Links report</a> shows the websites that link to you most, your most linked pages and the words used in those links. It only shows your own website, so seeing a competitor's full list of links needs a backlink tool.</li></ul>
-<div class="btip"><b>Never do this</b>Do not buy links. Google's <a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">spam policies</a> say that paying for links, or trading goods or services for them, to change rankings goes against its rules. A few real links from relevant websites are worth far more.</div>` },
+<div class="btip"><b>Never do this</b>Do not buy links to change search rankings. Google's <a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">spam policies</a> say that paying for links, or trading goods or services for them, to change rankings goes against its rules. A few real links from relevant websites are worth far more.</div>` },
       { id: 'site-health', h: '5. Is their website healthier than yours?', html: `<p>Two websites with the same words can still rank differently if one is slow or hard to use. Compare these for each competitor and for your own website:</p>
 <ul class="bcheck"><li><b>Speed on phones.</b> Run the main pages through <a href="https://pagespeed.web.dev/" rel="noopener">PageSpeed Insights</a>, which reports how a page performs on mobile and desktop (<a href="https://developers.google.com/speed/docs/insights/v5/about" rel="noopener">about PageSpeed Insights</a>).</li>
 <li><b>Core Web Vitals.</b> Google's <a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Core Web Vitals</a> measure loading, how quickly a page responds and whether the layout jumps around.</li>
 <li><b>Phone layout.</b> Open each website on your own phone. Can you read it and tap the buttons easily?</li>
-<li><b>Secure address.</b> Does it open with https and the padlock?</li>
+<li><b>Secure address.</b> Does the site use HTTPS? Check the connection details in your browser.</li>
 <li><b>Broken pages and links.</b> Click around: missing pages and dead links cost trust.</li></ul>
 <p>For your own website, a site audit finds these problems page by page. XpertForesight includes the weekly XpertCore site audit, and our <a href="/seo-audit-malaysia/">SEO audit in Malaysia</a> page explains what it checks and how we fix it.</p>` },
       { id: 'ai-answers', h: '6. Who do AI answers name?', html: `<p>Many people now ask AI tools instead of searching. Check who gets named there too:</p>
@@ -1226,7 +1844,7 @@ ${buildTable}
 <li>Ask them in a few AI tools, such as ChatGPT, Gemini, Perplexity and the AI answers in Google.</li>
 <li>Note which competitors are named, and which of their pages are shown as sources.</li>
 <li>Open those pages. They are usually clear, well organised and full of plain facts.</li></ol>
-<p>Google says there are <a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener">no extra requirements</a> to appear in its AI Overviews or AI Mode: the same SEO basics apply. XpertForesight's AI questions tool finds the questions people ask about a topic. Read our <a href="/blog/ai-seo-malaysia/">AI SEO guide</a> for how to write answers AI tools can quote.</p>` },
+<p>The same SEO basics apply to AI Overviews and AI Mode. To qualify, Google must have indexed the page and be able to show a short preview in search results. Your site must also be included in <a href="https://support.google.com/webmasters/answer/16908024?hl=en" rel="noopener">Search generative AI</a> in Search Console. Google includes sites by default. XpertForesight's AI questions tool finds the questions people ask about a topic. Read our <a href="/blog/ai-seo-malaysia/">AI SEO guide</a> for how to write answers AI tools can quote.</p>` },
       { id: 'make-a-plan', h: 'How do you turn it into a plan?', html: `<p>An analysis is only useful if it changes what you do. Sort what you found into four groups, then pick three to five actions for the next month or two:</p>
 <ul><li><b>Quick fixes</b> on pages you already have: better titles, a direct answer at the top, missing questions, lighter photos.</li>
 <li><b>New pages</b> for keyword gaps and content gaps that match what you sell.</li>
@@ -1258,13 +1876,13 @@ ${buildTable}
 <p><a href="/seo-tools/">XpertForesight</a>, our own SEO research tool, does the research steps in one place: <b>Domain overview</b> shows any website's keywords, estimated visits and real competitors, <b>Keyword gap</b> lists what a competitor ranks for and you do not, <b>Keyword ideas</b> and <b>AI questions</b> fill in the gaps, and <b>XpertBlueprint</b> runs every scan and writes an SEO plan. PDF reports make it easy for agencies to share the findings.</p>
 <h3>Done for you</h3>
 <p>Our <a href="/seo-services-malaysia/">SEO services in Malaysia</a> (XpertRank) include competitor tracking on Google page 1 from the Plus plan up, with a weekly technical audit and monthly AI answer checks. See the <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>The rules and tools mentioned in this guide come from Google's own pages, checked on 19 November 2026:</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked Google's AI search guidance and spam policies on 26 December 2026 and the other pages on 19 November 2026.</p>
 <ul><li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" rel="noopener">Google Search Central: Creating helpful, reliable, people-first content</a></li>
 <li><a href="https://developers.google.com/search/docs/essentials/spam-policies" rel="noopener">Google Search Central: Spam policies for Google web search</a></li>
 <li><a href="https://support.google.com/webmasters/answer/9049606" rel="noopener">Search Console Help: Links report</a></li>
 <li><a href="https://developers.google.com/search/docs/appearance/core-web-vitals" rel="noopener">Google Search Central: Understanding Core Web Vitals</a></li>
 <li><a href="https://developers.google.com/speed/docs/insights/v5/about" rel="noopener">About PageSpeed Insights</a></li>
-<li><a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener">Google Search Central: AI features and your website</a></li></ul>` },
+<li><a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">Google Search Central: SEO for AI search</a></li></ul>` },
     ],
     faqs: [
       { q: 'What is competitor analysis in SEO?', a: 'It is studying the websites that appear on Google for the searches you want: which keywords they rank for, which pages work best, who links to them, how healthy their website is and whether AI answers name them. Then you use what you learn to improve your own website.' },
@@ -1280,14 +1898,14 @@ ${buildTable}
   {
     // Keyword research (our own research tool, Google Malaysia, 19 Nov 2026): payment gateway malaysia 1,600, payment gateway in malaysia 1,300,
     // malaysia payment gateway 1,300, stripe payment gateway malaysia 90, online payment gateway malaysia 70, cheapest payment gateway malaysia 50,
-    // best payment gateway malaysia 40. Every fee below is copied from the provider's own pricing page on 19 Nov 2026 (links in the Sources section).
+    // best payment gateway malaysia 40. See the Sources section for the providers' pages and dates checked.
     // We only set up Stripe: never say we have used the other gateways. A provider with no published fees says "fees on request".
-    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-04',
+    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-27',
     h1: 'Payment gateways in Malaysia: fees, methods and how to choose',
     title: 'Payment Gateway in Malaysia: Fees, Methods and How to Choose',
-    description: 'Payment gateways in Malaysia compared: Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu and eGHL, with published fees for cards, FPX and e-wallets.',
-    card: 'What a payment gateway does, the ways Malaysians pay, published fees from nine gateways and how to choose one.',
-    short: `A payment gateway is the service that takes a customer's payment on your website and sends the money to your bank account. In Malaysia it should accept the ways people here pay: cards, FPX online banking, e-wallets such as Touch 'n Go eWallet, GrabPay, ShopeePay and Boost, and DuitNow QR. Businesses here use gateways such as Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu (formerly Razer Merchant Services) and eGHL. There is no single best one: compare the fee for the way your customers pay, how fast the money reaches you, any yearly fee, the documents you need and how it connects to your website. Fees below were checked on 19 November 2026 and can change.`,
+    description: 'Payment gateways in Malaysia compared: fees at Stripe, Billplz, toyyibPay, CHIP, senangPay and HitPay for cards, FPX and e-wallets, plus iPay88, Fiuu and eGHL.',
+    card: 'See how payment gateways work and how Malaysians pay. Compare nine gateways, with published fees from six.',
+    short: `A payment gateway is the service that takes a customer's payment on your website and sends the money to your bank account. In Malaysia it should accept the ways people here pay: cards, FPX online banking, e-wallets such as Touch 'n Go eWallet, GrabPay, ShopeePay and Boost, and DuitNow QR. Businesses here use gateways such as Stripe, Billplz, toyyibPay, CHIP, senangPay, HitPay, iPay88, Fiuu (formerly Razer Merchant Services) and eGHL. There is no single best one: compare the fee for the way your customers pay, how fast the money reaches you, any yearly fee, the documents you need and how it connects to your website. Fees can change. See the sources below for the dates we checked them.`,
     sections: [
       { id: 'what-is-a-payment-gateway', h: 'What is a payment gateway?', html: `<p>A payment gateway is the part of an online payment that sits between your customer, their bank or e-wallet, and your business. When a customer clicks Pay, the gateway shows the payment page, sends the payment to the right bank or wallet, tells your website whether it worked, and later pays the money into your bank account, minus its fee.</p>
 <p>For a business owner, it does four jobs:</p>
@@ -1302,37 +1920,37 @@ ${buildTable}
 <h3>E-wallets</h3><p>Touch 'n Go eWallet, GrabPay, ShopeePay and Boost are among the e-wallets Malaysian gateways list. Each gateway supports a different set, so check the ones your customers use.</p>
 <h3>DuitNow QR</h3><p>DuitNow QR is Malaysia's national QR code standard: one QR code that works with participating banking and e-wallet apps (<a href="https://knowledgebase.paynet.my/hc/en-us/articles/49581289084185-What-is-DuitNow-QR" rel="noopener">PayNet explains it here</a>). Online, the customer scans a QR code shown on the payment page.</p>
 <h3>Buy now, pay later</h3><p>Some gateways add instalment options such as Atome or PayLater by Grab. On the pricing pages below, these two are listed at 5% or more per payment, far above most card and FPX fees, so only switch them on if your customers want them.</p>` },
-      { id: 'gateways-in-malaysia', h: 'Which payment gateways are used in Malaysia?', html: `<p>These are the gateways businesses in Malaysia most often compare. We set up <b>Stripe</b> for the websites and web apps we build, so we describe the others only from their own published pages. Fees are the standard published rates, checked on 19 November 2026.</p>
+      { id: 'gateways-in-malaysia', h: 'Which payment gateways are used in Malaysia?', html: `<p>These are the gateways businesses in Malaysia most often compare. We set up <b>Stripe</b> for the websites and web apps we build, so we describe the others only from their own published pages. The figures below are standard published rates.</p>
 <h3>Stripe</h3><p><b>Methods:</b> cards (domestic and international), FPX, GrabPay and Alipay. <b>Fees:</b> 3% + RM1.00 for domestic cards and for FPX, 1% more for international cards and 2% more if currency conversion is needed; GrabPay 3%. Stripe says it charges no setup, monthly or hidden fees. Subscriptions use Stripe Billing, which adds 0.7% of billing volume (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing</a>). <b>May suit:</b> businesses that want one-time payments, subscriptions, payment links, receipts and a billing portal from one provider, or sell to customers abroad. Its published fees are higher per payment than most local gateways below. Stripe asks for your Business Registration Number before you can take FPX (<a href="https://docs.stripe.com/payments/fpx" rel="noopener">Stripe FPX</a>).</p>
-<h3>Billplz</h3><p><b>Methods:</b> FPX, cards, e-wallets and DuitNow QR (e-wallets and its Auto-Deduct option need a separate application). <b>Fees, free Basic plan:</b> FPX RM1.25 (B2C), cards in ringgit (MYR) 1.8%, e-wallets and DuitNow QR 1.5%. A Standard plan at RM999 a year lowers FPX to RM0.75 and cards to 1.5%. FPX pays out the next business day, cards two business days after (<a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a>). <b>May suit:</b> businesses that collect mostly by FPX and want a flat fee per payment.</p>
+<h3>Billplz</h3><p><b>Methods:</b> FPX, cards and e-wallets through DuitNow QR (e-wallets and its Auto-Deduct option need a separate application). <b>Fees, free Basic plan:</b> FPX RM1.25 (B2C), cards in ringgit (MYR) 1.8%, e-wallets 1.5%. A Standard plan at RM999 a year lowers B2C FPX to RM0.75 and MYR cards to 1.5%. Billplz pays out FPX payments the next business day and card payments three business days after the transaction (<a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a>). <b>May suit:</b> businesses that collect mostly by FPX and want a flat fee per payment.</p>
 <h3>toyyibPay</h3><p><b>Methods:</b> FPX, cards (with toyyibPay's partners) and DuitNow QR. <b>Fees:</b> on the Standard plan, FPX RM1.00 (B2C) or RM2.00 (B2B). Cards are offered through toyyibPay's partners: local cards 1.50% and foreign cards 3.5%, with a RM100 onboarding fee and RM100 a year from the second year. DuitNow QR is "1.00% or RM 1.00 per transaction", as its page puts it, subject to the provider's approval. Its Santai plan charges RM0.00 for FPX B2C, only for non-profit organisations (<a href="https://www.toyyibpay.com/pricing-plans/" rel="noopener">toyyibPay pricing</a>). <b>May suit:</b> small businesses and non-profits that mainly take FPX.</p>
 <h3>CHIP</h3><p><b>Methods:</b> FPX, cards, DuitNow QR and e-wallets (Touch 'n Go, GrabPay, ShopeePay). <b>Fees:</b> FPX RM1.00 (B2C) or RM2.00 (B2B); local credit cards 2.0%, local debit cards 1.0%, foreign cards 3.0%; DuitNow QR 1.0%; e-wallets 1.4%. CHIP says it charges no setup, monthly or annual fees. Its pricing page also says transaction fees are subject to 8% SST, in a note beside its buy now, pay later rates, so ask CHIP which fees it covers (<a href="https://www.chip-in.asia/pricing" rel="noopener">CHIP pricing</a>). <b>May suit:</b> businesses that want low flat FPX fees and no fixed costs.</p>
 <h3>senangPay</h3><p><b>Methods:</b> FPX, cards, e-wallets and buy now, pay later. <b>Fees:</b> a yearly plan, Starter RM199 a year (online banking and e-wallets) or Advance RM349 a year (all payment options and API integration), with promotions from time to time. FPX is RM1 or 1.5%, local cards RM0.65 or 2.5%, e-wallets RM0.65 or 1.5%, whichever is higher in each case (<a href="https://senangpay.com/pricing/" rel="noopener">senangPay pricing</a>). <b>May suit:</b> sellers who want payment forms and a product catalogue, including social media sellers without a website.</p>
-<h3>HitPay</h3><p><b>Methods:</b> cards, FPX, DuitNow QR and many e-wallets. <b>Fees:</b> domestic cards 1.2% + RM1, international cards 3% + RM1 (2% more for a foreign currency), FPX 1.8% + RM0.40, DuitNow 1.2%, Touch 'n Go 1.9%, GrabPay 2%, ShopeePay 2.2%. No setup or monthly fees, but its payment links, invoices and shop plugins add 0.2% per payment (its Shopify app 0.5%) (<a href="https://www.hitpayapp.com/my/pricing" rel="noopener">HitPay pricing</a>). <b>May suit:</b> businesses that take bigger payments by Malaysian card, because its card fee is a lower percentage with RM1 added (see the example below).</p>
+<h3>HitPay</h3><p><b>Methods:</b> cards, FPX, DuitNow QR and many e-wallets. <b>Online fees:</b> domestic cards 1.2% + RM1, international cards 3% + RM1 (2% more for a foreign currency), FPX RM2.50 per payment, DuitNow 1.2%, WeChat Pay 1.5%, Touch 'n Go 1.9%, GrabPay 2%, ShopeePay 2.2% and Alipay 2.7%. There are no setup or monthly fees. Payment links, invoices, recurring billing and most plugins add 0.2% per payment. The Shopify Payments app adds 0.5% (<a href="https://hitpayapp.com/my/pricing" rel="noopener">HitPay pricing</a>). <b>May suit:</b> businesses that take bigger payments by Malaysian card, because its card fee is a lower percentage with RM1 added (see the example below). Above RM125, the base FPX fee is lower than HitPay's domestic card fee.</p>
 <h3>iPay88</h3><p>iPay88 joined the NTT DATA group in 2015 (<a href="https://www.nttdata.com/global/en/news/press-release/2015/september/2015/ipay88-of-malaysia-joins-ntt-data-group" rel="noopener">NTT DATA</a>), and ipay88.com now opens NTT DATA Payment Services' ADAPTIS e-commerce page. <b>Methods:</b> cards including Visa, Mastercard, MyDebit, UnionPay, American Express, Diners Club and JCB, online banking, e-wallets, 0% instalment plans and buy now, pay later (<a href="https://my.nttdatapay.com/en/payment-services/adaptis-e-commerce" rel="noopener">ADAPTIS e-commerce</a>). <b>Fees:</b> on request; no rates are published there.</p>
 <h3>Fiuu (formerly Razer Merchant Services)</h3><p>Razer Merchant Services announced its new name, Fiuu, in March 2024 (<a href="https://www.lowyat.net/2024/318327/fiuu-razer-fintech-merchant-services/" rel="noopener">Lowyat.NET</a>). <b>Methods:</b> FPX (B2C and B2B), e-wallets, DuitNow, Apple Pay, Google Pay, instalments and buy now, pay later, and it says it offers over 110 payment methods across Southeast Asia (<a href="https://fiuu.com/" rel="noopener">Fiuu</a>). <b>Fees:</b> on request.</p>
 <h3>eGHL</h3><p>eGHL is the online payment gateway of GHL Systems, which became NTT DATA Payment Services in November 2024 (<a href="https://fintechnews.my/50468/payments-remittance-malaysia/ntt-data-adaptis/" rel="noopener">Fintech News Malaysia</a>). Its Shopify app is now listed as ADAPTIS Payment Gateway (eGHL) (<a href="https://apps.shopify.com/eghl-payment-gateway" rel="noopener">Shopify App Store</a>). <b>Fees:</b> on request; we found no published rates.</p>` },
       { id: 'fees-compared', h: 'Payment gateway fees compared', html: `<p>Published fees use two shapes: a flat amount per payment (like RM1.00), or a percentage, sometimes with a small amount added. Flat fees cost the same on a big payment as on a small one; percentages grow with the payment. That is why the cheapest payment gateway in Malaysia depends on how your customers pay and how much they spend.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Published payment gateway fees in Malaysia"><table><thead><tr><th scope="col">Gateway</th><th scope="col">Malaysian cards</th><th scope="col">FPX (B2C)</th><th scope="col">E-wallets and DuitNow QR</th><th scope="col">Fixed fees</th></tr></thead><tbody>
 <tr><th scope="row">Stripe</th><td>3% + RM1.00</td><td>3% + RM1.00</td><td>GrabPay 3%</td><td>None (Billing 0.7% for subscriptions)</td></tr>
-<tr><th scope="row">Billplz Basic</th><td>1.8% (MYR)</td><td>RM1.25</td><td>1.5%</td><td>None (Standard plan RM999 a year)</td></tr>
+<tr><th scope="row">Billplz Basic</th><td>1.8% (MYR)</td><td>RM1.25</td><td>E-wallets 1.5%</td><td>None (Standard plan RM999 a year)</td></tr>
 <tr><th scope="row">toyyibPay Standard</th><td>1.50% (through partners)</td><td>RM1.00</td><td>DuitNow QR 1.00% or RM1.00</td><td>Cards: RM100 onboarding, RM100 a year from year two</td></tr>
 <tr><th scope="row">CHIP</th><td>Credit 2.0%, debit 1.0%</td><td>RM1.00</td><td>E-wallets 1.4%, DuitNow QR 1.0%</td><td>None (ask about 8% SST)</td></tr>
 <tr><th scope="row">senangPay</th><td>2.5%, at least RM0.65</td><td>1.5%, at least RM1</td><td>1.5%, at least RM0.65</td><td>RM199 or RM349 a year</td></tr>
-<tr><th scope="row">HitPay</th><td>1.2% + RM1</td><td>1.8% + RM0.40</td><td>DuitNow 1.2%, e-wallets 1.9% to 2.2%</td><td>None (plugins and links add 0.2%)</td></tr>
+<tr><th scope="row">HitPay</th><td>1.2% + RM1</td><td>RM2.50</td><td>DuitNow 1.2%, e-wallets 1.5% to 2.7%</td><td>None (links, invoices and most plugins add 0.2%, Shopify 0.5%)</td></tr>
 <tr><th scope="row">iPay88, Fiuu, eGHL</th><td colspan="4">Fees on request</td></tr>
 </tbody></table></div>
 <h3>An example with real numbers</h3>
-<p>Here is what one payment would cost at those published rates, before any SST. It is arithmetic, not a quote.</p>
+<p>Here is what one payment would cost at those published rates, before any SST or software fees. It is arithmetic, not a quote.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Example fee on one payment"><table><thead><tr><th scope="col">Gateway</th><th scope="col">RM100 by FPX</th><th scope="col">RM1,000 by FPX</th><th scope="col">RM100 by Malaysian credit card</th><th scope="col">RM1,000 by Malaysian credit card</th></tr></thead><tbody>
 <tr><th scope="row">Stripe</th><td>RM4.00</td><td>RM31.00</td><td>RM4.00</td><td>RM31.00</td></tr>
 <tr><th scope="row">Billplz Basic</th><td>RM1.25</td><td>RM1.25</td><td>RM1.80</td><td>RM18.00</td></tr>
 <tr><th scope="row">toyyibPay Standard</th><td>RM1.00</td><td>RM1.00</td><td>RM1.50</td><td>RM15.00</td></tr>
 <tr><th scope="row">CHIP</th><td>RM1.00</td><td>RM1.00</td><td>RM2.00</td><td>RM20.00</td></tr>
 <tr><th scope="row">senangPay</th><td>RM1.50</td><td>RM15.00</td><td>RM2.50</td><td>RM25.00</td></tr>
-<tr><th scope="row">HitPay</th><td>RM2.20</td><td>RM18.40</td><td>RM2.20</td><td>RM13.00</td></tr>
+<tr><th scope="row">HitPay</th><td>RM2.50</td><td>RM2.50</td><td>RM2.20</td><td>RM13.00</td></tr>
 </tbody></table></div>
-<div class="btip"><b>Before you compare</b>Add any yearly or onboarding fee, check which plan the rate belongs to, and ask about SST, refund fees and chargeback fees. Fees were checked on 19 November 2026 from each provider's own pricing page and can change, so check the provider's page before you sign up.</div>` },
+<div class="btip"><b>Before you compare</b>Add any yearly or onboarding fee, check which plan the rate belongs to, and ask about SST, refund fees and chargeback fees. Check the provider's latest fees before you sign up.</div>` },
       { id: 'how-to-choose', h: 'How to choose a payment gateway', html: `<p>Start from your customers, not from the gateway. Then check these points for each one you consider:</p>
 <ul><li><b>Fees for the methods your customers use.</b> If most pay by FPX, a flat FPX fee matters most. If most pay by card, compare card percentages. Work it out with your own average payment, like the example above.</li>
 <li><b>Payment methods.</b> Make sure the cards, banks and e-wallets your customers use are included, and whether some need a separate application.</li>
@@ -1350,7 +1968,7 @@ ${buildTable}
 <p>Whichever way you choose, your website should only treat an order as paid when the gateway confirms it. Gateways do this with a message to your server, called a webhook, which your server checks before it confirms the order or unlocks access.</p>` },
       { id: 'security-basics', h: 'Is a payment gateway safe for your customers?', html: `<p>A good set up keeps the risky part away from your website. Card payments must follow a security standard called PCI DSS. <a href="https://docs.stripe.com/security/guide" rel="noopener">Stripe explains</a> that a business that handles card details itself can face more than 300 security controls, while low risk integrations send the payment details straight to Stripe without passing through the business's servers.</p>
 <ul class="bcheck"><li><b>Use a hosted payment page.</b> The customer types their card details on the gateway's own page, so the details never touch your website.</li>
-<li><b>Use HTTPS everywhere.</b> Your website and payment pages should show the padlock in the browser.</li>
+<li><b>Use HTTPS everywhere.</b> Check the connection details in your browser for both your website and the payment pages.</li>
 <li><b>Keep secret keys on the server.</b> Never put a gateway's secret key in your website's pages.</li>
 <li><b>Check every webhook.</b> Confirm it really came from the gateway before you mark an order as paid.</li>
 <li><b>Keep your own records small.</b> Store the order and the gateway's payment reference, never full card numbers.</li></ul>
@@ -1363,21 +1981,21 @@ ${buildTable}
 <li><b>Receipts by email</b> from Stripe, and a billing portal where customers change their card or plan</li>
 <li><b>Prices checked on the server</b> and every payment confirmed by a checked webhook before an order or access goes through</li></ul>
 <p>Payments, logins and dashboards are quoted on their scope. See <a href="/web-app-development-malaysia/">web app and payment gateway development in Malaysia</a>. For a business website, our website design packages start from ${px(starter)}: see the <a href="/packages/">packages and prices</a>. Online shops and booking systems get their own quote.</p>` },
-      { id: 'sources', h: 'Where these fees come from', html: `<p>Every fee in this guide was copied from the provider's own page on 19 November 2026. Fees and plans change, so check the latest version before you sign up.</p>
+      { id: 'sources', h: 'Where these fees come from', html: `<p>We checked the rates for HitPay and Billplz on 26 December 2026 and the other published rates on 19 November 2026. Fees and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a> and <a href="https://stripe.com/en-my/pricing/local-payment-methods" rel="noopener">Stripe local payment methods pricing</a></li>
 <li><a href="https://docs.stripe.com/payments/fpx" rel="noopener">Stripe: FPX payments</a> and <a href="https://docs.stripe.com/payments/grabpay" rel="noopener">Stripe: GrabPay payments</a></li>
 <li><a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a></li>
 <li><a href="https://www.toyyibpay.com/pricing-plans/" rel="noopener">toyyibPay pricing plans</a></li>
 <li><a href="https://www.chip-in.asia/pricing" rel="noopener">CHIP pricing</a></li>
 <li><a href="https://senangpay.com/pricing/" rel="noopener">senangPay pricing</a></li>
-<li><a href="https://www.hitpayapp.com/my/pricing" rel="noopener">HitPay pricing, Malaysia</a></li>
+<li><a href="https://hitpayapp.com/my/pricing" rel="noopener">HitPay pricing, Malaysia</a></li>
 <li><a href="https://my.nttdatapay.com/en/payment-services/adaptis-e-commerce" rel="noopener">NTT DATA Payment Services: ADAPTIS e-commerce</a> (where ipay88.com leads)</li>
 <li><a href="https://fiuu.com/" rel="noopener">Fiuu</a> and <a href="https://apps.shopify.com/eghl-payment-gateway" rel="noopener">ADAPTIS Payment Gateway (eGHL) on the Shopify App Store</a></li>
 <li><a href="https://knowledgebase.paynet.my/hc/en-us/articles/49581289084185-What-is-DuitNow-QR" rel="noopener">PayNet: What is DuitNow QR?</a></li>
 <li><a href="https://docs.stripe.com/security/guide" rel="noopener">Stripe: integration security guide</a></li></ul>` },
     ],
     faqs: [
-      { q: 'What is the cheapest payment gateway in Malaysia?', a: 'It depends on how your customers pay. For FPX, CHIP and toyyibPay (Standard plan) publish a flat RM1.00 per B2C payment, and Billplz RM0.75 on its Standard plan, which costs RM999 a year. For cards, the published percentages differ by gateway and plan. Work it out with your own average payment and add any yearly fee. Fees were checked on 19 November 2026 and can change.' },
+      { q: 'What is the cheapest payment gateway in Malaysia?', a: 'It depends on how your customers pay. For FPX, CHIP and toyyibPay (Standard plan) publish a flat RM1.00 per B2C payment, and Billplz RM0.75 on its Standard plan, which costs RM999 a year. For cards, the published percentages differ by gateway and plan. Work it out with your own average payment and add any yearly fee. Check the latest rates before you choose.' },
       { q: 'Does Stripe work in Malaysia?', a: 'Yes. Businesses in Malaysia can take cards, FPX and GrabPay with Stripe. Its published fees are 3% + RM1.00 for domestic cards and FPX and 3% for GrabPay, with no setup or monthly fee. Stripe asks for a Business Registration Number before you can take FPX.' },
       { q: 'Do I need SSM registration to use a payment gateway?', a: 'Usually, yes. Most gateways ask for your SSM registration, a bank account in the business name (or the owner\'s name for a sole proprietor) and the owner\'s IC. Check each gateway\'s own list of documents before you apply.' },
       { q: 'Can customers pay a subscription with FPX?', a: 'Not with Stripe: FPX and GrabPay are for single payments, so subscriptions renew by card. Other gateways have their own rules, so ask before you choose.' },
@@ -1387,12 +2005,12 @@ ${buildTable}
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
   },
   {
-    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-11-30',
+    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-12-31',
     h1: 'Cloud hosting in Malaysia: what it is, and when it is free',
     title: 'Cloud Hosting in Malaysia: What It Is and When It Is Free',
     description: 'Cloud hosting in Malaysia in plain words: what it is, how it differs from shared hosting, what to check before you pay, and when free cloud hosting is real.',
     card: 'What cloud hosting is, how it differs from shared hosting, and when free cloud hosting is real.',
-    short: `Cloud hosting keeps your website on a network of many computers instead of one, so it stays fast and online even when one of them has a problem or many people visit at once. Free cloud hosting is real, but it usually comes with limits or as part of another service. At SEOXpert, free high speed cloud hosting is included with every paid XpertRank plan on websites we build${offerOn() ? `, and every website we build that is ordered by ${offer.endsText} gets ${hostMonths} months of free high speed cloud hosting` : ''}. We do not sell hosting on its own.`,
+    short: `Cloud hosting keeps your website on a network of many computers instead of one, so it stays fast and online even when one of them has a problem or many people visit at once. Free cloud hosting is real, but it usually comes with limits or as part of another service. At SEOXpert, free high speed cloud hosting is included with every paid XpertRank plan on websites we build${offerHtml(`, and every website we build that is ordered by ${offer.endsText} gets ${hostMonths} months of free high speed cloud hosting`)}. We do not sell hosting on its own.`,
     sections: [
       { id: 'what-is-cloud-hosting', h: 'What is cloud hosting?', html: `<p>Every website lives on a computer that is always switched on and connected to the internet. That computer is called a server, and renting space on one is called hosting.</p>
 <p>With older kinds of hosting, your website sits on one server in one building. With <b>cloud hosting</b>, your website is kept on a network of many servers, often in many places. When someone opens your website, the network answers from a server that is close to them and free to respond.</p>
@@ -1410,7 +2028,7 @@ ${buildTable}
 <p>Neither kind makes a badly built website fast. Heavy pictures and too many add-ons slow a website down on any hosting. Good hosting and a well built website work together. See how we build for speed in <a href="/website-development/">website development</a>.</p>` },
       { id: 'what-to-check', h: 'What to check in cloud hosting in Malaysia', html: `<p>Hosting plans are sold with long lists of technical words. These are the questions that matter for a business website in Malaysia:</p>
 <ul><li><b>Is your website served from somewhere near your customers?</b> A network with a location in or near Malaysia answers local visitors faster. This matters more than where the hosting company has its office.</li>
-<li><b>Is the security certificate included?</b> This is the padlock in the browser (SSL). Without it, browsers warn visitors that the website is not secure.</li>
+<li><b>Is the security certificate included?</b> It lets your site use HTTPS. Without it, browsers warn visitors that the website is not secure. Open the site and check the connection details in your browser.</li>
 <li><b>Are backups made for you?</b> Ask how often, and how you get a copy back if something breaks.</li>
 <li><b>Who watches if the website goes offline?</b> Many plans leave that to you.</li>
 <li><b>What does it cost after the first year?</b> Some plans are cheap at the start and renew at a much higher price. Read the renewal price before you pay.</li>
@@ -1421,20 +2039,20 @@ ${buildTable}
 <p>Some cloud companies offer a free plan. These are real and can be very good, but they are made for people who can set up and look after a website themselves. They usually have limits, and there is nobody to call when something goes wrong.</p>
 <h3>Free hosting that comes with another service</h3>
 <p>Here the hosting is included in something else you pay for, such as a website build or a monthly SEO plan. You do not pay for it separately, and the people who built the website also look after where it lives.</p>
-<p>That second kind is how we do it${offerOn() ? `. Every website we build that is ordered by ${offer.endsText} gets <b>${hostMonths} months of free high speed cloud hosting</b>. After that, the hosting stays free while you keep a paid XpertRank plan, and if you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end` : ': websites we build get free high speed cloud hosting with every paid XpertRank plan'}. ${buyer.handover} See the <a href="/packages/">packages and prices</a>.</p>
+<p>That second kind is how we do it${offerHtml(`. Every website we build that is ordered by ${offer.endsText} gets <b>${hostMonths} months of free high speed cloud hosting</b>. After that, the hosting stays free while you keep a paid XpertRank plan, and if you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end`, ': websites we build get free high speed cloud hosting with every paid XpertRank plan')}. ${buyer.handover} See the <a href="/packages/">packages and prices</a>.</p>
 <div class="btip"><b>Before you choose free</b>Ask what happens when the free period ends, what the limits are, and who fixes it if the website goes down. Free hosting with nobody looking after it can cost more in lost customers than paid hosting.</div>` },
       { id: 'hosting-and-google', h: 'Does hosting help you rank on Google?', html: `<p>Hosting alone does not put a website on page 1, and nobody can promise that. But it does affect two things Google and your visitors both care about:</p>
 <ul><li><b>Speed.</b> Google measures how quickly real pages load, and uses it as one of many signals. Visitors also leave slow pages, especially on mobile data.</li>
 <li><b>Being online.</b> A website that is often down cannot be visited by customers or read by Google.</li></ul>
 <p>The words on your pages and how well they answer what people search for still matter most. Read our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> for the full picture.</p>` },
       { id: 'how-we-do-it', h: 'How SEOXpert includes cloud hosting', html: `<p>We build websites and look after them every month. We do not sell hosting on its own. For websites we build, the hosting is part of the service:</p>
-<ul class="bcheck"><li>High speed cloud hosting, included with every paid XpertRank plan${offerOn() ? `, and for the first ${hostMonths} months with the launch offer` : ''}</li>
+<ul class="bcheck"><li>High speed cloud hosting, included with every paid XpertRank plan${offerHtml(`, and for the first ${hostMonths} months with the launch offer`)}</li>
 <li>Backups, uptime watch and security, included</li>
 <li>Your domain and SSL certificate renewal dates shown in your XpertInsight dashboard, with a warning when one is close</li>
 <li>Speed checked with Google's own speed scores, on phone and computer</li>
 <li>One team for the website, the hosting and the monthly SEO work</li></ul>
 ${careTable}
-<p>The free high speed cloud hosting comes with websites we build with XpertForge. See our <a href="/website-maintenance/">website maintenance services</a> for what each plan does every month, or read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>.</p>` },
+<p>See our <a href="/website-maintenance/">website maintenance services</a> for what each plan does every month, or read <a href="/blog/website-maintenance-malaysia/">what website maintenance costs in Malaysia</a>.</p>` },
     ],
     faqs: [
       { q: 'What is cloud hosting in simple words?', a: 'Your website is kept on a network of many computers instead of one, so it loads from a place near each visitor and stays online if one computer has a problem.' },
@@ -1447,7 +2065,7 @@ ${careTable}
     related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-21',
+    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-27',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
     description: 'Local SEO in Malaysia, step by step: say where you work, complete your Google Business Profile, keep your details the same, earn real reviews and make contact easy.',
@@ -1482,15 +2100,15 @@ ${careTable}
 <li><b>Phone number and website,</b> the same as on your website.</li>
 <li><b>Services or products,</b> listed one by one with short descriptions.</li>
 <li><b>Real photos</b> of your work, your team and your premises. Customers trust real pictures far more than stock images.</li>
-<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>Google Business Profile setup comes with the <a href="/packages/">Starter, Business and Growth packages</a>. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
+<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>If your business qualifies, the <a href="/packages/">Starter, Business and Growth packages</a> include help setting up a Google Business Profile. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
       { id: 'same-details-everywhere', h: '3. Keep your details the same everywhere', html: `<p>Your business name, address and phone number appear in many places: your website, your Google profile, your Facebook page, map apps, directories and old listings you may have forgotten about. When they disagree, both customers and search engines become less sure which one is right.</p>
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
 <li>When you move or change numbers, update your website and Google profile first, then the rest.</li>
-<li>Close duplicate listings instead of leaving two versions online.</li></ul>` },
-      { id: 'real-reviews', h: '4. Earn real reviews, and reply to them', html: `<p>Reviews help people choose between businesses that look similar, and they are part of how prominent your business appears. The best reviews come from asking at the right moment.</p>
+<li>Follow <a href="https://support.google.com/business/answer/12756178?hl=en" rel="noopener">Google's steps for duplicate profiles</a>. If you created a second profile by mistake, check which one to remove. If both profiles are on Google Maps for the same business, suggest an edit there to request a merge.</li></ul>` },
+      { id: 'real-reviews', h: '4. Earn real reviews, and reply to them', html: `<p>Reviews help people choose between businesses that look similar, and they are part of how prominent your business appears. Give every customer the same invitation, whether their experience was good or bad.</p>
 <h3>How to ask</h3>
-<ul><li>Ask when the customer is happiest: right after a job well done, or when they thank you.</li>
+<ul><li>Ask for an honest review at the same point each time, such as after you complete an order.</li>
 <li>Send the direct review link from your Google profile, so it takes one tap.</li>
 <li>Keep the message short and personal, for example: "Thank you for choosing us. If you have a minute, a short review on Google would help other customers find us."</li></ul>
 <h3>How to reply</h3>
@@ -1524,7 +2142,7 @@ ${careTable}
     cta: { pill: 'XpertForge', title: 'A website that says clearly where you work', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Website design in Kuala Lumpur and Selangor: a checklist',
     title: 'Website Design in Kuala Lumpur and Selangor: A Checklist',
     description: 'Getting a website designed for a business in Kuala Lumpur, Selangor or Petaling Jaya? Use this checklist before you choose a designer and before you pay.',
@@ -1558,7 +2176,7 @@ ${careTable}
 <li><b>Accounts:</b> who has access to things like Google Search Console and Google Analytics for your website?</li></ul>
 <p>Clear answers now save a lot of trouble later, for example if you ever want to change providers.</p>` },
       { id: 'after-launch', h: '7. Someone looks after it after launch', html: `<p>A website needs updates, backups and fixes once it is live, and it needs new content to keep growing. Ask who does this work, what it costs, and how you ask for a change.</p>
-<p>With us that is <a href="/website-maintenance/">XpertRank</a>, our optional expert SEO service, from ${px(basic)} a month${rankNote()}, with free high speed cloud hosting for websites we build. We actively check your website every few days, fix what we find and make SEO and AI search improvements when they are needed.</p>` },
+<p>With us that is <a href="/website-maintenance/">XpertRank</a>, our optional expert SEO service, from ${px(basic)} a month${rankNoteHtml()}, with free high speed cloud hosting for websites we build. We actively check your website every few days, fix what we find and make SEO and AI search improvements when they are needed.${rankRenewHtml()}</p>` },
       { id: 'do-you-need-to-meet', h: 'Do you need to meet in person?', html: `<p>No. We work remotely, with businesses in Kuala Lumpur, Selangor, Petaling Jaya, across Malaysia and all around the world. Everything starts with a friendly conversation by email or chat: tell us a little about your business and what you would love your website to do, and we take it from there.</p>` },
       { id: 'the-checklist', h: 'The whole checklist on one screen', html: `<ul class="bcheck"><li>I know the one main job of my website</li><li>The website will say clearly where I work</li><li>I have the full price in writing, in ringgit</li><li>I know what is paid once and what is paid every month</li><li>The writing is included and planned around real searches</li><li>Their websites load quickly and work well on my phone</li><li>Every page is planned for Google and AI search before design</li><li>I know who owns the domain name, the content and the accounts</li><li>I know who looks after the website after launch</li></ul>` },
     ],
@@ -1569,11 +2187,11 @@ ${careTable}
       { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services and the questions customers ask you most.' },
       { q: 'How do I start?', a: 'Just send us a message. Tell us a little about your business and what you would love your website to do, and we will happily suggest the package that fits you best.' },
     ],
-    cta: { pill: 'XpertForge', title: `Website design from ${px(starter)}, paid once`, href: '/packages/', label: 'See packages' },
+    cta: { pill: 'XpertForge', title: 'Website design', price: px(starter), unit: 'paid once', href: '/packages/', label: 'See packages' },
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
@@ -1585,7 +2203,7 @@ ${careTable}
       { id: 'whats-included', h: 'What is included in every web design package?', html: `<p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth come with:</p>
 <ul class="bcheck">${build.all.map((x) => `<li>${x}</li>`).join('')}</ul>
 <p><b>How long it takes:</b> ${buyer.times}, ${buyer.from}. ${buyer.revision}</p>
-${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p>` : ''}
+${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p>` : ''}
 <p>${buyer.domain} ${buyer.bigger}</p>` },
       { id: 'what-counts-as-a-page', h: 'What counts as a page?', html: `<p>A page is one address on your website with its own topic, such as your home page, your about page or one service. Most businesses need a few pages that every website has, plus one for each main thing they sell:</p>
 <ul><li><b>Home:</b> what you do, for whom and where, and how to get in touch.</li>
@@ -1616,12 +2234,12 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     ],
     faqs: [
       { q: 'What is the cheapest website design package?', a: `${landing.name} is the cheapest at ${px(landing)}, paid once. ${starter.name} is our cheapest multi-page build at ${px(starter)}.` },
-      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
+      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNoteHtml()}. It is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
       { q: 'Do blog posts count as pages?', a: 'Starter, Business and Growth include 2, 5 and 10 blog posts respectively, in addition to the website pages. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do all packages include the writing?', a: 'Starter, Business and Growth include highly rankable content and full keyword research. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Can I take a small website with the biggest care plan?', a: `No. A care plan can be as big as the website, not bigger. ${starter.name} takes ${basic.name}.` },
       { q: 'Is SEO included in the web design package?', a: `Starter, Business and Growth include keyword research, a page plan around those keywords and search setup on every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Monthly SEO after launch is separate and optional: compare the <a href="/packages/">web design and SEO packages</a>.` },
-      { q: 'Is hosting included?', a: `${buyer.hosting} ${buyer.handover}` },
+      { q: 'Is hosting included?', a: `${hostingHtml()} ${buyer.handover}` },
       { q: 'How long does each package take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
       { q: 'Do you offer web design packages in Kuala Lumpur and Selangor?', a: 'Yes. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, at the same prices. You do not need to meet in person.' },
     ],
@@ -1629,7 +2247,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -1640,11 +2258,11 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
 <h3>Who writes the words</h3><p>Many quotes leave the writing to you. Writing is slow, and a website with thin writing is hard to find. A quote that includes proper writing will look higher, but it saves you weeks.</p>
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
-<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>.</p>
+<h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>. Who you hire matters too: compare a <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
 <p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
-<p>You can compare them on the <a href="/packages/">packages and prices</a> page, where prices show in ringgit (RM) first, with US dollars as an option.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
+<p>You can compare them on the <a href="/packages/">packages and prices</a> page, in ringgit (RM) or US dollars.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
       { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
 <p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
@@ -1653,8 +2271,8 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li><b>Business email.</b> Email addresses on your own domain are often a separate service.</li>
 <li><b>Changes after launch.</b> What it costs to update a price, a photo or a page later.</li>
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
-<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerOn() ? ` (and for the first ${hostMonths} months after launch with the launch offer)` : ''}. Changes, new blog posts and active checks are part of that plan.</p>` },
-      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)} and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
+<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerHtml(` (and for the first ${hostMonths} months after launch with the launch offer)`)}. Changes, new blog posts and active checks are part of that plan.</p>` },
+      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)} and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
 <p>If you pay yearly you get ${yearly.text}. These prices are for websites we build. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
       { id: 'cheap-or-good-value', h: 'A cheap website or a good value one?', html: `<p>A very low price usually means something has been left out. It might be the writing, the search planning, the phone testing, or any help after launch. None of that shows on day one, but all of it shows over the following months, when the website brings few enquiries.</p>
 <p>A good value website is one that pays for itself: people can find it, understand it quickly and get in touch easily. When you compare two quotes, line them up against the same list of what is included, and ask about anything missing.</p>` },
@@ -1665,18 +2283,18 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     ],
     faqs: [
       { q: 'How much does a website cost in Malaysia?', a: `With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, depending mostly on how many pages you need.` },
-      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNote()}. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
+      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNoteHtml()}. It is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
-      { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
-      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are shown in RM first. The packages page also has a switch to US dollars.' },
-      { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${buyer.hosting} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNote()}.` },
+      { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
+      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars. You can switch currencies on the packages page.' },
+      { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${hostingHtml()} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNoteHtml()}.${rankRenewHtml()}` },
       { q: 'How long does a website take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
     ],
-    cta: { pill: 'XpertForge', title: `Get a website from ${px(starter)}`, href: '/packages/', label: 'See packages' },
+    cta: { pill: 'XpertForge', title: 'Get a website', price: px(starter), href: '/packages/', label: 'See packages' },
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
   },
   {
-    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'seo-malaysia-guide', tag: 'SEO', art: 'results', date: '2026-11-11', updated: '2026-12-28',
     h1: 'SEO in Malaysia: how search engine optimisation works',
     title: 'SEO in Malaysia: How Search Engine Optimisation Works',
     description: 'SEO in Malaysia in plain words: how Google finds pages, keyword research, on page and technical SEO, content, links, local SEO and the free tools to start with.',
@@ -1687,14 +2305,14 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <p>When someone searches Google for something you sell, Google chooses which websites to show and in what order. SEO is everything you do to help Google choose yours: the right words, clear pages, a fast website and genuinely useful answers.</p>
 <p>It is not a trick, and it is not instant. Nobody can buy a place in the normal results, and nobody can honestly promise page 1. What you can do is make your website the clearest, most useful answer you can, and keep improving it.</p>` },
       { id: 'how-google-works', h: 'How does Google find and rank pages?', html: `<p>Google works in three steps, and SEO helps with each one.</p>
-<ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found.</li>
-<li><b>Understanding.</b> Google reads each page and stores what it is about. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
+<ol><li><b>Finding.</b> Google follows links and reads sitemaps to discover pages. A page nothing links to may never be found. Is yours missing? <a href="/seo-audit-malaysia/#not-on-google">Check these steps in order</a>.</li>
+<li><b>Understanding.</b> When Google crawls a page, it reads the content and may add it to its index. Clear titles, headings and writing make this easy. Words hidden inside pictures make it hard.</li>
 <li><b>Ranking.</b> When someone searches, Google picks the pages it thinks answer best, looking at how relevant, useful and trustworthy each one seems, and whether it works well on the device being used.</li></ol>` },
       { id: 'keyword-research', h: 'Keyword research: start with what people type', html: `<p>Keyword research means finding the words people actually use when they search for what you offer. Businesses often describe themselves one way while customers search another. A company may say "climate control solutions" while customers type "aircon service".</p>
 <p>Give each important search its own page, and match what the searcher wants: someone searching a price wants prices, someone searching "how to" wants steps. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research for SEO guide</a> walks through it step by step, with free tools. Starter, Business and Growth include full keyword research with XpertCore before anything is designed. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
       { id: 'on-page-seo', h: 'On page SEO: the part inside your pages', html: `<p>On page SEO is the work done on the pages themselves. It is the part you control most.</p>
 <ul><li><b>One clear topic per page</b>, chosen from what people actually search for.</li>
-<li><b>A title</b> that says plainly what the page is about. It is the blue link people see in Google.</li>
+<li><b>A title</b> that says plainly what the page is about. It helps Google choose the headline people see in search results.</li>
 <li><b>A description</b> that sums up the page in a sentence or two, often shown under the title.</li>
 <li><b>Headings</b> in a sensible order that read like the questions people ask.</li>
 <li><b>Answer first writing:</b> a short, plain answer at the top, then the detail.</li>
@@ -1703,16 +2321,16 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <div class="btip"><b>Example</b>A weak title: "Home". A strong one: "Aircon Service in Petaling Jaya | Your Business Name". The second tells people and Google exactly what they will find.</div>` },
       { id: 'technical-seo', h: 'Technical SEO: the part under the bonnet', html: `<p>Technical SEO is about how the website is built. Visitors rarely see it, but it decides how easily Google can read your pages and how well they work on a phone.</p>
 <ul class="bcheck"><li>Fast pages, especially on phones and mobile data</li><li>A layout that works on every screen size</li><li>A secure address (https)</li><li>A sitemap that lists every page for search engines</li><li>Clean, readable page addresses</li><li>Structured data: labels in the code that state the facts about your business</li><li>No broken links or missing pages</li></ul>
-<p>This is the heart of our <a href="/website-development/">website development</a> work: we build websites to be read easily by Google and AI tools from the first line of code.</p>` },
+<p>This is the heart of our <a href="/website-development/">website development</a> work: we build websites to be read easily by Google and AI tools from the first line of code. For an online shop, the same labels can carry price and stock: see our <a href="/blog/ecommerce-seo-malaysia/">ecommerce SEO guide</a>.</p>` },
       { id: 'helpful-content', h: 'Content that deserves to rank', html: `<p>Google says it aims to reward content made to help people, not content made only to rank. In practice that means:</p>
 <ul><li>Answer the question fully, but get to the point.</li><li>Show real experience: your own photos, your own process, what you have learned doing the work.</li><li>Keep it accurate and up to date. Old prices and old opening hours cost trust.</li><li>Write for one reader at a time, in plain words.</li></ul>
 <p>A blog is the easiest way to keep adding useful content. Each post that answers a real customer question is another way to be found.</p>` },
       { id: 'links', h: 'Links from other websites', html: `<p>When other websites link to yours, it is a sign that you are worth knowing about. Quality matters far more than quantity. A few links from relevant, real websites are worth more than many from unrelated ones.</p>
-<p>Good links usually come from real relationships: suppliers and partners, industry associations, local news, events you take part in, and directories your customers actually use. Buying links goes against Google's rules and can hurt your website.</p>` },
+<p>Good links usually come from real relationships: suppliers and partners, industry associations, local news, events you take part in, and directories your customers actually use. Buying links to change search rankings goes against Google's rules and can hurt your website.</p>` },
       { id: 'local-seo', h: 'Local SEO: being found in your area', html: `<p>If customers come to you, or you go to them, local SEO helps people nearby find you, including on Google Maps. The basics: say clearly where you work, complete your free Google Business Profile, keep your details the same everywhere, and earn real reviews.</p>
 <p>Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> goes through it step by step.</p>` },
-      { id: 'starts-with-the-website', h: 'Why SEO starts with how the website is built', html: `<p>Most websites are designed first and fixed for search later. That order causes the same problems again and again: pages with no clear topic, important words placed inside pictures where machines cannot read them, heavy pages that load slowly on phones.</p>
-<p>Fixing these later often means rebuilding pages, so you pay twice. Our <a href="/website-design/">website design in Malaysia</a> works the other way round: every page is planned for Google and AI search before it is designed. Planning for search does not mean a plain website. You can try live animation and 3D in <a href="/demos/">XpertLab</a>.</p><p>Want it done for you? See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a>, and <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
+      { id: 'starts-with-the-website', h: 'Why SEO starts with how the website is built', html: `<p>A website designed first and fixed for search later often needs pages rewritten or drawn again, so you pay twice. Our guide to <a href="/blog/seo-and-website-design/">SEO and website design</a> shows who decides what, and what to settle before the design starts.</p>
+<p>Want it done for you? See our <a href="/website-design/">website design in Malaysia</a>, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, the <a href="/seo-audit-malaysia/">weekly technical SEO audit</a>, and <a href="/seo-packages-malaysia/">SEO packages and prices</a>.</p>` },
       { id: 'how-long', h: 'How long does SEO take?', html: `<p>SEO is slow by nature. Google needs time to find and trust new pages, and how long it takes depends on how many others compete for the same searches and how much useful content you have. Think in months, not days, and be wary of anyone who promises fast results. To see who you are up against for your own searches, follow our <a href="/blog/seo-competitor-analysis/">SEO competitor analysis guide</a>.</p>
 <p>Search visibility also builds on itself, which is why a website needs looking after once it is live. Read more in <a href="/blog/website-maintenance-malaysia/">website maintenance in Malaysia</a>. More and more people also ask AI tools instead of searching, and the same clear website helps there too. See <a href="/blog/ai-seo-malaysia/">what AI SEO is</a>.</p>` },
       { id: 'free-tools', h: 'Free tools to start with', html: `<ul><li><b>Google Search Console:</b> which searches you appear for, which pages are found, and any problems Google sees.</li>
@@ -1730,7 +2348,7 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-27',
     h1: 'What is AI SEO, and does it work for businesses in Malaysia?',
     title: 'What Is AI SEO, and Does It Work? For Malaysian Businesses',
     description: 'AI SEO means making your website easy for AI tools like ChatGPT and Gemini to read, trust and quote. How it works, how to write for it, and how to check it.',
@@ -1763,8 +2381,22 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
 <li>Fix the source: make the facts clear on your website and your Google profile.</li></ol>
 <p>Answers change over time and from one person to the next, so check again every month or two rather than relying on one test. To see which competitors AI answers name instead of you, follow step 6 of our <a href="/blog/seo-competitor-analysis/">SEO competitor analysis guide</a>.</p>` },
       { id: 'does-it-work', h: 'Does AI SEO work?', html: `<p>It helps, with honest limits. Nobody can promise that an AI tool will name your business, because the companies that make those tools decide how they choose sources, and they change it often.</p>
-<p>What you can control is how clear, consistent and well structured your website is. The good news is that the same work also helps on Google, so nothing is wasted. Be careful with anyone who guarantees results in AI answers.</p>` },
+<p>What you can control is how clear, consistent and well structured your website is. The good news is that most of the same work also helps on Google. Be careful with anyone who guarantees results in AI answers.</p>` },
       { id: 'other-names', h: 'Other names you may hear', html: `<p>AI SEO goes by several names. GEO means generative engine optimisation (also spelled generative engine optimization). AEO means answer engine optimisation. Some people say LLM optimisation, after the large language models behind the AI tools. They all describe the same idea: helping AI tools understand and use your content.</p>` },
+      // GEO or SEO (25 Dec 2026). Every fact is about Google Search only, from Google's AI optimization guide
+      // (updated 2 Dec 2026) and the Search Console help page on the Generative AI performance report. Never write it wider: other AI tools do not publish the same rules.
+      { id: 'geo-or-seo', h: 'GEO or SEO: is there a difference?', html: `<p>For Google, GEO is part of SEO. Its guide says: "From Google Search's perspective, optimizing for generative AI search is optimizing for the search experience, and thus still SEO" (<a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">Google's guide to AI search</a>). That covers Google only. ChatGPT and Perplexity are run by other companies and choose their sources in their own way.</p>
+<p>The two words are still useful, because they look at different results:</p>
+<div class="btable fit slim" tabindex="0" role="region" aria-label="SEO and GEO compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">SEO</th><th scope="col">GEO</th></tr></thead><tbody>
+<tr><th scope="row">Goal</th><td>Be found in the search results</td><td>Be named or linked in a written AI answer</td></tr>
+<tr><th scope="row">Where</th><td>Google and other search engines</td><td>AI Overviews and AI Mode on Google, and tools such as ChatGPT</td></tr>
+<tr><th scope="row">What Google needs</th><td>A page it can find, read and index</td><td>A page Google has indexed and can show with a snippet (a short preview text), on a website you have not switched off for AI features in Search Console</td></tr>
+<tr><th scope="row">How to check</th><td>Search Console: clicks, impressions (times your link was shown) and position</td><td>Search Console for Google. For other tools, ask them your customers' questions</td></tr>
+</tbody></table></div>
+<h3>What does Google say you can skip?</h3>
+<p>For Google Search, its guide says you don't need AI text files, special markup for AI, content cut into tiny pieces or pages rewritten just for AI systems. It still calls structured data a good idea as part of normal SEO. What it does ask for is useful content of your own, on pages Google can read.</p>
+<h3>Where can you see AI search in Search Console?</h3>
+<p>Open the Generative AI performance report, under the performance reports. It shows clicks and impressions from AI Overviews and AI Mode, by page, country, device and date. Google says it reached all properties worldwide by 31 August 2026. If you can't see it, your website usually hasn't had enough impressions there yet, or it is switched off for AI features. The report leaves out the Gemini app (<a href="https://support.google.com/webmasters/answer/16984139?hl=en" rel="noopener">Search Console Help</a>, checked on 25 December 2026).</p>` },
       { id: 'how-we-do-it', h: 'How we build it in', html: `<p>We plan Starter, Business and Growth websites for Google and AI search before design begins. <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts the page plan, headings and answer first copy, and adds structured data and an AI ranking file. Then our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
 <p>After launch, every XpertRank plan includes active checks every few days with SEO and AI search (LLM) optimisation when needed, plus a monthly Google and AI visibility report, so you can see how you are doing in both places. AI SEO builds on normal SEO, so it is part of our <a href="/seo-services-malaysia/">SEO services</a> too.</p><p>To have it done for you every month, see our <a href="/ai-seo-services-malaysia/">AI SEO services in Malaysia</a>.</p>` },
     ],
@@ -1778,21 +2410,24 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
     cta: { pill: 'XpertCore', title: 'See how our AI SEO advisor guides every page', href: '/ai-seo-advisor/', label: 'How XpertCore works' },
   },
   {
+    // 2026-12-25: additions only, nothing rewritten. Added: what moves the cost and what a quote
+    // should list (inside the cost section), the WordPress jobs table (inside the WordPress section), the online shop section and one question.
+    // WordPress and WooCommerce facts were read on their own pages on 25 Dec 2026 (links on the page). The first six headings stay as they are: the picture reads them.
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
-    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
+    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month${rankShort()} for websites we build. What it covers, plus a checklist.`,
     card: 'What website maintenance costs in Malaysia, what it covers, how often it is done, and a checklist of questions to ask before you pay.',
-    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNote(true)}, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
+    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)}, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.${rankRenewHtml()}`,
     sections: [
       { id: 'what-is-website-maintenance', h: 'What is website maintenance?', html: `<p>Website maintenance is the regular work that keeps a website working, safe, up to date and easy to find after it goes live. Some people call it web maintenance, website support or site maintenance. It covers the checks, fixes, backups, content changes and search improvements that stop a website from slowly going out of date.</p>
 <p>A website is not finished on launch day. Details change, links break, forms stop sending and competitors keep publishing. Maintenance is how those things get noticed and put right while they are still small.</p>` },
       { id: 'what-it-covers', h: 'What does website maintenance include?', html: `<p>A full website maintenance plan covers eight jobs. This is the scope of work to look for, and how XpertRank handles each one:</p>
 <ul><li><b>Hosting.</b> A fast, reliable home for your website. Free high speed cloud hosting is included with XpertRank on websites we build.</li>
-<li><b>Backups.</b> Regular copies are saved, so nothing is lost if something goes wrong.</li>
+<li><b>Backups.</b> Regular backups help you restore an earlier version of your website if something goes wrong.</li>
 <li><b>Uptime watch and security.</b> Someone notices when the website is down or at risk.</li>
 <li><b>Active checks and fixes.</b> We check the website every few days, fix what we find, and make SEO and AI search (LLM) improvements when they are needed.</li>
 <li><b>Changes.</b> New prices, new photos, new opening hours, new offers: ${mEdits} on-page SEO edits a month, by plan.</li>
@@ -1802,14 +2437,30 @@ ${offerOn() ? `<p><b>Launch offer, until ${offer.endsText}:</b> ${offer.text}</p
       { id: 'what-it-costs', h: 'How much does website maintenance cost in Malaysia?', html: `<p><b>Our four plans cost between ${px(basic)} and ${px(elite)} a month for a website we build.</b> Every plan includes expert SEO, not only upkeep. The table shows what each one does.</p>
 <h3>Website maintenance cost per month</h3>
 ${maintTable}
-<p>XpertRank includes free high speed cloud hosting for websites we build. For a website built elsewhere, we can <a href="/website-design/">rebuild it with XpertForge</a> before starting XpertRank. To keep your website and do your own SEO, get <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
+<p>XpertRank includes free high speed cloud hosting for websites we build. For a website built elsewhere, we can <a href="/website-design/">rebuild it with XpertForge</a> before starting XpertRank. ${shop.keepSite}</p>
 <h3>Website maintenance cost per year</h3>
-<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}.</p>
+<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNoteHtml(true)}.</p>
 <h3>What is not in the monthly fee</h3>
 <ul><li>Your domain name. You pay for it, and it is registered in your name.</li>
 <li>Standalone hosting. We only host websites we build.</li>
 <li>A new website or a <a href="/blog/website-redesign-malaysia/">website redesign</a>. That is an <a href="/packages/">XpertForge website package</a>, paid once.</li>
 <li>Online shops, bookings and web apps, which are quoted on their scope.</li></ul>
+<h3>What makes website maintenance cost more or less?</h3>
+<p>Compare these five things before you compare the numbers:</p>
+<ul><li><b>How much is done each month.</b> Our own plans differ by this, as the table above shows: how many on-page SEO edits and new SEO blog posts we publish each month, and how many target keywords we track every week.</li>
+<li><b>What the website runs on.</b> A <a href="#wordpress">WordPress website</a> has WordPress itself, a theme and plugins to update and test. A website with none of these has less to look after.</li>
+<li><b>Whether it sells online.</b> An <a href="#online-shop">online shop</a> should get a test order after every update.</li>
+<li><b>What is inside the price.</b> Hosting, backups and SEO can be included or billed on top. With XpertRank on a website we build, all three are included.</li>
+<li><b>How the work is counted.</b> A fixed monthly plan, a block of hours, or a bill for each job. Ask which one it is, and what an extra change costs.</li></ul>
+<h3>What should a website maintenance quote list?</h3>
+<p>A fair quote puts the work, the limits and how to stop in writing. Look for these six lines, then use our <a href="#checklist">10 questions</a> before you pay:</p>
+<ul class="bcheck"><li><b>The monthly work, in numbers.</b> How many changes, new pages or posts, or hours you get.</li>
+<li><b>What counts as extra, and its price.</b> For example a new page, a redesign or an online shop.</li>
+<li><b>Updates and backups.</b> Who updates the website software, how often backups are made, where the copies are kept, and whether a backup has ever been put back as a test.</li>
+<li><b>Hosting and domain.</b> Whether they are in the price, and whose name the domain is registered in.</li>
+<li><b>Logins and handover.</b> Who holds the logins, and what you receive if you stop.</li>
+<li><b>Term and notice.</b> Any minimum period, and how to cancel.</li></ul>
+<p>With XpertRank most of these are public before you ask. The monthly work and the price are on each plan, the extras are listed under "What is not in the monthly fee" above, and our answers on hosting, cancelling and ownership are in the checklist.</p>
 <p>Website maintenance prices in Malaysia vary a lot from one company to the next, and so does what is included, so compare the work you get each month, not only the number. The <a href="#checklist">checklist below</a> helps.</p>` },
       { id: 'how-often', h: 'How often should a website be maintained?', html: `<p><b>Little and often.</b> A website that is only looked at when something breaks has usually been broken for a while. With XpertRank, a website is checked every few days, measured every week and improved every month:</p>
 <div class="btable fit" role="region" aria-label="How often each website maintenance task is done"><table><thead><tr><th>How often</th><th>What is done</th></tr></thead><tbody>
@@ -1827,10 +2478,31 @@ ${maintTable}
 <li>Search visibility slips while competitors keep publishing and improving.</li></ul>
 <p>Each of these costs customers. Regular checks catch them while they are small.</p>` },
       { id: 'wordpress', h: 'Does a WordPress website need maintenance?', html: `<p><b>Yes. A WordPress website needs regular updates to WordPress itself, its theme and its plugins, plus backups and security checks.</b> WordPress runs on a database, a login page and add-on plugins, and each part gets new versions. WordPress says so in its own guide: "You should always update WordPress to the latest version" (<a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">WordPress documentation</a>). So if your website runs on WordPress, make sure someone owns those updates: you, your developer or your hosting company.</p>
+<h3>What does WordPress maintenance include?</h3>
+<p>Six jobs. Each one comes from WordPress's own guides, which we read on 25 December 2026:</p>
+<div class="btable fit" role="region" aria-label="What WordPress maintenance includes"><table><thead><tr><th>Job</th><th>What WordPress says</th></tr></thead><tbody>
+<tr><td>WordPress updates</td><td>Small and security updates of WordPress itself install by themselves on most websites. Big new versions usually do too on websites first set up on WordPress 5.6 or later. On older websites someone usually has to click Update Now. The Updates screen in WordPress shows your setting.</td></tr>
+<tr><td>Plugins and theme</td><td>Keep every plugin updated and delete the ones you no longer use. Before a WordPress update, check that your plugins and theme work with the new version.</td></tr>
+<tr><td>Backups</td><td>Your posts and comments sit in a database. Your pictures, theme and plugins sit in files. You need a copy of both to put a website back. WordPress suggests a backup once a week for a small website and every day for one with a lot of new posts, and "always before an upgrade".</td></tr>
+<tr><td>PHP and database</td><td>This is the software your hosting runs. On 25 December 2026, WordPress recommended PHP 8.3, MariaDB 10.11 or MySQL 8.4, or a newer version of each, plus HTTPS. It warns that older versions which have reached the end of their life "may expose your site to security vulnerabilities". Your hosting company provides these, so ask which versions you are on.</td></tr>
+<tr><td>Logins</td><td>A strong password for the admin accounts, with two-step login switched on.</td></tr>
+<tr><td>A check afterwards</td><td>After a WordPress update, open the website and make sure everything still works.</td></tr>
+</tbody></table></div>
+<p>Sources: <a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">Updating WordPress</a>, <a href="https://developer.wordpress.org/advanced-administration/upgrade/upgrading/" rel="noopener">Upgrading WordPress</a>, <a href="https://developer.wordpress.org/advanced-administration/security/backup/" rel="noopener">WordPress Backups</a>, <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">Hardening WordPress</a> and <a href="https://wordpress.org/about/requirements/" rel="noopener">WordPress requirements</a>.</p>
+<p>A hosting bill often does not cover all six. WordPress's security guide says web hosts are often responsible for the server a website sits on, and not for the application you choose to install on it. So ask your hosting company which of these jobs it does, and who does the rest. If the website has already been broken into, read <a href="/blog/website-hacked-what-to-do-malaysia/">what to do first when a website is hacked</a>.</p>
 <p>Websites we build work differently. Every XpertForge website is built into secure static files, with no database and no admin login on the live website when we build and manage it with XpertRank, so there is no password to guess and no plugin to fall out of date. Our team makes changes in the code and publishes them. <a href="/website-development/#secure">See how our websites are secured</a>.</p>
-<p>Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>` },
+<p>${shop.outside}</p>` },
       { id: 'hosting', h: 'Is website maintenance the same as hosting?', html: `<p><b>No. Hosting is the place your website lives; maintenance is the work done on it.</b> A hosting bill keeps the website online, but it does not check your forms, update your prices, write new content or improve your pages for search.</p>
-<p>We do not sell hosting on its own. ${buyer.hosting} Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
+<p>We do not sell hosting on its own. ${hostingHtml()} Read more in <a href="/blog/cloud-hosting-malaysia/">cloud hosting in Malaysia</a>.</p>` },
+      { id: 'online-shop', h: 'What extra maintenance does an online shop need?', html: `<p><b>The same upkeep as any website, plus a test order after every update.</b> An online shop has more parts that can stop working without anyone noticing: the cart, the checkout, the payment page, delivery fees, tax and the emails a customer gets after paying.</p>
+<p>WooCommerce, the shop plugin for WordPress, sets out this routine in its own guide, <a href="https://woocommerce.com/document/how-to-update-woocommerce/" rel="noopener">How to update WooCommerce</a>, which we read on 25 December 2026:</p>
+<ol><li>Check for updates about once a month, and sooner when an update fixes a security problem.</li>
+<li>Make a fresh backup first.</li>
+<li>Try the updates on a test copy of the shop first, called a staging site: the shop plugin, its add-ons, the payment gateway and the theme together.</li>
+<li>Then put the live shop in Coming soon mode, so nobody pays halfway through, and update it: the shop plugin first, then its add-ons, the theme and the payment gateway. If WooCommerce asks for a database update, run that too.</li>
+<li>Then open a few product pages, add a product to the cart, place a test order, and check delivery, tax, payment and the order emails. If all is well, switch Coming soon mode off.</li></ol>
+<p>The same test order is worth doing on any online shop, whatever it is built with. On top of the updates come the shop's own changes: new products, prices, stock and delivery fees.</p>
+<p>With SEOXpert, online shops are quoted on their scope, so their upkeep is not part of the XpertRank prices above. Read our guides to <a href="/blog/ecommerce-website-malaysia/">ecommerce website design in Malaysia</a> and <a href="/blog/payment-gateway-malaysia/">payment gateways in Malaysia</a>.</p>` },
       { id: 'seo', h: 'Does website maintenance include SEO?', html: `<p><b>Not always, so ask before you pay.</b> Keeping a website running and helping it get found are two different jobs, and a plan can do one without the other. XpertRank is our expert SEO service and monthly website maintenance in one: keyword research and an SEO plan, target keywords optimised for Google and AI search (LLM) and tracked every week, on-page SEO edits, new SEO blog posts and a weekly technical SEO audit. See our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>.</p>
 <p>Nobody can promise rankings. For websites we build, every paid XpertRank plan has one promise in writing: "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full."</p>` },
       { id: 'do-it-yourself', h: 'Can you maintain a website yourself?', html: `<p><b>Yes, if the website is small and you have the time each week.</b> A simple routine:</p>
@@ -1847,11 +2519,11 @@ ${maintTable}
 <li><b>How often is the website checked?</b> Every few days, with a technical SEO audit every week.</li>
 <li><b>Who does the work?</b> Our own team, in house.</li>
 <li><b>Are backups included?</b> Yes. Regular copies of your website are saved with every XpertRank plan.</li>
-<li><b>Is hosting included, or billed separately?</b> Free high speed cloud hosting comes with websites we build.</li>
+<li><b>Is hosting included, or billed separately?</b> ${hostingHtml()}</li>
 <li><b>Is SEO included?</b> Yes. It is the main part of XpertRank.</li>
 <li><b>How will I see what was done?</b> In your live XpertInsight dashboard, and in a monthly XpertRecap PDF.</li>
 <li><b>Is there a contract, and how do I cancel?</b> XpertRank is a subscription. ${terms.cancel}</li>
-<li><b>Do you look after websites you did not build?</b> Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</li>
+<li><b>Do you look after websites you did not build?</b> ${shop.outside}</li>
 <li><b>Who owns the website, the content and the domain?</b> ${buyer.owner}</li></ol>` },
       { id: 'choosing-a-plan', h: 'How do you choose a plan size?', html: `<p>Choose by how often your website needs to change and how fast you want it to grow:</p>
 <ul><li><b>${basic.name}</b> keeps the website healthy, with a few changes and a new blog post each month. It fits any XpertForge website.</li>
@@ -1862,19 +2534,20 @@ ${maintTable}
 <p>XpertRank is optional. If you want it, <a href="/website-maintenance/#xpertrank">compare our website maintenance packages</a>, or look at the live numbers from our own website in our <a href="/case-studies/">SEO case study</a>.</p>` },
     ],
     faqs: [
-      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build${rankNote(true)}. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard. Other companies set their own prices, so compare what is included.` },
-      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNote(true)}. That is 12 months for the price of ${yearly.pay}.` },
+      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build${rankNoteHtml(true)}. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard.${rankRenewHtml()} Other companies set their own prices, so compare what is included.` },
+      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNoteHtml(true)}. That is 12 months for the price of ${yearly.pay}.${rankRenewHtml()}` },
       { q: 'Do I need website maintenance if my website is already live?', a: 'It is your choice, but a live website still needs someone to look after it. Forms stop sending, details go out of date and search visibility slips while competitors keep publishing. Maintenance is how those problems are caught while they are small.' },
       { q: 'What do you call someone who maintains websites?', a: 'Usually a webmaster or a web developer. Many small businesses use a <a href="/website-maintenance/">website maintenance company</a> instead, so one team handles the checks, the fixes and the new content. That is what our website maintenance services do.' },
-      { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel. ${terms.cancel}` },
+      { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel.${rankRenewHtml()} ${terms.cancel}` },
       { q: 'What happens if my website goes down or something breaks?', a: 'With XpertRank we keep backups, watch uptime and check your website every few days, and we fix what we find. On a website we build, every version is kept, so we can put an earlier version back quickly.' },
+      { q: 'Do you offer WordPress maintenance?', a: 'No. XpertRank is for websites and landing pages we build, and those do not run on WordPress. They are published as static files when we build and manage them, so there is no WordPress or plugin to keep updated. We can <a href="/website-design/">rebuild your website with XpertForge</a>, then look after it with XpertRank. To keep your WordPress website, make sure someone owns its updates, backups and checks.' },
       { q: 'Does website maintenance guarantee better rankings?', a: 'No. Nobody can promise rankings. Maintenance keeps your website healthy and improves the pages that are not ranking yet.' },
     ],
-    cta: { pill: 'XpertRank', title: `Website maintenance with expert SEO, from ${px(basic)} a month for websites we build${rankNote()}`, href: '/website-maintenance/', label: 'See website maintenance services' },
+    cta: { pill: 'XpertRank', title: 'Website maintenance with expert SEO', price: px(basic), unit: 'a month', note: `For websites we build.${rankLaunch() ? offerHtml(rankCardLine()) : ''}`, href: '/website-maintenance/', label: 'See website maintenance' },
     related: ['cloud-hosting-malaysia', 'website-design-price-malaysia', 'seo-malaysia-guide'],
   },
   {
-    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'choose-web-design-company-malaysia', tag: 'Choosing', art: 'choose', date: '2026-11-11', updated: '2026-12-26',
     h1: 'How to choose a web design company in Malaysia',
     title: 'How to Choose a Web Design Company in Malaysia | SEOXpert',
     description: 'Choose a web design company in Malaysia by checking real work, a clear price, a plan for search, who does the work, what you own and who looks after the website.',
@@ -1892,8 +2565,8 @@ ${maintTable}
 <ul><li>Is the writing included, or do you have to supply every word?</li><li>How many pages do you get?</li><li>How many rounds of changes are included?</li><li>Is anything charged every month or year, and is it optional?</li></ul>
 <p>Our prices are public on the <a href="/packages/">packages and prices</a> page, and our <a href="/blog/website-design-packages-malaysia/">web design packages guide</a> shows which size fits. Read more in <a href="/blog/website-design-price-malaysia/">website design price in Malaysia</a>.</p>` },
       { id: 'ask-about-search', h: '3. Ask how they plan for search', html: `<p>A website nobody can find does not help your business. Ask how the company plans for Google and for AI tools. A good answer mentions keyword research before design, one clear topic per page, titles and descriptions, fast pages and structured data.</p>
-<p>If search is described as an extra to add later, expect to pay for it twice. Read more in our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a>.</p>` },
-      { id: 'who-does-the-work', h: '4. Ask who actually does the work', html: `<p>Some companies sell the website and pass the work to someone else. That is not always bad, but you should know, because it affects quality, speed and who answers when something goes wrong.</p>
+<p>If search is described as an extra to add later, expect to pay for it twice. See what to settle first in <a href="/blog/seo-and-website-design/">SEO and website design</a>, or read more in our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a>.</p>` },
+      { id: 'who-does-the-work', h: '4. Ask who actually does the work', html: `<p>Some companies sell the website and pass the work to someone else. That is not always bad, but you should know, because it affects quality, speed and who answers when something goes wrong. Still open to one person instead of a team? See <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <p>Ask who will plan, write, design and build your website, and who you will talk to. At SEOXpert every website is designed and coded in house and personally planned and overseen. There is no outsourcing and no white labelling. See what you get from our <a href="/">web design company in Malaysia</a>, or read <a href="/about/">more about us</a>.</p>` },
       { id: 'what-you-own', h: '5. Ask what you will own', html: `<ul><li><b>Domain name:</b> registered in your name, and who renews it.</li><li><b>Content:</b> the words and photos made for your website.</li><li><b>Accounts:</b> access to tools like Google Search Console and Google Analytics.</li></ul>
 <p>Clear answers now prevent problems later, for example if you ever change providers.</p>` },

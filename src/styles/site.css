@@ -106,10 +106,13 @@ h1 em{font-style:normal;color:var(--acc)}
 /* marquee (liked, kept) */
 .marquee{position:relative;z-index:2;background:var(--bg2);overflow:hidden;padding-block:6px 30px}
 .marquee .track{display:flex;width:max-content;animation:slide 34s linear infinite}
-.marquee span{font:800 clamp(52px,8vw,110px)/1.1 var(--f-d);letter-spacing:-.045em;padding-right:.45em;color:transparent;-webkit-text-stroke:1.5px #9f78d6;white-space:nowrap}
+.marquee span{font:800 clamp(52px,8vw,110px)/1.1 var(--f-d);letter-spacing:-.045em;padding-right:.45em;white-space:nowrap}
 /* colours go word by word: purple, black, outline (keep the word count a multiple of 6 so the loop joins cleanly) */
-.marquee span:nth-child(3n+1){color:var(--acc);-webkit-text-stroke:0}
-.marquee span:nth-child(3n+2){color:var(--ink);-webkit-text-stroke:0}
+.marquee span:nth-child(3n+1){color:var(--acc)}
+.marquee span:nth-child(3n+2){color:var(--ink)}
+/* Only the third word has an outline (2026-12-31). Sora's letters are overlapping shapes, so the line is drawn first and the letters are filled
+   over it in the strip's own background: only the outer half of the line stays, so its width here is twice what you see. */
+.marquee span:nth-child(3n){color:var(--bg2);-webkit-text-stroke:3px #9f78d6;paint-order:stroke fill}
 
 /* FAQ as an AI chat */
 .faqbox{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:stretch}
@@ -270,7 +273,9 @@ button.btn{font-family:var(--f-b)}
 .cp-x{margin-left:auto;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .cp-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:180px;overscroll-behavior:contain}
 .cp-log .bub{font-size:15px;max-width:90%}
-.cp-log .bub a{color:#e9d8ff;font-weight:600}
+.cp-log .bub a,.faqbox .bub.ai a:any-link,.faqbox .qa a:any-link{color:#e9d8ff;font-weight:600;text-decoration:underline}
+.faqbox :is(.bub.ai,.qa) a:hover{text-decoration-thickness:2px}
+.faqbox :is(.bub.ai,.qa) a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 /* one row of chips that scrolls sideways, with soft faded edges (Suhen 2026-11-16: the old wrapped topic area looked crowded) */
 .cp-chips{flex:none;display:flex;flex-wrap:nowrap;gap:6px;padding:2px 16px 10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;scroll-padding:0 16px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent)}
 .cp-chips::-webkit-scrollbar{display:none}
@@ -376,7 +381,10 @@ h1,h2,h3{overflow-wrap:break-word}
 .fcard>*,.rcard>*,.way>*{position:relative}
 /* small marquee under inner page banners */
 .marquee.sm{padding-block:10px 12px;border-bottom:1px solid var(--line)}
-.marquee.sm span{font-size:clamp(26px,3.4vw,46px);-webkit-text-stroke:1.2px #9f78d6}
+.marquee.sm span{font-size:clamp(26px,3.4vw,46px)}
+.marquee.sm span:nth-child(3n){-webkit-text-stroke-width:2.4px}
+@supports not (-webkit-text-stroke:1px red){.marquee span:nth-child(3n){color:#9f78d6}}
+@media (forced-colors:active){.marquee span{color:CanvasText!important;-webkit-text-stroke-width:0!important}}
 .marquee.sm .track{animation-duration:46s}
 /* summary pictures (Glance.astro and blog guides) */
 .pfig{margin:0;max-width:860px}

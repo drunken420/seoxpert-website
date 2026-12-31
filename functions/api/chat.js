@@ -21,9 +21,9 @@ const PER_HOUR = 30; // AI answers per visitor (IP) per hour
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let brief = null, briefAt = 0; // the system prompt, kept for an hour per server
-async function getBrief(env, request) {
-  if (brief && Date.now() - briefAt < 3600e3) return brief;
+let brief = null, briefUntil = 0;
+export async function getBrief(env, request) {
+  if (brief && Date.now() < briefUntil) return brief;
   const get = async (path) => {
     const u = new URL(path, request.url);
     const r = env.ASSETS ? await env.ASSETS.fetch(new Request(u)) : await fetch(u);
@@ -31,7 +31,10 @@ async function getBrief(env, request) {
     return r;
   };
   const [llms, chat] = await Promise.all([get('/llms.txt').then((r) => r.text()), get('/chat.json').then((r) => r.json())]);
-  brief = systemPrompt({ llms, faqs: chat.faqs }); briefAt = Date.now();
+  // Kept for an hour, and never past midnight in Malaysia: the facts begin with today's date, and the launch prices end at a midnight.
+  const now = Date.now(), day = 864e5, malaysia = 8 * 3600e3;
+  brief = systemPrompt({ llms, faqs: chat.faqs }, new Date(now));
+  briefUntil = Math.min(now + 3600e3, (Math.floor((now + malaysia) / day) + 1) * day - malaysia);
   return brief;
 }
 
@@ -85,7 +88,7 @@ export async function onRequestPost({ request, env }) {
   const country = String((request.cf && request.cf.country) || request.headers.get('CF-IPCountry') || '').toUpperCase();
   const usd = body.cur ? body.cur === 'USD' : !!country && !['MY', 'XX', 'T1'].includes(country);
   const notes = [usd
-    ? 'Website note: this visitor sees prices in USD (outside Malaysia, or they chose USD). Write EVERY price with US$ first and RM after it in brackets, for example "US$349 (RM1,499)".'
+    ? 'Website note: this visitor sees prices in USD (outside Malaysia, or they chose USD). Write EVERY price with US$ first and RM after it in brackets.'
     : 'Website note: show prices in RM (add US$ only if the visitor asks).'];
   if (email) notes.push(lead
     ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email.'
@@ -121,6 +124,7 @@ export async function onRequestPost({ request, env }) {
     if (problems.length) {
       console.log('chat fact check', problems.join(' | '));
       const fix = `Website note: a draft of this answer had mistakes: ${problems.join(' ')} Avoid them, and copy every number exactly from the WEBSITE FACTS.`;
+      params.system[0].text = await getBrief(env, request);
       const again = await ask({ ...params, messages: [...messages, { role: 'system', content: `${extra[0].content}\n${fix}` }] });
       if (again && checkReply(again.reply).length) {
         // Still wrong: better the instant FAQ answers (the browser falls back to them) than a wrong price.

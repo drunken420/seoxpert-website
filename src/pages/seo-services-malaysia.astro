@@ -14,18 +14,19 @@ import Packages from '../components/Packages.astro';
 import pictures from '../data/pictures.json';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaText, areaLd } from '../config';
-import { care, fmt, px, offersLd, offerOn, rankNote, rankLaunch } from '../data/packages';
+import { care, fmt, px, offersLd, rankNoteHtml, rankShort, hostingShortHtml } from '../data/packages';
 import { pageFaq } from '../lib/faq';
+import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 const [basic, , , elite] = care.tiers;
 const promise = "If none of your tracked keywords reaches Google's top 50 in your first month, we refund that month of XpertRank in full.";
 const pf = pageFaq(['How much do SEO services cost in Malaysia?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Is XpertRank an SEO service?', 'How is XpertRank different from an SEO agency?', 'Should I hire an SEO agency, a freelancer or do SEO in-house?', 'What should I ask an SEO agency before I sign?', 'What do you need from me to start SEO?', 'What does an SEO expert do?', 'Is an SEO specialist the same as an SEO expert?', 'Will a real SEO expert work on my website?', 'Is there a money-back promise?', 'Can you guarantee first page on Google?', 'How long before I see results?', 'Can you look after a website built by someone else?']);
 const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRank', serviceType: 'Search engine optimisation (SEO)', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/seo-services-malaysia/`, areaServed: areaLd, description: `XpertRank, our expert SEO service for websites and landing pages we build: keyword tracking, on page and technical SEO, new blog posts every month, AI search (LLM) optimisation and a live XpertInsight dashboard. The listed monthly prices are for websites SEOXpert builds, which also get high speed cloud hosting and the money-back promise.`, offers: offersLd(care) }, pf.ld];
 ---
-<Base title="SEO Services Malaysia: SEO Agency and Specialists | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia by our own SEO specialists, for Google and AI search: XpertRank from ${fmt(basic)} a month for websites we build (${rankLaunch() ? 'launch price, ' : ''}money-back promise).`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
+<Base title="SEO Services Malaysia: SEO Agency and Specialists | SEOXpert" image={`/img/${pictures["seo-services-malaysia"].file}.jpg`} description={`SEO services in Malaysia by our own SEO specialists, for Google and AI search: XpertRank from ${fmt(basic)} a month${rankShort()} for websites we build. Money-back promise.`} path="/seo-services-malaysia/" crumb="SEO services" extraLd={extraLd}>
 <main id="main">
 <PageHero kicker="SEO services" brand="XpertRank" art="seo" crumb="SEO services" word="SEO">
   <Fragment slot="title">SEO services in Malaysia, <em>built into your website</em>.</Fragment>
-  <Fragment slot="lede">XpertRank is our expert SEO service for websites and landing pages we build. We optimise your target keywords for Google and AI search (LLM), write new content every month and fix what holds you back. It starts from <Fragment set:html={px(basic)} /> a month for websites we build{rankNote()}, backed by our money-back promise. It is a subscription: cancel any time.</Fragment>
+  <Fragment slot="lede">XpertRank is our expert SEO service for websites and landing pages we build. We optimise your target keywords for Google and AI search (LLM), write new content every month and fix what holds you back. It starts from <Fragment set:html={px(basic)} /> a month for websites we build<Fragment set:html={rankNoteHtml()} />, backed by our money-back promise. It is a subscription: cancel any time.</Fragment>
   <Fragment slot="cta"><a class="btn" href="#plans">See XpertRank plans</a><a class="btn ghost" href={whatsappLink}>{talkLabel}</a></Fragment>
 </PageHero>
 
@@ -76,7 +77,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
 <section id="plans" class="solid band"><div class="wrap">
   <span class="eyebrow rv">XpertRank plans</span>
   <h2 class="rv">How much do SEO services cost in Malaysia?</h2>
-  <p class="sub rv">Four plan sizes: Essential, Growth, Competitive and Market-leading SEO. Every plan includes your XpertInsight dashboard and the monthly XpertRecap PDF. Websites we build with XpertForge also get free high speed cloud hosting, so the same team looks after the code, the content and the hosting. See every <a href="/seo-packages-malaysia/">SEO price in Malaysia</a> side by side, or the <a href="/packages/">web design and SEO packages</a>.</p>
+  <p class="sub rv">Four plan sizes: Essential, Growth, Competitive and Market-leading SEO. Every plan includes your XpertInsight dashboard and the monthly XpertRecap PDF. Websites we build with XpertForge also get free high speed cloud hosting<Fragment set:html={hostingShortHtml()} />, so the same team looks after the code, the content and the hosting. See every <a href="/seo-packages-malaysia/">SEO price in Malaysia</a> side by side, or the <a href="/packages/">web design and SEO packages</a>.</p>
   <Packages show="care" pickHref="/packages/#plan" />
 </div></section>
 
@@ -88,7 +89,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
   <div class="prose">
     <p class="rv">Many SEO agencies are handed a website someone else built, and then work around its limits. We do it the other way round. Every XpertForge website is planned for Google and AI search before it is designed, and XpertRank keeps that work going every month.</p>
     <p class="rv">When we built and host your website, we can change anything that holds it back: the words, the code, the speed or the structure. There is no waiting for another developer.</p>
-    <p class="rv">Have a website we didn't build? We can <a href="/website-design/">rebuild it with XpertForge</a>, then grow it with XpertRank. Or use our SEO tools yourself: <a href="https://buyserp.com">XpertInsight and XpertForesight on BuySERP</a>.</p>
+    <p class="rv" set:html={shop.outside} />
     <p class="rv">See real numbers in our <a href="/case-studies/">SEO case studies</a>, taken straight from Google.</p>
     <p class="rv">Want to learn the basics first? Read our <a href="/blog/seo-malaysia-guide/">guide to SEO in Malaysia</a> and our guide to <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</p>
   </div>
@@ -96,7 +97,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
 <!-- Near page 1 round (2026-12-25, W-375): the two sections below answer what a person choosing an "seo agency" asks
      (seo agency 1,600 a month, seo agency in malaysia 2,400, seo agency malaysia 1,300: Google Malaysia, 24 Dec 2026). Additions only:
      the title, H1, prices and #seo-expert are untouched. Every line in quotation marks is Google's exact wording, from "Do you need an SEO?"
-     and the SEO Starter Guide, both opened on 25 Dec 2026. Open them again before changing a quote. Prices and packages belong to /seo-packages-malaysia/. -->
+     and the SEO Starter Guide, both opened again on 31 Dec 2026. Open them again before changing a quote. Prices and packages belong to /seo-packages-malaysia/. -->
 <section id="seo-agency" class="solid band"><div class="wrap">
   <span class="eyebrow rv">Choosing an SEO agency</span>
   <h2 class="rv">How do you choose an SEO agency in Malaysia?</h2>
@@ -119,19 +120,19 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
   <div class="stick">
     <span class="eyebrow rv">Before you sign</span>
     <h2 class="rv">What should you ask an SEO agency before you sign?</h2>
-    <p class="sub rv">Google lists the questions in its own guide, <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Do you need an SEO?</a>, which we read on 25 December 2026. Here are five of them with our answers, and two more that are worth asking.</p>
+    <p class="sub rv">Google lists the questions in its own guide, <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Do you need an SEO?</a>, which we read on 31 December 2026. Here are five of them with our answers, and two more that are worth asking.</p>
   </div>
   <div>
     <ol class="nsteps">
       <li class="rv"><h3>Past work</h3><p><b>"Can you show me examples of your previous work and share some success stories?"</b> Yes. Our first case study is our own website, seoxpert.my, with real numbers straight from Google Search Console. We will add client websites, with their permission, as their results come in. See our <a href="/case-studies/">SEO case studies</a>.</p></li>
       <li class="rv" style="--d:1"><h3>Safe methods</h3><p><b>"Do you follow the Google Search Essentials (previously known as Webmaster Guidelines)?"</b> Yes. We use white hat methods only.</p></li>
-      <li class="rv" style="--d:2"><h3>Results and timing</h3><p><b>"What kind of results do you expect to see, and in what timeframe? How do you measure your success?"</b> We promise no position on Google: the one promise we make is our money-back promise, in the exact words above. Google's <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a> says: "Some changes might take effect in a few hours, others could take several months." We measure it by checking every target keyword on Google each week, and you see it in your <a href="/website-report-dashboard/">XpertInsight dashboard</a>.</p></li>
+      <li class="rv" style="--d:2"><h3>Results and timing</h3><p><b>"What kind of results do you expect to see, and in what timeframe? How do you measure your success?"</b> We promise no position on Google: the one promise we make is our money-back promise, in the exact words under "Your first month" below. Google's <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a> says: "Some changes might take effect in a few hours, others could take several months." We measure it by checking every target keyword on Google each week, and you see it in your <a href="/website-report-dashboard/">XpertInsight dashboard</a>.</p></li>
       <li class="rv" style="--d:3"><h3>Local experience</h3><p><b>"What's your experience in my country/city?"</b> We are based in {site.country} and work with businesses in {areaText}.</p></li>
       <li class="rv" style="--d:0"><h3>Reports and contact</h3><p><b>"How can I expect to communicate with you? Will you share with me all the changes you make to my site, and provide detailed information about your recommendations and the reasoning behind them?"</b> You talk to the people who do the work. Your XpertInsight dashboard shows the work we did, what changed and what comes next. Your monthly XpertRecap PDF sums up the results.</p></li>
       <li class="rv" style="--d:1"><h3>What we need from you</h3><p><b>Not on Google's list, but worth asking.</b> For the website: your business information, your logo, your photos and a domain name in your own name, which we can guide you to buy. No photos yet? We use good stock photos. For the SEO, our team makes the changes: we build and host your website, so there is no other developer to wait for.</p></li>
       <li class="rv" style="--d:2"><h3>Your first month</h3><p><b>Also worth asking.</b> XpertRank starts after your website launches, with keyword research and an SEO plan that sets your target keywords. Every few days we check your website. Every week we track your keywords and run the technical SEO audit. Every month we publish on-page SEO edits and new SEO blog posts. {promise} This covers every paid XpertRank plan on a website we build.</p></li>
     </ol>
-    <div class="note rv"><h3>What are the warning signs?</h3><p>Three lines from Google's guide, <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Do you need an SEO?</a>: "No one can guarantee a #1 ranking on Google." "Be careful if a company is secretive or won't clearly explain what they intend to do." "Be wary of SEO firms and web consultants or agencies that email you out of the blue."</p></div>
+    <div class="note rv"><h3>What are the warning signs?</h3><p>Two lines from Google's guide, <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">Do you need an SEO?</a>: "No one can guarantee a #1 ranking on Google." "Be careful if a company is secretive or won't clearly explain what they intend to do."</p></div>
   </div>
 </div></section>
 <!-- SEO round 3 (2026-11-30): this section owns "seo expert" (128 impressions at position 60 in Search Console, 30 Nov 2026)
@@ -164,7 +165,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO services in Malaysia: XpertRan
 <section class="solid tint band"><div class="wrap">
   <span class="eyebrow rv">SEO in Kuala Lumpur and Selangor</span>
   <h2 class="rv">SEO services for Kuala Lumpur, Selangor and Petaling Jaya.</h2>
-  <p class="sub rv">We are based in {site.country} and work with businesses in {areaText}. Local searches like "near me" depend on your Google Business Profile as much as your website, so XpertForge Starter, Business and Growth builds set it up for you. Read our guide to <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</p>
+  <p class="sub rv">We are based in {site.country} and work with businesses in {areaText}. If your business qualifies, we help you set up a Google Business Profile with XpertForge Starter, Business and Growth. Read our guide to <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</p>
   <div class="grid3">
     <a class="fcard rv" href="/ai-seo-services-malaysia/" style="--d:0;text-decoration:none;color:inherit"><div class="pet" style="--r:0deg"></div><h3>AI SEO services</h3><p>Get named in ChatGPT, Gemini, Perplexity and Google AI answers, checked every month.</p><span class="more">AI SEO services</span></a>
     <a class="fcard rv" href="/seo-packages-malaysia/" style="--d:1;text-decoration:none;color:inherit"><div class="pet" style="--r:90deg"></div><h3>SEO packages</h3><p>Four XpertRank SEO packages, with the monthly price on every one.</p><span class="more">Compare SEO packages</span></a>
