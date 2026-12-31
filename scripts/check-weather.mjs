@@ -168,6 +168,7 @@ const inPage = (seed) => {
         if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const cs = getComputedStyle(el), fg = rgba(cs.color); if (!fg || fg[3] < 0.6) continue;
         if (/text/.test(cs.backgroundClip + cs.webkitBackgroundClip)) continue; // gradient-filled words have no single colour to measure
+        if (parseFloat(cs.webkitTextStrokeWidth) > 0 && el.closest('.marquee')) continue; // outlined strip words: the fill is the strip's own colour, the line is what you read
         const range = document.createRange(); range.selectNodeContents(node);
         const q = [...range.getClientRects()].find((r) => r.width > 6 && r.height > 6 && r.left >= 0 && r.right <= W && r.top >= 0 && r.bottom <= H); if (!q) continue;
         const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (!hit || !(hit === el || el.contains(hit) || hit.contains(el))) continue;
