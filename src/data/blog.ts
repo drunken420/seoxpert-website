@@ -673,9 +673,9 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
   // Never name a client here. The four layouts are our own drawings (restaurantLayouts), always called "Example".
   // One owner page per search: google-business-profile-malaysia keeps creating and verifying the profile, whatsapp-link-malaysia keeps the link maker,
   // ecommerce-website-malaysia and payment-gateway-malaysia keep online ordering and payment. This guide links to them.
-  // Google facts read on Google's own pages on 25 Dec 2026 (guidelines 3038177, menu editor 9455840, special hours 6303076, business links 6218037,
+  // Google facts read again on Google's own pages on 31 Dec 2026 (guidelines 3038177, menu editor 9455840, special hours 6303076, business links 6218037,
   // photo tips 6123536, LocalBusiness structured data, Google Images, file types). Halal: only what the Trade Descriptions (Certification and Marking of Halal)
-  // Order 2011 and its 2012 amendment say, read on the Attorney General's Chambers site on 25 Dec 2026, and JAKIM's portal home page. Quote, never widen.
+  // Order 2011 and its 2012 amendment say, read again on the Attorney General's Chambers site on 31 Dec 2026, and JAKIM's portal home page. Quote, never widen.
   // LEFT OUT ON PURPOSE: SST, service charge and price display. No official Malaysian page that states a rule for a restaurant's website was found, so the guide says nothing.
   // Full list with the exact sentences: business folder, release/guides-service-restaurants-2026-12-25/research-notes.md. Delivery apps are never named.
   {
@@ -781,7 +781,7 @@ ${restaurantLayouts.menu}
 <tr><th scope="row">servesCuisine</th><td>"The type of cuisine the restaurant serves." <b>Recommended.</b></td></tr>
 <tr><th scope="row">telephone, url, geo, priceRange</th><td>Your phone number, web address, map position and price range. <b>Recommended.</b></td></tr>
 </tbody></table></div>
-<p>The table follows <a href="https://developers.google.com/search/docs/appearance/structured-data/local-business" rel="noopener">Google's LocalBusiness structured data page</a>, read on 25 December 2026. The same page says Google "does not guarantee that features that consume structured data will show up in search results".</p>
+<p>The table follows <a href="https://developers.google.com/search/docs/appearance/structured-data/local-business" rel="noopener">Google's LocalBusiness structured data page</a>, read on 31 December 2026. The same page says Google "does not guarantee that features that consume structured data will show up in search results".</p>
 <p>For the menu, the property on that page is a link to your menu. That is one more use for a menu page of text on your own website. Keep the code and the page the same: when the hours change, change both. XpertForge™ Starter, Business and Growth include structured data.</p>` },
       { id: 'google-profile', h: 'What should your Google Business Profile menu show?', html: `<p>Your whole menu, matching your website. Google gives food and drink businesses several menu settings on a Business Profile. It marks the menu editor "limited availability" (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>), so you may not see every one.</p>
 <div class="btable fit" tabindex="0" role="region" aria-label="Menu settings on a Google Business Profile"><table><thead><tr><th scope="col">Setting</th><th scope="col">What Google says</th></tr></thead><tbody>
@@ -800,7 +800,7 @@ ${restaurantLayouts.menu}
 <li><b>More than one outlet?</b> Check each one. JAKIM's search lists food premises by address, each with its own end date.</li>
 <li><b>Tell customers where to check.</b> JAKIM's <a href="https://www.halal.gov.my/" rel="noopener">Halal Malaysia Portal</a> has a "Verify Halal Status" search, with a category for food premises.</li>
 <li><b>No certificate in hand?</b> Leave the wording out until you have one, and take it down when one ends.</li></ul>
-<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 25 December 2026. The order has been amended again since then, so ask JAKIM or your state Islamic Religious Council about the current rules and your own case.</p>` },
+<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 31 December 2026. The order has been amended again since then, so ask JAKIM or your state Islamic Religious Council about the current rules and your own case.</p>` },
       { id: 'found-on-google', h: 'How does a restaurant get found on Google?', html: `<p>SEO for restaurants is mostly the work in this guide, kept up to date: a menu of real text, the right hours everywhere, a complete Google Business Profile and real reviews. Three things add to it:</p>
 <ul><li><b>Say the food and the area in words,</b> in the page title and the first line. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the words customers use.</li>
 <li><b>Keep your name, address and phone number the same</b> on the website, the profile and the delivery apps. Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> covers the rest.</li>
@@ -823,7 +823,7 @@ ${buildTable}
 <li>The "last updated" date under the menu is recent.</li>
 <li>A halal certificate shown on the website is still valid.</li></ul>
 <p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read these official pages on 25 December 2026. The layouts, tables, example wording and checklists are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read these official pages on 31 December 2026. The layouts, tables, example wording and checklists are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google Business Profile Help: guidelines for representing your business</a></li>
 <li><a href="https://support.google.com/business/answer/9455840?hl=en" rel="noopener">Google Business Profile Help: about the menu editor</a></li>
 <li><a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google Business Profile Help: edit your Business Profile</a></li>
