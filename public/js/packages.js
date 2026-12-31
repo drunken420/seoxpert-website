@@ -5,6 +5,7 @@
   // RM or USD: picked by the visitor's country (or their own choice) in the inline script at the end of Base.astro (window.sxCur)
   var cur = window.sxCur ? window.sxCur.get() : 'RM';
   if (cur !== 'USD') cur = 'RM';
+  window.sxPk = true; // from here on this file writes the prices on the cards and in the plan picker (Base.astro leaves them alone)
   var key = function () { return cur === 'USD' ? 'usd' : 'rm'; };
   var bill = 'month'; // XpertRank: pay monthly, or yearly with 2 months free
 
