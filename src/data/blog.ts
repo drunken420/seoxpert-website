@@ -419,11 +419,11 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
     related: ['website-builder-or-web-designer-malaysia', 'website-maintenance-malaysia', 'choose-web-design-company-malaysia'],
   },
   // We do not run ads. The landing page package includes Google Ads ACCOUNT setup; the client makes the campaign and pays Google (Suhen, 25 Dec 2026).
-  // Every Google fact was read on Google's own pages on 25 Dec 2026. No Malaysian click price is given: we have not found one with a source and date we could check,
+  // Every Google fact was read again on Google's own pages on 31 Dec 2026. No Malaysian click price is given: we have not found one with a source and date we could check,
   // so the reader gets their own figure in Keyword Planner. The Example budget uses labelled example figures only; its sums are 30 x 2 = 60,
   // 30 x 30.4 = 912, 912 / 3 = 304, 304 / 20 = 15 (rounded down from 15.2), 15 / 3 = 5 and 912 / 5 = 182.40 (shown as about RM182); 5 x 1,000 = 5,000. Backwards: 5 x 3 x 20 = 300, 300 x 3 = 900, 900 / 30.4 = 29.61 (shown as about RM30). Change one, redo all.
-  // Malaysia is on Google's list of countries where prepay is not available (payment settings page, 25 Dec 2026): never offer prepay as a choice.
-  // The small prepayment to verify a new account is separate (sign-up page, 25 Dec 2026): the landing page says the same, so change both together.
+  // Malaysia is on Google's list of countries where prepay is not available (payment settings page, 31 Dec 2026): never offer prepay as a choice.
+  // The small prepayment to verify a new account is separate (sign-up page, 31 Dec 2026): the landing page says the same, so change both together.
   // Tax: one sentence only, from Google's own tax page (manager, 25 Dec). google-keyword-planner-malaysia owns the Keyword Planner steps: link, never repeat.
   {
     slug: 'google-ads-price-malaysia', tag: 'Google Ads', art: 'adclick', date: '2026-12-31',
@@ -510,7 +510,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
 <li><b>A Google Ads account in your business's own name,</b> with your own payment method</li>
 <li><b>A short list of searches you do not want,</b> to add as negative keywords</li></ul>
 <p>Need the page? See the ${landing.name} package on our <a href="/packages/">XpertForge packages</a> page.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Google Ads come from Google's own pages, read on 25 December 2026. Google's examples are in US dollars. The ringgit examples and the checklists are our own, and every Example figure is there to show the sum, not a market price. Rules and screens change, so follow what Google shows on the day.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Google Ads come from Google's own pages, read on 31 December 2026. Google's examples are in US dollars. The ringgit examples and the checklists are our own, and every Example figure is there to show the sum, not a market price. Rules and screens change, so follow what Google shows on the day.</p>
 <ul><li><a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a></li>
 <li><a href="https://business.google.com/en-all/google-ads/campaign-budget/" rel="noopener">Google Ads: budget and cost</a></li>
 <li><a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click (CPC)</a>, <a href="https://support.google.com/google-ads/answer/6297?hl=en" rel="noopener">actual cost-per-click</a> and <a href="https://support.google.com/google-ads/answer/2459326?hl=en" rel="noopener">bidding basics</a></li>
