@@ -2014,6 +2014,8 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
   };
 
   const f = find('#cform'), biz = f.elements.biz;
+  let shown = 0;
+  find('.cstatus').scrollIntoView = () => { shown++; };
   biz.value = '  ';
   f.elements.email.focus();
   f.requestSubmit();
@@ -2036,7 +2038,7 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
   }
   await wait(personFirst ? 35500 : 0);
   check(!locked() && !biz.readOnly && !f.elements.need[0].disabled && !f.querySelector('button').disabled, 'the form can be changed and sent again');
-  check(/can't be sure your message reached us/.test(find('.cstatus').textContent) && !leads.length && !f.querySelector('.cdone'), 'a lost answer');
+  check(/can't be sure your message reached us/.test(find('.cstatus').textContent) && !leads.length && !f.querySelector('.cdone') && shown === 1, 'a lost answer, brought into view');
   f.requestSubmit();
   await wait();
   const thanks = find('.cdone');

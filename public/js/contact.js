@@ -20,6 +20,7 @@
   var want = (/[?&]need=([a-z]+)/.exec(location.search) || [])[1];
   if (want) pick({ website: 'Website design', both: 'Website and XpertRank', seo: 'XpertRank for our XpertForge website', trial: 'XpertInsight 14-day pass' }[want] || 'Not sure yet');
   function say(t, cls) { st.textContent = t; st.className = 'cstatus ' + (cls || ''); }
+  function fail(t) { say(t, 'err'); st.scrollIntoView({ block: 'nearest' }); } // on a phone this line can stand below the screen
   // Spam check (Cloudflare Turnstile, 2026-11-19): its script loads only when the form comes near the screen (600px) or a
   // box in it is used, so the page itself stays fast. Sending waits until the check has given its token.
   var ts = f.querySelector('.cf-turnstile'), tsOn = false;
@@ -60,7 +61,7 @@
     ready(function (ok) {
       lock(false);
       if (ok) send();
-      else say('The spam check did not finish. Please complete it above the Send button, then press Send again.', 'err');
+      else fail('The spam check did not finish. Please complete it above the Send button, then press Send again.');
     });
   });
   // The same for every try from this page: when our answer got lost, a second press does not send the message twice.
@@ -84,7 +85,7 @@
         d.focus({ preventScroll: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (window.gtag) gtag('event', 'generate_lead', { method: 'contact_form' });
       })
-      .catch(function () { clearTimeout(tm); lock(false); if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} say(refused ? 'Sorry, that did not send. Please email us at contact@seoxpert.my instead.'
-        : 'We can\'t be sure your message reached us. Press Send again (it reaches us only once), or email us at contact@seoxpert.my.', 'err'); });
+      .catch(function () { clearTimeout(tm); lock(false); if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} fail(refused ? 'Sorry, that did not send. Please email us at contact@seoxpert.my instead.'
+        : 'We can\'t be sure your message reached us. Press Send again (it reaches us only once), or email us at contact@seoxpert.my.'); });
   }
 })();
