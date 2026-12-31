@@ -26,21 +26,31 @@ export const offer = { ends: '2027-01-31', endsText: '31 January 2027', title: '
   /** the reminder sentence on its own (the plan picker summary) */
   remind: 'We remind you 14 days and 3 days before your free months end, and on the day they end.',
   /** the XpertRank launch price limit (Suhen 2026-11-15, 2026-11-20) */
-  rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the later price applies, even before 1 February 2027.` };
+  rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the usual price applies, even before 1 February 2027.` };
 export const offerCutoff = Date.parse('2027-02-01T00:00:00+08:00');
 export const offerOn = (at = new Date()) => at.getTime() < offerCutoff;
+/** The first day of the usual prices, in words ("1 February 2027"), read from the cutoff. */
+export const usualFrom = new Date(offerCutoff).toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'long', year: 'numeric' });
+const renewal = (start: string) => `If you ${start} XpertRank at the launch price, the usual price applies from your first renewal on or after ${usualFrom}. A year you have paid for runs to its end first.`;
+/** What an XpertRank client who pays the launch price pays later (W-449, Suhen 2026-12-31: "The usual price from their next renewal"). It stands
+    wherever a buyer reads the launch price and may start a plan. The dashboards say the same sentence: change both together. */
+export const rankRenew = renewal('start');
+/** The same for people who already started. It stays in the terms and in the chat facts after the offer. */
+export const rankRenewed = renewal('started');
+/** After the free months. Which price is paid then is being decided (W-476), so these words are true with either answer, before and after the offer. */
+export const rankContinue = 'If you continue XpertRank after your free months, you see the price before you pay.';
 /** XpertRank launch prices still on: the offer runs AND fewer than rankFirst (10) XpertRank clients have joined (`rankFull`). Use this, never
     offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
-export const rankLaunch = () => offerOn() && !rankFull;
+export const rankLaunch = (at?: Date) => offerOn(at) && !rankFull;
 /** Is the launch price on for this tier? XpertRank tiers (the ones with target keywords) follow rankLaunch(), the rest offerOn(). */
-export const launchOn = (t: Tier) => (t.kw != null ? rankLaunch() : offerOn());
+export const launchOn = (t: Tier, at?: Date) => (t.kw != null ? rankLaunch(at) : offerOn(at));
 /** The launch limit in few words, for search descriptions and small cards. */
-export const rankShort = () => (rankLaunch() ? ` (first ${rankFirst} clients)` : '');
+export const rankShort = (at?: Date) => (rankLaunch(at) ? ` (first ${rankFirst} clients)` : '');
 /** " (launch price for our first 10 XpertRank clients)" after an XpertRank price for websites we build, while those launch prices run (Suhen 2026-11-20). */
 export const rankNote = (many = false) => (rankLaunch() ?` (launch ${many ? 'prices' : 'price'} for our first ${rankFirst} XpertRank clients)` : '');
 
 /** Prices: today's launch prices until the offer ends, then the new prices (both from Suhen; never change without asking).
-    The site is built before it goes up, so the new prices appear at the first site update from 1 February 2027. */
+    A prebuilt page also carries the later prices until the first February rebuild. */
 const now = (t: Tier) => (launchOn(t) ?{ rm: t.rm, usd: t.usd } : { rm: t.rmNew, usd: t.usdNew });
 export const money = (n: number, cur: 'RM' | 'USD') => (cur === 'RM' ? 'RM' : 'US$') + n.toLocaleString('en-US'); // US$, never a bare $ (2026-11-19 review)
 export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? now(t).rm : now(t).usd, cur);
@@ -74,9 +84,10 @@ const shortName = (t: Tier) => t.name.replace('XpertForge ', '');
 const roundsOf = (t: Tier) => t.rows.join(' ').match(/<b>(\d+)<\/b> revision/)?.[1] ?? '';
 const [bStarter, bBusiness, bGrowth] = build.tiers;
 // Suhen 2026-11-20: six months with the launch offer, then free while a paid XpertRank plan runs, for websites we build.
-export const buyerHosting = (at?: Date) => offerOn(at)
+export const hostingForOffer = (launch: boolean) => launch
   ? `For websites we build, the launch offer includes ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan. If you stop XpertRank during those ${hostMonths} months, your hosting still runs until they end.`
   : 'For websites we build, free high speed cloud hosting comes with every paid XpertRank plan.';
+export const buyerHosting = (at?: Date) => hostingForOffer(offerOn(at));
 /** The same terms in a few words, after "free high speed cloud hosting" (2026-12-26: the condition never stands without the free launch months). */
 export const hostingShort = (at?: Date) => (offerOn(at) ? ` for ${hostMonths} months from launch, and after that while you keep a paid XpertRank plan` : ' while you keep a paid XpertRank plan');
 
@@ -159,7 +170,39 @@ export const offersLd = (set: typeof build | typeof care) =>
     swaps it to USD for visitors outside Malaysia (the inline script at the end of Base.astro, country from functions/_middleware.js).
     Only for visible HTML: titles, descriptions, structured data and llms.txt keep plain RM text (fmt and friends). */
 const kinds = { now: fmt, new: fmtNew, year: fmtYear, yearNew: fmtYearNew };
-export const px = (t: Tier, kind: keyof typeof kinds = 'now') => { const f = kinds[kind]; return `<span data-rm="${f(t, 'RM')}" data-usd="${f(t, 'USD')}">${f(t, 'RM')}</span>`; };
+export const priceData = (t: Tier, kind: keyof typeof kinds = 'now') => {
+  const f = kinds[kind];
+  const later = kind === 'year' ? fmtYearNew : fmtNew;
+  const changes = launchOn(t) && (kind === 'now' || kind === 'year') && (t.rm !== t.rmNew || t.usd !== t.usdNew);
+  return { 'data-rm': f(t, 'RM'), 'data-usd': f(t, 'USD'),
+    ...(changes ? { 'data-rm-n': later(t, 'RM'), 'data-usd-n': later(t, 'USD') } : {}) };
+};
+export const px = (t: Tier, kind: keyof typeof kinds = 'now') => {
+  const data = priceData(t, kind);
+  return `<span ${Object.entries(data).map(([k, v]) => `${k}="${v}"`).join(' ')}>${data['data-rm']}</span>`;
+};
+
+/** Visible offer wording. After midnight the browser removes the span or replaces it with plain text.
+    Keep the build's text alone in structured data and the AI ranking file. */
+export const offerHtml = (html: string, after = '') => {
+  if (!offerOn()) return after;
+  const text = after.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  return `<span data-pk-offer${text ? ` data-after="${text}"` : ''}>${html}</span>`;
+};
+/** What stays in the terms after the offer, for people who ordered under it (Coordinator v8, 2026-12-31: they must be able to read what they were
+    promised). Says the same as `offer.text` and the order email; the months come from the packages. */
+export const offerKept = `If you ordered your website by ${offer.endsText}, the launch offer you ordered with still applies: ${hostMonths} months of free high speed cloud hosting from launch and, with Starter, Business and Growth, your free months of XpertRank (${build.tiers.filter((t) => t.free).map((t) => `${t.name.replace('XpertForge ', '')} ${t.free!.match(/^\d+ months? of XpertRank \w+/)![0]}`).join(', ')}).`;
+export const hostingHtml = () => offerHtml(hostingForOffer(true), hostingForOffer(false));
+export const hostingShortHtml = () => offerHtml(hostingShort(), hostingShort(new Date(offerCutoff)));
+export const rankShortHtml = () => rankLaunch() ? offerHtml(rankShort()) : '';
+export const rankNoteHtml = (many = false) => rankLaunch() ? offerHtml(rankNote(many)) : '';
+/** The renewal sentence after an answer or note that shows the launch price. It leaves by itself when the offer ends. */
+export const rankRenewHtml = () => rankLaunch() ? offerHtml(` ${rankRenew}`) : '';
+
+/** The same in a few words, for a small card with a launch price: in brackets after the price, or as a sentence of its own. */
+const rankCard = `aunch price for our first ${rankFirst} XpertRank clients, usual price from your first renewal on or after ${usualFrom}`;
+export const rankCardHtml = () => rankLaunch() ? offerHtml(` (l${rankCard})`) : '';
+export const rankCardLine = () => rankLaunch() ? ` L${rankCard}.` : '';
 
 /** Fills {{price:<tier id>}} and {{kw:<tier id>}} in hand-written HTML (the homepage) with today's price, so prices are never typed twice.
     show = true for the visible page (prices the browser can swap to USD); false for plain text (structured data, chat). */
@@ -168,12 +211,17 @@ export const fillPrices = (html: string, show = false) =>
     // {{kw:<care tier id>}} = that plan's target keywords (Suhen 2026-11-16)
     .replace(/\{\{kw:(\w+)\}\}/g, (all, id) => { const t = [...care.tiers, trial].find((x) => x.id === id); if (!t || !t.kw) throw new Error('Unknown keywords ' + all); return String(t.kw); })
     // {{launch:rank}} = " (launch prices for our first 10 XpertRank clients, until 31 January 2027)" while those launch prices run (rankLaunch), nothing after (Suhen 2026-11-20)
-    .replace(/\{\{launch:rank\}\}/g, () => (rankLaunch() ? ` (launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText})` : ''))
+    .replace(/\{\{launch:rank\}\}/g, () => {
+      const note = rankLaunch() ? ` (launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText})` : '';
+      return show && note ? offerHtml(note) : note;
+    })
+    // {{renew:rank}} = what the launch price renews at (W-449), gone with the offer
+    .replace(/\{\{renew:rank\}\}/g, () => (show ? rankRenewHtml() : rankLaunch() ? ` ${rankRenew}` : ''))
     // {{launch:seo}} = " for websites we build (launch price for our first 10 XpertRank clients)", the short form for the homepage lede.
     // "for websites we build" stays after the offer too: the lower XpertRank price is only ever for websites we build.
-    .replace(/\{\{launch:seo\}\}/g, () => ` for websites we build${rankNote()}`)
+    .replace(/\{\{launch:seo\}\}/g, () => ` for websites we build${show ? rankNoteHtml() : rankNote()}`)
     // {{hosting}} = the hosting terms in full, the same words as on the packages page (2026-12-26)
-    .replace(/\{\{hosting\}\}/g, () => buyerHosting())
+    .replace(/\{\{hosting\}\}/g, () => (show ? hostingHtml() : buyerHosting()))
     // {{time:<build tier id>}} = how long that build usually takes (Suhen 2026-11-19)
     .replace(/\{\{time:(\w+)\}\}/g, (all, id) => { const t = build.tiers.find((x) => x.id === id); if (!t || !t.time) throw new Error('Unknown build time ' + all); return t.time; });
 

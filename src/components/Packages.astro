@@ -1,7 +1,7 @@
 ---
 // Package cards (website build and XpertRank), the RM or USD switch and the launch offer.
 // show="both" adds the Build / XpertRank switch; show="care" shows the care plans only.
-import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, fmt, fmtYear, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
+import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, rankRenewHtml, hostMonths, fmt, fmtYear, priceData, hostingHtml, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
 import { site } from '../config';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 import TrialBox from './TrialBox.astro';
@@ -15,7 +15,6 @@ const refundCoverage = 'It covers every paid XpertRank plan, Basic, Plus, Pro an
 // XpertRank cards show their launch line only while those launch prices run (rankFull in packages.ts: after our first 10 XpertRank clients they show the later price)
 const onFor = (S: { key: string }) => (S.key === 'care' ? rankLaunch() : on);
 const maxKw = Math.max(...care.tiers.map((t) => t.kw || 0));
-const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD') });
 ---
 <div class="pk" data-pk>
   {show !== 'care' && <div class="pkbar rv">
@@ -71,9 +70,9 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
             {t.hot && <span class="pkbadge">Recommended</span>}
             <h3>{t.name}</h3>
             <p class="pkfor">{t.for}{S.key === 'build' && <a data-xb class="bastion-badge" href="/website-security/">Secured with XpertBastion™</a>}</p>
-            <p class="pkprice"><span {...price(t)} {...(S.key === 'care' ? { 'data-rm-y': fmtYear(t, 'RM'), 'data-usd-y': fmtYear(t, 'USD') } : {})}>{fmt(t)}</span>{S.unit && <small data-unit={S.key === 'care' ? '' : undefined}>{S.unit}</small>}</p>
+            <p class="pkprice"><span {...priceData(t)} {...(S.key === 'care' ? { 'data-rm-y': fmtYear(t, 'RM'), 'data-usd-y': fmtYear(t, 'USD'), 'data-rm-y-n': fmtYearNew(t, 'RM'), 'data-usd-y-n': fmtYearNew(t, 'USD') } : {})}>{fmt(t)}</span>{S.unit && <small data-unit={S.key === 'care' ? '' : undefined}>{S.unit}</small>}</p>
             {onFor(S) && <p class="pkwas" data-pk-offer={offer.ends}>{S.key === 'care' ? `Launch price for our first ${rankFirst} XpertRank clients. After them, or from 1 February 2027: ` : 'Launch price. From 1 February 2027: '}<span data-rm={fmtNew(t, 'RM')} data-usd={fmtNew(t, 'USD')} {...(S.key === 'care' ? { 'data-rm-y': fmtYearNew(t, 'RM'), 'data-usd-y': fmtYearNew(t, 'USD') } : {})}>{fmtNew(t)}</span></p>}
-            {S.key === 'care' && <p class="pkyear"><span class="m">or <span data-rm={fmtYear(t, 'RM')} data-usd={fmtYear(t, 'USD')}>{fmtYear(t)}</span> a year, {yearly.text}</span><span class="y">12 months for the price of {yearly.pay}</span></p>}
+            {S.key === 'care' && <p class="pkyear"><span class="m">or <Fragment set:html={px(t, 'year')} /> a year, {yearly.text}</span><span class="y">12 months for the price of {yearly.pay}</span></p>}
             {/* How it is paid (Suhen 2026-11-20: "mention ... its a subscription not a one time payment"): `terms` in packages.ts. */}
             {S.key === 'care' ? <p class="pkterm sub"><span class="m">{terms.sub.month}</span><span class="y">{terms.sub.year}</span></p> : <p class="pkterm">{terms.build}</p>}
             {S.key === 'care' && <a class="pkmbadge" href="#money-back" data-track="promise-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Money-back promise on our builds</span></a>}
@@ -82,7 +81,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
             {t.up ? <p class="pkup">{t.up}</p> : t.start ? <p class="pkup pkstart">{t.start}</p> : S.tiers.some((x) => x.up) && <p class="pkup0" aria-hidden="true"></p>}
             {/* Builds also say how long they usually take (Suhen 2026-11-19, `time` in packages.ts). */}
             <ul class="pktick">{(t.kw ? t.rows.slice(1) : t.rows).map((r) => <li set:html={r} />)}{t.time && <li>{t.id === 'landing' ? 'We agree the launch date with you before we start.' : `Usually takes ${t.time}, from the day we have your details.`}</li>}{(t.locked || []).map((r) => <li class="lk"><span class="sro">Not in this plan: </span>{r}</li>)}</ul>
-            {on && t.free ? <p class="pkgift" data-pk-offer={offer.ends}>Launch offer: {t.free}</p> : on && S.tiers.some((x) => x.free) && <p class="pkup0" aria-hidden="true"></p>}
+            {on && t.free ? <p class="pkgift" data-pk-offer={offer.ends}>Launch offer: {t.free}</p> : on && S.tiers.some((x) => x.free) && <p data-pk-offer class="pkup0" aria-hidden="true"></p>}
             <a class="btn" href={t.id === 'landing' ? '/packages/?plan=build:landing#plan' : pickHref === '/packages/#plan' ? `/packages/?plan=${S.key}:${i}#plan` : pickHref} data-pick={t.id === 'landing' ? 'build:landing' : `${S.key}:${i}`}>Choose {t.name}</a>
           </article>
         ))}
@@ -116,7 +115,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
           <div class="pkxiimg"><img src="/img/xi-shot3-overview.webp" srcset="/img/xi-shot3-overview-720.webp 720w, /img/xi-shot3-overview.webp 1200w" sizes="(max-width:900px) 92vw, 520px" width="1200" height="750" loading="lazy" decoding="async" alt="The XpertInsight dashboard overview for Example Bakery, showing the Xpert score, visitors, leads, Google clicks and keywords on page 1" /></div>
         </div>
       )}
-      {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel. {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
+      {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel.<Fragment set:html={rankRenewHtml()} /> {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
       {S.key === 'care' && <p id="rebuild-tools" class="pknote rv" set:html={shop.outside} />}
       <div class="pkall rv"><h3>{S.allTitle}</h3><ul>{S.all.map((a) => <li>{a}</li>)}</ul></div>
       {'ours' in S && <div class="pkall pkours rv"><h3>{S.oursTitle}</h3><ul>{S.ours.map((a) => <li>{a}</li>)}</ul></div>}
@@ -127,7 +126,7 @@ const price = (t: Tier) => ({ 'data-rm': fmt(t, 'RM'), 'data-usd': fmt(t, 'USD')
           <ul>
             <li><b>How long it takes</b>{buyer.times}, {buyer.from}. {buyer.revision} {buyer.bigger}</li>
             <li><b>Your domain name</b>{buyer.domain}</li>
-            <li><b>Hosting after launch</b>{buyer.hosting} {buyer.handover}</li>
+            <li><b>Hosting after launch</b><Fragment set:html={hostingHtml()} /> {buyer.handover}</li>
             <li><b>Changes after launch</b>{buyer.edits} Landing pages include 7 days of fixes. Starter, Business and Growth include {buyer.fixes}.</li>
           </ul>
           <a class="more" href="/packages/#after-pay">What happens after you pay</a>

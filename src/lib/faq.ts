@@ -3,14 +3,14 @@
 import raw from '../fragments/home-lower.html?raw';
 import { fillPrices } from '../data/packages';
 import { fillTools } from '../data/tool-shop';
-const lower = fillTools(fillPrices(raw));
+const lower = fillTools(fillPrices(raw, true));
 import { more, homeTopics, topics, type Topic } from '../data/faq-more';
 
 const strip = (t: string) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const qs = [...lower.matchAll(/<button[^>]*data-q="\d+"><b>\d+<\/b>([^<]+)<\/button>/g)].map((m) => m[1]);
 const as = [...lower.split('id="faqsrc"')[1].matchAll(/<p( class="ph")?>([\s\S]*?)<\/p>/g)];
 
-export interface Faq { q: string; html: string; text: string; ready: boolean; topic: Topic; home: boolean }
+export interface Faq { q: string; html: string; text: string; ready: boolean; topic: Topic; home: boolean; until?: string }
 const isReady = (html: string) => !/\[(DRAFT|PLACEHOLDER)\]/.test(html);
 const home: Faq[] = qs.map((q, i) => {
   const html = as[i] ? as[i][2] : '';
@@ -18,8 +18,8 @@ const home: Faq[] = qs.map((q, i) => {
 });
 const today = new Date();
 const extra: Faq[] = more
-  .filter((m) => !m.until || today < new Date(m.until + 'T23:59:59+08:00'))
-  .map((m) => ({ q: m.q, html: m.a, text: strip(m.a), ready: isReady(m.a), topic: m.topic, home: false }));
+  .filter((m) => !m.until || today.getTime() < Date.parse(m.until + 'T00:00:00+08:00') + 864e5)
+  .map((m) => ({ q: m.q, html: m.a, text: strip(m.a), ready: isReady(m.a), topic: m.topic, home: false, until: m.until }));
 
 /** Every question: the homepage ten first, then the rest. */
 export const faqs: Faq[] = [...home, ...extra];

@@ -17,7 +17,7 @@ import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/legal.css';
 import { site } from '../config';
-import { build, care, trial, passCredit, terms, buyer, offer, offerOn, rankLaunch, foresight, yearly, fixDays } from '../data/packages';
+import { build, care, trial, passCredit, terms, buyer, hostingHtml, offer, offerHtml, offerKept, rankLaunch, rankRenew, rankRenewed, rankContinue, foresight, yearly, fixDays } from '../data/packages';
 import { shop } from '../data/tool-shop'; // where the standalone tools are sold: one switch (the two lines that named the outside shop)
 
 const mail = `mailto:${site.email}`;
@@ -28,12 +28,12 @@ const host = (u: string) => new URL(u).host;
 const insightUrl = 'https://insight.seoxpert.my/'; // XpertInsight
 const fsJoin = foresight.join; // XpertForesight sign-up and Stripe checkout
 const insightJoin = insightUrl + 'join'; // XpertInsight on its own: sign-up and checkout (round 3, 2026-11-30)
-const on = offerOn(), rl = rankLaunch();
+const rl = rankLaunch();
 const names = (ts: { name: string }[]) => ts.map((t) => t.name.replace(/^(XpertForge|XpertRank|XpertForesight) /, '')).join(', ');
 const toc = [
   ['who', 'Who are we?'], ['what', 'What do we sell?'], ['prices', 'How are prices shown?'], ['pay', 'How do I pay?'],
   ['builds', 'What happens with a website build?'], ['xpertrank', 'How does XpertRank work?'], ['xpertforesight', 'How does XpertForesight work?'], ['xpertinsight', 'What if I buy XpertInsight on its own?'],
-  ['cancel', 'How do I cancel?'], ['refunds', 'Can I get a refund?'], ...(on ? [['offer', 'What are the launch offer terms?']] : []),
+  ['cancel', 'How do I cancel?'], ['refunds', 'Can I get a refund?'], ['offer', 'What are the launch offer terms?'],
   ['rankings', 'Do you guarantee rankings?'], ['your-part', 'What do you need from me?'], ['liability', 'What are you responsible for?'],
   ['law', 'Which law applies?'], ['changes', 'Will these terms change?'], ['contact-us', 'How do I contact you?'],
 ];
@@ -72,13 +72,14 @@ const toc = [
       <li><b>Revision rounds:</b> {buyer.rounds}. {buyer.revision}</li>
       <li><b>After launch:</b> the landing page includes 7 days of fixes. Starter, Business and Growth include {fixDays} days.</li>
       <li><b>Domain:</b> {buyer.domain}</li>
-      <li><b>Hosting:</b> {buyer.hosting} Without a paid XpertRank plan, after any included hosting ends, we hand over your website and guide you through the move to the hosting of your choice, at your own cost.</li>
+      <li><b>Hosting:</b> <Fragment set:html={hostingHtml()} /> Without a paid XpertRank plan, after any included hosting ends, we hand over your website and guide you through the move to the hosting of your choice, at your own cost.</li>
       <li><b>Changes:</b> With XpertRank, our team makes the changes for you. Without XpertRank, changes are made by you or by a developer you choose.</li>
       <li><b>Ownership:</b> {buyer.owner}</li>
     </ul>
 
     <h2 id="xpertrank">How does XpertRank work?</h2>
     <p>Monthly and yearly XpertRank plans renew automatically until you cancel. Pay yearly for 12 months at the price of {yearly.pay}.</p>
+    <p>{rankContinue} {rl ? <Fragment set:html={offerHtml(rankRenew, rankRenewed)} /> : rankRenewed}</p>
     <p>{trial.short} {passCredit}</p>
 
     <h2 id="xpertforesight">How does XpertForesight work?</h2>
@@ -104,8 +105,8 @@ const toc = [
     <p><b>Trials:</b> the {trial.name} and the {foresight.trial.name} are not refunded.</p>
     <p>Think a payment is wrong? Email us at <a href={mail}>{site.email}</a> before you contact your bank. We answer payment and refund questions within 7 working days.</p>
 
-    {on && <h2 id="offer">What are the launch offer terms?</h2>}
-    {on && <p>For websites ordered by {offer.endsText}: {offer.text} The offer is only for websites we build, never websites built elsewhere or dashboard passes. {offer.months}{rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.</p>}
+    <h2 id="offer">What are the launch offer terms?</h2>
+    <p set:html={offerHtml(`For websites ordered by ${offer.endsText}: ${offer.text} The offer is only for websites we build, never websites built elsewhere or dashboard passes. ${offer.months}${rl ? ` ${offer.rank}` : ''} The free months are free months of XpertRank, not a free year.`, offerKept)} />
 
     <h2 id="rankings">Do you guarantee rankings?</h2>
     <p>No. Nobody controls Google or AI search, so we never promise rankings, page 1 or that an AI tool will name your business. The only promise is the XpertRank money-back promise above.</p>
