@@ -1,0 +1,49 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "ecommerce-platforms-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+// the three stalls under the one roof: the middle one is yours
+const stalls = [{ x: 51, mine: false }, { x: 126, mine: true }, { x: 201, mine: false }];
+// the roof of the market, stripe by stripe: narrower at the top, a round edge at the bottom
+const stripes = [0, 1, 2, 3, 4, 5].map((i) => ({ d: `M${30 + i * 32} 112h32L${14 + (i + 1) * 37.333} 150a18.667 18.667 0 0 1-37.333 0z`, light: i % 2 === 1 }));
+---
+{/* Three places to sell the same box. Left, a marketplace: one striped roof and one name board that belong to somebody else, three
+    sellers under it, you in the middle. In the middle, a shop on video: the phone on its stand with the light round it, filming. Right,
+    your own website: your box alone on the page, and under it the list of your customers, which stays with you. No marketplace is named
+    or drawn. */}
+
+<g transform="translate(0 -7)">
+{/* the marketplace: its name board, the poles and the roof */}
+<path class="s-s s-l" d="M21 150v188M231 150v188M96 96v16M156 96v16" stroke-width="5" />
+<g class="s-sh"><rect class="s-w" x="60" y="56" width="132" height="42" rx="21" /></g>
+<circle fill={f} cx="83" cy="77" r="14" /><path class="s-w" d="M76.500 70.500h5.500v5.500h-5.500zM84 70.500h5.500v5.500H84zM76.500 78h5.500v5.500h-5.500zM84 78h5.500v5.500H84z" /><rect class="s-k" x="106" y="71.500" width="66" height="11" rx="5.500" />
+<g class="s-sh">{stripes.map((s) => (s.light ? <path class="s-l" d={s.d} /> : <path class="s-w" d={s.d} />))}</g>
+{/* the sellers behind their counters */}
+{stalls.map((s) => (s.mine
+  ? <><circle fill={f} cx={s.x} cy="205" r="11" /><path fill={f} d={`M${s.x - 19} 252v-14a19 19 0 0 1 38 0v14z`} /></>
+  : <><circle class="s-l" cx={s.x} cy="205" r="11" /><path class="s-l" d={`M${s.x - 19} 252v-14a19 19 0 0 1 38 0v14z`} /></>))}
+<g class="s-sh">{stalls.map((s) => <rect class="s-w" x={s.x - 31} y="250" width="62" height="88" rx="9" />)}</g>
+{stalls.map((s) => (s.mine
+  ? <><rect fill={f} x={s.x - 15} y="265" width="30" height="30" rx="7" /><rect class="s-w" x={s.x - 15} y="276" width="30" height="8" opacity=".85" /><rect class="s-k" x={s.x - 19} y="308" width="38" height="9" rx="4.500" /></>
+  : <><rect class="s-g2" x={s.x - 14} y="267" width="28" height="28" rx="7" /><rect class="s-g2" x={s.x - 17} y="309" width="34" height="7" rx="3.500" /></>))}
+
+{/* a shop on video: the phone on its stand, the light round it */}
+<path class="s-s s-l" d="M288 212v92M288 304l-19 34M288 304l19 34M288 304v34" stroke-width="5.500" />
+<circle class="s-s s-l" cx="288" cy="170" r="40" stroke-width="8" />
+<g class="s-fl"><g class="s-sh"><rect class="s-w" x="259" y="116" width="58" height="108" rx="15" /></g>
+  <rect fill={f} x="265" y="122" width="46" height="96" rx="10" />
+  <circle class="s-w" cx="288" cy="166" r="15" /><path class="s-p" d="M283.500 157.500l12.500 8.500-12.500 8.500z" />
+  <rect class="s-w" x="273" y="198" width="30" height="7" rx="3.500" opacity=".8" /><circle class="s-o" cx="301" cy="133" r="4.800" />
+</g>
+
+{/* your own website: your box, and your customers */}
+<g class="s-sh"><rect class="s-w" x="338" y="76" width="124" height="262" rx="16" /></g>
+<circle class="s-g2" cx="353" cy="92" r="3.800" /><circle class="s-g" cx="365" cy="92" r="3.800" /><circle class="s-g" cx="377" cy="92" r="3.800" /><rect class="s-pale" x="389" y="85" width="60" height="14" rx="7" />
+<rect fill={f} x="350" y="108" width="100" height="76" rx="10" /><rect class="s-w" x="382" y="128" width="36" height="36" rx="8" /><rect class="s-g2" x="382" y="141" width="36" height="9" />
+<rect class="s-k" x="350" y="196" width="68" height="10" rx="5" /><rect class="s-g2" x="350" y="214" width="100" height="7" rx="3.500" />
+<rect fill={f} x="350" y="231" width="62" height="24" rx="12" /><rect class="s-w" x="365" y="239.500" width="32" height="7" rx="3.500" />
+<path class="s-s s-g" d="M338 268h124" stroke-width="1.500" />
+<circle class="s-p" cx="360" cy="288" r="8.500" /><rect class="s-g2" x="376" y="284.500" width="48" height="7" rx="3.500" /><circle class="s-o" cx="443" cy="288" r="5.500" />
+<circle class="s-l" cx="360" cy="313" r="8.500" /><rect class="s-g2" x="376" y="309.500" width="36" height="7" rx="3.500" />
+</g>
