@@ -3024,9 +3024,9 @@ ${careTable}
     related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
-    // Timings come only from Google's own help pages, read on 24 Dec 2026. Google removed its "four months to a year" line in 2026: never quote it as current.
+    // Timings come only from Google's own help pages, read again on 31 Dec 2026. Google removed its "four months to a year" line in 2026: never quote it as current.
     // The 30 days is about a new profile showing consistently, never about its position.
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
     description: 'Local SEO in Malaysia in six steps: what you can do for free, what Google says about timing, and when it makes sense to hire someone.',
@@ -3082,7 +3082,7 @@ ${careTable}
       { id: 'make-contact-easy', h: '6. Make it easy to get in touch', html: `<p>A local search usually ends with a call, a message or directions. Every extra step between a search and a conversation loses customers.</p>
 <ul class="bcheck"><li>A phone number people can tap to call on a phone</li><li>A WhatsApp button, since that is how many people prefer to reach a business</li><li>A short contact form for people who would rather write</li><li>Your opening hours, near the contact details</li><li>A website that loads quickly on mobile data</li></ul>
 <p>Starter, Business and Growth include a WhatsApp button and a contact page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'how-long', h: 'How long does local SEO take?', html: `<p>There is no fixed time. On help pages we checked on 24 December 2026, Google gives times for single steps, not for local SEO as a whole. They range from minutes for most changes to your profile to several months for some changes to a website.</p>
+      { id: 'how-long', h: 'How long does local SEO take?', html: `<p>There is no fixed time. On help pages we checked on 31 December 2026, Google gives times for single steps, not for local SEO as a whole. They range from minutes for most changes to your profile to several months for some changes to a website.</p>
 <div class="btable" tabindex="0" role="region" aria-label="The six local SEO steps: who can do them, cost and timing"><table><thead><tr><th scope="col">Step</th><th scope="col">What you do</th><th scope="col">Who can do it</th><th scope="col">Cost in money</th><th scope="col">When you may notice something</th></tr></thead><tbody>
 <tr><th scope="row">1. Your area</th><td>Write where you work on your home, service and contact pages</td><td>You, or whoever looks after your website</td><td>Google charges nothing. Your web person may charge</td><td>A few hours to several months, <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's range for website changes</a></td></tr>
 <tr><th scope="row">2. Google profile</th><td>Create or claim it, verify it and fill it in</td><td>You</td><td>Free</td><td><a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Verification reviews</a> take up to 5 business days, rarely longer. A new profile can take <a href="https://support.google.com/business/answer/2911778?hl=en" rel="noopener">up to 30 days to show consistently</a></td></tr>
@@ -3131,7 +3131,7 @@ ${careTable}
     cta: { pill: 'XpertForge', title: 'A website that says clearly where you work', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'website-design-kuala-lumpur-selangor', pic: 'guide-website-design-kuala-lumpur-selangor-2', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-24',
+    slug: 'website-design-kuala-lumpur-selangor', pic: 'guide-website-design-kuala-lumpur-selangor-2', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Website design in Kuala Lumpur and Selangor',
     title: 'Website Design in Kuala Lumpur and Selangor | SEOXpert',
     description: `Website design for businesses in Kuala Lumpur, Selangor and Petaling Jaya, from ${fmt(starter)} paid once. See what you get, websites we have built and a checklist.`,

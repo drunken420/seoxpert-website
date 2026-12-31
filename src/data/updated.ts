@@ -3,12 +3,12 @@
 // RULE: when you change a page's words, set its date here to the day it goes live. Never move a date without a real change.
 // Guides keep their own dates in src/data/blog.ts. First filled from the Git history on 2026-11-17.
 export const updated: Record<string, string> = {
-  '/': '2026-12-27',
-  '/about/': '2026-12-25',
+  '/': '2026-12-31',
+  '/about/': '2026-12-31',
   '/ai-seo-advisor/': '2026-12-16',
   '/ai-seo-services-malaysia/': '2026-12-27',
   '/case-studies/': '2026-12-27',
-  '/contact/': '2026-12-27',
+  '/contact/': '2026-12-31',
   '/demos/': '2026-12-27',
   '/faq/': '2026-12-27',
   '/packages/': '2026-12-27',
