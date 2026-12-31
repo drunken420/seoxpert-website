@@ -179,6 +179,9 @@ export const offerHtml = (html: string, after = '') => {
   const text = after.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   return `<span data-pk-offer${text ? ` data-after="${text}"` : ''}>${html}</span>`;
 };
+/** What stays in the terms after the offer, for people who ordered under it (Coordinator v8, 2026-12-31: they must be able to read what they were
+    promised). Says the same as `offer.text` and the order email; the months come from the packages. */
+export const offerKept = `If you ordered your website by ${offer.endsText}, the launch offer you ordered with still applies: ${hostMonths} months of free high speed cloud hosting from launch and, with Starter, Business and Growth, your free months of XpertRank (${build.tiers.filter((t) => t.free).map((t) => `${t.name.replace('XpertForge ', '')} ${t.free!.match(/^\d+ months? of XpertRank \w+/)![0]}`).join(', ')}).`;
 export const hostingHtml = () => offerHtml(hostingForOffer(true), hostingForOffer(false));
 export const hostingShortHtml = () => offerHtml(hostingShort(), hostingShort(new Date(offerCutoff)));
 export const rankShortHtml = () => rankLaunch() ? offerHtml(rankShort()) : '';
