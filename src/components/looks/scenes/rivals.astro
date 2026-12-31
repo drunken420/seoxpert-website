@@ -27,8 +27,8 @@ const { f, id } = Astro.props;
 <rect class="s-pale" x="238" y="286" width="154" height="32" rx="10" /><circle class="s-p" cx="255" cy="302" r="6" /><rect class="s-g2" x="269" y="298" width="66" height="8" rx="4" />
 
 {/* the template to write it down in */}
-<g class="s-fl s2"><g class="s-sh" transform="rotate(5 414 66)"><rect class="s-w" x="364" y="22" width="100" height="88" rx="13" /></g>
-  <g transform="rotate(5 414 66)"><rect class="s-k" x="376" y="34" width="44" height="8" rx="4" />
+<g class="s-fl s2"><g class="s-sh" transform="translate(-8 5) rotate(5 414 66)"><rect class="s-w" x="364" y="22" width="100" height="88" rx="13" /></g>
+  <g transform="translate(-8 5) rotate(5 414 66)"><rect class="s-k" x="376" y="34" width="44" height="8" rx="4" />
     {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect class={r === 1 && c === 2 ? 's-p' : c === 0 ? 's-g2' : 's-g'} x={376 + c * 27} y={51 + r * 17} width="22" height="12" rx="4" />))}</g>
 </g>
 
