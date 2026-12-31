@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
-import { build, care, money, rankFull, rankContinue, rankRenew, rankRenewed, trial, yearly } from '../src/data/packages.ts';
+import { build, care, landing, money, rankFull, rankContinue, rankRenew, rankRenewed, trial, yearly } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
@@ -1267,6 +1267,7 @@ async function exerciseCheckout({ cur, launch, scenario, quote, renew }) {
   tickCurrency(cur);
   const box = find('#planpicker');
   const pass = scenario === 'pass';
+  equal(box.querySelector('[data-sum="pay"]').dataset.care, undefined, 'a plan the page chose by itself is not sent along');
   // Every package, monthly and yearly: which months are free, and what the plan costs after them (2026-12-30).
   if (!pass) {
     const gifts = { starter: 'Your 1 free month is XpertRank Basic. ', business: 'Your 2 free months are XpertRank Basic. ', growth: 'Your 4 free months are XpertRank Plus. ', landing: '' };
@@ -1302,8 +1303,6 @@ async function exerciseCheckout({ cur, launch, scenario, quote, renew }) {
     box.querySelector('[data-pick-set="care"] [data-id="plus"]').click();
   }
   if (!pass) box.querySelector('[data-pk-bill] [data-b=year]').click();
-  const ownPlan = scenario === 'pending item'; // here the visitor clicks a plan; in the other cases the website's usual plan stays
-  if (ownPlan) box.querySelector('[data-pick-set="care"] [data-id="plus"]').click();
   const pay = pass ? find('.pktrial [data-pay]') : box.querySelector('[data-sum="pay"]');
   const currentPrice = () => pay.querySelector('[data-pay-price]').textContent;
   const before = currentPrice();
@@ -1322,7 +1321,7 @@ async function exerciseCheckout({ cur, launch, scenario, quote, renew }) {
   pay.click();
   equal(requests[0].cur, cur, 'currency sent');
   equal(requests[0].item, pass ? 'trial' : 'business', 'item sent');
-  equal(requests[0].care, ownPlan ? 'plus' : undefined, 'SEO plan sent only when the visitor chose it');
+  equal(requests[0].care, pass ? undefined : 'plus', 'selected SEO plan sent for builds only');
   equal(requests[0].bill, pass ? 'month' : 'year', 'billing switch sent for builds only');
   if (scenario === 'pending item' || scenario === 'pending currency') {
     if (scenario === 'pending item') {
@@ -1528,16 +1527,63 @@ async function exerciseOffer({ way, title, end, tiers, full, months, answer, ren
   both(false);
 }
 
+// 2026-12-31: a landing page buyer, from the page that sells it to the pay button of the order step. One name, one price, what is in it and what is
+// not, "paid in full, not refunded": in both currencies, before midnight and on the same open page after it. No class of the page's look is named here.
+async function exerciseLanding({ way, end, name, prices, apart, rows, hosting }) {
+  const find = (s) => document.querySelector(s);
+  const equal = (a, b, label) => { if (a !== b) throw new Error(label + ': ' + a + ' instead of ' + b); };
+  const plain = (text) => text.replace(/\s+/g, ' ').trim();
+  const page = (live, price, cur) => {
+    const text = plain(find('main').textContent);
+    for (const need of ['costs ' + price + ', paid once.', 'You pay in full when you order. It is not refunded.', apart[live ? 0 : 1], ...(live ? ['Launch price until 31 January 2027', 'First 6 months'] : ['Hosting is separate: see the table.'])])
+      equal(text.includes(need), true, (live ? 'before' : 'after') + ' midnight in ' + cur + ', the page says: ' + need);
+    equal(/launch (?:price|offer)|31 January 2027|1 February 2027|6 months/i.test(text), live, 'launch words on the page');
+    if (!live) for (const old of Object.values(prices.now)) equal(text.includes(old), false, 'the launch price ' + old);
+  };
+  const step = (live, price, cur) => {
+    const box = find('#planpicker'), sum = (key) => box.querySelector('[data-sum="' + key + '"]');
+    const label = (live ? 'before' : 'after') + ' midnight in ' + cur + ', ';
+    box.querySelector('[data-pick-set="care"] [data-i="-1"]').click();
+    equal(box.querySelector('[data-pick-set="build"] [aria-pressed="true"]').dataset.id, 'landing', label + 'choice');
+    equal(sum('bn').textContent, name, label + 'name');
+    equal(sum('bp').textContent, price, label + 'price');
+    equal(plain(sum('pay').textContent), 'Pay ' + price + ' and start', label + 'pay button');
+    equal(sum('pay').dataset.pay, 'landing', label + 'order');
+    equal(plain(box.querySelector('.pkfull').textContent), 'Website builds are paid in full and are not refunded.', label + 'refund line');
+    equal([...sum('list').children].map((el) => plain(el.textContent)).join('|'), [...(live ? ['Launch offer: ' + hosting] : []), ...rows].join('|'), label + 'what is included');
+    const terms = () => plain(sum('terms').textContent);
+    equal(terms(), 'Website: One-time payment. No monthly fee for the website. ' + apart[live ? 0 : 1], label + 'what is separate');
+    box.querySelector('[data-pick-set="care"] [data-id="basic"]').click();
+    equal(terms().includes(apart[2] + ' XpertRank Basic is a subscription'), true, label + 'what is separate with XpertRank: ' + terms());
+    box.querySelector('[data-pick-set="build"] [data-id="starter"]').click();
+    equal(/ separate\./.test(terms()), false, label + 'the line is for the landing page only');
+    box.querySelector('[data-pick-set="build"] [data-id="landing"]').click();
+  };
+  if (way === 'landing order') find('#planpicker [data-id="landing"]').click();
+  const both = (live) => {
+    for (const cur of ['RM', 'USD']) {
+      window.sxCur.set(cur, false);
+      (way === 'landing order' ? step : page)(live, prices[live ? 'now' : 'later'][cur], cur);
+    }
+  };
+  if (window.now < end) {
+    both(true);
+    window.now = end;
+    window.offerTimer.fn();
+  }
+  both(false);
+}
+
 function checkInChrome(dir, html, at, options) {
   assert.ok(chrome, 'Set CHROME_PATH to run the browser checkout test');
   const fixturePath = join(dir, 'picker-test.html');
   // With a fast clock: also the site's own styles and the script that reveals the blocks.
   const fast = options.way === 'fast';
   if (fast) html = html.replace(/<body\b/i, '<body data-after-title="' + options.title + '"');
-  const scripts = options.way === 'plain' ? [] : [...(fast ? ['ui'] : []), 'packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
+  const scripts = ['plain', 'landing page'].includes(options.way) ? [] : [...(fast ? ['ui'] : []), 'packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
   const body = html.match(/<body\b[^>]*>[\s\S]*?(?=<\/body>)/i)[0].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   const currency = html.match(/<script\b[^>]*data-currency[^>]*>([\s\S]*?)<\/script>/i)[1];
-  const exercise = options.way ? exerciseOffer : exerciseCheckout;
+  const exercise = options.way?.startsWith('landing') ? exerciseLanding : options.way ? exerciseOffer : exerciseCheckout;
   options = { renew: rankRenew, ...options };
   writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'"><title>Example title</title>' +
     (fast ? '<style>' + readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8') + '</style>' : '') + body + '<script>(' + offerClock + ')(' + at + '); sessionStorage.setItem("sx-payon","1");</script>' +
@@ -1608,6 +1654,21 @@ test('built landing card, MYR Offer and checkout agree across the February switc
         });
       });
     }
+    // The landing page's own page and its order step, up to the payment form.
+    const landingHtml = readFileSync(join(dir, 'landing-page-design/index.html'), 'utf8');
+    const landingData = html.match(/data-apart="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&#34;', '"');
+    for (const way of ['landing page', 'landing order']) await t.test(way + (at < cutoff ? ' across midnight' : ' after a February build'), browserOptions, () => {
+      checkInChrome(dir, way === 'landing page' ? landingHtml : html, at, {
+        way, end: cutoff, name: landing.name, apart: JSON.parse(landingData), rows: landing.rows.map((row) => row.replace(/<[^>]+>/g, '')), hosting: html.match(/data-hosting="([^"]*)"/)[1],
+        prices: { now: { RM: money(landing.rm, 'RM'), USD: money(landing.usd, 'USD') }, later: { RM: money(landing.rmNew, 'RM'), USD: money(landing.usdNew, 'USD') } },
+      });
+    });
+    // Every order button there opens the address that the payment page's back arrow also returns to, and the page's own Offer has the price of the day.
+    const orders = [...landingHtml.matchAll(/href="(\/packages\/\?plan=[^"]*)"/g)].map((m) => m[1]);
+    assert.ok(orders.length >= 3, 'order buttons on the landing page');
+    const ownOffers = [];
+    for (const match of landingHtml.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(match[1], (_, v) => { if (v?.['@type'] === 'Offer') ownOffers.push(v); return v; });
+    assert.deepEqual(ownOffers.map((v) => [v.name, v.priceCurrency, Number(v.price), v.priceValidUntil]), [[landing.name, 'MYR', rm, at < cutoff ? '2027-01-31' : undefined]]);
     const card = [...html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].find(m => m[1].includes('XpertForge Landing page'))?.[1];
     assert.ok(card, 'built landing card');
     const price = card.match(/class="pkprice"[^>]*>\s*<span([^>]*)>([^<]*)/);
@@ -1627,6 +1688,11 @@ test('built landing card, MYR Offer and checkout agree across the February switc
     for (const [cur, expected] of [['RM', rm], ['USD', usd]]) {
       const body = await f.checkout({ item: 'landing', cur });
       assert.equal(Number(body.get(amountField)), expected * 100);
+      assert.deepEqual([...new Set(orders)], [body.get('cancel_url').slice(origin.length)]);
+      // The words of the payment form: the text above its pay button, and the name and text it shows when Stripe has no product of its own for this build.
+      assert.equal(body.get('custom_text[submit][message]'), 'One-time payment. No monthly fee for the website.');
+      const { name, text } = checkoutItem('landing', cur);
+      assert.deepEqual([name, text], ['XpertForge Landing page', landing.short + '. Paid in full before we start. One-time payment. No monthly fee for the website.']);
     }
     assert.match(card, /data-pick="build:landing"/);
     // Put the checkout server on the opposite side of the cutoff from the page and device.

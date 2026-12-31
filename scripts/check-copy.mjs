@@ -84,12 +84,17 @@ assert.match(hostingShort(new Date('2027-01-31T04:00:00Z')), /^ for 6 months fro
 assert.equal(hostingShort(new Date('2027-02-01T04:00:00Z')), ' while you keep a paid XpertRank plan', 'short hosting terms after the offer');
 for (const page of ['src/data/faq-more.ts', 'src/pages/seo-services-malaysia.astro', 'src/pages/website-maintenance.astro']) assert.ok(/hostingShort(Html)?\(\)/.test(read(page)) && !read(page).includes('hosting while you keep'), page + ': the condition never stands without the free launch months');
 // 2026-12-26 (GPT look at the order step): a launch price or a free hosting time never stands alone.
-const picker = read('src/components/PlanPicker.astro'), landingPage = read('src/pages/landing-page-design.astro');
+const picker = read('src/components/PlanPicker.astro'), landingPage = read('src/data/landing-page.ts');
 assert.ok(picker.includes('hidden={!on || rankFull}>Launch price{rankShort()}. From 1 Feb 2027:'), 'order step: every XpertRank launch price says who gets it, before a plan is picked');
 assert.ok(picker.includes('free high speed cloud hosting from launch`'), 'order step: the free hosting months count from launch');
 assert.ok(read('src/pages/contact.astro').includes('free high speed cloud hosting${hostingShort()}'), 'contact: the hosting line uses the short hosting terms');
 for (const part of landingPage.match(/first \$\{hostMonths\} months(?: from launch)?/g) ?? []) assert.ok(part.endsWith('from launch'), 'landing page: the free hosting months count from launch');
 assert.ok(landingPage.includes('Counted from launch. Part of the launch offer'), 'landing page cost table: the free hosting months count from launch');
+// 2026-12-31: no price or date of ours is typed on that page. RM20 and RM608 are its example of a Google Ads budget.
+for (const file of ['src/data/landing-page.ts', 'src/pages/landing-page-design.astro']) {
+  const typed = read(file).replace(/^\s*(?:\/\/|\/?\*).*$/gm, '').match(/(?:RM|US\$)\s?\d[\d,]*|\b\d{1,2} (?:January|February|March) 20\d\d/g) ?? [];
+  assert.deepEqual(typed.filter((x) => !['RM20', 'RM608'].includes(x)), [], file + ': prices and dates come from packages.ts');
+}
 assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'), 'website price guide: both available currencies');
 const instructions = read('AGENTS.md');
 assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`), 'launch instructions: match the XpertRank signup limit');
