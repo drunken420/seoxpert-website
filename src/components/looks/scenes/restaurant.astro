@@ -9,7 +9,7 @@ const dishes = [{ y: 146, w: 66 }, { y: 168, w: 50 }, { y: 190, w: 74 }, { y: 25
 ---
 {/* What a restaurant website has to answer fast. In the middle the menu, written out as text: every dish a line of its own with its price
     at the end of a row of dots (no price is shown), and the button to book under it. Round it the other answers: the sign on the door
-    with the hours and the light that says open, the map with the pin, a table booked by message and confirmed, and the bag to take away. */}
+    with the hours and the light that says open, the map with the pin, and a table booked by message and confirmed. */}
 
 {/* the menu */}
 <g class="s-sh"><rect class="s-w" x="150" y="24" width="184" height="332" rx="18" /></g>
@@ -44,7 +44,7 @@ const dishes = [{ y: 146, w: 66 }, { y: 168, w: 50 }, { y: 190, w: 74 }, { y: 25
 <circle fill={f} cx="112" cy="320" r="11" /><path class="s-s s-w" d="M107 325v-4a3 3 0 0 1 3-3h7M114 314.500l3.500 3.500-3.500 3.500" stroke-width="2.600" />
 
 {/* a table booked by message, and the answer */}
-<g class="s-fl s2"><g class="s-sh">
+<g class="s-fl s2"><g transform="translate(0 42)"><g class="s-sh">
   <path fill={f} d="M366 78h78a16 16 0 0 1 16 16v59a5 5 0 0 1-5 5h-89a16 16 0 0 1-16-16V94a16 16 0 0 1 16-16z" />
   <path class="s-w" d="M355 170h65a16 16 0 0 1 16 16v20a16 16 0 0 1-16 16h-54a16 16 0 0 1-16-16v-31a5 5 0 0 1 5-5z" /></g>
   {/* the day */}
@@ -54,10 +54,4 @@ const dishes = [{ y: 146, w: 66 }, { y: 168, w: 50 }, { y: 190, w: 74 }, { y: 25
   <circle class="s-w" cx="369" cy="136" r="4.500" /><path class="s-w" d="M362 149a7 7 0 0 1 14 0z" /><circle class="s-w" cx="387" cy="136" r="4.500" /><path class="s-w" d="M380 149a7 7 0 0 1 14 0z" />
   <rect class="s-w" x="404" y="138.500" width="40" height="7" rx="3.500" opacity=".7" />
   <circle class="s-p" cx="374" cy="196" r="12" /><path class="s-s s-w" d={tick} transform="translate(374 196.500)" stroke-width="3" /><rect class="s-g2" x="394" y="192.500" width="30" height="7" rx="3.500" />
-</g>
-
-{/* and the same food to take away: the bag on its way */}
-<path class="s-s s-l" d="M342 300h10M338 316h14M342 332h10" stroke-width="4" />
-<path class="s-s s-l" d="M388 282v-4a16 16 0 0 1 32 0v4" stroke-width="5" />
-<g class="s-sh"><path class="s-w" d="M366 280h76l8 58a10 10 0 0 1-10 11h-72a10 10 0 0 1-10-11z" /></g>
-<rect fill={f} x="380" y="298" width="48" height="12" rx="6" /><rect class="s-g2" x="388" y="320" width="32" height="7" rx="3.500" />
+</g></g>
