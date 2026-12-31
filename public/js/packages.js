@@ -5,16 +5,9 @@
   // RM or USD: picked by the visitor's country (or their own choice) in the inline script at the end of Base.astro (window.sxCur)
   var cur = window.sxCur ? window.sxCur.get() : 'RM';
   if (cur !== 'USD') cur = 'RM';
+  window.sxPk = true; // from here on this file writes the prices on the cards and in the plan picker (Base.astro leaves them alone)
   var key = function () { return cur === 'USD' ? 'usd' : 'rm'; };
   var bill = 'month'; // XpertRank: pay monthly, or yearly with 2 months free
-
-  // Launch offer: hide it by itself once the last day has passed.
-  // After the offer, the new price (kept under the launch price) takes its place, until the site is next rebuilt.
-  all('.pkwas[data-pk-offer]').forEach(function (el) { var end = new Date(el.getAttribute('data-pk-offer') + 'T00:00:00+08:00').getTime() + 864e5; if (Date.now() < end) return;
-    var n = el.querySelector('span[data-rm]'), p = el.parentNode.querySelector('.pkprice span[data-rm]'); if (!n || !p) return;
-    ['data-rm', 'data-usd', 'data-rm-y', 'data-usd-y'].forEach(function (a) { if (n.hasAttribute(a)) p.setAttribute(a, n.getAttribute(a)); }); p.textContent = n.textContent; n.removeAttribute('data-rm'); });
-  all('[data-pk-offer]').forEach(function (el) { var end = new Date(el.getAttribute('data-pk-offer') + 'T00:00:00+08:00').getTime() + 864e5, left = Math.ceil((end - Date.now()) / 864e5); if (left <= 0) { el.hidden = true; return; }
-    var tag = el.querySelector('[data-pk-left]'); if (tag) { tag.textContent = left === 1 ? 'Last day' : left + ' days left'; tag.hidden = false; } });
 
   // Build / XpertRank switch (cards)
   all('[data-pk]').forEach(function (pk) {
@@ -97,9 +90,14 @@
       // The free months are always the plan named with the package (packages.ts), also when a bigger plan is chosen for after them (2026-12-29).
       var optIn = c && live && b.dataset.free;
       var gift = optIn && b.dataset.free.match(/^(\d+) months? of (XpertRank \w+)/), one = gift && gift[1] === '1';
+      // XpertRank costs what it costs on the day the client continues or starts (dashboard lib/prices.js, Suhen 2026-11-20). While the launch
+      // price runs, both prices stand here: free months and builds often end after the launch prices do (2026-12-30).
+      var np = c && live && box.dataset.offerRank && c.dataset[yr ? k + 'YN' : k + 'N'];
+      var cost = !c ? '' : np ? ' the price of that day: ' + cp + ' ' + per + ' until ' + box.dataset.offerText + ', and ' + np + ' ' + per + ' from 1 February 2027' : ' ' + cp + ' ' + per;
+      var renews = '. It renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (np ? ' ' + box.dataset.offerRenew : ''); // what a launch price renews at (W-449, 2026-12-31)
       var subLine = !c ? '' : optIn
-        ? (gift ? 'Your ' + gift[1] + ' free month' + (one ? ' is ' : 's are ') + gift[2] : 'Your free launch-offer months of XpertRank come first') + '. If you choose to continue after ' + (one ? 'it' : 'them') + ', <b>' + c.dataset.name + '</b> is ' + cp + ' ' + per + ' and renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
-        : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
+        ? (gift ? 'Your ' + gift[1] + ' free month' + (one ? ' is ' : 's are ') + gift[2] : 'Your free launch-offer months of XpertRank come first') + '. If you choose to continue after ' + (one ? 'it' : 'them') + ', <b>' + c.dataset.name + '</b> is charged at' + cost + renews + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
+        : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch. It is charged at' + cost + renews + ' ' + tm.dataset.cancel;
       tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
     }
     // The money-back promise is about XpertRank, so the summary shows it only with an XpertRank plan (decided 2026-12-25). This is the only place that decides it.
@@ -248,6 +246,16 @@
       }
     }
   }
+  // Base.astro moves every price label to the later values together. Redraw the
+  // selected term and replace the Pay label so an earlier pending quote is ignored.
+  document.addEventListener('offerend', function () {
+    quotedLaunch = false;
+    setCur(cur, false);
+  });
+  document.addEventListener('offerback', function () {
+    quotedLaunch = true;
+    setCur(cur, false);
+  });
   showAddress();
   addEventListener('pageshow', function (e) { if (e.persisted) showAddress(e); });
   addEventListener('popstate', showAddress);

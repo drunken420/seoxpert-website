@@ -1,5 +1,5 @@
 import { site, phoneLink, whatsappLink } from '../config';
-import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
+import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, rankRenew, rankContinue, yearly, buyer, foresight, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short.replace(/\.$/, '')}.`;
@@ -58,9 +58,9 @@ From 1 February 2027: ${list(build.tiers, fmtNew)}.` : ''}
 Starter, Business and Growth include: ${build.all.join(', ')}.
 
 ## XpertRank website maintenance and SEO plans (monthly)
-Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the later price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
+Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the usual price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
 ${care.tiers.map((t) => line(t, 'a month')).join('\n')}${rl ? `
-From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month.` : ''}
+From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month. ${rankContinue} ${rankRenew}` : ''}
 ${shop.outsideLlms}
 ${line(trial, `for ${trial.days} days`)} ${passLimits}
 Every XpertRank plan includes: ${care.all.join(', ')}.
@@ -76,6 +76,6 @@ ${posts.map((p) => `- [${p.h1}](${site.url}${postUrl(p)}): ${p.card.replace(/<[^
 - [Privacy policy](${site.url}/privacy/): What personal data SEOXpert collects (contact form, chat, payments, analytics, the XpertInsight and XpertForesight dashboards), why, how long it is kept, who it is shared with, the cookies used and how to see, correct or stop the use of your data, under Malaysia's Personal Data Protection Act 2010.
 - [Dasar privasi (Bahasa Melayu)](${site.url}/privasi/): The same privacy policy in Malay, as Malaysia's Personal Data Protection Act asks for the notice in Malay and English. The rest of the site is in English.
 - [Refund policy](${site.url}/refunds/): When money comes back: the XpertRank money-back promise in its exact words, Trials and website builds (not refunded), subscriptions (no refund for time already paid unless the terms or the invoice say so, the plan stays on until the end of the paid time), how to cancel, the XpertForesight discount for websites and landing pages we built, and how long a refund takes by card or online banking (FPX).
-- [Terms of service](${site.url}/terms/): How payments, subscriptions, cancelling, the money-back promise, the launch offer and website ownership work.
+- [Terms of service](${site.url}/terms/): How payments, subscriptions, cancelling, the money-back promise${offerOn() ? ', the launch offer' : ''} and website ownership work.
 `;
 export const GET = () => new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

@@ -124,7 +124,7 @@ export async function createCheckout(env, origin, selection, { promotion } = {})
   const term = choice({ month: 'bill:month', year: 'bill:year' }, selection.bill);
   const query = website ? '?plan=' + [website, seo, term].filter(Boolean).join(',') : '';
   const back = it.kind === 'build' ? `/packages/${query}#plan` : '/packages/#prices';
-  const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : {}) };
+  const meta = { item: id, kind: it.kind, cur, bill: 'once', ...(it.kind === 'trial' ? { product: trial.product } : { launch: String(it.launch) }) };
   const session = {
     mode: it.mode,
     // The dashboard checks the pass payment against the exact currency and amount quoted here.
