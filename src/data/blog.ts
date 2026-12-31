@@ -694,7 +694,7 @@ ${restaurantLayouts.one}
 ${restaurantLayouts.five}
 <p>These are our XpertForge™ website builds. All three include the writing, keyword research, structured data, a contact page and a WhatsApp button.</p>
 ${buildTable}
-<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>.</p>
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>. Comparing quotes for your restaurant? Our price guide shows the lowest and highest <a href="/blog/website-design-price-malaysia/#published-prices">website prices published in Malaysia</a>, by type of site.</p>
 <p>A five-page restaurant website fits ${starter.name} in the table above: its pages, plus the blog posts written at launch. For a single page, the XpertForge™ Landing page package gives you ${landingList}. Google Ads setup means we set up your Google Ads account. You create the campaign and pay Google for the ads.</p>` },
       { id: 'monthly-check', h: 'What should you check every month?', html: `<ul class="bcheck"><li>The hours on the website, the Google Business Profile and the delivery apps match, including the next public holiday.</li>
 <li>Every price on the website menu matches the printed menu.</li>
@@ -743,7 +743,7 @@ ${buildTable}
   // No figure is typed for an example price: RMXX stands for the reader's own figure. Our prices and package sizes come from packages.ts, never typed.
   {
     slug: 'website-design-for-service-businesses', tag: 'Service businesses', art: 'service', date: '2026-12-31',
-    h1: 'Website Design for Service Businesses in Malaysia: Pages and Prices',
+    h1: 'Website Design for Service Businesses in Malaysia: A Guide',
     title: 'Website Design for Service Businesses in Malaysia: A Guide',
     description: 'Website design for services in Malaysia: one page per service, areas without copied pages, a clear "from" price, a short quote form and photos of real jobs.',
     card: 'One page per service, your real areas, a "from" price and a quote form that asks only what you need: a plan for businesses that work by enquiry.',
@@ -868,7 +868,7 @@ ${serviceLayouts.forms}
 <p>The first plan is 3 or 4 pages, and the second is 9 to 12. Count yours, then match it to the website pages in the table below.</p>
 <p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
 ${buildTable}
-<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>.</p>
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>. If two quotes are far apart, read <a href="/blog/website-design-price-malaysia/#what-changes-the-price">what changes the price of a website</a>: the pages, the writing and the search planning all count.</p>
 <p>Promoting one service with ads? The XpertForge™ Landing page package gives you ${landingList}. Google Ads setup means we set up your Google Ads account. You create the campaign and pay Google for the ads. Our <a href="/blog/landing-page-examples-malaysia/">landing page examples</a> show what one page can hold.</p>` },
       { id: 'before-launch', h: 'What should you check before the website goes live?', html: `<ul class="bcheck"><li>Each service a customer asks for by name has its own page.</li>
 <li>Every service page says what is included, what is not, and which areas it covers.</li>
@@ -1317,7 +1317,7 @@ ${buildTable}
 <p>Our SEO guide explains <a href="/blog/seo-malaysia-guide/">how SEO works</a>.</p>` },
       { id: 'how-we-help', h: 'How can SEOXpert help with both?', html: `<p>XpertForge™ is our website build. We plan, write, design and code it in house. Starter, Business and Growth all start with full keyword research (finding the words customers type into Google) before anything is designed. We plan the website with you. Your first draft shows the words in the design, so you check both together, and we refine them in your revision rounds.</p>
 <ul>${[starter, business, growth].map((t) => `<li><b>${t.name}:</b> up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts, ${px(t)}</li>`).join('\n')}</ul>
-<p>Each is paid once.${offerHtml(` These are launch prices until ${offer.endsText}, then ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}.`)} All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>.</p>
+<p>Each is paid once.${offerHtml(` These are launch prices until ${offer.endsText}, then ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}.`)} All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>. Still working out your budget? Our guide explains <a href="/blog/website-design-price-malaysia/">what a website costs in Malaysia</a>.</p>
 <p>Want movement or 3D? Try <a href="/demos/">XpertLab</a>. Its effects load only when needed.</p>
 <p>After launch, XpertRank is our optional monthly SEO service, from ${px(basic)} a month${rankNoteHtml()}. It is only for websites and landing pages we build, so a site made by someone else would need a rebuild first.${rankRenewHtml()} We do not promise a place on Google.</p>
 <p>See our <a href="/website-design/">website design in Malaysia</a>, or what our <a href="/seo-services-malaysia/">SEO services</a> cover each month.</p>
@@ -1785,7 +1785,7 @@ ${buildTable}
 <h3>What goes in the designer column if you choose us?</h3>
 <p>${terms.build} These are our website builds:</p>
 ${buildTable}
-<p>${offerHtml(`These are launch prices until ${offer.endsText}. `)}The <a href="/packages/">packages page</a> ${offerHtml('shows what each build costs after that, and has a smaller landing page option.', 'has the full list, with a smaller landing page option.')}</p>
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. `)}The <a href="/packages/">packages page</a> ${offerHtml('shows what each build costs after that, and has a smaller landing page option.', 'has the full list, with a smaller landing page option.')} Asking another designer too? Our price guide lists the <a href="/blog/website-design-price-malaysia/#costs-to-ask-about">website costs to ask about before you agree</a>, such as hosting and changes after launch.</p>
 <p>${hostingHtml()} The domain name is a separate cost, paid by you. All three builds include the writing, and a business email address on your domain that forwards to your inbox.</p>` },
       { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
 <ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
