@@ -12,7 +12,8 @@ import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
 import { onRequestPost as contact } from '../functions/api/contact.js';
-import { findEmail } from '../src/lib/chat-ai.js';
+import { findEmail, unsureEmail } from '../src/lib/chat-ai.js';
+import { site as company } from '../src/config.ts';
 import { onRequestPost as webhook } from '../functions/api/stripe-webhook.js';
 
 const origin = 'https://example.pages.dev';
@@ -1560,6 +1561,49 @@ function checkInChrome(dir, html, at, options) {
   assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
 }
 
+// The chat's own answers, for when the AI is off: what people ask, and whose prices the answer gives, in order. `later`: asked for the time after the offer.
+const priceTier = Object.fromEntries([...build.tiers, ...care.tiers].map((tier) => [tier.id, tier]));
+const sitePrices = ['landing', 'starter', 'business', 'growth'], seoPrices = ['basic', 'plus', 'pro', 'elite'], bothPrices = ['starter', 'basic', 'business', 'plus', 'growth'];
+const priceQuestions = [
+  { tiers: sitePrices, says: 'one-time payments', now: ['How much for a landing page?', 'landing page price', 'What does a landing page cost?', 'Can you tell me the price of a landing page with Google Ads?', 'What does a website cost?', "What's the price of a website?", 'website cost',
+    'Tell me how much a new website costs', 'cost of web design in Malaysia', 'How much is XpertForge Business?', 'How much is a website in 14 days?', 'Do you have a price list?', 'What do you charge?', 'What does it cost?', 'How much is a landing page before 1 February?'],
+    later: ['How much would a website be from 1 Feb 2027?', 'What is the price of a landing page in February 2027?', 'How much will a landing page cost after January?', 'What would I pay for a website in February?', 'What is the price from February?'] },
+  { tiers: seoPrices, says: 'RM199 a month', usd: 'US$49 a month', now: ['What does it cost for SEO?', 'SEO price?', 'what is the price of seo per month', 'What do you charge for SEO every month?', 'Can you tell me how much SEO costs?', 'cost of search engine optimisation', 'How much is XpertRank Plus?', 'How much is SEO before 1 February?', 'Hi, how much for AI search optimisation?'],
+    later: ['How much does SEO cost from 1 February 2027?', 'How much is SEO in February?', 'What will SEO cost after 31 January?', 'How much is SEO after the launch offer ends?', 'How much is an SEO package in March 2027?', 'What is the starting price for SEO from 01/02/2027?'] },
+  { tiers: bothPrices, says: 'paid once', now: ['How much for a website + SEO?', 'What does a website with monthly SEO cost?'], later: ['How much is a website and SEO from February?'] },
+  { tiers: ['landing', 'starter', 'basic'], says: 'paid once|You pay once', now: ['How much for a landing page and SEO?', 'How much per month?'], later: ['How much for SEO and a landing page in February?'] },
+  { tiers: ['basic', 'elite'], says: 'a month', now: ['What does website maintenance cost?'], later: ['How much is XpertRank from February 2027?'] },
+  { pass: true, says: 'paid once', now: ['How much for a 14-day pass?', 'What does the 14-day pass cost?', 'Price of the pass?', 'How much is the trial?', 'How much to try the dashboard for 14 days?', 'What does the XpertInsight pass cost?', 'How much for a 14-day pass from 1 February 2027?', 'How much is the pass in USD?'], later: [] },
+  { says: 'gets its own quote', now: ['How much for a dashboard?', 'What does a custom dashboard cost?', 'price of a web app', 'How much is a dashboard in February 2027?'], later: [] },
+  { says: 'included with every XpertRank plan', now: ['How much is the XpertInsight dashboard?', 'What is the price of the SEO dashboard?'], later: [] },
+  { says: 'XpertForesight sign-up page|BuySERP', now: ['How much is the SEO research tool?', 'What does your keyword research tool cost?', 'price of XpertForesight', 'How much is the research tool from February?'], later: [] },
+];
+/** Every question with the amounts its answer must give, worked out from packages.ts for that day. */
+function priceCases(at, cur) {
+  const live = at < cutoff, key = cur === 'RM' ? 'rm' : 'usd';
+  const launch = (tier) => live && (!tier.kw || !rankFull);
+  const amounts = (group, later) => group.pass ? [money(trial.rm, 'RM'), money(trial.usd, 'USD')] : (group.tiers || []).map((id) => money(priceTier[id][launch(priceTier[id]) && !later ? key : key + 'New'], cur));
+  const cases = priceQuestions.flatMap((group) => [false, true].flatMap((later) => group[later ? 'later' : 'now'].map((q) => ({ q, amounts: amounts(group, later),
+    dated: later && group.tiers.some((id) => launch(priceTier[id])), says: group.tiers === seoPrices ? amounts(group, later)[0] + ' a month' : group.says }))));
+  // Asked for both: today's prices, then the later ones.
+  return [...cases, { q: 'How much is SEO now and in February?', amounts: [...new Set([...amounts({ tiers: seoPrices }), ...amounts({ tiers: seoPrices }, true)])], says: 'a month' }];
+}
+async function askPrices({ data, cases, usd }) {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), errors = [];
+  window.fetch = async (path) => path === '/chat.json' ? { ok: true, json: async () => data } : { status: 503, json: async () => ({ ok: false, error: 'off' }) };
+  window.sxCur = { on() {}, paint() { for (const el of document.querySelectorAll('#chatpanel [data-rm][data-usd]')) el.textContent = usd ? el.dataset.usd : el.dataset.rm; } };
+  document.querySelector('.chatfab').click();
+  const form = document.querySelector('.cp-form');
+  for (const { q, amounts, dated, says } of cases) {
+    form.querySelector('input').value = q;
+    form.requestSubmit();
+    await wait(420);
+    const text = document.querySelector('.cp-log').lastElementChild.textContent, given = [...new Set(text.match(/(?:RM|US\$)\d+(?:,\d{3})*/g) || [])];
+    if (given.join() !== amounts.join() || text.startsWith('From 1 February 2027: ') !== !!dated || !says.split('|').some((words) => text.includes(words))) errors.push(q + ' => ' + text.slice(0, 160) + ' [' + given.join(' ') + '], not [' + amounts.join(' ') + ']');
+  }
+  if (errors.length) throw Error(errors.length + ' wrong: ' + errors.slice(0, 5).join(' | '));
+}
+
 test('built landing card, MYR Offer and checkout agree across the February switch', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'seoxpert-feb-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -1584,6 +1628,13 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       checkInChrome(dir, readFileSync(join(dir, 'contact/index.html'), 'utf8'), cutoff, {
         way: 'contact', answer, tiers: [...build.tiers, ...care.tiers],
       });
+    });
+    const chatData = JSON.parse(readFileSync(join(dir, 'chat.json'), 'utf8'));
+    for (const cur of ['RM', 'USD']) await t.test('price questions while the AI is off, in ' + cur + (at < cutoff ? ', January' : ', February'), leadTapOptions, () => {
+      const cases = priceCases(at, cur);
+      assert.ok(cases.length > 55);
+      checkMessagePage(dir, 'prices-' + cur + at, '<body><header class="site-head"></header><button class="chatfab" data-chat-open></button><div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div><script>' +
+        readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8') + '</script><script>(' + askPrices + ')(' + JSON.stringify({ data: chatData, cases, usd: cur === 'USD' }).replaceAll('<', '\\u003c') + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
     });
     // What a launch price renews at (W-449): on every page where a plan can be started, only while that price can be bought, and never the opposite.
     for (const page of ['index.html', 'blog/seo-and-website-design', 'blog/website-design-kuala-lumpur-selangor', 'packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
@@ -1877,17 +1928,24 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
   globalThis.fetch.mock.mockImplementation((_, options) => new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason))));
   assert.deepEqual(await (await submitContact('Example')).json(), { ok: false, error: 'send_failed' });
   assert.equal(limit.mock.callCount(), 3, 'every email has a limit');
-  // The hidden box: nothing is sent, and the page is not told that a copy was.
-  assert.deepEqual(await (await submitContact('Example', { sx_hold: 'x' })).json(), { ok: true, copy: false });
-  assert.deepEqual(replies, [200]);
+  // The hidden box is filled, or the message is longer than the box on the page allows: nothing is sent, and the answer says so.
+  const calledBefore = globalThis.fetch.mock.callCount();
+  for (const [extra, error, words] of [[{ sx_hold: 'x' }, 'not_sent', [company.email, company.phone.display, 'WhatsApp']], [{ message: 'x'.repeat(3001) }, 'too_long', ['3,000 characters', 'shorten']]]) {
+    const response = await submitContact('Example', extra), answer = await response.json();
+    assert.deepEqual([response.status, answer.ok, answer.error, 'copy' in answer], [400, false, error, false]);
+    for (const word of words) assert.ok(answer.message.includes(word), error + ': ' + word);
+  }
+  assert.equal(globalThis.fetch.mock.callCount(), calledBefore);
 });
 
-test('a contact form sent again after a lost answer reaches us and the visitor once', async (t) => {
-  const accepted = new Map();
+test('a contact form sent again is left out while the mail service knows its key, and the page never promises it', async (t) => {
+  const accepted = new Map(), known = new Map(); // every email that went out, and the keys the mail service still knows (24 hours)
+  let olderServer = false; // it sends no key, whatever the page gives it
   t.mock.method(globalThis, 'fetch', async (_, options) => {
-    const key = options.headers['Idempotency-Key'];
-    if (key && accepted.has(key)) return accepted.get(key) === options.body ? Response.json({ id: 'example' }) : Response.json({ name: 'invalid_idempotent_request' }, { status: 409 });
-    accepted.set(key || 'no key ' + accepted.size, options.body);
+    const key = !olderServer && options.headers['Idempotency-Key'], before = key && known.get(key);
+    if (before && Date.now() - before.at < 864e5) return before.body === options.body ? Response.json({ id: 'example' }) : Response.json({ name: 'invalid_idempotent_request' }, { status: 409 });
+    if (key) known.set(key, { at: Date.now(), body: options.body });
+    accepted.set(accepted.has(key) || !key ? 'again ' + accepted.size : key, options.body);
     return Response.json({ id: 'example' });
   });
   const submit = async (extra) => (await submitContact('Example', extra)).json();
@@ -1909,17 +1967,41 @@ test('a contact form sent again after a lost answer reaches us and the visitor o
     assert.ok(JSON.parse([...accepted.values()].at(-2)).text.endsWith('\n' + end));
   }
   assert.equal(accepted.size, 8);
+  // The page stayed open for a day: the key is forgotten, so the same message goes out again.
+  t.mock.timers.tick(864e5);
+  await submit({ try: id });
+  assert.equal(accepted.size, 10, 'after 24 hours');
+  // An older page gives no number, and an older server uses none: two tries, two messages.
+  for (const [older, extra] of [[false, {}], [true, { try: 'example-form-0002' }]]) {
+    olderServer = older;
+    const before = accepted.size;
+    for (let i = 0; i < 2; i++) assert.deepEqual(await submit(extra), { ok: true, copy: true });
+    assert.equal(accepted.size, before + 4, older ? 'an older server' : 'an older page');
+  }
+  // So the page only says what it knows.
+  const said = readFileSync(new URL('../public/js/contact.js', import.meta.url), 'utf8').replace(/(^|\s)\/\/ .*$/gm, '');
+  assert.match(said, /can\\'t be sure your message reached us\. Press Send again, or email us at/);
+  assert.doesNotMatch(said, /\b(once|twice|duplicate)\b/i);
   // Another 409 is no proof that it arrived.
   globalThis.fetch.mock.mockImplementation(async () => Response.json({ name: 'concurrent_idempotent_requests' }, { status: 409 }));
   assert.equal((await submitContact('Example', { try: id })).status, 502);
 });
 
 test('the chat window and the server read the same email address', () => {
-  const pattern = findEmail.toString().match(/match\((\/.+\/i)\)/)?.[1];
-  assert.ok(pattern && readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8').includes('var EMAIL = ' + pattern + ';'));
-  for (const address of ['+example@example.com', '-example@example.com', '%example@example.com', 'example&co@example.com', "o'example@example.com", 'example.name+tag@mail.example.com']) {
-    for (const text of [address, 'Please write to ' + address + '.', '(' + address + ')', '**' + address + '**', "'" + address + "'"]) assert.equal(findEmail(text), address, text);
+  const pattern = findEmail.toString().match(/match\((\/.+\/i)\)/)?.[1], unsure = unsureEmail.toString().match(/&& (\/.+\/)\.test/)?.[1];
+  assert.ok(pattern && unsure && readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8').includes('var EMAIL = ' + pattern + ', UNSURE = ' + unsure + ';'));
+  for (const address of ['+example@example.com', '-example@example.com', '%example@example.com', 'example&co@example.com', "o'example@example.com", 'example.name+tag@mail.example.com', 'first!last@example.com', 'first#last@example.com', 'first$last@example.com', 'first*last@example.com', 'first^last@example.com', 'first~last@example.com']) {
+    for (const text of [address, 'Please write to ' + address + '.', '(' + address + ')', '**' + address + '**', '*' + address + '*', "'" + address + "'", '“' + address + '”', '<' + address + '>', 'Email:' + address, 'mailto:' + address + ', thanks']) {
+      assert.equal(findEmail(text), address, text);
+      assert.equal(unsureEmail(text), false, text);
+    }
   }
+  // Never only the end of a longer address: what can't be read for certain is asked for again.
+  for (const text of ['first/last@example.com', 'first=last@example.com', 'first|last@example.com', 'first?last@example.com', 'first{last@example.com', 'first\\last@example.com', 'jos\u00e9@example.com', 'm\u00fcller@example.com', '.example@example.com', "'example@example.com", '"first last"@example.com', 'example@b\u00fccher.example']) {
+    assert.equal(findEmail('Please write to ' + text), '', text);
+    assert.equal(unsureEmail('Please write to ' + text), true, text);
+  }
+  for (const text of ['How much is SEO?', 'We are @example.shop', 'https://social.example/@example.shop', '3 pages @ RM99.90', '3 pages@RM99.90', 'example at example.com']) assert.deepEqual([findEmail(text), unsureEmail(text)], ['', false], text);
 });
 
 test('the chat answer is told the truth about the email', async (t) => {
@@ -1948,7 +2030,8 @@ test('the chat answer is told the truth about the email', async (t) => {
   factsDown = false; mails.length = 0;
   const first = await ask([]);
   assert.equal(first.lead, true);
-  assert.match(first.note, /was passed to the SEOXpert team/);
+  assert.match(first.note, /was passed to the SEOXpert team[^]*Later messages in this chat are not sent on[^]*\/contact\//);
+  assert.match((await import('../src/lib/chat-ai.js')).systemPrompt(), /passed to the team, thank them[^\n]*\[contact page\]\(\/contact\/\) for anything they want to add/);
   const again = await ask(['example@example.com']);
   assert.equal(again.lead, false);
   assert.equal(mails.length, 1);
@@ -1979,11 +2062,55 @@ test('the chat answer is told the truth about the email', async (t) => {
   assert.match(unset.note, cannot);
   assert.equal(unset.mail, 'off');
   assert.doesNotMatch((await ask([], 'what is included?')).note, cannot);
+  // An address that can't be read for certain: nothing goes out, and the visitor is asked for it again.
+  const mailed = mails.length, unread = await ask([], 'first/last@example.com');
+  assert.deepEqual([unread.lead, unread.known, mails.length], [false, false, mailed]);
+  assert.match(unread.note, /could not read it for certain[^]*type only their email address/);
+  assert.match((await ask([], 'first/last@example.com', { mail: 'down' })).note, cannot);
   mailStatus = 200;
   const arrived = await ask([], 'example@example.com', { mail: 'down' });
   assert.equal(arrived.lead, true);
   assert.equal(arrived.mail, undefined);
   assert.doesNotMatch(arrived.note, cannot);
+});
+
+test('the chat, contact and code functions log fixed words and status numbers only', async (t) => {
+  const { onRequestPost: chat } = await import('../functions/api/chat.js?logs');
+  const typed = 'Example Person example.person@example.com EXAMPLE-CODE', logs = [];
+  let answers;
+  t.mock.method(console, 'log', (...args) => logs.push(args.join(' ')));
+  for (const other of ['warn', 'error', 'info']) t.mock.method(console, other, (...args) => logs.push(other + ' ' + args.join(' ')));
+  t.mock.method(globalThis, 'fetch', async (input) => {
+    const url = String(input.url || input);
+    if (url.endsWith('/llms.txt')) return new Response('Example facts');
+    if (url.endsWith('/chat.json')) return Response.json({ faqs: [] });
+    if (!url.startsWith('https://ai.example/')) throw Error(typed);
+    const next = answers.shift();
+    if (typeof next === 'number') return Response.json({ type: 'error', error: { type: 'invalid_request_error', message: typed } }, { status: next });
+    if (!next) throw Error(typed);
+    return Response.json({ id: 'msg_example', type: 'message', role: 'assistant', model: 'example', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify({ reply: next, suggestions: [] }) }] });
+  });
+  const ask = async (...list) => {
+    answers = list; logs.length = 0;
+    await chat({ request: new Request(origin + '/api/chat', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', text: typed }], page: '/' + typed, chat: 'example-chat-0002' }) }),
+      env: { ANTHROPIC_API_KEY: 'example', RESEND_API_KEY: 'example', CHAT_API: 'https://ai.example' } });
+    return [...logs];
+  };
+  const wrong = 'Starter is RM1 for ' + typed;
+  assert.deepEqual(await ask(wrong, 'Example answer.'), ['chat fact check: asked again']);
+  assert.deepEqual(await ask(wrong, wrong), ['chat fact check: asked again', 'chat fact check: failed twice']);
+  assert.deepEqual(await ask(400), ['chat error: ai 400']);
+  assert.deepEqual(await ask(401), ['chat error: key 401']);
+  assert.deepEqual(await ask(null, null), ['chat error: ai no status']);
+  logs.length = 0;
+  await submitContact('Example', { name: typed, message: typed, try: 'example-form-0003' });
+  await submitContact('Example', { name: typed, sx_hold: typed });
+  assert.deepEqual(logs, []);
+  // Every log line in these files is a fixed text, or a fixed text with our own label and a status number.
+  for (const file of ['chat', 'contact', 'code', '_code']) {
+    const lines = readFileSync(new URL('../functions/api/' + file + '.js', import.meta.url), 'utf8').match(/console\.\w+\(.*?\);/g) || [];
+    for (const line of lines) assert.match(line, /^console\.log\('[^']+'(, status, Number\(e\?\.status\) \|\| 'no status')?\);$/, file + '.js');
+  }
 });
 
 // Real DOM, form submissions and focus, with all replies supplied by this page.
@@ -1994,7 +2121,7 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
   const errors = [];
   const check = (ok, label) => { if (!ok) errors.push(label); };
   const posts = [], leads = [];
-  let load, reply, enquiries = 0, form1 = null;
+  let load, reply, enquiries = 0, form1 = null, refusal = '';
   window.gtag = (_, name) => { if (name === 'generate_lead') leads.push(name); };
   window.fetch = async (path, options) => {
     if (path === '/chat.json') return new Promise((resolve, reject) => { load = resolve; options?.signal?.addEventListener('abort', () => reject(Error('stopped'))); });
@@ -2010,6 +2137,7 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
         if (personFirst) return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(Error('stopped')))); // no answer at all
         throw Error('the answer got lost');
       }
+      if (refusal) return { ok: false, status: 400, json: async () => ({ ok: false, error: refusal, message: '<b>Example</b>' }) };
       check(/^[\w-]{16,64}$/.test(id) && id === form1, 'the same form keeps its number'); check(options.body.get('need') === 'Website design', 'the choice is sent');
       enquiries++;
       return json({ ok: true, copy });
@@ -2042,7 +2170,15 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
   }
   await wait(personFirst ? 35500 : 0);
   check(!locked() && !biz.readOnly && !f.elements.need[0].disabled && !f.querySelector('button').disabled, 'the form can be changed and sent again');
-  check(/can't be sure your message reached us/.test(find('.cstatus').textContent) && !leads.length && !f.querySelector('.cdone') && shown === 1, 'a lost answer, brought into view');
+  const status = find('.cstatus'), ways = () => status.querySelector('a[href="mailto:contact@seoxpert.my"]') && status.querySelector('a[href="https://wa.me/60123456789"]');
+  check(status.textContent === "We can't be sure your message reached us. Press Send again, or email us at contact@seoxpert.my or WhatsApp us." && ways() && !leads.length && !f.querySelector('.cdone') && shown === 1, 'a lost answer, brought into view');
+  for (const [error, words] of [['not_sent', 'Sorry, that did not send. Please email us at contact@seoxpert.my or WhatsApp us instead.'], ['too_long', 'Your message is longer than 3,000 characters. Please shorten it and press Send again.']]) {
+    refusal = error;
+    f.requestSubmit();
+    await wait();
+    check(status.textContent === words && status.classList.contains('err') && !!ways() === (error === 'not_sent') && !f.querySelector('.cdone') && !leads.length && !locked(), 'nothing was sent: ' + error);
+  }
+  refusal = '';
   f.requestSubmit();
   await wait();
   const thanks = find('.cdone');
@@ -2187,13 +2323,19 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
   await wait(450);
   check(posts.length === 1 && posts[0].messages.length === 1 && posts[0].messages[0].role === 'user' &&
     posts[0].messages[0].text === question && !posts[0].sent.length && !input.value && leads.length === 1, 'first question');
-  check(last().textContent.includes('We passed your message to our team.'), 'confirmed message');
+  check(last().textContent.includes('We passed your message to our team. To add something, use the contact page.') && last().querySelector('.cp-note a[href="/contact/"], a[href="/contact/"]'), 'confirmed message, and where to add something');
   if (retry) {
     person();
     check(/already has your email/.test(last().textContent) && !/can't pass/i.test(last().textContent), 'a person, after a confirmed message and a failed answer');
   }
   if (!retry) {
     check(last().textContent.includes('Example answer.'), 'AI answer with a confirmed message');
+    // An address we can't read for certain: the answer stays, and the chat asks for the address again.
+    reply = { ok: true, lead: false, known: false, reply: 'Example answer.' };
+    send('Can you help? first/last@example.com');
+    await wait(450);
+    check(/^Example answer\.We could not read your email address for certain, so we did not pass it on\. Please type only your email address/.test(last().textContent.trim()) && last().querySelector('.cp-note a[href="/contact/"]') && leads.length === 1, 'an address that is not certain');
+    posts.splice(1);
     // The same email again: the team has it, so the server sends nothing. The answer stays and nothing sounds like a failure.
     reply = { ok: true, lead: false, reply: 'Example second answer.' };
     send('Did you get example@example.com? How long does it take?');
@@ -2255,7 +2397,7 @@ test('chat and contact confirmations with keyboard submission', leadTapOptions, 
   const dir = mkdtempSync(join(tmpdir(), 'seoxpert-messages-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const scripts = ['ui', 'contact'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
-  const page = '<body><header class="site-head"></header><button class="chatfab" data-chat-open></button>' +
+  const page = '<body data-wa="60123456789"><header class="site-head"></header><button class="chatfab" data-chat-open></button>' +
     '<div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div>' +
     '<form id="cform" action="/api/contact" novalidate><input name="name" value="Example"><input name="email" value="example@example.com">' +
     '<input name="biz" required><input type="radio" name="need" value="Website design" checked><input type="radio" name="need" value="XpertRank"><textarea name="message">Example question</textarea><button type="submit">Send</button><p class="cstatus" role="status"></p></form><button data-need="XpertRank"></button>';

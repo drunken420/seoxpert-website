@@ -12,7 +12,7 @@
 //   RESEND_API_KEY     already set for the contact form: used to email us the chat when a visitor leaves their email.
 // Hard money cap: set a monthly spend limit on the API key's workspace in console.anthropic.com.
 import Anthropic from '@anthropic-ai/sdk';
-import { systemPrompt, replySchema, cleanHistory, findEmail, checkReply } from '../../src/lib/chat-ai.js';
+import { systemPrompt, replySchema, cleanHistory, findEmail, unsureEmail, checkReply } from '../../src/lib/chat-ai.js';
 import { teamMail } from '../../src/lib/team-mail.js';
 
 const TO = 'contact@seoxpert.my';
@@ -94,9 +94,10 @@ export async function onRequestPost({ request, env }) {
     ? 'Website note: this visitor sees prices in USD (outside Malaysia, or they chose USD). Write EVERY price with US$ first and RM after it in brackets.'
     : 'Website note: show prices in RM (add US$ only if the visitor asks).'];
   if (email) notes.push(lead
-    ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email.'
+    ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email. Later messages in this chat are not sent on, so do not ask if there is anything to add: to add something, they can use the contact page (/contact/).'
     : known ? 'Website note: our team already has this visitor\'s email from earlier in this chat. This new message was not sent on. To add something, they can use the contact page (/contact/).'
     : 'Website note: the visitor typed an email address, but it could not be passed on automatically. Ask them to use the contact page (/contact/) so a real person can reply. Do not ask for an email address in this chat.');
+  else if (env.RESEND_API_KEY && body.mail !== 'down' && unsureEmail(last)) notes.push('Website note: the visitor typed something that looks like an email address, but we could not read it for certain, so nothing was passed on. Ask them to type only their email address, or to use the contact page (/contact/). Do not say that a person will reply.');
   // The browser remembers when an email could not be passed on, until one arrives.
   else if (!env.RESEND_API_KEY || body.mail === 'down') notes.push('Website note: this chat cannot pass messages or email addresses to our team right now. Do not ask for an email address here, and do not say that a person will reply. To reach a person, point to the contact page (/contact/).');
   const extra = [{ role: 'system', content: notes.join('\n') }];
@@ -128,20 +129,20 @@ export async function onRequestPost({ request, env }) {
     // Fact check (2026-11-16): a price that is not in packages.ts, or a build described with the wrong page count, gets one more try with the problems named.
     const problems = out ? checkReply(out.reply) : [];
     if (problems.length) {
-      console.log('chat fact check', problems.join(' | '));
+      console.log('chat fact check: asked again'); // logs hold fixed words and status numbers only, never an answer or anything a visitor typed
       const fix = `Website note: a draft of this answer had mistakes: ${problems.join(' ')} Avoid them, and copy every number exactly from the WEBSITE FACTS.`;
       params.system[0].text = await getBrief(env, request);
       const again = await ask({ ...params, messages: [...messages, { role: 'system', content: `${extra[0].content}\n${fix}` }] });
       if (again && checkReply(again.reply).length) {
         // Still wrong: better the instant FAQ answers (the browser falls back to them) than a wrong price.
-        console.log('chat fact check failed twice', checkReply(again.reply).join(' | '));
+        console.log('chat fact check: failed twice');
         return json({ ok: false, error: 'facts', ...told }, 502);
       }
       out = again;
     }
   } catch (e) {
     const status = e instanceof Anthropic.RateLimitError ? 'busy' : e instanceof Anthropic.AuthenticationError ? 'key' : 'ai';
-    console.log('chat error', status, e && e.status, e && e.message);
+    console.log('chat error:', status, Number(e?.status) || 'no status');
     return json({ ok: false, error: status, ...told }, 502);
   }
   if (!out) return json({ ok: true, ...told, reply: 'I can only help with questions about SEOXpert, our websites and our SEO service. What would you like to know?', suggestions: ['How much does a website cost?', 'What is XpertRank?'] });

@@ -8,6 +8,7 @@ const FROM = 'SEOXpert <orders@seoxpert.my>'; // Suhen 2026-12-08: never hello@ 
 const TO = 'contact@seoxpert.my';
 const SITE = 'https://seoxpert.my';
 import { teamMail } from '../../src/lib/team-mail.js';
+import { site as us } from '../../src/config.ts';
 
 /** Our own "New enquiry" email (src/lib/team-mail.js layout): reply button, their details, their message. */
 export function enquiryMail({ name, first, email, biz, site, need, message, page }) {
@@ -26,6 +27,7 @@ const NEEDS = ['Website design', 'Website and XpertRank', 'XpertRank for our Xpe
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const otherWays = `Please email ${us.email}${us.whatsapp ? ` or send a WhatsApp message to ${us.phone.display}` : ''} instead.`;
 const clip = (v, n) => String(v || '').trim().slice(0, n);
 const line = (v, n) => clip(String(v || '').replace(/[\r\n\t]+/g, ' '), n); // one-line boxes: no line breaks (they end up in the email subject)
 
@@ -49,13 +51,16 @@ export async function onRequestPost({ request, env }) {
   if (!sameSite(request)) return json({ ok: false, error: 'origin' }, 403);
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, error: 'bad_form' }, 400); }
-  // Bots fill the hidden "sx_hold" box (2026-11-19: renamed from "company", which browsers autofilled for real people); say thanks and drop it.
-  if (clip(form.get('sx_hold'), 200)) return json({ ok: true, copy: false });
+  // Bots fill the hidden "sx_hold" box (2026-11-19: renamed from "company", which browsers autofilled for real people).
+  // Nothing is sent then, and the answer says so: it can still be a person whose browser filled the box.
+  if (clip(form.get('sx_hold'), 200)) return json({ ok: false, error: 'not_sent', message: 'Sorry, that did not send. ' + otherWays }, 400);
 
   const name = line(form.get('name'), 80), email = clip(form.get('email'), 120).toLowerCase();
-  const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), typed = String(form.get('message') || '').replace(/\r\n?/g, '\n'), message = clip(typed, 3000); // a browser sends each line break as two characters
+  const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), message = String(form.get('message') || '').replace(/\r\n?/g, '\n').trim(); // a browser sends each line break as two characters
   const need = NEEDS.includes(form.get('need')) ? form.get('need') : 'Not sure yet';
   if (!name || !biz || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'missing' }, 400);
+  // The box on the page stops at 3,000 characters. A longer message sent another way is refused: a cut one would lose its end without a word.
+  if (message.length > 3000) return json({ ok: false, error: 'too_long', message: 'Your message is longer than 3,000 characters. Please shorten it and send it again.' }, 400);
 
   if (env.TURNSTILE_SECRET_KEY) {
     const body = new FormData();
@@ -71,8 +76,9 @@ export async function onRequestPost({ request, env }) {
 
   // a network failure reaching the mail service answers "not ok" instead of crashing (the page then shows our email address)
   // Each email has a key made from this page visit and what was typed: a second try of the same message is not sent again.
+  // Only for 24 hours (then the mail service forgets the key), and only from a page that sends `try`: so no text on the page may promise it.
   const id = String(form.get('try') || '');
-  const hash = /^[\w-]{16,64}$/.test(id) && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([id, name, email, site, biz, need, typed]))))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const hash = /^[\w-]{16,64}$/.test(id) && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([id, name, email, site, biz, need, message]))))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const send = (payload, who, ms) => fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', ...(hash && { 'Idempotency-Key': `sx-form-${hash}-${who}` }) },

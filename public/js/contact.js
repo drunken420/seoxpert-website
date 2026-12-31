@@ -20,7 +20,9 @@
   var want = (/[?&]need=([a-z]+)/.exec(location.search) || [])[1];
   if (want) pick({ website: 'Website design', both: 'Website and XpertRank', seo: 'XpertRank for our XpertForge website', trial: 'XpertInsight 14-day pass' }[want] || 'Not sure yet');
   function say(t, cls) { st.textContent = t; st.className = 'cstatus ' + (cls || ''); }
-  function fail(t) { say(t, 'err'); st.scrollIntoView({ block: 'nearest' }); } // on a phone this line can stand below the screen
+  function fail(t, html) { say(t, 'err'); if (html) st.innerHTML += html; st.scrollIntoView({ block: 'nearest' }); } // on a phone this line can stand below the screen
+  // The other ways to reach us, as links. Fixed words only: nothing typed and nothing from the server is ever put in as HTML.
+  var wa = document.body.dataset.wa, ways = ' <a href="mailto:contact@seoxpert.my">contact@seoxpert.my</a>' + (wa ? ' or <a href="https://wa.me/' + wa + '">WhatsApp us</a>' : '');
   // Spam check (Cloudflare Turnstile, 2026-11-19): its script loads only when the form comes near the screen (600px) or a
   // box in it is used, so the page itself stays fast. Sending waits until the check has given its token.
   var ts = f.querySelector('.cf-turnstile'), tsOn = false;
@@ -64,15 +66,16 @@
       else fail('The spam check did not finish. Please complete it above the Send button, then press Send again.');
     });
   });
-  // The same for every try from this page: when our answer got lost, a second press does not send the message twice.
+  // The same for every try from this page: the server uses it to leave out a second copy when our answer got lost. It can't always
+  // (after 24 hours, or while an older version of the server still answers), so the words below never promise it.
   var tryId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'form-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   function send() {
     say('Sending…');
-    var data = new FormData(f), refused = false; data.append('try', tryId);
+    var data = new FormData(f), why = ''; data.append('try', tryId);
     lock(true);
     var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 35000); // no answer: the visitor can press Send again
     fetch(f.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { refused = !!j.error && j.error !== 'send_failed'; throw new Error(j.error || 'fail'); } return j; }); })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { why = j.error || ''; throw new Error(why || 'fail'); } return j; }); })
       .then(function (result) {
         clearTimeout(tm);
         var name = f.elements.name.value.trim().split(' ')[0];
@@ -85,7 +88,9 @@
         d.focus({ preventScroll: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (window.gtag) gtag('event', 'generate_lead', { method: 'contact_form' });
       })
-      .catch(function () { clearTimeout(tm); lock(false); if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} fail(refused ? 'Sorry, that did not send. Please email us at contact@seoxpert.my instead.'
-        : 'We can\'t be sure your message reached us. Press Send again (it reaches us only once), or email us at contact@seoxpert.my.'); });
+      .catch(function () { clearTimeout(tm); lock(false); if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {}
+        if (why === 'too_long') fail('Your message is longer than 3,000 characters. Please shorten it and press Send again.');
+        else if (why && why !== 'send_failed') fail('Sorry, that did not send. Please email us at', ways + ' instead.');
+        else fail('We can\'t be sure your message reached us. Press Send again, or email us at', ways + '.'); });
   }
 })();

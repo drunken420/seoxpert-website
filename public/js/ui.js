@@ -51,7 +51,7 @@
   var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', mailDown = false, wantsPerson = false;
   var chatId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); // so a retry never emails our team twice
   var cannotPass = 'I can\'t pass messages to our team right now.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
-  var EMAIL = /[A-Z0-9_%+&-][A-Z0-9._%+&'-]*@[A-Z0-9.-]+\.[A-Z]{2,}/i; // the same as findEmail in src/lib/chat-ai.js
+  var EMAIL = /(^|[\s<>()[\]:;,"“”‘’])(\*\*?|'|)([A-Z0-9_%+&-][A-Z0-9!#$%&'*+^_~.-]*@[A-Z0-9.-]+\.[A-Z]{2,})\2/i, UNSURE = /[^\s@\/(<]@[^\s@]+\.[^\s@\d]{2,}/; // the same as findEmail and unsureEmail in src/lib/chat-ai.js
   function uniq(a) { return a.filter(function (w, i) { return a.indexOf(w) === i; }); }
   var STOP = 'a an and are as at be by can do does for from how i in is it me my of on or our that the this to we what when who will with you your about have has get any there much myself offer offers provide sell need want also just like'.split(' ');
   // words that mean the same thing for matching
@@ -63,18 +63,38 @@
     portfolio: 'built', examples: 'built', site: 'website', sites: 'website', websites: 'website', webpage: 'page', pages: 'page', look: 'care', after: 'care',
     another: 'else', other: 'else', someone: 'else', elsewhere: 'else', existing: 'else', agency: 'else', previous: 'else', team: 'founder', owner: 'founder', who: 'founder', blogs: 'blog', posts: 'blog', articles: 'blog', start: 'start', begin: 'start', process: 'start', steps: 'start', area: 'areas', location: 'areas', overseas: 'areas', abroad: 'areas', international: 'areas', worldwide: 'areas', world: 'areas', global: 'areas', remote: 'areas', remotely: 'areas', countries: 'areas', country: 'areas', build: 'start', make: 'start', create: 'start', new: 'start' };
   // a few questions people ask in many ways: these phrases go straight to their answer
-  var INTENT = [[/guarantee|promise|page (1|one)|first page|top of google|number one|#1/, 'Can you guarantee first page on Google?'], [/someone else|another (company|agency|developer|designer)|built elsewhere|wordpress|wix|shopify|already have a (web)?site/, 'Can you look after a website built by someone else?'], [/^how much\b(?!.*(hosting|care|month|usd|dollar))|^what does (it|a website) cost|^(cost|costs|price|prices|pricing)\??$/, 'How much does a website cost?'], [/overseas|abroad|international|worldwide|outside malaysia|other countr|remote|which areas|where do you work/, 'Which areas do you work in?'], [/(want|need|like) (to )?(build|make|create|get|have) (a |my |an )?(new )?(web)?site|new website/, 'How does a website project start?']];
-  // The price of something else than a website build: these come before the website price.
+  var INTENT = [[/guarantee|promise|page (1|one)|first page|top of google|number one|#1/, 'Can you guarantee first page on Google?'], [/someone else|another (company|agency|developer|designer)|built elsewhere|wordpress|wix|shopify|already have a (web)?site/, 'Can you look after a website built by someone else?'], [/^(?!.*\b(hosting|domain|care|month(ly)?|usd|dollars?)\b)(.*\b(how much|web ?sites?|web ?pages?|landing|web design|xpertforge)\b|what (does|will|would) (it|this) cost\b|(what('?s| are| is| do| does)? )?(your |the |you )?(new |current |feb(ruary)? )?(costs?|prices?|pricing|fees?|charges?)( list)?( (from|in|after) .*)?[^a-z]*$|.*\bprice list\b)/, 'How much does a website cost?', 1], [/overseas|abroad|international|worldwide|outside malaysia|other countr|remote|which areas|where do you work/, 'Which areas do you work in?'], [/(want|need|like) (to )?(build|make|create|get|have) (a |my |an )?(new )?(web)?site|new website/, 'How does a website project start?']];
+  // A question for a price, however it is put. What it is for decides the answer, in the order below; the website price above comes last.
+  // The 1 at the end of a rule: only in a question for a price.
+  var PRICE = /\bhow much\b(?! (time|longer|work|content|traffic)\b)|^(?!.*\b(why|worth|decides?|depends?|includes?|included|differen\w*|discounts?|extra|hidden|refunds?|once|per click|shows?|dollars?|usd)\b).*\b(costs?|prices?|pricing|fees?|quotes?|cheapest|charges|(you|u) charge|(your|seo) rates|what (do|will|would) (i|we) pay)\b/;
   INTENT.splice(2, 0,
-    [/^how much\b.*\bxpertforesight\b/, 'How much does XpertForesight cost?'],
-    [/^how much\b(?=.*\bxpertinsight\b).*\b(pass|trial)\b/, 'Can I try XpertInsight first?'],
-    [/^how much\b.*\bxpertinsight\b/, 'Does XpertInsight cost extra?'],
-    [/^how much\b.*\b(apps?|applications?|dashboards?)\b/, 'How much does a web app or dashboard cost?'],
-    [/^how much\b.*\b(maintenance|maintain|xpertrank)\b/, 'How much do your website maintenance plans cost?'],
-    [/^how much\b(?=.*\bseo\b).*\b(web(site)? design|websites? (and|with|plus) seo|seo (and|with|plus) (a )?website)\b/, 'How much do web design and SEO cost together?'],
-    [/^how much\b(?=.*\bseo\b).*\bpackages?\b/, 'How much is an SEO package in Malaysia?'],
-    [/^how much\b.*\bseo\b/, 'How much do SEO services cost in Malaysia?']
+    [/\b(go(es|ing)? up|increas\w*|ris(e|es|ing)|(new|later|feb(ruary)?) prices?)\b/, 'Will the prices go up?', 1],
+    [/^(?=.*(\bxpertforesight\b|\b(seo|keywords?|research)( research| analysis)? (tools?|software)\b)).*\b(trial|try|pass)\b/, 'Can I try XpertForesight first?', 1],
+    [/\bxpertforesight\b|\b(seo|keywords?|research)( research| analysis)? (tools?|software)\b|\btools? (for|to) .*\b(seo|keywords?|research)\b/, 'How much does XpertForesight cost?', 1],
+    [/\b(pass|trial)\b|\btry\b.*\b(xpertinsight|dashboard)\b|^(?!.*\b(web ?sites?|landing)\b).*\b14[ -]?days?\b/, 'Can I try XpertInsight first?', 1],
+    [/\bxpertinsight\b|\b(seo|report|reporting) dashboards?\b/, 'Does XpertInsight cost extra?', 1],
+    [/\b(apps?|applications?|dashboards?)\b/, 'How much does a web app or dashboard cost?', 1],
+    [/\bxpertrank (basic|plus|pro|elite)\b/, 'How much do SEO services cost in Malaysia?', 1],
+    [/\b(maintenance|maintain|xpertrank)\b/, 'How much do your website maintenance plans cost?', 1],
+    [/^(?=.*\bseo\b).*\blanding\b/, 'Is the website price paid once or every month?', 1],
+    [/^(?=.*\bseo\b).*\bweb(site)? design\b|\bweb ?sites? ?(and|with|plus|&|\+) (\w+ )?seo\b|\bseo ?(and|with|plus|&|\+) (a )?(new )?web ?site\b/, 'How much do web design and SEO cost together?', 1],
+    [/^(?=.*\bseo\b).*\bpackages?\b|\b\d+ (target )?keywords\b/, 'How much is an SEO package in Malaysia?', 1],
+    [/\bseo\b|\bai search\b|\brank(ing)?\b.*\bgoogle\b|\bgoogle rank/, 'How much do SEO services cost in Malaysia?', 1],
+    [/^(?!.*\b(hosting|domain|care)\b).*\bmonth(ly)?\b/, 'Is the website price paid once or every month?', 1]
   );
+  // A question about the time after the launch offer. Its answer already holds the later prices (px and offerHtml in src/data/packages.ts):
+  // show it as the page does from that day (afterOffer in src/layouts/Base.astro), and say so.
+  var LATER = /^(?!.*\b(before|until|till) (the )?(1(st)? (of )?)?feb).*(\b(feb(ruary)?|march|april)\b|\bafter (the )?([\w ]+ )?(jan(uary)?|offer)\b|\boffer (ends|is over)\b|\b0?1[\/.-]0?2[\/.-](20)?27\b|\b2027-0[2-9])/;
+  function later(html, both) {
+    var d = document.createElement('div'); d.innerHTML = html;
+    if (!d.querySelector('[data-rm-n]')) return html;
+    [].forEach.call(d.querySelectorAll('[data-pk-offer]'), function (el) { el.parentNode.replaceChild(document.createTextNode(el.getAttribute('data-after') || ''), el); });
+    [].forEach.call(d.querySelectorAll('[data-rm-n]'), function (el) {
+      ['rm', 'usd'].forEach(function (cur) { el.setAttribute('data-' + cur, el.getAttribute('data-' + cur + '-n')); el.removeAttribute('data-' + cur + '-n'); });
+      el.textContent = el.getAttribute('data-rm');
+    });
+    return (both ? html + '<br><br>' : '') + '<b>' + (data.from ? 'From ' + esc(data.from) : 'After the launch offer') + ':</b> ' + d.innerHTML;
+  }
   function letters(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function words(t) { return t.toLowerCase().replace(/how much/g, 'cost').replace(/who (are|is) (you|seoxpert|behind)/g, 'founder').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && STOP.indexOf(w) < 0; }).map(function (w) { var b = w.length > 3 ? w.replace(/s$/, '') : w; return SAME[w] || SAME[b] || b; }); }
   function contact() {
@@ -155,13 +175,13 @@
   function related(f) { return data.faqs.filter(function (o) { return o !== f && o.topic === f.topic && !asked[o.q]; }).slice(0, 3); }
   function answer(text, pick) {
     // The greeting and the email address are not part of the question.
-    var hi = /^(hi|hello|hey|good (morning|afternoon|evening))\b( there\b)?[\s,.!]*/, said = text.replace(EMAIL, ' ').toLowerCase().trim(), t = said.replace(hi, ''), w = words(t), best = pick || null, score = pick ? 9 : 0;
+    var hi = /^(hi|hello|hey|good (morning|afternoon|evening))\b( there\b)?[\s,.!]*/, said = text.replace(/\S*@\S*/g, ' ').toLowerCase().replace(/search engine optimi[sz]ation/g, 'seo').trim(), t = said.replace(hi, ''), asks = PRICE.test(t), w = words(t), best = pick || null, score = pick ? 9 : 0;
     if (!pick && letters(t)) { best = data.faqs.filter(function (f) { return letters(f.q) === letters(t); })[0] || null; score = best ? 9 : 0; } // one of our own questions, word for word
-    if (!best) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
+    if (!best) INTENT.some(function (it) { if (it[2] && !asks || !it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
     if (!best) index.forEach(function (it) { var s = 0; uniq(w).forEach(function (x) { if (it.q.indexOf(x) >= 0) s += 2 / Math.sqrt(dq[x]); else if (it.a.indexOf(x) >= 0) s += 1 / Math.sqrt(da[x]); }); if (s > score) { score = s; best = it.f; } });
     if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return [contactNotice + ' Please reach us ' + contact() + '.', null];
     if (!pick && score < 1.3 && hi.test(said)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
-    if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? best.a : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
+    if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? (pick || !LATER.test(t) ? best.a : later(best.a, /\b(now|today)\b/.test(t))) : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
     return ['I do not have a ready answer for that yet. Reach us ' + contact() + ' or tap Topics below.', null];
   }
   function track(name) { try { if (window.gtag) window.gtag('event', name, { place: 'chat' }); } catch (e) {} }
@@ -188,9 +208,9 @@
     if (busy) return; busy = true;
     bubble('me', esc(text)); var ai = bubble('ai', '<span class="dots"><i></i><i></i><i></i></span>'); chips.innerHTML = '';
     hist.push({ role: 'user', text: text });
-    var t0 = Date.now(), email = (text.match(EMAIL) || [''])[0].toLowerCase();
+    var t0 = Date.now(), email = ((text.match(EMAIL) || [])[3] || '').toLowerCase(), unsure = !pick && !email && UNSURE.test(text);
     var known = email && sent.indexOf(email) >= 0; // the server sends each email address to the team once per chat
-    var passed = 'We passed your message to our team.';
+    var passed = 'We passed your message to our team. To add something, use <a href="/contact/">the contact page</a>.';
     function done(html, suggestions, reply) {
       ai.innerHTML = html;
       if (!reply && window.sxCur) window.sxCur.paint(); // RM or USD, like the rest of the page
@@ -203,7 +223,7 @@
     function instant(lead, off) {
       var r = answer(text, pick), next = r[1] ? related(r[1]) : [];
       if (lead) { done(r[1] ? noted(r[0], passed) : passed, next); return; }
-      if (!pick && !known && (email || wantsPerson)) { unconfirmed(r, next, off); return; }
+      if (!pick && !known && (email || unsure || wantsPerson)) { unconfirmed(r, next, off); return; }
       if (known && !r[1]) { done(already); return; }
       done(noted(r[0], known ? already : ''), next);
     }
@@ -219,7 +239,8 @@
       contactNotice = mailDown ? cannotPass : '';
       known = known || d.known === true;
       if (email && !known && d.lead !== true) { var r = answer(text); unconfirmed(r, r[1] ? related(r[1]) : []); return; }
-      var note = d.lead === true ? passed : known ? already : !wantsPerson ? '' : mailDown ? cannotPass + ' Please reach us ' + contact() + '.' : 'To hear from our team, type your email here.';
+      var note = d.lead === true ? passed : known ? already : !wantsPerson && !unsure ? '' : mailDown ? cannotPass + ' Please reach us ' + contact() + '.'
+        : unsure ? 'We could not read your email address for certain, so we did not pass it on. Please type only your email address, or use <a href="/contact/">the contact page</a>.' : 'To hear from our team, type your email here.';
       ai.classList.add('md');
       done(noted(md(d.reply), note), d.suggestions, d.reply);
     }, function (e) {
