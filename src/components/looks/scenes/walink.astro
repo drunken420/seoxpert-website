@@ -1,0 +1,42 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "whatsapp-link-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+const arrow = 'M0 0v26l7-6.500 5 11 6-2.700-5-10.800h9.500z';
+---
+{/* One tap on the link opens the chat: the link with the number in it (dots, never real digits), the pointer on it, and the phone where the
+    chat is open with the first message already there. The same link as a QR code below. A chat and a link, never WhatsApp's own logo. */}
+<g transform="rotate(5 358 190)">
+  <g class="s-sh"><rect class="s-w" x="270" y="22" width="176" height="336" rx="30" /></g>
+  <rect class="s-pale" x="279" y="31" width="158" height="318" rx="22" />
+  <path fill={f} d="M301 31h114a22 22 0 0 1 22 22v36H279V53a22 22 0 0 1 22-22z" />
+  <circle class="s-w" cx="304" cy="60" r="14" /><rect class="s-w" x="327" y="51" width="62" height="9" rx="4.500" /><rect class="s-w" x="327" y="66" width="38" height="6" rx="3" opacity=".65" />
+  <rect class="s-g2" x="336" y="150" width="44" height="10" rx="5" />
+  <path fill={f} d="M330 172h82a16 16 0 0 1 16 16v56h-98a16 16 0 0 1-16-16v-40a16 16 0 0 1 16-16z" />
+  <rect class="s-w" x="328" y="188" width="86" height="9" rx="4.500" /><rect class="s-w" x="328" y="205" width="58" height="8" rx="4" opacity=".75" />
+  <path class="s-s s-o" d="M388 227l4.500 4.500 9-10M399 227l4.500 4.500 9-10" stroke-width="3.200" />
+  <path class="s-w" d="M305 256h50a16 16 0 0 1 16 16v8a16 16 0 0 1-16 16h-66v-24a16 16 0 0 1 16-16z" />
+  <circle class="s-l" cx="312" cy="276" r="5" /><circle class="s-l" cx="330" cy="276" r="5" /><circle class="s-l" cx="348" cy="276" r="5" />
+  <rect class="s-w" x="289" y="308" width="100" height="30" rx="15" /><rect class="s-g2" x="303" y="319" width="50" height="8" rx="4" />
+  <circle fill={f} cx="413" cy="323" r="16" /><path class="s-w" d="M404.500 322.500l18-8-6 18-3.300-7z" />
+</g>
+
+{/* the same link as a QR code (a drawing of one: it holds nothing) */}
+<g class="s-sh" transform="translate(88 292) rotate(-6) scale(1.250) translate(-76 -304)">
+  <rect class="s-w" x="36" y="264" width="80" height="80" rx="14" />
+  <path class="s-k" d="M48 276h20v20H48zM84 276h20v20H84zM48 312h20v20H48zM74 276h5v5h-5zM74 286h5v10h-5zM74 302h10v5H74zM48 302h5v5h-5zM58 302h10v5H58zM89 302h5v5h-5zM99 302h5v10h-5zM74 312h5v5h-5zM84 312h10v10H84zM99 317h5v15h-5zM74 322h5v10h-5zM84 327h10v5H84z" />
+  <path class="s-w" d="M53 281h10v10H53zM89 281h10v10H89zM53 317h10v10H53z" /><path class="s-p" d="M55.500 283.500h5v5h-5zM91.500 283.500h5v5h-5zM55.500 319.500h5v5h-5z" />
+</g>
+
+{/* the link */}
+<g class="s-fl"><g class="s-sh"><rect class="s-w" x="16" y="92" width="280" height="68" rx="34" /></g>
+  <circle fill={f} cx="51" cy="126" r="24" />
+  <g class="s-s s-w" transform="translate(35.400 110.400) scale(1.300)" stroke-width="2.500"><path d="M10 13a5 5 0 0 0 7.540.540l3-3a5 5 0 0 0-7.070-7.070l-1.720 1.710" /><path d="M14 11a5 5 0 0 0-7.540-.540l-3 3a5 5 0 0 0 7.070 7.070l1.710-1.710" /></g>
+  <rect class="s-p" x="88" y="119.500" width="50" height="13" rx="6.500" /><path class="s-s s-mu" d="M152 115l-7 22" stroke-width="3.400" />
+  {[162, 179, 196, 213, 230, 247, 264].map((x) => <rect class="s-k" x={x} y="120" width="12" height="12" rx="6" />)}
+</g>
+{/* the pointer: white under ink, so it shows on the link, on lavender and on dark */}
+<g class="s-fl s2" transform="translate(176 142) scale(1.550)">
+  <path class="s-s s-w" d={arrow} stroke-width="5" /><path class="s-w" d={arrow} /><path class="s-k" d={arrow} />
+</g>

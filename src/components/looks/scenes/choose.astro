@@ -1,0 +1,34 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "choose-web-design-company-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+const tick = 'M-7 0l5 5 9-10';
+const ask = 'M-4.300-3.200a4.500 4.500 0 1 1 6.700 3.900c-1.700 1-2.400 2-2.400 3.800';
+const arrow = 'M0 0v26l7-6.500 5 11 6-2.700-5-10.800h9.500z';
+---
+{/* Ask every company the same questions, then compare like with like. A clipboard with the questions, and beside it three companies,
+    each answering the same four lines: a tick for a clear answer, an empty ring for a vague one. The one with every answer clear is
+    the one you pick. No stars, no scores, no names. */}
+{/* the clipboard with the questions */}
+<g class="s-sh"><rect fill={f} x="30" y="44" width="192" height="304" rx="18" /></g>
+<g class="s-sh"><rect class="s-w" x="90" y="30" width="72" height="36" rx="12" /></g><circle class="s-o" cx="126" cy="48" r="7" />
+<rect class="s-w" x="44" y="68" width="164" height="266" rx="10" />
+<rect class="s-pale" x="60" y="86" width="132" height="20" rx="10" /><circle class="s-p" cx="73" cy="96" r="4.800" /><rect class="s-g2" x="84" y="92.500" width="58" height="7" rx="3.500" />
+<circle fill={f} cx="72" cy="136" r="14" /><path class="s-s s-w" d={ask} transform="translate(72 135)" stroke-width="3" /><circle class="s-w" cx="72" cy="144.200" r="1.900" /><rect class="s-k" x="96" y="126" width="96" height="9" rx="4.500" /><rect class="s-g2" x="96" y="140" width="70" height="7" rx="3.500" />
+<circle fill={f} cx="72" cy="186" r="14" /><path class="s-s s-w" d={ask} transform="translate(72 185)" stroke-width="3" /><circle class="s-w" cx="72" cy="194.200" r="1.900" /><rect class="s-k" x="96" y="176" width="84" height="9" rx="4.500" /><rect class="s-g2" x="96" y="190" width="92" height="7" rx="3.500" />
+<circle fill={f} cx="72" cy="236" r="14" /><path class="s-s s-w" d={ask} transform="translate(72 235)" stroke-width="3" /><circle class="s-w" cx="72" cy="244.200" r="1.900" /><rect class="s-k" x="96" y="226" width="100" height="9" rx="4.500" /><rect class="s-g2" x="96" y="240" width="60" height="7" rx="3.500" />
+<circle fill={f} cx="72" cy="286" r="14" /><path class="s-s s-w" d={ask} transform="translate(72 285)" stroke-width="3" /><circle class="s-w" cx="72" cy="294.200" r="1.900" /><rect class="s-k" x="96" y="276" width="78" height="9" rx="4.500" /><rect class="s-g2" x="96" y="290" width="84" height="7" rx="3.500" />
+
+{/* three companies, the same four answers from each */}
+<g class="s-sh"><rect class="s-w" x="246" y="56" width="60" height="266" rx="14" /><rect class="s-w" x="318" y="56" width="60" height="266" rx="14" /><rect class="s-w" x="390" y="56" width="60" height="266" rx="14" /></g>
+<circle class="s-l" cx="276" cy="84" r="15" /><circle class="s-p" cx="348" cy="84" r="15" /><rect class="s-k" x="405" y="69" width="30" height="30" rx="10" />
+<rect class="s-g2" x="259" y="107" width="34" height="6" rx="3" /><rect class="s-g2" x="331" y="107" width="34" height="6" rx="3" /><rect class="s-g2" x="403" y="107" width="34" height="6" rx="3" />
+<circle class="s-p" cx="276" cy="136" r="12" /><path class="s-s s-w" d={tick} transform="translate(276 136.500) scale(.680)" stroke-width="4.600" /><circle class="s-s s-mu" cx="276" cy="186" r="10.500" stroke-width="2.600" stroke-dasharray="6 5" /><circle class="s-p" cx="276" cy="236" r="12" /><path class="s-s s-w" d={tick} transform="translate(276 236.500) scale(.680)" stroke-width="4.600" /><circle class="s-s s-mu" cx="276" cy="286" r="10.500" stroke-width="2.600" stroke-dasharray="6 5" />
+<circle class="s-p" cx="348" cy="136" r="12" /><path class="s-s s-w" d={tick} transform="translate(348 136.500) scale(.680)" stroke-width="4.600" /><circle class="s-p" cx="348" cy="186" r="12" /><path class="s-s s-w" d={tick} transform="translate(348 186.500) scale(.680)" stroke-width="4.600" /><circle class="s-p" cx="348" cy="236" r="12" /><path class="s-s s-w" d={tick} transform="translate(348 236.500) scale(.680)" stroke-width="4.600" /><circle class="s-p" cx="348" cy="286" r="12" /><path class="s-s s-w" d={tick} transform="translate(348 286.500) scale(.680)" stroke-width="4.600" />
+<circle class="s-p" cx="420" cy="136" r="12" /><path class="s-s s-w" d={tick} transform="translate(420 136.500) scale(.680)" stroke-width="4.600" /><circle class="s-p" cx="420" cy="186" r="12" /><path class="s-s s-w" d={tick} transform="translate(420 186.500) scale(.680)" stroke-width="4.600" /><circle class="s-s s-mu" cx="420" cy="236" r="10.500" stroke-width="2.600" stroke-dasharray="6 5" /><circle class="s-p" cx="420" cy="286" r="12" /><path class="s-s s-w" d={tick} transform="translate(420 286.500) scale(.680)" stroke-width="4.600" />
+{/* the one you pick */}
+<rect class="s-s s-p" x="320" y="58" width="56" height="262" rx="12" stroke-width="4" />
+<g class="s-fl s2" transform="translate(356 300) scale(1.500)">
+  <path class="s-s s-w" d={arrow} stroke-width="5" /><path class="s-w" d={arrow} /><path class="s-k" d={arrow} />
+</g>

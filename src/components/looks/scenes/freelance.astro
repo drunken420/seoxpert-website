@@ -1,0 +1,39 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "freelance-web-designer-or-company-malaysia": plain SVG on the 480 x 380
+// canvas of GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f, id } = Astro.props;
+---
+{/* One website in the middle, as its three jobs: the words, the design and the code. On the left one person does all three; on the right
+    a team does them, one person per job. The guide's question: who will do your work? */}
+<defs>
+  <clipPath id={`${id}-one`}><circle cx="78" cy="205" r="49" /></clipPath>
+  <clipPath id={`${id}-t1`}><circle cx="420" cy="123" r="30" /></clipPath>
+  <clipPath id={`${id}-t2`}><circle cx="420" cy="205" r="30" /></clipPath>
+  <clipPath id={`${id}-t3`}><circle cx="420" cy="287" r="30" /></clipPath>
+</defs>
+<path class="s-s s-l" d="M136 205h50M136 205c28 0 22-82 50-82M136 205c28 0 22 82 50 82M310 123h68M310 205h68M310 287h68" stroke-width="4" />
+
+{/* the website: a top bar, then the words, the design and the code */}
+<g class="s-sh"><rect class="s-w" x="186" y="48" width="124" height="30" rx="13" /><rect class="s-w" x="186" y="86" width="124" height="74" rx="14" /><rect class="s-w" x="186" y="168" width="124" height="74" rx="14" /><rect class="s-w" x="186" y="250" width="124" height="74" rx="14" /></g>
+<circle class="s-g2" cx="202" cy="63" r="3.800" /><circle class="s-g" cx="214" cy="63" r="3.800" /><circle class="s-g" cx="226" cy="63" r="3.800" /><rect class="s-pale" x="238" y="56" width="60" height="14" rx="7" />
+<rect class="s-k" x="200" y="100" width="76" height="10" rx="5" /><rect class="s-g2" x="200" y="119" width="96" height="7" rx="3.500" /><rect class="s-g2" x="200" y="132" width="96" height="7" rx="3.500" /><rect class="s-g2" x="200" y="145" width="60" height="7" rx="3.500" />
+<rect fill={f} x="198" y="180" width="66" height="50" rx="9" /><path class="s-w" d="M212 192a26 26 0 0 1 26 26h-26z" opacity=".92" />
+<circle class="s-p" cx="284" cy="189" r="8" /><circle class="s-l" cx="284" cy="206" r="8" /><circle class="s-o" cx="284" cy="223" r="8" />
+<path class="s-s s-p" d="M214 273l-13 14 13 14M232 273l13 14-13 14" stroke-width="4.400" />
+<rect class="s-g2" x="258" y="271" width="38" height="7" rx="3.500" /><rect class="s-g2" x="266" y="284" width="30" height="7" rx="3.500" /><rect class="s-g2" x="258" y="297" width="24" height="7" rx="3.500" />
+<circle class="s-p" cx="186" cy="123" r="5.500" /><circle class="s-p" cx="186" cy="205" r="5.500" /><circle class="s-p" cx="186" cy="287" r="5.500" /><circle class="s-p" cx="310" cy="123" r="5.500" /><circle class="s-p" cx="310" cy="205" r="5.500" /><circle class="s-p" cx="310" cy="287" r="5.500" />
+
+{/* one person */}
+<g class="s-fl"><g class="s-sh"><circle class="s-w" cx="78" cy="205" r="58" /></g><circle class="s-pale" cx="78" cy="205" r="49" />
+  <g clip-path={`url(#${id}-one)`}><circle fill={f} cx="78" cy="193" r="18" /><path fill={f} d="M40 256a38 38 0 0 1 76 0z" /></g>
+  <circle class="s-o" cx="136" cy="205" r="6.500" /></g>
+
+{/* a team under one roof */}
+<g class="s-sh"><rect class="s-w" x="378" y="76" width="84" height="258" rx="42" /></g>
+<circle class="s-pale" cx="420" cy="123" r="30" /><circle class="s-pale" cx="420" cy="205" r="30" /><circle class="s-pale" cx="420" cy="287" r="30" />
+<g class="s-p" clip-path={`url(#${id}-t1)`}><circle cx="420" cy="117" r="10.500" /><path d="M397 154a23 23 0 0 1 46 0z" /></g>
+<g class="s-k" clip-path={`url(#${id}-t2)`}><circle cx="420" cy="199" r="10.500" /><path d="M397 236a23 23 0 0 1 46 0z" /></g>
+<g class="s-l" clip-path={`url(#${id}-t3)`}><circle cx="420" cy="281" r="10.500" /><path d="M397 318a23 23 0 0 1 46 0z" /></g>
+{/* the mark of a company: a small office building (not a petal: look B has its own petal right beside it) */}
+<g class="s-fl s2"><g class="s-sh"><circle fill={f} cx="420" cy="62" r="19" /></g><path class="s-w" d="M409 72V58h10v-7h12v21z" /><path class="s-p" d="M412.300 61.500h3.400v3.400h-3.400zM422.300 54.500h3.400v3.400h-3.400zM422.300 61.500h3.400v3.400h-3.400zM412.300 67h3.400v5h-3.400z" /></g>

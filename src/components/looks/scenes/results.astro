@@ -1,0 +1,33 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "seo-malaysia-guide": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+const tick = 'M-7 0l5 5 9-10';
+const leaf = 'M0 0c2-12 12-20 28-20 0 14-12 22-28 20z';
+---
+{/* SEO is steady work, month after month, and it grows slowly. A planner of four months with the work done under each one (the month
+    that is running still has work open), and above each month the same plant, a little bigger every time. No chart, no rank, no arrow. */}
+<g class="s-sh"><rect class="s-w" x="30" y="190" width="420" height="156" rx="18" /></g>
+<path class="s-s s-g" d="M135 204v128M240 204v128M345 204v128" stroke-width="1.500" />
+{/* month 1 */}
+<rect class="s-pale" x="42" y="202" width="81" height="22" rx="11" /><rect class="s-k" x="54" y="208.500" width="34" height="9" rx="4.500" /><rect class="s-p" x="44" y="242" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(54 252.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="73" y="248" width="48" height="8" rx="4" /><rect class="s-p" x="44" y="274" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(54 284.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="73" y="280" width="36" height="8" rx="4" /><rect class="s-p" x="44" y="306" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(54 316.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="73" y="312" width="44" height="8" rx="4" />
+{/* month 2 */}
+<rect class="s-pale" x="147" y="202" width="81" height="22" rx="11" /><rect class="s-k" x="159" y="208.500" width="44" height="9" rx="4.500" /><rect class="s-p" x="149" y="242" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(159 252.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="178" y="248" width="40" height="8" rx="4" /><rect class="s-p" x="149" y="274" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(159 284.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="178" y="280" width="50" height="8" rx="4" /><rect class="s-p" x="149" y="306" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(159 316.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="178" y="312" width="34" height="8" rx="4" />
+{/* month 3 */}
+<rect class="s-pale" x="252" y="202" width="81" height="22" rx="11" /><rect class="s-k" x="264" y="208.500" width="30" height="9" rx="4.500" /><rect class="s-p" x="254" y="242" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(264 252.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="283" y="248" width="50" height="8" rx="4" /><rect class="s-p" x="254" y="274" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(264 284.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="283" y="280" width="42" height="8" rx="4" /><rect class="s-p" x="254" y="306" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(264 316.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="283" y="312" width="36" height="8" rx="4" />
+{/* month 4: the one that is running */}
+<rect fill={f} x="357" y="202" width="81" height="22" rx="11" /><rect class="s-w" x="369" y="208.500" width="40" height="9" rx="4.500" /><rect class="s-p" x="359" y="242" width="20" height="20" rx="6.500" /><path class="s-s s-w" d={tick} transform="translate(369 252.500) scale(.660)" stroke-width="4.600" /><rect class="s-g2" x="388" y="248" width="44" height="8" rx="4" /><rect class="s-g" x="359" y="274" width="20" height="20" rx="6.500" /><rect class="s-g2" x="388" y="280" width="50" height="8" rx="4" /><rect class="s-g" x="359" y="306" width="20" height="20" rx="6.500" /><rect class="s-g2" x="388" y="312" width="38" height="8" rx="4" />
+{/* the plant, month by month */}
+<path class="s-s s-p" d="M82.5 182V164" stroke-width="6.500" /><path class="s-p" d="M58.5 190a24 13 0 0 1 48 0z" /><path fill={f} d={leaf} transform="translate(82.5 170) scale(0.70 0.70)" /><path class="s-l" d={leaf} transform="translate(82.5 167) scale(-0.62 0.62)" />
+<path class="s-s s-p" d="M187.5 182V132" stroke-width="6.500" /><path class="s-p" d="M163.5 190a24 13 0 0 1 48 0z" /><path fill={f} d={leaf} transform="translate(187.5 164) scale(0.95 0.95)" /><path class="s-l" d={leaf} transform="translate(187.5 152) scale(-0.85 0.85)" /><path fill={f} d={leaf} transform="translate(187.5 136) scale(0.70 0.70)" />
+<path class="s-s s-p" d="M292.5 182V96" stroke-width="6.500" /><path class="s-p" d="M268.5 190a24 13 0 0 1 48 0z" /><path fill={f} d={leaf} transform="translate(292.5 166) scale(1.20 1.20)" /><path class="s-l" d={leaf} transform="translate(292.5 152) scale(-1.10 1.10)" /><path fill={f} d={leaf} transform="translate(292.5 132) scale(1.00 1.00)" /><path class="s-l" d={leaf} transform="translate(292.5 118) scale(-0.90 0.90)" /><path fill={f} d={leaf} transform="translate(292.5 100) scale(0.72 0.72)" />
+<path class="s-s s-p" d="M397.5 182V64" stroke-width="6.500" /><path class="s-p" d="M373.5 190a24 13 0 0 1 48 0z" /><path fill={f} d={leaf} transform="translate(397.5 168) scale(1.30 1.30)" /><path class="s-l" d={leaf} transform="translate(397.5 154) scale(-1.20 1.20)" /><path fill={f} d={leaf} transform="translate(397.5 132) scale(1.15 1.15)" /><path class="s-l" d={leaf} transform="translate(397.5 118) scale(-1.05 1.05)" /><path fill={f} d={leaf} transform="translate(397.5 98) scale(0.95 0.95)" /><path class="s-l" d={leaf} transform="translate(397.5 86) scale(-0.80 0.80)" /><circle class="s-o" cx="397.5" cy="61" r="8.500" />
+{/* the work: a watering can */}
+<g class="s-fl"><g transform="translate(0 -16) rotate(14 84 90)">
+  <path class="s-s s-p" d="M52 70c-28 0-30 40 0 42" stroke-width="7" />
+  <path class="s-p" d="M114 90l44-40 12 12-50 54z" /><rect class="s-l" x="-15" y="-6.500" width="30" height="13" rx="6.500" transform="translate(166 54) rotate(47)" />
+  <g class="s-sh"><rect fill={f} x="42" y="60" width="78" height="60" rx="10" /></g><rect class="s-p" x="38" y="54" width="86" height="12" rx="6" />
+  <rect class="s-w" x="52" y="78" width="34" height="8" rx="4" opacity=".8" />
+</g>
+<path class="s-l" d="M182 86c4 6 6 8 6 11a6 6 0 0 1-12 0c0-3 2-5 6-11zM196 104c4 6 6 8 6 11a6 6 0 0 1-12 0c0-3 2-5 6-11z" /></g>

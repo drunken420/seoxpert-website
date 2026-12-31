@@ -1,0 +1,35 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "website-maintenance-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+const tick = 'M-7 0l5 5 9-10';
+---
+{/* Website maintenance is regular work, little and often. The website's own list of jobs, most of them ticked and one still to do,
+    the toolbox the work comes out of, and a spanner tightening one small nut: things get put right while they are still small. */}
+{/* the website and its list of jobs */}
+<g class="s-sh"><rect class="s-w" x="34" y="56" width="182" height="256" rx="18" /></g>
+<circle class="s-g2" cx="54" cy="75" r="3.800" /><circle class="s-g" cx="66" cy="75" r="3.800" /><circle class="s-g" cx="78" cy="75" r="3.800" /><rect class="s-pale" x="94" y="68" width="104" height="14" rx="7" />
+<path class="s-s s-g" d="M34 93h182" stroke-width="1.500" />
+<rect class="s-k" x="52" y="110" width="98" height="11" rx="5.500" />
+<circle class="s-p" cx="63" cy="148" r="11" /><path class="s-s s-w" d={tick} transform="translate(63 148.500) scale(.640)" stroke-width="4.600" /><rect class="s-g2" x="84" y="144.500" width="112" height="7" rx="3.500" />
+<circle class="s-p" cx="63" cy="178" r="11" /><path class="s-s s-w" d={tick} transform="translate(63 178.500) scale(.640)" stroke-width="4.600" /><rect class="s-g2" x="84" y="174.500" width="86" height="7" rx="3.500" />
+<circle class="s-p" cx="63" cy="208" r="11" /><path class="s-s s-w" d={tick} transform="translate(63 208.500) scale(.640)" stroke-width="4.600" /><rect class="s-g2" x="84" y="204.500" width="66" height="7" rx="3.500" />
+<circle class="s-p" cx="63" cy="238" r="11" /><path class="s-s s-w" d={tick} transform="translate(63 238.500) scale(.640)" stroke-width="4.600" /><rect class="s-g2" x="84" y="234.500" width="72" height="7" rx="3.500" />
+<circle class="s-s s-mu" cx="63" cy="268" r="9.500" stroke-width="2.600" stroke-dasharray="6 5" /><rect class="s-g2" x="84" y="264.500" width="54" height="7" rx="3.500" />
+
+{/* the toolbox */}
+<path class="s-s s-p" d="M272 204v-16a14 14 0 0 1 14-14h44a14 14 0 0 1 14 14v16" stroke-width="10" />
+<g class="s-sh"><rect fill={f} x="170" y="226" width="276" height="120" rx="16" /></g>
+<rect class="s-p" x="162" y="200" width="292" height="40" rx="13" />
+<path class="s-w" d="M388 286a36 36 0 0 1 36 36h-36z" opacity=".92" />
+<rect class="s-w" x="194" y="296" width="70" height="9" rx="4.500" opacity=".85" /><rect class="s-w" x="194" y="313" width="44" height="7" rx="3.500" opacity=".6" />
+<rect class="s-w" x="290" y="216" width="36" height="46" rx="9" /><circle class="s-o" cx="308" cy="244" r="6.500" />
+
+{/* the spanner, on a small nut */}
+<g class="s-fl"><g transform="translate(352 106) rotate(-32)">
+  <g class="s-sh"><rect class="s-w" x="-56" y="-11" width="104" height="22" rx="6" />
+    <path class="s-w" fill-rule="evenodd" d="M-46 0a21 21 0 1 0-42 0a21 21 0 1 0 42 0zM-57.500 0a9.500 9.500 0 1 0-19 0a9.500 9.500 0 1 0 19 0z" />
+    <path class="s-w" d="M92.500-9.500A28 28 0 1 0 92.500 9.500H58a9.500 9.500 0 0 1 0-19z" /></g>
+  <path class="s-o" d="M58 0l5-8.700h10l5 8.700-5 8.700H63z" />
+</g></g>
