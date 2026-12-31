@@ -60,9 +60,11 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 <li>A WhatsApp button and a contact page</li>
 <li>${starter.name}: 2 revision rounds. ${business.name} and ${growth.name}: 3</li></ul>`;
 
-// The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup and 7 days of fixes after launch"). Read from packages.ts, never typed.
+// The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup, plus 7 days of fixes after launch"). Read from packages.ts, never typed.
 const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) => r[0].toLowerCase() + r.slice(1));
-const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
+const landingList = `${landingRows.slice(0, -1).join(', ')}, plus ${landingRows[landingRows.length - 1]}`;
+// The free months of the launch offer, by package ("1 month of XpertRank Basic with Starter, 2 months ... with Business and 4 months ... with Growth"). Read from packages.ts, never typed.
+const freeMonths = build.tiers.filter((t) => t.free).map((t) => `${t.free!.match(/^\d+ months? of XpertRank \w+/)![0]} with ${t.name.replace('XpertForge ', '')}`).join(', ').replace(/, ([^,]*)$/, ' and $1');
 // The business email row of Starter, Business and Growth ("a business email address on your domain, forwarded to your inbox"). Read from packages.ts, never typed.
 const emailRow = build.all.find((x) => /email address/i.test(x));
 if (!emailRow) throw new Error('blog.ts: packages.ts has no "email address" row in build.all. The business email guide needs it.');
@@ -237,7 +239,7 @@ export const posts: Post[] = [
 <tr><th scope="row">Adding a function</th><td>Often a plugin, free or paid</td><td>Written for you, and quoted</td></tr>
 <tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates. WordPress<wbr>.com does them for you</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
 <tr><th scope="row">Next person</th><td>Many people know WordPress</td><td>Must be able to work with code</td></tr>
-<tr><th scope="row">Start-up cost</th><td>Free software, plus hosting, domain name, design and any paid theme or plugins</td><td>A build price, then hosting and domain name</td></tr>
+<tr><th scope="row">Start-up cost</th><td>Free software, plus hosting, domain name, design and any paid theme or plugins</td><td>A build price, then the domain name, and hosting once any free hosting ends</td></tr>
 </tbody></table></div>
 <p>So a custom website from us has two real costs: you cannot edit it on a screen, and the next person must know code. XpertRank™ is our optional monthly SEO service. ${buyer.edits} ${basic.name} covers ${nEdits(basic)} on-page SEO edits a month, so pages that change every week suit WordPress better. If either point bothers you, choose WordPress. If not, see <a href="/website-development/">what our custom websites include</a> and the prices.</p>
 <p>Not sure you need a designer at all? Our guide to <a href="/blog/website-builder-or-web-designer-malaysia/">website builders and web designers</a> starts one step earlier.</p>` },
@@ -355,7 +357,7 @@ export const posts: Post[] = [
 <tr><th scope="row">3. The page</th><td>Whoever builds it</td><td>The page the click lands on</td><td>The build is usually paid once. Ask about the domain name and hosting</td></tr>
 </tbody></table></div>
 <p>For bill 2, ask two questions before you sign: is the fee a fixed amount or a share of what you spend, and is Google's bill inside the quote or on top of it? We do not run ads, so we do not charge this bill.</p>
-<p>For bill 3, our ${landing.name} package includes ${landingList}. The <a href="/packages/">packages page</a> shows its price today. Google Ads setup here means your account, not a campaign. The domain name is separate: you pay for it, and it is registered in your name. ${hostingHtml()} XpertRank is our optional monthly SEO service. ${buyer.handover}</p>` },
+<p>For bill 3, our ${landing.name} package is paid once and includes ${landingList}. The <a href="/packages/">packages page</a> shows its price today. Google Ads setup here means your account, not a campaign. The domain name is separate: you pay for it, and it is registered in your name. ${hostingHtml()} XpertRank is our optional monthly SEO service. ${buyer.handover}</p>` },
       { id: 'example-budget', h: 'What does an Example budget look like in ringgit?', html: `<p>This sum shows how to check whether ads are worth it for you. Every figure in it is an Example, not a market price. Put your own figures in.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Example Google Ads budget in ringgit"><table><thead><tr><th scope="col">Step</th><th scope="col">Example figure</th><th scope="col">Sum</th><th scope="col">Result</th></tr></thead><tbody>
 <tr><th scope="row">Average daily budget</th><td>RM30</td><td>RM30 x 30.4</td><td>At most RM912 a month for clicks, before any tax</td></tr>
@@ -2461,11 +2463,11 @@ ${buildTable}
 <p>Fees differ a lot between providers and payment methods. Our <a href="/blog/payment-gateway-malaysia/">guide to Malaysian payment gateway fees and methods</a> compares published rates.</p>
 <div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>
 <h3 id="shopify-full-year">What does Shopify cost in a full year?</h3>
-<p>For a small shop, the payment fees can cost about as much as the plan. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
+<p>For a small shop, the payment fees can cost about as much as the plan, or more. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
 <div class="btable fit slim" tabindex="0" role="region" aria-label="Example: a full year of Shopify Basic with 240 orders"><table><thead><tr><th scope="col">Cost</th><th scope="col">How we counted it</th><th scope="col">One year</th></tr></thead><tbody>
 <tr><th scope="row">Plan</th><td>RM89 × 12 months</td><td>RM1,068</td></tr>
 <tr><th scope="row">Shopify's fee</th><td>2% of RM24,000 in sales</td><td>RM480</td></tr>
-<tr><th scope="row">Card fee</th><td>1.7% of RM24,000, plus RM0.50 × 240 orders</td><td>RM528</td></tr>
+<tr><th scope="row">Card fee</th><td>1.7% of RM24,000, plus RM0.50 × 240 orders (Stripe from 1 February 2027)</td><td>RM528</td></tr>
 <tr><th scope="row">Paid apps</th><td>None in this example</td><td>RM0</td></tr>
 <tr><th scope="row">Total</th><td>Before the domain and SST</td><td><b>RM2,076</b></td></tr>
 </tbody></table></div>
@@ -2618,6 +2620,7 @@ ${buildTable}
       { q: 'How do I find SEO keywords for my business?', a: 'Write down how customers describe what you sell, type those words into Google, read the suggestions and People also ask questions, add the local words and place names customers use, then check searches and difficulty before you choose.' },
     ],
     cta: { pill: 'XpertForesight', title: 'Keyword ideas, easy wins and AI questions in one tool', href: '/seo-tools/', label: 'See XpertForesight' },
+    related: ['google-keyword-planner-malaysia', 'seo-competitor-analysis', 'seo-malaysia-guide'],
   },
   {
     // Keyword research (XpertForesight live data, Google Malaysia, English, 12-month average, 19 Nov 2026):
@@ -2733,6 +2736,7 @@ ${buildTable}
       { q: 'Can I see which keywords a competitor ranks for?', a: 'Partly for free, by searching your keywords and reading their page titles and headings. For a full list, use a research tool: the Domain overview and Keyword gap tools in XpertForesight show a website\'s keywords and the ones you are missing.' },
     ],
     cta: { pill: 'XpertForesight', title: 'Find your real competitors and your keyword gap', href: '/seo-tools/', label: 'See XpertForesight' },
+    related: ['keyword-research-seo-malaysia', 'google-keyword-planner-malaysia', 'seo-malaysia-guide'],
   },
   {
     // Keyword research (our own research tool, Google Malaysia, 19 Nov 2026): payment gateway malaysia 1,600, payment gateway in malaysia 1,300,
@@ -2845,6 +2849,7 @@ ${buildTable}
       { q: 'Which payment gateway does SEOXpert set up?', a: 'Stripe, with card and FPX (GrabPay on request), one-time payments, subscriptions, payment links, receipts and a billing portal. seoxpert.my itself takes card and FPX only.' },
     ],
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
+    related: ['ecommerce-website-malaysia', 'ecommerce-platforms-malaysia', 'ecommerce-seo-malaysia'],
   },
   {
     slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-12-31',
@@ -2944,7 +2949,7 @@ ${careTable}
 <li><b>Phone number and website,</b> the same as on your website.</li>
 <li><b>Services or products,</b> listed one by one with short descriptions.</li>
 <li><b>Real photos</b> of your work, your team and your premises. Customers trust real pictures far more than stock images.</li>
-<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>If your business qualifies, the <a href="/packages/">Starter, Business and Growth packages</a> include help setting up a Google Business Profile. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>, or read <a href="#diy-or-hire">what to do yourself and when to hire someone</a>.</p>` },
+<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>If your business qualifies, the <a href="/packages/">Starter, Business and Growth packages</a> include help setting up a Google Business Profile. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the pages on your website? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>, or read <a href="#diy-or-hire">what to do yourself and when to hire someone</a>.</p>` },
       { id: 'same-details-everywhere', h: '3. Keep your details the same everywhere', html: `<p>Your business name, address and phone number appear in many places: your website, your Google profile, your Facebook page, map apps, directories and old listings you may have forgotten about. When they disagree, both customers and search engines become less sure which one is right.</p>
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
@@ -2989,7 +2994,7 @@ ${careTable}
 <li>Get <a href="https://support.google.com/business/answer/7163406?hl=en" rel="noopener">the services and their costs in writing</a>.</li>
 <li>Walk away if they guarantee first place. Google says no one can.</li></ul>
 <h3>What we do, and for whom</h3>
-<p>Our <a href="/seo-services-malaysia/">monthly SEO services in Malaysia</a>, called XpertRank, are only for websites and landing pages we build. They cost ${px(basic)} to ${px(elite)} a month${rankNoteHtml(true)}. Which plan fits depends on the size of your website, and your plan renews monthly or yearly until you cancel.</p>
+<p>Our <a href="/seo-services-malaysia/">monthly SEO services in Malaysia</a>, called XpertRank, are only for websites and landing pages we build. They cost ${px(basic)} to ${px(elite)} a month${rankNoteHtml(true)}. Which plan fits depends on the size of your website, and your plan renews monthly or yearly until you cancel.${rankRenewHtml()}</p>
 <p>XpertRank covers your website: target keywords, on-page edits, new blog posts and a weekly technical audit.</p>
 <p>${shop.outside}</p>` },
       { id: 'is-it-working', h: 'How to tell if it is working', html: `<p>You do not need expensive tools to see whether local SEO is helping. Two free tools from Google cover most of it:</p>
@@ -3012,6 +3017,7 @@ ${careTable}
       { q: 'Can you promise I will show first on Google Maps?', a: 'No. Nobody controls Google. We build a clear website that says where you work and makes contact easy, which gives you the best chance.' },
     ],
     cta: { pill: 'XpertForge', title: 'A website that says clearly where you work', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['google-business-profile-malaysia', 'keyword-research-seo-malaysia', 'website-design-for-service-businesses'],
   },
   {
     slug: 'website-design-kuala-lumpur-selangor', pic: 'guide-website-design-kuala-lumpur-selangor-2', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-31',
@@ -3056,7 +3062,8 @@ ${offerOn() ? `<p data-pk-offer><b>These are launch prices until ${offer.endsTex
 <ul><li><b>Say where you work.</b> Name the areas you really serve on your home page, service pages and contact page. You do not need a copy of the same page for every town. See our guide to <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</li>
 <li><b>Get your Google Maps details right.</b> If customers come to you, show your address; Google asks for a permanent sign there. If you only go to them, hide it and list the areas you serve. Check <a href="/blog/google-business-profile-malaysia/#qualify">whether your business qualifies</a>, then <a href="/blog/google-business-profile-malaysia/">set up a Google Business Profile</a>.</li>
 <li><b>Show your registered details.</b> A company (Sdn. Bhd. or Bhd.) or an LLP (PLT) must show its registered name and number on its website. See <a href="/blog/company-website-malaysia/#company-details">which company details to show</a>.</li></ul>` },
-      { id: 'after-launch', h: 'Who looks after your website after launch?', html: `<p>You choose. <a href="/website-maintenance/">XpertRank</a>, our expert SEO service, is optional. It costs from ${px(basic)} a month for websites we build${rankNoteHtml()}.${offerHtml(' With the launch offer, Starter, Business and Growth include free months of XpertRank.')} We check your website every few days, fix what we find, and add on-page SEO edits and new SEO blog posts every month.</p>
+      { id: 'after-launch', h: 'Who looks after your website after launch?', html: `<p>You choose. <a href="/website-maintenance/">XpertRank</a>, our expert SEO service, is optional. With XpertRank, we check your website every few days, fix what we find, and add on-page SEO edits and new SEO blog posts every month. It costs from ${px(basic)} a month for websites we build${rankNoteHtml()}.${rankRenewHtml()}</p>
+${offerOn() ? `<p data-pk-offer>With the launch offer you also get free months of XpertRank: ${freeMonths}. When they end, nothing is charged unless you choose to continue, and you see the price before you pay.</p>` : ''}
 <p>${hostingHtml()} ${buyer.handover}</p>
 <p>${buyer.edits} Your content and your data are yours either way.</p>` },
       { id: 'the-checklist', h: 'Checklist: before you pay any web designer', html: `<p>Use it with every quote you get, including ours:</p>
@@ -3229,6 +3236,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
       { q: 'Can anyone guarantee page 1 on Google?', a: 'No. Nobody controls Google. An honest company promises the work, not the ranking.' },
     ],
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['keyword-research-seo-malaysia', 'local-seo-malaysia', 'seo-and-website-design'],
   },
   {
     slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-27',
@@ -3291,6 +3299,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
       { q: 'Can you guarantee an AI tool will recommend my business?', a: 'No, and nobody honestly can. We make your website clear, well structured and easy to quote, which gives it the best chance.' },
     ],
     cta: { pill: 'XpertCore', title: 'See how our AI SEO advisor guides every page', href: '/ai-seo-advisor/', label: 'How XpertCore works' },
+    related: ['seo-malaysia-guide', 'keyword-research-seo-malaysia', 'seo-and-website-design'],
   },
   {
     // 2026-12-25: additions only, nothing rewritten. Added: what moves the cost and what a quote
