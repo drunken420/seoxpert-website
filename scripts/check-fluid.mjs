@@ -1039,6 +1039,7 @@ try {
             go(start - menu.getBoundingClientRect().bottom - 28 + travel * part);
             const gap = box().top - menu.getBoundingClientRect().bottom;
             if (gap < 8 || gap > 48) say(stick, 'the heading must stay in view under the menu (' + Math.round(gap) + 'px from it, ' + part * 100 + '% down)');
+            if (stick.querySelector('h2').getBoundingClientRect().bottom > innerHeight) say(stick, 'the whole heading must fit in the window (' + part * 100 + '% down)');
           }
           go(start + all().height - menu.getBoundingClientRect().bottom - 60);
           if (box().bottom > all().bottom + 1) say(stick, 'the heading must end with its section');

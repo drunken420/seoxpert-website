@@ -16,6 +16,7 @@
 .split .stick{position:sticky;top:calc(var(--head-h,70px) + 28px)}
 /* .solid.tint and .dark hide their overflow, and then nothing inside can stay in view while you scroll: sections with a side heading clip instead (2026-12-31) */
 section:is(.solid.tint,.dark):has(>.split .stick){overflow:clip}
+#not-on-google{overflow:clip} /* the longest one also in browsers without :has() */
 /* a window too low for the tallest of these columns: it scrolls with the page */
 @media (max-height:540px){.split .stick{position:static}}
 .nsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:n}
