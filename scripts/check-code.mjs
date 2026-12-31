@@ -12,7 +12,6 @@ import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
 import { onRequestPost as contact } from '../functions/api/contact.js';
-import { onRequestPost as chat } from '../functions/api/chat.js';
 import { findEmail } from '../src/lib/chat-ai.js';
 import { onRequestPost as webhook } from '../functions/api/stripe-webhook.js';
 
@@ -1920,6 +1919,7 @@ test('the chat window and the server read the same email address', () => {
 });
 
 test('the chat answer is told the truth about the email', async (t) => {
+  const { onRequestPost: chat } = await import('../functions/api/chat.js?email'); // its own copy: another check leaves the facts in the shared one
   const mails = [], notes = [];
   let mailStatus = 200, factsDown = true;
   t.mock.method(globalThis, 'fetch', async (input, options) => {
