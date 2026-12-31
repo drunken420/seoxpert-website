@@ -326,7 +326,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
   // We do not build WordPress websites, and the first lines say so. Fair to WordPress: it can be fast, safe and private, and is often the better choice.
   // This guide owns "WordPress or custom", WordPress.org or WordPress.com, taking over and leaving. The upkeep steps stay in
   // website-maintenance-malaysia (#wordpress), shop costs in ecommerce-website-malaysia, builders in website-builder-or-web-designer-malaysia.
-  // Sources, all opened on 25 Dec 2026: WordPress.org (about, licence, features, requirements, export screen, roles), WordPress.com (com-vs-org guide,
+  // Sources, read again on 31 Dec 2026: WordPress.org (about, licence, features, requirements, export screen, roles), WordPress.com (com-vs-org guide,
   // reviewed 23 Dec 2026; export guide, 2 Dec 2026; plugins guide, 2 Dec 2026), WooCommerce pricing, Google Search Central (site moves).
   // No WordPress.com plan price is quoted: link to its pricing page instead. What we do comes from packages.ts.
   {
@@ -372,7 +372,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
 <p>This comes from WordPress.com’s own <a href="https://wordpress.com/support/com-vs-org/" rel="noopener">comparison guide</a>, reviewed on 23 December 2026. It sells one of the two, so read it with that in mind. It also says you can move a site from one to the other.</p>
 <h3>What does WordPress cost?</h3>
 <p>The WordPress.org software costs nothing. You pay for what goes around it: hosting, a domain name, the design work, and any paid theme or plugins. For WordPress.com, see today’s plans on its <a href="https://wordpress.com/pricing/" rel="noopener">pricing page</a>.</p>
-<p>For a shop, WooCommerce is a free plugin, but hosting and any paid extensions cost extra. Its <a href="https://woocommerce.com/pricing/" rel="noopener">pricing page</a> puts hosting at “$25 – $350/month for most stores”, in US dollars, and says it grows with traffic (checked on 25 December 2026). A small website without a shop may need less, so ask for the renewal price too. Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> has more figures, and compares other ways to build a shop.</p>` },
+<p>For a shop, WooCommerce is a free plugin, but hosting and any paid extensions cost extra. Its <a href="https://woocommerce.com/pricing/" rel="noopener">pricing page</a> puts hosting at “$25 – $350/month for most stores”, in US dollars, and says it grows with traffic (checked on 31 December 2026). A small website without a shop may need less, so ask for the renewal price too. Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> has more figures, and compares other ways to build a shop.</p>` },
       { id: 'look-after', h: 'What will you look after yourself?', html: `<p>With WordPress.org, somebody has to do these five jobs. Agree on a name for each one before the website goes live.</p>
 <ul><li><b>Backups</b>, and a test that one can be put back.</li>
 <li><b>Updates</b> to WordPress, the theme and every plugin. Most sites install small and security updates to WordPress by themselves. For a bigger one, WordPress says to <a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">back up first, and check that your theme and plugins work with the new version</a>.</li>
