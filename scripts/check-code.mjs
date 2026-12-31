@@ -1860,8 +1860,12 @@ test('contact confirmation follows the inbox and visitor copy results', async (t
     assert.deepEqual(replies, [200]);
   }
   // The visitor's copy hangs: the thank-you still comes, without a word about a copy.
-  const timeout = AbortSignal.timeout.bind(AbortSignal);
-  const limit = t.mock.method(AbortSignal, 'timeout', () => timeout(20));
+  // A normal timer: the real AbortSignal.timeout does not keep Node awake, so on Node 22 the test ended while it still waited.
+  const limit = t.mock.method(AbortSignal, 'timeout', () => {
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(new DOMException('Example time limit', 'TimeoutError')), 20);
+    return stop.signal;
+  });
   let calls = 0;
   globalThis.fetch.mock.mockImplementation((_, options) => ++calls === 1 ? Promise.resolve(Response.json({ id: 'example' }))
     : new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason))));
