@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
-import { build, care, rankFull, rankContinue, rankRenew, rankRenewed, yearly } from '../src/data/packages.ts';
+import { build, care, money, rankFull, rankContinue, rankRenew, rankRenewed, trial, yearly } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
@@ -660,6 +660,9 @@ test('a malformed item cannot select a build or a pass', async (t) => {
 const cutoff = Date.parse('2027-02-01T00:00:00+08:00');
 const amountField = 'line_items[0][price_data][unit_amount]';
 
+// In January an XpertRank launch price also needs its date somewhere in the answer. Tests of the amounts alone add the sentence that has it.
+const dated = (text, at) => at.getTime() < cutoff ? text.replace(/([^.!?])$/, '$1.') + ' ' + rankRenew : text;
+
 test('chat quotes the current website and SEO prices in Malaysia and abroad', async () => {
   const { checkReply, priceFacts } = await import('../src/lib/chat-ai.js');
   const { rankFull, money, yearly } = await import('../src/data/packages.ts');
@@ -672,8 +675,8 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
       for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) {
         for (const factor of tier.kw ? [1, yearly.pay] : [1]) {
           const quote = (on) => tier.name + ' is ' + money(tier[on ? key : key + 'New'] * factor, cur) + (factor === 1 ? '' : ' a year');
-          assert.deepEqual(checkReply(quote(launch), at), []);
-          assert.ok(checkReply(quote(!launch), at).length, quote(!launch));
+          assert.deepEqual(checkReply(dated(quote(launch), at), at), []);
+          assert.ok(checkReply(dated(quote(!launch), at), at).length, quote(!launch));
         }
       }
     }
@@ -720,7 +723,7 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
     for (const [b, c] of [['starter', 'basic'], ['business', 'basic'], ['growth', 'plus']]) {
       const total = money(now(site(b)) + now(plan(c)), 'RM'), B = site(b).name.split(' ').pop(), C = plan(c).name.split(' ').pop();
       for (const quote of [`${total} for ${B} plus the first month of ${C}.`, `Together, ${B} and ${C}: ${total}.`, `The ${B} package is ${money(now(site(b)), 'RM')} and the ${C} plan is ${money(now(plan(c)), 'RM')} a month.`,
-        `${B} is a one-time ${money(now(site(b)), 'RM')}, and hosting stays free with a paid plan from ${money(now(plan('basic')), 'RM')} a month.`]) assert.deepEqual(checkReply(quote, at), [], quote);
+        `${B} is a one-time ${money(now(site(b)), 'RM')}, and hosting stays free with a paid plan from ${money(now(plan('basic')), 'RM')} a month.`]) assert.deepEqual(checkReply(dated(quote, at), at), [], quote);
     }
   }
 });
@@ -752,12 +755,54 @@ test('while the launch price runs the chat gives both XpertRank prices with thei
   assert.doesNotMatch(later, /always give both prices/);
 });
 
+test('the chat never says that the launch price is kept, or gives it without what comes after', async () => {
+  const { checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
+  const { money, yearly } = await import('../src/data/packages.ts');
+  const january = new Date('2027-01-20T12:00:00+08:00'), after = new Date(cutoff);
+  const refused = (text, at) => assert.ok(checkReply(text, at).length, 'let through: ' + text);
+  const fine = (text, at) => assert.deepEqual(checkReply(text, at), [], text);
+  const clocks = [...(rankFull ? [] : [january]), after];
+  for (const at of clocks) {
+    for (const text of ['You keep the launch price at every renewal.', 'Your plan renews at the launch price.', 'At each renewal you pay the launch price.', 'You keep the launch price until you cancel.', 'You keep the launch price at every renewal, for our first 10 clients only.', 'The launch price applies to all future renewals.',
+      'Start before 1 February and you keep the launch price at every renewal.', 'If you order by 31 January 2027, you keep the launch price for as long as you stay.']) refused(text, at);
+    for (const text of [rankRenew, rankRenewed, rankContinue, 'XpertRank has a launch price for our first 10 XpertRank clients and renews until you cancel.', 'Renewals before 1 February 2027 stay at the launch price.', 'No, the launch price ends at your first renewal on or after 1 February 2027.', 'You do not keep the launch price at every renewal.',
+      'When your plan renews on or after 1 February 2027, you pay the usual price, not the launch price.', 'Your launch price changes to the usual price at your first renewal on or after 1 February 2027.']) fine(text, at);
+  }
+  for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) for (const [factor, unit] of [[1, 'a month'], [yearly.pay, 'a year']]) for (const tier of care.tiers) {
+    const [now, next] = [tier[key], tier[key + 'New']].map((n) => money(n * factor, cur));
+    // After the end the old price is wrong, also when only the sentence before it has the name.
+    refused(`${tier.name} is one of our plans. It is ${now} ${unit}.`, after);
+    fine(`${tier.name} is one of our plans. It is ${next} ${unit}.`, after);
+    if (rankFull) continue;
+    refused(`${tier.name} is ${now} ${unit}.`, january);
+    fine(`${tier.name} is ${now} ${unit}. ${rankRenew}`, january);
+    const until = `${tier.name} is ${now} ${unit} until 31 January 2027.`;
+    for (const start of ['From 1 February 2027, it is', 'After that, it is', 'After that, the usual price is', 'It includes everything in our smaller plans. From 1 February 2027 it is']) {
+      fine(`${until} ${start} ${next} ${unit}.`, january);
+      for (const other of care.tiers) for (const wrong of [other[key], other[key + 'New']]) if (money(wrong * factor, cur) !== next) refused(`${until} ${start} ${money(wrong * factor, cur)} ${unit}.`, january);
+    }
+  }
+  if (!rankFull) {
+    for (const text of ['Starter is RM799 one-time, then Basic is RM99 a month.', 'SEO starts from RM99 a month.', 'Our plans cost RM99 to RM599 a month.', 'Starter is RM799 until 31 January 2027. From 1 February 2027, it is RM799.']) refused(text, january);
+    // The sentence without a name is about something else, or about both packages before it.
+    const plus = 'XpertRank Plus is RM199 a month until 31 January 2027.';
+    for (const text of [plus + ' The next plan up is RM349 a month.', plus + ' Our SEO plans start from RM99 a month.', plus + ' XpertRank costs RM99 to RM599 a month.', plus + ' The website is RM1,499 one-time.', plus + ' The XpertInsight pass is RM25 for 14 days.',
+      plus + ' It includes everything in Basic. From 1 February 2027 it is RM399 a month.', 'XpertRank Basic is RM99 a month until 31 January 2027. Plus, you get hosting. From 1 February it is RM199 a month.',
+      'Business with Plus suits you. It is RM1,499 one-time, then RM199 a month until 31 January 2027 and RM399 a month from 1 February 2027.', 'Business with Plus suits you, with prices until 31 January 2027. That makes RM1,698 for the website and the first month.',
+      'Basic is RM99 and Plus is RM199 a month until 31 January 2027. From 1 February they are RM199 and RM399 a month.', plus + ' Paid yearly, it is RM1,990 a year, and from 1 February 2027 RM3,990 a year.', 'Starter is RM799 one-time. After launch you pay RM99 a month until 31 January 2027.',
+      'XpertRank Plus is US$45 (RM199) a month until 31 January 2027. From 1 February 2027, it is US$89 (RM399) a month.', 'A landing page is RM599.', 'Starter is RM799 now. From 1 February 2027 it is RM1,199.']) fine(text, january);
+  }
+  for (const text of ['XpertRank Basic is RM199 a month. Bigger plans go up to RM1,199 a month.', 'Starter is RM1,199. After launch you pay RM199 a month.']) fine(text, after);
+  // The examples that the rules give, and every price line of the facts.
+  for (const at of clocks) for (const [example] of systemPrompt({}, at).matchAll(/"[^"\n]*(?:RM|US\$)\d[^"\n]*"|^- Xpert(?:Rank|Forge) .*$/gm)) fine(example, at);
+});
+
 test('chat check gives the known answer on every built sentence', async () => {
   const { checkReply } = await import('../src/lib/chat-ai.js');
   const { chatSentences } = await import('./chat-sentences.mjs');
   const missed = [];
   let count = 0;
-  chatSentences((wrong, at, sentence) => { count++; if (!!checkReply(sentence, at).length !== wrong) missed.push((wrong ? 'let through: ' : 'refused: ') + sentence); });
+  chatSentences((wrong, at, sentence) => { count++; if (!!checkReply(dated(sentence, at), at).length !== wrong) missed.push((wrong ? 'let through: ' : 'refused: ') + sentence); });
   assert.ok(count > 4000, count + ' sentences');
   assert.deepEqual(missed.slice(0, 10), [], missed.length + ' of ' + count);
 });
@@ -1341,7 +1386,7 @@ function offerClock(at) {
   };
 }
 
-async function exerciseOffer({ way, title, end, tiers, full, months, answer, renew }) {
+async function exerciseOffer({ way, title, end, tiers, full, months, answer, renew, pass }) {
   const find = (s) => document.querySelector(s);
   const equal = (a, b, label) => { if (a !== b) throw new Error(label + ': ' + a + ' instead of ' + b); };
   if (way === 'contact') {
@@ -1360,9 +1405,25 @@ async function exerciseOffer({ way, title, end, tiers, full, months, answer, ren
     return;
   }
   if (way === 'plain') {
-    // packages.js did not load: the cards must not show January's prices as if they were the normal ones.
-    tiers.forEach((tier, i) => equal(document.querySelectorAll('[data-pk] .pkcard')[i].querySelector('.pkprice span').textContent, 'RM' + tier.rmNew.toLocaleString('en-US'), tier.id + ' card'));
-    equal(!!find('.pkwas'), false, 'launch notes');
+    equal(find('#planpicker').hidden, true, 'the plan box needs packages.js'); // so its amounts are never read here
+    // packages.js did not load: the cards must not show January's prices as if they were the normal ones, and the whole page follows one currency.
+    const show = (cur, later) => {
+      const price = (tier, times = 1) => (cur === 'RM' ? 'RM' : 'US$') + (tier[cur.toLowerCase() + (later && !(tier.kw && full) ? 'New' : full && tier.kw ? 'New' : '')] * times).toLocaleString('en-US');
+      tiers.forEach((tier, i) => {
+        const card = document.querySelectorAll('[data-pk] .pkcard')[i];
+        equal(card.querySelector('.pkprice span').textContent, price(tier), tier.id + ' card');
+        if (tier.kw) equal(card.querySelector('.pkyear .m span').textContent, price(tier, months), tier.id + ' a year');
+        equal(find('#planpicker [data-id="' + tier.id + '"] span[data-rm]').textContent.startsWith(cur === 'RM' ? 'RM' : 'US$'), true, tier.id + ' in the plan box');
+      });
+      equal([...document.querySelectorAll('.lede span[data-rm]')].map(el => el.textContent).join(' '), ['landing', 'starter', 'basic'].map(id => price(tiers.find(t => t.id === id))).join(' '), 'introduction');
+      for (const el of document.querySelectorAll('.pktprice span, .pktrial [data-pay-price]')) equal(el.textContent, cur === 'RM' ? pass.rm : pass.usd, 'pass');
+      equal(!!find('.pkwas'), !later && !full, 'launch notes');
+    };
+    window.now = end - 1000;
+    for (const cur of ['USD', 'RM', 'USD']) { window.sxCur.set(cur); show(cur, false); }
+    window.now = end;
+    window.dispatchEvent(new Event('pageshow'));
+    for (const cur of ['USD', 'RM', 'USD']) { window.sxCur.set(cur); show(cur, true); }
     return;
   }
   const sum = (k) => find('[data-sum="' + k + '"]');
@@ -1505,10 +1566,23 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       });
     });
     // What a launch price renews at (W-449): on every page where a plan can be started, only while that price can be bought, and never the opposite.
-    for (const page of ['packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
+    for (const page of ['index.html', 'blog/seo-and-website-design', 'blog/website-design-kuala-lumpur-selangor', 'packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
       const text = readFileSync(join(dir, page, ...(page.includes('.') ? [] : ['index.html'])), 'utf8').replace(/data-(?:after|offer-renew)="[^"]*"/g, '');
       assert.equal(text.includes(rankRenew), at < cutoff && !rankFull, 'renewal sentence on ' + page);
     }
+    // Every ready chat answer (also on the questions page) with an XpertRank launch price has that sentence, and the chat's own check passes it.
+    const { faqs: ready } = JSON.parse(readFileSync(join(dir, 'chat.json'), 'utf8'));
+    const { checkReply } = await import('../src/lib/chat-ai.js');
+    let priced = 0;
+    for (const cur of ['rm', 'usd']) for (const { q, a } of ready) {
+      const text = a.replace(/<span[^>]*data-rm="([^"]*)"[^>]*data-usd="([^"]*)"[^>]*>[^<]*<\/span>/g, (_, rm, usd) => cur === 'rm' ? rm : usd).replace(/<[^>]+>/g, '');
+      const launch = care.tiers.some((tier) => !build.tiers.some((site) => site.rm === tier.rm) && a.includes(`data-rm="${money(tier.rm, 'RM')}"`));
+      if (at < cutoff && !rankFull && launch) { priced++; assert.ok(text.includes(rankRenew), 'renewal sentence in the answer to ' + q); }
+      assert.deepEqual(checkReply(text, new Date(at)).filter((problem) => !/pages in total/.test(problem)), [], q); // FAQ answers may give the website pages alone
+    }
+    assert.ok(at >= cutoff || rankFull || priced >= 16, priced + ' ready answers with a launch price');
+    // The same in a few words on the small cards.
+    for (const page of ['index.html', 'about/index.html', 'contact/index.html', 'blog/website-maintenance-malaysia/index.html']) assert.equal(/aunch price for our first 10 XpertRank clients, usual price from your first renewal on or after 1 February 2027/.test(readFileSync(join(dir, page), 'utf8')), at < cutoff && !rankFull, 'small card on ' + page);
     const termsPage = readFileSync(join(dir, 'terms/index.html'), 'utf8');
     assert.ok(termsPage.includes(rankRenewed), 'the terms keep the sentence for people who started before');
     assert.ok(termsPage.includes(rankContinue), 'the terms say what is paid after the free months');
@@ -1518,8 +1592,8 @@ test('built landing card, MYR Offer and checkout agree across the February switc
     }
     for (const way of at < cutoff ? ['open', 'plain', 'timer', 'pageshow', 'visibilitychange', 'fast'] : ['open']) {
       await t.test('February prices on ' + way, browserOptions, () => {
-        checkInChrome(dir, html, ['open', 'fast', 'plain'].includes(way) ? cutoff : at, {
-          way, title, end: cutoff, tiers: [...build.tiers, ...care.tiers], full: rankFull, months: yearly.pay,
+        checkInChrome(dir, html, ['open', 'fast'].includes(way) ? cutoff : at, {
+          way, title, end: cutoff, tiers: [...build.tiers, ...care.tiers], full: rankFull, months: yearly.pay, pass: { rm: money(trial.rm, 'RM'), usd: money(trial.usd, 'USD') },
         });
       });
     }
