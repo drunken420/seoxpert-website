@@ -1,7 +1,8 @@
 import { site, phoneLink, whatsappLink } from '../config';
-import { build, care, trial, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
+import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, rankRenew, rankContinue, yearly, buyer, foresight, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
-const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short}.`;
+import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
+const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short.replace(/\.$/, '')}.`;
 // The conditions on the prices travel with them (2026-11-19 review: AI tools quote this file on its own).
 const list = (ts: any[], f: (t: any, cur?: 'RM' | 'USD') => string) => ts.map((t) => `${t.name} ${f(t)} (${f(t, 'USD')})`).join(', ');
 const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (rankFull in packages.ts)
@@ -22,7 +23,7 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 - XpertForge Starter, Business and Growth are optimised for Google and AI search from day one. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.
 - Every XpertForge website is secure by design: every page is custom engineered and designed (no two websites are the same), then built into secure static files with no database and no admin login on the live website when SEOXpert builds and manages it with XpertRank (a website handed over to the client without XpertRank is changed by the client or a developer they choose), HTTPS and safety headers on every page, and, on SEOXpert's high speed cloud hosting, a global cloud network with built-in DDoS protection. Every version is kept in the code history. SEOXpert does not claim any website is impossible to hack.
 - SEOXpert also builds web apps: dashboards, online tools, logins and Stripe payment gateway set ups (card and FPX, with GrabPay on request). They are browser web apps, not App Store or Play Store apps, and each one is quoted on its scope (no published price).
-- XpertInsight and XpertForesight are available separately on BuySERP (https://buyserp.com). If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment.
+- ${shop.llms.both} If we built your website or landing page, you get 20% off XpertForesight for that site from your second subscription payment.
 - How things are paid: an XpertForge website build is a one-time payment (no monthly fee for the website). Monthly and yearly XpertRank and XpertForesight plans renew until the customer cancels. Yearly billing gives 12 months for the price of ${yearly.pay}. XpertRank: ${terms.cancel} XpertForesight: ${terms.fsCancel} The ${trial.name} (${trial.days} days) and the ${foresight.trial.name} (${foresight.days} days) are each one payment and do not renew.
 - Build times (usual, not a promise): XpertForge ${buyer.times}, ${buyer.from}. ${buyer.revision} ${buyer.bigger}
 - After a website build is paid (in full, before work starts): ${buyer.steps.map((s) => s.t.charAt(0).toLowerCase() + s.t.slice(1)).join(', ')}.
@@ -44,8 +45,8 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 - [SEO packages in Malaysia](${site.url}/seo-packages-malaysia/): How much an SEO package costs in Malaysia and what decides the SEO price: the four XpertRank SEO packages with their published monthly and yearly prices, the target keywords in each, a comparison of what each includes, and what a good SEO package should include.
 - [SEO audit in Malaysia](${site.url}/seo-audit-malaysia/): The XpertCore site audit: a technical SEO audit every week in every XpertRank plan (errors, warnings and notices), with fixes by our team.
 - [SEO case studies](${site.url}/case-studies/): Live results from a website built by SEOXpert (seoxpert.my itself so far), taken from Google Search Console (all countries), with the dates they cover.
-- [Website report dashboard](${site.url}/website-report-dashboard/): XpertInsight, our own live dashboard included with every XpertRank plan: visitors, leads, keywords, AI answers and site health, plus a monthly XpertRecap PDF. Also sold separately on BuySERP.
-- [SEO tools: XpertForesight](${site.url}/seo-tools/): XpertForesight, our own SEO research tool for agencies, freelancers and business owners who do their own SEO: keyword overview and keyword ideas, domain overview, keyword gap, AI questions, a weekly XpertCore site audit, PDF reports and XpertBlueprint full scans with an AI SEO plan. Research for ${site.country} and 11 more countries, in English and Malay. Standalone tools: https://buyserp.com.
+- [Website report dashboard](${site.url}/website-report-dashboard/): XpertInsight, our own live dashboard included with every XpertRank plan: visitors, leads, keywords, AI answers and site health, plus a monthly XpertRecap PDF. ${shop.llms.insight}
+- [SEO tools: XpertForesight](${site.url}/seo-tools/): XpertForesight, our own SEO research tool for agencies, freelancers and business owners who do their own SEO: keyword overview and keyword ideas, domain overview, keyword gap, AI questions, a weekly XpertCore site audit, PDF reports and XpertBlueprint full scans with an AI SEO plan. Research for ${site.country} and 11 more countries, in English and Malay. ${shop.llms.foresight}
 - [AI SEO advisor](${site.url}/ai-seo-advisor/): How XpertCore, our own AI SEO advisor, guides our team on what to plan, write and mark up on every page (answer first copy, structured data and an AI ranking file), then our experts check it.
 - [Interactive website demos](${site.url}/demos/): Live examples of 3D and animation we can build into a website: a 3D product to spin, a 3D logo, weather over a page, a website on a laptop and phone, a globe with world landmarks, moving backgrounds, particle text, tilt cards, a before and after slider and animated charts.
 - [Web design and SEO packages](${site.url}/packages/): Prices for XpertForge website builds and XpertRank SEO plans, what every package includes, and a plan picker.
@@ -56,11 +57,11 @@ From 1 February 2027: ${list(build.tiers, fmtNew)}.` : ''}
 Starter, Business and Growth include: ${build.all.join(', ')}.
 
 ## XpertRank website maintenance and SEO plans (monthly)
-Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the later price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
+Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the usual price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
 ${care.tiers.map((t) => line(t, 'a month')).join('\n')}${rl ? `
-From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month.` : ''}
-Have a website we didn't build? We can rebuild it with XpertForge, then grow it with XpertRank. Or use our SEO tools yourself: XpertInsight and XpertForesight on BuySERP. https://buyserp.com
-${line(trial, `for ${trial.days} days`)}
+From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month. ${rankContinue} ${rankRenew}` : ''}
+${shop.outsideLlms}
+${line(trial, `for ${trial.days} days`)} ${passLimits}
 Every XpertRank plan includes: ${care.all.join(', ')}.
 ${care.oursTitle} (not websites built elsewhere; the money-back promise never covers the Trial): ${care.ours.join(', ').toLowerCase()}.
 
@@ -74,6 +75,6 @@ ${posts.map((p) => `- [${p.h1}](${site.url}${postUrl(p)}): ${p.card.replace(/<[^
 - [Privacy policy](${site.url}/privacy/): What personal data SEOXpert collects (contact form, chat, payments, analytics, the XpertInsight and XpertForesight dashboards), why, how long it is kept, who it is shared with, the cookies used and how to see, correct or stop the use of your data, under Malaysia's Personal Data Protection Act 2010.
 - [Dasar privasi (Bahasa Melayu)](${site.url}/privasi/): The same privacy policy in Malay, as Malaysia's Personal Data Protection Act asks for the notice in Malay and English. The rest of the site is in English.
 - [Refund policy](${site.url}/refunds/): When money comes back: the XpertRank money-back promise in its exact words, Trials and website builds (not refunded), subscriptions (no refund for time already paid unless the terms or the invoice say so, the plan stays on until the end of the paid time), how to cancel, the XpertForesight discount for websites and landing pages we built, and how long a refund takes by card or online banking (FPX).
-- [Terms of service](${site.url}/terms/): How payments, subscriptions, cancelling, the money-back promise, the launch offer and website ownership work.
+- [Terms of service](${site.url}/terms/): How payments, subscriptions, cancelling, the money-back promise${offerOn() ? ', the launch offer' : ''} and website ownership work.
 `;
 export const GET = () => new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

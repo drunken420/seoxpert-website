@@ -1,4 +1,4 @@
-// Pay buttons (Suhen 2026-11-16, Stripe). The browser sends the item, shown currency and billing interval.
+// Pay buttons send the item and shown currency. The SEO plan and monthly or yearly choice are sent only for the return address and never affect the charge.
 // Checkout works out the price, and the Packages code box sends codes to a separate, server-validated route.
 (function () {
   if (document.querySelector('.payon-only')) {
@@ -21,7 +21,7 @@
 
   function payment(el) {
     var cur = window.__sxCur; if (!cur) try { cur = localStorage.getItem('sx-cur'); } catch (x) {}
-    return { item: el.dataset.pay, bill: el.dataset.bill || 'month', cur: cur === 'USD' ? 'USD' : 'RM' };
+    return { item: el.dataset.pay, care: el.dataset.care, bill: el.dataset.bill || 'month', cur: cur === 'USD' ? 'USD' : 'RM' };
   }
 
   function post(path, body, signal) {

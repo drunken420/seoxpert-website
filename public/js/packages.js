@@ -5,16 +5,9 @@
   // RM or USD: picked by the visitor's country (or their own choice) in the inline script at the end of Base.astro (window.sxCur)
   var cur = window.sxCur ? window.sxCur.get() : 'RM';
   if (cur !== 'USD') cur = 'RM';
+  window.sxPk = true; // from here on this file writes the prices on the cards and in the plan picker (Base.astro leaves them alone)
   var key = function () { return cur === 'USD' ? 'usd' : 'rm'; };
   var bill = 'month'; // XpertRank: pay monthly, or yearly with 2 months free
-
-  // Launch offer: hide it by itself once the last day has passed.
-  // After the offer, the new price (kept under the launch price) takes its place, until the site is next rebuilt.
-  all('.pkwas[data-pk-offer]').forEach(function (el) { var end = new Date(el.getAttribute('data-pk-offer') + 'T00:00:00+08:00').getTime() + 864e5; if (Date.now() < end) return;
-    var n = el.querySelector('span[data-rm]'), p = el.parentNode.querySelector('.pkprice span[data-rm]'); if (!n || !p) return;
-    ['data-rm', 'data-usd', 'data-rm-y', 'data-usd-y'].forEach(function (a) { if (n.hasAttribute(a)) p.setAttribute(a, n.getAttribute(a)); }); p.textContent = n.textContent; n.removeAttribute('data-rm'); });
-  all('[data-pk-offer]').forEach(function (el) { var end = new Date(el.getAttribute('data-pk-offer') + 'T00:00:00+08:00').getTime() + 864e5, left = Math.ceil((end - Date.now()) / 864e5); if (left <= 0) { el.hidden = true; return; }
-    var tag = el.querySelector('[data-pk-left]'); if (tag) { tag.textContent = left === 1 ? 'Last day' : left + ' days left'; tag.hidden = false; } });
 
   // Build / XpertRank switch (cards)
   all('[data-pk]').forEach(function (pk) {
@@ -36,7 +29,7 @@
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
   var quotedLaunch, renderedLaunch;
-  function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
+  function pickerPrice(button) { return button.querySelector('span[data-rm]'); }
   function refreshPickerPrices() {
     var live = quotedLaunch;
     if (live === undefined) {
@@ -85,10 +78,17 @@
     if (tm) {
       // A build with free launch-offer months ("option A", Suhen 2026-11-20): the free months come first, and the subscription only
       // starts if the client chooses to continue, so say that plainly instead of "a subscription that starts after launch".
+      // The free months are always the plan named with the package (packages.ts), also when a bigger plan is chosen for after them (2026-12-29).
       var optIn = c && live && b.dataset.free;
+      var gift = optIn && b.dataset.free.match(/^(\d+) months? of (XpertRank \w+)/), one = gift && gift[1] === '1';
+      // XpertRank costs what it costs on the day the client continues or starts (dashboard lib/prices.js, Suhen 2026-11-20). While the launch
+      // price runs, both prices stand here: free months and builds often end after the launch prices do (2026-12-30).
+      var np = c && live && box.dataset.offerRank && c.dataset[yr ? k + 'YN' : k + 'N'];
+      var cost = !c ? '' : np ? ' the price of that day: ' + cp + ' ' + per + ' until ' + box.dataset.offerText + ', and ' + np + ' ' + per + ' from 1 February 2027' : ' ' + cp + ' ' + per;
+      var renews = '. It renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (np ? ' ' + box.dataset.offerRenew : ''); // what a launch price renews at (W-449, 2026-12-31)
       var subLine = !c ? '' : optIn
-        ? '<b>' + c.dataset.name + '</b>: your free launch-offer months of XpertRank come first. If you choose to continue, it is ' + cp + ' ' + per + ' and renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
-        : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
+        ? (gift ? 'Your ' + gift[1] + ' free month' + (one ? ' is ' : 's are ') + gift[2] : 'Your free launch-offer months of XpertRank come first') + '. If you choose to continue after ' + (one ? 'it' : 'them') + ', <b>' + c.dataset.name + '</b> is charged at' + cost + renews + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
+        : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch. It is charged at' + cost + renews + ' ' + tm.dataset.cancel;
       tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
     }
     sum('list').innerHTML = rows.map(function (r) { return '<li>' + r + '</li>'; }).join('');
@@ -98,8 +98,9 @@
     var pay = sum('pay');
     if (pay) {
       pay.dataset.pay = b.dataset.id;
+      pay.dataset.care = c ? c.dataset.id : 'none';
       pay.dataset.launch = String(live);
-      delete pay.dataset.bill;
+      pay.dataset.bill = bill;
       pay.previousElementSibling.textContent = '';
       pay.innerHTML = 'Pay <span data-pay-price>' + bp + '</span> and start';
     }
@@ -143,14 +144,23 @@
     if (pick(a.dataset.pick)) { e.preventDefault(); box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   });
   // Arriving from another page: /packages/?plan=care:2#plan
-  var requestedPlan = new URLSearchParams(location.search).get('plan');
+  var plans = new URLSearchParams(location.search).getAll('plan');
+  var requestedPlan = plans.length === 1 && plans[0];
   if (requestedPlan === 'build:3') {
     var explanation = document.getElementById('rebuild-tools');
     if (explanation) {
       explanation.closest('[data-pk]').showKind('care');
       location.replace('#rebuild-tools');
     }
-  } else if (requestedPlan) pick(requestedPlan);
+  } else if (requestedPlan) {
+    // A return keeps the website fixed. draw() caps the SEO plan for that website.
+    var returned = /^(build:(?:landing|[0-2]))(?:,care:(none|[0-3]))?(?:,bill:(month|year))?$/.exec(requestedPlan);
+    if (returned && box) {
+      pick(returned[1]);
+      if (returned[2]) sel.care = returned[2] === 'none' ? -1 : Number(returned[2]);
+      if (returned[3] === 'year') bill = 'year';
+    } else pick(requestedPlan);
+  }
 
   // Currency
   var curBtns = all('[data-pk-cur] button');
@@ -160,15 +170,53 @@
     all('span[data-rm][data-usd]').forEach(function (el) { el.textContent = el.getAttribute('data-' + key() + (bill === 'year' && el.hasAttribute('data-rm-y') ? '-y' : '')); });
     all('[data-unit]').forEach(function (el) { el.textContent = bill === 'year' ? 'a year' : 'a month'; });
     draw();
+    linkPlans();
     if (save && window.sxCur) window.sxCur.set(c, true); // remembered, and the footer switch and other prices follow
+  }
+  // The XpertForesight plan buttons (FsPlans.astro). Their addresses come ready from src/data/tool-shop.ts, each with its own plan.
+  // The sign-up page remembers the billing and the currency it is given, so they go along only when the visitor chose them here:
+  // the billing after a press on the monthly / yearly switch, the currency when it was not just their country that decided it.
+  // Base.astro knows the chosen currency (sxCur.chosen, asked each time the links are written): the saved choice, so one that
+  // another tab or a later page changed or removed counts here at once, or a press here that the browser could not save.
+  var planLinks = all('.fscards a[href*="?plan="]'), billChosen = false;
+  function linkPlans() {
+    var chosenCur = window.sxCur && window.sxCur.chosen ? window.sxCur.chosen() : ''; // a page from before this change has no chosen
+    planLinks.forEach(function (a) {
+      var u = new URL(a.href);
+      u.searchParams.delete('bill'); u.searchParams.delete('cur');
+      if (billChosen) u.searchParams.set('bill', bill);
+      if (chosenCur === cur) u.searchParams.set('cur', cur);
+      a.href = u.href;
+    });
+  }
+  if (planLinks.length) {
+    // Runs after the switch itself, and also when the visitor presses the currency that is already on.
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cur-switch] button,[data-pk-cur] button')) linkPlans();
+    });
+    // Another tab changed or removed the saved choice, or the browser shows this page again as it was left (going back):
+    // Base.astro has already switched the shown currency to the chosen one, and the links follow here.
+    if (window.sxCur && window.sxCur.onSaved) window.sxCur.onSaved(linkPlans); // a page from before this change has no onSaved
   }
   if (window.sxCur) window.sxCur.on(function (c) { if (c !== cur) setCur(c, false); }); // the footer switch
   all('[data-pk-curbar]').forEach(function (el) { el.hidden = false; });
   // Pay monthly or yearly (XpertRank)
   var billBtns = all('[data-pk-bill] button');
   all('[data-pk-bill]').forEach(function (el) { el.hidden = false; });
-  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); setCur(cur); }); });
+  function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
+  billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billChosen = true; showBill(); setCur(cur); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
+  // Base.astro moves every price label to the later values together. Redraw the
+  // selected term and replace the Pay label so an earlier pending quote is ignored.
+  document.addEventListener('offerend', function () {
+    quotedLaunch = false;
+    setCur(cur, false);
+  });
+  document.addEventListener('offerback', function () {
+    quotedLaunch = true;
+    setCur(cur, false);
+  });
+  showBill();
   setCur(cur, false);
 
   // Links that land in the right place (Suhen 2026-11-15): /packages/#xpertrank opens the XpertRank cards and scrolls to them,

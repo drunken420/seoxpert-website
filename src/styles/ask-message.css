@@ -1,0 +1,8 @@
+/* The message to copy in the guide /blog/freelance-web-designer-or-company-malaysia/ (24 Dec 2026). Uses the variables in site.css. */
+.askm{margin:0 0 20px;padding:22px;border-radius:22px;background:#fbf8ff;box-shadow:inset 0 0 0 1px var(--line)}
+.askm-t{margin:0;padding:20px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font:400 16.5px/1.6 var(--f-b);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.askm .askm-b{min-height:48px;margin-top:14px}.askm .askm-b[hidden]{display:none}
+/* the status line keeps its room while empty, so the page does not move when the message is copied */
+.askm .askm-say{margin:10px 0 0;min-height:22px;font:600 14.5px/1.45 var(--f-b);color:var(--ink)}
+.askm-b[hidden]+.askm-say{display:none}
+@media (max-width:640px){.askm{padding:14px;border-radius:18px}.askm-t{padding:16px;font-size:16px}.askm .askm-b{width:100%}.askm .askm-say{min-height:43px}}
