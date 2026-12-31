@@ -58,7 +58,7 @@ const proper: Record<string, string> = { seo: 'SEO', ai: 'AI', geo: 'GEO', qr: '
 export const partName = (id: string) => fixed[id] || id.split('-').map((w) => proper[w] || w).join(' ').replace(/^[a-z]/, (c) => c.toUpperCase());
 
 /** The guides whose OWN header scene is drawn (src/components/looks/GuideScene.astro); every other guide shows its card picture as a stand-in. */
-export const ownScenes: string[] = ['lawfirm', 'shopseo', 'both', 'freelance', 'walink', 'company', 'builder', 'payments', 'cloud', 'local', 'city'];
+export const ownScenes: string[] = ['lawfirm', 'shopseo', 'both', 'freelance', 'walink', 'company', 'builder', 'payments', 'cloud', 'local', 'city', 'packages'];
 
 import { posts, type Post } from './blog';
 import { guideParts } from '../lib/guide-blocks';
