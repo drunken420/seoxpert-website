@@ -1,0 +1,82 @@
+---
+// DRAFT, not live (guide looks, 28 Dec 2026; round 3: 29 Dec). LOOK C, "The reading desk": the guide lies on a desk as a pile of papers.
+// Every part is a sheet of white paper with a file tab, too wide for the desk (it runs off to the right); beside the pile lies the list of
+// parts on a slip of paper, where the part you are in is marked with a highlighter and the parts you have read are ticked in pencil.
+import Base from '../../../layouts/Base.astro';
+import GuideScene from '../../../components/looks/GuideScene.astro';
+import GuideSpot from '../../../components/looks/GuideSpot.astro';
+import LookEnd from '../../../components/looks/LookEnd.astro';
+import LookScript from '../../../components/looks/LookScript.astro';
+import '../../../styles/page.css';
+import '../../../styles/blog.css';
+import '../../../styles/wa-maker.css';
+import '../../../styles/company-layouts.css';
+import '../../../styles/ask-message.css';
+import '../../../styles/look-base.css';
+import '../../../styles/look-c.css';
+import '../../../styles/look-phone.css';
+import { posts, niceDate, type Post } from '../../../data/blog';
+import { lookOf, tie } from '../../../data/guide-looks';
+export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
+const { post } = Astro.props as { post: Post };
+const L = lookOf(post);
+const total = L.jump.length;
+// a short answer with few words is set a little larger, so its card fills beside the art
+const roomy = post.short.replace(/<[^>]+>/g, '').length < 520;
+---
+<Base title={post.title} description={post.description} path={`/looks/c/${post.slug}/`} noindex>
+<main id="main" class="lk lk-c">
+<div class="bprog" aria-hidden="true"><i></i></div>
+<article>
+<header class="phero band c-hero" data-phero>
+  <div class="phfx" aria-hidden="true"><i class="phaur"></i><i class="phaur b"></i><i class="phspot"></i><b class="phword">{post.tag}</b>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i class="phpet" style={`--i:${i}`}></i>)}</div>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">XpertAdvice</a><span aria-hidden="true">/</span><span aria-current="page">{post.tag}</span></nav>
+    <p class="krow"><span class="xp">XpertAdvice</span><span class="kicker">{post.tag}</span><span class="lk-meta"><time datetime={post.date}>{niceDate(post.date)}</time>{post.updated && <span>Updated <time datetime={post.updated}>{niceDate(post.updated)}</time></span>}<span>By SEOXpert</span></span></p>
+    <h1>{L.h1a}{L.h1b && <> <em>{L.h1b}</em></>}</h1>
+    <div class="c-top">
+      <div class="c-plate" aria-hidden="true"><GuideScene kind={post.art} uid="c" /><p class="lk-chips">{L.chips.slice(0, 3).map((c) => <span class="hchip plain">{c}</span>)}</p></div>
+      <div class:list={['bshort', { roomy }]}><b>Short answer</b><p set:html={post.short} /><p class="lk-go"><a class="btn" href={`#${L.parts[0].id}`}>Read the guide</a><a href={post.cta.href}>{post.cta.label}</a><span>{L.total} parts</span></p></div>
+    </div>
+  </div>
+</header>
+<div class="marquee sm" aria-hidden="true"><div class="track">{[0, 1, 2, 3, 4, 5].map(() => <><span>XpertForge</span><span>XpertCore</span><span>Google</span><span>AI search</span><span>XpertRank</span></>)}</div></div>
+
+{L.facts.length > 0 && <section class="band c-facts"><div class="wrap">{L.facts.map((f) => <a class="c-fact" href={`#${f.id}`}><b>{f.n}</b><span>{f.t}</span></a>)}</div></section>}
+<section class="band c-desk"><div class="wrap c-grid">
+  <aside class:list={['c-rail', { long: L.total > 13, priced: !!post.cta.price }]}>
+    <nav class="c-slip" aria-label="In this guide" data-spy><b>In this guide <span>{total} parts</span></b><ol>{L.jump.map((j) => <li><a href={`#${j.id}`}><i>{j.n}</i>{j.name}</a></li>)}</ol></nav>
+    <div class="c-note"><b>{post.cta.title}</b>{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}{post.cta.price && post.cta.note && <p class="bnote">{post.cta.note}</p>}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
+  </aside>
+  <div class="bbody" data-guide>
+    <details class="btoc" data-jump><summary>In this guide <span>{total} parts</span></summary><ol>{L.jump.map((j) => <li><a href={`#${j.id}`}>{j.name}</a></li>)}</ol></details>
+    {/* guides with a price: the same note as in the side column, shown here where the side column is not (phones, tablets, low windows) */}
+    {post.cta.price && <div class="c-price">
+      <b class="c-pt">{post.cta.title}</b>
+      <div class="c-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+      <a class="btn" href={post.cta.href}>{post.cta.label}</a>
+    </div>}
+    {L.parts.map((s, i) => <section class:list={['c-part', { dk: i % 3 === 2 }]}>
+      <p class="c-tab" aria-hidden="true"><i>{s.n}</i>{s.name}</p>
+      <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>
+      {L.spots[s.id] && <figure class="lk-spot c-spot" aria-hidden="true"><GuideSpot name={L.spots[s.id]} uid="c" /></figure>}
+      <Fragment set:html={s.html} />
+    </section>)}
+    <section class="c-part c-faq">
+      <p class="c-tab" aria-hidden="true"><i>{L.jump[total - 1].n}</i>Questions</p>
+      <h2 id="questions" data-name="Questions">Questions people ask</h2>
+      <div class="bfaq">{post.faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>
+    </section>
+  </div>
+</div></section>
+</article>
+<section class="band c-step"><div class="wrap">
+  <div class="c-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+  <div class="c-step-b">{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
+</div></section>
+<LookEnd others={L.others} look="c" />
+<LookScript />
+</main>
+{post.art === 'walink' && <script slot="scripts" is:inline src="/js/walink.js" defer></script>}
+{post.art === 'freelance' && <script slot="scripts" is:inline src="/js/askcopy.js" defer></script>}
+</Base>

@@ -1,0 +1,70 @@
+/* DRAFT, not live (guide looks). PHONES, 700px and under: the basics all three looks share, and the plain forms.
+   Each look then gives the parts, the points, the tables and the pairs its OWN form on a phone (end of look-a/b/c.css, under .lk.lk-x).
+   Aim: the reader reaches each answer as fast as on today's guide, so the spacing, the card padding and the art are tight; the text
+   is never cut and never under 15px. A table becomes compact rows: the column names stand once on top, each row shows its name, then
+   its two cells, the last one with a mark. Every word stays as real text. The looks' own forms start at 701px (look-a/b/c.css). */
+@media (max-width:700px){
+  .lk .phero{padding-block:20px 28px}
+  .lk .crumbs{margin-bottom:8px}
+  .lk .phero h1{margin:14px 0 16px}
+  .lk .krow .lk-meta{margin-left:0;flex-basis:100%}
+  .lk .bbody{font-size:17px;line-height:1.6}
+  .lk [data-guide] h2{font-size:25px;line-height:1.14;margin:0 0 10px}
+  .lk .g-run p{margin:0 0 14px}
+  .lk .g-run .g-lead{font-size:18px;line-height:1.5;color:var(--ink)}
+  .lk .g-run h3{font-size:19px;line-height:1.25;margin:18px 0 6px}
+  .lk .g-run>:last-child{margin-bottom:0}
+  .lk .g-list{margin-bottom:14px}.lk .g-list li{margin-bottom:7px}
+  .lk [data-guide] :is(.g-points,.g-check,.g-key,.g-tip,.g-tri,.g-pair,.btable){margin-block:14px}
+  .lk [data-guide] :is(section,.wrap)>:last-child{margin-bottom:0}
+  /* points: one compact card each, the mark beside the text */
+  .lk .g-points{display:grid;gap:8px;font-size:16.5px;line-height:1.5}
+  .lk .g-points li{position:relative;background:var(--tile);border-radius:16px;padding:12px 14px 12px 40px;box-shadow:inset 0 0 0 1px var(--line)}
+  .lk .g-points li::before{content:"";position:absolute;left:15px;top:17px;width:13px;height:13px;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+  .lk .g-points.steps li{padding-left:52px}
+  .lk .g-points.steps li::before{content:counter(gp);left:12px;top:11px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--acc);color:#fff;font:600 15px/1 var(--f-m)}
+  .lk .g-pt{display:block;font:700 17px/1.3 var(--f-d);letter-spacing:-.015em;color:var(--ink);margin-bottom:2px}
+  /* tick list */
+  .lk .g-check{display:grid;gap:9px;padding:14px 16px;border-radius:16px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);font-size:16.5px;line-height:1.45;color:var(--ink)}
+  .lk .g-check li{padding-left:30px}.lk .g-check li::before{width:20px;height:20px;border-radius:6px;top:.12em}
+  /* key point */
+  .lk .g-key{border-radius:18px;padding:18px;color:#fff;background:linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66)}
+  .lk .g-key p{display:grid;gap:7px}
+  .lk .g-key b{font:700 21px/1.2 var(--f-d);letter-spacing:-.025em;color:#fff}
+  .lk .g-key span{font-size:16.5px;line-height:1.5;color:#e9def6}.lk .g-key a{color:#fff}
+  .lk .g-kp{display:none}
+  /* tip and example */
+  .lk .g-tip{border-radius:16px;padding:13px 16px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:16.5px;line-height:1.5}
+  .lk .g-tl{font:600 15px/1.2 var(--f-b);color:var(--acc);margin-bottom:4px}
+  .lk .g-tip.ex .g-tb{font:600 17px/1.4 var(--f-d);letter-spacing:-.01em}
+  /* tables as compact rows */
+  .lk :is(.g-tri,.g-pair){border-radius:16px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;font-size:16px;line-height:1.45}
+  .lk :is(.g-tri,.g-pair) .g-th{display:flex;flex-wrap:wrap;gap:3px 0;padding:10px 14px;background:#f1e4fc;color:var(--acc);font:600 15px/1.3 var(--f-b)}
+  .lk :is(.g-tri,.g-pair) .g-th span:not(:last-child)::after{content:"/";margin-inline:8px;opacity:.45}
+  .lk :is(.g-tri,.g-pair) .g-row{display:grid;gap:3px;padding:11px 14px}
+  .lk .g-pair .g-row+.g-row,.lk .g-tri .g-row{border-top:1px solid var(--line)}
+  /* a long table: the first rows show, this button opens the rest (a real <details>, so the rows are in the page) */
+  .lk .g-ms{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;margin:10px 0 0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #d3b3f7;color:var(--acc);font:600 16px/1.2 var(--f-b);cursor:pointer}
+  .lk .g-ms::after{content:"";width:8px;height:8px;border-right:2.5px solid var(--acc);border-bottom:2.5px solid var(--acc);rotate:45deg;translate:0 -2px}
+  .lk .g-more[open]>.g-ms::after{rotate:225deg;translate:0 2px}
+  .lk .g-more[open]>summary{display:none}
+  .lk button.g-ms{width:100%;border:0;-webkit-appearance:none;appearance:none}
+  .lk .g-tri>.g-more>.g-ms{margin:10px 12px}
+  /* a drawing inside the article: a low strip */
+  .lk .lk-spot{float:none;width:auto;margin:0 0 14px;padding:8px;border-radius:18px;background:var(--tile)}.lk .lk-spot .gsp{width:176px;margin:0 auto}
+  .lk .g-tri .g-k{font-weight:700;font-size:16.5px;color:var(--ink)}
+  .lk .g-tri .g-a{color:var(--soft)}
+  .lk .g-tri .g-b{position:relative;padding-left:19px;color:var(--ink);font-weight:500}
+  .lk .g-tri .g-b::before,.lk .g-tri .g-th span:last-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:0 100% 0 0;background:var(--acc)}
+  .lk .g-tri .g-b::before{position:absolute;left:0;top:.42em}
+  .lk .g-tri .g-th span:last-child::before{margin-right:7px}
+  /* avoid, and what to write instead */
+  .lk .g-pair .g-no{position:relative;padding-left:27px;font-weight:600;color:var(--ink)}
+  .lk .g-pair .g-why{padding-left:27px;color:var(--soft);font-size:15.5px}
+  .lk .g-pair .g-yes{position:relative;margin-top:5px;padding:8px 12px 8px 39px;border-radius:12px;background:#f1e4fc;color:var(--ink);font-weight:500}
+  .lk .g-pair .g-no::before,.lk .g-pair .g-yes::before{content:"";position:absolute;left:0;top:.12em;width:19px;height:19px;border-radius:50%}
+  .lk .g-pair .g-no::before{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.6 3.6l4.8 4.8M8.400 3.6l-4.8 4.8' fill='none' stroke='%23645873' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:inset 0 0 0 1.5px #a58fbd}
+  .lk .g-pair .g-yes::before{left:12px;top:calc(8px + .12em);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 6.3 2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+  /* the end of the page */
+  .lk .lk-more{padding-block:44px 40px}
+}

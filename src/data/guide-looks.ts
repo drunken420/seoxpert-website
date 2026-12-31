@@ -1,0 +1,94 @@
+// DRAFT, not live (guide looks A, B and C, 28 Dec 2026). Extra, optional lines per guide for the three draft looks in src/pages/looks/.
+// Nothing here changes the live guides. Every word below is taken from the guide's own text in src/data/blog.ts:
+// no new number, fact or claim. When a look is chosen, these fields move into the Post type in blog.ts.
+export interface GuideExtra {
+  /** A shorter page title (H1), so it fits 2 lines on a computer and 3 on a phone. */
+  h1?: string;
+  /** 4 or 5 short labels for the header art: the topics the guide covers, in the words of its own summary (`card`). */
+  chips?: string[];
+  /** Big numbers the guide already contains. `n` is the number, `t` the guide's own sentence about it, `id` the part it comes from. */
+  facts?: { n: string; t: string; id: string }[];
+  /** Topics for a long table, by part id: how many rows each topic holds, a short name, and a large figure the rows themselves contain. */
+  groups?: Record<string, Group[]>;
+  /** Small drawings inside the article, by part id (drawn in src/components/looks/GuideSpot.astro). */
+  spots?: Record<string, string>;
+}
+
+import type { Group } from '../lib/guide-blocks';
+
+export const guideExtra: Record<string, GuideExtra> = {
+  'law-firm-seo-malaysia': {
+    h1: 'Law firm SEO in Malaysia, within the publicity rules',
+    chips: ['Publicity Rules 2025', 'Sober wording', 'Practice pages', 'Lawyer profiles', 'A checklist'],
+    facts: [
+      // "They came into operation on 1 January 2026" (part: which-rules)
+      { n: '1 January 2026', t: 'The Legal Profession (Publicity) Rules 2025 came into operation.', id: 'which-rules' },
+      // short answer: "reporting the website address within 1 month"; Ruling 17.04 row: "within 1 month of the site going online"
+      { n: '1 month', t: 'To tell the Bar Council the website address, from the day the site goes online.', id: 'website-rulings' },
+    ],
+    // The 16 rulings of the table in part 3, in the table's own order, under four short topic names (the names are new labels: to be checked
+    // with the content owner). "1 month" is in the row of Ruling 17.04, "12 months" in the row of Ruling 17.10(a).
+    groups: {
+      'website-rulings': [
+        { rows: 2, n: '1 month', t: 'The website address' },
+        { rows: 5, t: 'On the pages' },
+        { rows: 3, t: 'What stays out' },
+        { rows: 6, n: '12 months', t: 'Records, payments and other duties' },
+      ],
+    },
+    spots: { 'words-to-avoid': 'law-words', 'practice-pages': 'law-page', 'lawyer-profiles': 'law-profile', checklist: 'law-check' },
+  },
+  'ecommerce-seo-malaysia': {
+    h1: 'Ecommerce SEO in Malaysia: get your shop found',
+    chips: ['Category pages', 'Product pages', 'Colours and sizes', 'Price and stock', 'Free listings'],
+    facts: [
+      // part pictures: "Google's targets are: the main content appears within 2.5 seconds"
+      { n: '2.5 seconds', t: "Google's target for the main content of a page to appear.", id: 'pictures' },
+      // part first-month, weeks 1 and 3: "your 20 main products", "Write your own text for the 20 main products."
+      { n: '20 products', t: 'The main products to write your own text for in the first month.', id: 'first-month' },
+    ],
+    spots: { 'what-is-different': 'shop-alike', 'price-stock-delivery': 'shop-price', pictures: 'shop-pictures' },
+  },
+};
+
+/** A short name for a part of a guide, made from its id: "may-and-may-not" becomes "May and may not". Used in the jump menus. */
+const fixed: Record<string, string> = { 'google-business-profile': 'Google Business Profile', questions: 'Questions', 'price-stock-delivery': 'Price, stock and delivery', 'my-or-com-my': '.my or .com.my', 'on-page-seo': 'On-page SEO', 'whats-included': "What's included", 'stuck-suspended-moved': 'Stuck, suspended, moved' };
+/** Names and short forms keep their own capitals in a part's short name: "Local SEO", not "Local seo". */
+const proper: Record<string, string> = { seo: 'SEO', ai: 'AI', geo: 'GEO', qr: 'QR', google: 'Google', whatsapp: 'WhatsApp', wordpress: 'WordPress', stripe: 'Stripe', malaysia: 'Malaysia', malaysian: 'Malaysian', kuala: 'Kuala', lumpur: 'Lumpur', xpertrank: 'XpertRank', xpertforesight: 'XpertForesight' };
+export const partName = (id: string) => fixed[id] || id.split('-').map((w) => proper[w] || w).join(' ').replace(/^[a-z]/, (c) => c.toUpperCase());
+
+/** The guides whose OWN header scene is drawn (src/components/looks/GuideScene.astro); every other guide shows its card picture as a stand-in. */
+export const ownScenes: string[] = ['lawfirm', 'shopseo'];
+
+import { posts, type Post } from './blog';
+import { guideParts } from '../lib/guide-blocks';
+
+/** Everything a look needs from one guide: the title in two halves, the header labels, the big numbers, the parts and three more guides. */
+export function lookOf(post: Post) {
+  const x = guideExtra[post.slug] || {};
+  const h1 = x.h1 || post.h1;
+  // "Law firm SEO in Malaysia, | within the publicity rules": the second half takes the brand colour, as on the other pages
+  const cut = /^(.{12,}?[,:])\s+(.{8,})$/.exec(h1);
+  const parts = guideParts(post, partName, x.groups);
+  const picked = (post.related || []).map((s) => posts.find((p) => p.slug === s)).filter((p): p is Post => !!p);
+  const others = picked.length === 3 ? picked : posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  return {
+    h1, h1a: cut ? cut[1] : h1, h1b: cut ? cut[2] : '',
+    chips: x.chips || parts.slice(0, 5).map((p) => p.name),
+    facts: x.facts || [],
+    spots: x.spots || {},
+    /** one count everywhere: the parts of the guide, the questions being the last one */
+    total: parts.length + 1,
+    parts, others,
+    /** the search this guide answers, in the words of its address */
+    query: post.slug.replace(/-/g, ' '),
+    jump: [...parts.map((p) => ({ id: p.id, n: p.n, name: p.name })), { id: 'questions', n: String(parts.length + 1).padStart(2, '0'), name: 'Questions' }],
+  };
+}
+
+// A heading never ends on one lone word: its last two words stay together on a line (the words themselves are untouched).
+export function tie(h: string): [string, string] {
+  const t = h.trimEnd(), i = t.lastIndexOf(' '), j = i > 0 ? t.lastIndexOf(' ', i - 1) : -1;
+  if (j < 0 || t.length - j - 1 > 24) return [t, ''];
+  return [t.slice(0, j + 1), t.slice(j + 1)];
+}

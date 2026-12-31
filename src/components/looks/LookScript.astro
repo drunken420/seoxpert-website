@@ -1,0 +1,42 @@
+---
+// DRAFT, not live (guide looks). One small script for all three looks: the reading bar, the part you are in (jump menus mark it),
+// jump menus that close after a tap, the long tables folded on a phone (the first rows show, one tap opens the rest), and the chat button
+// out of the way while you scroll down on a phone. Without it the page reads the same and every row is open; nothing is hidden until it runs.
+---
+<script is:inline>
+(function () {
+  var root = document.querySelector('.lk'), art = document.querySelector('[data-guide]'); if (!root || !art) return;
+  var bar = document.querySelector('.bprog i'), heads = [].slice.call(art.querySelectorAll('h2[id]')), links = [].slice.call(document.querySelectorAll('[data-spy] a[href^="#"]'));
+  var secs = heads.map(function (x) { return x.closest('section'); });
+  var now = [].slice.call(document.querySelectorAll('[data-now]')), pct = [].slice.call(document.querySelectorAll('[data-pct]')), raf = 0, cur = -1;
+  // a long list of parts scrolls inside its box: keep the part you are in in view
+  function show(a) { for (var s = a.parentElement; s && !s.hasAttribute('data-spy'); s = s.parentElement) if (s.clientHeight > 0 && s.scrollHeight > s.clientHeight + 2) { s.scrollTop += a.getBoundingClientRect().top - s.getBoundingClientRect().top - s.clientHeight / 2 + 12; return; } }
+  function set() {
+    raf = 0;
+    var r = art.getBoundingClientRect(), h = r.height - innerHeight * 0.6, p = h > 0 ? Math.min(1, Math.max(0, -r.top / h)) : 1, i = 0, edge = innerHeight * 0.32;
+    if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    root.style.setProperty('--p', p.toFixed(4));
+    pct.forEach(function (e) { e.textContent = Math.round(p * 100) + '%'; });
+    heads.forEach(function (x, k) { if (x.getBoundingClientRect().top < edge) i = k; });
+    if (i === cur) return; cur = i;
+    var id = '#' + heads[i].id;
+    secs.forEach(function (x, k) { if (x) { x.classList.toggle('todo', k > i); x.classList.toggle('now', k === i); } });
+    var seen = true; links.forEach(function (a) { var on = a.getAttribute('href') === id; if (on) seen = false; a.classList.toggle('done', seen && !on); a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'true'); show(a); } else a.removeAttribute('aria-current'); });
+    now.forEach(function (e) { e.textContent = heads[i].getAttribute('data-name') || ''; });
+  }
+  addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(set); }, { passive: true }); addEventListener('resize', set); set();
+  [].forEach.call(document.querySelectorAll('details[data-jump]'), function (d) { d.addEventListener('click', function (e) { if (e.target.closest('a')) d.open = false; }); });
+  // long tables: folded on a phone only. On a computer the fold button is hidden, so they must be open there.
+  var folds = [].slice.call(art.querySelectorAll('details.g-more')), phone = matchMedia('(max-width:700px)');
+  function fold() { folds.forEach(function (d) { d.open = !phone.matches; }); }
+  if (folds.length) { fold(); phone.addEventListener('change', fold); }
+  // "Show fewer" sits under the opened rows: on closing, the page moves so the "Show more" button lands where the finger is
+  folds.forEach(function (d) { var b = d.querySelector('.g-less'), s = d.querySelector('summary'); if (!b) return; b.addEventListener('click', function () { var y = b.getBoundingClientRect().top; d.open = false; scrollBy({ top: s.getBoundingClientRect().top - y, behavior: 'instant' }); }); });
+  // the chat button (these draft pages only): it slides away while you scroll down on a phone or tablet, and comes back when you scroll up
+  var html = document.documentElement, lastY = scrollY;
+  addEventListener('scroll', function () { var y = scrollY; if (Math.abs(y - lastY) < 6) return; html.classList.toggle('lk-down', y > lastY && y > 200); lastY = y; }, { passive: true });
+  // look C, guides with a price: when the window is too low for the contents slip and the whole price note, the note goes and the price piece above part 01 shows instead
+  var rail = document.querySelector('.c-rail.priced');
+  if (rail) { var rol = rail.querySelector('ol'); var fitRail = function () { rail.classList.remove('tight'); html.classList.remove('lk-tight'); if (getComputedStyle(rail).display === 'none') return; if (rol.scrollHeight > rol.clientHeight + 1) { rail.classList.add('tight'); html.classList.add('lk-tight'); } }; fitRail(); addEventListener('resize', fitRail); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRail); }
+})();
+</script>

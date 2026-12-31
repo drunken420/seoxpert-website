@@ -1,0 +1,272 @@
+/* DRAFT, not live. LOOK B, "The petal and its branch" (round 3). The page is one branch: a stem runs down the whole guide, every part
+   grows from it as a full band with ONE large round corner (the petal of the SEOXpert mark), white and lavender in turn, with dark
+   bands on top (the list of parts, drawn as a branch) and at the end (the next step). The petal of a part on the stem fills once it
+   is read. No side column. Two right edges on the page body: the text column (760px) and the page edge.
+   Order of this file: 1 the frame (all widths), 2 type and forms from 701px, 3 tablets, 4 phones (frame and look B's own forms). */
+
+/* 1. THE FRAME */
+.lk-b{--side:320px;--gap:56px;--r:190px;--pt:92px;--pb:76px;--stem:#dcc7f5;--text:760px}
+.lk-b .b-top{display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:var(--gap);align-items:stretch}
+/* the short answer: a light card in the shape of a petal */
+.lk-b .b-top .bshort{position:relative;margin:0;max-width:none;background:#fff;color:var(--ink);border-radius:28px 120px 28px 28px;padding:24px 34px 26px;box-shadow:0 30px 60px -20px rgba(74,14,120,.25),inset 0 0 0 1px var(--line)}
+.lk-b .b-top .bshort b{display:inline-flex;align-items:center;gap:9px;font:600 15px/1 var(--f-b);letter-spacing:0;text-transform:none;color:var(--acc);background:#f1e4fc;border-radius:99px;padding:9px 14px}
+.lk-b .b-top .bshort b::before{content:"";width:10px;height:10px;border-radius:100% 0 0 0;background:var(--acc)}
+.lk-b .b-top .bshort p{font-size:19px;line-height:1.55;margin-top:13px;color:var(--ink)}
+.lk-b .b-top .bshort a{color:var(--acc)}
+@media (min-width:981px){.lk-b .b-top .bshort.roomy p:not(.lk-go){font-size:21px}}
+/* the art plate: the mirrored petal, the guide's own scene on it; its small petal sits inside the plate */
+.lk-b .b-plate{position:relative;border-radius:120px 28px 28px 28px;background:radial-gradient(90% 80% at 80% 0,#dcbcff,transparent 70%),linear-gradient(160deg,#f3e9fd,#e2cbfa);box-shadow:inset 0 0 0 1px #dccbf3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 18px 26px;min-height:290px}
+.lk-b .b-plate .gsc,.lk-b .b-plate .bpic{position:relative;width:100%}
+.lk-b .b-leaf{position:absolute;right:18px;top:20px;width:30px;height:30px;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));animation:bfl 7s ease-in-out infinite}
+
+/* the list of parts: a dark band, the parts as petals on two stems. A read part is filled, the part you are in is white. */
+.lk-b .b-map{position:relative;z-index:2;padding-block:40px calc(46px + var(--r));color:#fff;background:radial-gradient(50vw 40vh at 85% 0,rgba(176,108,255,.24),transparent 70%),linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66)}
+.lk-b .b-branch>b{display:block;font:600 15px/1 var(--f-b);color:#d9b8ff;margin:0 0 30px}
+.lk-b .b-branch ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--c,7),minmax(0,1fr));gap:34px 0}
+.lk-b .b-branch li{border-top:2px solid rgba(217,184,255,.34)}
+.lk-b .b-branch a{position:relative;display:block;min-height:72px;padding:32px 14px 0 0;color:#e2d5f2;font-size:15.5px;line-height:1.3;text-decoration:none}
+.lk-b .b-branch a i{display:block;font:500 15px/1 var(--f-m);font-style:normal;color:#c3afdd;margin-bottom:5px}
+.lk-b .b-branch a::before{content:"";position:absolute;left:0;top:-18px;width:16px;height:16px;border-radius:0 100% 0 0;background:var(--plum2);box-shadow:inset 0 0 0 1.5px #c9a6f2;transition:background .3s ease,scale .3s ease;transform-origin:0 100%}
+.lk-b .b-branch li:nth-child(even) a::before{top:0;border-radius:0 0 100% 0;transform-origin:0 0}
+.lk-b .b-branch a:hover{color:#fff}
+.lk-b .b-branch a.done::before{background:#b06cff;box-shadow:none}
+.lk-b .b-branch a.on{color:#fff}.lk-b .b-branch a.on i{color:#fff}.lk-b .b-branch a.on::before{background:#fff;box-shadow:none;scale:1.4}
+.lk-b .b-map .btoc{margin:0}
+
+/* the parts: full bands, each with one large round corner, lying over the band before it */
+.lk-b .bbody{max-width:none}
+.lk-b :is(.b-part,.b-step){position:relative;z-index:2;margin-top:calc(-1*var(--r));border-radius:0 var(--r) 0 0}
+.lk-b .b-part{padding-block:var(--pt) calc(var(--pb) + var(--r));background:#fff;--tile:var(--bg)}
+.lk-b .b-part.t{background:linear-gradient(180deg,#f3e9fd,#f9f4fe 60%);--tile:#fff}
+/* the stem, and the petal of each part on it (to the right and to the left in turn) */
+.lk-b .b-in{position:relative;padding-left:124px}
+.lk-b .b-in::before{content:"";position:absolute;left:46px;top:calc(-1*var(--pt));bottom:calc(-1*var(--pb) - var(--r));width:3px;border-radius:3px;background:var(--stem)}
+.lk-b .b-part.t .b-in::before{background:#d3b9f2}
+.lk-b .b-node{position:absolute;left:49px;top:-6px;z-index:1;width:48px;height:48px;margin:0;display:grid;place-items:center;padding:7px 7px 0 0;border-radius:6px 100% 6px 6px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font:600 16px/1 var(--f-m);transition:scale .3s ease}
+.lk-b .b-part.t .b-node{left:-2px;padding:7px 0 0 7px;border-radius:100% 6px 6px 6px}
+.lk-b .todo .b-node{background:#fff;box-shadow:inset 0 0 0 2px #c9a6f2;color:var(--acc)}
+.lk-b .now .b-node{scale:1.12}
+.lk-b .b-mark{margin:0 0 12px;font:600 15px/1.3 var(--f-b);color:var(--acc)}
+.lk-b .b-in>:is(h2,.g-run){max-width:var(--text)}
+.lk-b .b-in>:not(h2,.g-run,.b-mark,.b-node,.b-spot){clear:both}
+/* a drawing inside the article: on its own petal plate, beside the text */
+.lk-b .b-spot{float:right;width:300px;margin:-66px 0 24px 48px;padding:26px 22px 18px;border-radius:110px 26px 26px 26px;background:linear-gradient(160deg,#f3e9fd,#e2cbfa);box-shadow:inset 0 0 0 1px #dccbf3}
+.lk-b .b-part.t .b-spot{background:#fff}
+.lk-b .g-list li::marker{color:var(--acc);font-weight:600}
+/* the next step: the last, dark band */
+.lk-b .b-step{padding-block:96px 84px;color:#fff;background:radial-gradient(50vw 50vh at 12% 0,rgba(176,108,255,.26),transparent 70%),linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66)}
+.lk-b .b-step .wrap{display:flex;align-items:center;justify-content:space-between;gap:32px 56px;flex-wrap:wrap;padding-right:calc(var(--r)*.3)}
+.lk-b .b-step h2{font-size:clamp(26px,3.4vw,48px);line-height:1.05;margin:18px 0 0;max-width:16em;color:#fff}
+.lk-b .b-step .bnote{font-size:16px;margin-top:12px;color:#d9c6ea}
+.lk-b .b-step-b{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.lk-b .b-step .bprice{margin:0;font-size:16px}.lk-b .b-step .bprice b{font-size:58px}
+.lk-b .b-step .btn{background:#fff;color:#4a0e78;box-shadow:0 10px 26px rgba(20,0,40,.3);padding:18px 26px;font-size:17px;white-space:nowrap}
+.lk-b .lk-more{position:relative;z-index:2}
+
+/* 2. TYPE AND FORMS, from 701px */
+@media (min-width:701px){
+  .lk-b .bbody{font-size:19px;line-height:1.7}
+  .lk-b .bbody h2{font-size:clamp(27px,2.8vw,38px);line-height:1.1;margin:0 0 18px}
+  .lk-b .g-run p{margin:0 0 18px}
+  .lk-b .g-run .g-lead{font-size:22px;line-height:1.5;color:var(--ink);margin-bottom:20px}
+  .lk-b .g-run h3{font-size:22px;margin:28px 0 10px}
+  .lk-b .b-in>:is(.g-points,.g-check,.g-key,.g-tip,.g-tri,.g-pair,.btable){margin-block:28px}
+  .lk-b .b-in>:last-child,.lk-b .g-run>:last-child{margin-bottom:0}
+  /* points: petal cards. Up to three stand in a row; more flow into columns of their own height */
+  .lk-b .g-points{font-size:17px;line-height:1.55}
+  .lk-b .g-points li{position:relative;background:var(--tile);border-radius:22px 60px 22px 22px;padding:60px 26px 24px;box-shadow:inset 0 0 0 1px var(--line)}
+  .lk-b .g-points li::before{content:"";position:absolute;left:26px;top:24px;width:24px;height:24px;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+  .lk-b .g-points li:nth-child(even)::before{border-radius:100% 0 0 0}
+  .lk-b .g-pt{display:block;font:700 19px/1.25 var(--f-d);letter-spacing:-.02em;color:var(--ink);margin-bottom:6px}
+  /* a card that takes a full row: its name beside its text */
+  .lk-b .g-points:not(.steps) li.a6{display:grid;grid-template-columns:minmax(0,.3fr) minmax(0,1fr);column-gap:28px;align-items:start;padding:26px 60px 26px 66px}
+  .lk-b .g-points:not(.steps) li.a6>span:only-child{grid-column:1/-1;max-width:860px}
+  /* steps: a numbered row each */
+  .lk-b .g-points.steps{grid-template-columns:minmax(0,1fr);gap:12px;max-width:var(--text)}
+  .lk-b .g-points.steps li{border-radius:22px;padding:22px 26px 22px 88px;min-height:78px}
+  .lk-b .g-points.steps li::before{content:counter(gp,decimal-leading-zero);left:22px;top:18px;width:46px;height:46px;border-radius:14px 23px 14px 14px;display:grid;place-items:center;background:var(--acc);color:#fff;font:600 16px/1 var(--f-m)}
+  /* tick list: a petal panel, its lines in even columns */
+  .lk-b .g-check{display:block;columns:2;column-gap:40px;padding:30px 60px 14px 30px;border-radius:24px 90px 24px 24px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);font-size:17.5px;line-height:1.5;color:var(--ink)}
+  .lk-b .g-check.many{columns:3;column-gap:30px}
+  .lk-b .g-check li{break-inside:avoid;margin:0 0 16px}
+  /* the key point: a dark petal */
+  .lk-b .g-key{position:relative;overflow:hidden;border-radius:28px 120px 28px 28px;padding:38px 110px 38px 42px;background:linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66);color:#fff}
+  .lk-b .g-key p{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+  .lk-b .g-key b{font:700 clamp(24px,2.4vw,32px)/1.15 var(--f-d);letter-spacing:-.03em;color:#fff}
+  .lk-b .g-key span{font-size:18px;line-height:1.6;color:#e2d5f2}.lk-b .g-key a{color:#e9d8ff}
+  .lk-b .g-kp{position:absolute;left:-34px;bottom:-34px;width:110px;height:110px;border-radius:0 100% 0 0;background:linear-gradient(45deg,#b06cff,#7b18c1);opacity:.35}
+  /* a tip, and an example */
+  .lk-b .g-tip{max-width:var(--text);border-radius:22px;padding:22px 26px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:18px;line-height:1.55}
+  .lk-b .g-tl{display:flex;align-items:center;gap:9px;font:600 15px/1.2 var(--f-b);color:var(--acc);margin-bottom:10px}
+  .lk-b .g-tl::before{content:"";width:12px;height:12px;border-radius:100% 0 0 0;background:var(--acc)}
+  .lk-b .g-tip.ex{border-radius:22px 60px 22px 22px;padding-right:56px;box-shadow:0 22px 44px -22px rgba(74,14,120,.28),inset 0 0 0 1px var(--line)}
+  .lk-b .b-part.w .g-tip.ex{background:#fff}
+  .lk-b .g-tip.ex .g-tb{font:600 20px/1.4 var(--f-d);letter-spacing:-.02em}
+  /* a short table, form 1: a ledger with a lavender head */
+  .lk-b .g-tri.f1:not(.grp){border-radius:22px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;font-size:16.5px;line-height:1.55}
+  .lk-b .g-tri.f1:not(.grp) :is(.g-th,.g-row){display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:18px 24px}
+  .lk-b .g-tri.f1:not(.grp) .g-th{background:#ead9fb;color:#5b0f96;font:600 15px/1.2 var(--f-b);padding-block:15px}
+  .lk-b .g-tri.f1:not(.grp) .g-row{border-top:1px solid var(--line)}
+  .lk-b .g-tri.f1:not(.grp) .g-k{font-weight:700;color:var(--ink)}
+  .lk-b .g-tri.f1:not(.grp) .g-b{color:var(--ink)}
+  /* form 2: petal cards in columns of their own height */
+  .lk-b .g-tri.f2:not(.grp) .g-th{display:none}
+  .lk-b .g-tri.f2:not(.grp) .g-set{font-size:16.5px;line-height:1.55}
+  .lk-b .g-tri.f2:not(.grp) .g-row{background:var(--tile);border-radius:22px 60px 22px 22px;box-shadow:inset 0 0 0 1px var(--line);padding:24px;display:flex;flex-direction:column;gap:12px}
+  .lk-b .g-tri.f2:not(.grp) .g-k{font:700 19px/1.2 var(--f-d);letter-spacing:-.02em;color:var(--ink);padding-right:30px}
+  .lk-b .g-tri.f2:not(.grp) .g-l{display:block;font:600 15px/1.2 var(--f-b);color:var(--acc);margin-bottom:3px}
+  .lk-b .g-tri.f2:not(.grp) .g-b{margin-top:auto;padding:14px 16px;border-radius:14px 30px 14px 14px;background:#f1e4fc;color:var(--ink)}
+  /* a long table grouped by number: twigs. The number is a petal, its rows are leaves on the twig beside it */
+  .lk-b .g-tri.grp:not(.named){font-size:16.5px;line-height:1.55}
+  .lk-b .g-tri.grp:not(.named) .g-th{display:grid;grid-template-columns:minmax(0,.48fr) minmax(0,1.25fr) minmax(0,1fr);gap:24px;margin-left:139px;padding:0 24px 10px;font:600 15px/1.2 var(--f-b);color:var(--acc)}
+  .lk-b .g-tri.grp:not(.named) .g-grp{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 14px;padding:10px 0}
+  .lk-b .g-tri.grp:not(.named) .g-gh{position:sticky;top:calc(var(--head-h,64px) + 28px);align-self:start;width:92px;height:92px;display:grid;place-content:center;justify-items:center;gap:3px;padding:10px 10px 0 0;border-radius:10px 100% 10px 10px;background:linear-gradient(135deg,var(--acc),#4a0e78);color:#fff}
+  .lk-b .g-tri.grp:not(.named) .g-gw{font:600 15px/1 var(--f-b);color:#fff}
+  .lk-b .g-tri.grp:not(.named) .g-gn{font:800 36px/.9 var(--f-d);letter-spacing:-.04em;color:#fff}
+  .lk-b .g-tri.grp:not(.named) .g-rows{padding-left:30px;border-left:3px solid var(--stem)}
+  .lk-b .g-tri.grp:not(.named) .g-set{display:grid;gap:10px}
+  .lk-b .g-tri.grp:not(.named) .g-row{position:relative;display:grid;grid-template-columns:minmax(0,.48fr) minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:16px 24px;border-radius:16px 44px 16px 16px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line)}
+  .lk-b .g-tri.grp:not(.named) .g-row::before{content:"";position:absolute;left:-30px;top:50%;width:30px;height:3px;margin-top:-1.5px;background:var(--stem)}
+  .lk-b .g-tri.grp:not(.named) .g-k{font:700 17px/1.4 var(--f-d);letter-spacing:-.015em;color:var(--ink)}
+  .lk-b .g-tri.grp:not(.named) .g-b{color:var(--ink);font-weight:500}
+  /* a long table under topic names: one petal panel per topic across the full width. The topic stands dark on the left, its rows as cards
+     beside it, in rows that end level (look-base.css); the last cell of a row sits on a leaf */
+  .lk-b .g-tri.named{font-size:16.5px;line-height:1.55}
+  .lk-b .g-tri.named .g-th{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 0 14px;font:600 15px/1.3 var(--f-b);color:var(--soft)}
+  .lk-b .g-tri.named .g-th span:not(:last-child)::after{content:"/";margin-inline:12px;opacity:.5}
+  .lk-b .g-tri.named .g-th span:last-child{color:var(--acc)}
+  .lk-b .g-tri.named .g-grp{display:grid;grid-template-columns:262px minmax(0,1fr);margin:0 0 20px;border-radius:26px 64px 26px 26px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .lk-b .g-tri.named .g-rows{display:grid;gap:12px;align-content:start;padding:16px}
+  .lk-b .g-tri.named .g-grp:last-child{margin-bottom:0}
+  .lk-b .g-tri.named .g-gh{display:grid;gap:8px;align-content:start;padding:30px 26px 28px 30px;background:linear-gradient(140deg,var(--plum),var(--plum2) 70%,#3d0a66);color:#fff}
+  .lk-b .g-tri.named .g-gn{font:800 clamp(34px,3.2vw,44px)/1 var(--f-d);letter-spacing:-.045em;color:#d9b8ff}
+  .lk-b .g-tri.named .g-gt{font:700 22px/1.2 var(--f-d);letter-spacing:-.02em}
+  .lk-b .g-tri.named .g-set{gap:12px}
+  .lk-b .g-tri.named .g-row{display:flex;flex-direction:column;gap:10px;padding:18px 22px;border-radius:14px 48px 14px 14px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .lk-b .b-part.t .g-tri.named .g-row{background:var(--bg)}
+  .lk-b .g-tri.named .g-row.b6{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:24px;align-items:start}.lk-b .g-tri.named .g-row.b6 .g-k{grid-column:1/-1}
+  .lk-b .g-tri.named .g-k{font:700 18px/1.25 var(--f-d);letter-spacing:-.02em;color:var(--acc)}
+  .lk-b .g-tri.named .g-b{position:relative;margin-top:auto;padding:12px 16px 12px 40px;border-radius:12px 30px 12px 12px;background:#f1e4fc;color:var(--ink);font-weight:500}
+  .lk-b .g-tri.named .g-b::before{content:"";position:absolute;left:15px;top:1em;width:13px;height:13px;border-radius:0 100% 0 0;background:var(--acc)}
+  /* avoid, and what to write instead: a pair of leaves */
+  .lk-b .g-pair{display:grid;gap:12px;font-size:17px;line-height:1.5}
+  .lk-b .g-pair .g-th{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 24px;font:600 15px/1.2 var(--f-b);color:var(--acc)}
+  .lk-b .g-pair .g-th span:nth-child(2){display:none}
+  .lk-b .g-pair .g-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"no yes" "why yes";border-radius:22px 60px 22px 22px;box-shadow:inset 0 0 0 1px var(--line);background:var(--tile)}
+  .lk-b .g-pair .g-no{grid-area:no;position:relative;padding:20px 24px 4px 58px;font-weight:600;color:var(--ink)}
+  .lk-b .g-pair .g-no::before{content:"";position:absolute;left:24px;top:22px;width:22px;height:22px;border-radius:100% 0 0 0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.2 4.2l4.6 4.6M8.800 4.2l-4.6 4.6' fill='none' stroke='%23645873' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:inset 0 0 0 1.5px #a58fbd}
+  .lk-b .g-pair .g-why{grid-area:why;padding:0 24px 20px 58px;font-size:16px}
+  .lk-b .g-pair .g-yes{grid-area:yes;position:relative;margin:8px;padding:16px 48px 16px 54px;border-radius:16px 52px 16px 16px;background:#f1e4fc;color:var(--ink);font-weight:500;display:flex;align-items:center}
+  .lk-b .g-pair .g-yes::before{content:"";position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:0 100% 0 0;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.2 6.8 2.2 2.2 4.4-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+  /* questions */
+  .lk-b .bfaq{max-width:var(--text)}
+  .lk-b .bfaq details{border-radius:18px 44px 18px 18px;padding:0 44px 0 22px;background:var(--tile)}.lk-b .bfaq summary{padding-block:19px}.lk-b .bfaq summary::after{top:15px}
+}
+
+/* 3. TABLETS */
+@media (max-width:1180px){.lk-b{--r:130px}.lk-b .b-in{padding-left:96px}.lk-b .b-in::before{left:32px}.lk-b .b-node{left:35px}.lk-b .b-part.t .b-node{left:-16px}
+  .lk-b .b-spot{width:240px}}
+@media (max-width:980px){
+  .lk-b{--r:96px;--pt:64px;--pb:52px}
+  .lk-b .b-top{grid-template-columns:minmax(0,1fr);gap:26px}
+  .lk-b .b-plate{min-height:0;padding:30px 24px 24px;border-radius:90px 28px 28px 28px}.lk-b .b-plate .gsc{max-width:400px}
+  .lk-b .b-branch{display:none}.lk-b .b-map{padding-block:22px calc(22px + var(--r))}
+  .lk-b .b-in{padding-left:64px}.lk-b .b-in::before{left:10px}.lk-b .b-node,.lk-b .b-part.t .b-node{left:13px;width:40px;height:40px;font-size:15px;padding:6px 6px 0 0;border-radius:6px 100% 6px 6px}
+}
+@media (min-width:701px) and (max-width:980px){
+  .lk-b .g-check.many{columns:2}
+  .lk-b .g-tri.named .g-grp{grid-template-columns:minmax(0,1fr)}
+  .lk-b .g-tri.grp:not(.named) .g-th{display:none}
+  .lk-b .g-tri.grp:not(.named) .g-row{grid-template-columns:minmax(0,1fr);gap:6px}
+  .lk-b .g-key p{grid-template-columns:minmax(0,1fr);gap:12px}
+  .lk-b .b-spot{width:210px;margin-top:0}
+}
+
+/* 4. PHONES: the frame, then look B's own forms */
+@media (max-width:700px){
+  .lk-b{--r:54px;--pt:34px;--pb:22px}
+  .lk-b .b-top{gap:14px}
+  .lk-b .b-top .bshort{border-radius:22px 60px 22px 22px;padding:18px 18px 20px}
+  .lk-b .b-top .bshort p{font-size:17.5px;line-height:1.5;margin-top:12px}
+  .lk-b .b-top .bshort p.lk-go{margin-top:14px}
+  /* the art on a phone: smaller, the scene alone */
+  .lk-b .b-plate{padding:22px 16px 14px;border-radius:64px 22px 22px 22px}.lk-b .b-plate .gsc{max-width:250px}.lk-b .b-leaf{width:22px;height:22px;right:12px;top:14px}
+  .lk-b .b-map{padding-block:14px calc(14px + var(--r))}
+  .lk-b .b-step{padding-block:54px 40px}.lk-b .b-step .wrap{gap:20px;padding-right:0}.lk-b .b-step h2{margin-top:12px}.lk-b .b-step .btn{white-space:normal;padding:15px 20px;font-size:16px}.lk-b .b-step .bprice b{font-size:44px}
+  /* the stem runs in the page margin; each part's petal sits at the start of its name, joined to the stem by a short twig */
+  .lk-b .b-in{padding-left:0}
+  .lk-b .b-in::before{left:-9px;width:2px}
+  .lk-b .b-node,.lk-b .b-part.t .b-node{left:0;top:-3px;width:34px;height:34px;font-size:15px;padding:5px 5px 0 0;border-radius:5px 100% 5px 5px}
+  .lk-b .b-node::before{content:"";position:absolute;left:-8px;top:50%;width:8px;height:2px;margin-top:-1px;background:var(--stem)}
+  .lk-b .now .b-node{scale:1}
+  .lk-b .b-mark{min-height:30px;margin:0 0 10px;padding-left:44px;display:flex;align-items:center}
+  .lk-b .b-in>*{clear:none}
+  .lk.lk-b .b-spot{float:none;width:auto;margin:0 0 14px;padding:12px 8px 8px;border-radius:60px 18px 18px 18px}
+  /* points: leaves */
+  .lk.lk-b .g-points li{border-radius:14px 40px 14px 14px;padding:12px 30px 12px 40px}
+  .lk.lk-b .g-points li:nth-child(even)::before{border-radius:100% 0 0 0}
+  .lk.lk-b .g-points.steps li{border-radius:14px;padding:12px 14px 12px 52px}
+  .lk.lk-b .g-points.steps li::before{border-radius:9px 14px 9px 9px}
+  .lk.lk-b .g-check{border-radius:16px 48px 16px 16px;padding-right:26px}
+  .lk.lk-b .g-key{border-radius:18px 56px 18px 18px;padding-right:30px}
+  .lk.lk-b .g-tip.ex{border-radius:16px 44px 16px 16px;padding-right:28px}
+  /* a long table grouped by number: twigs. The number is a petal, its rows are leaves on the twig under it */
+  .lk.lk-b .g-tri.grp:not(.named){background:none;box-shadow:none;border-radius:0;overflow:visible}
+  .lk.lk-b .g-tri.grp:not(.named) .g-th{display:none}
+  .lk.lk-b .g-tri.grp:not(.named) .g-grp{margin-top:14px}
+  .lk.lk-b .g-tri.grp:not(.named) .g-gh{display:inline-flex;align-items:baseline;gap:7px;padding:9px 26px 8px 13px;border-radius:8px 30px 8px 8px;background:linear-gradient(135deg,var(--acc),#4a0e78);color:#fff}
+  .lk.lk-b .g-tri.grp:not(.named) .g-gw{font:600 15px/1 var(--f-b);color:#fff}
+  .lk.lk-b .g-tri.grp:not(.named) .g-gn{font:800 24px/1 var(--f-d);letter-spacing:-.03em;color:#fff}
+  .lk.lk-b .g-tri.grp:not(.named) .g-rows{margin-left:12px;padding:4px 0 2px 18px;border-left:2px solid var(--stem)}
+  .lk.lk-b .g-tri.grp:not(.named) .g-row{position:relative;padding:9px 0;border-top:0}
+  .lk.lk-b .g-tri.grp:not(.named) .g-row::before{content:"";position:absolute;left:-18px;top:16px;width:12px;height:12px;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+  .lk.lk-b .g-tri.grp:not(.named) .g-b{padding:7px 12px;border-radius:10px 26px 10px 10px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line)}
+  .lk.lk-b .g-tri.grp:not(.named) .g-b::before{display:none}
+  .lk.lk-b .g-tri.grp:not(.named)>.g-more>.g-ms{margin:14px 0 0}
+  /* a long table under topic names: one petal panel per topic */
+  .lk.lk-b .g-tri.named{background:none;box-shadow:none;border-radius:0;overflow:visible}
+  .lk.lk-b .g-tri.named .g-th{border-radius:12px;margin-bottom:10px}
+  .lk.lk-b .g-tri.named .g-grp{border-radius:18px 56px 18px 18px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .lk.lk-b .g-tri.named .g-grp+.g-grp{margin-top:12px}
+  .lk.lk-b .g-tri.named .g-gh{display:grid;gap:3px;padding:15px 56px 13px 16px;background:linear-gradient(140deg,var(--plum),var(--plum2) 70%,#3d0a66);color:#fff}
+  .lk.lk-b .g-tri.named .g-gn{font:800 26px/1.1 var(--f-d);letter-spacing:-.04em;color:#d9b8ff}
+  .lk.lk-b .g-tri.named .g-gt{font:700 18px/1.25 var(--f-d);letter-spacing:-.015em}
+  .lk.lk-b .g-tri.named .g-row{padding:12px 16px}
+  .lk.lk-b .g-tri.named .g-rows>.g-set:first-child>.g-row:first-child{border-top:0}
+  .lk.lk-b .g-tri.named .g-k{color:var(--acc)}
+  .lk.lk-b .g-tri.named .g-b{margin-top:3px;padding:7px 12px 7px 30px;border-radius:10px 26px 10px 10px;background:#f1e4fc}
+  .lk.lk-b .g-tri.named .g-b::before{left:11px;top:calc(7px + .42em)}
+  .lk.lk-b .g-tri.named .g-ms{margin:0 12px 12px}
+  /* avoid, and what to write instead: a pair of leaves, one per row */
+  .lk.lk-b .g-pair{background:none;box-shadow:none;border-radius:0;overflow:visible;display:grid;gap:8px}
+  .lk.lk-b .g-pair .g-th{border-radius:12px}
+  .lk.lk-b .g-pair .g-row{border:0;border-radius:14px 44px 14px 14px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);padding:12px 14px}
+  .lk.lk-b .g-pair .g-no{padding-right:22px}
+  .lk.lk-b .g-pair .g-no::before{border-radius:100% 0 0 0}
+  .lk.lk-b .g-pair .g-yes{border-radius:10px 30px 10px 10px;padding-right:22px}
+  .lk.lk-b .g-pair .g-yes::before{border-radius:0 100% 0 0}
+  .lk.lk-b .bfaq details{border-radius:14px 36px 14px 14px;background:var(--tile)}
+}
+/* round 4: a card that takes a whole row sets its two texts side by side, so the lines stay short */
+@media (min-width:1081px){.lk-b .g-tri.f2:not(.grp) .g-row.a6{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:24px;align-items:start}.lk-b .g-tri.f2:not(.grp) .g-row.a6 .g-k{grid-column:1/-1}.lk-b .g-tri.f2:not(.grp) .g-row.a6 .g-b{margin-top:0}}
+@media (min-width:701px) and (max-width:1080px){.lk-b .g-tri.f2:not(.grp) .g-row.b6{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:24px;align-items:start}.lk-b .g-tri.f2:not(.grp) .g-row.b6 .g-k{grid-column:1/-1}.lk-b .g-tri.f2:not(.grp) .g-row.b6 .g-b{margin-top:0}}
+/* round 5: a heading never runs under the drawing beside it */
+@media (min-width:1181px){.lk-b .b-in:has(>.b-spot)>h2{max-width:min(var(--text),calc(100% - 300px - 48px))}}
+@media (min-width:981px) and (max-width:1180px){.lk-b .b-in:has(>.b-spot)>h2{max-width:min(var(--text),calc(100% - 240px - 48px))}}
+/* round 5: in a tall topic panel the topic's name follows the reader */
+@media (min-width:981px){.lk-b .g-tri.named .g-grp{overflow:clip;background:linear-gradient(140deg,var(--plum),var(--plum2) 70%,#3d0a66)}
+  .lk-b .g-tri.named .g-gh{background:none;position:sticky;top:calc(var(--head-h,64px) + 20px);align-self:start}
+  .lk-b .g-tri.named .g-rows{background:var(--tile)}}
+/* price piece (only guides with a price): one leaf on the branch band, with the price, its conditions and the button */
+.lk-b .b-price{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:center;gap:18px 40px;margin-top:40px;padding:26px 46px 26px 98px;border-radius:26px 110px 26px 26px;background:linear-gradient(160deg,#f6eefd,#e2cbfa);color:var(--ink)}
+.lk-b .b-price::before{content:"";position:absolute;left:32px;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+.lk-b .b-pt{display:grid;gap:10px;justify-items:start;margin:0}
+.lk-b .b-pt b{font:700 clamp(21px,2vw,26px)/1.15 var(--f-d);letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+.lk-b .b-price .bprice{margin:0;flex-wrap:wrap;font-size:16px;color:var(--soft)}.lk-b .b-price .bprice b{font-size:clamp(40px,3.6vw,54px);color:var(--acc)}
+.lk-b .b-price .bnote{margin:8px 0 0;font-size:15.5px;line-height:1.45;color:var(--soft)}
+.lk-b .b-price .btn{white-space:nowrap}
+@media (max-width:980px){.lk-b .b-price{grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;margin-top:14px;padding:22px 30px 22px 26px;border-radius:22px 80px 22px 22px}.lk-b .b-price::before{display:none}.lk-b .b-pt{grid-column:1/-1;padding-right:60px}}
+@media (max-width:700px){.lk-b .b-price{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px;padding:18px 16px 16px;border-radius:18px 56px 18px 18px}.lk-b .b-pt{padding-right:44px}.lk-b .b-pt b{font-size:20px}
+  .lk-b .b-price .bprice b{font-size:40px}.lk-b .b-price .bnote{font-size:15px}.lk-b .b-price .btn{justify-content:center;text-align:center;min-height:46px;white-space:normal}}
+/* header panel on tablets, a guide whose own scene is not drawn yet: the stand-in picture keeps the size of an own scene (it filled the whole panel, 688 px wide at 768) */
+@media (min-width:701px) and (max-width:980px){.lk-b .b-plate .bpic{max-width:400px}}
