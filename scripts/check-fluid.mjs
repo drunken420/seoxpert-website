@@ -1015,18 +1015,40 @@ try {
     }
   }
 
-  // The long checklist on the SEO audit page (GPT review of #127): its heading stays in view beside the later steps, not an empty column.
-  for (const width of [1280, 1920]) {
-    await viewport(width);
-    await check('/seo-audit-malaysia/?fluid=checklist', width, `(async () => {
-      await document.fonts.ready;
-      const step = document.querySelectorAll('#not-on-google .nsteps li')[4], heading = document.querySelector('#not-on-google .stick h2');
-      scrollTo({ top: step.getBoundingClientRect().top + scrollY - 200, behavior: 'instant' });
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const h = heading.getBoundingClientRect(), head = document.querySelector('.site-head').getBoundingClientRect();
-      return h.top >= head.bottom && h.bottom <= innerHeight ? [] : ['The checklist heading must stay in view beside step 5 (top ' + Math.round(h.top) + 'px)'];
-    })()`);
-  }
+  // A short side heading beside a long column (GPT review of #127, all sections since 2026-12-31): both start on the same line, and the heading stays
+  // in view under the menu until the section ends. A section that hides its overflow breaks both. Too low a window: the heading scrolls with the page.
+  const sideHeadings = pages.filter((page) => /class="?stick\b/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
+  if (!sideHeadings.length) throw new Error('No section with a side heading found.');
+  for (const page of sideHeadings) await check(page + '?fluid=side-heading', 1280, async () => {
+    const problems = [];
+    for (const [width, height] of [[1920, 950], [1366, 633], [1280, 585], [1280, 500]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      problems.push(...await evaluate(`(async () => {
+        await document.fonts.ready;
+        const problems = [], menu = document.querySelector('.site-head'), go = (top) => scrollTo({ top, behavior: 'instant' });
+        const say = (stick, text) => problems.push('"' + stick.querySelector('h2').textContent.trim() + '" at ${width}x${height}: ' + text);
+        for (const stick of document.querySelectorAll('.split > .stick')) {
+          const split = stick.parentElement, box = () => stick.getBoundingClientRect(), all = () => split.getBoundingClientRect();
+          go(0);
+          const start = all().top + scrollY, travel = all().height - box().height;
+          if (Math.abs(box().top - all().top) > 1) say(stick, 'the heading and the column beside it must start on the same line (' + Math.round(box().top - all().top) + 'px apart)');
+          if (travel < 40) continue; // nothing to stay beside
+          go(start); // the top of the section is behind the menu
+          if (${height} <= 540) { if (Math.abs(box().top - all().top) > 1) say(stick, 'in a window this low the heading must scroll with the page'); continue; }
+          for (const part of [.1, .5, .9]) {
+            go(start - menu.getBoundingClientRect().bottom - 28 + travel * part);
+            const gap = box().top - menu.getBoundingClientRect().bottom;
+            if (gap < 8 || gap > 48) say(stick, 'the heading must stay in view under the menu (' + Math.round(gap) + 'px from it, ' + part * 100 + '% down)');
+            if (stick.querySelector('h2').getBoundingClientRect().bottom > innerHeight) say(stick, 'the whole heading must fit in the window (' + part * 100 + '% down)');
+          }
+          go(start + all().height - menu.getBoundingClientRect().bottom - 60);
+          if (box().bottom > all().bottom + 1) say(stick, 'the heading must end with its section');
+        }
+        return problems;
+      })()`));
+    }
+    return problems;
+  });
 
   // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
   const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
