@@ -28,6 +28,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - 2026-12-02: Storm rain is fine but still heavy (Suhen: "its too thick now"). Streaks are at most 1.5px wide, bright at the head with a fading tail, in four depths. The check fails if more than 20% of the rain is drawn 3px wide or more, and still needs heavy coverage. Landings make a small crown, droplets and an edge ripple on buttons, cards, the "More from SEOXpert" cards and the call-to-action box; they follow rounded corners and skip boxes under the menu bar.
 - Before previews, check changed pages at 360, 768, 1280 and 1920 px with long real text. Save pictures in `C:\Websites\seoxpert\business\release\<topic>-<YYYY-MM-DD>\`.
 - After go-live, check live pages; tell Suhen what is live and what wasn't checked.
+- 2026-12-24: The Kuala Lumpur and Selangor guide opens with our offer, checklist last. CosmolinkOS, XpertStocks and seoxpert.my are our own projects: say so, never imply a client. A renamed guide picture must be drawn before the build (checked).
 
 ## Products
 - Host only our builds with XpertRank or the build offer. Say "high speed cloud hosting included". Exclude Trial.
