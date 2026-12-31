@@ -1010,6 +1010,17 @@ test('delayed creation keeps the price and expiry chosen one second inside 24 ho
   assert.equal(quote.currency, 'USD');
 });
 
+test('the email about a bigger plan says what the launch price renews at', () => {
+  const mail = (built, at, bill) => orderMail({ created: at / 1000, customer_email: 'buyer@example.com', metadata: { kind: 'upgrade', item: 'plus', built, bill }, currency: 'myr', amount_subtotal: 19900, amount_total: 19900 }, new Date(at));
+  for (const bill of ['month', 'year']) for (const [built, at, said] of [['us', cutoff - 1000, true], ['us', cutoff, false], ['other', cutoff - 1000, false]]) {
+    const m = mail(built, at, bill);
+    for (const body of [m.text, m.html]) {
+      assert.match(body, /renews automatically every/);
+      assert.equal(body.includes(rankRenewed), said, [built, bill, at < cutoff].join(' '));
+    }
+  }
+});
+
 test('free retired trials point to rebuild and tool options in text and HTML', () => {
   const mail = orderMail({ customer_email: 'buyer@example.com', metadata: { kind: 'trial' }, currency: 'myr', amount_subtotal: 2500, amount_total: 0 });
   for (const body of [mail.text, mail.html]) {
