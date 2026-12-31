@@ -111,6 +111,7 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Chat uses approved rules, packages, AI ranking file and FAQ only. Sync `chat-ai.js` hard rules with this file. Chat directs standalone tool pricing to BuySERP and uses only the join-page cancelling sentence.
 - Cap AI at 30 answers per visitor per hour and `CHAT_DAILY` (default 500) per site per day. Previews need their own `ANTHROPIC_API_KEY`. Validate replies and fall back to FAQ when off or on error. Allow only our links and safe email. Keep scrolling chips, IPv6 /64 limits and lead mail. Mock tests. Paid test `node scripts/chat-eval.mjs <site url>`.
 - Sync CSP and safety headers in `_headers` and middleware. Try script CSP Report-Only. Extend `security.txt` before 18 Nov 2027. No Astro downgrade for a build-only audit fix.
+- 2026-12-31: The words, prices and search data of `/landing-page-design/` are in `src/data/landing-page.ts`; the page file is the look only. Offer words there follow the site-wide switch in `Base.astro` (`px`, `offerHtml`, `data-pk-offer`), never a switch of its own. In the order step a landing page also says what its price leaves out (`landingApart`).
 - Squash output only. Keep content, markup, links and schema. Use `/f/` for fonts. Then obfuscate our scripts in FULL and all animations in LIGHT. Exclude vendor, `land.js`, inline scripts and page/SEO content. Use unique prefixes and a fixed seed. Keep top-level names, properties, JS URLs and CSS classes. No source maps. Version plain `/js/` paths after build.
 
 ## Speed

@@ -1,8 +1,10 @@
 ---
 // "Build your plan": pick a website (or keep your own) and an XpertRank plan, see the total, send it to us.
 // Needs scripts, so it stays hidden until public/js/packages.js switches it on.
-import { build, care, offer, offerOn, rankFull, rankShort, rankRenew, hostMonths, money, terms, fmt, fmtYear, fmtNew, fmtYearNew, yearly, type Tier } from '../data/packages';
+import { build, care, landingApart, offer, offerOn, offerCutoff, rankFull, rankShort, rankRenew, hostMonths, money, terms, fmt, fmtYear, fmtNew, fmtYearNew, yearly, type Tier } from '../data/packages';
 const on = offerOn();
+// What a landing page order leaves out: while the offer runs, after it, and with an XpertRank plan (hosting is part of every paid plan).
+const apart = [landingApart(), landingApart(new Date(offerCutoff)), 'the domain name'].map((rest, i) => `The ads${i < 2 ? ',' : ' and'} ${rest} are separate.`);
 // While the launch offer runs, each choice also shows its price from 1 February 2027, crossed out.
 const later = (t: Tier, yr: boolean) => ({ 'data-rm-n': fmtNew(t, 'RM'), 'data-usd-n': fmtNew(t, 'USD'), ...(yr ? { 'data-rm-y-n': fmtYearNew(t, 'RM'), 'data-usd-y-n': fmtYearNew(t, 'USD') } : {}) });
 import { site } from '../config';
@@ -32,7 +34,7 @@ const noKw = (t: string) => t.replace(/, \d+ target keywords optimised for Googl
     <div class="row"><span data-sum="cn"></span><b data-sum="cp"></b></div>
     <p class="pklater" data-sum="later" hidden></p>
     {/* How it is paid (Suhen 2026-11-20), filled by packages.js from these words (terms in packages.ts). */}
-    <p class="pkterms" data-sum="terms" data-build={terms.build} data-cancel={terms.cancel}></p>
+    <p class="pkterms" data-sum="terms" data-build={terms.build} data-apart={JSON.stringify(apart)} data-cancel={terms.cancel}></p>
     <ul class="pktick" data-sum="list"></ul>
     {site.payments && <p class="paynotice" role="status"></p>}
     {site.payments && <button class="btn payon-only" type="button" data-pay="" data-sum="pay" data-track="pay-plan">Pay and start</button>}

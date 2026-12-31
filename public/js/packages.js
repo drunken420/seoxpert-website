@@ -98,7 +98,8 @@
       var subLine = !c ? '' : optIn
         ? (gift ? 'Your ' + gift[1] + ' free month' + (one ? ' is ' : 's are ') + gift[2] : 'Your free launch-offer months of XpertRank come first') + '. If you choose to continue after ' + (one ? 'it' : 'them') + ', <b>' + c.dataset.name + '</b> is charged at' + cost + renews + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
         : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch. It is charged at' + cost + renews + ' ' + tm.dataset.cancel;
-      tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
+      var apart = isLanding() ? ' ' + JSON.parse(tm.dataset.apart)[c ? 2 : live ? 0 : 1] : ''; // the landing page: what its price leaves out (2026-12-31)
+      tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + apart + (c ? ' ' + subLine : '');
     }
     // The money-back promise is about XpertRank, so the summary shows it only with an XpertRank plan (decided 2026-12-25). This is the only place that decides it.
     var seal = document.getElementById('promise');

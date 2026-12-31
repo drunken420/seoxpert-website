@@ -59,6 +59,8 @@ export const fmtNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' 
 export const rmNow = (t: Tier) => now(t).rm;
 /** How we name the Google Ads part of the landing page, everywhere: the client's ACCOUNT, never a campaign (2026-12-25). */
 export const landingAds = 'your Google Ads account set up';
+/** What the landing page's price leaves out besides the ads: said on its page, in the order step and in the AI ranking file (2026-12-31). */
+export const landingApart = (at?: Date) => `the domain name and hosting${offerOn(at) ? ` after the first ${hostMonths} months from launch` : ''}`;
 export const landing: Tier = { id: 'landing', name: 'XpertForge Landing page', rm: 599, usd: 139, rmNew: 799, usdNew: 179,
       for: 'For one campaign', time: 'Agreed before we start', short: `1 page with the words written for you, ${landingAds} and 7 days of fixes`,
       // Suhen 2026-12-25 (W-346, W-347): the words, one way to contact, 1 round of changes, and the Google Ads ACCOUNT only (the client makes the campaign and pays Google).

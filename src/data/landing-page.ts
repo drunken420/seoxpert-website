@@ -8,7 +8,7 @@
 // - Google Ads: we set up the client's ACCOUNT. The client makes the campaign and pays Google. Never say we make, run or manage a
 //   campaign (check-site.mjs fails on it).
 import { pageFaq } from '../lib/faq';
-import { build, landing, care, px, fmt, offer, offerOn, offerHtml, usualFrom, rankLaunch, rankFirst, hostMonths, roundsOf, offersLd } from './packages';
+import { build, landing, landingApart, care, px, fmt, offer, offerOn, offerCutoff, offerHtml, usualFrom, rankLaunch, rankFirst, hostMonths, roundsOf, offersLd } from './packages';
 import { site, areaLd } from '../config';
 import { updated } from './updated';
 import pictures from './pictures.json';
@@ -39,7 +39,7 @@ export const g = {
 
 const includes = `1 page with the words written for you, one way for customers to contact you, ${rounds} round of changes, the setup of your Google Ads account and 7 days of fixes after launch`;
 // What is not in the price. Hosting is in it for the launch offer's months only, and not at all after the offer (fresh review, 2026-12-25).
-const alsoSeparate = `the domain name and hosting${offerHtml(` after the first ${hostMonths} months from launch`)}`;
+const alsoSeparate = offerHtml(landingApart(), landingApart(new Date(offerCutoff)));
 /** The small line under the price while the launch offer runs, '' after it. Its element carries data-pk-offer. */
 export const launchLine = on ? `Launch price until ${offer.endsText}` : '';
 /** "Not refunded" stands above the first order button and in the order card (check-fluid.mjs checks both). */
