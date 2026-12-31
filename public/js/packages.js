@@ -80,7 +80,7 @@
     sum('bn').textContent = b.dataset.name; sum('bp').innerHTML = bp;
     var live = renderedLaunch, lt = sum('later');
     if (lt) { lt.hidden = !live; if (live) lt.innerHTML = 'Launch prices until ' + box.dataset.offerText + '.' + (c && box.dataset.offerRank ? ' ' + box.dataset.offerRank : '') + ' From 1 February 2027: ' + b.dataset[k + 'N'] + (c && box.dataset.offerRank && c.dataset[(yr ? k + 'YN' : k + 'N')] ? ' and ' + c.dataset[(yr ? k + 'YN' : k + 'N')] + ' ' + per : '') + '.'; }
-    sum('cn').innerHTML = c ? c.dataset.name + (c.dataset.kw ? '<em class="pksumkw">' + c.dataset.kw + ' target keywords</em>' : '') : 'No SEO plan'; /* keywords = the main difference (Suhen 2026-11-16) */ sum('cp').innerHTML = c ? cp + ' <small>' + per + '</small>' : (cur === 'USD' ? '$0' : 'RM0');
+    sum('cn').innerHTML = c ? c.dataset.name + (c.dataset.kw ? '<em class="pksumkw">' + c.dataset.kw + ' target keywords</em>' : '') : 'No SEO plan'; /* keywords = the main difference (Suhen 2026-11-16) */ sum('cp').innerHTML = c ? cp + ' <small>' + per + '</small>' : (cur === 'USD' ? 'US$0' : 'RM0');
     var rows = (live ? ['<b>Launch offer:</b> ' + (b.dataset.free || box.dataset.hosting)] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(b.dataset.id === 'landing' ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
     // How it is paid (Suhen 2026-11-20: "its a subscription not a one time payment"): the website once, XpertRank renews until cancelled.
     var tm = sum('terms');

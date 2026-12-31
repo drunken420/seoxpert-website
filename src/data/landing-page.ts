@@ -8,7 +8,7 @@
 // - Google Ads: we set up the client's ACCOUNT. The client makes the campaign and pays Google. Never say we make, run or manage a
 //   campaign (check-site.mjs fails on it).
 import { pageFaq } from '../lib/faq';
-import { build, landing, landingApart, care, px, fmt, offer, offerOn, offerCutoff, offerHtml, usualFrom, rankLaunch, rankFirst, hostMonths, roundsOf, offersLd } from './packages';
+import { build, landing, landingApart, care, px, fmt, offer, offerOn, offerCutoff, offerHtml, usualFrom, rankLaunch, rankFirst, rankRenewHtml, hostMonths, roundsOf, offersLd } from './packages';
 import { site, areaLd } from '../config';
 import { updated } from './updated';
 import pictures from './pictures.json';
@@ -144,4 +144,4 @@ export const asks: [string, string][] = [
 export const moreInSites = `We write the words in all three. Starter and Business also include keyword research (finding the words customers type into Google), search setup on every page and more rounds of changes: ${roundsOf(starter)} with Starter and ${roundsOf(business)} with Business.`;
 export const freeMonths = offerHtml(`For orders by ${offer.endsText}, Starter comes with ${freeOf(starter)} of XpertRank Basic free and Business with ${freeOf(business)}. The landing page has no free XpertRank months. `);
 /** After the price of XpertRank Basic, while its launch price runs. */
-export const rankLaunchNote = rankLaunch() ? offerHtml(` That is a launch price for our first ${rankFirst} XpertRank clients. After those ${rankFirst} clients, or from ${usualFrom} if that comes first, it is ${px(basic, 'new')} a month.`) : '';
+export const rankLaunchNote = rankLaunch() ? offerHtml(` That is a launch price for our first ${rankFirst} XpertRank clients. After those ${rankFirst} clients, or from ${usualFrom} if that comes first, it is ${px(basic, 'new')} a month.`) + rankRenewHtml() : '';
