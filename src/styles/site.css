@@ -106,10 +106,13 @@ h1 em{font-style:normal;color:var(--acc)}
 /* marquee (liked, kept) */
 .marquee{position:relative;z-index:2;background:var(--bg2);overflow:hidden;padding-block:6px 30px}
 .marquee .track{display:flex;width:max-content;animation:slide 34s linear infinite}
-.marquee span{font:800 clamp(52px,8vw,110px)/1.1 var(--f-d);letter-spacing:-.045em;padding-right:.45em;color:transparent;-webkit-text-stroke:1.5px #9f78d6;white-space:nowrap}
+.marquee span{font:800 clamp(52px,8vw,110px)/1.1 var(--f-d);letter-spacing:-.045em;padding-right:.45em;white-space:nowrap}
 /* colours go word by word: purple, black, outline (keep the word count a multiple of 6 so the loop joins cleanly) */
-.marquee span:nth-child(3n+1){color:var(--acc);-webkit-text-stroke:0}
-.marquee span:nth-child(3n+2){color:var(--ink);-webkit-text-stroke:0}
+.marquee span:nth-child(3n+1){color:var(--acc)}
+.marquee span:nth-child(3n+2){color:var(--ink)}
+/* Only the third word has an outline (2026-12-31). Sora's letters are overlapping shapes, so the line is drawn first and the letters are filled
+   over it in the strip's own background: only the outer half of the line stays, so its width here is twice what you see. */
+.marquee span:nth-child(3n){color:var(--bg2);-webkit-text-stroke:3px #9f78d6;paint-order:stroke fill}
 
 /* FAQ as an AI chat */
 .faqbox{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:stretch}
@@ -378,7 +381,9 @@ h1,h2,h3{overflow-wrap:break-word}
 .fcard>*,.rcard>*,.way>*{position:relative}
 /* small marquee under inner page banners */
 .marquee.sm{padding-block:10px 12px;border-bottom:1px solid var(--line)}
-.marquee.sm span{font-size:clamp(26px,3.4vw,46px);-webkit-text-stroke:1.2px #9f78d6}
+.marquee.sm span{font-size:clamp(26px,3.4vw,46px)}
+.marquee.sm span:nth-child(3n){-webkit-text-stroke-width:2.4px}
+@media (forced-colors:active){.marquee span{-webkit-text-stroke-width:0!important}}
 .marquee.sm .track{animation-duration:46s}
 /* summary pictures (Glance.astro and blog guides) */
 .pfig{margin:0;max-width:860px}

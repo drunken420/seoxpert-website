@@ -60,7 +60,8 @@ html:has(.legal-copy){scroll-behavior:auto}
 }
 .center{text-align:center;padding-block:110px}
 .center h1{margin-inline:auto}.center .lede{margin-inline:auto}.center .cta-row{justify-content:center}
-.big404{font:800 clamp(90px,18vw,220px)/.9 var(--f-d);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--acc2);margin:0}
+.big404{font:800 clamp(90px,18vw,220px)/.9 var(--f-d);letter-spacing:-.06em;color:var(--bg);-webkit-text-stroke:4px var(--acc2);paint-order:stroke fill;margin:0}
+@media (forced-colors:active){.big404{-webkit-text-stroke-width:0}}
 @media (max-width:900px){.phero{padding-block:36px 60px}.split{grid-template-columns:1fr;gap:26px}.split .stick{position:static}.grid3{grid-template-columns:1fr}.pp{opacity:.22}.nsteps li{grid-template-columns:44px 1fr;padding:18px}.nsteps li::before{width:44px;height:44px;border-radius:13px}}
 @media (prefers-reduced-motion:reduce){.pp{animation:none}}
 .prose a,.nsteps a,.fcard p a,.note a,.acc .ans a{color:var(--acc);font-weight:600;text-underline-offset:3px}
@@ -336,7 +337,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .phaur.b{right:auto;left:-14%;top:auto;bottom:-46%;width:40vw;height:40vw;background:radial-gradient(closest-side,rgba(255,122,217,.2),transparent);animation-duration:18s;animation-direction:alternate-reverse}
 @keyframes phaur{from{transform:translate(0,0) scale(1)}to{transform:translate(-9%,12%) scale(1.18)}}
 .phspot{left:0;top:0;width:520px;height:520px;margin:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(123,24,193,.2),transparent);transform:translate(var(--mx,-999px),var(--my,-999px));transition:opacity .4s ease;opacity:var(--on,0)}
-.phword{left:-1%;bottom:-.2em;font:800 clamp(120px,21vw,330px)/1 var(--f-d);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(123,24,193,.13);white-space:nowrap;animation:phword 26s ease-in-out infinite alternate;user-select:none}
+.phword{left:-1%;bottom:-.2em;font:800 clamp(120px,21vw,330px)/1 var(--f-d);letter-spacing:-.05em;color:var(--acc);opacity:.045;white-space:nowrap;animation:phword 26s ease-in-out infinite alternate;user-select:none}
 @keyframes phword{from{transform:translateX(0)}to{transform:translateX(-7%)}}
 .phpet{bottom:-40px;left:calc(6% + var(--i)*14%);width:calc(14px + var(--i)*3px);aspect-ratio:1;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));opacity:0;animation:phpet calc(11s + var(--i)*1.7s) linear calc(var(--i)*-2.3s) infinite}
 @keyframes phpet{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:.5}80%{opacity:.35}100%{transform:translate(70px,-560px) rotate(300deg);opacity:0}}

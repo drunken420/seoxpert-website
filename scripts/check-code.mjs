@@ -1457,6 +1457,21 @@ test('built landing card, MYR Offer and checkout agree across the February switc
   }
 });
 
+// 2026-12-31: the filled words in the moving strips had an outline that showed the inner edges of the letters: the small strip's own rule
+// came after the one that takes the outline away. Read what Chrome makes of the real style sheet.
+test('only every third word in the moving strips has an outline', browserOptions, (t) => {
+  assert.ok(chrome, 'Set CHROME_PATH to run the strip check');
+  const dir = mkdtempSync(join(tmpdir(), 'seoxpert-strip-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const page = join(dir, 'strip.html');
+  const strip = (name) => '<div class="' + name + '"><div class="track">' + '<span>Example</span>'.repeat(6) + '</div></div>';
+  writeFileSync(page, '<style>' + readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8') + '</style><body>' + strip('marquee') + strip('marquee sm') +
+    '<script>document.body.textContent = [...document.querySelectorAll(".marquee span")].map((el) => { const s = getComputedStyle(el); return parseFloat(s.webkitTextStrokeWidth) ? s.paintOrder.split(" ")[0] : "none"; }).join(" ")</script>');
+  const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--user-data-dir=' + join(dir, 'chrome'),
+    ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--dump-dom', pathToFileURL(page).href], { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], Array(4).fill('none none stroke').join(' '));
+});
+
 // 2026-12-24: our dashboard counts the Google Analytics events "whatsapp_click" and "call_click" as leads, and the website
 // sent neither. This runs the real ui.js in Chrome on a small page with the same kinds of links as the site (header, page,
 // footer and the chat helper's own answers) and checks what one tap hands to Google Analytics: one lead event for a link
