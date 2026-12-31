@@ -2914,7 +2914,7 @@ ${careTable}
   {
     // Timings come only from Google's own help pages, read again on 31 Dec 2026. Google removed its "four months to a year" line in 2026: never quote it as current.
     // The 30 days is about a new profile showing consistently, never about its position.
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'local-seo-malaysia', pic: 'guide-local-seo-malaysia-2', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
     description: 'Local SEO in Malaysia in six steps: what you can do for free, what Google says about timing, and when it makes sense to hire someone.',
