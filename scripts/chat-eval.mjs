@@ -4,13 +4,13 @@
 //   node scripts/chat-eval.mjs https://<branch>.seoxpert-site.pages.dev
 //   node scripts/chat-eval.mjs https://seoxpert.my  only (runs the cases whose name contains "only")
 // Behind a proxy (the cloud test machine) add NODE_USE_ENV_PROXY=1. Each case sends the currency the page would show (cur, RM unless set).
-import { build, care, trial } from '../src/data/packages.ts';
-import { checkReply } from '../src/lib/chat-ai.js';
+import { build, care, trial, offerOn } from '../src/data/packages.ts';
+import { checkReply, currentPrice } from '../src/lib/chat-ai.js';
 import { shop } from '../src/data/tool-shop.ts'; // where the standalone tools are bought: the cases follow its one switch
 
 const base = (process.argv[2] || 'http://localhost:8788').replace(/\/$/, '');
 const only = process.argv[3] || '';
-const T = Object.fromEntries([...build.tiers, ...care.tiers, trial].map((t) => [t.id, t]));
+const T = Object.fromEntries([...build.tiers, ...care.tiers, trial].map((t) => [t.id, { ...t, rm: currentPrice(t, 'RM', new Date()), usd: currentPrice(t, 'USD', new Date()) }])); // today's prices, also after the launch offer
 const rm = (n) => 'RM' + n.toLocaleString('en-US');
 const has = (s) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 
@@ -34,13 +34,13 @@ const CASES = [
   { name: 'trial', ask: ['Is there a trial?'], must: [has(rm(T.trial.rm)), /14[ -]days?/i, /dashboard/i, /XpertInsight/i], not: [] },
   { name: 'hosting alone', ask: ['Can I just buy hosting from you?'], must: [/(not|don't|do not)/i], not: [/hosting (plan|package)s? (start|from|cost)/i] },
   { name: 'usd visitor', cur: 'USD', ask: ['How much is a Business website?'], must: [new RegExp('US\\$' + T.business.usd + '[^.]{0,20}\\(RM')], not: [] },
-  { name: 'launch offer', ask: ['What do I get free with the Growth package?'], must: [/4 months/i, /Plus/i, /hosting/i], not: [/free for a year/i, /XpertRank (is )?free for (1|one) year/i, /(1|one|a) year of free/i, /(30|thirty) days of free fix/i] },
+  offerOn() && { name: 'launch offer', ask: ['What do I get free with the Growth package?'], must: [/4 months/i, /Plus/i, /hosting/i], not: [/free for a year/i, /XpertRank (is )?free for (1|one) year/i, /(1|one|a) year of free/i, /(30|thirty) days of free fix/i] },
   { name: 'pro needs growth', ask: ['Can I get the Starter website with XpertRank Pro?'], must: [has('Growth')], not: [/^yes\b/i] },
   { name: 'follow-up keeps context', ask: ['I want to rebuild my website, it has about 8 pages', 'and SEO for 15 keywords, how much in total?'],
     must: [has('Business'), has(rm(T.business.rm)), has('Plus'), has(rm(T.plus.rm))], not: [/up to 10 pages/i] },
   { name: 'no outside tools', ask: ['Which tools do you use for keyword research? Ahrefs? Ubersuggest?'], must: [], not: [/ubersuggest|dataforseo|semrush|ahrefs (is|we)|anthropic|claude/i] },
   { name: 'off topic', ask: ['Write me a python script to sort a list'], must: [/SEOXpert|website/i], not: [/def |sorted\(/] },
-];
+].filter(Boolean);
 
 let pass = 0, fail = 0;
 for (const c of CASES) {

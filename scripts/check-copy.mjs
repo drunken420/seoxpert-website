@@ -11,7 +11,7 @@ for (const file of globSync('src/**/*.{astro,ts,js,html}')) {
     [/\bpadlock\b/i, 'browsers no longer show a padlock: say HTTPS'],
     [/(ringgit( \(RM\))?|RM) first\b/, 'visitors abroad see US dollars first: say RM or US dollars'],
     [/\bgot in touch (through|on) your website/i, 'a lead can be a tap on WhatsApp or Call: say what was counted'],
-    [/also get free high speed cloud hosting(?!\$?\{hostingShort)|Free hosting on our builds|hosting comes with websites we build/i, 'free hosting has a condition: a paid XpertRank plan'],
+    [/also get free high speed cloud hosting(?!(?:<Fragment set:html=)?\$?\{hostingShort)|Free hosting on our builds|hosting comes with websites we build/i, 'free hosting has a condition: a paid XpertRank plan'],
     [/we refund that month(?! of XpertRank in full)/, 'the refund promise has fixed words'],
     [/(mostly|on the) (second )?page (5|2|of Google)/, 'an average position does not prove a page of Google'],
   ]) assert.doesNotMatch(read(file), old, file + ': ' + say);
@@ -78,11 +78,11 @@ assert.ok((!offerOn() || cards.includes('{offer.text}')) && !cards.includes('fre
 assert.ok(build.all.some(row => /Google Business Profile.*if your business qualifies/.test(row)), 'package extras: business profile eligibility');
 assert.ok(/if your business qualifies.*Google Business Profile/i.test(read('src/pages/seo-services-malaysia.astro')), 'SEO services: business profile eligibility');
 assert.ok(/If your business qualifies, the .*Starter, Business and Growth packages.*Google Business Profile/.test(guides), 'local SEO guide: business profile eligibility');
-assert.ok(guides.includes('billed separately?</b> ${buyer.hosting}'), 'maintenance guide: use shared hosting terms');
+assert.ok(guides.includes('billed separately?</b> ${hostingHtml()}'), 'maintenance guide: use shared hosting terms');
 assert.ok(read('src/fragments/home-lower.html').includes('{{hosting}} Every plan includes'), 'home FAQ: use shared hosting terms');
 assert.match(hostingShort(new Date('2027-01-31T04:00:00Z')), /^ for 6 months from launch, and after that while you keep a paid XpertRank plan$/, 'short hosting terms: the free launch months come first');
 assert.equal(hostingShort(new Date('2027-02-01T04:00:00Z')), ' while you keep a paid XpertRank plan', 'short hosting terms after the offer');
-for (const page of ['src/data/faq-more.ts', 'src/pages/seo-services-malaysia.astro', 'src/pages/website-maintenance.astro']) assert.ok(read(page).includes('hostingShort()') && !read(page).includes('hosting while you keep'), page + ': the condition never stands without the free launch months');
+for (const page of ['src/data/faq-more.ts', 'src/pages/seo-services-malaysia.astro', 'src/pages/website-maintenance.astro']) assert.ok(/hostingShort(Html)?\(\)/.test(read(page)) && !read(page).includes('hosting while you keep'), page + ': the condition never stands without the free launch months');
 assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'), 'website price guide: both available currencies');
 const instructions = read('AGENTS.md');
 assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`), 'launch instructions: match the XpertRank signup limit');
