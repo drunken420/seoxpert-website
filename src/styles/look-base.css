@@ -106,3 +106,8 @@
   .lk .g-check li{margin:0}
   .lk :is(.lk-a,.lk-b) .g-check.many,.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px}}
 @media (min-width:701px) and (max-width:1080px){.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* "Keep reading": each card shows that guide's own new drawing, the one its page opens with (the old small card picture showed another drawing) */
+.lk .lk-cpic{position:relative;height:190px;border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:10px;background:radial-gradient(80% 90% at 80% 10%,#d9b8ff,transparent 70%),linear-gradient(160deg,#f3e9fd,#e6d2fb)}
+.lk .lk-cpic .gsc{width:auto;height:100%;max-width:100%}
+.lk .lk-cpic .bpic{position:absolute;inset:0;height:auto;border-radius:0}

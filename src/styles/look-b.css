@@ -101,7 +101,8 @@
   .lk-b .g-check{padding:30px 60px 30px 30px;border-radius:24px 90px 24px 24px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);font-size:17.5px;line-height:1.5;color:var(--ink)}
   /* the key point: a dark petal */
   .lk-b .g-key{position:relative;overflow:hidden;border-radius:28px 120px 28px 28px;padding:38px 110px 38px 42px;background:linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66);color:#fff}
-  .lk-b .g-key p{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+  /* the bold line on top, its small line right under it */
+  .lk-b .g-key p{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .lk-b .g-key b{font:700 clamp(24px,2.4vw,32px)/1.15 var(--f-d);letter-spacing:-.03em;color:#fff}
   .lk-b .g-key p>span{font-size:18px;line-height:1.6;color:#e2d5f2}.lk-b .g-key a{color:#e9d8ff}
   .lk-b .g-kp{position:absolute;left:-34px;bottom:-34px;width:110px;height:110px;border-radius:0 100% 0 0;background:linear-gradient(45deg,#b06cff,#7b18c1);opacity:.35}
@@ -279,3 +280,23 @@
   .lk-b .b-price .bprice b{font-size:40px}.lk-b .b-price .bnote{font-size:15px}.lk-b .b-price .btn{justify-content:center;text-align:center;min-height:46px;white-space:normal}}
 /* header panel on tablets, a guide whose own scene is not drawn yet: the stand-in picture keeps the size of an own scene (it filled the whole panel, 688 px wide at 768) */
 @media (min-width:701px) and (max-width:980px){.lk-b .b-plate .bpic{max-width:400px}}
+
+/* ---------- last mending round, 31 Dec 2026 (the fresh judge's musts) ---------- */
+/* the price table: the price column is no wider than the price, the text beside it gets the room */
+@media (min-width:701px){.lk-b .g-tri.f1:not(.grp):has(.g-pr) :is(.g-th,.g-row){grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.9fr)}}
+@media (min-width:1280px){
+  /* a part with only text: the heading left, the text right, ending on the page edge. Needs :has(); without it the part keeps one column. */
+  .lk-b .b-in:not(:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node))){display:grid;grid-template-columns:minmax(0,350px) minmax(0,var(--text));justify-content:space-between;column-gap:48px;align-items:start}
+  .lk-b .b-in:not(:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node)))>.b-mark{grid-column:1/-1;grid-row:1}
+  .lk-b .b-in:not(:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node)))>h2{grid-column:1;grid-row:2/span 40;max-width:none;margin-bottom:0;font-size:33px;text-wrap:balance}
+  .lk-b .b-in:not(:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node)))>h2 .lk-tie{white-space:normal}
+  .lk-b .b-in:not(:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node)))>:is(.g-run,.g-tip){grid-column:2;max-width:none}
+  .lk-b .b-in:not(:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node)))>:is(.g-run,.g-tip):nth-child(-n+4){margin-top:0}
+  .lk-b .b-in:not(:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node)))>.g-run>:first-child{margin-top:0}
+  /* the questions and the numbered checklist: two columns over the full width instead of one long narrow column */
+  .lk-b .b-in .bfaq,.lk-b .g-points.steps{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:start}
+  .lk-b .g-points.steps{align-items:stretch}
+  .lk-b .b-in .bfaq details{margin:0}
+  /* closed questions in one row are equally tall; once one is open, each keeps its own height (an open one does not stretch its neighbour) */
+  .lk-b .b-in .bfaq:not(:has(details[open])){align-items:stretch}
+}

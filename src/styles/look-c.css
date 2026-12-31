@@ -209,8 +209,8 @@
   .lk-c .c-desk{padding-block:16px 46px}
   .lk-c .c-part{margin-top:56px;padding:22px 0 26px}
   .lk-c .bbody>.c-part:first-of-type{margin-top:56px}
-  .lk-c .c-part::before{inset:0 -100vw 0 -10px;border-radius:0 0 0 12px}
-  .lk-c .c-part.dk h2{margin-bottom:20px;padding-bottom:24px}.lk-c .c-part.dk h2::before{inset:-22px -100vw 0 -10px}
+  .lk-c .c-part::before{inset:0 -16px;border-radius:0}
+  .lk-c .c-part.dk h2{margin-bottom:20px;padding-bottom:24px}.lk-c .c-part.dk h2::before{inset:-22px -16px 0}
   .lk-c .c-tab{left:-10px;height:34px;padding:0 16px 0 12px;border-radius:10px 14px 0 0}
 
 
@@ -330,3 +330,16 @@ html.lk-tight .lk-c .c-price{display:grid}
 }
 @media (min-width:701px) and (max-width:1180px){.lk-c{--pad:48px}}
 @media (min-width:701px) and (max-width:980px){.lk-c{--pad:36px}}
+
+/* ---------- last mending round, 31 Dec 2026 (the fresh judge's musts) ---------- */
+/* phone: the white sheet runs from edge to edge (it began 6 px in on the left and ran off the right, so it looked shifted); the tab starts on the edge too */
+@media (max-width:700px){.lk-c .c-tab{left:-16px;padding-left:16px}}
+/* a dark heading band with the answer box right under it: the box is lavender with dark text there, not a second dark block */
+.lk-c .c-part.dk h2+.g-key{background:#f1e4fc;color:var(--ink);box-shadow:inset 0 0 0 1px #dccbf3}
+.lk-c .c-part.dk h2+.g-key b{color:var(--ink)}.lk-c .c-part.dk h2+.g-key p>span{color:var(--soft)}.lk-c .c-part.dk h2+.g-key a{color:var(--acc)}
+/* the price table: the price column is no wider than the price, the text beside it gets the room */
+@media (min-width:701px){.lk-c .g-tri.f1:not(.grp):has(.g-pr) :is(.g-th,.g-row){grid-template-columns:minmax(0,.85fr) minmax(0,.75fr) minmax(0,1.7fr)}}
+/* cards beside the list of parts: always two equal cards a row (a third-wide card held two or three words a line) */
+@media (min-width:981px){.lk-c .g-points>:is([style*="--s2:2"],[style*="--s2:4"]){--s2:3!important}}
+/* a jump to a part stops with the tab clear of the menu, not on its edge */
+@media (min-width:701px){.lk-c [data-guide] h2{scroll-margin-top:calc(var(--head-h,70px) + 98px)}}
