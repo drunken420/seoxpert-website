@@ -1060,6 +1060,10 @@ try {
     const edge = Math.round(document.querySelector('.site-head .burger').getBoundingClientRect().right);
     return edge <= innerWidth && document.documentElement.scrollWidth <= innerWidth ? [] : ['The menu button must stand inside the screen (right edge ' + edge + 'px)'];
   })()`);
+  for (const page of ['/seo-tools/', '/website-report-dashboard/']) await check(page + '?fluid=narrow-cards', 320, `(async () => {
+    await document.fonts.ready;
+    return [...document.querySelectorAll('.suite .stc,.workinfo .xp')].filter((el) => el.getBoundingClientRect().right > el.closest('.wrap').getBoundingClientRect().right).map((el) => '"' + el.textContent.trim().slice(0, 30) + '" must end inside the page column');
+  })()`);
   await size(360, 780);
   await check('/seo-tools/?fluid=plan-focus', 360, async () => {
     const problems = [];
@@ -1077,7 +1081,8 @@ try {
     await size(width, height);
     await check('/packages/?fluid=quote', width, `(() => {
       const quote = document.querySelector('.pkquote'), gap = quote.getBoundingClientRect().top - quote.previousElementSibling.getBoundingClientRect().bottom;
-      return gap >= 10 ? [] : ['The quote line needs air under the package cards (' + Math.round(gap) + 'px)'];
+      const line = document.querySelector('.ticks+.sub'), air = line.getBoundingClientRect().top - line.previousElementSibling.getBoundingClientRect().bottom;
+      return [...(gap >= 10 ? [] : ['The quote line needs air under the package cards (' + Math.round(gap) + 'px)']), ...(air >= 10 ? [] : ['The line under the ticks needs air (' + Math.round(air) + 'px)'])];
     })()`);
   }
   await check('/website-report-dashboard/?fluid=open-plan', 1366, `(async () => {

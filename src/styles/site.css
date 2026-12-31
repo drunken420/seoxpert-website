@@ -724,6 +724,12 @@ main :where(p,li,dd,figcaption,td,small) a:where(:not([class])):hover{text-decor
   .suite:not(.compact) .stc:not(.here) .stalt{display:block}
   .suite:not(.compact) .stfoot{font-size:13.5px}
 }
+/* below 360px a long name and "You are here" do not fit on one line: the badge stands above the name, and a long label may wrap */
+@media (max-width:359px){
+  .stc:is(.st-foresight,.stxi) .sthere{position:static}
+  .stc:is(.st-foresight,.stxi).here .xp{margin-right:0}
+  .workinfo .xp{white-space:normal;line-height:1.35;padding-block:7px;border-radius:16px}
+}
 /* Home: the line under the product cards (build times + packages link) */
 .suite .stafter{margin:22px auto 0;max-width:52em;text-align:center;color:var(--soft);font-size:15.5px;line-height:1.55}
 .suite .stafter .more{margin:12px auto 0;white-space:nowrap}
