@@ -257,10 +257,14 @@ if (location.hostname === live) (function () {
       }
     });
     each(root.querySelectorAll('span[data-rm-n]'), function (el) {
+      var shown = el.textContent, text = '';
       ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (key) {
         var next = 'data-' + key + '-n';
-        if (el.hasAttribute(next)) attr(el, 'data-' + key, el.getAttribute(next));
+        if (!el.hasAttribute(next)) return;
+        if (el.getAttribute('data-' + key) === shown) text = el.getAttribute(next);
+        attr(el, 'data-' + key, el.getAttribute(next));
       });
+      if (text && text !== shown) words(el, text); // also on the cards that packages.js draws: that file may not have loaded
     });
   }
   function endOffer() {
