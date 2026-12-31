@@ -79,10 +79,13 @@ export async function onRequestPost({ request, env }) {
   const last = messages[messages.length - 1].content;
   const email = findEmail(last);
   let lead = false;
-  const sent = Array.isArray(body.sent) ? body.sent.slice(0, 20).map(String) : []; // never trust the shape the browser sends
-  if (email && env.RESEND_API_KEY && !sent.includes(email.toLowerCase())) {
-    lead = await sendLead(env, email, messages, page).catch(() => false);
+  const sent = Array.isArray(body.sent) ? body.sent.slice(-20).map(String) : []; // never trust the shape the browser sends
+  let known = !!email && sent.includes(email.toLowerCase());
+  if (email && env.RESEND_API_KEY && !known) {
+    const result = await sendLead(env, email, messages, page, body.chat).catch(() => false);
+    lead = result === true; known = result === 'known';
   }
+  const told = { lead, known, ...(env.RESEND_API_KEY ? {} : { mail: 'off' }) }; // what every answer tells the browser about the email
   // Website notes go after the visitor's message (a mid-conversation system message), so the cached brief stays the same for everyone.
   // The currency the visitor's page shows (picked by their country or their own switch; Suhen 2026-11-16), else their country.
   const country = String((request.cf && request.cf.country) || request.headers.get('CF-IPCountry') || '').toUpperCase();
@@ -92,11 +95,14 @@ export async function onRequestPost({ request, env }) {
     : 'Website note: show prices in RM (add US$ only if the visitor asks).'];
   if (email) notes.push(lead
     ? 'Website note: the visitor\'s email was passed to the SEOXpert team together with this chat. A real person will reply by email.'
-    : 'Website note: the visitor typed an email address, but it could not be passed on automatically. Ask them to use the contact page (/contact/) so a real person can reply.');
+    : known ? 'Website note: our team already has this visitor\'s email from earlier in this chat. This new message was not sent on. To add something, they can use the contact page (/contact/).'
+    : 'Website note: the visitor typed an email address, but it could not be passed on automatically. Ask them to use the contact page (/contact/) so a real person can reply. Do not ask for an email address in this chat.');
+  // The browser remembers when an email could not be passed on, until one arrives.
+  else if (!env.RESEND_API_KEY || body.mail === 'down') notes.push('Website note: this chat cannot pass messages or email addresses to our team right now. Do not ask for an email address here, and do not say that a person will reply. To reach a person, point to the contact page (/contact/).');
   const extra = [{ role: 'system', content: notes.join('\n') }];
 
   let brief;
-  try { brief = await getBrief(env, request); } catch { return json({ ok: false, error: 'brief' }, 503); }
+  try { brief = await getBrief(env, request); } catch { return json({ ok: false, error: 'brief', ...told }, 503); }
 
   const model = env.CHAT_MODEL || 'claude-haiku-5-5'; // Suhen picked Haiku 5.5 (cheapest) on 2026-11-16
   const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), baseURL: env.CHAT_API || 'https://api.anthropic.com', maxRetries: 1, timeout: 25000 }) // CHAT_API: a stand-in for local tests only;
@@ -129,29 +135,32 @@ export async function onRequestPost({ request, env }) {
       if (again && checkReply(again.reply).length) {
         // Still wrong: better the instant FAQ answers (the browser falls back to them) than a wrong price.
         console.log('chat fact check failed twice', checkReply(again.reply).join(' | '));
-        return json({ ok: false, error: 'facts', lead }, 502);
+        return json({ ok: false, error: 'facts', ...told }, 502);
       }
       out = again;
     }
   } catch (e) {
     const status = e instanceof Anthropic.RateLimitError ? 'busy' : e instanceof Anthropic.AuthenticationError ? 'key' : 'ai';
     console.log('chat error', status, e && e.status, e && e.message);
-    return json({ ok: false, error: status, lead }, 502);
+    return json({ ok: false, error: status, ...told }, 502);
   }
-  if (!out) return json({ ok: true, lead, reply: 'I can only help with questions about SEOXpert, our websites and our SEO service. What would you like to know?', suggestions: ['How much does a website cost?', 'What is XpertRank?'] });
+  if (!out) return json({ ok: true, ...told, reply: 'I can only help with questions about SEOXpert, our websites and our SEO service. What would you like to know?', suggestions: ['How much does a website cost?', 'What is XpertRank?'] });
   const reply = String(out.reply || '').trim().slice(0, 2000);
-  if (!reply) return json({ ok: false, error: 'ai', lead }, 502);
+  if (!reply) return json({ ok: false, error: 'ai', ...told }, 502);
   const suggestions = (Array.isArray(out.suggestions) ? out.suggestions : []).map((s) => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 3);
-  return json({ ok: true, lead, reply, suggestions });
+  return json({ ok: true, ...told, reply, suggestions });
 }
 
 export const onRequest = () => json({ ok: false, error: 'post_only' }, 405);
 
-/** Emails the chat to our inbox, with Reply-To the visitor, so pressing Reply answers them. */
-async function sendLead(env, email, messages, page) {
+/** Emails the chat to our inbox, with Reply-To the visitor, so pressing Reply answers them.
+ *  true: accepted. 'known': an earlier try of this chat already reached us (the browser may have stopped waiting), so no second email. */
+async function sendLead(env, email, messages, page, chat) {
+  const key = /^[\w-]{16,64}$/.test(String(chat || '')) ? await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${chat} ${email.toLowerCase()}`)) : null;
   const r = await fetch(`${env.RESEND_API || 'https://api.resend.com'}/emails`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json',
+      ...(key && { 'Idempotency-Key': 'sx-chat-' + [...new Uint8Array(key)].map((b) => b.toString(16).padStart(2, '0')).join('') }) },
     body: JSON.stringify({
       from: FROM, to: [env.CONTACT_TO || TO], reply_to: email,
       subject: `Chat lead: ${email}`,
@@ -165,5 +174,7 @@ async function sendLead(env, email, messages, page) {
       }),
     }),
   });
+  // Resend answers this 409 only when an email with the same key was accepted before.
+  if (r.status === 409 && (await r.json().catch(() => ({}))).name === 'invalid_idempotent_request') return 'known';
   return r.ok;
 }

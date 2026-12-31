@@ -11,13 +11,17 @@ import { build, care, money, rankFull, rankContinue, rankRenew, rankRenewed, tri
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
+import { onRequestPost as contact } from '../functions/api/contact.js';
+import { findEmail } from '../src/lib/chat-ai.js';
 import { onRequestPost as webhook } from '../functions/api/stripe-webhook.js';
 
 const origin = 'https://example.pages.dev';
 const stripe = 'https://stripe.example/v1';
 const checkoutUrl = 'https://checkout.stripe.com/c/pay/cs_test_example';
 const unavailable = { ok: false, message: 'This code is unavailable. Ask SEOXpert for a new code.' };
+const retryCode = 'We could not check your code. Please try again.';
 const rejected = { status: 200, body: unavailable };
+const notChecked = { status: 503, body: { ok: false, retry: true, message: retryCode } };
 const paidSession = { url: checkoutUrl, amount_total: 2500 };
 const pkgCoupon = (pkg) => 'seoxpert-free-test' + (pkg === 'any' ? '' : '-' + pkg);
 const promo = (pkg, extra = {}) => ({
@@ -244,7 +248,7 @@ for (const method of ['missing', 'list', 'put']) {
     const f = fixture(t);
     if (method === 'missing') delete f.env.CHAT_KV;
     else f.env.CHAT_KV[method] = async () => { throw Error('AHSAN14'); };
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), { status: 200, body: unavailable });
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), notChecked);
     assert.equal(f.calls.length, 0);
     assert.ok(f.logs.every((line) => !line.includes('AHSAN14')));
   });
@@ -257,11 +261,12 @@ for (const [name, reply] of [
   ['timeout', () => { throw new DOMException('AHSAN14', 'TimeoutError'); }],
   ['malformed JSON', () => new Response('AHSAN14')],
 ]) {
-  test('Stripe lookup ' + name + ' uses the same reply with or without selection and never logs code text', async (t) => {
+  test('Stripe lookup ' + name + ' asks to try again, the same for every code and selection, and never logs code text', async (t) => {
     const f = fixture(t, reply);
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), rejected);
-    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'trial' }), rejected);
-    assert.equal(f.calls.length, 2);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14' }), notChecked);
+    assert.deepEqual(await f.redeem({ code: 'AHSAN14', item: 'trial' }), notChecked);
+    assert.deepEqual(await f.redeem({ code: 'EXAMPLE' }), notChecked);
+    assert.equal(f.calls.length, 3);
     assert.ok(f.logs.every((line) => !line.includes('AHSAN14')));
   });
 }
@@ -565,15 +570,15 @@ test('page entry omits item, pass entry selects trial and builds have no code bo
 });
 
 test('both code boxes give the same linked help for malformed, unavailable and failed lookups', async () => {
-  for (const [code, respond] of [['!', () => unavailable], ['EXAMPLE-ABC', () => unavailable],
-    ['EXAMPLE-ABC', () => { throw Error('offline'); }]]) {
+  for (const [code, respond, message = unavailable.message] of [['!', () => unavailable], ['EXAMPLE-ABC', () => unavailable],
+    ['EXAMPLE-ABC', () => notChecked.body, retryCode], ['EXAMPLE-ABC', () => { throw Error('offline'); }, retryCode]]) {
     const b = browser({ respond });
     for (const marker of [b.anchor, b.trial]) {
       const entry = b.box(marker);
       entry.input.value = code;
       entry.form.emit('submit');
       await b.flush();
-      assert.equal(entry.message.textContent, unavailable.message);
+      assert.equal(entry.message.textContent, message);
       assert.equal(entry.form.querySelector('.pkcode-help').hidden, false);
       assert.match(marker.root.innerHTML, /Codes for XpertInsight plans work on the <a href="https:\/\/insight\.seoxpert\.my\/join\/">XpertInsight sign-up page<\/a>\./);
     }
@@ -601,6 +606,12 @@ test('sign-up help stays visible when opened, pending, rejected and offline', as
     finish.reject(Error('offline'));
     await b.flush();
     visible();
+    assert.equal(entry.message.textContent, retryCode);
+    assert.equal(entry.input.value, 'EXAMPLE-ABC');
+    assert.equal(entry.form.querySelector('button').getAttribute('aria-disabled'), undefined);
+    entry.form.emit('submit');
+    finish.resolve(unavailable);
+    await b.flush();
     assert.equal(entry.message.textContent, unavailable.message);
   }
 });
@@ -1797,6 +1808,468 @@ async function exerciseLeadTaps({ analytics, secrets }) {
 
 const leadTapOptions = { skip: !chrome && !process.env.CI && 'Set CHROME_PATH to run the lead tap check' };
 
+function checkMessagePage(dir, id, html) {
+  assert.ok(chrome, 'Set CHROME_PATH to run the message checks');
+  const fixturePath = join(dir, id + '.html');
+  writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'">' + html);
+  // No name can be looked up, so even a link that slipped past the page's own stop could not reach WhatsApp.
+  const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
+    '--user-data-dir=' + join(dir, 'chrome-' + id), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+    '--virtual-time-budget=120000', '--dump-dom', pathToFileURL(fixturePath).href],
+    { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
+  assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
+}
+
+test('contact form requires a business name before sending', async (t) => {
+  const send = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
+  for (const biz of [undefined, '', '  ']) {
+    const response = await submitContact(biz);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { ok: false, error: 'missing' });
+    assert.equal(send.mock.callCount(), 0);
+  }
+});
+
+let contactVisitor = 0; // each message from its own address: the limit per visitor never decides another check
+function submitContact(biz, extra = {}) {
+  const body = new URLSearchParams({ name: 'Example', email: 'example@example.com', message: 'Please tell me about SEO.', ...extra });
+  if (biz !== undefined) body.set('biz', biz);
+  return contact({ request: new Request(origin + '/api/contact', { method: 'POST', headers: { 'CF-Connecting-IP': 'example ' + ++contactVisitor }, body }), env: { RESEND_API_KEY: 'example' } });
+}
+
+test('contact confirmation follows the inbox and visitor copy results', async (t) => {
+  let replies;
+  t.mock.method(globalThis, 'fetch', async () => {
+    const status = replies.shift();
+    if (!status) throw Error('offline');
+    return Response.json({ id: 'example' }, { status });
+  });
+  for (const status of [200, 503, null]) {
+    replies = [200, status];
+    const response = await submitContact('Example');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, copy: status === 200 });
+    assert.deepEqual(replies, []);
+  }
+  // Our own email: a clear no from the mail service, or no telling whether it arrived.
+  for (const [status, error] of [[401, 'send_refused'], [422, 'send_refused'], [429, 'send_refused'], [503, 'send_failed'], [null, 'send_failed']]) {
+    replies = [status, 200];
+    const response = await submitContact('Example');
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { ok: false, error });
+    assert.deepEqual(replies, [200]);
+  }
+  // The visitor's copy hangs: the thank-you still comes, without a word about a copy.
+  const timeout = AbortSignal.timeout.bind(AbortSignal);
+  const limit = t.mock.method(AbortSignal, 'timeout', () => timeout(20));
+  let calls = 0;
+  globalThis.fetch.mock.mockImplementation((_, options) => ++calls === 1 ? Promise.resolve(Response.json({ id: 'example' }))
+    : new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason))));
+  assert.deepEqual(await (await submitContact('Example')).json(), { ok: true, copy: false });
+  assert.equal(calls, 2);
+  assert.ok(limit.mock.calls.at(-1).arguments[0] <= 10000, 'the thank-you waits at most 10 seconds for the copy');
+  assert.ok(limit.mock.calls.slice(-2).reduce((sum, call) => sum + call.arguments[0], 8000) < 35000, 'the server answers before the page stops waiting');
+  // Our own email hangs: the visitor hears that we can't be sure.
+  globalThis.fetch.mock.mockImplementation((_, options) => new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason))));
+  assert.deepEqual(await (await submitContact('Example')).json(), { ok: false, error: 'send_failed' });
+  assert.equal(limit.mock.callCount(), 3, 'every email has a limit');
+  // The hidden box: nothing is sent, and the page is not told that a copy was.
+  assert.deepEqual(await (await submitContact('Example', { sx_hold: 'x' })).json(), { ok: true, copy: false });
+  assert.deepEqual(replies, [200]);
+});
+
+test('a contact form sent again after a lost answer reaches us and the visitor once', async (t) => {
+  const accepted = new Map();
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const key = options.headers['Idempotency-Key'];
+    if (key && accepted.has(key)) return accepted.get(key) === options.body ? Response.json({ id: 'example' }) : Response.json({ name: 'invalid_idempotent_request' }, { status: 409 });
+    accepted.set(key || 'no key ' + accepted.size, options.body);
+    return Response.json({ id: 'example' });
+  });
+  const submit = async (extra) => (await submitContact('Example', extra)).json();
+  const id = 'example-form-0001';
+  t.mock.timers.enable({ apis: ['Date'], now: 1800000000000 });
+  assert.deepEqual(await submit({ try: id }), { ok: true, copy: true });
+  t.mock.timers.tick(120000); // our own email carries the time, so its text is not the same the second time
+  assert.deepEqual(await submit({ try: id }), { ok: true, copy: true });
+  assert.equal(accepted.size, 2);
+  assert.ok([...accepted.keys()].every(key => /^sx-form-[0-9a-f]{64}-(team|copy)$/.test(key)));
+  await submit({ try: id, message: 'Another question.' });
+  assert.equal(accepted.size, 4);
+  // A full message with line breaks, as a browser sends them: nothing is cut, and another ending is another message.
+  const long = ('x'.repeat(248) + '\r\n').repeat(12);
+  for (const end of ['No calls.', 'Call me.']) {
+    const message = long + end;
+    assert.ok(message.length > 3000 && message.replaceAll('\r', '').length <= 3000);
+    await submit({ try: id, message });
+    assert.ok(JSON.parse([...accepted.values()].at(-2)).text.endsWith('\n' + end));
+  }
+  assert.equal(accepted.size, 8);
+  // Another 409 is no proof that it arrived.
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({ name: 'concurrent_idempotent_requests' }, { status: 409 }));
+  assert.equal((await submitContact('Example', { try: id })).status, 502);
+});
+
+test('the chat window and the server read the same email address', () => {
+  const pattern = findEmail.toString().match(/match\((\/.+\/i)\)/)?.[1];
+  assert.ok(pattern && readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8').includes('var EMAIL = ' + pattern + ';'));
+  for (const address of ['+example@example.com', '-example@example.com', '%example@example.com', 'example&co@example.com', "o'example@example.com", 'example.name+tag@mail.example.com']) {
+    for (const text of [address, 'Please write to ' + address + '.', '(' + address + ')', '**' + address + '**', "'" + address + "'"]) assert.equal(findEmail(text), address, text);
+  }
+});
+
+test('the chat answer is told the truth about the email', async (t) => {
+  const { onRequestPost: chat } = await import('../functions/api/chat.js?email'); // its own copy: another check leaves the facts in the shared one
+  const mails = [], notes = [];
+  let mailStatus = 200, factsDown = true;
+  t.mock.method(globalThis, 'fetch', async (input, options) => {
+    const url = String(input.url || input);
+    if (url.endsWith('/llms.txt')) return new Response('Example facts', { status: factsDown ? 503 : 200 });
+    if (url.endsWith('/chat.json')) return Response.json({ faqs: [] });
+    if (url.includes('resend')) {
+      mails.push({ key: options.headers['Idempotency-Key'], to: JSON.parse(options.body).reply_to });
+      return Response.json(mailStatus === 409 ? { name: 'invalid_idempotent_request' } : { id: 'example' }, { status: mailStatus });
+    }
+    assert.ok(url.startsWith('https://ai.example/'), url);
+    notes.push(JSON.parse(options.body).messages.at(-1).content);
+    return Response.json({ id: 'msg_example', type: 'message', role: 'assistant', model: 'example', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: '{"reply":"Example answer.","suggestions":[]}' }] });
+  });
+  const ask = async (sent, email = 'example@example.com', extra = {}, settings = {}) => {
+    const response = await chat({ request: new Request(origin + '/api/chat', { method: 'POST', headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', text: 'Hello, ' + email }], sent, chat: 'example-chat-0001', ...extra }) }), env: { ANTHROPIC_API_KEY: 'example', RESEND_API_KEY: 'example', CHAT_API: 'https://ai.example', ...settings } });
+    return { ...(await response.json()), note: notes.at(-1) };
+  };
+  // The facts can't be read after the email went out: the answer still says that it went out.
+  assert.deepEqual({ ...(await ask([])), note: undefined }, { ok: false, error: 'brief', lead: true, known: false, note: undefined });
+  factsDown = false; mails.length = 0;
+  const first = await ask([]);
+  assert.equal(first.lead, true);
+  assert.match(first.note, /was passed to the SEOXpert team/);
+  const again = await ask(['example@example.com']);
+  assert.equal(again.lead, false);
+  assert.equal(mails.length, 1);
+  assert.match(again.note, /already has this visitor's email/);
+  assert.doesNotMatch(again.note, /could not be passed on/);
+  // The browser stopped waiting and asks again: the mail service knows the key, so our team gets one email.
+  mailStatus = 409;
+  const retried = await ask([]);
+  assert.deepEqual([retried.lead, retried.known, mails[1].key], [false, true, mails[0].key]);
+  assert.match(mails[0].key, /^sx-chat-[0-9a-f]{64}$/);
+  assert.match(retried.note, /already has this visitor's email/);
+  // The 21st address in one chat is remembered too, and an apostrophe belongs to the address.
+  const many = Array.from({ length: 21 }, (_, i) => 'example' + i + '@example.com');
+  assert.equal((await ask(many, many[20])).known, true);
+  assert.equal(mails.length, 2);
+  mailStatus = 200;
+  await ask([], "example.o'example@example.com");
+  assert.equal(mails[2].to, "example.o'example@example.com");
+  assert.notEqual(mails[2].key, mails[0].key);
+  mailStatus = 503;
+  const refused = await ask([]);
+  assert.equal(refused.lead, false);
+  assert.match(refused.note, /could not be passed on[^]*Do not ask for an email address/);
+  // Until an email arrives, the AI is told not to ask for one.
+  const cannot = /cannot pass messages[^]*Do not ask for an email address[^]*\/contact\//;
+  assert.match((await ask([], 'what is included?', { mail: 'down' })).note, cannot);
+  const unset = await ask([], 'what is included?', {}, { RESEND_API_KEY: '' });
+  assert.match(unset.note, cannot);
+  assert.equal(unset.mail, 'off');
+  assert.doesNotMatch((await ask([], 'what is included?')).note, cannot);
+  mailStatus = 200;
+  const arrived = await ask([], 'example@example.com', { mail: 'down' });
+  assert.equal(arrived.lead, true);
+  assert.equal(arrived.mail, undefined);
+  assert.doesNotMatch(arrived.note, cannot);
+});
+
+// Real DOM, form submissions and focus, with all replies supplied by this page.
+async function exerciseMessages({ retry, copy, personFirst, faqs }) {
+  const find = (s) => document.querySelector(s);
+  const json = (value) => ({ ok: true, status: 200, json: async () => value });
+  const wait = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
+  const errors = [];
+  const check = (ok, label) => { if (!ok) errors.push(label); };
+  const posts = [], leads = [];
+  let load, reply, enquiries = 0, form1 = null;
+  window.gtag = (_, name) => { if (name === 'generate_lead') leads.push(name); };
+  window.fetch = async (path, options) => {
+    if (path === '/chat.json') return new Promise((resolve, reject) => { load = resolve; options?.signal?.addEventListener('abort', () => reject(Error('stopped'))); });
+    if (path === '/api/chat') {
+      posts.push(JSON.parse(options.body));
+      if (!reply) throw Error('offline');
+      return json(reply);
+    }
+    if (path === find('#cform').action) {
+      const id = options.body.get('try');
+      if (form1 === null) {
+        form1 = id;
+        if (personFirst) return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(Error('stopped')))); // no answer at all
+        throw Error('the answer got lost');
+      }
+      check(/^[\w-]{16,64}$/.test(id) && id === form1, 'the same form keeps its number'); check(options.body.get('need') === 'Website design', 'the choice is sent');
+      enquiries++;
+      return json({ ok: true, copy });
+    }
+    throw Error('unexpected request');
+  };
+
+  const f = find('#cform'), biz = f.elements.biz;
+  let shown = 0;
+  find('.cstatus').scrollIntoView = () => { shown++; };
+  biz.value = '  ';
+  f.elements.email.focus();
+  f.requestSubmit();
+  check(!enquiries && document.activeElement === biz && biz.getAttribute('aria-invalid') === 'true' &&
+    /business name/i.test(find('.cstatus').textContent) && f.elements.message.value === 'Example question', 'business name and draft');
+  biz.value = 'Example';
+  f.requestSubmit();
+  // The spam check takes a second here: what was written when Send was pressed is what we send.
+  const spam = f.querySelector('.cf-turnstile');
+  const locked = () => [biz, f.elements.message].every(x => x.readOnly) && [...f.elements.need].every(x => x.disabled) && f.querySelector('button').disabled;
+  check(locked(), 'no edits while sending');
+  find('[data-need]').click();
+  check(f.elements.need.value === 'Website design', 'no other choice while sending');
+  if (spam) {
+    check(form1 === null, 'nothing is sent before the spam check');
+    f.requestSubmit();
+    spam.innerHTML = '<input type="hidden" name="cf-turnstile-response" value="example">';
+    await wait(400);
+    check(form1 !== null && locked(), 'sent once after the spam check, still without edits');
+  }
+  await wait(personFirst ? 35500 : 0);
+  check(!locked() && !biz.readOnly && !f.elements.need[0].disabled && !f.querySelector('button').disabled, 'the form can be changed and sent again');
+  check(/can't be sure your message reached us/.test(find('.cstatus').textContent) && !leads.length && !f.querySelector('.cdone') && shown === 1, 'a lost answer, brought into view');
+  f.requestSubmit();
+  await wait();
+  const thanks = find('.cdone');
+  check(enquiries === 1 && thanks && document.activeElement === thanks && thanks.getAttribute('role') === 'status' &&
+    thanks.getAttribute('aria-live') === 'polite' && document.getElementById(thanks.getAttribute('aria-describedby')) === thanks.querySelector('p'), 'thank-you focus and announcement');
+  check(thanks?.textContent.includes('Your message is on its way to us.') &&
+    thanks.textContent.includes('We have also sent a copy to your email.') === copy, 'visitor copy');
+  leads.length = 0;
+
+  const form = find('.cp-form'), input = form.querySelector('input');
+  const send = (text) => { input.focus(); input.value = text; form.requestSubmit(); };
+  const last = () => find('.cp-log').lastElementChild;
+  const person = () => {
+    const button = find('.cp-chips button:last-child');
+    check(button?.textContent === 'Talk to a person', 'person button');
+    button?.click();
+  };
+  const routes = () => last().querySelector('a[href="/contact/"]') && last().querySelector('a[href^="https://wa.me/"]') &&
+    !/will reply|we passed/i.test(last().textContent);
+  const question = 'Can you help? example@example.com';
+  const facts = json({ faqs: [{ topic: 'Prices', q: 'How much does a website cost?', a: 'Example price answer.<span data-rm=" RM1" data-usd=" US$1"> RM1</span>', t: 'Example price answer.', ready: true }], topics: [], whatsapp: 'https://wa.me/123' });
+  find('.chatfab').click();
+  if (faqs) {
+    // The website's own questions: a greeting never changes the answer.
+    load(json({ faqs, topics: [], whatsapp: 'https://wa.me/123' }));
+    await wait();
+    // Asked for a person while our mail key is missing: the note points to the ways that work.
+    person();
+    reply = { ok: true, lead: false, known: false, mail: 'off', reply: 'Example answer.' };
+    send('Can you do my bakery?');
+    await wait(450);
+    check(/^Example answer\./.test(last().textContent.trim()) && routes() && /can't pass messages/.test(last().textContent) && !/type your email/i.test(last().textContent), 'a person, without a mail key');
+    reply = { ok: false, error: 'ai', lead: false, known: false };
+    for (const question of ['How much does a website cost?', 'Is hosting included?', 'How long does a website take?', 'Do I own my website?']) {
+      send(question);
+      await wait(450);
+      const answer = last().textContent;
+      check(answer.length > 40 && !/^(I do not have a ready answer|Hello\.)/.test(answer), 'an answer to: ' + question);
+      send('Hi, ' + question);
+      await wait(450);
+      check(last().textContent === answer, 'the same answer after a greeting: ' + question);
+      send('Good morning! ' + question + ' example@example.com');
+      await wait(450);
+      check(last().textContent.startsWith(answer) && /can't be sure/.test(last().textContent), 'the answer beside a greeting and an email: ' + question);
+    }
+    // Our mail key is missing: after the first answer nothing asks for an email.
+    reply = { ok: true, lead: false, known: false, mail: 'off', reply: 'Example answer.' };
+    send('What is included?');
+    await wait(450);
+    person();
+    check(routes() && !/type your email/i.test(last().textContent) && !/email/i.test(input.placeholder), 'no invitation without a mail key');
+    // Each of our own questions gets its own answer, and a price question the price it asks for.
+    reply = { ok: false, error: 'ai', lead: false, known: false };
+    const text = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.trim(); };
+    const cases = faqs.map(({ q }) => [q, q]);
+    for (const [q] of [...cases]) if (/^How much/.test(q)) cases.push(['Hi, ' + q, q], ['Good morning! ' + q.replace('?', ''), q]);
+    const website = 'How much does a website cost?';
+    cases.push(['How much for an SEO package?', 'How much is an SEO package in Malaysia?'], ['How much does a web app cost?', 'How much does a web app or dashboard cost?'], ['Hello, how much is XpertForesight?', 'How much does XpertForesight cost?'],
+      ['How much is website maintenance?', 'How much do your website maintenance plans cost?'], ['How much is a website for my bakery?', website], ['How much does a website cost in Malaysia?', website], ['How much are your services?', website], ['How much?', website], ['Hi, prices?', website],
+      ['How much does it cost to set up a website?', website], ['How much would a website cost us?', website], ['How much for a landing page with Google Ads setup?', website], ['How much is SEO?', 'How much do SEO services cost in Malaysia?'],
+      ['How much for a website with SEO?', 'How much do web design and SEO cost together?'], ['How much is the XpertInsight pass?', 'Can I try XpertInsight first?'], ['How much is XpertInsight?', 'Does XpertInsight cost extra?'], ['How much is XpertRank?', 'How much do your website maintenance plans cost?']);
+    for (const [typed, q] of cases) {
+      send(typed);
+      await wait(400);
+      check(last().textContent.trim() === text(faqs.find(f => f.q === q).a), 'its own answer: ' + typed);
+    }
+    if (errors.length) throw Error(errors.join(', '));
+    return;
+  }
+  if (personFirst) {
+    // The first load hangs: after 10 seconds the visitor can press Send again, with the words still there.
+    send('What is included?');
+    await wait(10500);
+    check(!posts.length && input.value === 'What is included?' && /try again/i.test(last().textContent), 'a load that hangs');
+    form.requestSubmit();
+    reply = { ok: true, lead: false, reply: 'Example answer.' };
+    load(facts);
+    await wait(450);
+    check(posts.length === 1 && last().textContent.trim() === 'Example answer.', 'answer after a load that hung');
+    // Asked for a person, then no email: the answer stays and the chat still asks for the email.
+    person();
+    check(/type your email/i.test(last().textContent) && /email/i.test(input.placeholder), 'person prompt asks for the email');
+    send('How much is a website for my bakery?');
+    await wait(450);
+    check(last().textContent.includes('Example answer.') && /type your email/i.test(last().textContent) && !/sure|did not reach/i.test(last().textContent), 'a person, without an email');
+    person();
+    reply = null;
+    send('Please help me');
+    await wait(450);
+    check(routes() && /can't pass messages/i.test(last().textContent), 'a person, while the AI fails');
+    // The team has the email, then the AI fails: nothing sounds as if the email was lost.
+    reply = { ok: true, lead: true, reply: 'Example answer.' };
+    send(question);
+    await wait(450);
+    reply = null;
+    send('How much does a website cost? example@example.com');
+    await wait(450);
+    check(last().textContent.includes('Example price answer.') && /already has your email/.test(last().textContent) && !/sure|did not reach|can't pass/i.test(last().textContent), 'the same email with a ready answer');
+    send('Can someone call example@example.com');
+    await wait(450);
+    check(/^Our team already has your email\./.test(last().textContent.trim()) && !/sure|did not reach|can't pass/i.test(last().textContent), 'the same email without a ready answer');
+    // An email whose confirmation never came back: the chat stops asking for emails until one is confirmed, and the enquiry is counted once.
+    check(leads.length === 1, 'one enquiry so far');
+    send('Can you help? late@example.com');
+    await wait(450);
+    check(routes() && /can't be sure/.test(last().textContent) && leads.length === 1, 'no confirmation');
+    reply = { ok: true, lead: false, reply: 'Example answer.' };
+    send('What is included?');
+    await wait(450);
+    check(posts.at(-1).mail === 'down', 'the server is told that emails do not arrive');
+    person();
+    check(routes() && /can't pass messages/.test(last().textContent) && !/email/i.test(input.placeholder), 'no email asked for after a lost confirmation');
+    reply = { ok: true, lead: false, known: true, reply: 'Example answer.' };
+    send('Can you help? late@example.com');
+    await wait(450);
+    check(/already has your email/.test(last().textContent) && leads.length === 2, 'the recovered confirmation is counted');
+    send('Can you help? late@example.com');
+    await wait(450);
+    check(leads.length === 2 && posts.at(-1).mail === '' && posts.at(-1).sent.includes('late@example.com'), 'counted once');
+    // The AI key fails after a lost confirmation: we don't know, so we don't say that it did not arrive.
+    reply = { ok: false, error: 'key', lead: false, known: false };
+    send('Hi, how much does a website cost? +new@example.com');
+    await wait(450);
+    check(/^Example price answer\./.test(last().textContent.trim()) && /can't be sure/.test(last().textContent) && !/did not reach/.test(last().textContent) && leads.length === 2, 'a greeting with a question, and a failed answer');
+    send('Hi there');
+    await wait(450);
+    check(/^Hello\. Ask me about/.test(last().textContent.trim()), 'a greeting alone');
+    if (errors.length) throw Error(errors.join(', '));
+    return;
+  }
+  // Prices on the screen can differ from the ones in chat.json (currency, end of the offer): the AI must hear the ones on the screen.
+  if (!retry) window.sxCur = { get: () => 'USD', on() {}, paint() { for (const el of document.querySelectorAll('#chatpanel [data-usd]')) el.textContent = el.dataset.usd; } };
+  send(question);
+  if (retry) {
+    load({ ok: false });
+    await wait();
+    check(!posts.length && input.value === question && /try again/i.test(last().textContent) && document.activeElement === input, 'retry question');
+    form.requestSubmit();
+  }
+  reply = retry ? { ok: false, error: 'ai', lead: true } : { ok: true, lead: true, reply: 'Example answer.' };
+  load(facts);
+  await wait(450);
+  check(posts.length === 1 && posts[0].messages.length === 1 && posts[0].messages[0].role === 'user' &&
+    posts[0].messages[0].text === question && !posts[0].sent.length && !input.value && leads.length === 1, 'first question');
+  check(last().textContent.includes('We passed your message to our team.'), 'confirmed message');
+  if (retry) {
+    person();
+    check(/already has your email/.test(last().textContent) && !/can't pass/i.test(last().textContent), 'a person, after a confirmed message and a failed answer');
+  }
+  if (!retry) {
+    check(last().textContent.includes('Example answer.'), 'AI answer with a confirmed message');
+    // The same email again: the team has it, so the server sends nothing. The answer stays and nothing sounds like a failure.
+    reply = { ok: true, lead: false, reply: 'Example second answer.' };
+    send('Did you get example@example.com? How long does it take?');
+    await wait(450);
+    check(last().textContent.includes('Example second answer.') && /already has your email/.test(last().textContent) &&
+      !/sure|did not reach/i.test(last().textContent) && posts[1].sent.join() === 'example@example.com' && leads.length === 1, 'the same email again');
+    posts.splice(1);
+    person();
+    check(/already has your email/.test(last().textContent) && !/email/i.test(input.placeholder), 'a person, when the team has the email');
+    check(document.activeElement === input && !/will reply|we passed/i.test(last().textContent), 'person prompt');
+    for (const result of [{ ok: true, lead: false, reply: 'We passed it on.' }, null, { ok: false, error: 'off' }]) {
+      reply = result;
+      send('Please help second@example.com');
+      await wait(450);
+      check(routes() && /can't be sure|did not reach/i.test(last().textContent) && leads.length === 1, 'contact choices after sending');
+      if (result?.ok) {
+        // An ordinary question works again, but nothing says that our team can be reached from here.
+        reply = { ok: true, lead: false, reply: 'Example answer.' };
+        send('What is included?');
+        await wait(450);
+        person();
+        check(routes() && /can't pass messages/.test(last().textContent) && !/email/i.test(input.placeholder), 'no email asked for while it cannot be passed on');
+        posts.splice(2);
+        reply = { ok: true, lead: false, reply: 'We passed it on.' };
+        send('How much does a website cost? second@example.com');
+        await wait(450);
+        check(/^Example price answer\..*can't be sure your message reached our team.*Contact page/is.test(last().textContent.trim()) || /^Example price answer\.[^]*can't be sure[^]*reach us/i.test(last().textContent.trim()), 'the answer first, the warning last');
+        posts.splice(2);
+        check(posts[1]?.messages.every((m, i) => m.role === (i % 2 ? 'assistant' : 'user')) && posts[1].messages.length % 2 === 1, 'conversation order');
+        person();
+        check(routes() && !/email/i.test(input.placeholder), 'contact choices after an unconfirmed message');
+      }
+    }
+    const heard = JSON.stringify(posts.at(-1).messages);
+    check(heard.includes('US$1') && !heard.includes('RM1'), 'the AI hears the price on the screen');
+    person();
+    check(routes() && /can't pass messages/i.test(last().textContent) && document.activeElement === input && !/email/i.test(input.placeholder), 'ready answers');
+    send('third@example.com');
+    await wait(450);
+    check(routes() && posts.length === 4 && leads.length === 1, 'email with ready answers');
+    send('How much does a website cost? third@example.com');
+    await wait(450);
+    check(routes() && /did not reach/.test(last().textContent) && last().textContent.includes('Example price answer.'), 'a ready answer beside the failure');
+  } else {
+    // The AI failed once after the message was sent on; when it works again, the chat offers the email again.
+    reply = { ok: true, lead: false, reply: 'Example answer.' };
+    send('What is included?');
+    await wait(450);
+    check(last().textContent.trim() === 'Example answer.', 'plain AI answer');
+    reply = { ok: false, error: 'ai', lead: true };
+    send('How much does a website cost? fourth@example.com');
+    await wait(450);
+    check(last().textContent.includes('Example price answer.') && last().textContent.includes('We passed your message to our team.') && leads.length === 2, 'a ready answer beside a confirmed message');
+  }
+  if (errors.length) throw Error(errors.join(', '));
+}
+
+test('chat and contact confirmations with keyboard submission', leadTapOptions, async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'seoxpert-messages-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const scripts = ['ui', 'contact'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
+  const page = '<body><header class="site-head"></header><button class="chatfab" data-chat-open></button>' +
+    '<div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div>' +
+    '<form id="cform" action="/api/contact" novalidate><input name="name" value="Example"><input name="email" value="example@example.com">' +
+    '<input name="biz" required><input type="radio" name="need" value="Website design" checked><input type="radio" name="need" value="XpertRank"><textarea name="message">Example question</textarea><button type="submit">Send</button><p class="cstatus" role="status"></p></form><button data-need="XpertRank"></button>';
+  // The same questions as chat.json: the homepage's own, then the rest (src/lib/faq.ts reads them the same way).
+  const { more } = await import('../src/data/faq-more.ts');
+  const lower = readFileSync(new URL('../src/fragments/home-lower.html', import.meta.url), 'utf8');
+  const answers = [...lower.split('id="faqsrc"')[1].matchAll(/<p(?: class="ph")?>([\s\S]*?)<\/p>/g)];
+  const faqs = [...[...lower.matchAll(/<button[^>]*data-q="\d+"><b>\d+<\/b>([^<]+)<\/button>/g)].map((m, i) => ({ q: m[1], a: answers[i][1] })), ...more.map(({ q, a }) => ({ q, a }))]
+    .map(({ q, a }) => ({ topic: 'Example', q, a, t: a.replace(/<[^>]+>/g, ''), ready: true }));
+  assert.ok(faqs.length > 80);
+  for (const options of [{ retry: false, copy: false }, { retry: true, copy: true }, { personFirst: true, copy: true }, { faqs, copy: true }]) {
+    await t.test(options.faqs ? 'greetings with the real questions' : options.personFirst ? 'a person first, a load that hangs, the same email again' : options.retry ? 'retry and visitor copy' : 'first question and contact choices', () => {
+      checkMessagePage(dir, 'messages-' + (options.faqs ? 'faqs' : options.personFirst ? 'person' : options.retry), (options.personFirst ? page.replace('<button type="submit">', '<div class="cf-turnstile"></div><button type="submit">') : page) + scripts.map(s => '<script>' + s + '</script>').join('') +
+        '<script>(' + exerciseMessages + ')(' + JSON.stringify(options).replaceAll('<', '\\u003c') + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
+    });
+  }
+});
+
 test('one whatsapp_click or call_click per tap on our own number, and nothing typed leaves in an event', async (t) => {
   const { site, whatsappLink, phoneLink, emailLink } = await import('../src/config.ts');
   assert.match(whatsappLink, /^https:\/\/wa\.me\/\d+$/);
@@ -1859,17 +2332,9 @@ navigator.sendBeacon = function (url) { sxSent.push(String(url)); return true; }
 ${analytics ? 'window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag;' : ''}`;
   for (const analytics of [true, false]) {
     await t.test('analytics ' + (analytics ? 'on' : 'off'), leadTapOptions, () => {
-      assert.ok(chrome, 'Set CHROME_PATH to run the lead tap check');
-      const fixturePath = join(dir, 'lead-taps-' + analytics + '.html');
-      writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'">' +
+      checkMessagePage(dir, 'lead-taps-' + analytics,
         `<body data-wa="${site.whatsapp}" data-tel="${site.phone.tel}">` + page + '<script>' + setup(analytics) + '</script><script>' + ui + '</script>' +
         '<script>(' + exerciseLeadTaps + ')(' + JSON.stringify({ analytics, secrets }) + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
-      // No name can be looked up, so even a link that slipped past the page's own stop could not reach WhatsApp.
-      const output = execFileSync(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
-        '--user-data-dir=' + join(dir, 'chrome-' + analytics), ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
-        '--virtual-time-budget=5000', '--dump-dom', pathToFileURL(fixturePath).href],
-        { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 4 * 1024 * 1024 });
-      assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
     });
   }
 });

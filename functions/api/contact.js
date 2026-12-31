@@ -50,19 +50,19 @@ export async function onRequestPost({ request, env }) {
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, error: 'bad_form' }, 400); }
   // Bots fill the hidden "sx_hold" box (2026-11-19: renamed from "company", which browsers autofilled for real people); say thanks and drop it.
-  if (clip(form.get('sx_hold'), 200)) return json({ ok: true });
+  if (clip(form.get('sx_hold'), 200)) return json({ ok: true, copy: false });
 
   const name = line(form.get('name'), 80), email = clip(form.get('email'), 120).toLowerCase();
-  const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), message = clip(form.get('message'), 3000);
+  const site = line(form.get('site'), 200), biz = line(form.get('biz'), 120), typed = String(form.get('message') || '').replace(/\r\n?/g, '\n'), message = clip(typed, 3000); // a browser sends each line break as two characters
   const need = NEEDS.includes(form.get('need')) ? form.get('need') : 'Not sure yet';
-  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'missing' }, 400);
+  if (!name || !biz || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'missing' }, 400);
 
   if (env.TURNSTILE_SECRET_KEY) {
     const body = new FormData();
     body.append('secret', env.TURNSTILE_SECRET_KEY);
     body.append('response', String(form.get('cf-turnstile-response') || ''));
     body.append('remoteip', request.headers.get('CF-Connecting-IP') || '');
-    const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body }).then((r) => r.json()).catch(() => ({}));
+    const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body, signal: AbortSignal.timeout(8000) }).then((r) => r.json()).catch(() => ({}));
     if (!check.success) return json({ ok: false, error: 'spam_check' }, 400);
   }
   if (!env.RESEND_API_KEY) return json({ ok: false, error: 'not_set_up' }, 503);
@@ -70,11 +70,16 @@ export async function onRequestPost({ request, env }) {
   if (tooMany(rawIp.includes(':') ? rawIp.split(':').slice(0, 4).join(':') : rawIp)) return json({ ok: false, error: 'too_many' }, 429);
 
   // a network failure reaching the mail service answers "not ok" instead of crashing (the page then shows our email address)
-  const send = (payload) => fetch('https://api.resend.com/emails', {
+  // Each email has a key made from this page visit and what was typed: a second try of the same message is not sent again.
+  const id = String(form.get('try') || '');
+  const hash = /^[\w-]{16,64}$/.test(id) && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([id, name, email, site, biz, need, typed]))))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const send = (payload, who, ms) => fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify(payload),
-  }).catch(() => ({ ok: false }));
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', ...(hash && { 'Idempotency-Key': `sx-form-${hash}-${who}` }) },
+    body: JSON.stringify(payload), signal: AbortSignal.timeout(ms),
+  }).then(async (r) => ({ ok: r.ok || (r.status === 409 && (await r.json()).name === 'invalid_idempotent_request'), // this 409: an email with the same key was accepted before
+    refused: r.status >= 400 && r.status < 500 && r.status !== 409 })) // a clear no; anything else may still have arrived
+    .catch(() => ({ ok: false }));
   const first = name.split(/\s+/)[0];
   const rows = [['Name', name], ['Company', biz || 'Not given'], ['Email', email], ['Website', site || 'None given'], ['Needs', need]];
 
@@ -84,11 +89,11 @@ export async function onRequestPost({ request, env }) {
     subject: `New enquiry from ${name}: ${need}`,
     text: rows.map((r) => `${r[0]}: ${r[1]}`).join('\n') + `\n\n${message}`,
     html: enquiryMail({ name, first, email, biz, site, need, message, page: request.headers.get('referer') }),
-  });
-  if (!inbox.ok) return json({ ok: false, error: 'send_failed' }, 502);
+  }, 'team', 12000); // all waits together stay below the page's own limit (35 seconds, public/js/contact.js)
+  if (!inbox.ok) return json({ ok: false, error: inbox.refused ? 'send_refused' : 'send_failed' }, 502);
 
-  // 2. A friendly copy to the visitor (if this one fails, the message still reached us).
-  await send({
+  // 2. A friendly copy to the visitor (if this one fails or takes too long, the message still reached us).
+  const copy = await send({
     from: FROM, to: [email], reply_to: env.CONTACT_TO || TO,
     subject: 'Thanks for getting in touch with SEOXpert',
     text: `Hi ${first},\n\nThanks for your message. A real person at SEOXpert reads every message and will reply to you by email.\n\nYour message:\n${message}\n\nWhile you wait, see our packages: ${SITE}/packages/\nOr read our guides: ${SITE}/blog/\n\nSEOXpert\nWebsites built to rank on Google and AI`,
@@ -100,9 +105,9 @@ export async function onRequestPost({ request, env }) {
       <p style="margin:0 0 24px;font-size:16px;line-height:1.6">While you wait, have a look around:</p>
       <a href="${SITE}/packages/" style="display:inline-block;background:#7b18c1;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;margin:0 8px 8px 0">See our packages</a>
       <a href="${SITE}/blog/" style="display:inline-block;background:#f0e6fb;color:#7b18c1;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Read our guides</a>`),
-  }).catch(() => {});
+  }, 'copy', 8000);
 
-  return json({ ok: true });
+  return json({ ok: true, copy: copy.ok });
 }
 
 export const onRequest = () => json({ ok: false, error: 'post_only' }, 405);

@@ -5,7 +5,14 @@
   // "What do you need?": a short line under the choices says what the picked one is. A choice can also be picked from
   // the cards above the form (data-need) or from a link such as /contact/?need=trial.
   var hint = document.getElementById('chint'), radios = [].slice.call(f.querySelectorAll('input[name=need]'));
-  function pick(v) { radios.forEach(function (x) { if (x.value === v) x.checked = true; }); show(); }
+  var sending = false;
+  // What is typed while we send would be lost with the thank-you, so the boxes wait for the answer too.
+  function lock(on) {
+    sending = on; btn.disabled = on;
+    radios.forEach(function (x) { x.disabled = on; });
+    ['name', 'email', 'biz', 'site', 'message'].forEach(function (n) { if (f.elements[n]) f.elements[n].readOnly = on; });
+  }
+  function pick(v) { if (sending) return; radios.forEach(function (x) { if (x.value === v) x.checked = true; }); show(); }
   function show() { var c = radios.filter(function (x) { return x.checked; })[0]; if (hint && c) hint.textContent = c.getAttribute(window.sxCur && window.sxCur.get() === 'USD' && c.hasAttribute('data-hint-usd') ? 'data-hint-usd' : 'data-hint') || ''; }
   if (window.sxCur) { window.sxCur.on(show); show(); } // the hint follows the RM / USD choice (prices by country, Suhen 2026-11-16)
   radios.forEach(function (x) { x.addEventListener('change', show); });
@@ -13,6 +20,7 @@
   var want = (/[?&]need=([a-z]+)/.exec(location.search) || [])[1];
   if (want) pick({ website: 'Website design', both: 'Website and XpertRank', seo: 'XpertRank for our XpertForge website', trial: 'XpertInsight 14-day pass' }[want] || 'Not sure yet');
   function say(t, cls) { st.textContent = t; st.className = 'cstatus ' + (cls || ''); }
+  function fail(t) { say(t, 'err'); st.scrollIntoView({ block: 'nearest' }); } // on a phone this line can stand below the screen
   // Spam check (Cloudflare Turnstile, 2026-11-19): its script loads only when the form comes near the screen (600px) or a
   // box in it is used, so the page itself stays fast. Sending waits until the check has given its token.
   var ts = f.querySelector('.cf-turnstile'), tsOn = false;
@@ -37,26 +45,47 @@
   }
   f.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (sending) return;
     var bad = null;
-    ['name', 'email', 'message'].forEach(function (n) {
+    ['name', 'email', 'biz', 'message'].forEach(function (n) {
       var el = f.elements[n], ok = el.value.trim() && (n !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
       el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok && !bad) bad = el;
     });
-    if (bad) { say(bad.name === 'email' && bad.value ? 'Please check your email address.' : 'Please fill in your name, email and message.', 'err'); bad.focus(); return; }
-    btn.disabled = true;
-    ready(function (ok) { if (ok) send(); else { btn.disabled = false; say('The spam check did not finish. Please complete it above the Send button, then press Send again.', 'err'); } });
+    if (bad) {
+      var message = 'Please fill in your name, email, business name and message.';
+      if (bad.name === 'email' && bad.value) message = 'Please check your email address.';
+      if (bad.name === 'biz') message = 'Please enter your company or business name.';
+      say(message, 'err'); bad.focus(); return;
+    }
+    lock(true);
+    ready(function (ok) {
+      lock(false);
+      if (ok) send();
+      else fail('The spam check did not finish. Please complete it above the Send button, then press Send again.');
+    });
   });
+  // The same for every try from this page: when our answer got lost, a second press does not send the message twice.
+  var tryId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'form-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   function send() {
     say('Sending…');
-    fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'fail'); }); })
-      .then(function () {
+    var data = new FormData(f), refused = false; data.append('try', tryId);
+    lock(true);
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 35000); // no answer: the visitor can press Send again
+    fetch(f.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { refused = !!j.error && j.error !== 'send_failed'; throw new Error(j.error || 'fail'); } return j; }); })
+      .then(function (result) {
+        clearTimeout(tm);
         var name = f.elements.name.value.trim().split(' ')[0];
-        var d = document.createElement('div'); d.className = 'cdone';
-        d.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><b>Thanks, ' + name.replace(/[<>&"]/g, '') + '!</b><p>Your message is on its way to us. We have also sent a copy to your email.</p>';
-        f.appendChild(d); f.classList.add('sent'); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var copy = result.copy === true ? ' We have also sent a copy to your email.' : '';
+        var d = document.createElement('div'); d.className = 'cdone'; d.tabIndex = -1;
+        d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+        d.setAttribute('aria-labelledby', 'cf-thanks'); d.setAttribute('aria-describedby', 'cf-result');
+        f.appendChild(d); f.classList.add('sent');
+        d.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><b id="cf-thanks">Thanks, ' + name.replace(/[<>&"]/g, '') + '!</b><p id="cf-result">Your message is on its way to us.' + copy + '</p>';
+        d.focus({ preventScroll: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (window.gtag) gtag('event', 'generate_lead', { method: 'contact_form' });
       })
-      .catch(function () { btn.disabled = false; if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} say('Sorry, that did not send. Please email us at contact@seoxpert.my instead.', 'err'); });
+      .catch(function () { clearTimeout(tm); lock(false); if (window.turnstile && ts) try { window.turnstile.reset(ts); } catch (x) {} fail(refused ? 'Sorry, that did not send. Please email us at contact@seoxpert.my instead.'
+        : 'We can\'t be sure your message reached us. Press Send again (it reaches us only once), or email us at contact@seoxpert.my.'); });
   }
 })();
