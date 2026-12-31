@@ -203,6 +203,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .pkpick button b{font:700 17px/1.2 var(--f-d);letter-spacing:-.02em}
 .pkpick button span{font:800 22px/1.1 var(--f-d);letter-spacing:-.03em;color:var(--acc)}
 .pkpick button small{color:var(--soft);font-size:13.5px;line-height:1.35}
+.pkpick .pkper small{font:600 14px/1.1 var(--f-b);letter-spacing:0;white-space:nowrap}
 .pkpick button[aria-pressed="true"]{background:var(--acc);color:#fff;box-shadow:0 14px 30px rgba(123,24,193,.3)}
 .pkpick button[aria-pressed="true"] span{color:#fff}
 .pkpick button[aria-pressed="true"] small{color:#f0e4ff}

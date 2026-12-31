@@ -1005,6 +1005,39 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
   tickCurrency(cur);
   const box = find('#planpicker');
   const pass = scenario === 'pass';
+  // Every package, monthly and yearly: which months are free, and what the plan costs after them (2026-12-30).
+  if (!pass) {
+    const gifts = { starter: 'Your 1 free month is XpertRank Basic. ', business: 'Your 2 free months are XpertRank Basic. ', growth: 'Your 4 free months are XpertRank Plus. ', landing: '' };
+    const suffix = cur.toLowerCase() === 'usd' ? 'usd' : 'rm';
+    const read = new Set();
+    for (const bill of ['month', 'year']) {
+      const yearly = bill === 'year', per = yearly ? ' a year' : ' a month';
+      box.querySelector('[data-pk-bill] [data-b=' + bill + ']').click();
+      for (const [id, gift] of Object.entries(gifts)) {
+        box.querySelector('[data-pick-set="build"] [data-id="' + id + '"]').click();
+        for (const plan of box.querySelectorAll('[data-pick-set="care"] button:not([data-i="-1"]):not(.off)')) {
+          plan.click();
+          read.add(plan.dataset.id);
+          const live = !box.querySelector('[data-sum="later"]').hidden;
+          const text = box.querySelector('[data-sum="terms"]').textContent;
+          const price = plan.querySelector('span[data-rm]').textContent + per;
+          const next = plan.dataset[suffix + (yearly ? 'YN' : 'N')] + per;
+          const both = live && box.dataset.offerRank; // one price only once the first 10 clients have joined (rankFull)
+          const label = id + ', ' + plan.dataset.id + ', ' + bill + ': ' + text;
+          equal(plan.getAttribute('aria-pressed'), 'true', 'plan chosen, ' + label);
+          equal(plan.querySelector('[data-unit]').textContent, per.trim(), 'unit, ' + label);
+          equal(/free months? (is|are) XpertRank/.test(text), live && !!gift, 'free months, ' + label);
+          if (live) equal(text.includes(gift), true, 'free plan, ' + label);
+          equal(text.includes(plan.dataset.name + (gift && live ? ' is charged at ' : ' is a subscription that starts after launch. It is charged at ')
+            + (both ? 'the price of that day: ' + price + ' until 31 January 2027, and ' + next + ' from 1 February 2027.' : price + '.')), true, 'price, ' + label);
+        }
+      }
+    }
+    equal(read.size, 4, 'every SEO plan was read');
+    box.querySelector('[data-pk-bill] [data-b=month]').click();
+    box.querySelector('[data-pick-set="build"] [data-id="business"]').click();
+    box.querySelector('[data-pick-set="care"] [data-id="plus"]').click();
+  }
   if (!pass) box.querySelector('[data-pk-bill] [data-b=year]').click();
   const pay = pass ? find('.pktrial [data-pay]') : box.querySelector('[data-sum="pay"]');
   const currentPrice = () => pay.querySelector('[data-pay-price]').textContent;
@@ -1065,7 +1098,11 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
     const benefits = box.querySelector('[data-sum="list"]').textContent;
     equal(benefits.includes('6 months of free high speed cloud hosting'), launch, 'hosting months');
     equal(benefits.includes('2 months of XpertRank Basic free'), launch, 'free XpertRank months');
-    equal(box.querySelector('[data-sum="terms"]').textContent.includes('free launch-offer months'), launch, 'billing terms');
+    equal(box.querySelector('[data-sum="terms"]').textContent.includes('Your 2 free months are XpertRank Basic. If you choose to continue after them, XpertRank '), launch, 'billing terms name the free plan');
+    const units = [...box.querySelectorAll('[data-pick-set="care"] button:not([data-i="-1"]) [data-unit]')];
+    equal(units.length, 4, 'every SEO plan has a unit beside its price');
+    const billed = box.querySelector('[data-pk-bill] [aria-pressed="true"]').dataset.b === 'year' ? 'a year' : 'a month';
+    equal(units.every(unit => unit.textContent === billed), true, 'SEO plan prices say a month or a year');
   }
   pay.click();
   pay.click(); // Repeated input while the confirmation is pending must share the second request.
