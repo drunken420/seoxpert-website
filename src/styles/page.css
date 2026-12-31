@@ -61,6 +61,7 @@ html:has(.legal-copy){scroll-behavior:auto}
 .center{text-align:center;padding-block:110px}
 .center h1{margin-inline:auto}.center .lede{margin-inline:auto}.center .cta-row{justify-content:center}
 .big404{font:800 clamp(90px,18vw,220px)/.9 var(--f-d);letter-spacing:-.06em;color:var(--bg);-webkit-text-stroke:4px var(--acc2);paint-order:stroke fill;margin:0}
+@supports not (-webkit-text-stroke:1px red){.big404{color:var(--acc2)}}
 @media (forced-colors:active){.big404{color:CanvasText;-webkit-text-stroke-width:0}}
 @media (max-width:900px){.phero{padding-block:36px 60px}.split{grid-template-columns:1fr;gap:26px}.split .stick{position:static}.grid3{grid-template-columns:1fr}.pp{opacity:.22}.nsteps li{grid-template-columns:44px 1fr;padding:18px}.nsteps li::before{width:44px;height:44px;border-radius:13px}}
 @media (prefers-reduced-motion:reduce){.pp{animation:none}}

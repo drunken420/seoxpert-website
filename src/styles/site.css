@@ -383,6 +383,7 @@ h1,h2,h3{overflow-wrap:break-word}
 .marquee.sm{padding-block:10px 12px;border-bottom:1px solid var(--line)}
 .marquee.sm span{font-size:clamp(26px,3.4vw,46px)}
 .marquee.sm span:nth-child(3n){-webkit-text-stroke-width:2.4px}
+@supports not (-webkit-text-stroke:1px red){.marquee span:nth-child(3n){color:#9f78d6}}
 @media (forced-colors:active){.marquee span{color:CanvasText!important;-webkit-text-stroke-width:0!important}}
 .marquee.sm .track{animation-duration:46s}
 /* summary pictures (Glance.astro and blog guides) */
