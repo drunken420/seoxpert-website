@@ -3,12 +3,12 @@
 // RULE: when you change a page's words, set its date here to the day it goes live. Never move a date without a real change.
 // Guides keep their own dates in src/data/blog.ts. First filled from the Git history on 2026-11-17.
 export const updated: Record<string, string> = {
-  '/': '2026-12-27',
-  '/about/': '2026-12-25',
+  '/': '2026-12-31',
+  '/about/': '2026-12-31',
   '/ai-seo-advisor/': '2026-12-16',
   '/ai-seo-services-malaysia/': '2026-12-31',
-  '/case-studies/': '2026-12-27',
-  '/contact/': '2026-12-27',
+  '/case-studies/': '2026-12-31',
+  '/contact/': '2026-12-31',
   '/demos/': '2026-12-27',
   '/faq/': '2026-12-31',
   '/packages/': '2026-12-31',
@@ -18,12 +18,12 @@ export const updated: Record<string, string> = {
   '/seo-audit-malaysia/': '2026-12-31',
   '/seo-packages-malaysia/': '2026-12-31',
   '/seo-services-malaysia/': '2026-12-31',
-  '/web-app-development-malaysia/': '2026-12-25',
-  '/website-design/': '2026-12-27',
-  '/website-development/': '2026-12-27',
+  '/web-app-development-malaysia/': '2026-12-31',
+  '/website-design/': '2026-12-31',
+  '/website-development/': '2026-12-31',
   '/website-maintenance/': '2026-12-31',
   '/website-report-dashboard/': '2026-12-31',
-  '/seo-tools/': '2026-12-27',
+  '/seo-tools/': '2026-12-31',
   '/terms/': '2026-12-31',
   '/blog/': '2026-12-28', // the guides page: move it with every new guide (check-site.mjs fails if a guide is newer)
   '/website-security/': '2026-12-21',

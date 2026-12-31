@@ -19,7 +19,7 @@ import pictures from '../data/pictures.json';
 import Packages from '../components/Packages.astro';
 import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaLd } from '../config';
-import { care, trial, fmt, px, yearly, offer, offersLd, rankLaunch, rankFirst, rankNoteHtml } from '../data/packages';
+import { care, trial, fmt, px, yearly, offer, offersLd, rankLaunch, rankFirst, rankNoteHtml, rankRenewHtml } from '../data/packages';
 import { pageFaq } from '../lib/faq';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 const [basic, , , elite] = care.tiers;
@@ -70,7 +70,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRan
       <tbody role="rowgroup">{care.tiers.map((t) => <tr role="row"><th scope="row" role="rowheader" class:list={[t.hot && 'hot']}>{short(t.name)}<small>{t.for}</small></th><td role="cell" class:list={[t.hot && 'hot']} data-col="Target keywords"><b>{t.kw}</b></td><td role="cell" class:list={[t.hot && 'hot']} data-col="We build, monthly"><b set:html={px(t)} /></td><td role="cell" class:list={[t.hot && 'hot']} data-col="We build, yearly"><b set:html={px(t, 'year')} /></td></tr>)}</tbody>
     </table>
   </div>
-  <p class="pxnote rv">{rankLaunch() && <span data-pk-offer>{`Prices for websites we build are launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText}. `}</span>}Paid yearly means {yearly.pay + yearly.free} months for the price of {yearly.pay}.</p>
+  <p class="pxnote rv">{rankLaunch() && <span data-pk-offer>{`Prices for websites we build are launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText}. `}</span>}Paid yearly means {yearly.pay + yearly.free} months for the price of {yearly.pay}.<Fragment set:html={rankRenewHtml()} /></p>
 </div></section>
 
 <section id="plans" class="solid tint band"><div class="wrap">

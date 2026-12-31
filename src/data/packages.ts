@@ -37,8 +37,8 @@ const renewal = (start: string) => `If you ${start} XpertRank at the launch pric
 export const rankRenew = renewal('start');
 /** The same for people who already started. It stays in the terms and in the chat facts after the offer. */
 export const rankRenewed = renewal('started');
-/** Free months: the price is the one of the day the client continues (dashboard lib/prices.js, Suhen 2026-11-20). True before and after the offer. */
-export const rankContinue = 'If you ordered with the launch offer and continue when your free months of XpertRank end, you pay the price of the day you continue.';
+/** After the free months. Which price is paid then is being decided (W-476), so these words are true with either answer, before and after the offer. */
+export const rankContinue = 'If you continue XpertRank after your free months, you see the price before you pay.';
 /** XpertRank launch prices still on: the offer runs AND fewer than rankFirst (10) XpertRank clients have joined (`rankFull`). Use this, never
     offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
 export const rankLaunch = (at?: Date) => offerOn(at) && !rankFull;
@@ -199,6 +199,11 @@ export const rankNoteHtml = (many = false) => rankLaunch() ? offerHtml(rankNote(
 /** The renewal sentence after an answer or note that shows the launch price. It leaves by itself when the offer ends. */
 export const rankRenewHtml = () => rankLaunch() ? offerHtml(` ${rankRenew}`) : '';
 
+/** The same in a few words, for a small card with a launch price: in brackets after the price, or as a sentence of its own. */
+const rankCard = `aunch price for our first ${rankFirst} XpertRank clients, usual price from your first renewal on or after ${usualFrom}`;
+export const rankCardHtml = () => rankLaunch() ? offerHtml(` (l${rankCard})`) : '';
+export const rankCardLine = () => rankLaunch() ? ` L${rankCard}.` : '';
+
 /** Fills {{price:<tier id>}} and {{kw:<tier id>}} in hand-written HTML (the homepage) with today's price, so prices are never typed twice.
     show = true for the visible page (prices the browser can swap to USD); false for plain text (structured data, chat). */
 export const fillPrices = (html: string, show = false) =>
@@ -210,6 +215,8 @@ export const fillPrices = (html: string, show = false) =>
       const note = rankLaunch() ? ` (launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText})` : '';
       return show && note ? offerHtml(note) : note;
     })
+    // {{renew:rank}} = what the launch price renews at (W-449), gone with the offer
+    .replace(/\{\{renew:rank\}\}/g, () => (show ? rankRenewHtml() : rankLaunch() ? ` ${rankRenew}` : ''))
     // {{launch:seo}} = " for websites we build (launch price for our first 10 XpertRank clients)", the short form for the homepage lede.
     // "for websites we build" stays after the offer too: the lower XpertRank price is only ever for websites we build.
     .replace(/\{\{launch:seo\}\}/g, () => ` for websites we build${show ? rankNoteHtml() : rankNote()}`)
