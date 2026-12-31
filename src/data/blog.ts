@@ -3,11 +3,12 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, offerHtml, hostingHtml, hostingForOffer, rankLaunch, terms, hostMonths, rankNoteHtml, rankRenew, rankRenewHtml, rankCardLine, buyer, fixDays, rankFirst, rankShort } from './packages';
+import { build, landing, care, fmt, px, pxRm, yearly, offer, offerOn, offerHtml, hostingHtml, hostingForOffer, rankLaunch, terms, hostMonths, rankNoteHtml, rankRenew, rankRenewHtml, rankCardLine, buyer, fixDays, rankFirst, rankShort } from './packages';
 import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
+import { market, marketLine, marketTable } from './market-prices';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
 export type ArtKind = 'both' | 'freelance' | 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'shopseo' | 'lawfirm' | 'service' | 'restaurant' | 'adclick' | 'email' | 'signpost' | 'plugin';
@@ -3071,7 +3072,7 @@ ${offerOn() ? `<p data-pk-offer>With the launch offer you also get free months o
 <p>For questions to ask and warning signs to watch for, read <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a>.</p>` },
     ],
     faqs: [
-      { q: 'Do you charge more for website design in Kuala Lumpur?', a: `No. With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, wherever you are. See the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.` },
+      { q: 'Do you charge more for website design in Kuala Lumpur?', a: `No. With SEOXpert a multi-page website costs ${px(starter)} to ${px(growth)}, paid once, wherever you are. See the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.` },
       { q: 'My business has an old website. Can you rebuild it?', a: 'Yes. Send us the address and tell us what is not working. Our redesign guide shows <a href="/blog/website-redesign-malaysia/#fix-or-redesign">whether to fix or redesign your website</a>. If it needs more than a fix, we build you a new one with XpertForge.' },
       { q: 'Do you build online shops and booking websites?', a: 'Yes. They get their own quote. We agree the plan and the dates with you before we start.' },
       { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services, the areas you serve and the questions customers ask you most.' },
@@ -3137,12 +3138,12 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'website-design-price-malaysia', pic: 'guide-website-design-price-malaysia-2', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
-    description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
-    card: `A new business website in Malaysia costs from ${px(starter)}, paid once. The price depends mostly on how many pages you need.`,
-    short: `The price of website design in Malaysia, including Kuala Lumpur and Selangor, depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. At SEOXpert a business website costs ${px(starter)} to ${px(growth)}, paid once. We work remotely, so the price is the same wherever you are in Malaysia. Highly rankable content, keyword research, and Google and AI search optimisation are included with Starter, Business and Growth. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. When you compare quotes, compare what is included, not only the price.`,
+    description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. Plus published prices from ${market.companies} companies.`,
+    card: `At SEOXpert a new multi-page website costs from ${px(starter)}, paid once. See what other companies in Malaysia publish, and what changes the price.`,
+    short: `${marketLine} At SEOXpert a multi-page business website costs ${pxRm(starter)} to ${pxRm(growth)}, paid once. The price of web design depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. We work remotely, so our price is the same in Kuala Lumpur, Selangor and the rest of Malaysia. When you compare quotes, compare what is included, not only the price.`,
     sections: [
       { id: 'what-changes-the-price', h: 'What changes the price of a website?', html: `<p>Website design prices in Malaysia vary widely from one company to the next, which makes quotes hard to compare. Most of the cost is the amount of work, and five things decide how much work there is.</p>
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
@@ -3150,20 +3151,25 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
 <h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>. Who you hire matters too: compare a <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
+      { id: 'published-prices', h: 'Published website prices in Malaysia, by type of site', html: `<p>We read the public price pages of ${market.companies} companies that sell websites in Malaysia on ${market.readOn}. We found them by searching, so this is not a full list. The table shows the lowest and highest one-off price we saw for each type of site. These are published prices, not averages, and what is included differs.</p>${marketTable}
+<p>These prices are for the build. Yearly fees for a domain, hosting or care can come on top. ${market.notes}</p>
+<p>Some prices are promotions or starting prices. Some include a domain, hosting or writing, and some don't. SST may be extra. Ask each company what its price covers before you compare.</p>
+<p>"About 5 pages" means a package of 5 or 6 pages, or a range that includes 5. "About 10 pages" means a package with a limit of 8 to 12 pages. We left out websites sold only as a monthly or yearly plan, because they can't be compared with a single payment. Our own prices aren't in this table. They come next, with what they include. Websites bigger than our packages, online shops, bookings and web apps are quoted on their scope. This table is in ringgit (RM). If our prices show in US dollars, set the price switch at the foot of the page to RM before you compare.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
-<p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
+${offerOn() ? `<p data-pk-offer>These, and the landing page price below, are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')}, ${growth.name} ${px(growth, 'new')} and the landing page ${px(landing, 'new')}.</p>
+` : ''}<p>The landing page costs ${px(landing)}, paid once. It includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
 <p>You can compare them on the <a href="/packages/">packages and prices</a> page, in ringgit (RM) or US dollars.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
-      { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
+      { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)} for a multi-page website, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
 <p>Choosing a designer in KL? See our <a href="/blog/website-design-kuala-lumpur-selangor/">website design in Kuala Lumpur and Selangor</a>, with a short checklist to use before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
-<ul><li><b>Domain name.</b> Your address on the web is renewed every year with a registrar. Ask who pays, and make sure it is registered in your name.</li>
+<ul><li><b>Domain name.</b> Your address on the web is registered for one or more years, then renewed with a registrar. Ask who pays, and make sure it is registered in your name.</li>
 <li><b>Hosting.</b> Where the website lives, and what it costs each month or year.</li>
 <li><b>Business email.</b> Email addresses on your own domain are often a separate service: see <a href="/blog/business-email-malaysia/">what business email costs</a>.</li>
 <li><b>Changes after launch.</b> What it costs to update a price, a photo or a page later.</li>
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
-<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerHtml(` (and for the first ${hostMonths} months after launch with the launch offer)`)}. Changes, new blog posts and active checks are part of that plan.</p>` },
-      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)} and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
-<p>If you pay yearly you get ${yearly.text}. These prices are for websites we build. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
+<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerHtml(` (and for the first ${hostMonths} months after launch with the launch offer)`)}. Changes, new blog posts and active checks are part of that plan. Without a paid plan, we hand your website over when any free hosting ends, and guide you through the move to hosting you choose and pay for. Our build price does not include the domain name: you pay for it, and it is registered in your name.</p>` },
+      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)}, with free high speed cloud hosting included.${rankRenewHtml()}</p>
+<p>See what each plan includes on our <a href="/seo-packages-malaysia/#compare">SEO packages</a> page, or read what <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance costs in Malaysia</a>.</p>` },
       { id: 'cheap-or-good-value', h: 'A cheap website or a good value one?', html: `<p>A very low price usually means something has been left out. It might be the writing, the search planning, the phone testing, or any help after launch. None of that shows on day one, but all of it shows over the following months, when the website brings few enquiries.</p>
 <p>A good value website is one that pays for itself: people can find it, understand it quickly and get in touch easily. When you compare two quotes, line them up against the same list of what is included, and ask about anything missing.</p>` },
       { id: 'which-package', h: 'Which website design package fits your business?', html: `<ul><li><b>${starter.name}</b> suits a first website: who you are, what you do and how to reach you, in up to 5 pages.</li>
@@ -3172,13 +3178,13 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
 <p>For worked examples, read <a href="/blog/website-design-packages-malaysia/">web design packages compared</a>. Not sure? <a href="/contact/">Tell us about your business</a> and we will say honestly which size fits.</p>` },
     ],
     faqs: [
-      { q: 'How much does a website cost in Malaysia?', a: `With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, depending mostly on how many pages you need.` },
-      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNoteHtml()}. It is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
+      { q: 'How much does a website cost in Malaysia?', a: `${marketLine} With SEOXpert a multi-page website costs ${pxRm(starter)} to ${pxRm(growth)}, paid once, depending mostly on how many pages you need.` },
+      { q: 'Is the price paid once or every month?', a: 'Our website builds are paid once. XpertRank, our monthly SEO service, is separate and optional: <a href="/seo-packages-malaysia/#compare">compare the SEO packages</a>.' },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
-      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars. You can switch currencies on the packages page.' },
-      { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${hostingHtml()} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNoteHtml()}.${rankRenewHtml()}` },
-      { q: 'How long does a website take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
+      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars, and the switch at the foot of the page changes ours. Where we compare with other companies, every price stays in RM.' },
+      { q: 'How much does a website cost per year in Malaysia?', a: 'With us there is no yearly fee for the website itself. You pay to register and renew your domain name, and, without a paid XpertRank plan, for your own hosting once any free hosting included with your website ends. See <a href="#costs-to-ask-about">the costs to ask about</a>.' },
+      { q: 'How long does a website take?', a: `${buyer.times}, from the day we have your details. For a landing page, we agree the launch date with you before we start. See <a href="/website-design/#how">how a website project runs</a>.` },
     ],
     cta: { pill: 'XpertForge', title: 'Get a website', price: px(starter), href: '/packages/', label: 'See packages' },
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],

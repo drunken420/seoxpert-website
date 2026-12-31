@@ -1575,7 +1575,7 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       });
     });
     // What a launch price renews at (W-449): on every page where a plan can be started, only while that price can be bought, and never the opposite.
-    for (const page of ['index.html', 'blog/seo-and-website-design', 'blog/website-design-kuala-lumpur-selangor', 'packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
+    for (const page of ['index.html', 'blog/seo-and-website-design', 'blog/website-design-kuala-lumpur-selangor', 'blog/website-design-price-malaysia', 'packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
       const text = readFileSync(join(dir, page, ...(page.includes('.') ? [] : ['index.html'])), 'utf8').replace(/data-(?:after|offer-renew)="[^"]*"/g, '');
       assert.equal(text.includes(rankRenew), at < cutoff && !rankFull, 'renewal sentence on ' + page);
     }
