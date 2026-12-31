@@ -308,6 +308,8 @@ function probeHomeTablet() {
   if (prompt.bottom > innerHeight - 40) {
     problems.push('Home hero prompt needs 40px of room below it (bottom ' + Math.round(prompt.bottom) + 'px)');
   }
+  // From 1 February the lead is shorter and ended with "code up." alone on a line (2026-12-31).
+  if (!getComputedStyle(document.querySelector('.hero .lede')).textWrap.includes('balance')) problems.push('Home hero lead must spread its words evenly over its lines');
   return problems;
 }
 
@@ -1049,6 +1051,54 @@ try {
     }
     return problems;
   });
+
+  // Small repairs of 2026-12-31, one page load each.
+  const size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  await size(320, 640);
+  await check('/?fluid=narrow-menu', 320, `(async () => {
+    await document.fonts.ready;
+    const edge = Math.round(document.querySelector('.site-head .burger').getBoundingClientRect().right);
+    return edge <= innerWidth && document.documentElement.scrollWidth <= innerWidth ? [] : ['The menu button must stand inside the screen (right edge ' + edge + 'px)'];
+  })()`);
+  await size(360, 780);
+  await check('/seo-tools/?fluid=plan-focus', 360, async () => {
+    const problems = [];
+    await evaluate("(async () => { await document.fonts.ready; const link = document.querySelector('.fscards a.btn'); link.scrollIntoView({ block: 'center', behavior: 'instant' }); link.focus({ preventScroll: true }); })()");
+    for (let i = 0; i < 4; i++) {
+      if (i) await key('Tab', 9);
+      await settled(400);
+      const seen = await evaluate("(() => { const link = document.activeElement, box = link.getBoundingClientRect(); return { text: link.textContent.trim(), card: !!link.closest('.fscards'), ok: box.left >= 0 && box.right <= innerWidth }; })()");
+      if (!seen.card) problems.push('Tab must go through the four plan buttons');
+      else if (!seen.ok) problems.push('"' + seen.text + '" must be in full view when you tab to it');
+    }
+    return problems;
+  });
+  for (const [width, height] of [[390, 844], [1366, 633]]) {
+    await size(width, height);
+    await check('/packages/?fluid=quote', width, `(() => {
+      const quote = document.querySelector('.pkquote'), gap = quote.getBoundingClientRect().top - quote.previousElementSibling.getBoundingClientRect().bottom;
+      return gap >= 10 ? [] : ['The quote line needs air under the package cards (' + Math.round(gap) + 'px)'];
+    })()`);
+  }
+  await check('/website-report-dashboard/?fluid=open-plan', 1366, `(async () => {
+    await document.fonts.ready;
+    const text = document.querySelector('.xiinc>:first-child'), row = text.parentElement, problems = [];
+    for (const open of [false, true]) {
+      row.querySelector('details:last-of-type').open = open;
+      row.scrollIntoView({ block: 'center', behavior: 'instant' }); scrollTo({ top: row.getBoundingClientRect().top + scrollY - 200, behavior: 'instant' });
+      const lower = Math.round(text.getBoundingClientRect().top - row.getBoundingClientRect().top);
+      if (Math.abs(lower) > 1) problems.push('The text must start level with the plans beside it' + (open ? ', also with a plan opened' : '') + ' (' + lower + 'px lower)');
+    }
+    return problems;
+  })()`);
+  await motion('no-preference');
+  await size(901, 600);
+  await check('/website-security/?fluid=badge', 901, `(async () => {
+    await document.fonts.ready;
+    const room = Math.round(document.querySelector('.xb-armour .pin').getBoundingClientRect().bottom - document.querySelector('.armour-foot').getBoundingClientRect().bottom);
+    return document.documentElement.classList.contains('xb-pin') && room >= 8 ? [] : ['The badge under the pinned picture must show in full (' + room + 'px of room)'];
+  })()`);
+  await motion('reduce');
 
   // The box beside a guide on low laptop screens (GPT review of #104): every link in it, the button too, must show in full when you tab to it.
   const guides = pages.filter((page) => /class="?baside/.test(fs.readFileSync(path.join(dist, page, page.endsWith('.html') ? '' : 'index.html'), 'utf8')));
