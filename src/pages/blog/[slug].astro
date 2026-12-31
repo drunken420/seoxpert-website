@@ -9,6 +9,7 @@ import '../../styles/company-layouts.css';
 import '../../styles/ask-message.css';
 import { site } from '../../config';
 import { posts, postUrl, niceDate, type Post } from '../../data/blog';
+import { nb } from '../../lib/nb';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
 const { post } = Astro.props as { post: Post };
 const numbered = post.sections.some((s) => /^\d+\.\s/.test(s.h)); // step headings carry their own numbers, so the contents list shows none
@@ -40,9 +41,9 @@ const extraLd = [
   <div class="bbody">
     <details class="btoc"><summary>In this guide <span>{post.sections.length + 1} parts</span></summary><ol>{post.sections.map((s) => <li><a href={`#${s.id}`}>{s.h}</a></li>)}<li><a href="#questions">Questions people ask</a></li></ol></details>
     <figure class="pfig bfig"><img src={`${pic}.webp`} srcset={`${pic}-640.webp 640w, ${pic}-900.webp 900w, ${pic}.webp 1200w`} sizes="(max-width: 980px) 100vw, 800px" width="1200" height="630" alt={picAlt} fetchpriority="high"></figure>
-    {post.sections.map((s) => <section><h2 id={s.id}>{s.h}</h2><Fragment set:html={s.html} /></section>)}
+    {post.sections.map((s) => <section><h2 id={s.id} set:html={nb(s.h)} /><Fragment set:html={s.html} /></section>)}
     <section><h2 id="questions">Questions people ask</h2>
-      <div class="bfaq">{post.faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>
+      <div class="bfaq">{post.faqs.map((f) => <details><summary set:html={nb(f.q)} /><p set:html={f.a} /></details>)}</div>
     </section>
   </div>
   <div class="baside">
@@ -56,7 +57,7 @@ const extraLd = [
   <span class="eyebrow rv">More guides</span>
   <h2 class="rv">Keep reading.</h2>
   <div class="bgrid brelated">
-    {others.map((p, i) => <a class="bcard rv" style={`--d:${i}`} href={postUrl(p)}><BlogArt kind={p.art} /><div class="cb"><span class="btag">{p.tag}</span><h3>{p.h1}</h3><p set:html={p.card} /><span class="bmore">Read the guide</span></div></a>)}
+    {others.map((p, i) => <a class="bcard rv" style={`--d:${i}`} href={postUrl(p)}><BlogArt kind={p.art} /><div class="cb"><span class="btag">{p.tag}</span><h3>{p.h1}</h3><p set:html={nb(p.card)} /><span class="bmore">Read the guide</span></div></a>)}
   </div>
 </div></section>
 <Cta />

@@ -130,6 +130,8 @@ html:not(.xb-pin) .xb-story .scrollcue{margin-top:16px}
 .xb-pin .armour-foot{grid-column:1/-1;grid-row:5;position:relative;z-index:1}
 .xb-pin .sealed{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1.4)}
 .xb-pin .xb-scroll-ready .sealed:not(.in){opacity:0;transform:translateY(14px) scale(.9)}
+/* A narrow, low window: a little less air, so the badge under the picture shows in full (2026-12-31) */
+@media (max-width:1000px) and (max-height:680px){.xb-pin .xb-armour .cgrid{gap:8px 24px;padding-block:14px}.xb-pin .sealed{margin-top:4px}.xb-pin .sealed .xbbadge{padding:7px 16px 7px 9px}}
 .xb-pin .xb-armour .pin::before{-webkit-mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%);mask-image:radial-gradient(55% 70% at 50% 55%,#000,transparent 76%)}
 .xb-story .wide{max-width:calc(1240px + var(--gl) + var(--gr))} /* in line with the header: .wrap plus the gutters this box carries itself (2026-12-27) */
 .xb-story .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}

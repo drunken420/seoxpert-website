@@ -32,7 +32,6 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;font-family:var(--f-d);font-weight:700;le
 @media (max-width:520px){.btn{line-height:1.25}}
 @media (max-width:1200px){.menu{display:none}.site-head .btn{margin-left:auto}}
 @media (max-width:420px){.site-head .wrap{gap:8px}.site-head .btn{padding:11px 14px;font-size:14.5px;white-space:nowrap}.logo{height:30px}.burger{margin-left:0}}
-@media (max-width:340px){.logo{height:26px}.site-head .btn{padding:10px 12px;font-size:14px}}
 @media (max-width:900px){.logo{height:28px}}
 .kicker{display:inline-flex;align-items:center;gap:9px;font:600 13px/1 var(--f-b);color:var(--acc);background:var(--card);border-radius:999px;padding:9px 14px;box-shadow:inset 0 0 0 1px var(--line)}
 .kicker::before{content:"";width:12px;height:12px;background:var(--acc);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spin 6s linear infinite}
@@ -186,7 +185,7 @@ h1 em{font-style:normal;color:var(--acc)}
 @keyframes vtout{to{opacity:0;transform:translateY(-10px)}}
 @keyframes vtin{from{opacity:0;transform:translateY(16px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.wr .w{opacity:1;transform:none;transition:none}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;transition:top .15s ease}
@@ -217,6 +216,8 @@ html.menu-open .chatfab{opacity:0;pointer-events:none}
 .mmenu a{border-radius:12px;color:var(--ink);text-decoration:none;font:600 17px/1.2 var(--f-d)}
 .mmenu a:active{background:var(--bg)}
 @media (max-width:1200px){.burger{display:grid}}
+/* Very narrow phones (320px): logo, button and menu button fit on one line. It stands after the rules above, which would win otherwise (2026-12-31) */
+@media (max-width:359px){.site-head .logo{height:25px}.site-head .btn{padding:10px;font-size:14px}.site-head .burger{margin:0 -8px 0 0}}
 @media (min-width:1201px){.mmenu{display:none}}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:3px;border-radius:6px}
 .foot{background:var(--bg2);border-top:1px solid var(--line);padding-block:54px 0;color:var(--soft);position:relative;z-index:2}
@@ -471,6 +472,7 @@ h1,h2,h3{overflow-wrap:break-word}
    Small, site-wide details: crisp type, no lonely last words, calm link underlines, steady tap targets on phones. */
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
 p,li,dd,figcaption,blockquote{text-wrap:pretty}
+.nb{white-space:nowrap} /* a word that must not break at its hyphen: src/lib/nb.ts */
 .pkprice,.pksum .row b,.minip li b,.pkkw b{font-variant-numeric:tabular-nums}
 /* Links inside text that have no style of their own use the brand purple, with a soft underline that firms up on hover */
 main :where(p,li,dd,figcaption,td,small) a:where(:not([class])){color:var(--acc);font-weight:600;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:rgba(123,24,193,.4);transition:text-decoration-color .2s ease}

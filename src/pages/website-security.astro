@@ -5,6 +5,7 @@ import Glance from '../components/Glance.astro';
 import Related from '../components/Related.astro';
 import { features, hosting } from '../data/bastion';
 import { site } from '../config';
+import { nb } from '../lib/nb';
 import { updated, niceDate } from '../data/updated';
 import '../styles/page.css';
 import '../styles/bastion.css';
@@ -58,7 +59,7 @@ const extraLd = [
           <h2>Built like a fortress, from the first line of code.</h2>
           <ol class="slist">
             {[features.code, features.private, features.secrets, features.guard, features.closed, features.standard].map((feature) => (
-              <li><i class="pet" aria-hidden="true"></i><div><h3>{feature.title}</h3><div class="d"><p>{feature.text}</p></div></div></li>
+              <li><i class="pet" aria-hidden="true"></i><div><h3 set:html={nb(feature.title)} /><div class="d"><p>{feature.text}</p></div></div></li>
             ))}
           </ol>
           <p class="xb-hosting">{hosting}</p>
@@ -78,7 +79,7 @@ const extraLd = [
       <h2 class="storyline">Your website, protected from the first line of code.</h2>
       <ol class="clist">
         {[features.code, features.edge, features.guard, features.secrets, features.private, features.closed].map((feature, i) => (
-          <li><span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{feature.title}</h3><p>{feature.text}</p></li>
+          <li><span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3 set:html={nb(feature.title)} /><p>{feature.text}</p></li>
         ))}
       </ol>
       <div class="scenecol" data-anchor>

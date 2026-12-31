@@ -77,7 +77,7 @@ body{background:radial-gradient(50vw 62vh at 74% 40%,rgba(176,108,255,.26),trans
   .hero .copy{padding-top:var(--hero-art-space);text-align:center}
   .hero .copy::before{inset-block-start:var(--hero-art-space)}
   .hero .poster{top:calc(var(--hero-art-space) / 2);width:min(150px,calc(var(--hero-art-space) * .62))}
-  .hero .lede{max-width:640px;margin-inline:auto}
+  .hero .lede{max-width:640px;margin-inline:auto;text-wrap:balance}
   .hero .prompt{margin-inline:auto}
   .hero .steps{justify-content:center}
 }

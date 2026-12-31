@@ -1,5 +1,6 @@
 ---
 // Links to the other pages, with the words people search for as the link text.
+import { nb } from '../lib/nb';
 interface Props { skip?: string }
 const { skip = '' } = Astro.props;
 const all = [
@@ -50,6 +51,6 @@ const items = pick && pick.length === 4 ? pick : all.filter((x) => x.href !== sk
   <span class="eyebrow rv">Keep exploring</span>
   <h2 class="rv">More from SEOXpert.</h2>
   <div class="rgrid">
-    {items.map((x, i) => <a class="rcard rv" style={`--d:${i}`} href={x.href}><h3>{x.title}</h3><p>{x.text}</p><span class="more">Read more</span></a>)}
+    {items.map((x, i) => <a class="rcard rv" style={`--d:${i}`} href={x.href}><h3>{x.title}</h3><p set:html={nb(x.text)} /><span class="more">Read more</span></a>)}
   </div>
 </div></section>
