@@ -78,7 +78,7 @@ export const posts: Post[] = [
   // THE ONE PLACE EXCEPTION (AGENTS.md, 2026-12-25): only this guide may name Johor. It must keep the sentence "SEOXpert works online and is not based in Johor."
   // (check-site.mjs fails without it) and at least half of its words must be about Johor or about selling from Johor to people from Singapore, and change something on
   // the reader's website (our own check against doorway pages). Keep general parts short and link to the guide that owns them. No Johor address, no local team, no areaServed.
-  // Facts read on 25 Dec 2026 at LTA, ICA, MAS, the Association of Banks in Singapore, MOM (Singapore), the Prime Minister's Department (BKPP) holiday list,
+  // Facts read again on 31 Dec 2026 at LTA, ICA, MAS, the Association of Banks in Singapore, MOM (Singapore), the Prime Minister's Department (BKPP) holiday list,
   // EDB, Tourism Johor, RTM, JPJ, WhatsApp and Google. DATED FACTS: the RTS Link opening (February 2027 is a target), the PayNow list and the 2027 holidays.
   // Never give an exchange rate. Never write that a price must be shown in ringgit by law: we could not open that order.
   {
@@ -107,7 +107,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
 <tr><th scope="row">When can I come?</th><td>Your hours and Johor's public holidays</td><td>The last time you accept someone who was held up at the checkpoint</td></tr>
 <tr><th scope="row">How do I get there?</th><td>Your area and where to park</td><td>Which checkpoint is closer, and the way from there</td></tr>
 </tbody></table></div>` },
-      { id: 'ringgit-or-dollars', h: 'Prices in ringgit or Singapore dollars?', html: `<p>Show ringgit first, because that is what you charge in Johor. If many customers come from Singapore, add a rough Singapore dollar figure beside it. Write "about" and the date you checked the rate, and say that the ringgit price is the one they pay. Check the rate at least once a month, and take the dollar figure off if nobody will keep it up to date.</p>
+      { id: 'ringgit-or-dollars', h: 'Prices in ringgit or Singapore dollars?', html: `<p>Show the ringgit price first, because that is what you charge in Johor. If many customers come from Singapore, add a rough Singapore dollar figure beside it. Write "about" and the date you checked the rate, and say that the ringgit price is the one they pay. Check the rate at least once a month, and take the dollar figure off if nobody will keep it up to date.</p>
 <div class="btip"><b>Example</b>Full car polish: RM300 (about S$[amount], rate checked on [date])</div>
 <h3>Say how a Singapore customer can pay</h3>
 <ul><li><b>By QR code at your counter.</b> Since 31 March 2023, customers of participating banks and payment apps can <a href="https://www.mas.gov.sg/news/media-releases/2023/launch-of-cross-border-qr-code-payments-connectivity-between-singapore-and-malaysia" rel="noopener">pay across the border by scanning NETS QR and DuitNow QR codes</a>. Ask your payment provider which Singapore apps your own code accepts, then name them on your website.</li>
@@ -141,7 +141,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
 <p>Not everyone drives. For customers who come by bus, add the way from the Johor Bahru checkpoint to your door, on foot or by taxi.</p>
 <p>Coming by car needs paperwork too. Owners of all foreign registered vehicles entering Peninsular Malaysia must register for a Vehicle Entry Permit, says the <a href="https://vep.jpj.gov.my/" rel="noopener">Road Transport Department's VEP website</a>. Link to that page instead of copying the rules, because they can change.</p>
 <h3>What about the RTS Link?</h3>
-<p>The RTS Link is a new rail line between Johor Bahru and Singapore. It was not open when we checked on 25 December 2026. Passenger service is <a href="https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/10/news-releases/grantors-informed-rts-link-service-targeted-feb-2027.html" rel="noopener">expected to start in February 2027</a>, once it has its safety certificate and final approvals. It will run from Woodlands North to Bukit Chagar in <a href="https://www.lta.gov.sg/content/ltagov/en/upcoming_projects/rail_expansion/JB-Singapore_RTS_link.html" rel="noopener">about five minutes</a>, and passengers will clear both countries' immigration before they board.</p>
+<p>The RTS Link is a new rail line between Johor Bahru and Singapore. It was not open when we checked on 31 December 2026. Passenger service is <a href="https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/10/news-releases/grantors-informed-rts-link-service-targeted-feb-2027.html" rel="noopener">expected to start in February 2027</a>, once it has its safety certificate and final approvals. It will run from Woodlands North to Bukit Chagar in <a href="https://www.lta.gov.sg/content/ltagov/en/upcoming_projects/rail_expansion/JB-Singapore_RTS_link.html" rel="noopener">about five minutes</a>, and passengers will clear both countries' immigration before they board.</p>
 <p>Until it opens, do not promise "five minutes from Singapore". On opening day, add one line: how far Bukit Chagar station is from your door, and how to cover that last part.</p>` },
       { id: 'google-two-countries', h: 'Can one website be found on Google in Malaysia and Singapore?', html: `<p>Yes, it can. If you sell the same thing at the same price to both, keep one website with your real Johor address, and give it one good page for visitors from Singapore. A copy of the whole website for Singapore adds work and tells customers nothing new.</p>
 <ul><li><b>A new website for both sides of the Causeway?</b> Ask about a .com. Google treats a country ending such as .my as <a href="https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites" rel="noopener">a strong sign</a> that a website is meant for that country. If your .my website already works, do not move it only for this. Our <a href="/blog/register-domain-name-malaysia/">domain name guide</a> has the rest.</li>
@@ -184,14 +184,14 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
 <tr><th scope="row">Footer</th><td>Registered name and number, Johor Bahru address, phone number starting with +60</td></tr>
 </tbody></table></div>
 <p>Nothing here is clever design. It answers what a Singapore driver asks before leaving home, and a customer from Johor Bahru can still find the price and the button in seconds.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>We opened every official page linked above on 25 December 2026. The examples and the questions to ask are our own advice. Train, payment and holiday details can change, so check the linked page before you copy a date onto your website.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We opened every official page linked above on 31 December 2026. The examples and the questions to ask are our own advice. Train, payment and holiday details can change, so check the linked page before you copy a date onto your website.</p>` },
     ],
     faqs: [
       { q: 'Is SEOXpert a website design company in Johor Bahru?', a: 'No. SEOXpert works online and is not based in Johor. We are based in Malaysia and build websites for businesses anywhere, by WhatsApp, email and chat.' },
       { q: 'How much does a website cost in Johor Bahru?', a: `Our multi-page builds are ${px(starter)} to ${px(growth)}${offerOn() ? ` until ${offer.endsText}` : ''}, the same as anywhere else in Malaysia. A one-page landing page costs less. Other companies set their own prices, so ask for the full price in writing.` },
       { q: 'Do I need a .sg website to sell to Singapore customers?', a: 'No, not to begin with. One website for your Johor business can serve both countries, with one page made for visitors from Singapore.' },
     ],
-    cta: { pill: 'XpertForge', title: `Multi-page website design from ${px(starter)}, paid once`, href: '/packages/', label: 'See packages' },
+    cta: { pill: 'XpertForge', title: 'Multi-page website design', price: px(starter), unit: 'paid once', href: '/packages/', label: 'See packages' },
     related: ['website-design-price-malaysia', 'google-business-profile-malaysia', 'whatsapp-link-malaysia'],
   },
   // This guide owns "where to sell". Building and shop costs stay in ecommerce-website-malaysia, payment fees in payment-gateway-malaysia.
