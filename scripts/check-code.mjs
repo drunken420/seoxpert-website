@@ -777,6 +777,8 @@ test('the chat never says that the launch price is kept, or gives it without wha
     fine(`${tier.name} is one of our plans. It is ${next} ${unit}.`, after);
     refused(`${tier.name} includes ${tier.kw} target keywords. It costs ${now} ${unit} for ${tier.kw} keywords.`, after);
     fine(`${tier.name} includes ${tier.kw} target keywords. It costs ${next} ${unit} for ${tier.kw} keywords.`, after);
+    // Another plan's keyword count in the next sentence means that other plan.
+    for (const other of care.tiers) if (other !== tier) fine(`${tier.name} is ${next} ${unit} for ${tier.kw} keywords. For ${other.kw} keywords, the price is ${money(other[key + 'New'] * factor, cur)} ${unit}.`, after);
     if (rankFull) continue;
     refused(`${tier.name} is ${now} ${unit}.`, january);
     fine(`${tier.name} is ${now} ${unit}. ${rankRenew}`, january);

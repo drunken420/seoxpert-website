@@ -139,7 +139,7 @@ function lastNamed(earlier) {
 // Words that say a sentence without a package name is not about the package named before it.
 const elsewhere = /\b(?:plans|SEO|XpertRank|packages|websites|pages?|pass|trial|XpertInsight|XpertForesight|keywords?|next|bigger|biggest|smaller|smallest|cheapest|cheaper|other|another|top|higher|highest|lower|lowest|larger|largest|total|together|altogether|combined|in all|comes? to)\b/i;
 const notElsewhere = /\bfor (?:the )?(?:web)?sites?(?: and landing pages)? (?:that )?we(?:'ve)? buil[dt]\b|\b(?:our|the) first \d+ (?:XpertRank )?clients\b|\b(?:the|this|that|your) (?:usual |launch |later |new |normal )?(?:XpertRank|SEO) (?:price|plan|fee)\b(?!s)/gi;
-// "It costs RM... a month for 20 keywords": "it" is the package named before, whatever it is for.
+// "It costs RM... a month for 20 keywords": "it" is the package named before, whatever it is for. With another plan's keyword count it is not.
 const itCosts = /\b(?:it|this|that|the (?:monthly |yearly )?(?:price|cost))(?:['’]s| is| costs?| (?:would|will) (?:be|cost))(?: (?:now|then|only|just|currently))?\s*$/i;
 const whatFor = /\bfor (?:(?!RM|US\$|\$)[^,;:]){0,40}?\b(?:keywords?|SEO|XpertRank|pages?)\b/gi;
 
@@ -163,7 +163,8 @@ export function checkReply(text, at = new Date()) {
     const inClause = quoteNames.filter((q) => q.any.test(clause)), inSentence = quoteNames.filter((q) => q.any.test(sentence));
     const every = term?.[1].toLowerCase();
     // No name in this sentence: "From 1 February 2027, it is RM..." is about the package named last. "SEO starts from RM..." is not.
-    const [lastPlans, lastSites] = lastNamed(before), said = sentence.replace(notElsewhere, ' '), about = itCosts.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, '')) ? said.replace(whatFor, ' ') : said;
+    const [lastPlans, lastSites] = lastNamed(before), said = sentence.replace(notElsewhere, ' '), sameKeywords = [...said.matchAll(/\b(\d+) (?:target |tracked )?keywords?\b/gi)].every((k) => lastPlans.some((q) => q.tier.kw === +k[1]));
+    const about = sameKeywords && itCosts.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, '')) ? said.replace(whatFor, ' ') : said;
     const general = elsewhere.test(about) || /\b(?:from|starts?(?: at)?|starting(?: at)?)\s*$/i.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''))
       || /(?:RM|\$)\s?[\d,]+(?:\s*\([^)]*\))? (?:to|-|–) *$/.test(before) || /\bbetween (?:RM|US\$|\$)\s?[\d,]+(?:\s*\([^)]*\))? and *$/i.test(before) || /^(?:\s*\([^)]*\))?\s*(?:to|-|–)\s*(?:RM|US\$|\$)\s?\d/.test(after)
       || (!lastPlans.length && (every || /\b(?:month|year|annual)/i.test(about))) || (!lastSites.length && !every && /\b(?:one-time|once|up ?front|(?:web)?site|build)\b/i.test(about));
