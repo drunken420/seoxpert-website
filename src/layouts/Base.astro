@@ -304,7 +304,7 @@ if (location.hostname === live) (function () {
       tag.textContent = days === 1 ? 'Last day' : days + ' days left';
       tag.hidden = false;
     });
-    timer = setTimeout(offerCheck, Math.min(left, 36e5));
+    timer = setTimeout(offerCheck, Math.min(left, 6e4)); // every minute: a computer that slept through midnight must not show the old price for long
   }
   function paint() {
     if (ended) afterOffer(d.getElementById('chatpanel') || d);

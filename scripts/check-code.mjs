@@ -1342,7 +1342,7 @@ async function exerciseOffer({ way, title, end, tiers, full, months, answer }) {
   }
   if (way !== 'open') {
     both(true);
-    equal(window.offerTimer?.delay, 3600000, 'hourly timer');
+    equal(window.offerTimer?.delay, 60000, 'a look at the clock every minute, for a computer that slept through midnight');
     window.now = end - 1000;
     window.offerTimer.fn();
     equal(window.offerTimer.delay, 1000, 'timer at midnight');
