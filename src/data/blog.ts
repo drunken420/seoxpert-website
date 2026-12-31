@@ -853,8 +853,8 @@ ${buildTable}
   // For businesses that sell a job by enquiry and often travel to the customer (aircond, cleaning, repairs, consultants). One owner page per search:
   // company-website-malaysia keeps what a company website includes, landing-page-lead-generation keeps "form or WhatsApp button" in general,
   // google-business-profile-malaysia keeps creating and verifying the profile, local-seo-malaysia keeps local searches. This guide links to them.
-  // Google facts read on Google's own pages on 25 Dec 2026 (service areas 9157481, guidelines 3038177, services 9455399, spam policies, SEO Starter Guide).
-  // Malaysian registers: only those whose official page was opened on 25 Dec 2026. Full list with the exact sentences: business folder,
+  // Google facts read again on Google's own pages on 31 Dec 2026 (service areas 9157481, guidelines 3038177, services 9455399, spam policies, SEO Starter Guide).
+  // Malaysian registers: only those whose official page was opened on 25 Dec 2026 (31 Dec: DOE, ST, CIDB, SSM and HASiL read again; SPAN, MIA and MOF not, they block automated reading). Full list with the exact sentences: business folder,
   // release/guides-service-restaurants-2026-12-25/research-notes.md. The accountants' institute is named without a link on purpose: read RESULT.md there before adding one.
   // The forms and the page layout are our own drawings (serviceLayouts), always called "Example".
   // No figure is typed for an example price: RMXX stands for the reader's own figure. Our prices and package sizes come from packages.ts, never typed.
@@ -941,7 +941,7 @@ ${serviceLayouts.forms}
 <li><b>Is anyone in the picture?</b> Keep the customer, their family and their staff out of the shot unless they agree to be in it.</li>
 <li><b>May we use your words?</b> Ask separately before you publish what they said about the job, or their name.</li></ul>
 <p>Write the caption while you remember the job: the kind of work, the kind of property and the area. "Chemical wash of two wall units, condo in Petaling Jaya" tells the next customer you have done their job before.</p>` },
-      { id: 'google-profile', h: 'How does Google Business Profile work for a business that travels?', html: `<p>Google calls it a service-area business: one that "visits or delivers to customers directly but doesn’t serve customers at their business address". These are Google's own rules, read on 25 December 2026.</p>
+      { id: 'google-profile', h: 'How does Google Business Profile work for a business that travels?', html: `<p>Google calls it a service-area business: one that "visits or delivers to customers directly but doesn’t serve customers at their business address". These are Google's own rules, read on 31 December 2026.</p>
 <div class="btable fit" tabindex="0" role="region" aria-label="Google's rules for a service-area business"><table><thead><tr><th scope="col">Topic</th><th scope="col">What Google says</th></tr></thead><tbody>
 <tr><th scope="row">Your address</th><td>"If you’re a service-area business, you should hide your business address from customers."</td></tr>
 <tr><th scope="row">How many profiles</th><td>One for the whole area you serve. A second location with its own staff and its own service area may have its own profile.</td></tr>
@@ -997,7 +997,7 @@ ${buildTable}
 <li>If you visit customers and qualify for a Google Business Profile, it shows your service area, with the same phone number and service names as the website.</li>
 <li>Licence and registration numbers match your documents, letter by letter.</li></ul>
 <p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
-      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read these official pages on 25 December 2026. The tests, tables, example forms and example wording are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read Google's pages on 31 December 2026 and the Malaysian pages on 25 December 2026. The tests, tables, example forms and example wording are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google Business Profile Help: manage your service areas</a></li>
 <li><a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google Business Profile Help: guidelines for representing your business</a></li>
 <li><a href="https://support.google.com/business/answer/9455399?hl=en" rel="noopener">Google Business Profile Help: manage your services</a></li>
