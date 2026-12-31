@@ -14,6 +14,11 @@
 .crumbs{align-items:center}.crumbs a{color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}.crumbs a:hover{color:var(--acc)}
 .split{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start}.split>*{min-width:0}
 .split .stick{position:sticky;top:calc(var(--head-h,70px) + 28px)}
+/* .solid.tint and .dark hide their overflow, and then nothing inside can stay in view while you scroll: sections with a side heading clip instead (2026-12-31) */
+section:is(.solid.tint,.dark):has(>.split .stick){overflow:clip}
+#not-on-google{overflow:clip} /* the longest one also in browsers without :has() */
+/* a window too low for the tallest of these columns: it scrolls with the page */
+@media (max-height:540px){.split .stick{position:static}}
 .nsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:n}
 .nsteps li{counter-increment:n;display:grid;grid-template-columns:54px 1fr;gap:4px 18px;background:var(--bg);border-radius:22px;padding:22px 24px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .3s ease,box-shadow .3s ease}
 .nsteps li:hover{transform:translateX(6px);box-shadow:inset 0 0 0 1.5px var(--acc2),0 16px 34px rgba(123,24,193,.1)}
@@ -58,7 +63,9 @@ html:has(.legal-copy){scroll-behavior:auto}
 }
 .center{text-align:center;padding-block:110px}
 .center h1{margin-inline:auto}.center .lede{margin-inline:auto}.center .cta-row{justify-content:center}
-.big404{font:800 clamp(90px,18vw,220px)/.9 var(--f-d);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--acc2);margin:0}
+.big404{font:800 clamp(90px,18vw,220px)/.9 var(--f-d);letter-spacing:-.06em;color:var(--bg);-webkit-text-stroke:4px var(--acc2);paint-order:stroke fill;margin:0}
+@supports not (-webkit-text-stroke:1px red){.big404{color:var(--acc2)}}
+@media (forced-colors:active){.big404{color:CanvasText;-webkit-text-stroke-width:0}}
 @media (max-width:900px){.phero{padding-block:36px 60px}.split{grid-template-columns:1fr;gap:26px}.split .stick{position:static}.grid3{grid-template-columns:1fr}.pp{opacity:.22}.nsteps li{grid-template-columns:44px 1fr;padding:18px}.nsteps li::before{width:44px;height:44px;border-radius:13px}}
 @media (prefers-reduced-motion:reduce){.pp{animation:none}}
 .prose a,.nsteps a,.fcard p a,.note a,.acc .ans a{color:var(--acc);font-weight:600;text-underline-offset:3px}
@@ -201,6 +208,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .pkpick button b{font:700 17px/1.2 var(--f-d);letter-spacing:-.02em}
 .pkpick button span{font:800 22px/1.1 var(--f-d);letter-spacing:-.03em;color:var(--acc)}
 .pkpick button small{color:var(--soft);font-size:13.5px;line-height:1.35}
+.pkpick .pkper small{font:600 14px/1.1 var(--f-b);letter-spacing:0;white-space:nowrap}
 .pkpick button[aria-pressed="true"]{background:var(--acc);color:#fff;box-shadow:0 14px 30px rgba(123,24,193,.3)}
 .pkpick button[aria-pressed="true"] span{color:#fff}
 .pkpick button[aria-pressed="true"] small{color:#f0e4ff}
@@ -334,7 +342,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .phaur.b{right:auto;left:-14%;top:auto;bottom:-46%;width:40vw;height:40vw;background:radial-gradient(closest-side,rgba(255,122,217,.2),transparent);animation-duration:18s;animation-direction:alternate-reverse}
 @keyframes phaur{from{transform:translate(0,0) scale(1)}to{transform:translate(-9%,12%) scale(1.18)}}
 .phspot{left:0;top:0;width:520px;height:520px;margin:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(123,24,193,.2),transparent);transform:translate(var(--mx,-999px),var(--my,-999px));transition:opacity .4s ease;opacity:var(--on,0)}
-.phword{left:-1%;bottom:-.2em;font:800 clamp(120px,21vw,330px)/1 var(--f-d);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(123,24,193,.13);white-space:nowrap;animation:phword 26s ease-in-out infinite alternate;user-select:none}
+.phword{left:-1%;bottom:-.2em;font:800 clamp(120px,21vw,330px)/1 var(--f-d);letter-spacing:-.05em;color:var(--acc);opacity:.045;white-space:nowrap;animation:phword 26s ease-in-out infinite alternate;user-select:none}
 @keyframes phword{from{transform:translateX(0)}to{transform:translateX(-7%)}}
 .phpet{bottom:-40px;left:calc(6% + var(--i)*14%);width:calc(14px + var(--i)*3px);aspect-ratio:1;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));opacity:0;animation:phpet calc(11s + var(--i)*1.7s) linear calc(var(--i)*-2.3s) infinite}
 @keyframes phpet{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:.5}80%{opacity:.35}100%{transform:translate(70px,-560px) rotate(300deg);opacity:0}}

@@ -194,7 +194,7 @@
     function done(html, suggestions, reply) {
       ai.innerHTML = html;
       if (!reply && window.sxCur) window.sxCur.paint(); // RM or USD, like the rest of the page
-      hist.push({ role: 'assistant', text: reply || plain(html) });
+      hist.push({ role: 'assistant', text: reply || plain(ai.innerHTML) }); // the words on the screen: the visitor's currency, and today's price after the offer
       show(suggestions || []); wantsPerson = false; input.placeholder = 'Type your question';
       busy = false; log.scrollTop = log.scrollHeight;
     }

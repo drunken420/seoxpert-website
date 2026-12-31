@@ -130,6 +130,15 @@ const tick = 'M-7 0l5 5 9-10';
       <g class="a-sh"><rect class="a-w" x="178" y="104" width="56" height="54" rx="7" /><path class="a-l" d="M200 104h12v20l-6-5-6 5z" /><rect class="a-g" x="186" y="142" width="22" height="6" rx="3" /></g>
       <g class="a-fl a-sh"><path class="a-d" d="M196 38h26a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10h-26l-16-16a7 7 0 0 1 0-10z" /><circle class="a-o" cx="193" cy="59" r="4.600" /><rect class="a-w" x="203" y="55.500" width="20" height="7" rx="3.500" /></g>
     </>}
+    {kind === 'shopseo' && <>
+      {/* a product page (a shirt, its colours, a buy button), the stock tick Google can show, and a search glass */}
+      <g class="a-sh"><rect class="a-w" x="86" y="18" width="112" height="144" rx="12" /></g>
+      <rect class="a-g" x="96" y="28" width="92" height="66" rx="8" /><path fill={f} d="M129 38l8-4a5.500 5.500 0 0 0 10 0l8 4 13 12-8 8-6-5v33h-24V53l-6 5-8-8z" />
+      <circle class="a-s a-p" cx="105" cy="107" r="8.500" stroke-width="2" /><circle class="a-p" cx="105" cy="107" r="5" /><circle class="a-k" cx="124" cy="107" r="5" /><circle class="a-l" cx="140" cy="107" r="5" />
+      <rect class="a-k" x="96" y="122" width="58" height="7" rx="3.500" /><rect class="a-g" x="96" y="134" width="80" height="6" rx="3" /><rect class="a-p" x="96" y="145" width="44" height="10" rx="5" />
+      <g class="a-fl a-sh"><rect class="a-d" x="170" y="38" width="68" height="30" rx="10" /><path class="a-s a-o" d={tick} transform="translate(186 54) scale(.62)" stroke-width="4.400" /><rect class="a-w" x="198" y="50" width="30" height="6" rx="3" /></g>
+      <g class="a-sh"><circle fill={f} cx="212" cy="118" r="25" /></g><circle class="a-s a-w" cx="209" cy="115" r="9" stroke-width="4.500" /><path class="a-s a-w" d="M216 122l8 8" stroke-width="5.500" />
+    </>}
     {kind === 'keywords' && <>
       {/* search words, with the glass over the one worth picking */}
       <rect class="a-w" x="88" y="28" width="62" height="24" rx="12" /><rect class="a-g2" x="158" y="28" width="76" height="24" rx="12" />
@@ -197,6 +206,14 @@ const tick = 'M-7 0l5 5 9-10';
       <g class="a-sh"><path fill={f} d="M100 84h112a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14h-90l-16 13v-13h-6a14 14 0 0 1-14-14V98a14 14 0 0 1 14-14z" /></g>
       <rect class="a-w" x="146" y="99" width="64" height="7" rx="3.500" /><rect class="a-w" x="146" y="114" width="36" height="9" rx="4.500" /><rect class="a-w" x="146" y="131" width="54" height="7" rx="3.500" opacity=".6" />
       <g class="a-fl"><circle class="a-d" cx="118" cy="119" r="19" /><path class="a-w" d="M118 105c1.800 9.500 4.500 12.200 14 14-9.500 1.800-12.200 4.500-14 14-1.800-9.500-4.500-12.200-14-14 9.500-1.800 12.200-4.500 14-14z" /></g>
+    </>}
+    {kind === 'lawfirm' && <>
+      {/* a law firm's web page: a plain menu bar, the scales of justice, and a tick for pages checked against the rules */}
+      <g class="a-sh"><rect class="a-w" x="84" y="18" width="152" height="144" rx="12" /></g>
+      <rect class="a-k" x="98" y="30" width="46" height="8" rx="4" /><rect class="a-g" x="172" y="31" width="22" height="6" rx="3" /><rect class="a-p" x="200" y="28" width="24" height="12" rx="6" />
+      <rect class="a-k" x="157" y="58" width="6" height="82" rx="3" /><rect class="a-k" x="134" y="138" width="52" height="8" rx="4" /><rect class="a-k" x="106" y="62" width="108" height="6" rx="3" /><circle fill={f} cx="160" cy="60" r="8" />
+      <path class="a-s a-l" d="M112 66l-14 38M112 66l14 38M208 66l-14 38M208 66l14 38" stroke-width="2.400" /><path fill={f} d="M94 104h36a18 18 0 0 1-36 0z" /><path fill={f} d="M190 104h36a18 18 0 0 1-36 0z" />
+      <g class="a-fl a-sh"><circle class="a-d" cx="218" cy="142" r="16" /><path class="a-s a-w" d={tick} transform="translate(218 143) scale(.72)" stroke-width="4.200" /></g>
     </>}
     {kind === 'care' && <>
       {/* a website being looked after: gear and spanner */}

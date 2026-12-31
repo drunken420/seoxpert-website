@@ -2,7 +2,7 @@
 // links sat on the dark purple band of /seo-packages-malaysia/). Run by `npm test` after check-site.mjs.
 //
 // It opens every built page in headless Chrome (through the DevTools protocol: no npm package), and checks every piece of
-// visible text inside a dark surface (.dark bands, the .pshort answer box) against that surface's LIGHTEST colour, so it
+// visible text inside a dark surface (.dark bands, the .pshort and .bshort answer boxes) against that surface's LIGHTEST colour, so it
 // passes everywhere on the gradient. WCAG AA: 4.5:1 for normal text, 3:1 for large text (24px+, or 18.66px+ bold).
 // Text that sits on its own background inside the band (cards, buttons, chips) is skipped: it is not on the band.
 //
@@ -15,8 +15,8 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 
 const dist = 'dist';
-// The lightest point of each dark surface (site.css .dark: the radial glow rgba(176,108,255,.22) over #3d0a66; page.css .pshort ends at #3d0a66).
-const SURFACES = { '.dark': [86, 31, 136], '.pshort': [61, 10, 102], '.xb-pin .slist li.on': [143, 43, 217], '.xb-pin .clist li.on': [143, 43, 217] };
+// The lightest point of each dark surface (site.css .dark: the radial glow rgba(176,108,255,.22) over #3d0a66; page.css .pshort and blog.css .bshort end at #3d0a66).
+const SURFACES = { '.dark': [86, 31, 136], '.pshort': [61, 10, 102], '.bshort': [61, 10, 102], '.xb-pin .slist li.on': [143, 43, 217], '.xb-pin .clist li.on': [143, 43, 217] };
 // Home FAQ: the light end of the gradient is --plum2. Desktop adds an 8% white bubble.
 const FAQ = { '.chatlog .bub.ai': [59, 32, 86], '.qlist .qa': [42, 13, 71] };
 

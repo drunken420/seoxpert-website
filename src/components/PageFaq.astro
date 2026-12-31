@@ -3,14 +3,14 @@
 // Pages can select shared Questions page answers or supply approved answers of their own.
 // Use the same answers for visible text and FAQPage structured data.
 import type { Faq } from '../lib/faq';
-interface Props { title: string; items: Pick<Faq, 'q' | 'html'>[]; tint?: boolean }
+interface Props { title: string; items: Pick<Faq, 'q' | 'html' | 'until'>[]; tint?: boolean }
 const { title, items, tint = false } = Astro.props;
 ---
 <section id="questions" class:list={['solid band', { tint }]}><div class="wrap">
   <span class="eyebrow rv">Questions people ask</span>
   <h2 class="rv">{title}</h2>
   <div class="acc">
-    {items.map((f, i) => <details class="rv" open={i === 0}><summary>{f.q}</summary><div class="ans"><p set:html={f.html}></p></div></details>)}
+    {items.map((f, i) => <details class="rv" data-pk-offer={f.until} open={i === 0}><summary>{f.q}</summary><div class="ans"><p set:html={f.html}></p></div></details>)}
   </div>
   <p class="sub rv" style="margin-top:24px">More answers are on the <a href="/faq/">questions page</a>.</p>
 </div></section>
