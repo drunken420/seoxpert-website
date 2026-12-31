@@ -896,7 +896,7 @@ try {
       const mail = decodeURIComponent(q('[data-sum="send"]').href), per = bill === 'year' ? ' a year' : ' a month';
       const shown = text('bn') === site.dataset.name && text('bp') === price(site) && (none
         ? text('cn') === 'No SEO plan' && text('cp') === (cur === 'USD' ? 'US$0' : 'RM0') && mail.includes(', no SEO plan.') && !/XpertRank/.test(text('terms') + text('later')) && !text('list').includes('visibility report') && !/ a (month|year)/.test(text('later'))
-        : text('cn').startsWith(care.dataset.name) && text('cp') === price(care) + per && mail.includes(' with ' + care.dataset.name + ' (' + price(care) + per) && text('terms').includes(care.dataset.name));
+        : text('cn').startsWith(care.dataset.name) && price(care).endsWith(per) && text('cp') === price(care) && mail.includes(' with ' + care.dataset.name + ' (' + price(care)) && text('terms').includes(care.dataset.name));
       const pay = q('[data-sum="pay"]'); sent = null; pay.click(); const got = sent, own = /(^|,)care:/.test(new URLSearchParams(location.search).get('plan')); /* the address names a plan only when the visitor chose it */
       if (!shown || !got || Object.keys(got).sort().join() !== (own ? 'bill,care,cur,item' : 'bill,cur,item') || (own && got.care !== (care.dataset.id || 'none')) || got.item !== site.dataset.id || got.cur !== cur || got.bill !== bill || pay.querySelector('[data-pay-price]').textContent !== price(site)) problems.add('The summary and the data sent must agree: ' + cur + ', ' + bill);
       document.querySelector('[data-pk-cur] [data-c="' + (cur === 'USD' ? 'RM' : 'USD') + '"]').click(); answer?.(); await pause(); await pause(); /* another currency is on screen by now, so the late answer is dropped */
