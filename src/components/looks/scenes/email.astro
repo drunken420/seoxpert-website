@@ -1,0 +1,46 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "business-email-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+---
+{/* An address on your own domain, written on the envelope: a name, the at sign, then your domain and its ending (bars, never a real
+    name). Below it the two ways the guide starts with: a real mailbox of your own, or the mail forwarded on to an inbox you already use,
+    where it arrives as a new message. */}
+
+{/* the envelope with the address on it */}
+<g transform="rotate(-4 240 116)">
+  <g class="s-sh"><rect class="s-w" x="98" y="30" width="284" height="172" rx="18" /></g>
+  <rect class="s-g2" x="118" y="50" width="62" height="7" rx="3.500" /><rect class="s-g2" x="118" y="63" width="42" height="7" rx="3.500" />
+  {/* the stamp and its postmark */}
+  <path class="s-s s-g2" d="M258 62c8-7 8 7 16 0s8 7 16 0s8 7 16 0M258 77c8-7 8 7 16 0s8 7 16 0s8 7 16 0" stroke-width="3" />
+  <rect class="s-pale" x="322" y="46" width="42" height="50" rx="7" /><rect fill={f} x="328" y="52" width="30" height="38" rx="5" /><path class="s-w" d="M335 63a16 16 0 0 1 16 16h-16z" opacity=".92" />
+  {/* name, at, domain, dot, ending */}
+  <rect class="s-p" x="118" y="119" width="66" height="18" rx="9" />
+  <circle fill={f} cx="212" cy="128" r="22" /><circle class="s-s s-w" cx="212" cy="128" r="5.500" stroke-width="3.200" /><path class="s-s s-w" d="M217.500 122.500v8a4 4 0 0 0 8 0v-2.500a13.500 13.500 0 1 0-6.750 11.700" stroke-width="3.200" />
+  <rect class="s-k" x="242" y="119" width="72" height="18" rx="9" /><rect class="s-k" x="319" y="130" width="7" height="7" rx="3.500" /><rect class="s-k" x="331" y="119" width="31" height="18" rx="9" />
+  <rect class="s-g2" x="118" y="153" width="110" height="7" rx="3.500" /><rect class="s-g2" x="118" y="167" width="74" height="7" rx="3.500" />
+</g>
+
+{/* the mail goes on: from your mailbox to the inbox you already use */}
+<path class="s-s s-l" d="M148 272h36M228 272h74" stroke-width="4" />
+
+{/* a real mailbox of your own, its flag up */}
+<rect class="s-o" x="52" y="208" width="6" height="40" rx="3" /><rect class="s-o" x="52" y="208" width="26" height="16" rx="4" />
+<rect class="s-l" x="81" y="300" width="14" height="52" rx="4" />
+<g class="s-sh"><path fill={f} d="M28 304v-33a33 33 0 0 1 33-33h54a33 33 0 0 1 33 33v33z" /></g>
+<path class="s-w" d="M102 304v-66h13a33 33 0 0 1 33 33v33z" opacity=".24" /><rect class="s-w" x="113" y="270" width="22" height="7" rx="3.500" />
+<rect class="s-w" x="44" y="264" width="40" height="8" rx="4" opacity=".9" /><rect class="s-w" x="44" y="279" width="26" height="7" rx="3.500" opacity=".6" />
+
+{/* forwarded */}
+<g class="s-fl"><g class="s-sh"><circle fill={f} cx="206" cy="272" r="22" /></g><path class="s-s s-w" d="M196 281v-5a6 6 0 0 1 6-6h13M209 263.500l6.500 6.500-6.500 6.500" stroke-width="3.400" /></g>
+
+{/* the inbox you already use: the forwarded mail on top, new */}
+<g class="s-sh"><rect class="s-w" x="302" y="208" width="158" height="130" rx="16" /></g>
+<circle class="s-pale" cx="327" cy="231" r="13" /><circle class="s-p" cx="327" cy="227.500" r="4.600" /><path class="s-p" d="M319 240a8 8 0 0 1 16 0z" /><rect class="s-k" x="349" y="226" width="56" height="10" rx="5" />
+<path class="s-s s-g" d="M302 252h158" stroke-width="1.500" />
+<rect class="s-pale" x="312" y="257" width="138" height="31" rx="10" />
+<rect fill={f} x="320" y="264" width="24" height="17" rx="4.500" /><path class="s-s s-w" d="M324 268.500l8 5.500 8-5.500" stroke-width="2.400" />
+<rect class="s-k" x="352" y="264" width="48" height="8" rx="4" /><rect class="s-g2" x="352" y="276" width="66" height="6" rx="3" /><circle class="s-o" cx="436" cy="272.500" r="5.500" />
+<rect class="s-g2" x="320" y="300" width="24" height="17" rx="4.500" /><rect class="s-g2" x="352" y="300" width="40" height="7" rx="3.500" /><rect class="s-g" x="352" y="312" width="62" height="6" rx="3" />
+<circle class="s-p" cx="302" cy="272" r="5.500" />
