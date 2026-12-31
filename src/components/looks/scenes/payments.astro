@@ -1,0 +1,47 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "payment-gateway-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+---
+{/* What a payment gateway is: the three ways people here pay (a card, online banking, an e-wallet) run together and go through ONE gate,
+    and the money comes out at ONE till, yours. The lock on the gate: the risky part stays at the gate, away from your website. */}
+<path class="s-s s-l" d="M92 86c46 0 20 170 52 170M98 196c28 0 20 60 46 60M98 310c28 0 20-54 46-54M144 256h24M324 256h30" stroke-width="3.400" />
+
+{/* the gate: a wall with one way through, and the payment on its way through it */}
+<g class="s-sh"><path class="s-w" d="M176 336a18 18 0 0 1-18-18V142a86 86 0 0 1 172 0v176a18 18 0 0 1-18 18z" /></g>
+<circle class="s-k" cx="244" cy="124" r="25" /><path class="s-s s-w" d="M235.500 122v-6a8.500 8.500 0 0 1 17 0v6" stroke-width="4.200" /><rect class="s-w" x="232" y="122" width="24" height="18" rx="4.500" />
+<path fill={f} d="M200 336V230a44 44 0 0 1 88 0v106z" />
+<path class="s-s s-w" d="M200 256h88" stroke-width="3.400" opacity=".85" />
+<circle class="s-w" cx="244" cy="256" r="16" /><circle class="s-o" cx="244" cy="256" r="12" />
+<circle class="s-p" cx="144" cy="256" r="6" />
+
+{/* online banking: the bank */}
+<g class="s-sh"><rect class="s-w" x="20" y="158" width="82" height="76" rx="14" /></g>
+<path class="s-p" d="M61 171l22 13H39z" /><path class="s-s s-p" d="M61 171l22 13H39z" stroke-width="4" />
+<rect class="s-l" x="42" y="190" width="9" height="20" rx="2" /><rect class="s-l" x="56.500" y="190" width="9" height="20" rx="2" /><rect class="s-l" x="71" y="190" width="9" height="20" rx="2" />
+<rect class="s-p" x="36" y="214" width="50" height="8" rx="4" />
+
+{/* a card */}
+<g class="s-fl"><g transform="translate(3 0) rotate(-7 62 84)">
+  <g class="s-sh"><rect class="s-w" x="16" y="54" width="92" height="60" rx="10" /></g>
+  <rect class="s-k" x="16" y="65" width="92" height="11" /><rect class="s-o" x="27" y="87" width="17" height="13" rx="3.500" /><rect class="s-g2" x="52" y="90" width="44" height="7" rx="3.500" />
+</g></g>
+
+{/* an e-wallet */}
+<g class="s-fl s2"><g transform="translate(3 0) rotate(6 60 310)">
+  <g class="s-sh"><rect class="s-w" x="28" y="268" width="56" height="30" rx="7" /><rect fill={f} x="16" y="280" width="90" height="62" rx="14" /></g>
+  <path class="s-w" d="M84 300h22v22H84a11 11 0 0 1 0-22z" /><circle class="s-p" cx="87" cy="311" r="5" /><rect class="s-w" x="28" y="323" width="34" height="7" rx="3.500" opacity=".75" />
+</g></g>
+
+{/* the till: the money arrives, and the slip says it worked */}
+<g class="s-sh"><rect class="s-w" x="352" y="228" width="104" height="74" rx="14" /><rect class="s-w" x="346" y="298" width="116" height="38" rx="10" /></g>
+<path class="s-s s-g" d="M353 300h102" stroke-width="1.500" /><rect class="s-k" x="368" y="236" width="72" height="6" rx="3" />
+<rect class="s-g2" x="366" y="256" width="13" height="11" rx="3" /><rect class="s-g2" x="385" y="256" width="13" height="11" rx="3" /><rect class="s-g2" x="404" y="256" width="13" height="11" rx="3" />
+<rect class="s-g2" x="366" y="273" width="13" height="11" rx="3" /><rect class="s-g2" x="385" y="273" width="13" height="11" rx="3" /><rect class="s-g2" x="404" y="273" width="13" height="11" rx="3" />
+<rect fill={f} x="424" y="256" width="20" height="28" rx="7" /><rect class="s-p" x="389" y="313" width="30" height="9" rx="4.500" />
+<g class="s-sh"><path class="s-w" d="M374 240V106a8 8 0 0 1 8-8h44a8 8 0 0 1 8 8v134z" /></g>
+<rect class="s-k" x="384" y="112" width="34" height="9" rx="4.500" /><rect class="s-g2" x="384" y="130" width="40" height="7" rx="3.500" /><rect class="s-g2" x="384" y="143" width="28" height="7" rx="3.500" />
+<path class="s-s s-mu" d="M384 163h40" stroke-width="2.600" stroke-dasharray="6 5" /><rect class="s-g2" x="384" y="176" width="40" height="7" rx="3.500" />
+<path class="s-s s-p" d="M394 207l7 7 12-13" stroke-width="3.400" />
+<circle class="s-p" cx="352" cy="256" r="5.500" />
