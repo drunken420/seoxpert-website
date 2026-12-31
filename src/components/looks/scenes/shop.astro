@@ -1,0 +1,43 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "ecommerce-website-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+---
+{/* What an online shop has to do after the click: the basket the customer filled, the order it turns into, and the parcel you pack and
+    send (one jar is on its way in). The guide is about the ways to build that shop and what each order costs, so no price is shown. */}
+
+{/* the parcel being packed: back flap, side flaps, the inside, what is already in it, then the front with its address label */}
+<path class="s-l" d="M238 176l12-30h152l12 30z" /><path class="s-w" d="M238 176l12-30h152l12 30z" opacity=".3" />
+<path class="s-l" d="M226 204v-28l-34-20v28zM426 204v-28l34-20v28z" />
+<rect class="s-p" x="226" y="176" width="200" height="30" />
+<rect class="s-w" x="300" y="170" width="84" height="40" rx="9" /><rect class="s-g2" x="300" y="184" width="84" height="9" />
+<g transform="translate(266 212)"><rect fill={f} x="-19" y="-66" width="38" height="13" rx="4.500" /><rect class="s-g2" x="-15" y="-55" width="30" height="6" /><rect class="s-w" x="-23" y="-51" width="46" height="51" rx="10" /><rect class="s-g" x="-23" y="-36" width="46" height="18" /></g>
+<path fill={f} d="M226 204h200v130a12 12 0 0 1-12 12H238a12 12 0 0 1-12-12z" />
+<path class="s-w" d="M226 204h200l-10 22H236z" opacity=".2" />
+<rect class="s-w" x="246" y="252" width="104" height="70" rx="10" /><rect class="s-k" x="258" y="265" width="56" height="9" rx="4.500" /><rect class="s-g2" x="258" y="283" width="78" height="7" rx="3.500" /><rect class="s-g2" x="258" y="297" width="52" height="7" rx="3.500" />
+<circle class="s-w" cx="392" cy="298" r="17" opacity=".22" /><path class="s-s s-w" d="M392 307v-17M385 296l7-7 7 7" stroke-width="3.400" />
+
+{/* the jar on its way in */}
+<path class="s-s s-l" d="M352 134v28" stroke-width="2.600" stroke-dasharray="6 5" />
+<g class="s-fl"><g class="s-sh" transform="translate(354 124) rotate(8) scale(1.300)"><rect fill={f} x="-19" y="-66" width="38" height="13" rx="4.500" /><rect class="s-g2" x="-15" y="-55" width="30" height="6" /><rect class="s-w" x="-23" y="-51" width="46" height="51" rx="10" /><rect class="s-g" x="-23" y="-36" width="46" height="18" /><rect class="s-p" x="-12" y="-30.500" width="24" height="7" rx="3.500" /></g></g>
+
+{/* the basket the customer filled */}
+<g transform="rotate(-5 100 290)">
+  <path class="s-s s-p" d="M48 234C48 152 152 152 152 234" stroke-width="8" />
+  <rect class="s-l" x="92" y="182" width="56" height="60" rx="9" /><rect class="s-w" x="102" y="194" width="30" height="7" rx="3.500" opacity=".85" />
+  <g transform="translate(74 246)"><rect class="s-o" x="-19" y="-66" width="38" height="13" rx="4.500" /><rect class="s-g2" x="-15" y="-55" width="30" height="6" /><rect class="s-w" x="-23" y="-51" width="46" height="51" rx="10" /><rect class="s-g" x="-23" y="-36" width="46" height="18" /></g>
+  <g class="s-sh"><path class="s-w" d="M32 240h136l-11 92a12 12 0 0 1-12 10H55a12 12 0 0 1-12-10z" /></g>
+  {[58, 78, 98, 118, 138].map((x) => <rect class="s-g2" x={x - 4.5} y="264" width="9" height="54" rx="4.500" />)}
+  <rect fill={f} x="22" y="228" width="156" height="20" rx="10" />
+</g>
+
+{/* the order it turns into: two lines and a total, no price */}
+<g class="s-fl s2"><g class="s-sh" transform="rotate(6 152 84)">
+  <rect class="s-w" x="96" y="24" width="112" height="118" rx="13" />
+  <rect class="s-k" x="110" y="38" width="50" height="9" rx="4.500" />
+  <rect class="s-g2" x="110" y="58" width="18" height="18" rx="5.500" /><rect class="s-g2" x="136" y="63.500" width="56" height="7" rx="3.500" />
+  <rect class="s-l" x="110" y="82" width="18" height="18" rx="5.500" /><rect class="s-g2" x="136" y="87.500" width="42" height="7" rx="3.500" />
+  <path class="s-s s-g" d="M110 110h84" stroke-width="1.500" />
+  <rect class="s-k" x="110" y="120" width="30" height="9" rx="4.500" /><rect class="s-p" x="158" y="117" width="36" height="15" rx="7.500" />
+</g></g>

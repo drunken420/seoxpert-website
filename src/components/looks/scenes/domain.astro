@@ -1,0 +1,42 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "register-domain-name-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f, id } = Astro.props;
+const tick = 'M-7 0l5 5 9-10';
+// the key around its ring at 0,0, pointing right, teeth up: one shape, so the gradient runs through it in one piece
+const key = 'M-30 0a30 30 0 1 1 60 0a30 30 0 1 1-60 0zM-13 0a13 13 0 1 0 26 0a13 13 0 1 0-26 0zM22 8.500V-8.500H88V-27H102V-8.500H108V-21H122V-8.500H124a8.500 8.500 0 0 1 0 17z';
+---
+{/* Your business name as a name plate: a short name of a few letters (blank tiles, never a real name), the dot, and the ending. The key to
+    it carries your own tag, because the guide says to register the name in your business's own name. Above, the check that the name is
+    still free; below, the two endings to choose from, one picked. */}
+<defs><clipPath id={`${id}-o`}><circle cx="430" cy="336" r="18" /></clipPath></defs>
+
+{/* the check that the name is free */}
+<g class="s-fl"><g class="s-sh"><rect class="s-w" x="160" y="26" width="284" height="56" rx="28" /></g>
+  <circle fill={f} cx="189" cy="54" r="19" /><circle class="s-s s-w" cx="187" cy="52" r="7" stroke-width="3.400" /><path class="s-s s-w" d="M192.500 57.500l6 6" stroke-width="3.800" />
+  <rect class="s-k" x="220" y="48.500" width="78" height="11" rx="5.500" /><circle class="s-p" cx="309" cy="56" r="3.600" /><rect class="s-p" x="318" y="48.500" width="32" height="11" rx="5.500" />
+  <circle class="s-k s-edge" cx="415" cy="54" r="17" /><path class="s-s s-w" d={tick} transform="translate(415 55) scale(.74)" stroke-width="4.200" />
+</g>
+
+{/* the name plate: the name, the dot, the ending */}
+<g class="s-sh"><rect class="s-w" x="48" y="114" width="300" height="114" rx="18" /></g>
+<circle class="s-g2" cx="63" cy="129" r="3.800" /><circle class="s-g2" cx="333" cy="129" r="3.800" /><circle class="s-g2" cx="63" cy="213" r="3.800" /><circle class="s-g2" cx="333" cy="213" r="3.800" />
+{[70, 103, 136, 169, 202].map((x) => <rect class="s-k" x={x} y="150" width="28" height="42" rx="8" />)}
+<circle class="s-o" cx="248" cy="181" r="11" />
+<rect fill={f} x="266" y="150" width="28" height="42" rx="8" /><rect fill={f} x="299" y="150" width="28" height="42" rx="8" />
+
+{/* the two endings to choose from, the short one picked */}
+<g class="s-sh"><rect class="s-w" x="30" y="262" width="186" height="92" rx="14" /></g>
+<rect class="s-pale" x="40" y="272" width="166" height="32" rx="10" /><rect class="s-s s-p" x="41.500" y="273.500" width="163" height="29" rx="8.500" stroke-width="3" />
+<circle class="s-p" cx="58" cy="288" r="6" /><circle class="s-o" cx="78" cy="293" r="4" /><rect class="s-p" x="87" y="281" width="14" height="14" rx="4" /><rect class="s-p" x="105" y="281" width="14" height="14" rx="4" />
+<circle class="s-s s-mu" cx="58" cy="328" r="5" stroke-width="2.400" /><circle class="s-g2" cx="78" cy="333" r="4" />
+{[87, 105, 123].map((x) => <rect class="s-g2" x={x} y="321" width="14" height="14" rx="4" />)}<circle class="s-g2" cx="146" cy="333" r="4" /><rect class="s-g2" x="155" y="321" width="14" height="14" rx="4" /><rect class="s-g2" x="173" y="321" width="14" height="14" rx="4" />
+
+{/* the key, with the owner's tag on its ring: the name is registered to you */}
+<g class="s-fl s2">
+  <path class="s-s s-l" d="M386 312c8 12 18 16 30 18" stroke-width="3.400" />
+  <path fill={f} d={key} transform="translate(370 296) rotate(207) scale(1.200)" />
+  <g class="s-sh"><circle class="s-w" cx="430" cy="336" r="25" /></g><circle class="s-pale" cx="430" cy="336" r="18" />
+  <g clip-path={`url(#${id}-o)`}><circle fill={f} cx="430" cy="331" r="7" /><path fill={f} d="M415 357a15 15 0 0 1 30 0z" /></g>
+</g>
