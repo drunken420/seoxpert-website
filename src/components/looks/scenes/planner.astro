@@ -1,0 +1,31 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "google-keyword-planner-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+// searches in each of twelve months (heights only, no figures): busier in the middle of the year, so nothing "shoots up" at the end
+const months = [80, 98, 114, 142, 160, 178, 152, 124, 106, 96, 110, 128];
+const mean = months.reduce((a, b) => a + b, 0) / months.length;
+---
+{/* How to read the planner's numbers: one keyword with its place set (the pin), its searches month by month, and the dashed line that is
+    the AVERAGE of those months, the figure the planner shows. On the right the "competition" column: it measures advertisers (the
+    loudhailer), not how hard the keyword is to rank for. */}
+
+{/* twelve months of searches, and their average */}
+{months.map((h, i) => <rect class={i === 5 ? undefined : 's-l'} fill={i === 5 ? f : undefined} x={61 + i * 30.500} y={324 - h} width="22" height={h + 6} rx="7" />)}
+<g class="s-sh"><rect class="s-w" x="44" y="324" width="392" height="15" rx="7.500" /></g>
+<path class="s-s s-o" d={`M46 ${324 - mean}h370`} stroke-width="3.600" stroke-dasharray="9 8" /><circle class="s-o" cx="430" cy={324 - mean} r="8" />
+
+{/* the keyword, with the place it is searched in */}
+<g class="s-fl"><g class="s-sh"><rect class="s-w" x="20" y="24" width="236" height="54" rx="27" /></g>
+  <circle fill={f} cx="49" cy="51" r="18.500" /><circle class="s-s s-w" cx="47" cy="49" r="7" stroke-width="3.400" /><path class="s-s s-w" d="M52.500 54.500l5.500 5.500" stroke-width="3.800" />
+  <rect class="s-k" x="78" y="45.500" width="104" height="11" rx="5.500" /><path class="s-s s-g2" d="M198 36v30" stroke-width="2" />
+  <path class="s-p" d="M226 32a13 13 0 0 1 13 13c0 9.500-13 24-13 24s-13-14.500-13-24a13 13 0 0 1 13-13z" /><rect class="s-w" x="221" y="40" width="10" height="10" rx="5" />
+</g>
+
+{/* the competition column: how many advertisers bid, in three steps */}
+<g class="s-fl s2"><g class="s-sh"><rect class="s-w" x="282" y="24" width="178" height="54" rx="27" /></g>
+  <circle fill={f} cx="311" cy="51" r="18.500" />
+  <g class="s-w" transform="translate(310 51)"><path d="M-10-4h5l9-6.500v21l-9-6.500h-5z" /><path d="M-8 5.500h4.500l2 6.500h-4.500z" /></g><path class="s-s s-w" d="M318.500 45.500a7.500 7.500 0 0 1 0 11" stroke-width="2.800" />
+  <rect class="s-p" x="342" y="44.500" width="30" height="13" rx="6.500" /><rect class="s-p" x="379" y="44.500" width="30" height="13" rx="6.500" /><rect class="s-g" x="416" y="44.500" width="30" height="13" rx="6.500" />
+</g>
