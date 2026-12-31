@@ -882,7 +882,7 @@ ${buildTable}
   {
     slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-26',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
-    title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
+    title: 'Website Builder or Web Designer in Malaysia: Which One?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
     card: 'When doing it yourself is the better choice, when paying someone is, and a worksheet to compare the first-year cost of both.',
     short: 'Choose a website builder if your site is small, money is tight and you are happy to do the work yourself. Choose a web designer if you are short of time, need the words and Google setup done for you, or need something the builder cannot do. Both can look good, and both can be found on Google.',
@@ -1067,7 +1067,7 @@ ${buildTable}
   {
     slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-27',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
-    title: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
+    title: 'Landing Page Lead Generation: Get Enquiries in Malaysia',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
     card: 'One goal, one button, real proof and a fast page: how a landing page turns visitors into enquiries, and how to check that it does.',
     short: `A landing page gets leads when it gives visitors one clear reason to get in touch and one easy way to do it. Match the page to the ad or post that brought people there. Then offer a short form or a WhatsApp button, show real proof, make it load fast on phones and track every enquiry. Once you track enquiries, you can see which changes help.`,
@@ -1474,7 +1474,7 @@ ${buildTable}
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
     slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-28',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
-    title: 'How to Create and Optimise a Google Business Profile in Malaysia',
+    title: 'Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
     card: 'Find, claim or create your Google Business Profile, get it verified, then check what customers see on Search and Maps.',
     short: `Search Google Maps for your business name and city first. If your business is there and unclaimed, claim it. If it is missing and you meet customers in person, add it at business.google.com/add. Then finish a verification method Google offers you. Once verified, check the phone number, location or service area, opening hours and photos that customers see. The profile, formerly called Google My Business, is free, and nobody can promise where it shows on Google Maps.`,
