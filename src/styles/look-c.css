@@ -343,3 +343,5 @@ html.lk-tight .lk-c .c-price{display:grid}
 @media (min-width:981px){.lk-c .g-points>:is([style*="--s2:2"],[style*="--s2:4"]){--s2:3!important}}
 /* a jump to a part stops with the tab clear of the menu, not on its edge */
 @media (min-width:701px){.lk-c [data-guide] h2{scroll-margin-top:calc(var(--head-h,70px) + 98px)}}
+/* a table whose last column holds the most text (marked l3) gives that column the room */
+@media (min-width:701px){.lk-c .g-tri.f1.l3:not(.grp):not(:has(.g-pr)) :is(.g-th,.g-row){grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1.3fr)}}

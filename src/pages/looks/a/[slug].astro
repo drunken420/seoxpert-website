@@ -79,14 +79,14 @@ const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
 
 <div class="bbody" data-guide>
   {L.parts.map((s, i) => <section class:list={['solid band a-part', i % 2 === 0 && 'tint']}><div class="wrap">
-    {!L.spots[s.id] && <b class="a-big" aria-hidden="true">{s.n}</b>}
+    {!L.spots[s.id] && <b class="a-big" data-d={String(s.n).slice(-1)} aria-hidden="true">{s.n}</b>}
     <p class="a-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={lens} /></svg><span>{s.name}</span><i>{s.n} / {tt}</i></p>
     <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>
     {L.spots[s.id] && <figure class="lk-spot a-spot" aria-hidden="true"><GuideSpot name={L.spots[s.id]} uid="a" /></figure>}
     <Fragment set:html={s.html} />
   </div></section>)}
   <section class:list={['solid band a-part a-faq', L.parts.length % 2 === 0 && 'tint']}><div class="wrap">
-    <b class="a-big" aria-hidden="true">{tt}</b>
+    <b class="a-big" data-d={String(tt).slice(-1)} aria-hidden="true">{tt}</b>
     <p class="a-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={lens} /></svg><span>Questions</span><i>{tt} / {tt}</i></p>
     <h2 id="questions" data-name="Questions">Questions people ask</h2>
     <div class="bfaq">{post.faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>

@@ -111,3 +111,5 @@
 .lk .lk-cpic{position:relative;height:190px;border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:10px;background:radial-gradient(80% 90% at 80% 10%,#d9b8ff,transparent 70%),linear-gradient(160deg,#f3e9fd,#e6d2fb)}
 .lk .lk-cpic .gsc{width:auto;height:100%;max-width:100%}
 .lk .lk-cpic .bpic{position:absolute;inset:0;height:auto;border-radius:0}
+/* the card's drawing is held by the box's height, so it is never cut at the bottom */
+.lk .lk-cpic{grid-template-rows:minmax(0,1fr)}

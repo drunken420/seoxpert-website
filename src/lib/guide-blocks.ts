@@ -171,7 +171,9 @@ export function renderBlocks(blocks: Block[]): string {
         } else body = rows.length >= FOLD ? set(rows.slice(0, 4)) + more(rows.length - 4, set(rows.slice(4))) : set(rows);
         // row names that all start "1.", "2." are steps: the looks keep them in reading order
         const seq = !b.groups && b.rows.every((r) => /^\s*(<[^>]+>)*\s*\d+\./.test(r[0]));
-        out += `<div class="g-tri f${b.form}${b.groups ? (b.named ? ' grp named' : ' grp') : ''}${seq ? ' seq' : ''}" role="table" aria-label="${esc(b.label)}"><div class="g-th" role="row">${b.head.map((h) => `<span role="columnheader">${h}</span>`).join('')}</div>${body}</div>`;
+        // l3: the last column holds clearly more text than the middle one, so a look can give it the wider column
+        const sum = (k: 1 | 2) => b.rows.reduce((n, r) => n + textOf(r[k]).length, 0), l3 = !b.groups && sum(2) >= 1.3 * sum(1);
+        out += `<div class="g-tri f${b.form}${b.groups ? (b.named ? ' grp named' : ' grp') : ''}${seq ? ' seq' : ''}${l3 ? ' l3' : ''}" role="table" aria-label="${esc(b.label)}"><div class="g-th" role="row">${b.head.map((h) => `<span role="columnheader">${h}</span>`).join('')}</div>${body}</div>`;
         break;
       }
       case 'pair':

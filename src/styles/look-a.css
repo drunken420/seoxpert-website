@@ -309,3 +309,13 @@
   .lk-a .a-part .wrap:not(:has(>:not(h2,.g-run,.g-tip,.a-no,.a-big)))>:is(.g-run,.g-tip):nth-child(-n+4){margin-top:0}
   .lk-a .a-part .wrap:not(:has(>:not(h2,.g-run,.g-tip,.a-no,.a-big)))>.g-run>:first-child{margin-top:0}
 }
+/* the plus sign of a question stands on the middle of the question, however many lines it has */
+.lk-a .a-faq .bfaq summary::after{top:50%;translate:0 -50%;line-height:1}
+/* links in the dark bands: a light underline that shows on the dark */
+.lk-a :is(.g-key,.g-pair .g-yes) a{text-decoration-color:rgba(233,216,255,.65)}.lk-a :is(.g-key,.g-pair .g-yes) a:hover{text-decoration-color:currentColor}
+/* two example boxes in a row belong together */
+@media (min-width:701px){.lk-a .wrap>.g-tip:has(+.g-tip){margin-bottom:0}.lk-a .wrap>.g-tip+.g-tip{margin-top:16px}}
+/* the large outlined numbers end exactly on the right page edge: every last digit overhangs its box by another amount (measured) */
+.lk-a .a-big{margin-right:calc(.0127em - 4px)}
+.lk-a .a-big[data-d="0"]{margin-right:calc(.0084em - 4px)}.lk-a .a-big[data-d="1"]{margin-right:calc(-.0169em - 4px)}.lk-a .a-big[data-d="3"]{margin-right:calc(.0183em - 4px)}.lk-a .a-big[data-d="4"]{margin-right:calc(.0408em - 4px)}
+.lk-a .a-big[data-d="5"]{margin-right:calc(.031em - 4px)}.lk-a .a-big[data-d="6"]{margin-right:calc(.0296em - 4px)}.lk-a .a-big[data-d="7"]{margin-right:calc(.0451em - 4px)}.lk-a .a-big[data-d="8"]{margin-right:calc(.0225em - 4px)}

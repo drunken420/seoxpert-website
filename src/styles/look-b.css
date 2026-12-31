@@ -300,3 +300,20 @@
   /* closed questions in one row are equally tall; once one is open, each keeps its own height (an open one does not stretch its neighbour) */
   .lk-b .b-in .bfaq:not(:has(details[open])){align-items:stretch}
 }
+/* questions in two columns: a short question stands in the middle of its box, and so does the plus sign */
+@media (min-width:1280px){
+  .lk-b .b-in .bfaq:not(:has(details[open])) summary{height:100%;box-sizing:border-box;display:flex;align-items:center}
+  .lk-b .b-in .bfaq summary::after{top:50%;translate:0 -50%;line-height:1}
+  /* a last numbered card alone in its row takes the full width */
+  .lk-b .g-points.steps>:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* links in the dark bands: a light underline that shows on the dark */
+.lk-b .g-key a{text-decoration-color:rgba(233,216,255,.65)}.lk-b .g-key a:hover{text-decoration-color:currentColor}
+/* two example boxes in a row belong together */
+@media (min-width:701px){.lk-b .b-in>.g-tip:has(+.g-tip){margin-bottom:0}.lk-b .b-in>.g-tip+.g-tip{margin-top:16px}}
+/* phone: a list of ten or more keeps its "10." clear of the thin line at the left */
+@media (max-width:767px){.lk-b [data-guide] ol:not(.g-points):has(>li:nth-child(10)){padding-left:34px}}
+/* the closing band's button ends on the page edge when it stands beside the title */
+@media (min-width:701px){.lk-b .b-step .wrap{padding-right:0}}
+/* tables: no last word alone on a line */
+.lk-b :is(.btable td,.g-tri [role=cell]){text-wrap:pretty}
