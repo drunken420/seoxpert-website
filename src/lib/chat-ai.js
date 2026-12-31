@@ -76,9 +76,11 @@ export function priceFacts(now = new Date()) {
   lines.push('', 'READY QUOTES for "new website + XpertRank" (websites we build; copy these numbers; each uses the smallest build that can take the plan, and a bigger build can always take it too):');
   care.tiers.forEach((t, i) => {
     const b = fits(i);
-    const freePlan = (b.free.match(/XpertRank (\w+)/) || [])[1];
-    lines.push(`- ${t.kw} keywords -> ${b.name} ${p(b, 'RM')} one-time (${p(b, 'USD')}), then ${t.name} ${p(t, 'RM')} a month (${p(t, 'USD')}) after launch. Upfront: ${p(b, 'RM')}.${on ? ` Launch offer extras with the build: ${b.free}.${freePlan && !t.name.endsWith(freePlan) ? ` (The free months are of XpertRank ${freePlan}; our team confirms how they apply when you start on ${t.name}.)` : ''}` : ''}`);
+    const [, freeN, freePlan] = b.free.match(/^(\d+) months? of XpertRank (\w+)/) || [];
+    lines.push(`- ${t.kw} keywords -> ${b.name} ${p(b, 'RM')} one-time (${p(b, 'USD')}), then after launch ${t.name}: ${p(t, 'RM')} a month (${p(t, 'USD')})${rl ? ` if they start it by ${offer.endsText}, or ${money(t.rmNew, 'RM')} a month (${money(t.usdNew, 'USD')}) from 1 February 2027` : ''}. Upfront: ${p(b, 'RM')}.${on ? ` Launch offer extras with the build: ${b.free}.${freePlan && !t.name.endsWith(freePlan) ? ` (The ${freeN} free month${freeN === '1' ? ' is' : 's are'} XpertRank ${freePlan}. ${t.name} comes after ${freeN === '1' ? 'it' : 'them'}, only if the client chooses to continue.)` : ''}` : ''}`);
   });
+  // The price is fixed on the day the client continues or starts (dashboard lib/prices.js, Suhen 2026-11-20).
+  if (rl) lines.push(`XPERTRANK PRICE AFTER THE FREE MONTHS OR AFTER LAUNCH: the price of the day the client chooses to continue or start. The launch prices above apply until ${offer.endsText}, the later prices from 1 February 2027. Never say that the launch price is kept for after the free months.`);
 
   if (on) lines.push('', `LAUNCH OFFER (until ${offer.endsText}): ${offer.text} ${offer.months}${rl ? ` ${offer.rank}` : ''} Say "free months of XpertRank", never that XpertRank is free for a year. The free hosting is ${hostMonths} months (never a year), only for websites we build, never for websites built elsewhere or the Trial.`);
   return lines.join('\n');

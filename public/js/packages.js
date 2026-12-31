@@ -28,7 +28,7 @@
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
   var quotedLaunch, renderedLaunch;
-  function pickerPrice(button) { return button.querySelector(':scope > span[data-rm]'); }
+  function pickerPrice(button) { return button.querySelector('span[data-rm]'); }
   function refreshPickerPrices() {
     var live = quotedLaunch;
     if (live === undefined) {
@@ -77,10 +77,17 @@
     if (tm) {
       // A build with free launch-offer months ("option A", Suhen 2026-11-20): the free months come first, and the subscription only
       // starts if the client chooses to continue, so say that plainly instead of "a subscription that starts after launch".
+      // The free months are always the plan named with the package (packages.ts), also when a bigger plan is chosen for after them (2026-12-29).
       var optIn = c && live && b.dataset.free;
+      var gift = optIn && b.dataset.free.match(/^(\d+) months? of (XpertRank \w+)/), one = gift && gift[1] === '1';
+      // XpertRank costs what it costs on the day the client continues or starts (dashboard lib/prices.js, Suhen 2026-11-20). While the launch
+      // price runs, both prices stand here: free months and builds often end after the launch prices do (2026-12-30).
+      var np = c && live && box.dataset.offerRank && c.dataset[yr ? k + 'YN' : k + 'N'];
+      var cost = !c ? '' : np ? ' the price of that day: ' + cp + ' ' + per + ' until ' + box.dataset.offerText + ', and ' + np + ' ' + per + ' from 1 February 2027' : ' ' + cp + ' ' + per;
+      var renews = '. It renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.';
       var subLine = !c ? '' : optIn
-        ? '<b>' + c.dataset.name + '</b>: your free launch-offer months of XpertRank come first. If you choose to continue, it is ' + cp + ' ' + per + ' and renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
-        : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch: ' + cp + ' ' + per + ', renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel. ' + tm.dataset.cancel;
+        ? (gift ? 'Your ' + gift[1] + ' free month' + (one ? ' is ' : 's are ') + gift[2] : 'Your free launch-offer months of XpertRank come first') + '. If you choose to continue after ' + (one ? 'it' : 'them') + ', <b>' + c.dataset.name + '</b> is charged at' + cost + renews + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
+        : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch. It is charged at' + cost + renews + ' ' + tm.dataset.cancel;
       tm.innerHTML = '<b>Website:</b> ' + tm.dataset.build + (c ? ' ' + subLine : '');
     }
     sum('list').innerHTML = rows.map(function (r) { return '<li>' + r + '</li>'; }).join('');
