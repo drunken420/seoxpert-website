@@ -209,7 +209,7 @@ function fsLines(plan: FsName) {
   return [
     `${r.searches.toLocaleString('en-US')} research search${r.searches === 1 ? '' : 'es'} ${plan === FS_TRIAL ? 'during your trial' : 'a month'}: keywords, ideas, websites, keyword gap and AI questions`,
     `${r.blueprints} XpertBlueprint full scan${s(r.blueprints)} with an AI SEO plan ${plan === FS_TRIAL ? 'to try' : 'a month'}`,
-    `${r.sites} website${s(r.sites)}, each with a weekly XpertCore site audit of up to ${r.pages} pages`,
+    `${r.sites} website${s(r.sites)}, ${r.sites === 1 ? '' : 'each '}with a weekly XpertCore site audit of up to ${r.pages} pages`,
     `Save up to ${r.keywords} keywords, ${r.questions} AI questions and ${r.competitors} competitor${s(r.competitors)} per website`,
     r.mark ? 'PDF reports (with a trial watermark)' : 'Branded PDF reports and CSV downloads'
   ];
