@@ -139,6 +139,9 @@ function lastNamed(earlier) {
 // Words that say a sentence without a package name is not about the package named before it.
 const elsewhere = /\b(?:plans|SEO|XpertRank|packages|websites|pages?|pass|trial|XpertInsight|XpertForesight|keywords?|next|bigger|biggest|smaller|smallest|cheapest|cheaper|other|another|top|higher|highest|lower|lowest|larger|largest|total|together|altogether|combined|in all|comes? to)\b/i;
 const notElsewhere = /\bfor (?:the )?(?:web)?sites?(?: and landing pages)? (?:that )?we(?:'ve)? buil[dt]\b|\b(?:our|the) first \d+ (?:XpertRank )?clients\b|\b(?:the|this|that|your) (?:usual |launch |later |new |normal )?(?:XpertRank|SEO) (?:price|plan|fee)\b(?!s)/gi;
+// "It costs RM... a month for 20 keywords": "it" is the package named before, whatever it is for.
+const itCosts = /\b(?:it|this|that|the (?:monthly |yearly )?(?:price|cost))(?:['’]s| is| costs?| (?:would|will) (?:be|cost))(?: (?:now|then|only|just|currently))?\s*$/i;
+const whatFor = /\bfor (?:(?!RM|US\$|\$)[^,;:]){0,40}?\b(?:keywords?|SEO|XpertRank|pages?)\b/gi;
 
 /** Spots the mistakes the AI has made before (Suhen's screenshot, 2026-11-16): a build size that is not its real page count, or a price that is not in packages.ts.
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
@@ -160,7 +163,7 @@ export function checkReply(text, at = new Date()) {
     const inClause = quoteNames.filter((q) => q.any.test(clause)), inSentence = quoteNames.filter((q) => q.any.test(sentence));
     const every = term?.[1].toLowerCase();
     // No name in this sentence: "From 1 February 2027, it is RM..." is about the package named last. "SEO starts from RM..." is not.
-    const [lastPlans, lastSites] = lastNamed(before), about = sentence.replace(notElsewhere, ' ');
+    const [lastPlans, lastSites] = lastNamed(before), said = sentence.replace(notElsewhere, ' '), about = itCosts.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, '')) ? said.replace(whatFor, ' ') : said;
     const general = elsewhere.test(about) || /\b(?:from|starts?(?: at)?|starting(?: at)?)\s*$/i.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''))
       || /(?:RM|\$)\s?[\d,]+(?:\s*\([^)]*\))? (?:to|-|–) *$/.test(before) || /\bbetween (?:RM|US\$|\$)\s?[\d,]+(?:\s*\([^)]*\))? and *$/i.test(before) || /^(?:\s*\([^)]*\))?\s*(?:to|-|–)\s*(?:RM|US\$|\$)\s?\d/.test(after)
       || (!lastPlans.length && (every || /\b(?:month|year|annual)/i.test(about))) || (!lastSites.length && !every && /\b(?:one-time|once|up ?front|(?:web)?site|build)\b/i.test(about));
@@ -233,11 +236,12 @@ export function checkReply(text, at = new Date()) {
     const s = said.replace(/\b(?:orders?|ordered|starts?|started|join(?:ed)?|sign(?:ed)? up|subscribed?|buy|bought|begin|pay|paid)\b(?: \w+){0,6}? (?:by|before|until|till)\b[^,;]*?\b(?:January|February|offer ends)\b(?: 2027)?/gi, ' ');
     const launch = /\blaunch (?:price|rate)s?\b/i.test(s), renews = /\brenew(?:s|als?|ed|ing)?\b/i.test(s), every = /\b(?:every|each|all|any|future|later)\b[^,.;]{0,20}\brenewals?\b|\b(?:every|each) time (?:it|you|your \w+) renews?\b/i.test(s);
     const keeps = /\b(?:keeps?|kept|lock(?:s|ed)?|stays?|remains?|continues?|for (?:life|ever|good)|forever|permanent(?:ly)?|always|as long as|never (?:goes up|changes?|rises?))\b/i.test(s);
-    const deny = (x) => /\b(?:not|no longer|cannot|until|till|only|ends?|instead of)\b|n['’]t\b|\bnever (?:keeps?|kept|stays?)\b|\brenewals? before\b|\brenew(?:s|ed)? before\b|\busual price (?:then )?(?:applies|starts|is charged)\b|\b(?:pay|to|at) the usual price\b/i.test(x);
+    const deny = (x) => /\b(?:not|no longer|cannot|until|till|only|ends?|instead of)\b|n['’]t\b|\bnever (?:keeps?|kept|stays?)\b|\brenewals? before\b|\brenew(?:s|ed)? before\b|\busual price (?:then )?(?:applies|starts|is charged)\b|\b(?:pay|to|at|by|becomes) the usual price\b|\b(?:price|rate) (?:(?:will|then) )*(?:changes?|goes? up|rises?|increases?|expires?|stops?)\b/i.test(x);
     const samePrice = rankLaunch(at) && every && /\b(?:(?:this|that|the same|your|today's|the current) (?:\w+ )?(?:price|rate)|(?:price|rate) (?:stays|remains|is) the same)\b/i.test(s);
     // "You keep it until you cancel", or "for our first 10 clients only", still says that it is kept.
-    const kept = s.replace(/\b(?:until|till) (?:you|they) \w+|\bclients only\b/gi, ' ');
-    if ((launch && ((keeps && !deny(kept)) || (renews && !deny(s)))) || (samePrice && !deny(s))) out.push(`The launch price is not kept. ${offerOn(at) ? rankRenew : rankRenewed}`);
+    // "The first 10 clients only pay it at every renewal" too: "only" is about the clients there.
+    const always = every ? s.replace(/\bonly\b/gi, ' ') : s, kept = always.replace(/\b(?:until|till) (?:you|they) \w+|\bclients only\b/gi, ' ');
+    if ((launch && ((keeps && !deny(kept)) || (renews && !deny(always)))) || (samePrice && !deny(always))) out.push(`The launch price is not kept. ${offerOn(at) ? rankRenew : rankRenewed}`);
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
   const names = build.tiers.map((b) => b.name.replace('XpertForge ', ''));

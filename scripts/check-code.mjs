@@ -764,15 +764,19 @@ test('the chat never says that the launch price is kept, or gives it without wha
   const clocks = [...(rankFull ? [] : [january]), after];
   for (const at of clocks) {
     for (const text of ['You keep the launch price at every renewal.', 'Your plan renews at the launch price.', 'At each renewal you pay the launch price.', 'You keep the launch price until you cancel.', 'You keep the launch price at every renewal, for our first 10 clients only.', 'The launch price applies to all future renewals.',
-      'Start before 1 February and you keep the launch price at every renewal.', 'If you order by 31 January 2027, you keep the launch price for as long as you stay.']) refused(text, at);
+      'Start before 1 February and you keep the launch price at every renewal.', 'If you order by 31 January 2027, you keep the launch price for as long as you stay.',
+      'The first 10 clients only pay the launch price at every renewal.', 'Your launch price will never change.']) refused(text, at);
     for (const text of [rankRenew, rankRenewed, rankContinue, 'XpertRank has a launch price for our first 10 XpertRank clients and renews until you cancel.', 'Renewals before 1 February 2027 stay at the launch price.', 'No, the launch price ends at your first renewal on or after 1 February 2027.', 'You do not keep the launch price at every renewal.',
-      'When your plan renews on or after 1 February 2027, you pay the usual price, not the launch price.', 'Your launch price changes to the usual price at your first renewal on or after 1 February 2027.']) fine(text, at);
+      'When your plan renews on or after 1 February 2027, you pay the usual price, not the launch price.', 'Your launch price changes to the usual price at your first renewal on or after 1 February 2027.',
+      'Your launch price changes at your first renewal on or after 1 February 2027.', 'The launch price is replaced by the usual price when you renew on or after 1 February 2027.']) fine(text, at);
   }
   for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) for (const [factor, unit] of [[1, 'a month'], [yearly.pay, 'a year']]) for (const tier of care.tiers) {
     const [now, next] = [tier[key], tier[key + 'New']].map((n) => money(n * factor, cur));
     // After the end the old price is wrong, also when only the sentence before it has the name.
     refused(`${tier.name} is one of our plans. It is ${now} ${unit}.`, after);
     fine(`${tier.name} is one of our plans. It is ${next} ${unit}.`, after);
+    refused(`${tier.name} includes ${tier.kw} target keywords. It costs ${now} ${unit} for ${tier.kw} keywords.`, after);
+    fine(`${tier.name} includes ${tier.kw} target keywords. It costs ${next} ${unit} for ${tier.kw} keywords.`, after);
     if (rankFull) continue;
     refused(`${tier.name} is ${now} ${unit}.`, january);
     fine(`${tier.name} is ${now} ${unit}. ${rankRenew}`, january);

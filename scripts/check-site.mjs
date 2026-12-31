@@ -585,8 +585,11 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   const bad = 'For the rebuild: RM799 (Starter, up to 5 pages), RM1,499 (Business, up to 10 pages) or RM2,499 (Growth, up to 20 pages). Pro is RM350 a month.';
   if (checkReply(bad, before).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad, before)));
   const pro = care.tiers.find((t) => t.id === 'pro');
-  const good = `XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **${money(rankFull ? pro.rmNew : pro.rm, 'RM')}** a month (${money(rankFull ? pro.usdNew : pro.usd, 'USD')}). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.`;
+  const quote = (dates) => `XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **${money(rankFull ? pro.rmNew : pro.rm, 'RM')}** a month (${money(rankFull ? pro.usdNew : pro.usd, 'USD')})${dates}. Starter is 7 pages in total: up to 5 website pages and 2 blog posts.`;
+  const good = quote(rankFull ? '' : ` until 31 January 2027 and ${money(pro.rmNew, 'RM')} a month from 1 February 2027`);
   if (checkReply(good, before).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good, before)));
+  // A launch price without its dates is refused (2026-12-31): the usual price applies from the first renewal on or after 1 February (W-449).
+  if (!rankFull && checkReply(quote(''), before).length !== 1) fail('chat-ai.js', 'the fact check must catch an XpertRank launch price without its dates once: ' + JSON.stringify(checkReply(quote(''), before)));
   // A build size and the pass's audit limit in one answer (2026-12-25): the fact check reads every page count in a build's sentence
   // as that build's size, so "Growth has 30 pages and the XpertInsight pass audits up to 20 pages." was flagged. The chat is told to
   // give the audit limit in its own sentence, and that answer must pass, while a wrong build size beside it is still caught.
