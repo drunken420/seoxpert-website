@@ -1,5 +1,5 @@
 import { site, phoneLink, whatsappLink } from '../config';
-import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, yearly, buyer, foresight, terms } from '../data/packages';
+import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, rankRenew, rankContinue, yearly, buyer, foresight, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short.replace(/\.$/, '')}.`;
@@ -57,9 +57,9 @@ From 1 February 2027: ${list(build.tiers, fmtNew)}.` : ''}
 Starter, Business and Growth include: ${build.all.join(', ')}.
 
 ## XpertRank website maintenance and SEO plans (monthly)
-Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the later price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
+Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the usual price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
 ${care.tiers.map((t) => line(t, 'a month')).join('\n')}${rl ? `
-From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month.` : ''}
+From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month. ${rankContinue} ${rankRenew}` : ''}
 ${shop.outsideLlms}
 ${line(trial, `for ${trial.days} days`)} ${passLimits}
 Every XpertRank plan includes: ${care.all.join(', ')}.

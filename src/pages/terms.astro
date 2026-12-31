@@ -17,7 +17,7 @@ import LegalBody from '../components/LegalBody.astro';
 import Cta from '../components/Cta.astro';
 import '../styles/legal.css';
 import { site } from '../config';
-import { build, care, trial, passCredit, terms, buyer, hostingHtml, offer, offerHtml, offerKept, rankLaunch, foresight, yearly, fixDays } from '../data/packages';
+import { build, care, trial, passCredit, terms, buyer, hostingHtml, offer, offerHtml, offerKept, rankLaunch, rankRenew, rankRenewed, rankContinue, foresight, yearly, fixDays } from '../data/packages';
 import { shop } from '../data/tool-shop'; // where the standalone tools are sold: one switch (the two lines that named the outside shop)
 
 const mail = `mailto:${site.email}`;
@@ -79,6 +79,7 @@ const toc = [
 
     <h2 id="xpertrank">How does XpertRank work?</h2>
     <p>Monthly and yearly XpertRank plans renew automatically until you cancel. Pay yearly for 12 months at the price of {yearly.pay}.</p>
+    <p>{rankContinue} {rl ? <Fragment set:html={offerHtml(rankRenew, rankRenewed)} /> : rankRenewed}</p>
     <p>{trial.short} {passCredit}</p>
 
     <h2 id="xpertforesight">How does XpertForesight work?</h2>

@@ -26,9 +26,19 @@ export const offer = { ends: '2027-01-31', endsText: '31 January 2027', title: '
   /** the reminder sentence on its own (the plan picker summary) */
   remind: 'We remind you 14 days and 3 days before your free months end, and on the day they end.',
   /** the XpertRank launch price limit (Suhen 2026-11-15, 2026-11-20) */
-  rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the later price applies, even before 1 February 2027.` };
+  rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the usual price applies, even before 1 February 2027.` };
 export const offerCutoff = Date.parse('2027-02-01T00:00:00+08:00');
 export const offerOn = (at = new Date()) => at.getTime() < offerCutoff;
+/** The first day of the usual prices, in words ("1 February 2027"), read from the cutoff. */
+export const usualFrom = new Date(offerCutoff).toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'long', year: 'numeric' });
+const renewal = (start: string) => `If you ${start} XpertRank at the launch price, the usual price applies from your first renewal on or after ${usualFrom}. A year you have paid for runs to its end first.`;
+/** What an XpertRank client who pays the launch price pays later (W-449, Suhen 2026-12-31: "The usual price from their next renewal"). It stands
+    wherever a buyer reads the launch price and may start a plan. The dashboards say the same sentence: change both together. */
+export const rankRenew = renewal('start');
+/** The same for people who already started. It stays in the terms and in the chat facts after the offer. */
+export const rankRenewed = renewal('started');
+/** Free months: the price is the one of the day the client continues (dashboard lib/prices.js, Suhen 2026-11-20). True before and after the offer. */
+export const rankContinue = 'If you ordered with the launch offer and continue when your free months of XpertRank end, you pay the price of the day you continue.';
 /** XpertRank launch prices still on: the offer runs AND fewer than rankFirst (10) XpertRank clients have joined (`rankFull`). Use this, never
     offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
 export const rankLaunch = (at?: Date) => offerOn(at) && !rankFull;
@@ -186,6 +196,8 @@ export const hostingHtml = () => offerHtml(hostingForOffer(true), hostingForOffe
 export const hostingShortHtml = () => offerHtml(hostingShort(), hostingShort(new Date(offerCutoff)));
 export const rankShortHtml = () => rankLaunch() ? offerHtml(rankShort()) : '';
 export const rankNoteHtml = (many = false) => rankLaunch() ? offerHtml(rankNote(many)) : '';
+/** The renewal sentence after an answer or note that shows the launch price. It leaves by itself when the offer ends. */
+export const rankRenewHtml = () => rankLaunch() ? offerHtml(` ${rankRenew}`) : '';
 
 /** Fills {{price:<tier id>}} and {{kw:<tier id>}} in hand-written HTML (the homepage) with today's price, so prices are never typed twice.
     show = true for the visible page (prices the browser can swap to USD); false for plain text (structured data, chat). */

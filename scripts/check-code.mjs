@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { orderMail } from '../functions/api/order-mail.js';
-import { build, care, rankFull, yearly } from '../src/data/packages.ts';
+import { build, care, rankFull, rankContinue, rankRenew, rankRenewed, yearly } from '../src/data/packages.ts';
 import { runInNewContext } from 'node:vm';
 import { createCheckout, item as checkoutItem, onRequestGet as payButtons, onRequestPost as checkout } from '../functions/api/checkout.js';
 import { onRequestGet as paidDetails } from '../functions/api/paid-details.js';
@@ -725,6 +725,33 @@ test('chat quotes the current website and SEO prices in Malaysia and abroad', as
   }
 });
 
+test('while the launch price runs the chat gives both XpertRank prices with their dates', async () => {
+  const { checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
+  const { money, yearly, rankRenew, rankRenewed, rankContinue } = await import('../src/data/packages.ts');
+  const january = new Date('2027-01-20T12:00:00+08:00'), after = new Date(cutoff);
+  const [before, later] = [systemPrompt({}, january), systemPrompt({}, after)];
+  if (!rankFull) {
+    assert.match(before, /always give both prices with their dates/);
+    assert.match(before, /"RM199 a month until 31 January 2027 and RM399 a month from 1 February 2027"/);
+    assert.doesNotMatch(before, /Quote only current prices|Do not quote future/);
+    assert.equal(before.split(rankRenew).length, 3, 'the renewal sentence: once in the rules and once in the facts');
+    for (const [cur, key] of [['RM', 'rm'], ['USD', 'usd']]) for (const [factor, unit] of [[1, 'a month'], [yearly.pay, 'a year']]) for (const tier of care.tiers) {
+      const [now, next] = [tier[key], tier[key + 'New']].map((n) => money(n * factor, cur)), name = tier.name.split(' ').pop();
+      for (const quote of [`${tier.name} is ${now} ${unit} until 31 January 2027 and ${next} ${unit} from 1 February 2027.`, `${name} costs ${now} ${unit} until 31 January 2027, and ${next} from 1 February.`,
+        `${name} is ${now} ${unit} until 31 January 2027, for our first 10 XpertRank clients. After that, the usual price is ${next} ${unit}.`]) assert.deepEqual(checkReply(quote, january), [], quote);
+      assert.ok(checkReply(`${name} is ${next} ${unit} until 31 January 2027 and ${now} ${unit} from 1 February 2027.`, january).length, name + ' the wrong way round');
+      assert.ok(before.includes(cur === 'RM' ? `${next} (` : `(${next})`), next + ' in the facts');
+    }
+    for (const reply of ['You keep the launch price for as long as you stay.', 'Start now and your launch price is locked in.', 'The launch price stays the same every month.', 'Your launch price never goes up.']) assert.ok(checkReply(reply, january).length, reply);
+  }
+  for (const reply of [rankRenew, rankRenewed, rankContinue, 'You do not keep the launch price after that.', "No, the launch price isn't locked in.", 'You keep the launch price until your first renewal on or after 1 February 2027.', 'The launch price is only for our first 10 XpertRank clients.']) {
+    for (const at of [january, after]) assert.deepEqual(checkReply(reply, at), [], reply);
+  }
+  assert.match(later, /Quote only current prices/);
+  assert.ok(later.includes(rankRenewed) && later.includes(rankContinue) && !later.includes(rankRenew), 'earlier clients after the end');
+  assert.doesNotMatch(later, /always give both prices/);
+});
+
 test('chat check gives the known answer on every built sentence', async () => {
   const { checkReply } = await import('../src/lib/chat-ai.js');
   const { chatSentences } = await import('./chat-sentences.mjs');
@@ -788,6 +815,16 @@ test('chat refreshes the brief at midnight even with a January copy of the site'
   assert.doesNotMatch(after.replaceAll(kept, ''), /launch offer extras|6 months of free high speed|Starter costs RM799|31 January 2027/i);
   await read();
   assert.equal(reads, 4);
+});
+
+test("the chat's day is the day in Malaysia, also in a brief that is already open", async (t) => {
+  const { getBrief } = await import('../functions/api/chat.js?malaysia');
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-09T15:59:00Z') }); // 23:59 on 9 January in Malaysia
+  const env = { ASSETS: { fetch: async (request) => (request.url.endsWith('.txt') ? new Response('Example summary') : Response.json({ faqs: [] })) } };
+  const today = async () => (await getBrief(env, { url: origin })).match(/Today is (\S+)\./)[1];
+  assert.equal(await today(), '2027-01-09');
+  t.mock.timers.tick(60000); // midnight in Malaysia, still 9 January in UTC
+  assert.equal(await today(), '2027-01-10');
 });
 
 // SHA-256 of each complete Stripe form before build returns changed (9413d51), at the fixed time below.
@@ -1155,7 +1192,7 @@ test('order notice scope and dashboard acknowledgements', async (t) => {
 });
 
 // Run inside Chrome on the built Packages markup, with the production click and quote handlers.
-async function exerciseCheckout({ cur, launch, scenario, quote }) {
+async function exerciseCheckout({ cur, launch, scenario, quote, renew }) {
   const find = (s) => document.querySelector(s);
   const equal = (actual, expected, label) => {
     if (actual !== expected) throw new Error(label + ': expected ' + expected + ', got ' + actual);
@@ -1190,6 +1227,7 @@ async function exerciseCheckout({ cur, launch, scenario, quote }) {
           if (live) equal(text.includes(gift), true, 'free plan, ' + label);
           equal(text.includes(plan.dataset.name + (gift && live ? ' is charged at ' : ' is a subscription that starts after launch. It is charged at ')
             + (both ? 'the price of that day: ' + price + ' until 31 January 2027, and ' + next + ' from 1 February 2027.' : price + '.')), true, 'price, ' + label);
+          equal(text.includes('until you cancel. ' + renew), !!both, 'what the launch price renews at, ' + label);
         }
       }
     }
@@ -1292,7 +1330,7 @@ function offerClock(at) {
   };
 }
 
-async function exerciseOffer({ way, title, end, tiers, full, months, answer }) {
+async function exerciseOffer({ way, title, end, tiers, full, months, answer, renew }) {
   const find = (s) => document.querySelector(s);
   const equal = (a, b, label) => { if (a !== b) throw new Error(label + ': ' + a + ' instead of ' + b); };
   if (way === 'contact') {
@@ -1308,6 +1346,12 @@ async function exerciseOffer({ way, title, end, tiers, full, months, answer }) {
       equal(chat.textContent.includes(price('basic')), true, 'saved FAQ price');
       equal(/launch (?:offer|price)|free months of XpertRank/i.test(chat.textContent + find('.cpicks').textContent), false, 'contact and FAQ terms');
     }
+    return;
+  }
+  if (way === 'plain') {
+    // packages.js did not load: the cards must not show January's prices as if they were the normal ones.
+    tiers.forEach((tier, i) => equal(document.querySelectorAll('[data-pk] .pkcard')[i].querySelector('.pkprice span').textContent, 'RM' + tier.rmNew.toLocaleString('en-US'), tier.id + ' card'));
+    equal(!!find('.pkwas'), false, 'launch notes');
     return;
   }
   const sum = (k) => find('[data-sum="' + k + '"]');
@@ -1326,7 +1370,7 @@ async function exerciseOffer({ way, title, end, tiers, full, months, answer }) {
       const card = document.querySelectorAll('[data-pk] .pkcard')[i];
       const expected = price(tier, tier.kw && year);
       equal(card.querySelector('.pkprice span').textContent, expected, tier.id + ' card');
-      equal(find('#planpicker [data-id="' + tier.id + '"] > span').textContent, expected, tier.id + ' choice');
+      equal(find('#planpicker [data-id="' + tier.id + '"] span[data-rm]').textContent, expected, tier.id + ' choice');
       if (tier.kw) equal(card.querySelector('.pkyear .m span').textContent, price(tier, true), 'yearly alternative');
       else equal(row[i].textContent.trim(), expected, tier.id + ' table');
     });
@@ -1337,7 +1381,9 @@ async function exerciseOffer({ way, title, end, tiers, full, months, answer }) {
     equal(!sum('later').hidden, live, 'later prices');
     equal(!!find('.pkgift'), live, 'gift');
     equal(!!find('[data-set=care] .pkwas'), live && !full, 'SEO price note');
-    equal(sum('terms').textContent.includes('free launch-offer months'), live, 'terms');
+    equal(/free months? (?:is|are) XpertRank/.test(sum('terms').textContent), live, 'terms');
+    equal(sum('terms').textContent.includes(renew), live && !full, 'renewal sentence in the plan');
+    equal(find('.pksubnote').textContent.includes(renew), live && !full, 'renewal sentence under the SEO cards');
     equal(sum('list').textContent.includes('Launch offer:'), live, 'summary');
     const main = find('main').cloneNode(true);
     main.querySelectorAll('[hidden], script, style').forEach(el => el.remove());
@@ -1405,10 +1451,11 @@ function checkInChrome(dir, html, at, options) {
   // With a fast clock: also the site's own styles and the script that reveals the blocks.
   const fast = options.way === 'fast';
   if (fast) html = html.replace(/<body\b/i, '<body data-after-title="' + options.title + '"');
-  const scripts = [...(fast ? ['ui'] : []), 'packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
+  const scripts = options.way === 'plain' ? [] : [...(fast ? ['ui'] : []), 'packages', 'pay'].map(name => readFileSync(new URL('../public/js/' + name + '.js', import.meta.url), 'utf8'));
   const body = html.match(/<body\b[^>]*>[\s\S]*?(?=<\/body>)/i)[0].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   const currency = html.match(/<script\b[^>]*data-currency[^>]*>([\s\S]*?)<\/script>/i)[1];
   const exercise = options.way ? exerciseOffer : exerciseCheckout;
+  options = { renew: rankRenew, ...options };
   writeFileSync(fixturePath, '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'"><title>Example title</title>' +
     (fast ? '<style>' + readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8') + '</style>' : '') + body + '<script>(' + offerClock + ')(' + at + '); sessionStorage.setItem("sx-payon","1");</script>' +
     '<script>' + currency + '</script>' +
@@ -1446,9 +1493,21 @@ test('built landing card, MYR Offer and checkout agree across the February switc
         way: 'contact', answer, tiers: [...build.tiers, ...care.tiers],
       });
     });
-    for (const way of at < cutoff ? ['open', 'timer', 'pageshow', 'visibilitychange', 'fast'] : ['open']) {
+    // What a launch price renews at (W-449): on every page where a plan can be started, only while that price can be bought, and never the opposite.
+    for (const page of ['packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
+      const text = readFileSync(join(dir, page, ...(page.includes('.') ? [] : ['index.html'])), 'utf8').replace(/data-(?:after|offer-renew)="[^"]*"/g, '');
+      assert.equal(text.includes(rankRenew), at < cutoff && !rankFull, 'renewal sentence on ' + page);
+    }
+    const termsPage = readFileSync(join(dir, 'terms/index.html'), 'utf8');
+    assert.ok(termsPage.includes(rankRenewed), 'the terms keep the sentence for people who started before');
+    assert.ok(termsPage.includes(rankContinue), 'the terms say what is paid after the free months');
+    for (const file of globSync('**/*.{html,txt,json}', { cwd: dir })) {
+      const text = readFileSync(join(dir, file), 'utf8').replace(/<[^>]+>/g, '');
+      assert.doesNotMatch(text, /(?:keeps?|lock(?:s|ed)?(?: in)?) (?:the|your|this|our|their) launch price|launch prices? (?:stays?|is kept|for (?:life|ever|good))|while your plan runs/i, file);
+    }
+    for (const way of at < cutoff ? ['open', 'plain', 'timer', 'pageshow', 'visibilitychange', 'fast'] : ['open']) {
       await t.test('February prices on ' + way, browserOptions, () => {
-        checkInChrome(dir, html, ['open', 'fast'].includes(way) ? cutoff : at, {
+        checkInChrome(dir, html, ['open', 'fast', 'plain'].includes(way) ? cutoff : at, {
           way, title, end: cutoff, tiers: [...build.tiers, ...care.tiers], full: rankFull, months: yearly.pay,
         });
       });

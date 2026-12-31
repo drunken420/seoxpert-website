@@ -1,7 +1,7 @@
 ---
 // Package cards (website build and XpertRank), the RM or USD switch and the launch offer.
 // show="both" adds the Build / XpertRank switch; show="care" shows the care plans only.
-import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, hostMonths, fmt, fmtYear, priceData, hostingHtml, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
+import { build, care, trial, offer, offerOn, rankLaunch, rankFirst, rankRenewHtml, hostMonths, fmt, fmtYear, priceData, hostingHtml, fmtNew, fmtYearNew, px, yearly, buyer, terms, type Tier } from '../data/packages';
 import { site } from '../config';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 import TrialBox from './TrialBox.astro';
@@ -115,7 +115,7 @@ const maxKw = Math.max(...care.tiers.map((t) => t.kw || 0));
           <div class="pkxiimg"><img src="/img/xi-shot3-overview.webp" srcset="/img/xi-shot3-overview-720.webp 720w, /img/xi-shot3-overview.webp 1200w" sizes="(max-width:900px) 92vw, 520px" width="1200" height="750" loading="lazy" decoding="async" alt="The XpertInsight dashboard overview for Example Bakery, showing the Xpert score, visitors, leads, Google clicks and keywords on page 1" /></div>
         </div>
       )}
-      {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel. {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
+      {S.key === 'care' && <p class="pknote pksubnote rv"><b>XpertRank is a subscription.</b> It renews every month, or every year if you pay yearly, until you cancel.<Fragment set:html={rankRenewHtml()} /> {terms.cancel} XpertForge websites are a one-time payment, and the {trial.name} is one payment for {trial.days} days that does not renew.</p>}
       {S.key === 'care' && <p id="rebuild-tools" class="pknote rv" set:html={shop.outside} />}
       <div class="pkall rv"><h3>{S.allTitle}</h3><ul>{S.all.map((a) => <li>{a}</li>)}</ul></div>
       {'ours' in S && <div class="pkall pkours rv"><h3>{S.oursTitle}</h3><ul>{S.ours.map((a) => <li>{a}</li>)}</ul></div>}
