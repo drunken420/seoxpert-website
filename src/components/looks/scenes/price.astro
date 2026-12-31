@@ -1,0 +1,42 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "website-design-price-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+---
+{/* The price of a website is the work in it. A price tag whose price is still a blank to fill in, and hanging from it the work that
+    fills it: how many pages, who writes the words, whether search is planned in. No amount and no currency anywhere. */}
+<path class="s-s s-l" d="M124 132c0 40-36 32-36 72M240 124v92M372 112c0 50 24 46 24 100" stroke-width="3.400" />
+
+{/* the price tag: a label, and the blank where the price goes */}
+<g transform="rotate(-5 240 84)">
+  <g class="s-sh"><path fill={f} fill-rule="evenodd" d="M136 32h236a18 18 0 0 1 18 18v68a18 18 0 0 1-18 18H136q-7 0-12-5l-28-24q-6-5-6-13V74q0-8 6-13l28-24q5-5 12-5zM126 84a11 11 0 1 0-22 0a11 11 0 1 0 22 0z" /></g>
+  <path class="s-s s-p" d="M114 84C96 68 62 62 52 42c-8-16 10-28 21-14 12 16 26 40 41 56" stroke-width="3.400" />
+  <circle class="s-s s-o" cx="115" cy="84" r="13" stroke-width="4.500" />
+  <rect class="s-w" x="152" y="54" width="58" height="10" rx="5" opacity=".9" />
+  <rect class="s-s s-w" x="152" y="76" width="212" height="40" rx="20" stroke-width="2.800" stroke-dasharray="6 5" />
+</g>
+
+{/* how many pages: a stack of them, the design on the one in front */}
+<rect class="s-p" x="52" y="188" width="104" height="132" rx="12" /><rect class="s-l" x="44" y="196" width="104" height="132" rx="12" />
+<g class="s-sh"><rect class="s-w" x="36" y="204" width="104" height="132" rx="12" /></g>
+<rect fill={f} x="46" y="222" width="84" height="46" rx="8" /><path class="s-w" d="M98 232a26 26 0 0 1 26 26h-26z" opacity=".92" />
+<rect class="s-w" x="55" y="234" width="30" height="8" rx="4" /><rect class="s-w" x="55" y="248" width="20" height="6" rx="3" opacity=".7" />
+<rect class="s-k" x="46" y="280" width="62" height="9" rx="4.500" /><rect class="s-g2" x="46" y="297" width="84" height="7" rx="3.500" /><rect class="s-g2" x="46" y="310" width="56" height="7" rx="3.500" />
+<circle class="s-p" cx="88" cy="204" r="5.500" />
+
+{/* who writes the words: a sheet of writing, the last line still being written */}
+<g class="s-sh"><rect class="s-w" x="180" y="216" width="120" height="120" rx="14" /></g>
+<rect class="s-k" x="194" y="236" width="70" height="10" rx="5" /><rect class="s-g2" x="194" y="256" width="92" height="7" rx="3.500" /><rect class="s-g2" x="194" y="270" width="92" height="7" rx="3.500" />
+<rect class="s-g2" x="194" y="284" width="76" height="7" rx="3.500" /><rect class="s-p" x="194" y="298" width="46" height="7" rx="3.500" />
+<circle class="s-p" cx="240" cy="216" r="5.500" />
+<g class="s-fl s2"><g class="s-sh" transform="translate(246 302) rotate(30) scale(.900)">
+  <path class="s-k" d="M0 0l13-5.500v11z" /><path class="s-o" d="M13-5.500l18-5.500v22l-18-5.500z" />
+  <rect fill={f} x="31" y="-11" width="50" height="22" /><rect class="s-w" x="31" y="-11" width="50" height="6.500" opacity=".28" />
+  <rect class="s-w" x="81" y="-11" width="8" height="22" /><path class="s-l" d="M89-11h7a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-7z" />
+</g></g>
+
+{/* whether search is planned in */}
+<g class="s-fl"><g class="s-sh"><circle class="s-w" cx="396" cy="262" r="50" /></g><circle fill={f} cx="396" cy="262" r="39" />
+  <circle class="s-s s-w" cx="391.500" cy="257.500" r="13.500" stroke-width="6" /><path class="s-s s-w" d="M402 268l11 11" stroke-width="6.600" />
+  <circle class="s-p" cx="396" cy="212" r="5.500" /></g>
