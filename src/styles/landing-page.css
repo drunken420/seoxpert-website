@@ -4,8 +4,6 @@
 
 :root{--la-r:26px;--la-shadow:0 30px 60px -30px rgba(74,16,128,.42),0 8px 22px -12px rgba(74,16,128,.18);--la-lav:#f1e6fc;--la-lav2:#e9d9fb;--la-deep:#5a1196}
 main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
-/* The two versions of an offer-dependent text (launch, and after the offer): the hidden one stays hidden whatever its box is styled as. */
-[data-la-on][hidden],[data-la-off][hidden]{display:none!important}
 :is(.la-hero,.la-shop,.la-end) a:not(.btn){color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1.5px}
 :is(.la-hero,.la-shop,.la-end) a:not(.btn):hover{color:var(--la-deep)}
 .la-pet{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:100% 0 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));opacity:var(--o,.22);transform:rotate(var(--r));pointer-events:none}
@@ -53,7 +51,7 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 .la-full{flex:1 0 100%;font:600 15px/1.4 var(--f-b);color:var(--ink)}
 .la-full span{display:inline-block}
 .la-know{margin-top:16px;max-width:38em}
-.la-know p,.la-card .la-next{margin:0;font-size:14.5px;line-height:1.5;color:var(--soft)}
+.la-know p{margin:0;font-size:14.5px;line-height:1.5;color:var(--soft)}
 .la-know p+p{margin-top:8px}
 .la-acts{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .la-acts .btn{min-height:52px;padding-block:0}
@@ -175,7 +173,6 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 .la-ticks li{display:flex;align-items:center;gap:10px;font:500 15.5px/1.3 var(--f-b);color:var(--ink)}
 .la-ticks li::before,.la-check li::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .la-card .la-full{margin-top:12px}
-.la-card .la-next{margin-top:12px}
 .la-card-b{display:grid;gap:10px;margin-top:18px}
 .la-card-b .btn{min-height:52px;padding-block:0;width:100%}
 
@@ -186,7 +183,7 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
   .la-card-k,.la-card-p,.la-card-n,.la-card .la-full{grid-column:1}
   .la-card-n{justify-self:start}
   .la-ticks{grid-column:2;grid-row:1 / span 4;margin:0;padding:0 0 0 28px;border-top:0;border-left:1px solid var(--line);align-content:center}
-  .la-card-b,.la-card .la-next{grid-column:1 / -1}
+  .la-card-b{grid-column:1 / -1}
   .la-card-b{grid-template-columns:1fr 1fr}
 }
 
@@ -257,6 +254,9 @@ main [id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 .la-no::before{background-color:#786c88;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E")}
 .la-part{background:var(--la-lav);color:var(--la-deep)}
 .la-part::before{background-color:var(--acc);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v5.500l3.500 2'/%3E%3C/svg%3E")}
+/* the launch offer has ended while the page was open: the mark now says "No" (src/data/landing-page.ts) */
+.la-part:not([data-after]){background:#f3eef8;color:#51465f}
+.la-part:not([data-after])::before{background-color:#786c88;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E")}
 .la-tcost td:nth-child(2){white-space:nowrap}
 @media (min-width:640px){.la-tcost td:first-child{width:39%}.la-tfit td:nth-child(2){white-space:nowrap}.la-task td:first-child{width:44%}}
 .la-tfit th:nth-child(3){white-space:nowrap}

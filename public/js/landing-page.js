@@ -1,28 +1,9 @@
 /* /landing-page-design/ only (2026-12-25). Plain script, no modules; it loads on no other page.
-   It sends nothing anywhere: it switches to the after-offer prices and words once the launch offer has ended, shows the slim order bar on phones, moves the chat button aside while the order card passes it,
+   It sends nothing anywhere: it shows the slim order bar on phones, moves the chat button aside while the order card passes it,
    and turns the phone picture a little toward the pointer. The page reads and works in full without it. */
 (function () {
   var d = document, root = d.documentElement;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* 0. After the launch offer's last day (Malaysia time), show the prices and words built for "after the offer", also when the site
-        was not rebuilt on 1 February: the same way as the order step (data-offer-ends, packages.js). A page that stays open looks again
-        at that very moment, when the browser brings it back (pageshow) and when its tab is shown again. The timer never waits longer than an
-        hour: browsers cannot hold a wait of more than 24 days, and a computer that slept would come late. */
-  var main = d.getElementById('main'), ends = main && main.getAttribute('data-offer-ends');
-  if (ends) {
-    var over = new Date(ends + 'T00:00:00+08:00').getTime() + 864e5, timer;
-    var offerCheck = function () {
-      clearTimeout(timer);
-      var left = over - Date.now();
-      if (left > 0) { timer = setTimeout(offerCheck, Math.min(left, 36e5)); return; }
-      [].forEach.call(d.querySelectorAll('[data-la-on]'), function (el) { el.hidden = true; });
-      [].forEach.call(d.querySelectorAll('[data-la-off]'), function (el) { el.hidden = false; });
-    };
-    offerCheck();
-    addEventListener('pageshow', offerCheck);
-    d.addEventListener('visibilitychange', offerCheck);
-  }
 
   /* 1. Phones and tablets: the slim order bar shows once the order card has gone up out of view,
         and steps aside again when the footer arrives. */
