@@ -203,7 +203,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
   // 1000148474 (its buyer terms still say 7 or 14 days for returns, its seller guide says 15 and 30: the guide is newer). The fees change often: check them again before moving the date.
   // The dress example: Women Clothes / Women's Dresses / Women's Clothing rates, RM100 dress, RM5 delivery paid by the buyer. No programme: 15.12 + 3.97 + 0.54 and 14.91 + 3.97 + 0.54.
   // With the voucher programme, ordinary day: Shopee Cashback Programme (1096) 12% + 5.5%, both plus 8% SST: 12.96 + 5.94 + 3.97 + 0.54 = 23.41; TikTok Shop Bonus Extra Program
-  // 12.74 + 4.86 + 3.97 + 0.54 = 22.11 (SST included). Campaign days: 7.5% and 7.02%, so RM2.16 more on each. Own shop: 3% + RM1 on RM105 = RM4.15 (payment-gateway-malaysia).
+  // 12.74 + 4.86 + 3.97 + 0.54 = 22.11 (SST included). Campaign days: 7.5% and 7.02%, so RM2.16 more on each. Own shop, Stripe's card fee on RM105: 3% + RM1 = RM4.15 until 31 Jan 2027, 1.7% + RM0.50 = RM2.29 from 1 Feb 2027 (payment-gateway-malaysia).
   {
     slug: 'ecommerce-platforms-malaysia', tag: 'Where to sell', art: 'signpost', date: '2026-12-31',
     h1: 'E-commerce platforms in Malaysia: marketplace or your own website?',
@@ -275,7 +275,7 @@ ${offerOn() ? `<p>These are launch prices until ${offer.endsText}. The <a href="
 <li><b>Month 5: it adds a website.</b> The website starts with those three designs, a clear size guide and the return policy. The shop’s Facebook and Instagram pages now point to the website.</li>
 <li><b>Month 6 onwards: both run.</b> New designs go on the marketplace first. Regular customers who search for the shop’s name find the website.</li></ol>
 <h3>When does the website pay for itself?</h3>
-<p>Divide what the website costs you in a month by what you save on each order. <b>Example:</b> the website costs RM200 a month to run, and an order there costs about RM15 less in fees (about RM19.50 on Shopee or TikTok Shop, against RM4.15 for a card payment at 3% + RM1). RM200 divided by RM15 is 13.3, so it covers its running cost from the 14th order each month. Add the build cost and any ads before you decide.</p>
+<p>Divide what the website costs you in a month by what you save on each order. <b>Example:</b> the website costs RM200 a month to run, and an order there costs about RM17 less in fees (about RM19.50 on Shopee or TikTok Shop, against RM2.29 for a card payment at 1.7% + RM0.50, <a href="/blog/payment-gateway-malaysia/">Stripe's fee from 1 February 2027</a>). RM200 divided by RM17 is 11.8, so it covers its running cost from the 12th order each month. At Stripe's fee until 31 January 2027, RM4.15 on this order, it is the 14th order. Add the build cost and any ads before you decide.</p>
 <h3>What should you be careful about?</h3>
 <ul><li><b>Do not move marketplace buyers across.</b> TikTok Shop counts contact details or web addresses in messages, listings and parcels as redirecting buyers. Lazada gives up to 2 points each time for sharing contact details in a listing or chat, and up to 48 for asking a buyer to order somewhere else (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027823&amp;m_station=faq&amp;questionId=1000148651" rel="noopener">Off Platform Transactions</a>). Bring people in from Google, ads and social media instead.</li>
 <li><b>Keep one stock count.</b> If the last dress sells on both, one buyer is let down. Update the count in both places after each sale, or hold a few pieces back.</li>
