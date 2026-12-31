@@ -778,7 +778,10 @@ test('the chat never says that the launch price is kept, or gives it without wha
     refused(`${tier.name} includes ${tier.kw} target keywords. It costs ${now} ${unit} for ${tier.kw} keywords.`, after);
     fine(`${tier.name} includes ${tier.kw} target keywords. It costs ${next} ${unit} for ${tier.kw} keywords.`, after);
     // Another plan's keyword count in the next sentence means that other plan.
-    for (const other of care.tiers) if (other !== tier) fine(`${tier.name} is ${next} ${unit} for ${tier.kw} keywords. For ${other.kw} keywords, the price is ${money(other[key + 'New'] * factor, cur)} ${unit}.`, after);
+    for (const other of care.tiers) if (other !== tier) for (const priced of care.tiers) {
+      const text = `${tier.name} is ${next} ${unit} for ${tier.kw} keywords. For ${other.kw} keywords, the price is ${money(priced[key + 'New'] * factor, cur)} ${unit}.`;
+      (priced === other ? fine : refused)(text, after);
+    }
     if (rankFull) continue;
     refused(`${tier.name} is ${now} ${unit}.`, january);
     fine(`${tier.name} is ${now} ${unit}. ${rankRenew}`, january);
