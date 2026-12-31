@@ -6,7 +6,11 @@
 @media (max-width:700px){
   .lk .phero{padding-block:20px 28px}
   .lk .crumbs{margin-bottom:8px}
-  .lk .phero h1{margin:14px 0 16px}
+  .lk-top{margin-top:16px}
+  /* three lines on a phone */
+  .lk .phero h1{margin:0 0 16px;font-size:clamp(24px,calc(100cqi/(var(--n)*.18 + 2.4)),38px)}
+  .lk .bshort .lk-lead{font-size:18px;line-height:1.5;margin-top:10px}
+  .lk .lk-rest{margin-top:14px;font-size:16px;line-height:1.55}
   .lk .krow .lk-meta{margin-left:0;flex-basis:100%}
   .lk .bbody{font-size:17px;line-height:1.6}
   .lk [data-guide] h2{font-size:25px;line-height:1.14;margin:0 0 10px}
@@ -31,7 +35,7 @@
   .lk .g-key{border-radius:18px;padding:18px;color:#fff;background:linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66)}
   .lk .g-key p{display:grid;gap:7px}
   .lk .g-key b{font:700 21px/1.2 var(--f-d);letter-spacing:-.025em;color:#fff}
-  .lk .g-key span{font-size:16.5px;line-height:1.5;color:#e9def6}.lk .g-key a{color:#fff}
+  .lk .g-key p>span{font-size:16.5px;line-height:1.5;color:#e9def6}.lk .g-key a{color:#fff}
   .lk .g-kp{display:none}
   /* tip and example */
   .lk .g-tip{border-radius:16px;padding:13px 16px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:16.5px;line-height:1.5}

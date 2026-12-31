@@ -21,22 +21,24 @@ export function getStaticPaths() { return posts.map((post) => ({ params: { slug:
 const { post } = Astro.props as { post: Post };
 const L = lookOf(post);
 const total = L.jump.length;
-// a short answer with few words is set a little larger, so its card fills beside the art
-const roomy = post.short.replace(/<[^>]+>/g, '').length < 520;
 ---
 <Base title={post.title} description={post.description} path={`/looks/c/${post.slug}/`} noindex>
 <main id="main" class="lk lk-c">
 <div class="bprog" aria-hidden="true"><i></i></div>
 <article>
 <header class="phero band c-hero" data-phero>
-  <div class="phfx" aria-hidden="true"><i class="phaur"></i><i class="phaur b"></i><i class="phspot"></i><b class="phword">{post.tag}</b>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i class="phpet" style={`--i:${i}`}></i>)}</div>
+  <div class="phfx" aria-hidden="true"><i class="phaur"></i><i class="phaur b"></i><i class="phspot"></i>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i class="phpet" style={`--i:${i}`}></i>)}</div>
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">XpertAdvice</a><span aria-hidden="true">/</span><span aria-current="page">{post.tag}</span></nav>
     <p class="krow"><span class="xp">XpertAdvice</span><span class="kicker">{post.tag}</span><span class="lk-meta"><time datetime={post.date}>{niceDate(post.date)}</time>{post.updated && <span>Updated <time datetime={post.updated}>{niceDate(post.updated)}</time></span>}<span>By SEOXpert</span></span></p>
-    <h1>{L.h1a}{L.h1b && <> <em>{L.h1b}</em></>}</h1>
-    <div class="c-top">
+    {/* the art plate stands where the list of parts stands further down; the title and the answer are one column beside it, on the edge of the sheets */}
+    <div class="c-top lk-top">
       <div class="c-plate" aria-hidden="true"><GuideScene kind={post.art} uid="c" /><p class="lk-chips">{L.chips.slice(0, 3).map((c) => <span class="hchip plain">{c}</span>)}</p></div>
-      <div class:list={['bshort', { roomy }]}><b>Short answer</b><p set:html={post.short} /><p class="lk-go"><a class="btn" href={`#${L.parts[0].id}`}>Read the guide</a><a href={post.cta.href}>{post.cta.label}</a><span>{L.total} parts</span></p></div>
+      <div class="lk-txt">
+        <h1 style={`--n:${L.h1.length}`}>{L.h1a}{L.h1b && <> <em>{L.h1b}</em></>}</h1>
+        <div class="bshort"><b>Short answer</b><p class:list={['lk-lead', { long: L.leadLong }]} set:html={L.lead} /><p class="lk-go"><a class="btn" href={`#${L.parts[0].id}`}>Read the guide</a><a href={post.cta.href}>{post.cta.label}</a><span>{L.total} parts</span></p></div>
+      </div>
+      {L.rest && <p class="lk-rest" set:html={L.rest} />}
     </div>
   </div>
 </header>

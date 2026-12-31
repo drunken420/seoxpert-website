@@ -1,8 +1,31 @@
 /* DRAFT, not live (guide looks A, B and C, 28 Dec 2026). What the three looks share: the header basics, the drawn scenes and the
    small parts every look uses. Everything sits under .lk, so no live page changes. Sizes in px; the build turns them into rem. */
-.lk .phero{padding-block:34px 56px}
-.lk .phero h1{max-width:none;margin:20px 0 28px;line-height:1.04}
-.lk .crumbs{margin-bottom:20px;flex-wrap:wrap}
+/* THE HEADER (mended 31 Dec for alignment on real screens). The path and the label row stand on top. Under them ONE row of two columns
+   that start on the same line: the text column (the title, then the answer) and the drawing. The title is sized from its own length
+   (--n, its number of letters, set by the page), so every title takes two lines in its column on a computer and three on a phone.
+   The answer shows its first sentence large in a short card with the button; the rest of the answer follows right under the card in
+   calmer type. All of it is real text in the page. The large word that stood behind the header is gone (its letters were cut by the
+   edges and crossed by their own lines). */
+.lk .phero{padding-block:28px 50px}
+.lk .crumbs{margin-bottom:12px;flex-wrap:wrap}
+.lk-top{display:grid;align-items:start;margin-top:30px}
+.lk-txt{min-width:0;container-type:inline-size}
+.lk .phero h1{max-width:none;margin:0 0 26px;line-height:1.08;text-wrap:balance;text-box:trim-start cap alphabetic;font-size:clamp(30px,calc(100cqi/(var(--n)*.26 + 2.1)),60px)}
+.lk .bshort .lk-lead{margin:12px 0 0;font-size:21px;line-height:1.5;letter-spacing:-.005em;color:var(--ink)}
+.lk .bshort .lk-lead.long{font-size:19px}
+/* a low window (1366 x 633, 1280 x 585): less air above the title, so the answer and its button stay on the first screen */
+@media (min-width:981px) and (max-height:700px){
+  .lk .phero{padding-top:18px}.lk .crumbs{margin-bottom:4px}.lk-top{margin-top:20px}
+  .lk .phero h1{margin-bottom:18px}
+  .lk .bshort .lk-lead{font-size:19.5px;line-height:1.45;margin-top:10px}.lk .bshort .lk-lead.long{font-size:18px}
+}
+.lk .lk-rest{margin:18px 0 0;max-width:640px;font-size:16.5px;line-height:1.62;color:var(--soft)}
+.lk .lk-rest a{color:var(--acc);font-weight:600;text-underline-offset:3px}
+/* the moving strip under the header: the filled words carry no outline; an outlined word is drawn outline first, then filled with the
+   strip's own white, so the lines that cross inside the letters of this typeface are covered (the same mend as on the live pages) */
+.lk .marquee.sm span:nth-child(3n+1),.lk .marquee.sm span:nth-child(3n+2){-webkit-text-stroke:0}
+.lk .marquee.sm span:nth-child(3n){color:var(--bg2);-webkit-text-stroke:2.4px #9f78d6;paint-order:stroke fill;letter-spacing:.02em}
+/* (the outlined words stand a little wider than the filled ones, so one letter's edge does not run into the next letter) */
 .lk-meta{display:inline-flex;flex-wrap:wrap;gap:4px 16px;font-size:14.5px;color:var(--soft);margin-left:6px}
 .lk{--tile:var(--bg)}.lk-tie{white-space:nowrap}.lk [data-guide] code{font-size:max(15px,.86em)}
 .lk h2{max-width:none}
@@ -41,14 +64,13 @@
 .lk .bshort .lk-go .btn{padding:14px 20px;color:#fff}
 .lk .bshort .lk-go a:not(.btn){font-weight:600;color:var(--acc);text-underline-offset:4px}
 .lk .bshort .lk-go span{margin-left:auto;font-size:15px;color:var(--soft)}
-.lk .lk-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 0;width:100%}
-.lk .lk-chips .hchip{font-size:14px;box-shadow:inset 0 0 0 1px var(--line)}
+/* the labels on an art plate (B and C): one under the other, all the plate's width, so they share a left and a right edge */
+.lk .lk-chips{display:grid;gap:8px;margin:16px 0 0;width:100%}
+.lk .lk-chips .hchip{font-size:14px;box-shadow:inset 0 0 0 1px var(--line);justify-content:flex-start}
 /* small labels of the live guide page, lifted to 15px inside the looks */
 .lk .bbox>b,.lk .btoc summary span{font-size:15px}.lk .bbox.dk .btn{font-size:15px}
 /* the fold-out menu on phones and tablets: every row is a full tap row */
 .lk .btoc li{margin:0;padding:0}.lk .btoc li a{display:flex;align-items:center;min-height:44px}
-/* beside the art the answer card is as tall as the art: its button row sits on the bottom edge */
-@media (min-width:981px){.lk :is(.b-top,.c-top) .bshort{display:flex;flex-direction:column;align-items:flex-start}.lk :is(.b-top,.c-top) .bshort p{align-self:stretch}.lk :is(.b-top,.c-top) .bshort p.lk-go{margin-top:auto;padding-top:22px}}
 @media (max-width:700px){.lk .bshort .lk-go span{display:none}.lk .lk-chips{display:none}}
 @media (prefers-reduced-motion:reduce){.lk *,.lk *::before,.lk *::after{animation:none!important;transition:none!important}}
 /* the lists of parts: one fixed weight, so a name does not change weight once the script has marked it (the site makes plain links in lists semi-bold) */
@@ -72,3 +94,15 @@
 @media (min-width:1081px){:is(.lk-a .g-points,.lk-a .g-tri.f1:not(.grp) .g-set,.lk-b .g-points:not(.steps),.lk-b .g-tri.f2:not(.grp) .g-set)>*{--s:var(--s3)}}
 /* a header label longer than its panel (B and C) takes a second line and stays inside the panel; a label that fits keeps its size (same height: 14 x 1.2 + 2 x 8.6 = 34 px) */
 .lk .lk-chips .hchip{max-width:100%;white-space:normal;line-height:1.2;padding-block:8.6px}
+/* PRICES (31 Dec). A price is what a reader looks for, so it is never smaller or paler than the words around it: in a card or a table it
+   stands in ink and semi-bold, and a cell that holds only a price (g-pr, set by the build) shows it large. */
+.lk [data-guide] :is(.g-tri,.g-points,.g-check,.g-tip,.btable,.bfaq) [data-rm]{color:var(--ink);font-weight:600}
+.lk .g-tri .g-pr>div{font:700 26px/1.1 var(--f-d);letter-spacing:-.03em;color:var(--ink)}
+.lk .g-tri .g-pr [data-rm]{font-weight:inherit}
+@media (max-width:700px){.lk .g-tri .g-pr>div{font-size:20px}}
+/* TICK LISTS from 701px: a grid, so the ticks of one row stand on one line and every column starts at the top (columns of running text
+   broke at uneven heights) */
+@media (min-width:701px){.lk .g-check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;columns:auto}
+  .lk .g-check li{margin:0}
+  .lk :is(.lk-a,.lk-b) .g-check.many,.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px}}
+@media (min-width:701px) and (max-width:1080px){.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(2,minmax(0,1fr))}}

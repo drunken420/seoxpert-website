@@ -97,7 +97,9 @@ export function toBlocks(html: string, state: { tables: number }, groups?: Group
 
 const prose = (b: Block) => b.t === 'p' || b.t === 'h3' || b.t === 'list';
 const esc = (s: string) => s.replace(/&(?!#?\w+;)/g, '&amp;').replace(/"/g, '&quot;');
-const cell = (c: string, label: string, text: string) => `<div class="${c}" role="cell"><span class="g-l" aria-hidden="true">${label}</span><div>${text}</div></div>`;
+// a cell that holds nothing but a price ("RM99", "RM990 to RM5,990") is marked g-pr: the price is what the reader looks for, so the looks set it large
+const priceOnly = (t: string) => /^(from )?RM ?[\d,.]+( (to|and) RM ?[\d,.]+)?( a (month|year))?$/i.test(textOf(t));
+const cell = (c: string, label: string, text: string) => `<div class="${c}${priceOnly(text) ? ' g-pr' : ''}" role="cell"><span class="g-l" aria-hidden="true">${label}</span><div>${text}</div></div>`;
 
 // Folding (phones only): a real <details>, open in the HTML, so every row is in the page as text. The small script closes it on a phone;
 // on a computer its button is hidden and everything shows. Only whole rows are folded, never a tip, a key point or half a sentence.

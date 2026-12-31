@@ -49,6 +49,10 @@ export const guideExtra: Record<string, GuideExtra> = {
     ],
     spots: { 'what-is-different': 'shop-alike', 'price-stock-delivery': 'shop-price', pictures: 'shop-pictures' },
   },
+  'seo-competitor-analysis': {
+    // the first part's name ("What is SEO competitor analysis", 31 letters) took two lines on look C's plate: the label keeps the heading's own two words
+    chips: ['Competitor analysis', 'Find real competitors', 'Keyword gap', 'Best pages', 'Backlinks'],
+  },
 };
 
 /** A short name for a part of a guide, made from its id: "may-and-may-not" becomes "May and may not". Used in the jump menus. */
@@ -72,8 +76,11 @@ export function lookOf(post: Post) {
   const parts = guideParts(post, partName, x.groups);
   const picked = (post.related || []).map((s) => posts.find((p) => p.slug === s)).filter((p): p is Post => !!p);
   const others = picked.length === 3 ? picked : posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const [lead, rest] = leadOf(post.short);
   return {
     h1, h1a: cut ? cut[1] : h1, h1b: cut ? cut[2] : '',
+    /** the short answer in two parts: what stands large on the first screen, and the rest right under it (every word, same order) */
+    lead, rest, leadLong: lead.replace(/<[^>]+>/g, '').length > 230,
     chips: x.chips || parts.slice(0, 5).map((p) => p.name),
     facts: x.facts || [],
     spots: x.spots || {},
@@ -84,6 +91,29 @@ export function lookOf(post: Post) {
     query: post.slug.replace(/-/g, ' '),
     jump: [...parts.map((p) => ({ id: p.id, n: p.n, name: p.name })), { id: 'questions', n: String(parts.length + 1).padStart(2, '0'), name: 'Questions' }],
   };
+}
+
+/** The short answer cut after its first sentence, so the first screen shows a short block and the rest follows in calmer type.
+    The cut is made only between two sentences and outside any tag; a very short first sentence takes the next one with it.
+    Both parts together are the whole answer: no word is added, dropped or moved. */
+export function leadOf(html: string): [string, string] {
+  const plain = (x: string) => x.replace(/<[^>]+>/g, '').length;
+  let inTag = false, first = -1;
+  for (let i = 0; i < html.length; i++) {
+    const c = html[i];
+    if (c === '<') inTag = true; else if (c === '>') inTag = false;
+    if (inTag || !/[.?!]/.test(c)) continue;
+    // a sentence ends here only if closing tags, then a space, then a capital, a figure or a quote follow
+    const m = /^((?:<\/[a-z]+>)*)\s+(?:<[a-z][^>]*>)*[A-Z0-9"]/.exec(html.slice(i + 1));
+    if (!m) continue;
+    const at = i + 1 + m[1].length;
+    if (first < 0) first = at;
+    const len = plain(html.slice(0, at));
+    if (len < 90) continue;
+    const cut = len > 300 ? first : at;
+    return [html.slice(0, cut).trim(), html.slice(cut).trim()];
+  }
+  return [html.trim(), ''];
 }
 
 // A heading never ends on one lone word: its last two words stay together on a line (the words themselves are untouched).

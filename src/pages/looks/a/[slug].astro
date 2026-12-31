@@ -22,39 +22,37 @@ const { post } = Astro.props as { post: Post };
 const L = lookOf(post);
 const tt = String(L.total).padStart(2, '0');
 const lens = 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500l5 5';
-const at = (x: number, y: number, extra = '') => `--x:${x}%;--y:${y}%;${extra}`;
+
 // the labels sit above and below the scene, never on it
 // a guide with a stand-in picture: its labels (the names of its first parts, any length) stand in rows above and under the picture, so they can never meet
 const stand = !ownScenes.includes(post.art);
-const floats = ['--n:0;--t:8s', '--n:1;--t:7s;--dl:-2s', '--n:2;--t:9s;--dl:-4s', '--n:3;--t:7.5s;--dl:-1s'];
-const spots = [at(-3, -3, '--n:0;--t:8s'), at(56, -6, '--n:1;--t:7s;--dl:-2s'), at(2, 91, '--n:2;--t:9s;--dl:-4s'), at(54, 94, '--n:3;--t:7.5s;--dl:-1s')];
-// Both label rows would take two lines: the fourth label stays away, so nothing is cut at the foot of the first screen.
-const long = (i: number, max: number) => (L.chips[i] + (L.chips[i + 1] || '')).length > max;
-const tall = long(0, 38) && long(2, 32);
+// the labels stand under the scene as a short list on one left edge, ticked one after the other (they do not float: a floating label leaves its line)
+const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
 ---
 <Base title={post.title} description={post.description} path={`/looks/a/${post.slug}/`} noindex>
 <main id="main" class="lk lk-a">
 <div class="bprog" aria-hidden="true"><i></i></div>
 <article>
 <header class="phero band a-hero" data-phero>
-  <div class="phfx" aria-hidden="true"><i class="phaur"></i><i class="phaur b"></i><i class="phspot"></i><b class="phword">{post.tag}</b>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i class="phpet" style={`--i:${i}`}></i>)}</div>
+  <div class="phfx" aria-hidden="true"><i class="phaur"></i><i class="phaur b"></i><i class="phspot"></i>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i class="phpet" style={`--i:${i}`}></i>)}</div>
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">XpertAdvice</a><span aria-hidden="true">/</span><span aria-current="page">{post.tag}</span></nav>
     <p class="krow"><span class="xp">XpertAdvice</span><span class="kicker">{post.tag}</span><span class="lk-meta"><time datetime={post.date}>{niceDate(post.date)}</time>{post.updated && <span>Updated <time datetime={post.updated}>{niceDate(post.updated)}</time></span>}<span>By SEOXpert</span></span></p>
-    <h1>{L.h1a}{L.h1b && <> <em>{L.h1b}</em></>}</h1>
-    <div class="a-top">
-      <div class="a-ans">
-        <p class="a-q" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500" /><path d="m15.500 15.500 5 5" /></svg><span>{L.query}</span><i></i></p>
-        <div class="bshort"><b>Short answer</b><p set:html={post.short} /></div>
-        <p class="a-go"><a class="btn" href={`#${L.parts[0].id}`}>Read the guide</a><a class="a-next" href={post.cta.href}>{post.cta.label}</a><span>{L.total} parts</span></p>
+    {/* the title and the answer are one column; the drawing stands beside them and starts on the title's top line */}
+    <div class="a-top lk-top">
+      <div class="lk-txt">
+        <h1 style={`--n:${L.h1.length}`}>{L.h1a}{L.h1b && <> <em>{L.h1b}</em></>}</h1>
+        <div class="a-ans">
+          <p class="a-q" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500" /><path d="m15.500 15.500 5 5" /></svg><span>{L.query}</span><i></i></p>
+          <div class="bshort"><b>Short answer</b><p class:list={['lk-lead', { long: L.leadLong }]} set:html={L.lead} /></div>
+          <p class="a-go"><a class="btn" href={`#${L.parts[0].id}`}>Read the guide</a><a class="a-next" href={post.cta.href}>{post.cta.label}</a><span>{L.total} parts</span></p>
+        </div>
+        {L.rest && <p class="lk-rest" set:html={L.rest} />}
       </div>
       <div class:list={['hart', 'a-art', { stand }]} aria-hidden="true">
-        <i class="hglow"></i><i class="hring" style="--s:96%"></i><i class="hring b" style="--s:70%"></i>
-        {stand && <p class="a-labs">{L.chips.slice(0, 2).map((c, i) => <span class="hchip seq hfl" style={floats[i]}>{c}</span>)}</p>}
+        <i class="hglow"></i>
         <div class="a-scene"><GuideScene kind={post.art} uid="a" /></div>
-        {stand && <p class="a-labs b">{L.chips.slice(2, tall ? 3 : 4).map((c, i) => <span class="hchip seq hfl" style={floats[i + 2]}>{c}</span>)}</p>}
-        {!stand && L.chips.slice(0, 4).map((c, i) => <span class="hchip seq hfl" style={spots[i]}>{c}</span>)}
-        <i class="hpet hfl" style={at(97, 44, '--s:40px;--r:90deg;--t:9s')}></i><i class="hpet hfl" style={at(-7, 47, '--s:26px;--r:270deg;--t:7s;--dl:-3s')}></i>
+        <p class="a-labs">{L.chips.slice(0, 4).map((c, i) => <span class="hchip seq" style={seq[i]}>{c}</span>)}</p>
       </div>
     </div>
   </div>

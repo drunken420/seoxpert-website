@@ -8,15 +8,26 @@
 /* 1. THE FRAME */
 .lk-c{--rail:292px;--gap:44px;--pad:64px;--tile:var(--bg);--rule:#dccbf3}
 .lk-c .phero{padding-bottom:40px}
-.lk-c .c-top{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+.lk-c .c-top{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:0 var(--gap);align-items:stretch}
+/* on a computer the dark plate runs from the title's top line to the answer card's bottom line; the rest of the answer stands below the card.
+   If the plate's drawing and labels need a little more height than the title and card, the card grows by that little and keeps its text in the middle. */
+@media (min-width:981px){
+  .lk-c .c-top .c-plate{grid-column:1;grid-row:1}
+  .lk-c .c-top .lk-txt{grid-column:2;grid-row:1;display:flex;flex-direction:column}
+  .lk-c .c-top .bshort{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  .lk-c .c-top .bshort b{align-self:flex-start}
+  .lk-c .c-top .lk-rest{grid-column:2;grid-row:2}
+  .lk-c .c-plate .gsc{max-width:88%}
+}
 .lk-c .c-plate{border-radius:28px;background:radial-gradient(90% 70% at 80% 0,rgba(176,108,255,.42),transparent 70%),linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66);box-shadow:0 30px 60px -20px rgba(40,6,70,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 16px;min-height:270px}
 .lk-c .c-plate .gsc .s-sh{filter:drop-shadow(0 12px 20px rgba(10,0,24,.45))}
 .lk-c .c-plate .gsc circle.s-k{stroke:#d9b8ff;stroke-width:1.5}
-.lk-c .c-top .bshort{margin:0;max-width:none;background:#fff;color:var(--ink);border-radius:28px;padding:30px 34px;box-shadow:0 30px 60px -24px rgba(74,14,120,.25),inset 0 0 0 1px var(--line)}
+.lk-c .c-top .bshort{margin:0;max-width:none;background:#fff;color:var(--ink);border-radius:28px;padding:28px 40px;box-shadow:0 30px 60px -24px rgba(74,14,120,.25),inset 0 0 0 1px var(--line)}
 .lk-c .c-top .bshort b{display:inline-flex;align-items:center;gap:9px;font:600 15px/1 var(--f-b);letter-spacing:0;text-transform:none;color:var(--acc)}
 .lk-c .c-top .bshort b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px #f1e4fc}
-.lk-c .c-top .bshort p{font-size:19px;line-height:1.6;margin-top:14px;color:var(--ink)}
 .lk-c .c-top .bshort a{color:var(--acc)}
+/* the rest of the answer stands on the line of the answer's text */
+.lk-c .lk-rest{margin-left:40px}
 
 /* the big numbers the guide already holds: a dark band between the header and the desk, each number on one line */
 .lk-c .c-facts{position:relative;z-index:2;padding-block:30px;color:#fff;background:radial-gradient(40vw 30vh at 88% 0,rgba(176,108,255,.26),transparent 70%),linear-gradient(120deg,var(--plum),var(--plum2) 70%,#3d0a66)}
@@ -50,7 +61,6 @@
 .lk-c .c-note .bprice{margin:0;color:var(--soft)}.lk-c .c-note .bprice b{font-size:32px;color:var(--acc)}
 .lk-c .c-note .btn{justify-content:center;text-align:center;padding:13px 10px;font-size:15px;white-space:nowrap}
 @media (max-height:860px){.lk-c .c-rail.long .c-note>b{display:none}.lk-c .c-rail.long .c-note{padding-top:22px}}
-@media (min-width:981px){.lk-c .c-top .bshort.roomy p:not(.lk-go){font-size:20.5px}}
 /* the desk: every part a white sheet with its tab. Every third part opens on a dark band that runs to the page edge. */
 .lk-c .bbody{max-width:none}
 .lk-c .c-part{position:relative;z-index:0;margin-top:78px;padding:46px 0 52px var(--pad)}
@@ -102,13 +112,12 @@
   .lk-c .g-points.titled li.b6{display:grid;grid-template-columns:minmax(0,.34fr) minmax(0,1fr);column-gap:28px;align-items:start}
   .lk-c .g-points.titled li.b6 .g-pt{margin:0;padding:0 16px 0 0;border:0}
   /* tick list: a soft panel, a line under each item */
-  .lk-c .g-check{display:block;columns:2;column-gap:40px;padding:24px 28px 8px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px #eadff6;font-size:17px;line-height:1.5;color:var(--ink)}
-  .lk-c .g-check li{break-inside:avoid;margin:0 0 14px;padding-bottom:13px;border-bottom:1px solid #e6dcf2}
+  .lk-c .g-check{padding:24px 28px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px #eadff6;font-size:17px;line-height:1.5;color:var(--ink)}
   /* the key point: a dark card with a petal */
   .lk-c .g-key{position:relative;border-radius:24px;padding:34px 96px 34px 38px;background:linear-gradient(160deg,var(--plum),var(--plum2) 70%,#3d0a66);color:#fff}
   .lk-c .g-key p{display:grid;gap:10px}
   .lk-c .g-key b{font:700 clamp(23px,2.2vw,29px)/1.15 var(--f-d);letter-spacing:-.03em;color:#fff}
-  .lk-c .g-key span{font-size:17.5px;line-height:1.6;color:#e9def6}.lk-c .g-key a{color:#fff}
+  .lk-c .g-key p>span{font-size:17.5px;line-height:1.6;color:#e9def6}.lk-c .g-key a{color:#fff}
   .lk-c .g-kp{position:absolute;right:34px;top:34px;width:34px;height:34px;border-radius:0 100% 0 0;background:linear-gradient(135deg,#d9b8ff,#b06cff)}
   /* a tip: a note in the margin; an example: a specimen under a label */
   .lk-c .g-tip{border-radius:16px;box-shadow:inset 5px 0 0 var(--acc2);padding:18px 24px;background:var(--bg);color:var(--ink);font-size:17.5px;line-height:1.55}
@@ -173,7 +182,7 @@
 @media (max-width:980px){
   .lk-c{--pad:36px}
   .lk-c .c-top,.lk-c .c-grid{grid-template-columns:minmax(0,1fr)}
-  .lk-c .c-top .bshort{order:-1;border-radius:22px}.lk-c .c-plate{min-height:0;padding:26px}.lk-c .c-plate .gsc{max-width:400px}
+  .lk-c .c-top{gap:26px}.lk-c .c-top .lk-txt,.lk-c .c-top .lk-rest{order:-1}.lk-c .c-top .lk-rest{margin-top:0}.lk-c .c-top .bshort{border-radius:22px}.lk-c .c-plate{min-height:0;padding:26px}.lk-c .c-plate .gsc{max-width:400px}
   .lk-c .c-rail{display:none}
   .lk-c .c-desk{padding-block:34px 70px}
   .lk-c .btoc{margin:0;background:#fff;border-radius:18px;border-top:6px solid var(--acc)}
@@ -189,7 +198,7 @@
   .lk-c{--pad:0px}
   .lk-c .phero{padding-bottom:26px}
   .lk-c .c-top{gap:14px}
-  .lk-c .c-top .bshort{padding:18px 18px 20px;border-radius:4px 22px 22px 4px}.lk-c .c-top .bshort p{font-size:17.5px;line-height:1.5;margin-top:10px}
+  .lk-c .c-top .bshort{padding:18px 18px 20px;border-radius:4px 22px 22px 4px}.lk-c .lk-rest{margin-left:18px}
   .lk-c .c-top .bshort p.lk-go{margin-top:14px}
   /* the art on a phone: smaller, the scene alone */
   .lk-c .c-plate{padding:18px 16px;border-radius:22px}.lk-c .c-plate .gsc{max-width:250px}
@@ -266,7 +275,7 @@
 .lk-c .c-tab::before{content:"";flex:none;width:13px;height:13px;border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc))}
 .lk-c .c-part.dk .c-tab::before{background:linear-gradient(135deg,#e9d8ff,#b06cff)}
 @media (min-width:701px){.lk-c .g-tri.named .g-gh{border-radius:4px 46px 0 0;padding-right:40px}
-  .lk-c .g-check{padding:24px 28px 22px}.lk-c .g-check li{margin:0 0 14px;padding-bottom:0;border-bottom:0}}
+}
 @media (max-width:700px){.lk-c .c-tab{border-radius:4px 34px 0 0;padding:0 26px 0 12px}
   .lk.lk-c .g-tri.named .g-gh{border-radius:4px 36px 0 0;padding-right:30px}
   .lk.lk-c .g-pair .g-no{text-decoration-color:#c9a6f2;text-decoration-thickness:1px}}
@@ -286,7 +295,8 @@
   .lk.lk-c .g-tri:not(.named) .g-b{margin:5px 12px 10px}
 }
 /* round 6: between 701 and 1399 px the parts count stands clear of the chat button's corner */
-@media (min-width:701px) and (max-width:1399px){.lk-c .c-top .bshort .lk-go span{margin-right:60px}}
+/* a low window that is also narrow (1280 wide): the count of parts stands beside the link, clear of the site's chat button in the corner */
+@media (min-width:981px) and (max-width:1395px) and (max-height:700px){.lk-c .c-top .bshort .lk-go span{margin-left:0}}
 /* price (only guides with a price). Side note: the conditions stand under the price, and the price is never dropped. */
 .lk-c .c-note .bnote{margin:-4px 0 0;font-size:15px;line-height:1.4;color:var(--soft)}
 @media (max-height:860px){.lk-c .c-rail.long.priced .c-note>b{display:block}.lk-c .c-rail.long.priced .c-note::before{display:block}}
@@ -309,3 +319,14 @@ html.lk-tight .lk-c .c-price{display:grid}
 @media (max-width:700px){.lk-c .c-plate .bpic{max-width:none}}
 /* the price piece above part 01 in a low window: the same 28 px left and right, the corner petal smaller so it stays clear of the button */
 @media (min-width:981px){.lk-c .c-price{padding-right:28px}.lk-c .c-price::before{width:30px;height:30px}}
+/* 31 Dec, from 701px: a sheet is a sheet of paper INSIDE the page frame. It ended nowhere (it ran on to the edge of the window, 456 px
+   past the menu on a 2560 window, so its text sat far left on a wide white area). Now its right edge is the menu's right edge and its
+   margins are the same left and right; text, cards and tables share one right edge inside it. */
+@media (min-width:701px){
+  .lk-c{--pad:88px}
+  .lk-c .c-part{padding-right:var(--pad)}
+  .lk-c .c-part::before{inset:0;border-radius:0 28px 28px 28px}
+  .lk-c .c-part.dk h2::before{inset:-46px calc(-1*var(--pad)) 0 calc(-1*var(--pad));border-radius:0 28px 0 0}
+}
+@media (min-width:701px) and (max-width:1180px){.lk-c{--pad:48px}}
+@media (min-width:701px) and (max-width:980px){.lk-c{--pad:36px}}
