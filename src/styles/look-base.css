@@ -1,0 +1,115 @@
+/* DRAFT, not live (guide looks A, B and C, 28 Dec 2026). What the three looks share: the header basics, the drawn scenes and the
+   small parts every look uses. Everything sits under .lk, so no live page changes. Sizes in px; the build turns them into rem. */
+/* THE HEADER (mended 31 Dec for alignment on real screens). The path and the label row stand on top. Under them ONE row of two columns
+   that start on the same line: the text column (the title, then the answer) and the drawing. The title is sized from its own length
+   (--n, its number of letters, set by the page), so every title takes two lines in its column on a computer and three on a phone.
+   The answer shows its first sentence large in a short card with the button; the rest of the answer follows right under the card in
+   calmer type. All of it is real text in the page. The large word that stood behind the header is gone (its letters were cut by the
+   edges and crossed by their own lines). */
+.lk .phero{padding-block:28px 50px}
+.lk .crumbs{margin-bottom:12px;flex-wrap:wrap}
+.lk-top{display:grid;align-items:start;margin-top:30px}
+.lk-txt{min-width:0;container-type:inline-size}
+.lk .phero h1{max-width:none;margin:0 0 26px;line-height:1.08;text-wrap:balance;text-box:trim-start cap alphabetic;font-size:clamp(30px,calc(100cqi/(var(--n)*.26 + 2.1)),60px)}
+.lk .bshort .lk-lead{margin:12px 0 0;font-size:21px;line-height:1.5;letter-spacing:-.005em;color:var(--ink)}
+.lk .bshort .lk-lead.long{font-size:19px}
+/* a low window (1366 x 633, 1280 x 585): less air above the title, so the answer and its button stay on the first screen */
+@media (min-width:981px) and (max-height:700px){
+  .lk .phero{padding-top:18px}.lk .crumbs{margin-bottom:4px}.lk-top{margin-top:20px}
+  .lk .phero h1{margin-bottom:18px}
+  .lk .bshort .lk-lead{font-size:19.5px;line-height:1.45;margin-top:10px}.lk .bshort .lk-lead.long{font-size:18px}
+}
+.lk .lk-rest{margin:18px 0 0;max-width:640px;font-size:16.5px;line-height:1.62;color:var(--soft)}
+.lk .lk-rest a{color:var(--acc);font-weight:600;text-underline-offset:3px}
+/* the moving strip under the header: the filled words carry no outline; an outlined word is drawn outline first, then filled with the
+   strip's own white, so the lines that cross inside the letters of this typeface are covered (the same mend as on the live pages) */
+.lk .marquee.sm span:nth-child(3n+1),.lk .marquee.sm span:nth-child(3n+2){-webkit-text-stroke:0}
+.lk .marquee.sm span:nth-child(3n){color:var(--bg2);-webkit-text-stroke:2.4px #9f78d6;paint-order:stroke fill;letter-spacing:.02em}
+/* (the outlined words stand a little wider than the filled ones, so one letter's edge does not run into the next letter) */
+.lk-meta{display:inline-flex;flex-wrap:wrap;gap:4px 16px;font-size:14.5px;color:var(--soft);margin-left:6px}
+.lk{--tile:var(--bg)}.lk-tie{white-space:nowrap}.lk [data-guide] code{font-size:max(15px,.86em)}
+.lk h2{max-width:none}
+/* a heading is as wide as its text: it fills its line, and the last line never holds one lone word */
+.lk [data-guide] h2{text-wrap:pretty}
+.lk [data-guide] h2{scroll-margin-top:calc(var(--head-h,70px) + 84px)}
+.lk .g-l{display:none}
+.lk [data-guide] :is(p,li,div) a{overflow-wrap:anywhere}
+.lk-more{padding-block:76px 70px}
+
+/* The drawn scenes (GuideScene.astro). The canvas scales to fit its frame, so no part of a picture can be cut off. */
+.gsc{display:block;width:100%;height:auto;overflow:visible;font-family:var(--f-d)}
+.gsc .s-w{fill:#fff}.gsc .s-k{fill:#2a0d47}.gsc .s-p{fill:#7b18c1}.gsc .s-l{fill:#b06cff}.gsc .s-g{fill:#e6d2fb}.gsc .s-g2{fill:#d3b3f7}.gsc .s-pale{fill:#f6eefd}.gsc .s-mu{fill:#a58fbd}.gsc .s-o{fill:#ffc857}
+.gsc .s-s{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gsc .s-s.s-w{stroke:#fff}.gsc .s-s.s-k{stroke:#2a0d47}.gsc .s-s.s-p{stroke:#7b18c1}.gsc .s-s.s-l{stroke:#b06cff}.gsc .s-s.s-g{stroke:#e6d2fb}.gsc .s-s.s-g2{stroke:#d3b3f7}.gsc .s-s.s-mu{stroke:#a58fbd}.gsc .s-s.s-o{stroke:#ffc857}
+.gsc .s-sh{filter:drop-shadow(0 12px 20px rgba(74,14,120,.2))}
+.gsc .s-fl{animation:gsfl 7s ease-in-out infinite}.gsc .s-fl.s2{animation-duration:9s;animation-delay:-3s}
+@keyframes gsfl{50%{translate:0 -7px}}
+/* a scene's stand-in (a guide whose own scene is not drawn yet) keeps the card picture's frame */
+.lk .bpic{height:auto;aspect-ratio:320/180;border-radius:22px}
+
+/* tick used by the check lists */
+.lk .g-check{list-style:none;margin:0;padding:0}
+.lk .g-check li{position:relative;padding-left:34px}
+.lk .g-check li::before{content:"";position:absolute;left:0;top:.18em;width:22px;height:22px;border-radius:7px;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 6.3 2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.lk .g-points{list-style:none;margin:0;padding:0;counter-reset:gp}
+.lk .g-points li{counter-increment:gp}
+.lk .g-list{display:block;margin:0 0 16px;padding-left:22px}.lk .g-list li{margin:0 0 9px;break-inside:avoid}
+.lk .g-key p{margin:0}
+.lk .g-tl{display:block}
+.lk .bfaq details p{font-size:17px;color:var(--soft)}
+@media (min-width:701px){.lk .bfaq summary{font-size:18px}}
+.lk .bfaq details a{color:var(--acc);font-weight:600;text-underline-offset:3px}
+/* what to do next, at the foot of the short answer (looks B and C) */
+.lk .bshort p.lk-go,.lk :is(.b-top,.c-top) .bshort p.lk-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:22px 0 0;font-size:16px;line-height:1.3}
+.lk .bshort .lk-go .btn{padding:14px 20px;color:#fff}
+.lk .bshort .lk-go a:not(.btn){font-weight:600;color:var(--acc);text-underline-offset:4px}
+.lk .bshort .lk-go span{margin-left:auto;font-size:15px;color:var(--soft)}
+/* the labels on an art plate (B and C): one under the other, all the plate's width, so they share a left and a right edge */
+.lk .lk-chips{display:grid;gap:8px;margin:16px 0 0;width:100%}
+.lk .lk-chips .hchip{font-size:14px;box-shadow:inset 0 0 0 1px var(--line);justify-content:flex-start}
+/* small labels of the live guide page, lifted to 15px inside the looks */
+.lk .bbox>b,.lk .btoc summary span{font-size:15px}.lk .bbox.dk .btn{font-size:15px}
+/* the fold-out menu on phones and tablets: every row is a full tap row */
+.lk .btoc li{margin:0;padding:0}.lk .btoc li a{display:flex;align-items:center;min-height:44px}
+@media (max-width:700px){.lk .bshort .lk-go span{display:none}.lk .lk-chips{display:none}}
+@media (prefers-reduced-motion:reduce){.lk *,.lk *::before,.lk *::after{animation:none!important;transition:none!important}}
+/* the lists of parts: one fixed weight, so a name does not change weight once the script has marked it (the site makes plain links in lists semi-bold) */
+.lk [data-spy] a{font-weight:400}.lk [data-spy] a.on{font-weight:600}
+/* round 3: the small drawings inside a guide (GuideSpot.astro) */
+.lk .lk-spot{margin:0}.lk .lk-spot .gsp{display:block;width:100%;height:auto}
+/* long tables: the fold button shows on phones only (look-phone.css); on a computer every row is open */
+.lk .g-ms{display:none}
+.lk .g-more>summary{list-style:none}.lk .g-more>summary::-webkit-details-marker{display:none}
+/* the chat button, on these draft pages only: below 1400px it would sit on the ends of the lines, so it slides away while you scroll down
+   and comes back when you scroll up (the class is set by LookScript.astro; no live page has it) */
+@media (max-width:1399px){html.lk-down body .chatfab{opacity:0;pointer-events:none;transform:translateY(90px)}}
+
+/* CARD GROUPS END LEVEL (tablet and computer). One grid of six tracks; the width of each card (2, 3, 4 or 6 sixths) is set at build time
+   from the length of its text (--s3: up to three in a row, --s2: up to two; src/lib/guide-blocks.ts), so a row's cards need about the same
+   height. The rest is evened out by the row itself. A look opts a group in by naming it in this list. */
+@media (min-width:701px){
+  :is(.lk-a .g-points,.lk-a .g-tri.f1:not(.grp) .g-set,.lk-a .g-tri.named .g-set,.lk-b .g-points:not(.steps),.lk-b .g-tri.f2:not(.grp) .g-set,.lk-b .g-tri.named .g-set,.lk-c .g-points,.lk-c .g-tri.f2:not(.grp) .g-set,.lk-c .g-tri.named .g-set){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;columns:auto;align-items:stretch}
+  :is(.lk-a .g-points,.lk-a .g-tri.f1:not(.grp) .g-set,.lk-a .g-tri.named .g-set,.lk-b .g-points:not(.steps),.lk-b .g-tri.f2:not(.grp) .g-set,.lk-b .g-tri.named .g-set,.lk-c .g-points,.lk-c .g-tri.f2:not(.grp) .g-set,.lk-c .g-tri.named .g-set)>*{grid-column:span var(--s,var(--s2));margin:0;break-inside:auto}
+}
+@media (min-width:1081px){:is(.lk-a .g-points,.lk-a .g-tri.f1:not(.grp) .g-set,.lk-b .g-points:not(.steps),.lk-b .g-tri.f2:not(.grp) .g-set)>*{--s:var(--s3)}}
+/* a header label longer than its panel (B and C) takes a second line and stays inside the panel; a label that fits keeps its size (same height: 14 x 1.2 + 2 x 8.6 = 34 px) */
+.lk .lk-chips .hchip{max-width:100%;white-space:normal;line-height:1.2;padding-block:8.6px}
+/* PRICES (31 Dec). A price is what a reader looks for, so it is never smaller or paler than the words around it: in a card or a table it
+   stands in ink and semi-bold, and a cell that holds only a price (g-pr, set by the build) shows it large. */
+.lk [data-guide] :is(.g-tri,.g-points,.g-check,.g-tip,.btable,.bfaq) [data-rm]{color:var(--ink);font-weight:600}
+.lk .g-tri .g-pr>div{font:700 26px/1.1 var(--f-d);letter-spacing:-.03em;color:var(--ink)}
+.lk .g-tri .g-pr [data-rm]{font-weight:inherit}
+@media (max-width:700px){.lk .g-tri .g-pr>div{font-size:20px}}
+/* TICK LISTS from 701px: a grid, so the ticks of one row stand on one line and every column starts at the top (columns of running text
+   broke at uneven heights) */
+@media (min-width:701px){.lk .g-check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;columns:auto}
+  .lk .g-check li{margin:0}
+  .lk :is(.lk-a,.lk-b) .g-check.many,.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px}}
+@media (min-width:701px) and (max-width:1080px){.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* "Keep reading": each card shows that guide's own new drawing, the one its page opens with (the old small card picture showed another drawing) */
+.lk .lk-cpic{position:relative;height:190px;border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:10px;background:radial-gradient(80% 90% at 80% 10%,#d9b8ff,transparent 70%),linear-gradient(160deg,#f3e9fd,#e6d2fb)}
+.lk .lk-cpic .gsc{width:auto;height:100%;max-width:100%}
+.lk .lk-cpic .bpic{position:absolute;inset:0;height:auto;border-radius:0}
+/* the card's drawing is held by the box's height, so it is never cut at the bottom */
+.lk .lk-cpic{grid-template-rows:minmax(0,1fr)}

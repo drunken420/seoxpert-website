@@ -1,0 +1,36 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "landing-page-lead-generation": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+const tick = 'M-7 0l5 5 9-10';
+---
+{/* One page, one goal: a short form with one button and a line of proof under it. The enquiry leaves the button, lands in the tray,
+    and is counted in the list below it, so the owner can see what brings enquiries. */}
+
+{/* the way of the enquiry, from the button to the tray and on to the list */}
+<path class="s-s s-l" d="M238 244c52 0 54-66 82-88" stroke-width="4.400" stroke-dasharray=".100 12" /><path class="s-s s-l" d="M390 138v60" stroke-width="4" />
+
+{/* the short form: two fields, one button, one line of proof */}
+<g class="s-sh"><rect class="s-w" x="22" y="42" width="212" height="296" rx="18" /></g>
+<rect class="s-k" x="42" y="64" width="118" height="12" rx="6" /><rect class="s-g2" x="42" y="86" width="150" height="7" rx="3.500" /><rect class="s-g2" x="42" y="99" width="98" height="7" rx="3.500" />
+<rect class="s-pale" x="42" y="124" width="172" height="36" rx="11" /><rect class="s-g2" x="56" y="138.500" width="58" height="7" rx="3.500" />
+<rect class="s-pale" x="42" y="170" width="172" height="36" rx="11" /><rect class="s-g2" x="56" y="184.500" width="86" height="7" rx="3.500" />
+<rect fill={f} x="42" y="224" width="172" height="40" rx="20" /><rect class="s-w" x="93" y="239.500" width="70" height="9" rx="4.500" />
+<rect class="s-pale" x="42" y="282" width="172" height="40" rx="11" /><rect class="s-l" x="54" y="291" width="22" height="22" rx="11" /><rect class="s-g2" x="86" y="293" width="112" height="6" rx="3" /><rect class="s-g2" x="86" y="305" width="76" height="6" rx="3" />
+
+{/* the tray where enquiries arrive */}
+<g class="s-sh"><g transform="rotate(-7 378 62)"><rect fill={f} x="338" y="34" width="80" height="54" rx="8" /><path class="s-s s-w" d="M343 41l35 25 35-25" stroke-width="3.200" /></g>
+  <g transform="rotate(6 410 60)"><rect class="s-w" x="370" y="32" width="80" height="54" rx="8" /><path class="s-s s-p" d="M375 39l35 25 35-25" stroke-width="3.200" /></g></g>
+<g class="s-sh"><path class="s-w" d="M322 82h136l-9 48a9 9 0 0 1-9 7H340a9 9 0 0 1-9-7z" /></g><rect class="s-g2" x="366" y="104" width="48" height="9" rx="4.500" />
+<circle class="s-o" cx="452" cy="80" r="9.500" />
+
+{/* the list where each enquiry is counted: from the form, from a chat, from a call */}
+<g class="s-sh"><rect class="s-w" x="294" y="198" width="164" height="136" rx="15" /></g>
+<path class="s-s s-g" d="M308 243h136M308 288h136" stroke-width="1.500" />
+<rect class="s-p" x="310" y="211" width="20" height="20" rx="6" /><rect class="s-g2" x="342" y="217.500" width="62" height="7" rx="3.500" /><path class="s-s s-p" d={tick} transform="translate(434 221.500) scale(.700)" stroke-width="4.400" />
+<path class="s-l" d="M316 256h10a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6h-16v-12a6 6 0 0 1 6-6z" /><rect class="s-g2" x="342" y="262.500" width="78" height="7" rx="3.500" /><path class="s-s s-p" d={tick} transform="translate(434 266.500) scale(.700)" stroke-width="4.400" />
+<circle fill={f} cx="320" cy="311" r="10" /><rect class="s-g2" x="342" y="307.500" width="50" height="7" rx="3.500" /><path class="s-s s-o" d={tick} transform="translate(434 311.500) scale(.700)" stroke-width="4.400" />
+
+{/* the enquiry on its way */}
+<g class="s-fl"><g class="s-sh" transform="translate(306 168) rotate(-38) scale(1.150)"><path class="s-w" d="M-20-13L24 0-20 13-11 0z" /><path class="s-l" d="M-11 0h35L-20 13z" /></g></g>

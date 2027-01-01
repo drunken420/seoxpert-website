@@ -1,0 +1,36 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "website-hacked-what-to-do-malaysia": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+---
+{/* First aid for a website, calm and in order: the page is paused so no visitor meets the problem (the pause sign), the hurt place is
+    covered and kept as it is (the plaster), what was seen and when is written down (the note with the clock), and help is at hand
+    (the first aid case). No skull, no hooded figure, no alarm. */}
+
+{/* the website, taken offline for now: its button is greyed */}
+<g class="s-sh"><rect class="s-w" x="24" y="46" width="192" height="254" rx="16" /></g>
+<circle class="s-g2" cx="80" cy="64" r="3.800" /><circle class="s-g" cx="92" cy="64" r="3.800" /><circle class="s-g" cx="104" cy="64" r="3.800" /><rect class="s-pale" x="118" y="56" width="84" height="16" rx="8" />
+<path class="s-s s-g" d="M24 82h192" stroke-width="1.500" />
+<rect class="s-k" x="40" y="96" width="104" height="11" rx="5.500" /><rect class="s-g2" x="40" y="116" width="160" height="7" rx="3.500" /><rect class="s-g2" x="40" y="129" width="120" height="7" rx="3.500" />
+<rect class="s-g" x="40" y="148" width="160" height="78" rx="10" />
+<rect class="s-g2" x="40" y="240" width="160" height="7" rx="3.500" /><rect class="s-g2" x="40" y="253" width="130" height="7" rx="3.500" /><rect class="s-g" x="40" y="270" width="60" height="18" rx="9" />
+{/* the plaster over the place that was changed */}
+<g class="s-sh" transform="translate(120 187) rotate(-20)"><rect class="s-l" x="-62" y="-16" width="124" height="32" rx="16" /><rect class="s-w" x="-19" y="-16" width="38" height="32" />
+  <rect class="s-w" x="-48" y="-9" width="6" height="6" rx="3" /><rect class="s-w" x="-36" y="3" width="6" height="6" rx="3" /><rect class="s-w" x="-48" y="3" width="6" height="6" rx="3" /><rect class="s-w" x="-36" y="-9" width="6" height="6" rx="3" />
+  <rect class="s-w" x="30" y="-9" width="6" height="6" rx="3" /><rect class="s-w" x="42" y="3" width="6" height="6" rx="3" /><rect class="s-w" x="30" y="3" width="6" height="6" rx="3" /><rect class="s-w" x="42" y="-9" width="6" height="6" rx="3" /></g>
+{/* paused: visitors cannot reach it for now */}
+<g class="s-fl"><g class="s-sh"><circle class="s-k s-edge" cx="42" cy="56" r="23" /></g><rect class="s-w" x="32.500" y="46" width="7" height="20" rx="2.500" /><rect class="s-w" x="44.500" y="46" width="7" height="20" rx="2.500" /></g>
+
+{/* the note: what you saw, where and when */}
+<g class="s-fl s2"><g class="s-sh" transform="rotate(5 372 84)"><rect class="s-w" x="306" y="26" width="132" height="118" rx="13" />
+  <rect class="s-o" x="360" y="19" width="24" height="13" rx="6.500" />
+  <circle class="s-s s-p" cx="332" cy="60" r="13" stroke-width="3.400" /><path class="s-s s-p" d="M332 52v8.500l5.500 3.500" stroke-width="3.200" />
+  <rect class="s-k" x="354" y="55" width="64" height="10" rx="5" /><rect class="s-g2" x="320" y="88" width="104" height="7" rx="3.500" /><rect class="s-g2" x="320" y="102" width="104" height="7" rx="3.500" /><rect class="s-g2" x="320" y="116" width="66" height="7" rx="3.500" />
+</g></g>
+
+{/* the first aid case: help is at hand, and things happen in order */}
+<path class="s-s s-p" d="M282 182v-13a13 13 0 0 1 13-13h54a13 13 0 0 1 13 13v13" stroke-width="10" />
+<g class="s-sh"><rect class="s-w" x="198" y="180" width="248" height="160" rx="22" /></g>
+<path class="s-s s-g" d="M198 226h248" stroke-width="2" /><rect class="s-g2" x="240" y="215" width="24" height="22" rx="7" /><rect class="s-g2" x="380" y="215" width="24" height="22" rx="7" />
+<rect class="s-pale" x="272" y="235" width="100" height="92" rx="46" /><path fill={f} d="M310 248h24v22h22v24h-22v22h-24v-22h-22v-24h22z" />

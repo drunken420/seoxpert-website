@@ -1,0 +1,39 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "seo-and-website-design": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+---
+{/* The order the guide asks for: the search stands at the top, the pages hang from it (each main search gets one page), the words are
+    already on every page, and only then the pencil draws the layout around them. The middle page is being drawn; the two beside it wait. */}
+<path class="s-s s-l" d="M240 66v38M87 116v-12a12 12 0 0 1 12-12h282a12 12 0 0 1 12 12v12" stroke-width="4" />
+<g class="s-sh"><rect class="s-w" x="118" y="16" width="244" height="50" rx="25" /></g>
+<circle fill={f} cx="144" cy="41" r="17" /><circle class="s-s s-w" cx="142" cy="39" r="6.500" stroke-width="3.400" /><path class="s-s s-w" d="M147 44l5.500 5.500" stroke-width="3.800" />
+<rect class="s-k" x="172" y="35.500" width="118" height="11" rx="5.500" /><rect class="s-p" x="297" y="30" width="4" height="22" rx="2" />
+<circle class="s-o" cx="240" cy="92" r="6.500" />
+
+{/* the two pages that wait: their search, their words, and an empty place for the layout */}
+<g class="s-sh"><rect class="s-w" x="28" y="116" width="118" height="172" rx="14" /><rect class="s-w" x="334" y="116" width="118" height="172" rx="14" /></g>
+<rect class="s-pale" x="41" y="129" width="92" height="17" rx="8.500" /><circle class="s-l" cx="51" cy="137.500" r="4.200" /><rect class="s-g2" x="60" y="135" width="38" height="5" rx="2.500" />
+<rect class="s-k" x="41" y="159" width="66" height="9" rx="4.500" /><rect class="s-g2" x="41" y="177" width="92" height="7" rx="3.500" /><rect class="s-g2" x="41" y="191" width="70" height="7" rx="3.500" />
+<rect class="s-s s-mu" x="42" y="212" width="90" height="62" rx="9" stroke-width="2" stroke-dasharray="5 5" />
+<rect class="s-pale" x="347" y="129" width="92" height="17" rx="8.500" /><circle class="s-l" cx="357" cy="137.500" r="4.200" /><rect class="s-g2" x="366" y="135" width="30" height="5" rx="2.500" />
+<rect class="s-k" x="347" y="159" width="54" height="9" rx="4.500" /><rect class="s-g2" x="347" y="177" width="92" height="7" rx="3.500" /><rect class="s-g2" x="347" y="191" width="80" height="7" rx="3.500" />
+<rect class="s-s s-mu" x="348" y="212" width="90" height="62" rx="9" stroke-width="2" stroke-dasharray="5 5" />
+
+{/* the page being drawn: the same words, now inside a layout */}
+<g class="s-sh"><rect class="s-w" x="158" y="104" width="164" height="218" rx="16" /></g>
+<rect class="s-pale" x="174" y="118" width="132" height="19" rx="9.500" /><circle class="s-p" cx="186" cy="127.500" r="4.800" /><rect class="s-g2" x="196" y="124.500" width="52" height="6" rx="3" />
+<rect fill={f} x="174" y="147" width="132" height="66" rx="11" />
+<rect class="s-w" x="186" y="161" width="64" height="10" rx="5" /><rect class="s-w" x="186" y="178" width="44" height="7" rx="3.500" opacity=".7" />
+<path class="s-w" d="M262 163a32 32 0 0 1 32 32h-32z" opacity=".9" />
+<rect class="s-k" x="174" y="225" width="98" height="10" rx="5" /><rect class="s-g2" x="174" y="243" width="132" height="7" rx="3.500" /><rect class="s-g2" x="174" y="256" width="106" height="7" rx="3.500" />
+<rect fill={f} x="174" y="277" width="60" height="24" rx="12" /><rect class="s-w" x="188" y="286" width="32" height="6" rx="3" />
+<rect class="s-s s-mu" x="243" y="278" width="62" height="22" rx="11" stroke-width="2" stroke-dasharray="5 5" />
+
+{/* the pencil: its point on the part it is drawing */}
+<g class="s-fl s2"><g class="s-sh" transform="translate(299 289) rotate(32) scale(1.250)">
+  <path class="s-k" d="M0 0l13-5.500v11z" /><path class="s-o" d="M13-5.500l18-5.500v22l-18-5.500z" />
+  <rect fill={f} x="31" y="-11" width="50" height="22" /><rect class="s-w" x="31" y="-11" width="50" height="6.500" opacity=".28" />
+  <rect class="s-w" x="81" y="-11" width="8" height="22" /><path class="s-l" d="M89-11h7a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-7z" />
+</g></g>

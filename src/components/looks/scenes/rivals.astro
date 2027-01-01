@@ -1,0 +1,46 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "seo-competitor-analysis": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f, id } = Astro.props;
+---
+{/* Their page on the left, yours on the right (the one with our petal), read side by side under one magnifier. Line for line they match,
+    except one: they have a line for a search you have none for. That open place is the keyword gap, marked in gold. Top right, the
+    template the guide gives you to write it all down. No rank numbers and no scores. */}
+<defs><clipPath id={`${id}-l`}><circle cx="224" cy="258" r="56" /></clipPath></defs>
+<g class="s-sh"><rect class="s-w" x="26" y="50" width="182" height="296" rx="16" /><rect class="s-w" x="224" y="50" width="182" height="296" rx="16" /></g>
+{[26, 224].map((x) => <>
+  <circle class="s-g2" cx={x + 17} cy="67" r="3.800" /><circle class="s-g" cx={x + 29} cy="67" r="3.800" /><circle class="s-g" cx={x + 41} cy="67" r="3.800" /><rect class="s-pale" x={x + 54} y="60" width="88" height="14" rx="7" />
+  <path class="s-s s-g" d={`M${x} 83h182`} stroke-width="1.500" />
+</>)}
+{/* theirs */}
+<rect class="s-g2" x="40" y="95" width="154" height="56" rx="10" /><rect class="s-w" x="52" y="108" width="62" height="9" rx="4.500" /><rect class="s-w" x="52" y="125" width="42" height="7" rx="3.500" opacity=".7" /><circle class="s-w" cx="164" cy="123" r="16" opacity=".85" />
+<rect class="s-k" x="40" y="164" width="92" height="10" rx="5" /><rect class="s-g2" x="40" y="181" width="128" height="7" rx="3.500" />
+<rect class="s-pale" x="40" y="202" width="154" height="32" rx="10" /><circle class="s-l" cx="57" cy="218" r="6" /><rect class="s-g2" x="71" y="214" width="84" height="8" rx="4" />
+<rect class="s-g" x="40" y="244" width="154" height="32" rx="10" /><circle class="s-k" cx="57" cy="260" r="6" /><rect class="s-p" x="71" y="256" width="112" height="8" rx="4" />
+<rect class="s-pale" x="40" y="286" width="154" height="32" rx="10" /><circle class="s-l" cx="57" cy="302" r="6" /><rect class="s-g2" x="71" y="298" width="66" height="8" rx="4" />
+{/* yours */}
+<rect fill={f} x="238" y="95" width="154" height="56" rx="10" /><rect class="s-w" x="250" y="108" width="62" height="9" rx="4.500" /><rect class="s-w" x="250" y="125" width="42" height="7" rx="3.500" opacity=".7" /><path class="s-w" d="M346 107a32 32 0 0 1 32 32h-32z" opacity=".92" />
+<rect class="s-k" x="238" y="164" width="92" height="10" rx="5" /><rect class="s-g2" x="238" y="181" width="128" height="7" rx="3.500" />
+<rect class="s-pale" x="238" y="202" width="154" height="32" rx="10" /><circle class="s-p" cx="255" cy="218" r="6" /><rect class="s-g2" x="269" y="214" width="84" height="8" rx="4" />
+<rect class="s-s s-mu" x="239.300" y="245.300" width="151.400" height="29.400" rx="9" stroke-width="2.600" stroke-dasharray="6 5" />
+<rect class="s-pale" x="238" y="286" width="154" height="32" rx="10" /><circle class="s-p" cx="255" cy="302" r="6" /><rect class="s-g2" x="269" y="298" width="66" height="8" rx="4" />
+
+{/* the template to write it down in */}
+<g class="s-fl s2"><g class="s-sh" transform="translate(-8 5) rotate(5 414 66)"><rect class="s-w" x="364" y="22" width="100" height="88" rx="13" /></g>
+  <g transform="translate(-8 5) rotate(5 414 66)"><rect class="s-k" x="376" y="34" width="44" height="8" rx="4" />
+    {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect class={r === 1 && c === 2 ? 's-p' : c === 0 ? 's-g2' : 's-g'} x={376 + c * 27} y={51 + r * 17} width="22" height="12" rx="4" />))}</g>
+</g>
+
+{/* the magnifier, on the line where the two pages differ: enlarged in it, their line on the left and your open place on the right,
+    with the gold spot on what is missing */}
+<g class="s-fl">
+  <g class="s-sh"><path class="s-s s-p" d="M272 306l30 30" stroke-width="18" /><circle class="s-w" cx="224" cy="258" r="60" /></g>
+  <g clip-path={`url(#${id}-l)`}>
+    <rect class="s-g" x="140" y="238" width="74" height="40" rx="12" /><rect class="s-p" x="150" y="252" width="50" height="12" rx="6" />
+    <path class="s-s s-g2" d="M224 212v92" stroke-width="2.600" stroke-dasharray="2 8" />
+    <rect class="s-s s-mu" x="235.500" y="239.500" width="80" height="37" rx="11" stroke-width="2.800" stroke-dasharray="6 5" />
+    <circle class="s-o" cx="258" cy="258" r="12" /><path class="s-s s-k" d="M258 252v12M252 258h12" stroke-width="3.200" />
+  </g>
+  <circle class="s-s" stroke={f} cx="224" cy="258" r="61" stroke-width="12" />
+</g>

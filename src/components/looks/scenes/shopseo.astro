@@ -1,0 +1,38 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "ecommerce-seo-malaysia": plain SVG on the 480 x 380 canvas of GuideScene.astro,
+// which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+const tick = 'M-7 0l5 5 9-10';
+// a baju kurung around 0,0 (80 wide, 92 high): the long top, then the skirt under it
+const top = 'M-10-46q10 6 20 0l20 8 10 36-10 3-8-22v41h-44v-41l-8 22-10-3 10-36z';
+const skirt = 'M-20 22h40l5 24h-50z';
+---
+  {/* An online shop that Google can read: the category page with its range, the product page for one baju kurung with its colours and
+      sizes, and above them the search result that can show the price, the stock and the delivery. */}
+  <g class="s-sh"><rect class="s-w" x="24" y="70" width="212" height="230" rx="16" /></g>
+  <circle class="s-g2" cx="42" cy="88" r="3.600" /><circle class="s-g" cx="54" cy="88" r="3.600" /><circle class="s-g" cx="66" cy="88" r="3.600" />
+  <path class="s-s s-g" d="M24 104h212" stroke-width="1.500" />
+  <rect class="s-k" x="42" y="116" width="90" height="10" rx="5" />
+  <rect class="s-p" x="42" y="135" width="34" height="12" rx="6" /><rect class="s-g" x="82" y="135" width="30" height="12" rx="6" /><rect class="s-g" x="118" y="135" width="40" height="12" rx="6" />
+  {[[42, 158, 'f'], [133, 158, 's-k'], [42, 229, 's-l'], [133, 229, 's-o']].map(([x, y, c]) => <>
+    <rect class="s-pale" x={x} y={y} width="83" height="63" rx="9" />
+    <g transform={`translate(${Number(x) + 41.5} ${Number(y) + 27}) scale(.42)`} fill={c === 'f' ? f : undefined} class={c === 'f' ? undefined : String(c)}><path d={top} /><path d={skirt} opacity=".72" /></g>
+    <rect class="s-g2" x={Number(x) + 9} y={Number(y) + 52} width="26" height="5" rx="2.500" />
+  </>)}
+  <g class="s-sh"><rect class="s-w" x="222" y="112" width="208" height="258" rx="16" /></g>
+  <rect class="s-g" x="236" y="126" width="180" height="114" rx="11" />
+  <g transform="translate(326 184) scale(1.060)"><path fill={f} d={top} /><path class="s-p" d={skirt} /></g>
+  <rect class="s-k" x="236" y="252" width="106" height="10" rx="5" />
+  <rect class="s-p" x="236" y="270" width="48" height="10" rx="5" /><rect class="s-g2" x="292" y="272" width="30" height="6" rx="3" />
+  <circle class="s-s s-p" cx="246" cy="300" r="9" stroke-width="2" /><circle class="s-p" cx="246" cy="300" r="5.200" /><circle class="s-k" cx="270" cy="300" r="5.200" /><circle class="s-l" cx="290" cy="300" r="5.200" /><circle class="s-o" cx="310" cy="300" r="5.200" />
+  <rect class="s-g" x="346" y="291" width="18" height="18" rx="5" /><rect class="s-p" x="370" y="291" width="18" height="18" rx="5" /><rect class="s-g" x="394" y="291" width="18" height="18" rx="5" />
+  <rect fill={f} x="236" y="326" width="180" height="28" rx="14" /><rect class="s-w" x="300" y="336.500" width="52" height="7" rx="3.500" />
+  <g class="s-fl"><g class="s-sh"><rect class="s-w" x="258" y="14" width="204" height="74" rx="14" /></g>
+    <circle fill={f} cx="277" cy="33" r="8" /><rect class="s-g2" x="291" y="30" width="66" height="6" rx="3" />
+    <rect class="s-p" x="273" y="46" width="152" height="9" rx="4.500" />
+    <rect class="s-g" x="273" y="62" width="48" height="18" rx="9" /><text class="s-p" x="297" y="75" text-anchor="middle" font-size="11" font-weight="700">RM</text>
+    <rect class="s-k" x="327" y="62" width="74" height="18" rx="9" /><path class="s-s s-o" d={tick} transform="translate(340 71.500) scale(.5)" stroke-width="4.600" /><rect class="s-w" x="351" y="68" width="40" height="6" rx="3" />
+    <path class="s-l" d="M409 64h20a2.500 2.500 0 0 1 2.500 2.500V77H409z" /><path class="s-p" d="M433.500 68h6.500l5 5.500V77h-11.500z" /><circle class="s-k" cx="416" cy="78.500" r="3.200" /><circle class="s-k" cx="438" cy="78.500" r="3.200" />
+  </g>
+  <g class="s-fl s2"><g class="s-sh"><circle fill={f} cx="58" cy="318" r="33" /></g><circle class="s-s s-w" cx="54" cy="314" r="11.500" stroke-width="5" /><path class="s-s s-w" d="M63 323l10.500 10.500" stroke-width="6.200" /></g>

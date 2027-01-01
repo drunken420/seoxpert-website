@@ -1,0 +1,106 @@
+---
+// DRAFT, not live (guide looks, 28 Dec 2026). LOOK A, "Search and answer": every guide is the answer to one search, so the page opens like
+// a search with its answer, and each part is a full band like the service pages: its name stands in a small search field, its first
+// sentence is the answer. No side column: one text column, and the cards, rows and tables run across the page.
+import Base from '../../../layouts/Base.astro';
+import GuideScene from '../../../components/looks/GuideScene.astro';
+import GuideSpot from '../../../components/looks/GuideSpot.astro';
+import LookEnd from '../../../components/looks/LookEnd.astro';
+import LookScript from '../../../components/looks/LookScript.astro';
+import '../../../styles/page.css';
+import '../../../styles/blog.css';
+import '../../../styles/wa-maker.css';
+import '../../../styles/company-layouts.css';
+import '../../../styles/ask-message.css';
+import '../../../styles/look-base.css';
+import '../../../styles/look-a.css';
+import '../../../styles/look-phone.css';
+import { posts, niceDate, type Post } from '../../../data/blog';
+import { lookOf, tie, ownScenes } from '../../../data/guide-looks';
+export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
+const { post } = Astro.props as { post: Post };
+const L = lookOf(post);
+const tt = String(L.total).padStart(2, '0');
+const lens = 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500l5 5';
+
+// the labels sit above and below the scene, never on it
+// a guide with a stand-in picture: its labels (the names of its first parts, any length) stand in rows above and under the picture, so they can never meet
+const stand = !ownScenes.includes(post.art);
+// the labels stand under the scene as a short list on one left edge, ticked one after the other (they do not float: a floating label leaves its line)
+const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
+---
+<Base title={post.title} description={post.description} path={`/looks/a/${post.slug}/`} noindex>
+<main id="main" class="lk lk-a">
+<div class="bprog" aria-hidden="true"><i></i></div>
+<article>
+<header class="phero band a-hero" data-phero>
+  <div class="phfx" aria-hidden="true"><i class="phaur"></i><i class="phaur b"></i><i class="phspot"></i>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i class="phpet" style={`--i:${i}`}></i>)}</div>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">XpertAdvice</a><span aria-hidden="true">/</span><span aria-current="page">{post.tag}</span></nav>
+    <p class="krow"><span class="xp">XpertAdvice</span><span class="kicker">{post.tag}</span><span class="lk-meta"><time datetime={post.date}>{niceDate(post.date)}</time>{post.updated && <span>Updated <time datetime={post.updated}>{niceDate(post.updated)}</time></span>}<span>By SEOXpert</span></span></p>
+    {/* the title and the answer are one column; the drawing stands beside them and starts on the title's top line */}
+    <div class="a-top lk-top">
+      <div class="lk-txt">
+        <h1 style={`--n:${L.h1.length}`}>{L.h1a}{L.h1b && <> <em>{L.h1b}</em></>}</h1>
+        <div class="a-ans">
+          <p class="a-q" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500" /><path d="m15.500 15.500 5 5" /></svg><span>{L.query}</span><i></i></p>
+          <div class="bshort"><b>Short answer</b><p class:list={['lk-lead', { long: L.leadLong }]} set:html={L.lead} /></div>
+          <p class="a-go"><a class="btn" href={`#${L.parts[0].id}`}>Read the guide</a><a class="a-next" href={post.cta.href}>{post.cta.label}</a><span>{L.total} parts</span></p>
+        </div>
+        {L.rest && <p class="lk-rest" set:html={L.rest} />}
+      </div>
+      <div class:list={['hart', 'a-art', { stand }]} aria-hidden="true">
+        <i class="hglow"></i>
+        <div class="a-scene"><GuideScene kind={post.art} uid="a" /></div>
+        <p class="a-labs">{L.chips.slice(0, 4).map((c, i) => <span class="hchip seq" style={seq[i]}>{c}</span>)}</p>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="marquee sm" aria-hidden="true"><div class="track">{[0, 1, 2, 3, 4, 5].map(() => <><span>XpertForge</span><span>XpertCore</span><span>Google</span><span>AI search</span><span>XpertRank</span></>)}</div></div>
+
+<div class="a-bar band"><div class="wrap">
+  <details class="a-toc" data-jump><summary><b>In this guide</b><span data-now>{L.jump[0].name}</span></summary>
+    <ol data-spy>{L.jump.map((j) => <li><a href={`#${j.id}`}><i>{j.n}</i>{j.name}</a></li>)}</ol>
+  </details>
+  <a class="btn sm a-out" href={post.cta.href}>{post.cta.label}</a>
+</div></div>
+
+<section class="solid band a-index"><div class="wrap">
+  {L.facts.length > 0 && <div class="a-facts">{L.facts.map((f) => <a class="a-fact" href={`#${f.id}`}><b>{f.n}</b><span>{f.t}</span></a>)}</div>}
+  {/* guides with a price: the service typed into a search field, its price and conditions as the answer */}
+  {post.cta.price && <div class="a-price">
+    <p class="a-pq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={lens} /></svg><b>{post.cta.title}</b></p>
+    <div class="a-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+    <a class="btn" href={post.cta.href}>{post.cta.label}</a>
+  </div>}
+  <nav class="a-list" aria-label="In this guide"><b>In this guide</b><ol>{L.jump.map((j) => <li><a href={`#${j.id}`}><i>{j.n}</i>{j.name}</a></li>)}</ol></nav>
+</div></section>
+
+<div class="bbody" data-guide>
+  {L.parts.map((s, i) => <section class:list={['solid band a-part', i % 2 === 0 && 'tint']}><div class="wrap">
+    {!L.spots[s.id] && <b class="a-big" data-d={String(s.n).slice(-1)} aria-hidden="true">{s.n}</b>}
+    <p class="a-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={lens} /></svg><span>{s.name}</span><i>{s.n} / {tt}</i></p>
+    <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>
+    {L.spots[s.id] && <figure class="lk-spot a-spot" aria-hidden="true"><GuideSpot name={L.spots[s.id]} uid="a" /></figure>}
+    <Fragment set:html={s.html} />
+  </div></section>)}
+  <section class:list={['solid band a-part a-faq', L.parts.length % 2 === 0 && 'tint']}><div class="wrap">
+    <b class="a-big" data-d={String(tt).slice(-1)} aria-hidden="true">{tt}</b>
+    <p class="a-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={lens} /></svg><span>Questions</span><i>{tt} / {tt}</i></p>
+    <h2 id="questions" data-name="Questions">Questions people ask</h2>
+    <div class="bfaq">{post.faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>
+  </div></section>
+</div>
+</article>
+
+<section class="dark band a-step"><div class="wrap">
+  <div class="a-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+  <div class="a-step-b">{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
+</div></section>
+<LookEnd others={L.others} look="a" />
+<LookScript />
+</main>
+{post.art === 'walink' && <script slot="scripts" is:inline src="/js/walink.js" defer></script>}
+{post.art === 'freelance' && <script slot="scripts" is:inline src="/js/askcopy.js" defer></script>}
+</Base>
