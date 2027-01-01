@@ -303,7 +303,7 @@
 /* questions in two columns: a short question stands in the middle of its box, and so does the plus sign */
 @media (min-width:1280px){
   .lk-b .b-in .bfaq:not(:has(details[open])) summary{height:100%;box-sizing:border-box;display:flex;align-items:center}
-  .lk-b .b-in .bfaq summary::after{top:50%;translate:0 -50%;line-height:1}
+  .lk-b .b-in .bfaq summary::after{top:50%;translate:0 calc(-50% - .055em);line-height:1}
   /* a last numbered card alone in its row takes the full width */
   .lk-b .g-points.steps>:last-child:nth-child(odd){grid-column:1/-1}
 }

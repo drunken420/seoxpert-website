@@ -310,7 +310,7 @@
   .lk-a .a-part .wrap:not(:has(>:not(h2,.g-run,.g-tip,.a-no,.a-big)))>.g-run>:first-child{margin-top:0}
 }
 /* the plus sign of a question stands on the middle of the question, however many lines it has */
-.lk-a .a-faq .bfaq summary::after{top:50%;translate:0 -50%;line-height:1}
+.lk-a .a-faq .bfaq summary::after{top:50%;translate:0 calc(-50% - .055em);line-height:1}
 /* links in the dark bands: a light underline that shows on the dark */
 .lk-a :is(.g-key,.g-pair .g-yes) a{text-decoration-color:rgba(233,216,255,.65)}.lk-a :is(.g-key,.g-pair .g-yes) a:hover{text-decoration-color:currentColor}
 /* two example boxes in a row belong together */
