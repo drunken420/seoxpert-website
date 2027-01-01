@@ -352,3 +352,8 @@
 /* inside a pair, in a narrower window: the same distances as a tip on its own */
 @media (min-width:701px) and (max-width:1279px){.lk-a .g-duo>.g-tip{margin-block:30px}.lk-a .g-duo>.g-tip:has(+.g-tip){margin-bottom:0}.lk-a .g-duo>.g-tip+.g-tip{margin-top:16px}.lk-a .g-duo>.g-run{max-width:var(--text)}.lk-a .g-duo:last-child>:last-child{margin-bottom:0}}
 @media (min-width:1280px){.lk-a .two .wrap>.a-big{display:none}.lk-a .two .wrap>.a-no{justify-self:start;grid-row:1}}
+
+/* 2 Jan 2027, from the layout check. Small phones: the search words and the name of the part take a second line, they are never cut.
+   A link you tab to stays clear of the header, the bar under it and the chat button. */
+@media (max-width:700px){.lk-a .a-q span{white-space:normal;overflow:visible}.lk-a .a-toc summary span{white-space:normal;overflow:visible;line-height:1.15;font-size:15px}}
+.lk-a [data-guide] a{scroll-margin-top:calc(var(--head-h,70px) + 90px);scroll-margin-bottom:100px}

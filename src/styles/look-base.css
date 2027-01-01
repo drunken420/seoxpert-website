@@ -102,3 +102,8 @@
   .lk .g-check li{margin:0}
   .lk :is(.lk-a,.lk-b) .g-check.many,.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px}}
 @media (min-width:701px) and (max-width:1080px){.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 2 Jan 2027, from the layout check. The next step: its words take the room left of the price and the button, so these never drop under them on a computer.
+   Long codes (mail records) wrap inside their card. */
+@media (min-width:701px){.lk :is(.a-step,.b-step,.c-step) .wrap>:is(.a-step-t,.b-step-t,.c-step-t){flex:1 1 300px;min-width:0}.lk :is(.a-step,.b-step,.c-step) .bnote{max-width:36em}}
+.lk [data-guide] .g-b{overflow-wrap:anywhere}
