@@ -1561,45 +1561,65 @@ function checkInChrome(dir, html, at, options) {
   assert.equal(output.match(/<body[^>]*>([^<]*)<\/body>/)?.[1], 'PASS');
 }
 
-// The chat's own answers, for when the AI is off: what people ask, and whose prices the answer gives, in order. `later`: asked for the time after the offer.
+// The chat's own answers, for when the AI is off: what people type, and whose prices the answer gives, in order. While the launch offer runs, the
+// later prices follow today's with their date, whatever day the question names.
 const priceTier = Object.fromEntries([...build.tiers, ...care.tiers].map((tier) => [tier.id, tier]));
-const sitePrices = ['landing', 'starter', 'business', 'growth'], seoPrices = ['basic', 'plus', 'pro', 'elite'], bothPrices = ['starter', 'basic', 'business', 'plus', 'growth'];
 const priceQuestions = [
-  { tiers: sitePrices, says: 'one-time payments', now: ['How much for a landing page?', 'landing page price', 'What does a landing page cost?', 'Can you tell me the price of a landing page with Google Ads?', 'What does a website cost?', "What's the price of a website?", 'website cost',
-    'Tell me how much a new website costs', 'cost of web design in Malaysia', 'How much is XpertForge Business?', 'How much is a website in 14 days?', 'Do you have a price list?', 'What do you charge?', 'What does it cost?', 'How much is a landing page before 1 February?'],
-    later: ['How much would a website be from 1 Feb 2027?', 'What is the price of a landing page in February 2027?', 'How much will a landing page cost after January?', 'What would I pay for a website in February?', 'What is the price from February?'] },
-  { tiers: seoPrices, says: 'RM199 a month', usd: 'US$49 a month', now: ['What does it cost for SEO?', 'SEO price?', 'what is the price of seo per month', 'What do you charge for SEO every month?', 'Can you tell me how much SEO costs?', 'cost of search engine optimisation', 'How much is XpertRank Plus?', 'How much is SEO before 1 February?', 'Hi, how much for AI search optimisation?'],
-    later: ['How much does SEO cost from 1 February 2027?', 'How much is SEO in February?', 'What will SEO cost after 31 January?', 'How much is SEO after the launch offer ends?', 'How much is an SEO package in March 2027?', 'What is the starting price for SEO from 01/02/2027?'] },
-  { tiers: bothPrices, says: 'paid once', now: ['How much for a website + SEO?', 'What does a website with monthly SEO cost?'], later: ['How much is a website and SEO from February?'] },
-  { tiers: ['landing', 'starter', 'basic'], says: 'paid once|You pay once', now: ['How much for a landing page and SEO?', 'How much per month?'], later: ['How much for SEO and a landing page in February?'] },
-  { tiers: ['basic', 'elite'], says: 'a month', now: ['What does website maintenance cost?'], later: ['How much is XpertRank from February 2027?'] },
-  { pass: true, says: 'paid once', now: ['How much for a 14-day pass?', 'What does the 14-day pass cost?', 'Price of the pass?', 'How much is the trial?', 'How much to try the dashboard for 14 days?', 'What does the XpertInsight pass cost?', 'How much for a 14-day pass from 1 February 2027?', 'How much is the pass in USD?'], later: [] },
-  { says: 'gets its own quote', now: ['How much for a dashboard?', 'What does a custom dashboard cost?', 'price of a web app', 'How much is a dashboard in February 2027?'], later: [] },
-  { says: 'included with every XpertRank plan', now: ['How much is the XpertInsight dashboard?', 'What is the price of the SEO dashboard?'], later: [] },
-  { says: 'XpertForesight sign-up page|BuySERP', now: ['How much is the SEO research tool?', 'What does your keyword research tool cost?', 'price of XpertForesight', 'How much is the research tool from February?'], later: [] },
+  { tiers: ['landing', 'starter', 'business', 'growth'], says: 'one-time payments', asks: ['How much for a landing page?', 'landing page price', 'What does a landing page cost?', 'Can you tell me the price of a landing page with Google Ads?', 'What does a website cost?', "What's the price of a website?", 'website cost',
+    'Tell me how much a new website costs', 'cost of web design in Malaysia', 'How much is XpertForge Business?', 'How much is a website in 14 days?', 'Do you have a price list?', 'What do you charge?', 'What does it cost?', 'How much is a landing page before 1 February?',
+    'How much would a website be from 1 Feb 2027?', 'What is the price of a landing page in February 2027?', 'How much will a landing page cost after January?', 'What would I pay for a website in February?', 'What is the price from February?',
+    'How much is a website next summer?', 'What does a landing page cost in the second quarter?', 'What will a website cost once the launch offer ends?', 'How much does it cost to design a landing page?'] },
+  { tiers: ['basic', 'plus', 'pro', 'elite'], monthly: true, asks: ['What does it cost for SEO?', 'SEO price?', 'what is the price of seo per month', 'What do you charge for SEO every month?', 'Can you tell me how much SEO costs?', 'cost of search engine optimisation', 'How much is XpertRank Plus?', 'How much is SEO before 1 February?', 'Hi, how much for AI search optimisation?',
+    'How much does SEO cost from 1 February 2027?', 'How much is SEO in February?', 'What will SEO cost after 31 January?', 'How much is SEO after the launch offer ends?', 'How much is an SEO package in March 2027?', 'What is the starting price for SEO from 01/02/2027?', 'How much is SEO now and in February?',
+    'How much for SEO from 02/02/2027?', 'How much does SEO cost in May 2027?', 'What will SEO cost once the offer is over?', 'SEO price in Q2 2027', 'How much is SEO on 2027-06-15?', 'What does XpertRank include in May 2027?'] },
+  { tiers: ['starter', 'basic', 'business', 'plus', 'growth'], says: 'paid once', asks: ['How much for a website + SEO?', 'What does a website with monthly SEO cost?', 'How much is a website and SEO from February?', 'How much for website and SEO in December 2027?'] },
+  { tiers: ['landing', 'starter', 'basic'], says: 'You pay once', asks: ['How much for a landing page and SEO?', 'How much per month?', 'How much for SEO and a landing page in February?'] },
+  { tiers: ['basic', 'elite'], says: 'a month', asks: ['What does website maintenance cost?', 'How much is XpertRank from February 2027?', 'What decides the SEO price next year?'] },
+  { pass: true, says: 'paid once', asks: ['How much for a 14-day pass?', 'What does the 14-day pass cost?', 'Price of the pass?', 'How much is the trial?', 'How much to try the dashboard for 14 days?', 'What does the XpertInsight pass cost?', 'How much for a 14-day pass from 1 February 2027?', 'How much is the pass in USD?'] },
+  { says: 'gets its own quote', asks: ['How much for a dashboard?', 'What does a custom dashboard cost?', 'price of a web app', 'How much is a dashboard in February 2027?', 'How much does it cost to build a reporting dashboard?', 'What does it cost to create an SEO dashboard for my team?', 'How much to design a report dashboard?',
+    'price of a custom SEO dashboard', 'How much for a reporting dashboard built for us?', 'How much would you charge to develop a reporting app?', 'How much to make our own SEO dashboard?'] },
+  { says: 'included with every XpertRank plan', asks: ['How much is the XpertInsight dashboard?', 'What is the price of the SEO dashboard?', 'How much is the SEO dashboard?', 'How much is the reporting dashboard?', 'How much is the SEO dashboard for a website you built?', 'How much is the XpertInsight dashboard for a site you design?', 'If you make my website, how much is the SEO dashboard?'] },
+  { says: 'XpertForesight sign-up page|BuySERP', asks: ['How much is the SEO research tool?', 'What does your keyword research tool cost?', 'price of XpertForesight', 'How much is the research tool from February?'] },
 ];
-/** Every question with the amounts its answer must give, worked out from packages.ts for that day. */
+/** Every question with all amounts of its answer, one by one, worked out from packages.ts for that day. */
 function priceCases(at, cur) {
-  const live = at < cutoff, key = cur === 'RM' ? 'rm' : 'usd';
-  const launch = (tier) => live && (!tier.kw || !rankFull);
-  const amounts = (group, later) => group.pass ? [money(trial.rm, 'RM'), money(trial.usd, 'USD')] : (group.tiers || []).map((id) => money(priceTier[id][launch(priceTier[id]) && !later ? key : key + 'New'], cur));
-  const cases = priceQuestions.flatMap((group) => [false, true].flatMap((later) => group[later ? 'later' : 'now'].map((q) => ({ q, amounts: amounts(group, later),
-    dated: later && group.tiers.some((id) => launch(priceTier[id])), says: group.tiers === seoPrices ? amounts(group, later)[0] + ' a month' : group.says }))));
-  // Asked for both: today's prices, then the later ones.
-  return [...cases, { q: 'How much is SEO now and in February?', amounts: [...new Set([...amounts({ tiers: seoPrices }), ...amounts({ tiers: seoPrices }, true)])], says: 'a month' }];
+  const key = cur === 'RM' ? 'rm' : 'usd', launch = (tier) => at < cutoff && (!tier.kw || !rankFull);
+  return priceQuestions.flatMap(({ tiers = [], pass, monthly, says, asks }) => {
+    const list = tiers.map((id) => priceTier[id]), both = list.some(launch), later = list.map((tier) => money(tier[key + 'New'], cur));
+    const today = pass ? [trial.rm, trial.usd, trial.rm, trial.usd].map((n, i) => money(n, i % 2 ? 'USD' : 'RM')) : list.map((tier, i) => launch(tier) ? money(tier[key], cur) : later[i]);
+    return asks.map((q) => ({ q, both, amounts: both ? [...today, ...later] : today, says: monthly ? today[0] + ' a month' : says }));
+  });
 }
-async function askPrices({ data, cases, usd }) {
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), errors = [];
+async function askPrices({ data, cases, cur, dates }) {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), errors = [], all = (text) => text.match(/(?:RM|US\$)\d+(?:,\d{3})*/g) || [];
+  const last = () => document.querySelector('.cp-log').lastElementChild, button = (text) => [...document.querySelectorAll('.cp-chips button')].find((b) => b.textContent === text);
   window.fetch = async (path) => path === '/chat.json' ? { ok: true, json: async () => data } : { status: 503, json: async () => ({ ok: false, error: 'off' }) };
-  window.sxCur = { on() {}, paint() { for (const el of document.querySelectorAll('#chatpanel [data-rm][data-usd]')) el.textContent = usd ? el.dataset.usd : el.dataset.rm; } };
+  window.sxCur.set(cur);
   document.querySelector('.chatfab').click();
+  await wait(50);
+  const switched = (launch) => document.dispatchEvent(new CustomEvent('checkoutpricechange', { detail: { launch } }));
+  const wrong = (text, { q, both, amounts, says }) => {
+    const given = all(text), [before, after, ...more] = text.split(dates);
+    if (given.join() !== amounts.join() || more.length || (after !== undefined) !== both || both && all(after).length * 2 !== amounts.length || !both && /The prices above|From 1 February 2027:/.test(text) || !says.split('|').some((words) => before.includes(words)))
+      errors.push(q + ' => ' + text.slice(0, 160) + ' [' + given.join(' ') + '], not [' + amounts.join(' ') + ']');
+  };
+  // A picked question stays as it is.
+  const picked = data.faqs.find((f) => f.q === 'Is the website price paid once or every month?'), typed = cases.find((c) => c.q === 'How much per month?');
+  button('Topics').click(); button(picked.topic).click(); button(picked.q).click();
+  await wait(420);
+  wrong(last().textContent, { ...typed, both: false, amounts: typed.amounts.slice(0, 3) });
   const form = document.querySelector('.cp-form');
-  for (const { q, amounts, dated, says } of cases) {
-    form.querySelector('input').value = q;
+  for (const one of cases) {
+    form.querySelector('input').value = one.q;
     form.requestSubmit();
     await wait(420);
-    const text = document.querySelector('.cp-log').lastElementChild.textContent, given = [...new Set(text.match(/(?:RM|US\$)\d+(?:,\d{3})*/g) || [])];
-    if (given.join() !== amounts.join() || text.startsWith('From 1 February 2027: ') !== !!dated || !says.split('|').some((words) => text.includes(words))) errors.push(q + ' => ' + text.slice(0, 160) + ' [' + given.join(' ') + '], not [' + amounts.join(' ') + ']');
+    wrong(last().textContent, one);
+    if (!one.both) continue;
+    // The offer ends while the answer is on the screen: only the later prices stay. Our server says that it still runs: both are back.
+    switched(false);
+    wrong(last().textContent, { ...one, both: false, amounts: one.amounts.slice(one.amounts.length / 2), says: '' });
+    switched(true);
+    wrong(last().textContent, one);
   }
   if (errors.length) throw Error(errors.length + ' wrong: ' + errors.slice(0, 5).join(' | '));
 }
@@ -1630,11 +1650,14 @@ test('built landing card, MYR Offer and checkout agree across the February switc
       });
     });
     const chatData = JSON.parse(readFileSync(join(dir, 'chat.json'), 'utf8'));
-    for (const cur of ['RM', 'USD']) await t.test('price questions while the AI is off, in ' + cur + (at < cutoff ? ', January' : ', February'), leadTapOptions, () => {
-      const cases = priceCases(at, cur);
-      assert.ok(cases.length > 55);
-      checkMessagePage(dir, 'prices-' + cur + at, '<body><header class="site-head"></header><button class="chatfab" data-chat-open></button><div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div><script>' +
-        readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8') + '</script><script>(' + askPrices + ')(' + JSON.stringify({ data: chatData, cases, usd: cur === 'USD' }).replaceAll('<', '\\u003c') + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
+    // The January page is also asked in February, as a tab that stayed open.
+    const currency = html.match(/<script\b[^>]*data-currency[^>]*>([\s\S]*?)<\/script>/i)[1], ends = html.match(/<body\b[^>]*data-offer-cutoff="(\d+)"/)?.[1];
+    assert.equal(ends, at < cutoff ? String(cutoff) : undefined);
+    for (const clock of at < cutoff ? [at, cutoff + 1000] : [at]) for (const cur of ['RM', 'USD']) await t.test('price questions while the AI is off, in ' + cur + ', built in ' + (at < cutoff ? 'January' : 'February') + ', asked in ' + (clock < cutoff ? 'January' : 'February'), leadTapOptions, () => {
+      const cases = priceCases(clock, cur);
+      assert.ok(cases.length > 80);
+      checkMessagePage(dir, 'prices-' + cur + at + '-' + clock, '<body' + (ends ? ' data-offer-cutoff="' + ends + '"' : '') + '><header class="site-head"></header><button class="chatfab" data-chat-open></button><div id="chatpanel" hidden><div class="cp-log"></div><div class="cp-chips"></div><form class="cp-form"><input><button>Send</button></form></div><script>(' + offerClock + ')(' + clock + ')</script><script>' + currency + '</script><script>' +
+        readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8') + '</script><script>(' + askPrices + ')(' + JSON.stringify({ data: chatData, cases, cur, dates: 'The prices above are launch prices until 31 January 2027. From 1 February 2027: ' }).replaceAll('<', '\\u003c') + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
     });
     // What a launch price renews at (W-449): on every page where a plan can be started, only while that price can be bought, and never the opposite.
     for (const page of ['index.html', 'blog/seo-and-website-design', 'blog/website-design-kuala-lumpur-selangor', 'packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
@@ -1991,13 +2014,14 @@ test('the chat window and the server read the same email address', () => {
   const pattern = findEmail.toString().match(/match\((\/.+\/i)\)/)?.[1], unsure = unsureEmail.toString().match(/&& (\/.+\/)\.test/)?.[1];
   assert.ok(pattern && unsure && readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8').includes('var EMAIL = ' + pattern + ', UNSURE = ' + unsure + ';'));
   for (const address of ['+example@example.com', '-example@example.com', '%example@example.com', 'example&co@example.com', "o'example@example.com", 'example.name+tag@mail.example.com', 'first!last@example.com', 'first#last@example.com', 'first$last@example.com', 'first*last@example.com', 'first^last@example.com', 'first~last@example.com']) {
-    for (const text of [address, 'Please write to ' + address + '.', '(' + address + ')', '**' + address + '**', '*' + address + '*', "'" + address + "'", '“' + address + '”', '<' + address + '>', 'Email:' + address, 'mailto:' + address + ', thanks']) {
+    for (const text of [address, 'Please write to ' + address + '.', '(' + address + ')', '**' + address + '**', '*' + address + '*', "'" + address + "'", '“' + address + '”', '<' + address + '>', 'Email:' + address, 'mailto:' + address + ', thanks', address + ',thanks', 'Is it ' + address + '?', address + '...', '(' + address + ').', address + "'s", address + '\nExample', address + '\u3002', address + '\uff0c\u8c22\u8c22']) {
       assert.equal(findEmail(text), address, text);
       assert.equal(unsureEmail(text), false, text);
     }
   }
-  // Never only the end of a longer address: what can't be read for certain is asked for again.
-  for (const text of ['first/last@example.com', 'first=last@example.com', 'first|last@example.com', 'first?last@example.com', 'first{last@example.com', 'first\\last@example.com', 'jos\u00e9@example.com', 'm\u00fcller@example.com', '.example@example.com', "'example@example.com", '"first last"@example.com', 'example@b\u00fccher.example']) {
+  // Never only a part of a longer address: what can't be read for certain is asked for again.
+  for (const text of ['first/last@example.com', 'first=last@example.com', 'first|last@example.com', 'first?last@example.com', 'first{last@example.com', 'first\\last@example.com', 'jos\u00e9@example.com', 'm\u00fcller@example.com', '.example@example.com', "'example@example.com", '"first last"@example.com', 'example@b\u00fccher.example',
+    'example@example.com\u3002my', 'example@example.com\uff0emy', 'example@example.com\uff61my', 'example@example.com\u00e9', 'example@example.com\u0436', 'example@example.com\u6211', 'example@example.com2', 'example@example.com-my', 'example@example.com_x', 'example@example.com.my\u3002x', 'example@example.com...my', 'example@example\u3002com']) {
     assert.equal(findEmail('Please write to ' + text), '', text);
     assert.equal(unsureEmail('Please write to ' + text), true, text);
   }
@@ -2243,7 +2267,8 @@ async function exerciseMessages({ retry, copy, personFirst, faqs }) {
     for (const [typed, q] of cases) {
       send(typed);
       await wait(400);
-      check(last().textContent.trim() === text(faqs.find(f => f.q === q).a), 'its own answer: ' + typed);
+      const own = faqs.find(f => f.q === q).a, said = last().textContent.trim();
+      check(own.includes('data-rm-n') ? said.startsWith(text(own) + ' After the launch offer: ') : said === text(own), 'its own answer: ' + typed);
     }
     if (errors.length) throw Error(errors.join(', '));
     return;

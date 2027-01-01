@@ -385,10 +385,11 @@ export const replySchema = {
 };
 
 /** Pulls an email address out of a visitor's message (for passing the chat to our team). public/js/ui.js has the same two patterns: keep them the same.
- *  The whole address or nothing: it must start after a space, a bracket, a quote or a sign such as ":". Never only the end of a longer one. */
-export const findEmail = (t) => (String(t).match(/(^|[\s<>()[\]:;,"“”‘’])(\*\*?|'|)([A-Z0-9_%+&-][A-Z0-9!#$%&'*+^_~.-]*@[A-Z0-9.-]+\.[A-Z]{2,})\2/i) || [])[3] || '';
+ *  The whole address or nothing: it must start after a space, a bracket, a quote or a sign such as ":", and end before one (or a full stop).
+ *  Never only a part of a longer one. */
+export const findEmail = (t) => (String(t).match(/(^|[\s<>()[\]:;,"“”‘’])(\*\*?|'|)([A-Z0-9_%+&-][A-Z0-9!#$%&'*+^_~.-]*@(?:[A-Z0-9-]+\.)+[A-Z]{2,})\2(?=[.。．｡]*(?:$|[\s<>()[\]:;,!?"'“”‘’*/\\|…–—，、！？；：）]))/i) || [])[3] || '';
 /** Looks like an email address, but it can't be read for certain: the chat then asks for it again and passes nothing on. */
-export const unsureEmail = (t) => !findEmail(t) && /[^\s@\/(<]@[^\s@]+\.[^\s@\d]{2,}/.test(String(t));
+export const unsureEmail = (t) => !findEmail(t) && /[^\s@\/(<]@[^\s@]+[.。．｡][^\s@\d]{2,}/.test(String(t));
 
 /** Checks and trims the chat the browser sends: alternating user / assistant turns, the last one from the visitor. */
 export function cleanHistory(list) {
