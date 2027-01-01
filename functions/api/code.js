@@ -4,6 +4,8 @@ import { lookupIp } from './paid-details.js';
 
 const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
 const unavailable = { ok: false, message: 'This code is unavailable. Ask SEOXpert for a new code.' };
+// We could not look: says nothing about the code, and is the same for every code.
+const retry = { ok: false, retry: true, message: 'We could not check your code. Please try again.' };
 const json = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', ...(status === 405 ? { allow: 'POST' } : {}) },
@@ -22,7 +24,7 @@ export async function onRequest({ request, env }) {
     if (!(await allowAttempt(lookupIp(ip), env.CHAT_KV))) return json(unavailable, 429);
   } catch {
     console.log('code: rejected: rate limit unavailable');
-    return json(unavailable);
+    return json(retry, 503);
   }
 
   const body = await request.json().catch(() => null);
@@ -39,6 +41,7 @@ export async function onRequest({ request, env }) {
   } catch {
     // Stripe errors and fetch exceptions can include the query string.
     console.log('code: rejected: Stripe unavailable');
+    return json(retry, 503);
   }
   return json(unavailable);
 }

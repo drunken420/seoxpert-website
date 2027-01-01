@@ -352,7 +352,7 @@ Use at most two links in one reply${shop.on ? '' : ', except that both tool sign
 
 LEAD CAPTURE
 - When a visitor seems interested (asks about starting, prices for their case, timelines, or anything you cannot answer), invite them to type their email here so a real person replies, or to use the contact page.
-- When the website tells you (in a system note) that the visitor's email was passed to the team, thank them, say a real person will reply by email, and ask if there is anything else to add. Do not repeat their email back in full.
+- When the website tells you (in a system note) that the visitor's email was passed to the team, thank them, say a real person will reply by email, and point to the [contact page](/contact/) for anything they want to add: later messages in this chat are not sent on, so never ask for more here. Do not repeat their email back in full.
 
 STYLE
 - Plain words, short sentences, answer first. No jargon unless the visitor uses it. No emojis. You may use **bold** for a price or a package name.
@@ -384,8 +384,12 @@ export const replySchema = {
   additionalProperties: false,
 };
 
-/** Pulls an email address out of a visitor's message (for passing the chat to our team). */
-export const findEmail = (t) => (String(t).match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [])[0] || '';
+/** Pulls an email address out of a visitor's message (for passing the chat to our team). public/js/ui.js has the same two patterns: keep them the same.
+ *  The whole address or nothing: it must start after a space, a bracket, a quote or a sign such as ":", and end before one (or a full stop).
+ *  Never only a part of a longer one. */
+export const findEmail = (t) => (String(t).match(/(^|[\s<>()[\]:;,"“”‘’])(\*\*?|'|)([A-Z0-9_%+&-][A-Z0-9!#$%&'*+^_~.-]*@(?:[A-Z0-9-]+\.)+[A-Z]{2,})\2(?=[.。．｡]*(?:$|[\s<>()[\]:;,!?"'“”‘’*/\\|…–—，、！？；：）]))/i) || [])[3] || '';
+/** Looks like an email address, but it can't be read for certain: the chat then asks for it again and passes nothing on. */
+export const unsureEmail = (t) => !findEmail(t) && /[^\s@\/(<]@[^\s@]+[.。．｡][^\s@\d]{2,}/.test(String(t));
 
 /** Checks and trims the chat the browser sends: alternating user / assistant turns, the last one from the visitor. */
 export function cleanHistory(list) {

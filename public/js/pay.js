@@ -11,6 +11,7 @@
   }
 
   var unavailable = 'This code is unavailable. Ask SEOXpert for a new code.';
+  var tryAgain = 'We could not check your code. Please try again.';
   var disclosures = new Map();
   var codeRequest;
   var checkoutBusy = false;
@@ -58,11 +59,11 @@
         location.assign(result.go);
         leaving = true;
       } else {
-        box.message.textContent = unavailable;
+        box.message.textContent = result && result.retry ? tryAgain : unavailable;
       }
     } catch (x) {
       if (codeRequest === request) {
-        box.message.textContent = unavailable;
+        box.message.textContent = tryAgain;
       }
     } finally {
       if (!leaving && codeRequest === request) {

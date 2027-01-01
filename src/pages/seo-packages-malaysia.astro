@@ -21,6 +21,7 @@ import '../styles/page.css';
 import { site, whatsappLink, talkLabel, areaLd } from '../config';
 import { care, trial, fmt, px, yearly, offer, offersLd, rankLaunch, rankFirst, rankNoteHtml, rankRenewHtml } from '../data/packages';
 import { pageFaq } from '../lib/faq';
+import { nb } from '../lib/nb';
 import { shop } from '../data/tool-shop'; // the "website we didn't build" answer and its tool links: one switch
 const [basic, , , elite] = care.tiers;
 const short = (n: string) => n.replace('XpertRank ', '');
@@ -96,7 +97,7 @@ const extraLd = [{ '@type': 'Service', name: 'SEO packages in Malaysia: XpertRan
   <h2 class="rv">What should a good SEO package include?</h2>
   <p class="sub rv">Whether it is called an SEO package, an SEO plan or an SEO optimisation package, check for these six things. Here is how each of our packages does it.</p>
   <div class="grid3">
-    {look.map(([h, p], i) => <div class="fcard rv" style={`--d:${i % 3}`}><div class="pet" style={`--r:${i * 60}deg`}></div><h3>{h}</h3><p set:html={p} /></div>)}
+    {look.map(([h, p], i) => <div class="fcard rv" style={`--d:${i % 3}`}><div class="pet" style={`--r:${i * 60}deg`}></div><h3>{h}</h3><p set:html={nb(p)} /></div>)}
   </div>
 </div></section>
 

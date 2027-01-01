@@ -315,6 +315,14 @@
       row.scrollTo({ left: left, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
     }
 
+    // Tab into a card that is still off to the side: bring the whole card in, as a press on its tab does.
+    // Keyboard only (:focus-visible): the row must not move under a finger or a mouse.
+    row.addEventListener('focusin', function (event) {
+      var index = cards.findIndex(function (card) { return card.contains(event.target); });
+      if (index < 0 || !phone.matches || !event.target.matches(':focus-visible')) return;
+      show(index, false);
+    });
+
     // Safari versions without scrollend get a fresh check after the last snap frame.
     row.addEventListener('scrollend', settle);
     row.addEventListener('scroll', function () {

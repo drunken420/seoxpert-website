@@ -200,7 +200,10 @@
 }
 @media (prefers-reduced-motion:reduce){.xiph *,.xiseg *{animation:none!important}.xishots img{transition:none}}
 /* "No extra fee": the three XpertRank plans, with the keywords each one tracks */
-.xiinc{align-items:center}
+.xiinc{align-items:start}
+/* The text starts level with the plans and stays beside them when a visitor opens one. In a low window it first scrolls to its last line. */
+@media (min-width:901px){.xiinc>:first-child{position:sticky;top:min(calc(var(--head-h) + 28px),calc(100vh - 790px))}}
+@media (min-width:901px) and (max-width:1200px){.xiinc>:first-child{top:min(calc(var(--head-h) + 28px),calc(100vh - 930px))}} /* narrower, so more lines */
 .xiplans{display:grid;gap:14px}
 .xiplan{position:relative;padding:20px 22px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -46px rgba(61,10,102,.55);display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center;transition:transform .3s,box-shadow .3s}
 .xiplan:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px #d6c2ee,0 36px 70px -40px rgba(61,10,102,.6)}

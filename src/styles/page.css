@@ -250,6 +250,7 @@ pre.codecard{margin:0;overflow-x:auto}
 .hchip.plain{padding-left:14px}.hchip.plain::before{width:9px;height:9px;border-radius:100% 0 0 0;background:var(--acc)}
 .hchip.plus::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.5v7M2.5 6h7' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
 .hchip.seq::before{animation:hon 9s linear calc(var(--n)*.9s) infinite both}
+@media (prefers-reduced-motion:reduce){.hchip.seq::before{animation:none}} /* its last frame is the pale one: keep every tick purple */
 @keyframes hon{0%,5%{background-color:#d9c9ec}10%,90%{background-color:var(--acc)}100%{background-color:#d9c9ec}}
 .hpet{width:var(--s);height:var(--s);border-radius:0 100% 0 0;background:linear-gradient(135deg,var(--acc2),var(--acc));rotate:var(--r);opacity:.75}
 .hwin{left:5%;top:11%;width:80%;height:74%;overflow:hidden}
@@ -474,10 +475,10 @@ pre.codecard{margin:0;overflow-x:auto}
 .cfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .cfoot .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cnote{margin:0;font-size:14px;color:var(--mute)}
-.cstatus{margin:0;font-weight:600}.cstatus:empty{display:none}
+.cstatus{margin:0;font-weight:600;scroll-margin:90px 0 100px}.cstatus:empty{display:none}
 .cstatus.ok{color:#14794a}.cstatus.err{color:#c0264b}
 .cform.sent>*:not(.cdone){display:none}
-.cdone{display:grid;gap:10px;justify-items:start;padding:20px 4px}
+.cdone{overflow-wrap:anywhere;display:grid;gap:10px;justify-items:start;padding:20px 4px}
 .cdone i{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--acc);color:#fff}.cdone i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .cdone b{font:700 26px/1.15 var(--f-d)}.cdone p{margin:0;color:var(--soft)}
 .cside{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -610,7 +611,7 @@ pre.codecard{margin:0;overflow-x:auto}
 /* Promise glow when the chip is pressed (Suhen 2026-11-15) */
 .pkmb.glow{animation:pkglow 1.6s ease}
 @keyframes pkglow{0%,100%{box-shadow:0 0 0 0 rgba(242,193,78,0)}30%{box-shadow:0 0 0 6px rgba(242,193,78,.55)}}
-.pkquote{margin:12px 0 0;font-size:14px;color:var(--soft,#5b5368)}
+.pkstep>.pkquote{margin:14px 0 0;font-size:14px;color:var(--soft,#5b5368)}
 .pkquote a{font-weight:600;color:var(--acc);text-underline-offset:3px}
 
 /* "Backed by our money-back promise" badge on every XpertRank card (Suhen 2026-11-15: every paid plan, not the Trial) */
@@ -990,7 +991,7 @@ a.fcard:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 .pshort p{max-width:62em}
 .pshort b{font:600 13px/1 var(--f-m);color:#d9b8ff;letter-spacing:.04em;text-transform:uppercase}
 .pshort p{margin:10px 0 0;font-size:18.5px;line-height:1.55}
-.pshort+.sub{margin-top:18px}
+.pshort+.sub,.ticks+.sub{margin-top:18px}
 .pxgrid .cmptab td{text-align:center}
 .pxgrid .cmptab thead th:not(:first-child){text-align:center}
 .pxgrid .cmptab tbody th small{display:block;margin-top:5px;font:600 12px/1 var(--f-b);color:var(--mute)}

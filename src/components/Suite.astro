@@ -14,6 +14,7 @@
 // Styles: "product suite" at the end of src/styles/site.css. The mouse light comes from ui.js (.stc).
 import icon from '../fragments/icon.svg?raw';
 import { build, landing, care, offer, offerHtml, rankCardHtml, hostMonths, px } from '../data/packages';
+import { nb } from '../lib/nb';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 type Product = 'forge' | 'rank' | 'insight' | 'foresight';
 interface Props { here?: Product; title?: string; eyebrow?: string; intro?: string; tint?: boolean; compact?: boolean }
@@ -70,9 +71,9 @@ const lists: Partial<Record<Product, { rows: [string, string, string][]; note: s
             {lists[k] && showList(k) ? <Fragment>
               <ul class="stl">{lists[k]!.rows.map(([n, d, pr]) => <li><span><b>{n}</b>{d}</span><b set:html={pr}></b></li>)}</ul>
               {lists[k]!.note && <p class="stnote stoffer" set:html={lists[k]!.note}></p>}
-              <p class="stfrom stalt" set:html={c.from}></p>
+              <p class="stfrom stalt" set:html={c.from && nb(c.from)}></p>
             </Fragment> : <Fragment>
-              <p class="stfrom" set:html={c.from}></p>
+              <p class="stfrom" set:html={c.from && nb(c.from)}></p>
               {lists[k] && !compact && lists[k]!.note && <p class="stnote stoffer" set:html={lists[k]!.note}></p>}
             </Fragment>}
             <a class="more" href={c.go[0]}>{c.go[1]}</a>

@@ -117,6 +117,8 @@ for (const f of fs.readdirSync('functions', { recursive: true }).filter((x) => S
   // Suhen 2026-12-08: "i dont really like the email hello": never send from or show a hello@ address.
   if (/(^|[^a-z0-9._%+-])hello@[a-z0-9.-]+\.[a-z]{2,}/i.test(fs.readFileSync(path.join('functions', String(f)), 'utf8'))) fail(`functions/${f}`, 'uses a hello@ address; Suhen picked orders@seoxpert.my for automatic emails');
 }
+// "Reduce motion" also stops stars, glows and dots drawn with ::before and ::after (2026-12-31: three kinds kept moving).
+if (!/@media \(prefers-reduced-motion:reduce\)\{[^\n]*\*,\*::before,\*::after\{animation-duration:\.01ms!important;animation-iteration-count:1!important\}/.test(fs.readFileSync('src/styles/site.css', 'utf8'))) fail('src/styles/site.css', 'the reduced-motion rule must cover *, *::before and *::after');
 // Only publish the company number (Suhen 2026-12-05). Compare national digits so
 // the local trunk prefix, country code and display punctuation do not affect the match.
 const companyTelephone = '+601124242982';
@@ -395,7 +397,14 @@ for (const p of pages) {
   if (oldInsightJoin.test(html)) fail(p, 'uses the old XpertInsight join path /join/insight/; link https://insight.seoxpert.my/join');
   for (const x of editPromises(text)) fail(p, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
-  if (title.length < 20 || title.length > 65) fail(p, `title is ${title.length} characters (want 20 to 65)`);
+  // At most 60 since 2026-12-31 (WEBSITE-STANDARDS): Google cuts longer ones. The title a page gets when the launch prices end counts too.
+  const laterTitle = decodeHTMLAttribute((html.match(/\sdata-after-title="([^"]*)"/) || [])[1] || '');
+  for (const words of [decodeHTML(title), laterTitle || decodeHTML(title)]) if (words.length < 20 || words.length > 60) { fail(p, `title is ${words.length} characters (want 20 to 60): ${words}`); break; }
+  // A word never breaks at its hyphen in a heading or a card ("sold-" / "out", 2026-12-31): src/lib/nb.ts puts it in <span class="nb">.
+  for (const [part] of html.matchAll(/<h2\b[\s\S]*?<\/h2>|<p class="?stfrom\b[\s\S]*?<\/p>|<a class="?[rb]card\b[\s\S]*?<\/a>/g)) {
+    const loose = part.replace(/<svg\b[\s\S]*?<\/svg>|<span class="?nb"?>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, ' ').match(/\w+(?:-\w+)+/);
+    if (loose) fail(p, `"${loose[0]}" in a heading or card can break at its hyphen: use nb() from src/lib/nb.ts`);
+  }
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   if (desc.length < 70 || desc.length > 170) fail(p, `description is ${desc.length} characters (want 70 to 170)`);
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) fail(p, 'needs exactly one h1');

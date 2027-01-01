@@ -47,8 +47,11 @@
 (function () {
   var panel = document.getElementById('chatpanel'); if (!panel) return;
   var log = panel.querySelector('.cp-log'), chips = panel.querySelector('.cp-chips'), form = panel.querySelector('.cp-form'), input = form.querySelector('input'), fab = document.querySelector('.chatfab');
-  var data = null, loading = null, index = [], asked = {}, started = false, dq = {}, da = {};
-  var hist = [], sent = [], aiOn = true, aiCount = 0, busy = false; // the conversation, for the AI
+  var data = null, loading = null, index = [], asked = {}, greeting = null, started = null, dq = {}, da = {};
+  var hist = [], sent = [], aiOn = true, busy = false, contactNotice = '', mailDown = false, wantsPerson = false;
+  var chatId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); // so a retry never emails our team twice
+  var cannotPass = 'I can\'t pass messages to our team right now.', already = 'Our team already has your email. To add something, use <a href="/contact/">the contact page</a>.';
+  var EMAIL = /(^|[\s<>()[\]:;,"“”‘’])(\*\*?|'|)([A-Z0-9_%+&-][A-Z0-9!#$%&'*+^_~.-]*@(?:[A-Z0-9-]+\.)+[A-Z]{2,})\2(?=[.。．｡]*(?:$|[\s<>()[\]:;,!?"'“”‘’*/\\|…–—，、！？；：）]))/i, UNSURE = /[^\s@\/(<]@[^\s@]+[.。．｡][^\s@\d]{2,}/; // the same as findEmail and unsureEmail in src/lib/chat-ai.js
   function uniq(a) { return a.filter(function (w, i) { return a.indexOf(w) === i; }); }
   var STOP = 'a an and are as at be by can do does for from how i in is it me my of on or our that the this to we what when who will with you your about have has get any there much myself offer offers provide sell need want also just like'.split(' ');
   // words that mean the same thing for matching
@@ -60,11 +63,46 @@
     portfolio: 'built', examples: 'built', site: 'website', sites: 'website', websites: 'website', webpage: 'page', pages: 'page', look: 'care', after: 'care',
     another: 'else', other: 'else', someone: 'else', elsewhere: 'else', existing: 'else', agency: 'else', previous: 'else', team: 'founder', owner: 'founder', who: 'founder', blogs: 'blog', posts: 'blog', articles: 'blog', start: 'start', begin: 'start', process: 'start', steps: 'start', area: 'areas', location: 'areas', overseas: 'areas', abroad: 'areas', international: 'areas', worldwide: 'areas', world: 'areas', global: 'areas', remote: 'areas', remotely: 'areas', countries: 'areas', country: 'areas', build: 'start', make: 'start', create: 'start', new: 'start' };
   // a few questions people ask in many ways: these phrases go straight to their answer
-  var INTENT = [[/guarantee|promise|page (1|one)|first page|top of google|number one|#1/, 'Can you guarantee first page on Google?'], [/someone else|another (company|agency|developer|designer)|built elsewhere|wordpress|wix|shopify|already have a (web)?site/, 'Can you look after a website built by someone else?'], [/^how much\b(?!.*(hosting|care|month|usd|dollar))|^what does (it|a website) cost|^(cost|costs|price|prices|pricing)\??$/, 'How much does a website cost?'], [/overseas|abroad|international|worldwide|outside malaysia|other countr|remote|which areas|where do you work/, 'Which areas do you work in?'], [/(want|need|like) (to )?(build|make|create|get|have) (a |my |an )?(new )?(web)?site|new website/, 'How does a website project start?']];
+  var INTENT = [[/guarantee|promise|page (1|one)|first page|top of google|number one|#1/, 'Can you guarantee first page on Google?'], [/someone else|another (company|agency|developer|designer)|built elsewhere|wordpress|wix|shopify|already have a (web)?site/, 'Can you look after a website built by someone else?'], [/^(?!.*\b(hosting|domain|care|month(ly)?|usd|dollars?)\b)(.*\b(how much|web ?sites?|web ?pages?|landing|web design|xpertforge)\b|what (does|will|would) (it|this) cost\b|(what('?s| are| is| do| does)? )?(your |the |you )?(new |current |feb(ruary)? )?(costs?|prices?|pricing|fees?|charges?)( list)?( (from|in|after) .*)?[^a-z]*$|.*\bprice list\b)/, 'How much does a website cost?', 1], [/overseas|abroad|international|worldwide|outside malaysia|other countr|remote|which areas|where do you work/, 'Which areas do you work in?'], [/(want|need|like) (to )?(build|make|create|get|have) (a |my |an )?(new )?(web)?site|new website/, 'How does a website project start?']];
+  // A question for a price, however it is put. What it is for decides the answer, in the order below; the website price above comes last.
+  // The 1 at the end of a rule: only in a question for a price.
+  var PRICE = /\bhow much\b(?! (time|longer|work|content|traffic)\b)|^(?!.*\b(why|worth|decides?|depends?|includes?|included|differen\w*|discounts?|extra|hidden|refunds?|pa(y|id) once|per click|shows?|dollars?|usd)\b).*\b(costs?|prices?|pricing|fees?|quotes?|cheapest|charges|(you|u) charge|(your|seo) rates|what (do|will|would) (i|we) pay)\b/;
+  INTENT.splice(2, 0,
+    [/\b((build|mak|creat|develop|design)(e|ing)?|custom\S*|bespoke)( (?!(and|with|plus|how|what|web ?sites?|sites?|pages?|use|using)\b)[\w-]+){0,5} (apps?|applications?|dashboards?|tools?|systems?|platforms?|portals?|software|products?|something|anything|one|version),?( (?!(i|we|would|and|with|plus|how|what)\b)[\w-]+){0,4} (like|similar to|such as|same as)( (the|your))? xpertinsight\b/, 'How much does a web app or dashboard cost?', 1],
+    [/^((?!.*\bxpertinsight\b)|(?=.*(\b(apps?|applications?|dashboards?|something|one),?( [\w-]+){0,2} (like|similar to|such as|same as)( (the|your))? xpertinsight\b|\bxpertinsight([ -](style|type)|-like)\b))).*(\b((build|mak|creat|develop|design)(e|ing)?|custom\S*|bespoke|tailor\S*)( (?!(and|with|plus)\b)[\w-]+){0,5} (apps?|applications?|dashboards?)\b|\b(apps?|applications?|dashboards?) ((?!for\b)[\w-]+ ){0,2}(built|made|created|developed|designed)\b)/, 'How much does a web app or dashboard cost?', 1],
+    [/\b(go(es|ing)? up|increas\w*|ris(e|es|ing)|(new|later|feb(ruary)?) prices?)\b/, 'Will the prices go up?', 1],
+    [/^(?=.*(\bxpertforesight\b|\b(seo|keywords?|research)( research| analysis)? (tools?|software)\b)).*\b(trial|try|pass)\b/, 'Can I try XpertForesight first?', 1],
+    [/\bxpertforesight\b|\b(seo|keywords?|research)( research| analysis)? (tools?|software)\b|\btools? (for|to) .*\b(seo|keywords?|research)\b/, 'How much does XpertForesight cost?', 1],
+    [/\b(pass|trial)\b|\btry\b.*\b(xpertinsight|dashboard)\b|^(?!.*\b(web ?sites?|landing)\b).*\b14[ -]?days?\b/, 'Can I try XpertInsight first?', 1],
+    [/\bxpertinsight\b|\b(seo|report|reporting) dashboards?\b/, 'Does XpertInsight cost extra?', 1],
+    [/\b(apps?|applications?|dashboards?)\b/, 'How much does a web app or dashboard cost?', 1],
+    [/\bxpertrank (basic|plus|pro|elite)\b/, 'How much do SEO services cost in Malaysia?', 1],
+    [/\b(maintenance|maintain|xpertrank)\b/, 'How much do your website maintenance plans cost?', 1],
+    [/^(?=.*\bseo\b).*\blanding\b/, 'Is the website price paid once or every month?', 1],
+    [/^(?=.*\bseo\b).*\bweb(site)? design\b|\bweb ?sites? ?(and|with|plus|&|\+) (\w+ )?seo\b|\bseo ?(and|with|plus|&|\+) (a )?(new )?web ?site\b/, 'How much do web design and SEO cost together?', 1],
+    [/^(?=.*\bseo\b).*\bpackages?\b|\b\d+ (target )?keywords\b/, 'How much is an SEO package in Malaysia?', 1],
+    [/\bseo\b|\bai search\b|\brank(ing)?\b.*\bgoogle\b|\bgoogle rank/, 'How much do SEO services cost in Malaysia?', 1],
+    [/^(?!.*\b(hosting|domain|care)\b).*\bmonth(ly)?\b/, 'Is the website price paid once or every month?', 1]
+  );
+  // An answer with launch prices also gives the later ones it holds (px and offerHtml in src/data/packages.ts), each with its date, whatever day
+  // the visitor asks about. Marked as part of the offer, so the page takes that half away when the offer ends (afterOffer in src/layouts/Base.astro).
+  function bothPrices(html) {
+    var d = document.createElement('div'); d.innerHTML = html;
+    if (!d.querySelector('[data-rm-n]')) return html;
+    [].forEach.call(d.querySelectorAll('[data-pk-offer]'), function (el) { el.parentNode.replaceChild(document.createTextNode(el.getAttribute('data-after') || ''), el); });
+    [].forEach.call(d.querySelectorAll('[data-rm-n]'), function (el) {
+      ['rm', 'usd'].forEach(function (cur) { el.setAttribute('data-' + cur, el.getAttribute('data-' + cur + '-n')); el.removeAttribute('data-' + cur + '-n'); });
+      el.textContent = el.getAttribute('data-rm');
+    });
+    var priced = d.innerHTML.split(/\.\s+(?=[A-Z<])/).filter(function (s) { return /data-rm=/.test(s); }).join('. ').replace(/\.?\s*$/, '.'); // only the sentences with a price
+    return html + '<span data-pk-offer> <br><br>' + (data.from ? 'The prices above are launch prices until ' + esc(data.until) + '. <b>From ' + esc(data.from) : '<b>After the launch offer') + ':</b> ' + priced + '</span>';
+  }
+  function letters(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function words(t) { return t.toLowerCase().replace(/how much/g, 'cost').replace(/who (are|is) (you|seoxpert|behind)/g, 'founder').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && STOP.indexOf(w) < 0; }).map(function (w) { var b = w.length > 3 ? w.replace(/s$/, '') : w; return SAME[w] || SAME[b] || b; }); }
   function contact() {
     var parts = [];
-    if (data && data.whatsapp) parts.push('on <a href="' + data.whatsapp + '">WhatsApp</a>');
+    var wa = data ? data.whatsapp : document.body.dataset.wa && 'https://wa.me/' + document.body.dataset.wa;
+    if (wa) parts.push('on <a href="' + wa + '">WhatsApp</a>');
     if (data && data.phone && /^tel:\+\d+$/.test(data.phone.href)) {
       parts.push('by phone at <a href="' + data.phone.href + '" data-track="Call SEOXpert">' + esc(data.phone.display) + '</a>');
     }
@@ -97,11 +135,14 @@
     return out.join('');
   }
   function load() {
-    if (!loading) loading = fetch('/chat.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
-      data = d; index = d.faqs.map(function (f) { return { f: f, q: words(f.q), a: words(f.t) }; });
+    if (loading) return loading;
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 10000); // a stuck load can be tried again
+    loading = fetch('/chat.json', ctl ? { signal: ctl.signal } : undefined).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+      index = d.faqs.map(function (f) { return { f: f, q: words(f.q), a: words(f.t) }; });
       // rare words count for more than common ones like "website"
       index.forEach(function (it) { uniq(it.q).forEach(function (w) { dq[w] = (dq[w] || 0) + 1; }); uniq(it.a).forEach(function (w) { da[w] = (da[w] || 0) + 1; }); });
-    });
+      data = d; clearTimeout(tm);
+    }).catch(function (e) { clearTimeout(tm); loading = null; throw e; });
     return loading;
   }
   // The chips under the chat: ONE row that scrolls sideways (Suhen 2026-11-16: the old topic area looked crowded).
@@ -123,9 +164,11 @@
   }
   function person() {
     bubble('me', 'Talk to a person');
-    var r = 'Happy to. Type your <b>email</b> and a short note here, and a real person from our team will reply by email. Or use <a href="/contact/">the contact page</a>.';
+    wantsPerson = !contactNotice && !sent.length;
+    var r = contactNotice ? contactNotice + ' Please reach us ' + contact() + '.' : sent.length ? already
+      : 'Happy to help. Type your <b>email</b> and a short note here, or use <a href="/contact/">the contact page</a>.';
     bubble('ai', r); hist.push({ role: 'user', text: 'I would like to talk to a person.' }, { role: 'assistant', text: plain(r) });
-    show([]); input.placeholder = 'Your email and a short note'; input.focus();
+    show([]); input.placeholder = wantsPerson ? 'Your email and a short note' : 'Type your question'; input.focus();
   }
   function topic(t) {
     bubble('me', esc(t)); var list = data.faqs.filter(function (f) { return f.topic === t; });
@@ -133,62 +176,100 @@
   }
   function related(f) { return data.faqs.filter(function (o) { return o !== f && o.topic === f.topic && !asked[o.q]; }).slice(0, 3); }
   function answer(text, pick) {
-    var t = text.toLowerCase(), w = words(text), best = pick || null, score = pick ? 9 : 0;
-    if (!pick) INTENT.some(function (it) { if (!it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
+    // The greeting and the email address are not part of the question.
+    var hi = /^(hi|hello|hey|good (morning|afternoon|evening))\b( there\b)?[\s,.!]*/, said = text.replace(/\S*@\S*/g, ' ').toLowerCase().replace(/search engine optimi[sz]ation/g, 'seo').trim(), t = said.replace(hi, ''), asks = PRICE.test(t), w = words(t), best = pick || null, score = pick ? 9 : 0;
+    if (!pick && letters(t)) { best = data.faqs.filter(function (f) { return letters(f.q) === letters(t); })[0] || null; score = best ? 9 : 0; } // one of our own questions, word for word
+    if (!best) INTENT.some(function (it) { if (it[2] && !asks || !it[0].test(t)) return false; best = data.faqs.filter(function (f) { return f.q === it[1]; })[0] || null; score = best ? 9 : 0; return !!best; });
     if (!best) index.forEach(function (it) { var s = 0; uniq(w).forEach(function (x) { if (it.q.indexOf(x) >= 0) s += 2 / Math.sqrt(dq[x]); else if (it.a.indexOf(x) >= 0) s += 1 / Math.sqrt(da[x]); }); if (s > score) { score = s; best = it.f; } });
-    if (!pick && /^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
-    if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return ['You can reach us ' + contact() + '. A real person reads every message.', null];
-    if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? best.a : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
-    return ['I do not have a ready answer for that yet. Reach us ' + contact() + ' and a real person will reply, or tap Topics below.', null];
+    if (!pick && /\b(contact|whatsapp|call|talk|speak|human|person|reach)\b/.test(t) && score < 4) return [contactNotice + ' Please reach us ' + contact() + '.', null];
+    if (!pick && score < 1.3 && hi.test(said)) return ['Hello. Ask me about website design, prices, website maintenance or how we work.', null];
+    if (best && score >= 1.3) { asked[best.q] = 1; return [best.ready ? (pick ? best.a : bothPrices(best.a)) : 'We are still finalising this answer. Reach us ' + contact() + ' and we will tell you directly.', best]; }
+    return ['I do not have a ready answer for that yet. Reach us ' + contact() + ' or tap Topics below.', null];
   }
   function track(name) { try { if (window.gtag) window.gtag('event', name, { place: 'chat' }); } catch (e) {} }
   // Ask the AI. Resolves with its answer, or rejects (then the instant answers take over).
-  function askAi() {
+  function askAi(email) {
     if (!aiOn) return Promise.reject(new Error('off'));
     var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
-    return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: hist.slice(-16), page: location.pathname, sent: sent, cur: window.__sxCur === 'USD' ? 'USD' : 'RM' }) })
+    return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: hist.slice(-16), page: location.pathname, sent: sent, chat: chatId, mail: mailDown ? 'down' : '', cur: window.__sxCur === 'USD' ? 'USD' : 'RM' }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { clearTimeout(tm); d.status = r.status; return d; }); })
       .then(function (d) {
-        if (d.lead) { var e = (hist[hist.length - 1].text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [''])[0].toLowerCase(); if (e) sent.push(e); track('generate_lead'); input.placeholder = 'Type your question'; }
+        if (email && sent.indexOf(email) < 0) {
+          mailDown = d.lead !== true && d.known !== true;
+          // Counted at the first confirmation, also when an earlier try had arrived without the browser hearing it.
+          if (!mailDown) { sent.push(email); track('generate_lead'); }
+        }
+        if (d.mail === 'off') mailDown = true; // our own mail key is missing: nothing typed here can reach the team
         if (d.ok && d.reply) return d;
-        if (d.error === 'off' || d.error === 'key' || d.status === 404 || d.status === 405) aiOn = false; // not set up here: instant answers only
-        var err = new Error(d.error || 'ai'); err.lead = d.lead; throw err;
-      }, function (e) { clearTimeout(tm); throw e; });
+        var off = d.error === 'off' || d.status === 404 || d.status === 405;
+        if (off || d.error === 'key') aiOn = false; // not set up here: instant answers only
+        var err = new Error(off ? 'off' : d.error || 'ai'); err.lead = d.lead; err.known = d.known; throw err;
+      }, function (e) { clearTimeout(tm); if (email && sent.indexOf(email) < 0) mailDown = true; throw e; });
   }
   function ask(text, pick) {
     if (busy) return; busy = true;
     bubble('me', esc(text)); var ai = bubble('ai', '<span class="dots"><i></i><i></i><i></i></span>'); chips.innerHTML = '';
     hist.push({ role: 'user', text: text });
-    var t0 = Date.now();
-    function done() { busy = false; log.scrollTop = log.scrollHeight; }
-    function instant(note) {
-      var r = answer(text, pick); ai.innerHTML = r[0] + (note ? '<small class="cp-note">' + note + '</small>' : ''); if (window.sxCur) window.sxCur.paint(); // RM or USD, like the rest of the page
-      hist.push({ role: 'assistant', text: plain(r[0]) }); // so the AI sees this answer on the next question (was lost behind the note above until 2026-11-17)
-      if (r[1]) { var rel = related(r[1]); show(rel); } else show([]);
-      done();
+    var t0 = Date.now(), email = ((text.match(EMAIL) || [])[3] || '').toLowerCase(), unsure = !pick && !email && UNSURE.test(text);
+    var known = email && sent.indexOf(email) >= 0; // the server sends each email address to the team once per chat
+    var passed = 'We passed your message to our team. To add something, use <a href="/contact/">the contact page</a>.';
+    function done(html, suggestions, reply) {
+      ai.innerHTML = html;
+      if (!reply && window.sxCur) window.sxCur.paint(); // RM or USD, like the rest of the page
+      hist.push({ role: 'assistant', text: reply || plain(ai.innerHTML) }); // the words on the screen: the visitor's currency, and today's price after the offer
+      show(suggestions || []); wantsPerson = false; input.placeholder = 'Type your question';
+      busy = false; log.scrollTop = log.scrollHeight;
     }
-    load().then(function () {
-      if (pick) { setTimeout(function () { instant(''); }, 380); return; } // a picked question has a ready answer
-      askAi().then(function (d) {
-        ai.classList.add('md'); ai.innerHTML = md(d.reply); hist.push({ role: 'assistant', text: d.reply }); aiCount++;
-        show(d.suggestions || []); done();
-      }, function (e) {
-        // still a helpful answer, from our own questions and answers
-        setTimeout(function () { instant(e && e.lead ? 'We passed your email to our team, and a real person will reply.' : ''); }, Math.max(0, 380 - (Date.now() - t0)));
-      });
-    }).catch(function () { ai.innerHTML = 'The answers did not load. Reach us ' + contact() + ' and a real person will reply.'; hist.pop(); done(); });
+    function noted(html, note) { return html + (note ? '<small class="cp-note">' + note + '</small>' : ''); }
+    // Our own ready answers. `lead` true: the server sent the message to the team before the AI failed.
+    function instant(lead, off) {
+      var r = answer(text, pick), next = r[1] ? related(r[1]) : [];
+      if (lead) { done(r[1] ? noted(r[0], passed) : passed, next); return; }
+      if (!pick && !known && (email || unsure || wantsPerson)) { unconfirmed(r, next, off); return; }
+      if (known && !r[1]) { done(already); return; }
+      done(noted(r[0], known ? already : ''), next);
+    }
+    // Nobody told us that the message arrived: help with the question if we can, then say so (the end of the bubble is what the visitor sees).
+    // `off`: it was never sent, so we know that it did not arrive.
+    function unconfirmed(r, next, off) {
+      var message = !email ? cannotPass : off ? 'Sorry, your message did not reach our team.' : 'Sorry, we can\'t be sure your message reached our team.';
+      contactNotice = cannotPass;
+      done((r[1] ? r[0] + '<br><br>' : '') + message + ' Please reach us ' + contact() + '.', next);
+    }
+    if (pick) { setTimeout(function () { instant(); }, 380); return; }
+    askAi(email).then(function (d) {
+      contactNotice = mailDown ? cannotPass : '';
+      known = known || d.known === true;
+      if (email && !known && d.lead !== true) { var r = answer(text); unconfirmed(r, r[1] ? related(r[1]) : []); return; }
+      var note = d.lead === true ? passed : known ? already : !wantsPerson && !unsure ? '' : mailDown ? cannotPass + ' Please reach us ' + contact() + '.'
+        : unsure ? 'We could not read your email address for certain, so we did not pass it on. Please type only your email address, or use <a href="/contact/">the contact page</a>.' : 'To hear from our team, type your email here.';
+      ai.classList.add('md');
+      done(noted(md(d.reply), note), d.suggestions, d.reply);
+    }, function (e) {
+      var lead = !!e && e.lead === true;
+      known = known || !!e && e.known === true;
+      contactNotice = lead ? '' : cannotPass;
+      setTimeout(function () { instant(lead, !!e && e.message === 'off'); }, Math.max(0, 380 - (Date.now() - t0)));
+    });
+  }
+  function welcome() {
+    if (started) return started;
+    if (!greeting) greeting = bubble('ai', '');
+    greeting.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    started = load().then(function () {
+      greeting.innerHTML = 'Hello. Ask me anything about our websites, prices or SEO, and I will point you to the right package.';
+      if (busy) return;
+      var pop = ['How much does a website cost?', 'Can you look after a website built by someone else?', 'Is hosting included?', 'Can you guarantee first page on Google?'];
+      show(pop.map(function (q) { return data.faqs.filter(function (f) { return f.q === q; })[0]; }).filter(Boolean));
+    }, function () {
+      started = null;
+      greeting.innerHTML = 'The answers did not load. Press Send to try again, or reach us ' + contact() + '.';
+    });
+    return started;
   }
   function open() {
     panel.hidden = false; if (fab) fab.setAttribute('aria-expanded', 'true');
-    if (!started) {
-      started = true; var hi = bubble('ai', '<span class="dots"><i></i><i></i><i></i></span>');
-      load().then(function () {
-        hi.innerHTML = 'Hello. Ask me anything about our websites, prices or SEO, and I will point you to the right package. A real person can also reply by email.';
-        hist.push({ role: 'assistant', text: plain(hi.innerHTML) });
-        var pop = ['How much does a website cost?', 'Can you look after a website built by someone else?', 'Is hosting included?', 'Can you guarantee first page on Google?'];
-        show(pop.map(function (q) { return data.faqs.filter(function (f) { return f.q === q; })[0]; }).filter(Boolean));
-      }).catch(function () { hi.innerHTML = 'Hello. The quick answers did not load. Reach us ' + contact() + ' and a real person will reply.'; });
-    }
+    welcome();
     if (window.matchMedia('(min-width: 901px)').matches) input.focus();
   }
   function close() { panel.hidden = true; if (fab) { fab.setAttribute('aria-expanded', 'false'); } }
@@ -206,7 +287,19 @@
   }
   document.addEventListener('click', function (e) { var o = e.target.closest('[data-chat-open]'); if (o) { e.preventDefault(); if (panel.hidden) open(); else if (o === fab) close(); } else if (e.target.closest('.cp-x')) { close(); if (fab) fab.focus(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { close(); if (fab) fab.focus(); } });
-  form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value.trim(); if (!v || busy) return; input.value = ''; ask(v.slice(0, 600)); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var draft = input.value, v = draft.trim(); if (!v) { welcome(); return; }
+    function send() { if (input.value === draft) input.value = ''; ask(v.slice(0, 600)); }
+    // Keep the draft in the field until the quick answers are available.
+    busy = true;
+    welcome().then(function () {
+      busy = false;
+      if (data) send();
+      else if (!panel.hidden) input.focus();
+    });
+  });
   // the mouse wheel moves the chip row sideways
   chips.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && chips.scrollWidth > chips.clientWidth) { chips.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 })();
