@@ -1,0 +1,63 @@
+---
+// DRAFT, not live (guide looks). The header drawing of the guide "website-design-for-service-businesses": plain SVG on the 480 x 380 canvas of
+// GuideScene.astro, which also holds the rules for every scene. `f` is the purple gradient, `id` a name that is unique on the page.
+interface Props { f: string; id: string }
+const { f } = Astro.props;
+const tick = 'M-5 0l3.600 3.600 6.800-7.200';
+// a map pin, 52 wide and 72 high, its point at 266 200
+const pin = 'M266 200c-17-21-26-32-26-46a26 26 0 0 1 52 0c0 14-9 25-26 46z';
+---
+{/* One page per service, shown as the tabs of one website: aircond servicing is open, cleaning and repairs wait behind it. The open page
+    gives the three answers a customer needs before they write: yes, we do this job; the areas we cover; a "from" price and what changes
+    it (no price is shown). Then the button for a quote and the one for a chat. Beside it the one full list of areas, the price with what
+    moves it, and the enquiry that comes in. */}
+
+{/* the tabs of the two other services: cleaning (a spray bottle) and repairs (a hammer) */}
+<path class="s-l" d="M210 70V48a12 12 0 0 1 12-12h36a12 12 0 0 1 12 12v22zM276 70V48a12 12 0 0 1 12-12h36a12 12 0 0 1 12 12v22z" />
+<rect class="s-w" x="233" y="49" width="14" height="13" rx="3.500" /><rect class="s-w" x="237" y="44.500" width="6" height="6" /><path class="s-w" d="M229 39h15a3 3 0 0 1 3 3v3.500h-11.500v-2H229z" />
+<g class="s-w" transform="rotate(-35 306 50)"><rect x="296" y="41" width="20" height="8.500" rx="2.800" /><rect x="303.200" y="47" width="5.600" height="15" rx="2.800" /></g>
+
+{/* the open page and its own tab */}
+<g class="s-sh"><path class="s-w" d="M140 70V42a12 12 0 0 1 12-12h40a12 12 0 0 1 12 12v28z" /><rect class="s-w" x="128" y="62" width="210" height="290" rx="18" /></g>
+<rect fill={f} x="158" y="41" width="28" height="11" rx="4" /><path class="s-s s-l" d="M164 57v3.500M172 57v5M180 57v3.500" stroke-width="2.800" />
+{/* the service: an aircond unit, running */}
+<rect fill={f} x="144" y="80" width="178" height="86" rx="12" />
+<rect class="s-w" x="178" y="96" width="110" height="34" rx="10" /><rect class="s-g2" x="190" y="118" width="86" height="5" rx="2.500" /><circle class="s-p" cx="276" cy="107" r="3.400" />
+<path class="s-s s-w" d="M205 138c-5 6 5 9 0 15M233 138c-5 6 5 9 0 15M261 138c-5 6 5 9 0 15" stroke-width="3.200" opacity=".9" />
+<rect class="s-k" x="144" y="180" width="112" height="11" rx="5.500" />
+{/* yes, we do this job */}
+<circle class="s-p" cx="154" cy="212" r="10" /><path class="s-s s-w" d={tick} transform="translate(154 212.500)" stroke-width="2.800" /><rect class="s-g2" x="174" y="208" width="120" height="8" rx="4" />
+{/* the areas */}
+<g transform="translate(154 253) scale(.300) translate(-266 -200)"><path class="s-p" d={pin} /><circle class="s-w" cx="266" cy="154" r="10" /></g>
+<rect class="s-g" x="174" y="234" width="40" height="16" rx="8" /><rect class="s-g" x="220" y="234" width="50" height="16" rx="8" /><rect class="s-g" x="276" y="234" width="34" height="16" rx="8" />
+{/* a "from" price, and what changes it */}
+<circle class="s-p" cx="154" cy="272" r="10" /><circle class="s-s s-w" cx="154" cy="272" r="4.600" stroke-width="2.600" />
+<rect class="s-g2" x="174" y="268" width="24" height="8" rx="4" /><rect class="s-p" x="204" y="264" width="46" height="16" rx="8" /><rect class="s-s s-mu" x="258" y="265" width="40" height="14" rx="7" stroke-width="2" stroke-dasharray="5 5" />
+{/* a quote, or a chat */}
+<rect fill={f} x="144" y="302" width="108" height="30" rx="15" /><rect class="s-w" x="170" y="313.500" width="56" height="7" rx="3.500" />
+<rect class="s-pale" x="262" y="302" width="60" height="30" rx="15" /><path class="s-p" d="M284 309.500h16a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-8.500l-5 4.500v-4.500H284a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" />
+
+{/* the one full list of areas: the ones you really cover, and none you do not */}
+<path class="s-s s-l" d="M338 242h24" stroke-width="4" />
+<g class="s-fl"><g class="s-sh"><rect class="s-w" x="362" y="122" width="100" height="170" rx="14" /></g>
+  <circle fill={f} cx="392" cy="152" r="18" /><g transform="translate(392 164.500) scale(.340) translate(-266 -200)"><path class="s-w" d={pin} /><circle class="s-p" cx="266" cy="154" r="10" /></g>
+  <rect class="s-k" x="418" y="147" width="32" height="10" rx="5" />
+  {[{ y: 188, w: 52 }, { y: 212, w: 40 }, { y: 236, w: 56 }].map((r) => <><rect class="s-p" x="375.500" y={r.y - 0.5} width="9" height="9" rx="4.500" /><rect class="s-g2" x="394" y={r.y} width={r.w} height="8" rx="4" /></>)}
+  <rect class="s-s s-mu" x="376.500" y="259" width="72" height="14" rx="7" stroke-width="2" stroke-dasharray="5 5" />
+</g>
+<circle class="s-o" cx="338" cy="242" r="6.500" />
+
+{/* the price, and the two things that move it */}
+<g class="s-fl s2"><g transform="rotate(-6 65 141)">
+  <g class="s-sh"><rect class="s-w" x="18" y="96" width="94" height="90" rx="14" /></g>
+  <circle fill={f} cx="43" cy="122" r="15" /><circle class="s-s s-w" cx="43" cy="122" r="7" stroke-width="2.800" />
+  <rect class="s-g2" x="66" y="112" width="22" height="7" rx="3.500" /><rect class="s-k" x="66" y="124" width="36" height="11" rx="5.500" />
+  <path class="s-s s-l" d="M29 154.500h11M34.500 149v11M29 172.500h11M34.500 167v11" stroke-width="3" />
+  <rect class="s-g2" x="48" y="151" width="52" height="7" rx="3.500" /><rect class="s-g2" x="48" y="169" width="38" height="7" rx="3.500" />
+</g></g>
+
+{/* the enquiry that comes in */}
+<g class="s-sh"><path class="s-w" d="M36 238h62a16 16 0 0 1 16 16v49a5 5 0 0 1-5 5H36a16 16 0 0 1-16-16v-38a16 16 0 0 1 16-16z" /></g>
+<circle class="s-pale" cx="44" cy="264" r="14" /><circle class="s-p" cx="44" cy="260" r="5" /><path class="s-p" d="M35 274a9 9 0 0 1 18 0z" />
+<rect class="s-k" x="66" y="254" width="36" height="9" rx="4.500" /><rect class="s-g2" x="66" y="269" width="28" height="7" rx="3.500" /><rect class="s-g2" x="32" y="288" width="64" height="7" rx="3.500" />
+<circle class="s-w" cx="110" cy="242" r="9.500" /><circle class="s-o" cx="110" cy="242" r="6.500" />
