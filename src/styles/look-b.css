@@ -348,3 +348,6 @@
 /* inside a pair, in a narrower window: the same distances as a tip on its own */
 @media (min-width:701px) and (max-width:1279px){.lk-b .g-duo>.g-tip{margin-block:30px}.lk-b .g-duo>.g-tip:has(+.g-tip){margin-bottom:0}.lk-b .g-duo>.g-tip+.g-tip{margin-top:16px}.lk-b .g-duo>.g-run{max-width:var(--text)}.lk-b .g-duo:last-child>:last-child{margin-bottom:0}}
 @media (min-width:1280px){.lk-b .two .b-in>.b-mark{grid-row:1}.lk-b .two .b-in>h2{font-size:33px}}
+
+/* 2 Jan 2027: a tip that stands alone on the full width has its label on the left and its words beside it, so the box is not half empty. */
+@media (min-width:1280px){.lk-b .b-in:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node))>.g-tip{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:28px;align-items:start}.lk-b .b-in:has(>:not(h2,.g-run,.g-tip,.b-mark,.b-node))>.g-tip .g-tl{margin-top:.28em}}
