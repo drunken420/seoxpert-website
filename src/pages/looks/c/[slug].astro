@@ -18,6 +18,7 @@ import '../../../styles/look-base.css';
 import '../../../styles/look-c.css';
 import '../../../styles/look-phone.css';
 import { posts, niceDate, type Post } from '../../../data/blog';
+import { nb } from '../../../lib/nb';
 import { lookOf, tie } from '../../../data/guide-looks';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
 const { post } = Astro.props as { post: Post };
@@ -50,32 +51,32 @@ const total = L.jump.length;
 <section class="band c-desk"><div class="wrap c-grid">
   <aside class:list={['c-rail', { long: L.total > 13, priced: !!post.cta.price }]}>
     <nav class="c-slip" aria-label="In this guide" data-spy><b>In this guide <span>{total} parts</span></b><ol>{L.jump.map((j) => <li><a href={`#${j.id}`}><i>{j.n}</i>{j.name}</a></li>)}</ol></nav>
-    <div class="c-note"><b>{post.cta.title}</b>{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}{post.cta.price && post.cta.note && <p class="bnote">{post.cta.note}</p>}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
+    <div class="c-note"><b>{post.cta.title}</b>{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}{post.cta.price && post.cta.note && <p class="bnote" set:html={post.cta.note} />}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
   </aside>
   <div class="bbody" data-guide>
     <details class="btoc" data-jump><summary>In this guide <span>{total} parts</span></summary><ol>{L.jump.map((j) => <li><a href={`#${j.id}`}>{j.name}</a></li>)}</ol></details>
     {/* guides with a price: the same note as in the side column, shown here where the side column is not (phones, tablets, low windows) */}
     {post.cta.price && <div class="c-price">
       <b class="c-pt">{post.cta.title}</b>
-      <div class="c-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+      <div class="c-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote" set:html={post.cta.note} />}</div>
       <a class="btn" href={post.cta.href}>{post.cta.label}</a>
     </div>}
     {L.parts.map((s, i) => <section class:list={['c-part', { dk: i % 3 === 2 }]}>
       <p class="c-tab" aria-hidden="true"><i>{s.n}</i>{s.name}</p>
-      <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>
+      <h2 id={s.id} data-name={s.name}><Fragment set:html={nb(tie(s.h)[0])} /><span class="lk-tie" set:html={nb(tie(s.h)[1])} /></h2>
       {L.spots[s.id] && <figure class="lk-spot c-spot" aria-hidden="true"><GuideSpot name={L.spots[s.id]} uid="c" /></figure>}
       <Fragment set:html={s.html} />
     </section>)}
     <section class="c-part c-faq">
       <p class="c-tab" aria-hidden="true"><i>{L.jump[total - 1].n}</i>Questions</p>
       <h2 id="questions" data-name="Questions">Questions people ask</h2>
-      <div class="bfaq">{post.faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>
+      <div class="bfaq">{post.faqs.map((f) => <details><summary set:html={nb(f.q)} /><p set:html={f.a} /></details>)}</div>
     </section>
   </div>
 </div></section>
 </article>
 <section class="band c-step"><div class="wrap">
-  <div class="c-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+  <div class="c-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote" set:html={post.cta.note} />}</div>
   <div class="c-step-b">{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
 </div></section>
 <LookEnd others={L.others} look="c" />

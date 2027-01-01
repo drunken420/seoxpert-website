@@ -234,13 +234,20 @@ export function renderBlocks(blocks: Block[], wide = false): string {
   return out;
 }
 
+/** All letters of some HTML, without what a look adds itself: the labels repeated in table cells, the topic names of a long table, the fold buttons. */
+export const letters = (h: string) => textOf(h
+  .replace(/<span class="g-l" aria-hidden="true">[\s\S]*?<\/span>/g, '').replace(/<div class="g-gh">[\s\S]*?<\/div>/g, '')
+  .replace(/<summary class="g-ms">[\s\S]*?<\/summary>/g, '').replace(/<button type="button" class="g-ms g-less">[\s\S]*?<\/button>/g, '')).replace(/\s+/g, '');
+
 /** Every part of a guide, ready for a look: its id, heading, short name and richer HTML. */
 export function guideParts(post: Post, name: (id: string) => string, groups: Record<string, Group[]> = {}, wide = false) {
   const state = { tables: 0 };
   return post.sections.map((s, i) => {
     const blocks = toBlocks(s.html, state, groups[s.id]), end = blocks.findIndex((b) => !prose(b) || b.t === 'h3'), open = blocks.slice(0, end < 0 ? undefined : end);
+    const html = renderBlocks(blocks, wide);
+    if (letters(html) !== letters(s.html)) throw new Error(`Guide ${post.slug}, part ${s.id}: the page would lose or change words (src/lib/guide-blocks.ts)`);
     return {
-      id: s.id, h: s.h, n: String(i + 1).padStart(2, '0'), name: name(s.id), html: renderBlocks(blocks, wide),
+      id: s.id, h: s.h, n: String(i + 1).padStart(2, '0'), name: name(s.id), html,
       /** mix: the part holds more than text and opens with text; long: that opening is more than the heading's side can hold */
       mix: mixed(blocks) && open.length > 0, long: sum(open) > 250 || open.some((b) => b.t === 'list'),
     };

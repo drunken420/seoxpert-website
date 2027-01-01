@@ -18,6 +18,7 @@ import '../../../styles/look-base.css';
 import '../../../styles/look-b.css';
 import '../../../styles/look-phone.css';
 import { posts, niceDate, type Post } from '../../../data/blog';
+import { nb } from '../../../lib/nb';
 import { lookOf, tie } from '../../../data/guide-looks';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
 const { post } = Astro.props as { post: Post };
@@ -51,7 +52,7 @@ const L = lookOf(post, true);
   {/* guides with a price: one leaf on the branch, with the price, its conditions and the button */}
   {post.cta.price && <div class="b-price">
     <p class="b-pt"><span class="xp">{post.cta.pill}</span><b>{post.cta.title}</b></p>
-    <div class="b-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+    <div class="b-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote" set:html={post.cta.note} />}</div>
     <a class="btn" href={post.cta.href}>{post.cta.label}</a>
   </div>}
 </div></section>
@@ -59,7 +60,7 @@ const L = lookOf(post, true);
   {L.parts.map((s, i) => <section class:list={['band b-part', i % 2 ? 't' : 'w', s.mix && !L.spots[s.id] && 'two']}><div class="wrap"><div class="b-in">
     <p class="b-node" aria-hidden="true">{s.n}</p>
     <p class="b-mark" aria-hidden="true">{s.name}</p>
-    <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>
+    <h2 id={s.id} data-name={s.name}><Fragment set:html={nb(tie(s.h)[0])} /><span class="lk-tie" set:html={nb(tie(s.h)[1])} /></h2>
     {L.spots[s.id] && <figure class="lk-spot b-spot" aria-hidden="true"><GuideSpot name={L.spots[s.id]} uid="b" /></figure>}
     <Fragment set:html={s.html} />
   </div></div></section>)}
@@ -67,12 +68,12 @@ const L = lookOf(post, true);
     <p class="b-node" aria-hidden="true">{L.jump[L.jump.length - 1].n}</p>
     <p class="b-mark" aria-hidden="true">Questions</p>
     <h2 id="questions" data-name="Questions">Questions people ask</h2>
-    <div class="bfaq">{post.faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>
+    <div class="bfaq">{post.faqs.map((f) => <details><summary set:html={nb(f.q)} /><p set:html={f.a} /></details>)}</div>
   </div></div></section>
 </div>
 </article>
 <section class="band b-step"><div class="wrap">
-  <div class="b-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+  <div class="b-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote" set:html={post.cta.note} />}</div>
   <div class="b-step-b">{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
 </div></section>
 <LookEnd others={L.others} look="b" />

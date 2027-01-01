@@ -18,6 +18,7 @@ import '../../../styles/look-base.css';
 import '../../../styles/look-a.css';
 import '../../../styles/look-phone.css';
 import { posts, niceDate, type Post } from '../../../data/blog';
+import { nb } from '../../../lib/nb';
 import { lookOf, tie } from '../../../data/guide-looks';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
 const { post } = Astro.props as { post: Post };
@@ -70,7 +71,7 @@ const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
   {/* guides with a price: the service typed into a search field, its price and conditions as the answer */}
   {post.cta.price && <div class="a-price">
     <p class="a-pq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={lens} /></svg><b>{post.cta.title}</b></p>
-    <div class="a-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+    <div class="a-pa"><p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>{post.cta.note && <p class="bnote" set:html={post.cta.note} />}</div>
     <a class="btn" href={post.cta.href}>{post.cta.label}</a>
   </div>}
   <nav class="a-list" aria-label="In this guide"><b>In this guide</b><ol>{L.jump.map((j) => <li><a href={`#${j.id}`}><i>{j.n}</i>{j.name}</a></li>)}</ol></nav>
@@ -80,7 +81,7 @@ const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
   {L.parts.map((s, i) => <section class:list={['solid band a-part', i % 2 === 0 && 'tint', s.mix && s.long && !L.spots[s.id] && 'two']}><div class="wrap">
     {!L.spots[s.id] && <b class="a-big" data-d={String(s.n).slice(-1)} aria-hidden="true">{s.n}</b>}
     <p class="a-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={lens} /></svg><span>{s.name}</span><i>{s.n} / {tt}</i></p>
-    <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>
+    <h2 id={s.id} data-name={s.name}><Fragment set:html={nb(tie(s.h)[0])} /><span class="lk-tie" set:html={nb(tie(s.h)[1])} /></h2>
     {L.spots[s.id] && <figure class="lk-spot a-spot" aria-hidden="true"><GuideSpot name={L.spots[s.id]} uid="a" /></figure>}
     <Fragment set:html={s.html} />
   </div></section>)}
@@ -88,13 +89,13 @@ const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
     <b class="a-big" data-d={String(tt).slice(-1)} aria-hidden="true">{tt}</b>
     <p class="a-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={lens} /></svg><span>Questions</span><i>{tt} / {tt}</i></p>
     <h2 id="questions" data-name="Questions">Questions people ask</h2>
-    <div class="bfaq">{post.faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}</div>
+    <div class="bfaq">{post.faqs.map((f) => <details><summary set:html={nb(f.q)} /><p set:html={f.a} /></details>)}</div>
   </div></section>
 </div>
 </article>
 
 <section class="dark band a-step"><div class="wrap">
-  <div class="a-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote">{post.cta.note}</p>}</div>
+  <div class="a-step-t"><span class="xp lt">{post.cta.pill}</span><h2>{post.cta.title}</h2>{post.cta.note && <p class="bnote" set:html={post.cta.note} />}</div>
   <div class="a-step-b">{post.cta.price && <p class="bprice"><span>from</span><b set:html={post.cta.price} />{post.cta.unit && <span>{post.cta.unit}</span>}</p>}<a class="btn" href={post.cta.href}>{post.cta.label}</a></div>
 </div></section>
 <LookEnd others={L.others} look="a" />
