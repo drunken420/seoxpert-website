@@ -90,7 +90,7 @@ export const posts: Post[] = [
   {
     slug: 'ecommerce-platforms-malaysia', tag: 'Where to sell', art: 'signpost', date: '2026-12-31',
     h1: 'E-commerce platforms in Malaysia: marketplace or your own website?',
-    title: 'E-commerce Platforms in Malaysia: Marketplace or Own Website?',
+    title: 'E-commerce Platforms in Malaysia: Marketplace or Own Site?',
     description: 'Compare ecommerce platforms in Malaysia: Shopee, Lazada, TikTok Shop and your own website. See the fees, who keeps the customer list and the seller rules.',
     card: 'Where to sell online: the fees from each platform’s own page, who keeps the customer list, and what happens if a shop is closed.',
     short: 'Start on a marketplace such as Shopee or Lazada to test products in front of people who are already shopping. Pick TikTok Shop if your product is easy to show on video. Pick your own website when you have repeat buyers and want your own customer list. You can also use two together: a marketplace to meet new buyers, and a website for people who look for you by name.',
@@ -564,7 +564,7 @@ export const posts: Post[] = [
   {
     slug: 'restaurant-website-malaysia', tag: 'Restaurants and cafes', art: 'restaurant', date: '2026-12-31',
     h1: 'Restaurant Website Design in Malaysia: Menu, Hours and Bookings',
-    title: 'Restaurant Website in Malaysia: Menu, Hours and Example Layouts',
+    title: 'Restaurant Website in Malaysia: Menu, Hours and Examples',
     description: 'What a restaurant website in Malaysia needs: a menu as real text with prices, hours for holidays and Ramadan, a map, WhatsApp bookings and example layouts.',
     card: 'A menu people can read on a phone, hours that are right on public holidays, a map and a way to book a table, with four example layouts.',
     short: `A restaurant website has to answer five things fast: are you open, what do you serve and for how much, where are you, can I book, and can I get it delivered. Put those on the first phone screen, write the menu as real text with prices, and keep the hours right on every public holiday and through Ramadan. This guide covers restaurant website design for restaurants and cafes in Malaysia, with four example layouts.`,
