@@ -53,10 +53,49 @@ export const guideExtra: Record<string, GuideExtra> = {
     // the first part's name ("What is SEO competitor analysis", 31 letters) took two lines on look C's plate: the label keeps the heading's own two words
     chips: ['Competitor analysis', 'Find real competitors', 'Keyword gap', 'Best pages', 'Backlinks'],
   },
+  'website-design-kuala-lumpur-selangor': {
+    // the title stays as it is: it already fits
+    chips: ['What you get', 'Prices', 'Websites we built', 'How it works', 'A checklist'],
+  },
+  'local-seo-malaysia': {
+    h1: 'Local SEO in Malaysia: be found in your area',
+    chips: ['Your area', 'Google profile', 'Same details', 'Reviews', 'Do it or hire'],
+  },
+  'restaurant-website-malaysia': {
+    h1: 'Restaurant website design in Malaysia',
+    chips: ['Menu as text', 'Opening hours', 'Table bookings', 'Halal wording', 'Example layouts'],
+  },
+  'website-design-for-service-businesses': {
+    h1: 'Website design for service businesses in Malaysia',
+    chips: ['Service pages', 'Your areas', 'A "from" price', 'Quote form', 'Licences'],
+  },
+  'google-ads-price-malaysia': {
+    h1: 'Google Ads price in Malaysia: how to set a budget',
+    chips: ['Daily budget', 'Monthly limit', 'Price of a click', 'Three bills', 'Example budget'],
+  },
+  'business-email-malaysia': {
+    h1: 'Email hosting in Malaysia: costs and setup',
+    chips: ['Forwarding', 'Real mailbox', 'Costs', 'Setup steps', 'Moving mail'],
+  },
+  'ecommerce-platforms-malaysia': {
+    h1: 'E-commerce platforms in Malaysia',
+    chips: ['Shopee', 'TikTok Shop', 'Lazada', 'Your own website', 'Fees compared'],
+  },
+  'wordpress-web-design-malaysia': {
+    h1: 'WordPress web design in Malaysia: is it for you?',
+    chips: ['WordPress', 'Custom website', '.org or .com', 'Upkeep', 'Moving away'],
+  },
+  'payment-gateway-malaysia': { h1: 'Payment gateways in Malaysia: fees and how to choose' },
+  'ecommerce-website-malaysia': { h1: 'Ecommerce website design in Malaysia: the costs' },
 };
 
 /** A short name for a part of a guide, made from its id: "may-and-may-not" becomes "May and may not". Used in the jump menus. */
-const fixed: Record<string, string> = { 'google-business-profile': 'Google Business Profile', questions: 'Questions', 'price-stock-delivery': 'Price, stock and delivery', 'my-or-com-my': '.my or .com.my', 'on-page-seo': 'On-page SEO', 'whats-included': "What's included", 'stuck-suspended-moved': 'Stuck, suspended, moved' };
+const fixed: Record<string, string> = { 'google-business-profile': 'Google Business Profile', questions: 'Questions', 'price-stock-delivery': 'Price, stock and delivery', 'my-or-com-my': '.my or .com.my', 'on-page-seo': 'On-page SEO', 'whats-included': "What's included", 'stuck-suspended-moved': 'Stuck, suspended, moved',
+  'diy-or-hire': 'Do it or hire', 'before-you-start': 'What the website should do', 'find-you': 'Finding you and parking', 'one-or-five': 'One page or five', markup: 'Markup for Google',
+  'what-google-ads-cost': 'What Google Ads cost', 'daily-budget-monthly-limit': 'Daily budget, monthly limit', 'what-moves-click-price': 'What moves the click price', 'keyword-planner-estimates': 'Keyword Planner estimates',
+  'who-holds-account': 'Who holds the account', ssm: 'Registering with SSM', 'e-invoice': 'e-Invoice', 'org-or-com': '.org or .com',
+  // for the Johor Bahru guide, when it comes back
+  'based-in-johor': 'Do you need a local designer', 'google-two-countries': 'Google in two countries' };
 /** Names and short forms keep their own capitals in a part's short name: "Local SEO", not "Local seo". */
 const proper: Record<string, string> = { seo: 'SEO', ai: 'AI', geo: 'GEO', qr: 'QR', google: 'Google', whatsapp: 'WhatsApp', wordpress: 'WordPress', stripe: 'Stripe', malaysia: 'Malaysia', malaysian: 'Malaysian', kuala: 'Kuala', lumpur: 'Lumpur', xpertrank: 'XpertRank', xpertforesight: 'XpertForesight' };
 export const partName = (id: string) => fixed[id] || id.split('-').map((w) => proper[w] || w).join(' ').replace(/^[a-z]/, (c) => c.toUpperCase());
