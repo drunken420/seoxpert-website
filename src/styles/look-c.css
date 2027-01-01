@@ -334,7 +334,7 @@ html.lk-tight .lk-c .c-price{display:grid}
 .lk-c .c-part.dk h2+.g-key{background:#f1e4fc;color:var(--ink);box-shadow:inset 0 0 0 1px #dccbf3}
 .lk-c .c-part.dk h2+.g-key b{color:var(--ink)}.lk-c .c-part.dk h2+.g-key p>span{color:var(--soft)}.lk-c .c-part.dk h2+.g-key a{color:var(--acc)}
 /* the price table: the price column is no wider than the price, the text beside it gets the room */
-@media (min-width:701px){.lk-c .g-tri.f1:not(.grp):has(.g-pr) :is(.g-th,.g-row){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.7fr)}.lk-c .g-tri.f1.l3:not(.grp):has(.g-pr) :is(.g-th,.g-row){grid-template-columns:minmax(0,.85fr) minmax(0,.75fr) minmax(0,1.7fr)}}
+@media (min-width:701px){.lk-c .g-tri.f1:not(.grp):has(.g-pr) :is(.g-th,.g-row){grid-template-columns:minmax(0,.95fr) minmax(0,1.4fr) minmax(0,.65fr)}.lk-c .g-tri.f1.l3:not(.grp):has(.g-pr) :is(.g-th,.g-row){grid-template-columns:minmax(0,.85fr) minmax(0,.75fr) minmax(0,1.7fr)}}
 /* cards beside the list of parts: always two equal cards a row (a third-wide card held two or three words a line) */
 @media (min-width:981px){.lk-c .g-points>:is([style*="--s2:2"],[style*="--s2:4"]){--s2:3!important}}
 /* a jump to a part stops with the tab clear of the menu, not on its edge */
