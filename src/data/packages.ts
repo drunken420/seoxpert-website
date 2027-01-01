@@ -182,6 +182,9 @@ export const px = (t: Tier, kind: keyof typeof kinds = 'now') => {
   return `<span ${Object.entries(data).map(([k, v]) => `${k}="${v}"`).join(' ')}>${data['data-rm']}</span>`;
 };
 
+/** Our price beside other companies' prices: theirs have no dollar version, so ours stays in RM for every visitor. It still changes on 1 February. */
+export const pxRm = (t: Tier) => px(t).replace(/data-usd(-n)?="[^"]*"/g, (_, n = '') => `data-usd${n}="${n ? fmtNew(t) : fmt(t)}"`);
+
 /** Visible offer wording. After midnight the browser removes the span or replaces it with plain text.
     Keep the build's text alone in structured data and the AI ranking file. */
 export const offerHtml = (html: string, after = '') => {

@@ -3,14 +3,15 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, offerHtml, hostingHtml, hostingForOffer, rankLaunch, terms, hostMonths, rankNoteHtml, rankRenew, rankRenewHtml, rankCardLine, buyer, fixDays, rankFirst, rankShort } from './packages';
+import { build, landing, care, fmt, px, pxRm, yearly, offer, offerOn, offerHtml, hostingHtml, hostingForOffer, rankLaunch, terms, hostMonths, rankNoteHtml, rankRenew, rankRenewHtml, rankCardLine, buyer, fixDays, rankFirst, rankShort } from './packages';
 import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
 import { companyLayouts } from './company-layouts';
+import { market, marketLine, marketTable } from './market-prices';
 
 /** One picture per guide, never shared (Suhen 2026-12-22). The drawings are in src/components/BlogArt.astro. */
-export type ArtKind = 'both' | 'freelance' | 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'shopseo' | 'lawfirm';
+export type ArtKind = 'both' | 'freelance' | 'walink' | 'company' | 'builder' | 'redesign' | 'leads' | 'planner' | 'examples' | 'hacked' | 'domain' | 'profile' | 'shop' | 'keywords' | 'rivals' | 'payments' | 'cloud' | 'local' | 'city' | 'packages' | 'price' | 'results' | 'ai' | 'care' | 'choose' | 'shopseo' | 'lawfirm' | 'service' | 'restaurant' | 'adclick' | 'email' | 'signpost' | 'plugin';
 export interface Post {
   slug: string; tag: string; art: ArtKind;
   h1: string; title: string; description: string; date: string;
@@ -27,6 +28,9 @@ export interface Post {
   /** The summary picture's file name, when it isn't guide-<slug>. A redrawn picture gets a new name, because browsers keep /img/ files for a week. */
   pic?: string;
 }
+// Example layouts drawn for one guide each (kept apart from the imports above, which other open branches also add to).
+import { serviceLayouts } from './service-layouts';
+import { restaurantLayouts } from './restaurant-layouts';
 
 const [starter, business, growth] = build.tiers;
 const [basic, plus, pro, elite] = care.tiers;
@@ -57,9 +61,15 @@ const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first co
 <li>A WhatsApp button and a contact page</li>
 <li>${starter.name}: 2 revision rounds. ${business.name} and ${growth.name}: 3</li></ul>`;
 
-// The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup and 7 days of fixes after launch"). Read from packages.ts, never typed.
+// The XpertForge Landing page package rows, as one plain list ("1 page, landing page setup and Google Ads setup, plus 7 days of fixes after launch"). Read from packages.ts, never typed.
 const landingRows = landing.rows.map((r) => r.replace(/<[^>]+>/g, '')).map((r) => r[0].toLowerCase() + r.slice(1));
-const landingList = `${landingRows.slice(0, -1).join(', ')} and ${landingRows[landingRows.length - 1]}`;
+const landingList = `${landingRows.slice(0, -1).join(', ')}, plus ${landingRows[landingRows.length - 1]}`;
+// The free months of the launch offer, by package ("1 month of XpertRank Basic with Starter, 2 months ... with Business and 4 months ... with Growth"). Read from packages.ts, never typed.
+const freeMonths = build.tiers.filter((t) => t.free).map((t) => `${t.free!.match(/^\d+ months? of XpertRank \w+/)![0]} with ${t.name.replace('XpertForge ', '')}`).join(', ').replace(/, ([^,]*)$/, ' and $1');
+// The business email row of Starter, Business and Growth ("a business email address on your domain, forwarded to your inbox"). Read from packages.ts, never typed.
+const emailRow = build.all.find((x) => /email address/i.test(x));
+if (!emailRow) throw new Error('blog.ts: packages.ts has no "email address" row in build.all. The business email guide needs it.');
+const emailLine = emailRow[0].toLowerCase() + emailRow.slice(1);
 
 // How many pages and launch posts a build includes, read from its package rows, never typed. The build stops if a row is ever reworded.
 const sizeOf = (t: typeof starter, re: RegExp) => { const n = t.rows.join(' ').match(re)?.[1]; if (!n) throw new Error(`blog.ts: no size found in the rows of ${t.name}`); return n; };
@@ -67,6 +77,834 @@ const pagesOf = (t: typeof starter) => sizeOf(t, /<b>(\d+)<\/b> website pages/);
 const postsOf = (t: typeof starter) => sizeOf(t, /<b>(\d+)<\/b> blog posts/);
 
 export const posts: Post[] = [
+  // This guide owns "where to sell". Building and shop costs stay in ecommerce-website-malaysia, payment fees in payment-gateway-malaysia.
+  // Fair to every platform: no platform is called best. A fee or rule is only here if the platform shows it on an open page of its own.
+  // Sources, read again on 31 Dec 2026 (all but the Lazada seller home page and buyer terms, read on 25 Dec): Shopee (fees 3503; commission 6799, 31 Jul 2026; chat rules 29023, 14 Dec 2026; free returns 20127;
+  // Terms of Service, 9 Oct 2026), TikTok Shop (commission, 16 Oct 2026; transaction fee, 10 Aug 2026; support fee; enforcement policy, 24 Dec 2026;
+  // seller terms, 26 Oct 2026; returns), Lazada (commission, 4 Nov 2026; seller home page; terms), P.U. (A) 449/2024, SSM, HASiL (e-Invoice Guideline 4.8,
+  // Specific Guideline 4.10), Shopify Malaysia pricing. Shopee support fee 25269; Cashback Programme 1096; Lazada seller policies: 1000159350, 1000148414, 1000148651, 1000148615, 1000148570,
+  // 1000148474 (its buyer terms still say 7 or 14 days for returns, its seller guide says 15 and 30: the guide is newer). The fees change often: check them again before moving the date.
+  // The dress example: Women Clothes / Women's Dresses / Women's Clothing rates, RM100 dress, RM5 delivery paid by the buyer. No programme: 15.12 + 3.97 + 0.54 and 14.91 + 3.97 + 0.54.
+  // With the voucher programme, ordinary day: Shopee Cashback Programme (1096) 12% + 5.5%, both plus 8% SST: 12.96 + 5.94 + 3.97 + 0.54 = 23.41; TikTok Shop Bonus Extra Program
+  // 12.74 + 4.86 + 3.97 + 0.54 = 22.11 (SST included). Campaign days: 7.5% and 7.02%, so RM2.16 more on each. Own shop, Stripe's card fee on RM105: 3% + RM1 = RM4.15 until 31 Jan 2027, 1.7% + RM0.50 = RM2.29 from 1 Feb 2027 (payment-gateway-malaysia).
+  {
+    slug: 'ecommerce-platforms-malaysia', tag: 'Where to sell', art: 'signpost', date: '2026-12-31',
+    h1: 'E-commerce platforms in Malaysia: marketplace or your own website?',
+    title: 'E-commerce Platforms in Malaysia: Marketplace or Own Website?',
+    description: 'Compare ecommerce platforms in Malaysia: Shopee, Lazada, TikTok Shop and your own website. See the fees, who keeps the customer list and the seller rules.',
+    card: 'Where to sell online: the fees from each platform’s own page, who keeps the customer list, and what happens if a shop is closed.',
+    short: 'Start on a marketplace such as Shopee or Lazada to test products in front of people who are already shopping. Pick TikTok Shop if your product is easy to show on video. Pick your own website when you have repeat buyers and want your own customer list. You can also use two together: a marketplace to meet new buyers, and a website for people who look for you by name.',
+    sections: [
+      { id: 'which-platform', h: 'Which e-commerce platform suits your business?', html: `<p>A marketplace suits a new seller, TikTok Shop suits a product that shows well on video, and your own website suits a business with repeat buyers. The biggest difference is how people find you.</p>
+<h3>Choose Shopee or Lazada when</h3>
+<ul class="bcheck"><li>You are new, and want to see if a product sells before you spend on a shop of your own.</li>
+<li>People already search for your kind of product and compare it by price.</li>
+<li>You want the payment page and the delivery booking to be there on day one.</li></ul>
+<h3>Choose TikTok Shop when</h3>
+<ul class="bcheck"><li>Your product makes sense in a short video, such as clothes, snacks or a kitchen tool.</li>
+<li>You, or someone on your team, will make videos or go live every week.</li></ul>
+<h3>Choose your own website when</h3>
+<ul class="bcheck"><li>Buyers come back, or already know your name.</li>
+<li>Your orders are large, made to measure or need questions answered first.</li>
+<li>You want your own customer list, your own look and your own shop terms.</li>
+<li>You are ready to bring the visitors yourself, through Google, ads or social media.</li></ul>
+<p>We build online shops, so weigh our view with that in mind. If you have not made your first sale yet, a marketplace is usually the cheaper test.</p>` },
+      { id: 'compare', h: 'How do the choices compare side by side?', html: `<p>The big differences are who keeps the customer list, what you pay and who sets the rules.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Marketplace, TikTok Shop and your own website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">Shopee or Lazada</th><th scope="col">TikTok Shop</th><th scope="col">Your own website</th></tr></thead><tbody>
+<tr><th scope="row">Good for</th><td>Testing products and meeting new buyers</td><td>Products that are easy to show on video</td><td>Repeat buyers, bigger orders, your own brand</td></tr>
+<tr><th scope="row">Customer list</th><td>Buyers have their account with the platform</td><td>The same. Buyer details are only for that order</td><td>Buyers give their details to your shop</td></tr>
+<tr><th scope="row">Fees</th><td>A share of each sale, plus other fees</td><td>A share of each sale, plus other fees</td><td>A payment fee, sometimes a shop builder’s fee, plus the cost to build and run it</td></tr>
+<tr><th scope="row">Rules</th><td>Set by the platform, and they can change</td><td>Set by the platform, and they can change</td><td>You write your own shop terms, within the law</td></tr>
+<tr><th scope="row">Looks</th><td>A shop page inside the platform</td><td>Videos, lives and a shop page inside the app</td><td>Your own design and address</td></tr>
+<tr><th scope="row">Being found</th><td>Shoppers search in the app and see many sellers</td><td>Videos, lives and search in the app</td><td>Google, ads, social media and people who know your name</td></tr>
+<tr><th scope="row">If it is closed</th><td>Sales there stop, and your money can be held</td><td>Sales there stop, and your money can be held</td><td>Your host has terms too. With your own copies and domain name, you can rebuild</td></tr>
+</tbody></table></div>
+<p>Decided on your own website? Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> compares the ways to build it and what the first year can cost.</p>` },
+      { id: 'fees', h: 'What do the marketplaces charge in Malaysia?', html: `<p>Each one takes a commission that depends on the category. To compare them fairly, here is one <b>Example</b>: a dress sold at RM100, with RM5 delivery paid by the buyer, from a seller who pays every standard fee. SST here is the 8% service tax on the platform’s fees. We read the rates on 31 December 2026.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Marketplace fees on a RM100 dress"><table><thead><tr><th scope="col">Fee</th><th scope="col">Shopee</th><th scope="col">TikTok Shop</th><th scope="col">Lazada</th></tr></thead><tbody>
+<tr><th scope="row">Commission</th><td>14% plus 8% SST: RM15.12</td><td>14.91%, SST included: RM14.91</td><td>19.5% plus 8% SST: RM21.06</td></tr>
+<tr><th scope="row">Transaction fee</th><td>3.78% of the RM105 the buyer pays, SST included: RM3.97</td><td>3.78% of the RM105 the buyer pays, SST included: RM3.97</td><td>Charged too. See the amount in Seller Center</td></tr>
+<tr><th scope="row">Fee per order</th><td>RM0.54</td><td>RM0.54</td><td>No platform support fee</td></tr>
+<tr><th scope="row">Total, no programme</th><td>RM19.63</td><td>RM19.42</td><td>RM21.06 plus the transaction fee</td></tr>
+<tr><th scope="row">Total, voucher programme</th><td>RM23.41 on an ordinary day</td><td>RM22.11 on an ordinary day</td><td>The same: vouchers are already in the rate</td></tr>
+<tr><th scope="row">New sellers</th><td>No commission for the first 120 days after you list your first product, or the first 200 completed orders, whichever ends first. No RM0.54 fee for the first 60 days after that listing</td><td>No commission for 120 days and no RM0.54 fee for 30 days, once you finish the new-seller mission in your first 30 days</td><td>No commission for the first 120 days. From 13 January 2027, on your first shop only</td></tr>
+</tbody></table></div>
+<p>The rates are for ordinary sellers, not Shopee Mall, LazMall or TikTok Shop Mall. Before you compare the totals:</p>
+<ul><li><b>Small sellers can get the RM0.54 waived.</b> Shopee and TikTok Shop both do this for a shop with 1 to 100 net orders in the last 30 days, or 101 to 200 net orders and sales of RM3,000 or less. On TikTok Shop, the shop must be at least 30 days old, and you claim the waiver each month in a Seller Center mission, open from the 3rd to the 7th. On Shopee, from February 2027, you get last month’s fee back if you send its form by the 7th.</li>
+<li><b>Lazada’s rate covers more.</b> Lazada calls it an all-inclusive rate, with its campaign voucher, basic LazCoins and free shipping in it. Shopee’s Cashback Programme and TikTok Shop’s Bonus Extra Program have their own fee, and sellers who join pay a lower commission. Both cost more on campaign days: RM2.16 more on this dress.</li>
+<li><b>The category changes everything.</b> Some basic foods have no commission at all, while phones and beauty products each have their own rate.</li>
+<li><b>Paying later can cost you more.</b> TikTok Shop charges 4.86% instead of 3.78% when the buyer uses TikTok PayLater. Shopee has different rates for SPayLater and card instalments.</li></ul>
+<p><b>Sources:</b> Shopee’s <a href="https://seller.shopee.com.my/edu/article/6799" rel="noopener">commission rates</a>, <a href="https://seller.shopee.com.my/edu/article/3503" rel="noopener">list of seller fees</a>, <a href="https://seller.shopee.com.my/edu/article/25269" rel="noopener">support fee</a> and <a href="https://seller.shopee.com.my/edu/article/1096" rel="noopener">Cashback Programme</a>; TikTok Shop’s <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=6907739532281602&amp;lang=en" rel="noopener">commission rates</a>, <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7753792938985218&amp;lang=en" rel="noopener">transaction fee</a>, <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7992113007347457&amp;lang=en" rel="noopener">support fee</a> and <a href="https://seller-my.tiktok.com/university/essay?knowledge_id=8969995510564625&amp;lang=en" rel="noopener">Bonus Extra Program</a>; Lazada’s <a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027814&amp;m_station=faq&amp;questionId=1000148698" rel="noopener">commission rates</a>. That page does not give Lazada’s transaction fee. Sellers can see it in Seller Center, under Finance, My Income.</p>
+<p>On your own website, no marketplace takes a commission. You pay a payment fee, and some shop builders add a fee of their own: <a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify Basic</a> lists 2% when you use another company’s payment provider (checked on 31 December 2026). Our <a href="/blog/payment-gateway-malaysia/">payment gateway guide</a> compares the payment fees.</p>` },
+      { id: 'customers', h: 'Who keeps the customer list, and what if your shop is closed?', html: `<p>On a marketplace, the buyer is the platform’s customer first. You see what you need to send the order, but you cannot treat it as your own mailing list.</p>
+<ul><li><b>TikTok Shop</b> lists “contacting buyers outside TTS-Supported Channels” and “sending unsolicited marketing” as violations (TTS is TikTok Shop). It also says buyer details “must be deleted or anonymized without undue delay once the transaction and any applicable return/dispute window has closed” (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=4090650572162818&amp;lang=en" rel="noopener">Seller Enforcement Policy</a>).</li>
+<li><b>Shopee</b> lists “Directing transactions outside of the Shopee platform” as a chat violation. The penalty is an account freeze or ban (<a href="https://seller.shopee.com.my/edu/article/29023" rel="noopener">Shopee chat violations</a>).</li>
+<li><b>Lazada</b> says the buyer’s name, address, mobile number and email “will be hidden by default and will only be shown when it is needed to fulfill the order” (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027814&amp;m_station=faq&amp;questionId=1000159350" rel="noopener">Buyer Info Masking FAQs</a>). Using those details to contact the buyer outside Lazada can bring up to 48 non-compliance points, an immediate end to the account, or both (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027823&amp;m_station=faq&amp;questionId=1000148414" rel="noopener">Customer Information Abuse Policy</a>).</li></ul>
+<h3>What can happen to a closed account?</h3>
+<ul><li><b>Shopee’s</b> terms say it may suspend, freeze or terminate an account, and “temporarily or in more serious cases permanently withhold any sale proceeds or refunds” (<a href="https://help.shopee.com.my/portal/4/article/77215" rel="noopener">Terms of Service, 5.4</a>).</li>
+<li><b>TikTok Shop</b> takes points off a shop’s Account Health Rating for each violation. It closes the shop for 28 days when the rating falls below 50, and for good at 0. Points taken off come back after 90 days, unless the shop has already reached 0. A serious violation can close one sooner. The balance may be held for 180 days, or until the investigation ends if that takes longer. A seller can appeal twice, and the first appeal must be made within 30 days (same policy).</li>
+<li><b>Lazada</b> closes an account at 48 non-compliance points, and can do it sooner when a violation is serious. In most of these cases, it says it “will release payments after deduction of the required amounts to refund customers”. It holds the money while it investigates fraud, and can keep it for fraud or very serious banned items (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027815&amp;m_station=faq&amp;questionId=1000148615" rel="noopener">non-compliance points</a>).</li></ul>
+<p>Your own website has house rules too: your hosting company and payment provider each have terms. Keep the domain name registered to your business, and keep your own copy of the products, photos and orders.</p>
+<div class="btip"><b>Tip</b>Whichever marketplace you use, save your product photos, your descriptions and a record of each sale (order number, date, item and amount) outside it every month. Leave out buyer names, phone numbers and addresses. If a shop is ever closed, you can start again from your own files, and you have the <a href="#what-to-show">sales records the law asks for</a>.</div>` },
+      { id: 'returns', h: 'Who pays when a buyer returns something?', html: `<p>Often the seller does. On a marketplace, the platform’s return rules apply to your shop.</p>
+<ul><li><b>Shopee</b> gives buyers 15 days from delivery to send back an item in its original or sealed condition. Some categories are left out. When a buyer returns something this way, the seller bears the shipping both ways. Shopee has a shipping fee saver programme that can lower the cost (<a href="https://seller.shopee.com.my/edu/article/20127" rel="noopener">15 Days Free Return</a>).</li>
+<li><b>TikTok Shop</b> gives buyers 15 calendar days to ask, for products outside its Mall. When you need to review a request, you have 1 working day. To review the returned item, you have 1 working day after it reaches you. Miss either one, and the request is approved automatically. If the reason counts as the seller’s fault, such as a wrong or defective product, the seller pays the return shipping. A change of mind, or a buyer who ordered the wrong size, does not count as the seller’s fault (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=7253367840671489&amp;lang=en" rel="noopener">return and refund timelines</a>).</li>
+<li><b>Lazada</b> gives buyers 15 days from the day they receive an item from an ordinary seller, and 30 days for LazMall and Choice. Buyers in its higher membership tiers may get longer (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027820&amp;m_station=faq&amp;questionId=1000148570" rel="noopener">seller’s guide to returns</a>). When the buyer simply changes their mind, Lazada does not charge the seller for return shipping. When the return is the seller’s fault, the seller pays it (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027820&amp;m_station=faq&amp;questionId=1000148474" rel="noopener">Change of Mind Return Policy</a>).</li></ul>
+<p>On your own website, you write the return policy. Wherever you sell online, the law still sets a floor: a seller who has agreed to take payment must “bear the cost of re-delivery to the purchaser if the goods received by the purchaser is materially different or contained defects” (regulation 5 of the <a href="#what-to-show">2024 online trade rules</a>). In plain words, if you send the wrong item or a faulty one, you pay to send the right one.</p>
+<p>Add a line for returns when you set a price.</p>` },
+      { id: 'two-together', h: 'When should you use two together?', html: `<p>Use two when each one has its own job: the marketplace brings strangers, and your website serves people who already want you.</p>
+<p><b>Example:</b> a shop in Petaling Jaya sells dresses.</p>
+<ol><li><b>Months 1 to 4: marketplace only.</b> It lists 20 designs and learns that three of them bring most of the orders, and that buyers keep asking about sizes.</li>
+<li><b>Month 5: it adds a website.</b> The website starts with those three designs, a clear size guide and the return policy. The shop’s Facebook and Instagram pages now point to the website.</li>
+<li><b>Month 6 onwards: both run.</b> New designs go on the marketplace first. Regular customers who search for the shop’s name find the website.</li></ol>
+<h3>When does the website pay for itself?</h3>
+<p>Divide what the website costs you in a month by what you save on each order. <b>Example:</b> the website costs RM200 a month to run, and an order there costs about RM17 less in fees (about RM19.50 on Shopee or TikTok Shop, against RM2.29 for a card payment at 1.7% + RM0.50, <a href="/blog/payment-gateway-malaysia/">Stripe's fee from 1 February 2027</a>). RM200 divided by RM17 is 11.8, so it covers its running cost from the 12th order each month. At Stripe's fee until 31 January 2027, RM4.15 on this order, it is the 14th order. Add the build cost and any ads before you decide.</p>
+<h3>What should you be careful about?</h3>
+<ul><li><b>Do not move marketplace buyers across.</b> TikTok Shop counts contact details or web addresses in messages, listings and parcels as redirecting buyers. Lazada gives up to 2 points each time for sharing contact details in a listing or chat, and up to 48 for asking a buyer to order somewhere else (<a href="https://sellercenter.lazada.com.my/helpcenter/s/faq/knowledge?categoryId=1000027823&amp;m_station=faq&amp;questionId=1000148651" rel="noopener">Off Platform Transactions</a>). Bring people in from Google, ads and social media instead.</li>
+<li><b>Keep one stock count.</b> If the last dress sells on both, one buyer is let down. Update the count in both places after each sale, or hold a few pieces back.</li>
+<li><b>Answer in both places.</b> Two shops mean two inboxes. Decide who checks each one, every day.</li></ul>
+<p>Ready for the second step? We quote each online shop on what it needs to do. Our <a href="/web-app-development-malaysia/">web app development page</a> shows the logins, dashboards and card or FPX payments we build.</p>` },
+      { id: 'ssm', h: 'Do you need to register an online business with SSM?', html: `<p>Yes, in <a href="https://crmsv.ssm4u.com.my/ssmkb/SSM4UExternal?page=1&amp;language_id=2&amp;name=perniagaan" rel="noopener">Peninsular Malaysia and the Federal Territories</a>. SSM tells owners to <a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Registration/Responsibilities%20of%20Owners%20and%20Business%20Partners.pdf" rel="noopener">register within 30 days from the day the business starts</a>. Its <a href="https://www.ssm.com.my/Documents/Ezbiz%20Online%20User%20Guideline/GUIDELINE-FOR-REGISTRATION-OF-NEW-BUSINESS.pdf" rel="noopener">online form</a> even asks if you are an online seller.</p>
+<ul><li><b>Where:</b> online, through SSM's <a href="https://www.ssm4u.com.my/" rel="noopener">SSM4U portal</a>.</li>
+<li><b>Who can register:</b> a Malaysian citizen or permanent resident, aged 18 or above.</li>
+<li><b>Price:</b> RM30 a year under your personal name, or RM60 a year under a trade name. SSM has a <a href="https://www.malaysia.gov.my/en/topics/registering-a-business-" rel="noopener">free scheme</a> for some groups, such as full-time university and college students, B40 entrepreneurs and senior citizens.</li>
+<li><b>Time:</b> within 1 working day after SSM receives the application (<a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-%28ROB%29/EzBiz-Online.aspx" rel="noopener">SSM EzBiz Online</a>, checked on 31 December 2026).</li>
+<li><b>If you do not register:</b> it is an offence. The penalty is a fine of up to RM50,000, up to two years in prison, or both (<a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Registration/Responsibilities%20of%20Owners%20and%20Business%20Partners.pdf" rel="noopener">SSM’s list of offences</a>).</li>
+<li><b>In Sabah and Sarawak:</b> <a href="https://www.malaysia.gov.my/en/topics/registering-a-business-" rel="noopener">sole proprietors register with the local authority</a>.</li></ul>
+<p>Registration is not a licence for everything you sell. SSM also tells owners to get any licence, permit or approval their type of business needs, even when it is already registered. Food, cosmetics and medicine are worth checking before you list them.</p>` },
+      { id: 'what-to-show', h: 'What must an online seller show by law?', html: `<p>Ten things under the online trade rules, and your registration number if you are registered with SSM. The ten come from the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/2587477/PUA%20449%20(2024).pdf" rel="noopener">Consumer Protection (Electronic Trade Transaction) Regulations 2024</a>, in force since 25 December 2024. They define an online marketplace as “any electronic trade platform that is conducted through electronic means by any supplier”. That is wide enough to cover your own website as well as a marketplace shop. Breaking the rules is an offence (regulation 9).</p>
+<ol><li>The name of the seller or company.</li>
+<li>The website address, if there is one.</li>
+<li>An email address and a telephone number.</li>
+<li>The address the trade is run from.</li>
+<li>The main characteristics of the goods or services.</li>
+<li>The full price, including delivery, taxes and any other cost.</li>
+<li>How the buyer can pay.</li>
+<li>The terms and conditions of the sale.</li>
+<li>The estimated delivery time.</li>
+<li>The certificate for the safety and health standard, if the authority sets one.</li></ol>
+<p><b>Registered with SSM? Show your registered name and number too.</b> For a sole proprietorship or partnership, the rule covers “the business websites, any social media platform or online market place” (<a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/pua-20200505-PUA140.pdf#page=9" rel="noopener">rule 13(2)(b)</a>). A company must show its registered name and company registration number on its websites (<a href="https://www.ssm.com.my/Pages/Legal_Framework/Document/Companies%20Act%202016_as%20at%2031%20January%202025.pdf" rel="noopener">section 30 of the Companies Act 2016</a>). Our company website guide shows <a href="/blog/company-website-malaysia/#company-details">how to write it</a>.</p>
+<p>The online trade rules also say that sellers must:</p>
+<ul><li>show this information in the national language. Other languages can be added beside it;</li>
+<li>let buyers correct a mistake in an order, and confirm that the order was received without undue delay;</li>
+<li>take reasonable steps to keep a record of their online sales and advertisements for three years.</li></ul>
+<p>On the language rule, TikTok Shop tells its sellers that the ministry “has postponed enforcement of the Bahasa Melayu requirement, and it may be enforced at a later date” (<a href="https://seller-my.tiktok.com/university/essay?knowledge_id=755956737378065&amp;lang=en" rel="noopener">page updated on 24 December 2026</a>). The regulation itself still asks for it, so writing in Bahasa Melayu and English is the easy way to be ready.</p>` },
+      { id: 'e-invoice', h: 'Do online sellers need e-Invoice?', html: `<p>Not every seller. An e-Invoice is a digital record that replaces an ordinary invoice. The Inland Revenue Board says “Taxpayers with an annual turnover or revenue of less than RM3,000,000 are exempted from e-Invoice implementation” (<a href="https://www.hasil.gov.my/en/e-invois/pelaksanaan-e-invois-di-malaysia/garis-masa-pelaksanaan-e-invois/" rel="noopener">HASiL timeline</a>, checked on 31 December 2026).</p>
+<p>A smaller business is not exempt if a non-individual shareholder (such as a company) or its equivalent, its holding company, a related company or a joint venture has a turnover or revenue of at least RM3 million a year (<a href="https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Guideline.pdf" rel="noopener">e-Invoice Guideline 4.8</a>, 1.6.10).</p>
+<h3>What if your shop grows past RM3 million?</h3>
+<p>You don't have to start the next day. If you open in 2026 or later and expect less than RM3 million in your first year, e-Invoice starts on 1 January of the second year after the year you reach RM3 million (same guideline, 1.5). <b>Example:</b> you reach it in 2027, so you start on 1 January 2029.</p>
+<p>Must you issue e-Invoices already, with a turnover of up to RM5 million? Until 31 December 2027 you may put all your sales into combined e-Invoices, even when a buyer asks for their own. The Inland Revenue Board says it will not prosecute over the e-Invoice rules in that time if you do this, for your sales and for any self-billed e-Invoices (<a href="https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Specific-Guideline.pdf" rel="noopener">Specific Guideline 4.10</a>, part 16).</p>
+<p>On a local marketplace, the platform gives the buyer an e-Invoice if they ask for one, or else a receipt, and issues a self-billed e-Invoice to you for the sale (<a href="https://www.hasil.gov.my/wp-content/uploads/IRBM-e-Invoice-Specific-Guideline.pdf" rel="noopener">Specific Guideline 4.10</a>, 14.4 and 14.5). On your own website, plan how receipts will work before you open.</p>` },
+    ],
+    faqs: [
+      { q: 'Can I sell on a marketplace and my own website at the same time?', a: 'Yes. Keep one stock count, and do not send marketplace buyers to your website to order, because Shopee, Lazada and TikTok Shop all list moving a sale off the platform as a violation.' },
+      { q: 'Is it free to open a shop on Shopee, Lazada or TikTok Shop?', a: 'Shopee lists 0% registration and listing fees for local sellers outside Shopee Mall. TikTok Shop says “You pay only when you make a sale”. Lazada takes no commission from new sellers for their first 120 days. Selling still costs you a share of each sale (checked on 31 December 2026).' },
+      { q: 'Which e-commerce platform has the lowest fees in Malaysia?', a: 'It depends on what you sell. On a RM100 dress with no paid programme, Shopee and TikTok Shop were within RM1 of each other on 31 December 2026. Lazada’s rate was higher, but it includes vouchers that cost extra on the other two. With their voucher programmes, Shopee takes RM23.41 and TikTok Shop RM22.11 on an ordinary day. Compare that with Lazada’s RM21.06 plus its transaction fee, which sellers can see in Seller Center. Look up your own category on all three.' },
+      { q: 'Can I send WhatsApp messages to people who bought from my marketplace shop?', a: 'No, not with the details from their order. TikTok Shop and Lazada list contacting buyers outside their own channels as a violation. Shopee lists directing transactions outside its platform as one. Answer buyers in the platform’s own chat, and build your own list from people who contact you directly.' },
+      { q: 'Do I need a company to start selling online?', a: 'No. SSM also registers a business under one person’s name or a trade name, for RM30 or RM60 a year. Setting up a company is a separate registration.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Ready for a shop of your own?', href: '/contact/', label: 'Get a quote' },
+    related: ['ecommerce-website-malaysia', 'payment-gateway-malaysia', 'landing-page-lead-generation'],
+  },
+  // We do not build WordPress websites, and the first lines say so. Fair to WordPress: it can be fast, safe and private, and is often the better choice.
+  // This guide owns "WordPress or custom", WordPress.org or WordPress.com, taking over and leaving. The upkeep steps stay in
+  // website-maintenance-malaysia (#wordpress), shop costs in ecommerce-website-malaysia, builders in website-builder-or-web-designer-malaysia.
+  // Sources, read again on 31 Dec 2026: WordPress.org (about, licence, features, requirements, export screen, roles), WordPress.com (com-vs-org guide,
+  // reviewed 23 Dec 2026; export guide, 2 Dec 2026; plugins guide, 2 Dec 2026), WooCommerce pricing, Google Search Central (site moves).
+  // No WordPress.com plan price is quoted: link to its pricing page instead. What we do comes from packages.ts.
+  {
+    slug: 'wordpress-web-design-malaysia', tag: 'WordPress or custom', art: 'plugin', date: '2026-12-31',
+    h1: 'WordPress web design in Malaysia: when does it suit you?',
+    title: 'WordPress Web Design in Malaysia: When Does It Suit You?',
+    description: 'WordPress web design in Malaysia, explained by a team that builds custom websites. See when WordPress is better, what to ask a designer and how to leave.',
+    card: 'We don’t build on WordPress, and it is still the better choice for some businesses. See if yours is one, and what to ask first.',
+    short: 'We don’t build WordPress websites: we write websites in code. WordPress is still the better choice if you want to change pages yourself on a screen, publish often, or have many designers to choose from later. A custom website suits you better if you want fewer parts to keep updated, do not need to edit pages yourself, or need a function that no plugin does well.',
+    sections: [
+      { id: 'choose-wordpress', h: 'When is WordPress the better choice?', html: `<p>When you or your staff want to change pages yourselves, often, on a screen. WordPress is free software for building and running a website. You log in, write a page and publish it, without touching code. It says it <a href="https://wordpress.org/about/features/" rel="noopener">powers more than 43% of the web</a>, so it is a normal, proven choice.</p>
+<p>Two words come up in every quote. A <b>theme</b> is the design template the pages use. A <b>plugin</b> is an add-on that gives the website a new function, such as a contact form or a booking calendar.</p>
+<p>Pick WordPress when most of these are true:</p>
+<ul class="bcheck"><li>You or your staff will change pages every week, and want to do it on a screen.</li>
+<li>Several people write for the site, and each needs their own login. WordPress has <a href="https://wordpress.org/documentation/article/roles-and-capabilities/" rel="noopener">separate roles</a> for administrators, editors, authors and more.</li>
+<li>What you need is common, such as a blog, an events list or a members’ area, and a plugin already does it.</li>
+<li>You want many designers and developers to choose from if you change company.</li>
+<li>You already have a WordPress website that works, and someone looks after it.</li></ul>
+<div class="btip"><b>Example</b>A training centre in Kuala Lumpur adds new course dates every week. Three staff members write the pages. WordPress lets each of them log in and publish without waiting for a developer. That is worth more to them than a site with fewer parts.</div>
+<p>A WordPress website can be fast, secure and private when it is built with care and kept up to date. If a company tells you that WordPress is slow or unsafe by nature, ask them to show you why.</p>` },
+      { id: 'choose-custom', h: 'When is a custom website the better choice?', html: `<p>When your pages change rarely, and you would rather hand each change to someone. A custom website is written for you in code, with no theme to buy and no plugins to add. Pick it when most of these are true:</p>
+<ul class="bcheck"><li>Your pages change once or twice a month or less, and you would rather send the change to someone.</li>
+<li>You want fewer parts that need updates at all. (If you only want someone else to do them, WordPress.com or a WordPress designer can too.)</li>
+<li>You need something unusual, such as a price calculator with your own rules, and no plugin does it well. A developer can write one for WordPress too, so ask for both prices.</li>
+<li>You want only the code your pages need, with no theme and no plugins.</li></ul>
+<div class="btable fit" tabindex="0" role="region" aria-label="WordPress and a custom website compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress</th><th scope="col">Custom website, the way we build it</th></tr></thead><tbody>
+<tr><th scope="row">Changing pages</th><td>You edit them yourself, on a screen</td><td>In code. No drag-and-drop screen</td></tr>
+<tr><th scope="row">Adding a function</th><td>Often a plugin, free or paid</td><td>Written for you, and quoted</td></tr>
+<tr><th scope="row">Keeping it updated</th><td>WordPress, theme and plugins need updates. WordPress<wbr>.com does them for you</td><td>No plugins to update. Hosting and domain name still need care</td></tr>
+<tr><th scope="row">Next person</th><td>Many people know WordPress</td><td>Must be able to work with code</td></tr>
+<tr><th scope="row">Start-up cost</th><td>Free software, plus hosting, domain name, design and any paid theme or plugins</td><td>A build price, then the domain name, and hosting once any free hosting ends</td></tr>
+</tbody></table></div>
+<p>So a custom website from us has two real costs: you cannot edit it on a screen, and the next person must know code. XpertRank™ is our optional monthly SEO service. ${buyer.edits} ${basic.name} covers ${nEdits(basic)} on-page SEO edits a month, so pages that change every week suit WordPress better. If either point bothers you, choose WordPress. If not, see <a href="/website-development/">what our custom websites include</a> and the prices.</p>
+<p>Not sure you need a designer at all? Our guide to <a href="/blog/website-builder-or-web-designer-malaysia/">website builders and web designers</a> starts one step earlier.</p>` },
+      { id: 'org-or-com', h: 'Is it WordPress.org or WordPress.com?', html: `<p>Both run on the same software. The difference is who runs the hosting. Ask your designer which one your quote is for, because it changes what you pay and what you look after. Already have a WordPress website? Enter its address in WordPress.com’s <a href="https://wordpress.com/site-profiler" rel="noopener">Site Profiler</a> to see who hosts it.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="WordPress.org and WordPress.com compared"><table><thead><tr><th scope="col">Compare</th><th scope="col">WordPress<wbr>.org</th><th scope="col">WordPress<wbr>.com</th></tr></thead><tbody>
+<tr><th scope="row">What it is</th><td>Free software you put on hosting you choose</td><td>A company that hosts WordPress for you</td></tr>
+<tr><th scope="row">What you pay</th><td>Hosting and a domain name, each year</td><td>A free plan, or a paid plan with hosting in it</td></tr>
+<tr><th scope="row">Updates and backups</th><td>You, your designer or your host</td><td>Handled for you</td></tr>
+<tr><th scope="row">Plugins</th><td>Any you like</td><td>On any paid plan. Some are blocked</td></tr>
+<tr><th scope="row">Support</th><td>Your host, your designer or a public forum</td><td>Its own team, on paid plans</td></tr>
+</tbody></table></div>
+<p>This comes from WordPress.com’s own <a href="https://wordpress.com/support/com-vs-org/" rel="noopener">comparison guide</a>, reviewed on 23 December 2026. It sells one of the two, so read it with that in mind. It also says you can move a site from one to the other.</p>
+<h3>What does WordPress cost?</h3>
+<p>The WordPress.org software costs nothing. You pay for what goes around it: hosting, a domain name, the design work, and any paid theme or plugins. For WordPress.com, see today’s plans on its <a href="https://wordpress.com/pricing/" rel="noopener">pricing page</a>.</p>
+<p>For a shop, WooCommerce is a free plugin, but hosting and any paid extensions cost extra. Its <a href="https://woocommerce.com/pricing/" rel="noopener">pricing page</a> puts hosting at “$25 – $350/month for most stores”, in US dollars, and says it grows with traffic (checked on 31 December 2026). A small website without a shop may need less, so ask for the renewal price too. Our <a href="/blog/ecommerce-website-malaysia/">ecommerce website guide</a> has more figures, and compares other ways to build a shop.</p>` },
+      { id: 'look-after', h: 'What will you look after yourself?', html: `<p>With WordPress.org, somebody has to do these five jobs. Agree on a name for each one before the website goes live.</p>
+<ul><li><b>Backups</b>, and a test that one can be put back.</li>
+<li><b>Updates</b> to WordPress, the theme and every plugin. Most sites install small and security updates to WordPress by themselves. For a bigger one, WordPress says to <a href="https://wordpress.org/documentation/article/updating-wordpress/" rel="noopener">back up first, and check that your theme and plugins work with the new version</a>.</li>
+<li><b>Logins:</b> a strong password for each person, and old accounts removed.</li>
+<li><b>Hosting</b> that keeps up. WordPress publishes <a href="https://wordpress.org/about/requirements/" rel="noopener">what it recommends</a>: a version of PHP (the language it runs on), a database version and HTTPS (a secure connection). Ask your host if your plan meets all three.</li>
+<li><b>Renewals</b> for the hosting, the domain name and any paid plugins.</li></ul>
+<p>Our maintenance guide explains <a href="/blog/website-maintenance-malaysia/#wordpress">what a WordPress website needs</a> and why. If nobody on your side can take this on, pay your designer or host to do it, use WordPress.com, or choose a website with fewer parts.</p>` },
+      { id: 'take-over', h: 'Who can take over your WordPress website later?', html: `<p>Almost any WordPress developer can, if you hold the right things. The licence helps you here: WordPress gives everyone the <a href="https://wordpress.org/about/" rel="noopener">freedom to run, study, change and share the software</a>, so no single company controls it.</p>
+<p>What makes a take-over hard is a missing login, a paid plugin in someone else’s name, or a theme that only its maker understands. Ask for this list on launch day:</p>
+<ul class="bcheck"><li>Your own login with the Administrator role. WordPress <a href="https://wordpress.org/documentation/article/roles-and-capabilities/" rel="noopener">describes it</a> as “somebody who has access to all the administration features within a single site”.</li>
+<li>The hosting account and the domain name, both in the name of your business.</li>
+<li>The name of the theme, and whether it was bought or made for you.</li>
+<li>A list of every plugin, what it does, and who pays for its licence.</li>
+<li>A full backup, meaning the files and the database, saved somewhere outside the hosting account.</li></ul>
+<p>With these five, you can change designers without starting again. Without them, you may have to rebuild a website that you already paid for.</p>` },
+      { id: 'ask-a-designer', h: 'What should you ask a WordPress web designer?', html: `<p>Send the same eight questions to every WordPress designer on your list:</p>
+<ol><li>Is this WordPress.org or WordPress.com, and whose name is the account in?</li>
+<li>Will you use a bought theme, a page builder (a plugin for laying out pages) or a theme made for us?</li>
+<li>Which plugins will the site need, and what is each one for?</li>
+<li>Which of them are paid, what do they cost each year, and whose licence is it?</li>
+<li>Who installs the updates after launch, and how do you test them first?</li>
+<li>Where are the backups, and have you put one back before?</li>
+<li>Will I have an Administrator login from day one?</li>
+<li>If we stop working together, what exactly do you hand over?</li></ol>
+<p>Listen for clear answers in plain words. A long plugin list is not a bad sign by itself, but the designer should be able to say what each one does for you.</p>
+<p>For the questions that apply to any company, WordPress or not, use our checklist on <a href="/blog/choose-web-design-company-malaysia/">choosing a web design company in Malaysia</a>.</p>` },
+      { id: 'leaving', h: 'How do you move away from WordPress?', html: `<p>First ask if you need to. If the website works and someone looks after it, the money may be better spent on new pages. If you do move, take these five steps:</p>
+<ol><li><b>List your page addresses.</b> Write down every one before anything changes, so each page can keep its address or be sent to its new one.</li>
+<li><b>Export the words.</b> In WordPress, open Tools, then Export. The file holds your <a href="https://wordpress.org/documentation/article/tools-export-screen/" rel="noopener">posts, pages, comments, categories and tags</a>.</li>
+<li><b>Save the rest yourself.</b> WordPress.com says its export file has <a href="https://wordpress.com/support/export/" rel="noopener">links to your images, not the images themselves</a>, and leaves out the theme, the design and the plugins. On its Business and Commerce plans you can also download a full backup. Download your photos, and save form entries, orders and customer details separately.</li>
+<li><b>Check where your domain name and business email live.</b> If the <a href="/blog/register-domain-name-malaysia/">domain name</a> is registered through the old hosting account or in your designer’s name, have it moved into your business’s name first, and keep renewing it. If your mailboxes are on the same hosting as the website, set them up with an email service and copy the old messages across first. When that hosting is closed, the mailboxes go too.</li>
+<li><b>Leave the old website running until the new one is checked.</b> Open the pages, send a test enquiry and compare the photos before you close the old hosting.</li></ol>
+<p>Keep your page addresses the same where you can. If one has to change, a permanent redirect sends visitors and Google to the new page. Google says to keep redirects “for as long as possible, generally at least 1 year” (<a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" rel="noopener">Google Search Central</a>). Our <a href="/blog/website-redesign-malaysia/#google">website redesign guide</a> shows how to protect your Google rankings, step by step.</p>
+<div class="btip"><b>Tip</b>Do the export today, even if you are staying. It takes minutes, and you will have your own copy of the words on every page you have written.</div>` },
+    ],
+    faqs: [
+      { q: 'Do you build WordPress websites?', a: 'No. We write websites in code, with no WordPress and no plugins. If WordPress suits you better, choose a designer who works with it every day, and use the eight questions in this guide.' },
+      { q: 'Is WordPress free?', a: 'The software is free. You still pay for hosting, a domain name, the design work and any paid theme or plugins. WordPress.com is a separate hosting service with a free plan and paid plans.' },
+      { q: 'Is WordPress good for SEO?', a: 'Yes, it can be. WordPress says it is optimized for search engines right out of the box, and plugins can add more control. Clear pages that answer what people search for matter on WordPress and on a custom website alike.' },
+      { q: 'Is a custom website safer than WordPress?', a: 'It has fewer parts to keep updated when it runs without a login page, a database or plugins. That does not make WordPress unsafe. A well-kept WordPress website is a better choice than a neglected custom one.' },
+      { q: 'Can I keep my Google position if I leave WordPress?', a: 'Nobody can promise that. You lower the risk by keeping your page addresses, titles and useful text, and by sending any changed address to its new page with a permanent redirect.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Is a custom website the better fit for you?', href: '/website-development/', label: 'See what is included' },
+    related: ['website-builder-or-web-designer-malaysia', 'website-maintenance-malaysia', 'choose-web-design-company-malaysia'],
+  },
+  // We do not run ads. The landing page package includes Google Ads ACCOUNT setup; the client makes the campaign and pays Google (Suhen, 25 Dec 2026).
+  // Every Google fact was read again on Google's own pages on 31 Dec 2026. No Malaysian click price is given: we have not found one with a source and date we could check,
+  // so the reader gets their own figure in Keyword Planner. The Example budget uses labelled example figures only; its sums are 30 x 2 = 60,
+  // 30 x 30.4 = 912, 912 / 3 = 304, 304 / 20 = 15 (rounded down from 15.2), 15 / 3 = 5 and 912 / 5 = 182.40 (shown as about RM182); 5 x 1,000 = 5,000. Backwards: 5 x 3 x 20 = 300, 300 x 3 = 900, 900 / 30.4 = 29.61 (shown as about RM30). Change one, redo all.
+  // Malaysia is on Google's list of countries where prepay is not available (payment settings page, 31 Dec 2026): never offer prepay as a choice.
+  // The small prepayment to verify a new account is separate (sign-up page, 31 Dec 2026): the landing page says the same, so change both together.
+  // Tax: one sentence only, from Google's own tax page (manager, 25 Dec). google-keyword-planner-malaysia owns the Keyword Planner steps: link, never repeat.
+  {
+    slug: 'google-ads-price-malaysia', tag: 'Google Ads', art: 'adclick', date: '2026-12-31',
+    h1: 'Google Ads Price in Malaysia: What You Pay and How to Set a Budget',
+    title: 'Google Ads Price in Malaysia: What You Pay and How to Budget',
+    description: 'Google Ads has no fixed price in Malaysia: Search ads can be billed by the click. See how the daily budget and monthly limit work, the three bills and an Example budget.',
+    card: 'There is no fixed price. For Search ads billed by the click, see how the daily budget and monthly limit work, the three bills to plan for and an Example budget in ringgit.',
+    short: `Google Ads has no fixed price. For Google Search ads billed by the click, you set an average daily budget and pay for each click. For most campaigns, Google caps the month at 30.4 times that daily budget, for each campaign. Plan for three separate bills: Google for the clicks, a person to manage the ads if you want one, and the page the clicks land on. SEOXpert does not run ads. We build the page.`,
+    sections: [
+      { id: 'what-google-ads-cost', h: 'How much do Google Ads cost in Malaysia?', html: `<p>There is no price list. Google says: "There is no single price tag for Google advertising costs because the platform does not use a flat fee or monthly subscription" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>). You choose the amount: "With Google Ads, you decide how much you spend on your campaigns" (<a href="https://business.google.com/en-all/google-ads/campaign-budget/" rel="noopener">Google Ads: budget and cost</a>).</p>
+<p>This guide is about ads on Google Search that you pay for by the click. In Google's words, "Cost-per-click (CPC) bidding means that you pay for each click on your ads" (<a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click</a>). Other ways to pay exist, such as paying for views of a video ad (<a href="https://support.google.com/google-ads/answer/2459326?hl=en" rel="noopener">bidding basics</a>).</p>
+<p><b>SEOXpert does not run ads.</b> Our ${landing.name} package includes Google Ads setup, which means we set up your Google Ads account. You make the campaign yourself and you pay Google directly. What we build is the page your clicks land on.</p>` },
+      { id: 'daily-budget-monthly-limit', h: 'How do the daily budget and the monthly limit work?', html: `<p>You give each campaign an average daily budget. Google does not spend exactly that amount every day. It spends more on busy days and less on quiet ones, inside two limits. Its help page says "you will never pay more than":</p>
+<ul><li><b>On one day:</b> "Your daily spending limit (two times your average daily budget for most campaigns) on any particular day."</li>
+<li><b>In one month:</b> "Your monthly spending limit (30.4 times your average daily budget for most campaigns) in any particular month."</li></ul>
+<p>The 30.4 is the average number of days in a month (<a href="https://support.google.com/google-ads/answer/6385083?hl=en" rel="noopener">Google Ads Help: about average daily budgets</a>). The limits apply to each campaign, not to your whole account.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example of the daily and monthly limits in ringgit"><table><thead><tr><th scope="col">Example</th><th scope="col">Sum</th><th scope="col">Amount</th></tr></thead><tbody>
+<tr><th scope="row">Average daily budget you set</th><td>Your choice</td><td>RM30</td></tr>
+<tr><th scope="row">Daily spending limit</th><td>RM30 x 2</td><td>RM60</td></tr>
+<tr><th scope="row">Monthly spending limit</th><td>RM30 x 30.4</td><td>RM912</td></tr>
+</tbody></table></div>
+<p>If the ads are shown so much that the cost goes past a limit, you do not pay the extra: "Google will cover the difference" (<a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">Google Ads Help: about spending limits</a>).</p>
+<h3>Can you change it or stop?</h3>
+<p>Yes. "You can set and edit your average daily budget at any time." On the day of a change, the daily limit "<a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">uses the highest average daily budget you chose for that day</a>". For the rest of that month, you pay at most your new daily budget times the days left. You can also pause a campaign, and "Pausing or removing a campaign will stop its ads from showing" (<a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: pause a campaign</a>).</p>
+<h3>When does Google charge you?</h3>
+<p>Normally after the clicks. With the postpay setting, "After your ads run, Google Ads automatically charges your payment method", on the first day of each month or when your costs reach an amount called your payment threshold. Malaysia is on Google's list of countries where prepay, the setting for paying before your ads run, is not available (<a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: payment settings</a>).</p>
+<p>You can still pay some money in early if you want to. Google may also ask for a small prepayment when you open the account, to verify it. Google says this payment "will be used to fund future advertising costs and the amount is fully refundable if you request a refund or close your account" (<a href="https://support.google.com/google-ads/answer/6366720?hl=en" rel="noopener">Google Ads Help: how to sign up</a>).</p>
+<p>Google's tax page says Google Ads sales in Malaysia are subject to a sales and services tax (SST) of 8%, for accounts with a Malaysian business address (<a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a>).</p>` },
+      { id: 'what-moves-click-price', h: 'What moves the price of a click?', html: `<p>Each search runs an auction, so the price of a click is not fixed either. Your bid is the most you are willing to pay for a click, and Google says "you'll often be charged less - sometimes much less" (<a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click</a>). You can set bids yourself, or let Google set them for you within your budget.</p>
+<p>Google lists six things that decide which ads show and in what order (<a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a>):</p>
+<ol><li><b>Your bid</b></li>
+<li><b>The quality of your ads and landing page</b></li>
+<li><b>The Ad Rank thresholds,</b> a minimum an ad must reach to show</li>
+<li><b>The competitiveness of an auction</b></li>
+<li><b>The context of the person's search,</b> such as their words, location, device and the time</li>
+<li><b>The expected impact from your ad assets and other ad formats,</b> such as a phone number or extra links</li></ol>
+<p>The same list sets the price. Google says "you only pay what's minimally required to clear the Ad Rank thresholds and beat the Ad Rank of the competitor immediately below you" (<a href="https://support.google.com/google-ads/answer/6297?hl=en" rel="noopener">Google Ads Help: actual cost-per-click</a>). You control three of the six: your bid, the quality of your ad and page, and the extras you add to the ad. Better quality can lower the price: "By focusing on quality, you can often pay less to win your auction compared to competitors" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>).</p>
+<h3>What you can control</h3>
+<ul class="bcheck"><li><b>The keywords you choose.</b> Competition moves the price. Google's example: "Industries with high value customers, like legal services or real estate, often see higher bids" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>).</li>
+<li><b>How wide each keyword matches.</b> With broad match, "Ads may show on searches that are related to your keyword", so you pay for more kinds of searches. Broad match is the default, so you get it unless you change it (<a href="https://support.google.com/google-ads/answer/7478529?hl=en" rel="noopener">Google Ads Help: keyword matching</a>).</li>
+<li><b>The searches you block.</b> "Negative keywords let you exclude search terms from your campaigns" (<a href="https://support.google.com/google-ads/answer/2453972?hl=en" rel="noopener">Google Ads Help: negative keywords</a>).</li>
+<li><b>Where and when your ads show.</b> Google's cost article says targeting choices "(like location or audience) also play a significant role in determining final costs" (<a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a>).</li>
+<li><b>The page the click lands on.</b> Google scores "How relevant and useful your landing page is to people who click your ad" as one of the three parts of Quality Score, with expected clickthrough rate and ad relevance (<a href="https://support.google.com/google-ads/answer/6167118?hl=en" rel="noopener">Google Ads Help: Quality Score</a>).</li></ul>
+<p>Quality Score itself is a report from 1 to 10 that helps you spot weak ads. Google says it "is not an input in the ad auction": the auction measures quality fresh each time. To make the page stronger, read our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a>.</p>` },
+      { id: 'three-bills', h: 'What are the three separate bills?', html: `<p>Advertising on Google can mean up to three bills.</p>
+<div class="btable" tabindex="0" role="region" aria-label="The three bills of advertising on Google"><table><thead><tr><th scope="col">Bill</th><th scope="col">Who you pay</th><th scope="col">What it covers</th><th scope="col">How it is charged</th></tr></thead><tbody>
+<tr><th scope="row">1. The clicks</th><td>Google</td><td>Each click on your ad</td><td>To the payment method in your account, up to the monthly limit of each campaign, before any tax</td></tr>
+<tr><th scope="row">2. Running the ads</th><td>Yourself in time, or a freelancer or agency</td><td>Setting up campaigns, choosing keywords, checking results</td><td>Set by that person. Ask for the fee in writing</td></tr>
+<tr><th scope="row">3. The page</th><td>Whoever builds it</td><td>The page the click lands on</td><td>The build is usually paid once. Ask about the domain name and hosting</td></tr>
+</tbody></table></div>
+<p>For bill 2, ask two questions before you sign: is the fee a fixed amount or a share of what you spend, and is Google's bill inside the quote or on top of it? We do not run ads, so we do not charge this bill.</p>
+<p>For bill 3, our ${landing.name} package is paid once and includes ${landingList}. The <a href="/packages/">packages page</a> shows its price today. Google Ads setup here means your account, not a campaign. The domain name is separate: you pay for it, and it is registered in your name. ${hostingHtml()} XpertRank is our optional monthly SEO service. ${buyer.handover}</p>` },
+      { id: 'example-budget', h: 'What does an Example budget look like in ringgit?', html: `<p>This sum shows how to check whether ads are worth it for you. Every figure in it is an Example, not a market price. Put your own figures in.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Example Google Ads budget in ringgit"><table><thead><tr><th scope="col">Step</th><th scope="col">Example figure</th><th scope="col">Sum</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><th scope="row">Average daily budget</th><td>RM30</td><td>RM30 x 30.4</td><td>At most RM912 a month for clicks, before any tax</td></tr>
+<tr><th scope="row">Price of a click</th><td>RM3</td><td>RM912 ÷ RM3</td><td>304 clicks</td></tr>
+<tr><th scope="row">Clicks that become enquiries</th><td>1 in 20</td><td>304 ÷ 20</td><td>About 15 enquiries</td></tr>
+<tr><th scope="row">Enquiries that become customers</th><td>1 in 3</td><td>15 ÷ 3</td><td>5 customers</td></tr>
+<tr><th scope="row">Cost of each customer</th><td>From the rows above</td><td>RM912 ÷ 5</td><td>About RM182</td></tr>
+</tbody></table></div>
+<p>Now compare RM182 with the profit one customer brings you. If a job leaves you RM150, these Example ads lose money. If it leaves you RM1,000, five customers leave you RM5,000 against RM912 for clicks. Take off the tax, the page and any management fee before you decide.</p>
+<h3>How do you set your own budget?</h3>
+<p>Do the sum backwards, from the customers you want to the daily budget. If you already know the most you can spend in a month, keep some back for tax, then divide the rest by 30.4.</p>
+<div class="btip"><b>Example</b>You want 5 new customers a month. 5 customers x 3 enquiries each x 20 clicks each = 300 clicks. 300 clicks x RM3 = RM900 a month. RM900 ÷ 30.4 = about RM30 a day.</div>
+<div class="btip"><b>Where your own figures come from</b>The click price comes from Keyword Planner, as the next section shows. Once your ads run, the rest comes from your own records: count the clicks, the enquiries from those clicks, and the customers from those enquiries.</div>` },
+      { id: 'keyword-planner-estimates', h: 'How do you see price estimates for your own keywords?', html: `<p>Use Keyword Planner, the planning tool inside Google Ads. You need a Google Ads account with your billing details and a campaign first. Google adds: "If your account is using Smart Mode, you'll need to switch it to Expert Mode" (<a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Google Ads: Keyword Planner</a>). If you do not want ads to run yet, <a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">pause that campaign</a>.</p>
+<p>Set the location to Malaysia, then read these figures:</p>
+<ul><li><b>Top of page bid (low range):</b> near the low end of what advertisers have paid to show at the top of the page.</li>
+<li><b>Top of page bid (high range):</b> near the high end.</li>
+<li><b>Average cost-per-click,</b> on the Forecast page: "The average amount you might pay for a click".</li></ul>
+<p>In your own sum, use the average cost-per-click when the tool shows one. If not, use a figure between the two bids. All three are estimates, not the price you will be charged, and the bids can be missing for keywords with little past bid data (<a href="https://support.google.com/google-ads/answer/3022575?hl=en" rel="noopener">Google Ads Help: Keyword Planner forecasts</a>).</p>
+<p>We give no average click price for Malaysia, because we have not found one with a source and date we could check. Our <a href="/blog/google-keyword-planner-malaysia/">Google Keyword Planner guide</a> shows each step and how to read the numbers.</p>` },
+      { id: 'seo-or-ads', h: 'Should you start with SEO or with Google Ads?', html: `<p>Ads buy visits now and stop when the budget stops. SEO earns visits from the normal search results, where "Google doesn't accept payment to rank pages higher, and ranking is done programmatically" (<a href="https://developers.google.com/search/docs/fundamentals/how-search-works" rel="noopener">Google Search Central: how Search works</a>). It takes longer and nobody can promise a place, but you do not pay for each click.</p>
+<div class="btable" tabindex="0" role="region" aria-label="When to start with Google Ads and when to start with SEO"><table><thead><tr><th scope="col">Start with Google Ads when</th><th scope="col">Start with SEO when</th></tr></thead><tbody>
+<tr><td>You want to be seen this month and can pay for each click</td><td>You can wait for results to build</td></tr>
+<tr><td>You have one clear offer, a season or a launch</td><td>People search for your service all year</td></tr>
+<tr><td>You want to test whether an offer sells before you build more</td><td>You already know what sells and want steady visits</td></tr>
+<tr><td>The profit on one customer is well above your cost for each customer</td><td>Your margins are too thin to pay for each click</td></tr>
+</tbody></table></div>
+<p>You can do both: ads for the first enquiries, and SEO to build visits you do not pay for by the click. Either way, the page decides how many visitors get in touch. Read <a href="/blog/seo-malaysia-guide/">how SEO works in Malaysia</a> for the slower route.</p>` },
+      { id: 'before-you-spend', h: 'What should you have ready before you spend?', html: `<ul class="bcheck"><li><b>One page for one offer,</b> with a clear way to get in touch</li>
+<li><b>A way to count the enquiries your ads bring,</b> so you can do the sum above with real figures</li>
+<li><b>A daily budget you can keep up for a full month,</b> from the sum above</li>
+<li><b>A Google Ads account in your business's own name,</b> with your own payment method</li>
+<li><b>A short list of searches you do not want,</b> to add as negative keywords</li></ul>
+<p>Need the page? See the ${landing.name} package on our <a href="/packages/">XpertForge packages</a> page.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts about Google Ads come from Google's own pages, read on 31 December 2026. Google's examples are in US dollars. The ringgit examples and the checklists are our own, and every Example figure is there to show the sum, not a market price. Rules and screens change, so follow what Google shows on the day.</p>
+<ul><li><a href="https://business.google.com/us/resources/articles/how-much-google-ads-cost/" rel="noopener">Google Ads: how much does Google Ads cost?</a></li>
+<li><a href="https://business.google.com/en-all/google-ads/campaign-budget/" rel="noopener">Google Ads: budget and cost</a></li>
+<li><a href="https://support.google.com/google-ads/answer/116495?hl=en" rel="noopener">Google Ads Help: cost-per-click (CPC)</a>, <a href="https://support.google.com/google-ads/answer/6297?hl=en" rel="noopener">actual cost-per-click</a> and <a href="https://support.google.com/google-ads/answer/2459326?hl=en" rel="noopener">bidding basics</a></li>
+<li><a href="https://support.google.com/google-ads/answer/6385083?hl=en" rel="noopener">Google Ads Help: about average daily budgets</a></li>
+<li><a href="https://support.google.com/google-ads/answer/10486637?hl=en" rel="noopener">Google Ads Help: about spending limits</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2404259?hl=en" rel="noopener">Google Ads Help: enable, pause or remove a campaign</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2375432?hl=en" rel="noopener">Google Ads Help: about payment settings</a> and <a href="https://support.google.com/google-ads/answer/6366720?hl=en" rel="noopener">how to sign up</a></li>
+<li><a href="https://support.google.com/google-ads/answer/2375370?hl=en" rel="noopener">Google Ads Help: taxes in your country</a></li>
+<li><a href="https://support.google.com/google-ads/answer/1722122?hl=en" rel="noopener">Google Ads Help: about Ad Rank</a></li>
+<li><a href="https://support.google.com/google-ads/answer/6167118?hl=en" rel="noopener">Google Ads Help: about Quality Score</a></li>
+<li><a href="https://support.google.com/google-ads/answer/7478529?hl=en" rel="noopener">Google Ads Help: keyword matching options</a> and <a href="https://support.google.com/google-ads/answer/2453972?hl=en" rel="noopener">negative keywords</a></li>
+<li><a href="https://business.google.com/en-all/ad-tools/keyword-planner/" rel="noopener">Google Ads: Keyword Planner</a> and <a href="https://support.google.com/google-ads/answer/3022575?hl=en" rel="noopener">Keyword Planner forecasts</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/how-search-works" rel="noopener">Google Search Central: how Google Search works</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is there a fixed price for Google Ads in Malaysia?', a: 'No. Google says there is no single price tag, because Google Ads does not use a flat fee or monthly subscription. For Google Search ads billed by the click, you set an average daily budget and pay for each click.' },
+      { q: 'Can Google charge more than my daily budget?', a: 'On a single day, yes: for most campaigns up to two times the highest average daily budget you chose for that day. Over a month, the limit for most campaigns is 30.4 times your average daily budget. Both limits are for each campaign.' },
+      { q: 'How much is one click on Google Ads in Malaysia?', a: 'It differs for every keyword, and each search runs its own auction. Read your own keywords in Keyword Planner, which opens once your Google Ads account has billing details and a campaign and is in Expert Mode. Set the location to Malaysia. Where Google has enough past data, it shows a low and a high top of page bid.' },
+      { q: 'Does SEOXpert run Google Ads campaigns?', a: `No, we do not run ads. Our ${landing.name} package includes Google Ads setup, which means we set up your Google Ads account. You make the campaign and pay Google directly.` },
+      { q: 'Can I stop Google Ads when I want?', a: 'Yes. You can edit your average daily budget at any time. Google says pausing a campaign stops your ads from showing and prevents you from accruing further charges.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'One focused page for your Google Ads clicks', href: '/packages/', label: 'See the Landing page package' },
+    related: ['google-keyword-planner-malaysia', 'landing-page-lead-generation', 'landing-page-examples-malaysia'],
+  },
+  // Keyword research (Google Malaysia, 25 Dec 2026, monthly searches / difficulty): email hosting malaysia 260 / 26,
+  // malaysia email hosting 320 / 39, business email service 320 / 28. No numbers are shown on the page.
+  // We do not sell mailboxes on their own: Starter, Business and Growth include one forwarded address (packages.ts), the landing page does not.
+  // Prices of Google Workspace, Microsoft 365 and Zoho Mail were read again on their own price pages on 31 Dec 2026 (Google and Zoho in ringgit, Microsoft in US dollars, all before tax).
+  // They are dated on the page: re-read all three before changing the date. Never rank or judge a Malaysian host by name.
+  // register-domain-name-malaysia owns domain names and cloud-hosting-malaysia owns website hosting: link, never repeat.
+  {
+    slug: 'business-email-malaysia', tag: 'Business email', art: 'email', date: '2026-12-31',
+    h1: 'Email Hosting in Malaysia: What Business Email Costs and How to Set It Up',
+    title: 'Email Hosting in Malaysia: Business Email Costs and Setup',
+    description: 'Email hosting in Malaysia in plain words: forwarding or a real mailbox, what the big mail services charge, and how to set up MX, SPF, DKIM and DMARC.',
+    card: 'Forwarding, a mailbox from your host or a paid mail service: which one fits, what each costs and the setup steps in order.',
+    short: `Email hosting gives your business an address on its own domain, such as name@yourcompany.com. You can forward that address to an inbox you already use, use a mailbox that comes with a hosting plan, or pay a mail service for each person. On 31 December 2026, Google Workspace Business Starter was listed at RM29.20 per user a month with a one-year commitment, before tax. SEOXpert does not sell mailboxes on their own.`,
+    sections: [
+      { id: 'what-is-email-hosting', h: 'What is email hosting?', html: `<p>Email hosting is a service that receives, keeps and sends email for addresses on your own domain, so customers write to name@yourcompany.com instead of a free address.</p>
+<p><b>We do not sell mailboxes on their own.</b> What we do: ${starter.name}, ${business.name} and ${growth.name} include ${emailLine}. The ${landing.name} package does not include it. If you need full mailboxes, you buy them from a mail service in your business's own name, and this guide shows what to compare before you pay.</p>
+<p>There are three ways to get an address on your domain:</p>
+<div class="btable" tabindex="0" role="region" aria-label="Three ways to get a business email address"><table><thead><tr><th scope="col">Way</th><th scope="col">What it is</th><th scope="col">Where your mail is kept</th></tr></thead><tbody>
+<tr><th scope="row">Forwarding</th><td>Mail sent to your business address is passed on to an inbox you already use</td><td>In that inbox</td></tr>
+<tr><th scope="row">Mailbox from your host</th><td>A mailbox that comes with a website hosting plan</td><td>With the hosting company</td></tr>
+<tr><th scope="row">Mail service</th><td>A service you pay for each person, such as Google Workspace or Microsoft 365</td><td>With the mail service</td></tr>
+</tbody></table></div>` },
+      { id: 'forwarding-or-mailbox', h: 'Do you need forwarding or a real mailbox?', html: `<p>Forwarding is enough when you mostly receive enquiries and are happy to answer from the inbox you already have. A real mailbox is the better choice once you send quotes and invoices by email, or more than one person needs their own inbox.</p>
+<p>The limit of forwarding is sending. Forwarding only passes incoming mail on. To send from a work address, Gmail asks for a sending server, plus "the username and password on that account" (<a href="https://support.google.com/mail/answer/22370?hl=en" rel="noopener">Gmail Help: send emails from a different address</a>). A forwarded address has no account of its own, so your replies leave from your inbox address until you add a sending service or a mailbox.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Forwarding compared with a real mailbox"><table><thead><tr><th scope="col">Compare</th><th scope="col">Forwarding</th><th scope="col">Real mailbox</th></tr></thead><tbody>
+<tr><th scope="row">Receiving</th><td>Yes, in the inbox you already use</td><td>Yes, in its own inbox</td></tr>
+<tr><th scope="row">Sending from the business address</th><td>Not without extra setup</td><td>Yes</td></tr>
+<tr><th scope="row">One inbox for each person</th><td>No, each address points to an inbox that already exists</td><td>Yes</td></tr>
+<tr><th scope="row">When a person leaves</th><td>Point the address to someone else. The old mail stays in that person's inbox</td><td>The business controls the mailbox. Save or move the mail before you close that person's account</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Example</b>A two-person aircon service in Petaling Jaya gets enquiries at a sales@ address on its own domain, forwarded to the owner's inbox, and answers most of them by phone. Forwarding is enough. Once the business starts emailing quotes every day, it moves to mailboxes.</div>` },
+      { id: 'cost', h: 'What does business email cost in Malaysia?', html: `<p>Mail services charge for each person, each month. These are prices for small teams, read on each service's own price page on 31 December 2026, in the currency that page showed for Malaysia, before tax.</p>
+<div class="btable" tabindex="0" role="region" aria-label="Business email prices on 31 December 2026"><table><thead><tr><th scope="col">Service and plan</th><th scope="col">Price for each user, a month</th><th scope="col">What the page says you get</th></tr></thead><tbody>
+<tr><th scope="row">Google Workspace Business Starter</th><td>RM29.20 with a one-year commitment, or RM35 without</td><td>30 GB for each user, shared across the team</td></tr>
+<tr><th scope="row">Microsoft 365 Business Basic</th><td>USD$3.50, paid yearly</td><td>100 GB mailbox storage, custom business email, and web and mobile Word, Excel, PowerPoint and Outlook</td></tr>
+<tr><th scope="row">Microsoft Exchange Online (Plan 1)</th><td>USD$4.00, paid yearly</td><td>50 GB mailbox storage, email, calendar and contacts</td></tr>
+<tr><th scope="row">Zoho Mail Lite</th><td>RM4, billed annually</td><td>5 GB mail storage for each user</td></tr>
+<tr><th scope="row">Zoho Mail Premium</th><td>RM16, billed annually</td><td>50 GB mail storage for each user</td></tr>
+</tbody></table></div>
+<p>Sources: <a href="https://workspace.google.com/intl/en_my/pricing" rel="noopener">Google Workspace pricing</a>, <a href="https://www.microsoft.com/en-my/microsoft-365/business/microsoft-365-plans-and-pricing" rel="noopener">Microsoft 365 business plans</a>, <a href="https://www.microsoft.com/en-my/microsoft-365/exchange/exchange-online-business-plans-and-pricing" rel="noopener">Exchange Online plans</a> and <a href="https://www.zoho.com/mail/zohomail-pricing.html" rel="noopener">Zoho Mail pricing</a>. Prices change, so read the page again on the day you buy, and work out Microsoft's US dollar price in ringgit then.</p>
+<p>On 31 December 2026, Business Basic cost less than Exchange Online (Plan 1) and had the bigger mailbox. Zoho also lists a free plan: one domain, up to 5 users and 5 GB each, with "web-only access" (<a href="https://www.zoho.com/mail/help/adminconsole/subscription.html" rel="noopener">Zoho Mail: plans</a>). Zoho says it "may not be accessible in all regions", so check whether it is offered to you when you sign up.</p>
+<h3>What to read in the small print</h3>
+<ul><li><b>The price after the first year.</b> On 31 December 2026, Google offered new customers 50% off Business Starter for 12 months, for the first 20 users. Its page says "Standard pricing will apply to all users after 12 months".</li>
+<li><b>The commitment.</b> Microsoft's prices are shown as "user/month, paid yearly" with an annual subscription that renews by itself. Whether you can cancel and get part of the money back depends on your billing account and on how you bought it. Often the time limit is seven days (<a href="https://learn.microsoft.com/en-us/microsoft-365/commerce/cancel-your-subscription?view=o365-worldwide" rel="noopener">Microsoft: cancel your subscription</a>).</li>
+<li><b>Tax.</b> Google's page says the price "does not include tax", and Microsoft's says "Price does not include tax". Zoho's says local taxes are charged in addition.</li></ul>
+<div class="btip"><b>Example</b>Three people on Google Workspace Business Starter at RM29.20 each is RM87.60 a month, or RM1,051.20 over 12 months, before tax and before any introductory discount.</div>` },
+      { id: 'bundled-mailbox', h: 'What is a mailbox that comes with web hosting?', html: `<p>Some website hosting plans include mailboxes: the hosting company keeps your email as well as your website, and the cost is inside the hosting price.</p>
+<p>Plans differ from one company to the next, so read the plan page for these before you rely on it:</p>
+<ul class="bcheck"><li>How many mailboxes the plan includes, and how much storage each one gets</li>
+<li>Whether email storage is counted together with the website's space</li>
+<li>Whether you can add SPF, DKIM and DMARC records for sending</li>
+<li>What happens to the mailboxes if you move the website to another host</li></ul>
+<p>Choosing where the website itself lives is a separate question: see <a href="/blog/cloud-hosting-malaysia/">how to choose cloud hosting in Malaysia</a>.</p>` },
+      { id: 'setup-steps', h: 'How do you set up business email, step by step?', html: `<p>The order matters. The email records are added in your domain's DNS, the settings that tell the internet where your website and email live. They are often kept at your registrar, the company you bought the domain from, but another company can hold them, such as the one that hosts your website. To find out, look up the domain and read its nameservers, the names of the servers that hold these records. For a .my or .com.my domain, use <a href="https://mynic.my/whois" rel="noopener">MYNIC's WHOIS lookup</a>. For a .com, follow <a href="https://learn.microsoft.com/en-us/microsoft-365/domains/find-your-domain-registrar" rel="noopener">Microsoft's steps</a>. Change only the email records. Your website uses other records in the same list.</p>
+<p><b>Already getting mail on this domain?</b> Follow <a href="#move-mail">how to move without losing mail</a> instead: its steps come in a different order. The table and notes below still apply.</p>
+<ol><li><b>Have your own domain.</b> The address comes from it. If you do not have one yet, read <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</li>
+<li><b>Open the mail account, prove you control the domain, and add each person and every shared address, such as accounts@.</b> The service gives you a record to add that shows you control the domain.</li>
+<li><b>Add the MX record.</b> It tells other mail servers where to deliver your mail. Remove any other MX records. In Google Workspace, you then activate Gmail in the Admin console.</li>
+<li><b>Add the SPF record.</b> It lists who may send email for your domain. If there is one already, add to it.</li>
+<li><b>Turn on DKIM.</b> Add the key or records your mail service gives you, then switch DKIM on there. It signs each message you send.</li>
+<li><b>Add the DMARC record,</b> unless there is one already. It tells other servers what you want done with mail that fails those checks.</li>
+<li><b>Test it.</b> Send a message to the new address from an outside account, reply from the new address, and check that the reply does not land in spam.</li></ol>
+<div class="btable" tabindex="0" role="region" aria-label="The four email records in plain words"><table><thead><tr><th scope="col">Record</th><th scope="col">What it does</th><th scope="col">What Google and Microsoft say</th></tr></thead><tbody>
+<tr><th scope="row">MX</th><td>Says where mail for your domain is delivered</td><td>Google Workspace uses one value, smtp.google.com, with priority 1. Microsoft gives you the value to copy in its admin centre</td></tr>
+<tr><th scope="row">SPF</th><td>Lists the servers allowed to send for your domain</td><td>Google only: v=spf1 include:_spf.google.com <span style="white-space:nowrap">~all</span>. Microsoft only: v=spf1 include:spf.protection.outlook.com <span style="white-space:nowrap">-all</span></td></tr>
+<tr><th scope="row">DKIM</th><td>Adds a signature that lets other servers check a message really came from your domain</td><td>Google: create a key in the Admin console, add it as a TXT record, then start authentication. Microsoft: copy two CNAME records from its admin centre</td></tr>
+<tr><th scope="row">DMARC</th><td>Checks SPF and DKIM against your From address, and says what you want done with mail that fails</td><td>A TXT record at _dmarc.yourdomain. To start: v=DMARC1; p=none; rua=mailto:dmarc-reports@yourdomain (add this address first, only for the reports: many can arrive)</td></tr>
+</tbody></table></div>
+<p>Using Zoho? Copy the values from Tools &amp; Configurations in its Admin Console (<a href="https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html" rel="noopener">Zoho Mail: email delivery</a>).</p>
+<h3>MX: where your mail is delivered</h3>
+<p>Old records get in the way: "Your email might not work correctly if you keep old or incorrect MX records." It can take up to 72 hours for new MX records to be recognised (<a href="https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace" rel="noopener">Google: set up MX records</a>).</p>
+<h3>SPF: who may send for you</h3>
+<p>"Each domain can have one SPF record" (<a href="https://knowledge.workspace.google.com/admin/security/about-spf-records" rel="noopener">Google: about SPF records</a>). So if a second service also sends for you, it goes inside the same record and not in a second one. Google lists ready examples and says SPF can take up to 48 hours to start working (<a href="https://knowledge.workspace.google.com/admin/security/set-up-spf" rel="noopener">Google: set up SPF</a>).</p>
+<h3>DKIM: a signature on every message</h3>
+<p>In Google Workspace you must wait 24 to 72 hours after turning on Gmail before you can get your key, and after you add it, "it can take up to 48 hours for DKIM authentication to start working". The last step is to select <b>Start authentication</b> in the Admin console (<a href="https://knowledge.workspace.google.com/admin/security/set-up-dkim" rel="noopener">Google: set up DKIM</a>).</p>
+<h3>DMARC: what happens to mail that fails</h3>
+<p>A message passes DMARC when SPF or DKIM passes and the domain that passed matches the one in your From address. Google says to allow 48 hours after setting up SPF or DKIM before you add it, and recommends setting the policy to none when you start (<a href="https://knowledge.workspace.google.com/admin/security/set-up-dmarc" rel="noopener">Google: set up DMARC</a>). With none and a reporting address, you ask for reports without asking anyone to block failing mail. The receiving service's own spam checks still apply (<a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure" rel="noopener">Microsoft: set up DMARC</a>). Once the reports show that your own mail passes, you can choose a stricter setting: quarantine asks receiving services to treat failing mail as suspicious, and reject asks them to refuse it. Each service still makes its own decision.</p>
+<div class="btip"><b>Why this matters</b>Gmail's rules for anyone who emails personal Gmail accounts say all senders must "Set up SPF or DKIM email authentication for your sending domains". Anyone who sends close to 5,000 messages or more within 24 hours to personal Gmail accounts must set up SPF, DKIM and DMARC (<a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Gmail: email sender guidelines</a>). Google counts your main domain and its subdomains together (<a href="https://support.google.com/mail/answer/14229414?hl=en" rel="noopener">Gmail: sender questions</a>).</div>` },
+      { id: 'move-mail', h: 'How do you move from an old mailbox without losing mail?', html: `<p>Changing the MX record moves new mail only. In Microsoft's words, "Any existing email stays at your previous email host, unless you decide to migrate email and contacts" (<a href="https://learn.microsoft.com/en-us/microsoft-365/domains/create-dns-records-at-any-dns-hosting-provider" rel="noopener">Microsoft: add DNS records</a>).</p>
+<ol><li><b>List every address in use,</b> including shared ones such as accounts@, and every service that sends email for you, such as an invoicing tool. Save a picture of your current MX, SPF, DKIM and DMARC records.</li>
+<li><b>Open the new account,</b> prove you control the domain and create every mailbox. Get the logins for the old mailboxes too.</li>
+<li><b>Copy the old mail across.</b> The tools are described below.</li>
+<li><b>Get outgoing mail ready before the switch.</b> Add the new service to the SPF record you have, and leave in the old one and every other service that still sends. This can take up to 48 hours to work. Turn on DKIM for the new service as soon as it lets you, and leave the old DKIM records in place. If your DMARC record says quarantine or reject, mail that fails can land in spam or be refused.</li>
+<li><b>Test it before customers get mail from it.</b> Send a message from the new mailbox to a Gmail address, open it there and choose <b>Show original</b>. SPF or DKIM must pass, and DMARC too if you have a DMARC record. Until then, write to customers from the old mailbox. If the new one cannot send yet, test right after the next step.</li>
+<li><b>Change the MX record.</b> Remove the old ones at the same step. In Google Workspace, you then activate Gmail in the Admin console. Test receiving, also through your website's contact form. If that message still lands in the old mailbox, ask your web host to turn off local email delivery.</li>
+<li><b>Keep the old mailboxes open for at least 72 hours.</b> Mail can keep reaching them while the MX change spreads. Microsoft says to wait that long before you stop its copying (<a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrate-other-types-of-imap-mailboxes" rel="noopener">Microsoft: migrate IMAP mailboxes</a>).</li>
+<li><b>Copy one last time, then close.</b> Check first that new mail reaches only the new mailboxes. In Google this is a delta import. Microsoft copies once a day by itself. Read the migration report and save any email that did not reach the new mailbox. Then close the old mailboxes. If they came with your web hosting, keep the hosting account itself open: your website still runs on it.</li></ol>
+<p>Google's data import tool moves email "from Microsoft Exchange Online, IMAP-based webmail providers, another Workspace account, or a personal Gmail account" (<a href="https://knowledge.workspace.google.com/admin/migrate/import-email-with-the-data-import-tool" rel="noopener">Google: import email</a>). IMAP is a common way for mail programs to read a mailbox.</p>
+<p>Microsoft's IMAP migration moves mail only: "This type of migration doesn't migrate contacts, calendar items, or tasks." It takes up to 500,000 items from each mailbox, and no email over 35 MB (<a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrating-imap-mailboxes" rel="noopener">Microsoft: migrating IMAP mailboxes</a>). Export contacts and calendars separately.</p>` },
+      { id: 'who-holds-account', h: 'Who should hold the account and the password?', html: `<p>The business should, not a staff member and not a supplier. Whoever holds the main administrator login controls access to every mailbox.</p>
+<ul class="bcheck"><li><b>Open the account in the business's name,</b> paid with the business's own card or bank account</li>
+<li><b>Make the owner an administrator.</b> A supplier who helps with setup gets their own login, which you can remove later</li>
+<li><b>Have a second administrator.</b> Google says: "Your organization should have more than one super administrator account, each managed by a separate individual" (<a href="https://knowledge.workspace.google.com/admin/users/security-best-practices-for-administrator-accounts" rel="noopener">Google: security for administrator accounts</a>)</li>
+<li><b>Turn on 2-Step Verification</b> for administrators, and add a recovery phone number and a recovery email address that is not on this domain</li>
+<li><b>Keep the domain login with the business too.</b> Whoever controls the domain's records can point your mail somewhere else. Renew the domain on time: if it lapses, the email can stop too</li></ul>` },
+      { id: 'before-you-pay', h: 'What should you ask before you pay for email hosting?', html: `<ul class="bcheck"><li><b>What is the price for each mailbox,</b> a month and a year, and is tax included?</li>
+<li><b>What is the price after the first year,</b> once any opening discount ends?</li>
+<li><b>Is it a monthly plan or a yearly commitment,</b> and does it renew by itself?</li>
+<li><b>How much storage does each mailbox get?</b></li>
+<li><b>Can I send from my address,</b> or does it only receive?</li>
+<li><b>Who is the administrator,</b> and is the account in my business's name?</li>
+<li><b>Will you set up SPF, DKIM and DMARC,</b> or do I add them myself?</li>
+<li><b>How do I move my mail in,</b> and how do I take it with me if I leave?</li>
+<li><b>What happens to my mail if I stop paying?</b> Microsoft's price page says: "When a subscription is canceled, all associated data will be deleted"</li></ul>` },
+      { id: 'with-a-new-website', h: 'What if you need a website as well?', html: `<p>A new business often needs three things at once: a domain, an address on it and a website.</p>
+<p>If we build your website, the domain is registered in your name and you pay for it. ${starter.name}, ${business.name} and ${growth.name} then include ${emailLine}. We set it up once your domain is ready.</p>
+<p>If you move to mailboxes later, create a mailbox for the forwarded address first, because changing the MX record ends the forwarding. Ask us where your domain's records are kept before you change them.</p>
+<p>See what a build includes on <a href="/website-development/">XpertForge™ website development</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>The prices and setup facts in this guide come from each company's own pages, read on 31 December 2026. Prices, offers and screens change, so follow what each page shows on the day. The comparisons and checklists are our own advice.</p>
+<ul><li><a href="https://workspace.google.com/intl/en_my/pricing" rel="noopener">Google Workspace: pricing for Malaysia</a></li>
+<li><a href="https://www.microsoft.com/en-my/microsoft-365/business/microsoft-365-plans-and-pricing" rel="noopener">Microsoft 365: business plans and pricing</a> and <a href="https://www.microsoft.com/en-my/microsoft-365/exchange/exchange-online-business-plans-and-pricing" rel="noopener">Exchange Online plans</a></li>
+<li><a href="https://www.zoho.com/mail/zohomail-pricing.html" rel="noopener">Zoho Mail: pricing</a>, <a href="https://www.zoho.com/mail/help/adminconsole/subscription.html" rel="noopener">plans</a> and <a href="https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html" rel="noopener">email delivery</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace" rel="noopener">Google Workspace Help: set up MX records</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/about-spf-records" rel="noopener">Google Workspace Help: about SPF records</a> and <a href="https://knowledge.workspace.google.com/admin/security/set-up-spf" rel="noopener">set up SPF</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/set-up-dkim" rel="noopener">Google Workspace Help: set up DKIM</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/security/set-up-dmarc" rel="noopener">Google Workspace Help: set up DMARC</a></li>
+<li><a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Gmail Help: email sender guidelines</a></li>
+<li><a href="https://support.google.com/mail/answer/22370?hl=en" rel="noopener">Gmail Help: send emails from a different address or alias</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/migrate/import-email-with-the-data-import-tool" rel="noopener">Google Workspace Help: import email with the data import tool</a></li>
+<li><a href="https://knowledge.workspace.google.com/admin/users/security-best-practices-for-administrator-accounts" rel="noopener">Google Workspace Help: security best practices for administrator accounts</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-365/domains/create-dns-records-at-any-dns-hosting-provider" rel="noopener">Microsoft Learn: connect your domain by adding DNS records</a> and <a href="https://learn.microsoft.com/en-us/microsoft-365/domains/find-your-domain-registrar" rel="noopener">find your registrar and DNS host</a></li>
+<li><a href="https://mynic.my/whois" rel="noopener">MYNIC: WHOIS lookup for .my domains</a></li>
+<li><a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrating-imap-mailboxes" rel="noopener">Microsoft Learn: migrating IMAP mailboxes</a>, <a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/migrating-imap-mailboxes/migrate-other-types-of-imap-mailboxes" rel="noopener">the steps</a> and <a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure" rel="noopener">set up DMARC</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is email hosting the same as web hosting?', a: 'No. Web hosting keeps your website online, and email hosting receives, keeps and sends your email. Some hosting plans include both, and you can also buy email from a separate mail service.' },
+      { q: 'Does SEOXpert sell email hosting?', a: `No, we do not sell mailboxes on their own. ${starter.name}, ${business.name} and ${growth.name} include ${emailLine}. The ${landing.name} package does not include it.` },
+      { q: 'Can I send email from a forwarded address?', a: 'Not with forwarding alone. Forwarding passes incoming mail to your inbox. To send from the business address you need a sending service or a real mailbox for it.' },
+      { q: 'How long do MX record changes take?', a: 'Google says it can take up to 72 hours for new MX records to be recognised.' },
+      { q: 'Does a small business need SPF, DKIM and DMARC?', a: 'Yes, set up all three. Gmail asks everyone who emails personal Gmail accounts for SPF or DKIM, and large senders for all three.' },
+      { q: 'What happens to old emails when I change email hosting?', a: 'They stay with the old host until you copy them across. Do that before you close the old mailboxes.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Need a website to go with your business address?', href: '/website-development/', label: 'Website development in Malaysia' },
+    related: ['register-domain-name-malaysia', 'cloud-hosting-malaysia', 'company-website-malaysia'],
+  },
+  // Never name a client here. The four layouts are our own drawings (restaurantLayouts), always called "Example".
+  // One owner page per search: google-business-profile-malaysia keeps creating and verifying the profile, whatsapp-link-malaysia keeps the link maker,
+  // ecommerce-website-malaysia and payment-gateway-malaysia keep online ordering and payment. This guide links to them.
+  // Google facts read again on Google's own pages on 31 Dec 2026 (guidelines 3038177, menu editor 9455840, special hours 6303076, business links 6218037,
+  // photo tips 6123536, LocalBusiness structured data, Google Images, file types). Halal: only what the Trade Descriptions (Certification and Marking of Halal)
+  // Order 2011 and its 2012 amendment say, read again on the Attorney General's Chambers site on 31 Dec 2026, and JAKIM's portal home page. Quote, never widen.
+  // LEFT OUT ON PURPOSE: SST, service charge and price display. No official Malaysian page that states a rule for a restaurant's website was found, so the guide says nothing.
+  // Full list with the exact sentences: business folder, release/guides-service-restaurants-2026-12-25/research-notes.md. Delivery apps are never named.
+  {
+    slug: 'restaurant-website-malaysia', tag: 'Restaurants and cafes', art: 'restaurant', date: '2026-12-31',
+    h1: 'Restaurant Website Design in Malaysia: Menu, Hours and Bookings',
+    title: 'Restaurant Website in Malaysia: Menu, Hours and Example Layouts',
+    description: 'What a restaurant website in Malaysia needs: a menu as real text with prices, hours for holidays and Ramadan, a map, WhatsApp bookings and example layouts.',
+    card: 'A menu people can read on a phone, hours that are right on public holidays, a map and a way to book a table, with four example layouts.',
+    short: `A restaurant website has to answer five things fast: are you open, what do you serve and for how much, where are you, can I book, and can I get it delivered. Put those on the first phone screen, write the menu as real text with prices, and keep the hours right on every public holiday and through Ramadan. This guide covers restaurant website design for restaurants and cafes in Malaysia, with four example layouts.`,
+    sections: [
+      { id: 'what-it-is-for', h: 'What is a restaurant website for?', html: `<p>It answers a hungry person, fast. Picture the visitor: on a phone, deciding where to eat tonight. They check the same five things:</p>
+<ul><li><b>Are you open now?</b> Today's hours, and whether the kitchen still takes orders.</li>
+<li><b>What do you serve, and what does it cost?</b> The menu, with prices.</li>
+<li><b>Where are you?</b> The address, a map and where to park.</li>
+<li><b>Can I get a table?</b> A way to book, or a clear "walk-ins only".</li>
+<li><b>Can I have it delivered?</b> Links to the delivery apps you are on.</li></ul>
+<p>Your story, your chef and your events come after those five. The same order works as website design for food businesses of other kinds, such as bakeries, stalls and caterers.</p>
+<p>The layouts in this guide are examples we drew for it. They are not client work.</p>` },
+      { id: 'first-screen', h: 'What should the first phone screen show?', html: `<p>Whether you are open, what you serve, where you are, and the buttons to act on it. All of it should show before the first scroll.</p>
+<div class="grs-side">${restaurantLayouts.phone}
+<ul class="bcheck"><li><b>Open or closed, in words.</b> "Open now, until 10 pm" is faster to read than a table of hours. It must change by itself with the time of day. If yours cannot, write today's hours instead.</li>
+<li><b>One line that says what you are:</b> the kind of food and the area, such as "Nasi lemak and kopi in Petaling Jaya".</li>
+<li><b>One photo of the dish you are known for.</b> Your own photo, of your own plate.</li>
+<li><b>Four buttons a thumb can reach:</b> the menu, book a table, directions and delivery.</li>
+<li><b>Nothing to close first.</b> No pop-up between the visitor and the menu.</li></ul></div>` },
+      { id: 'menu', h: 'Why should the menu be text, not a picture or PDF?', html: `<p>Because text fits a small screen, can be found by a search and is quick to change. A photo of the printed menu, or a PDF, makes a phone user pinch and zoom, and every price change means making the file again.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="A menu as text compared with a menu as a picture or PDF"><table><thead><tr><th scope="col">Check</th><th scope="col">Menu as text</th><th scope="col">Menu as a picture or PDF</th></tr></thead><tbody>
+<tr><th scope="row">Reading on a phone</th><td>Fits the screen at a readable size</td><td>Needs zooming and sideways scrolling</td></tr>
+<tr><th scope="row">Finding a dish</th><td>The dish names are words on your page</td><td>The words sit inside a picture, or in a separate file</td></tr>
+<tr><th scope="row">Changing a price</th><td>Change one line of text on the page</td><td>Edit the design, export it and upload it again</td></tr>
+<tr><th scope="row">Screen readers</th><td>Read every dish aloud</td><td>Cannot read a picture that has no written description</td></tr>
+<tr><th scope="row">Mobile data</th><td>Loads like any other text</td><td>A large file to download first</td></tr>
+</tbody></table></div>
+<p>Google lists PDF among the <a href="https://developers.google.com/search/docs/crawling-indexing/indexable-file-types" rel="noopener">file types it can index</a>. But a PDF opens as a separate document, away from your booking button, your hours and your map.</p>
+<h3>What every dish needs</h3>
+<ul class="bcheck"><li><b>The name,</b> as your customers say it, with a short translation where it helps.</li>
+<li><b>A price in ringgit,</b> for every size or option.</li>
+<li><b>One line on what is in it,</b> and the labels customers look for, such as spicy, vegetarian or contains nuts.</li>
+<li><b>A section,</b> such as mains, sides, drinks and desserts, with links to jump between them.</li></ul>
+${restaurantLayouts.menu}
+<h3>How do you keep the menu up to date?</h3>
+<ul><li><b>One person owns it.</b> Decide who changes the website when the kitchen changes a price or drops a dish. Is it a website we built? ${buyer.edits} XpertRank includes ${mEdits} on-page SEO edits a month, by plan.</li>
+<li><b>Change every copy on the same day:</b> the website, your Google Business Profile, the delivery apps and the printed menu.</li>
+<li><b>Show a "last updated" date</b> under the menu, so customers know the prices are current.</li>
+<li><b>Mark what is seasonal or sold out,</b> so nobody orders it at the table and hears "finished".</li></ul>
+<div class="btip"><b>Tip</b>Keep the printed menu's design for the table. On the website, the same dishes and prices as plain text do the job better.</div>` },
+      { id: 'hours', h: 'How do you show hours, holidays and Ramadan?', html: `<p>Write your hours as text near the top of every page, and change them before each holiday, not after. One wrong hour costs you the visit and the customer's trust.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Which opening hours to show on a restaurant website"><table><thead><tr><th scope="col">What to show</th><th scope="col">Example wording</th></tr></thead><tbody>
+<tr><th scope="row">Regular hours</th><td>Tuesday to Sunday, 11 am to 10 pm. Closed on Mondays.</td></tr>
+<tr><th scope="row">Last orders</th><td>The kitchen takes last orders at 9.30 pm.</td></tr>
+<tr><th scope="row">A break in the day</th><td>Closed from 3 pm to 5.30 pm.</td></tr>
+<tr><th scope="row">Public holidays</th><td>Open on public holidays, even when one falls on a Monday.</td></tr>
+<tr><th scope="row">Festive closures</th><td>Closed on the first two days of Hari Raya Aidilfitri. We reopen on the third day.</td></tr>
+<tr><th scope="row">Ramadan</th><td>During Ramadan: open from 4 pm to midnight. Buka puasa bookings from 6.30 pm.</td></tr>
+<tr><th scope="row">Delivery hours</th><td>Delivery orders from 11.30 am to 9 pm.</td></tr>
+</tbody></table></div>
+<p>These hours are examples. Use your own.</p>
+<h3>The same hours on your Google Business Profile</h3>
+<p>Google has a setting for exceptions, called special hours. Its help page says: "It's a good idea to confirm your hours for official holidays, even if they’re the same as your regular hours." Special hours cover a change or a closure of "up to 6 days in a row". Ramadan is longer than that, so change your regular hours on the profile when it starts, and change them back when it ends. Google's guidelines say "you may use your current seasonal hours as your regular hours" (<a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>). For a closure of 7 days or more, Google says to mark the business as temporarily closed. For delivery or takeaway times that differ from your dining hours, it has a setting called more hours (<a href="https://support.google.com/business/answer/6303076?hl=en" rel="noopener">Google's special hours guide</a>).</p>
+<p>Change the website and the profile on the same day. For the rest of the profile, see our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
+      { id: 'find-you', h: 'How do you help people find you and park?', html: `<p>Give the full address as text, a button that opens the map, and the details a map does not show: the floor, the nearest landmark and where to park.</p>
+<ul class="bcheck"><li><b>The address as text,</b> written the same way on your website, your Google Business Profile and your delivery app pages.</li>
+<li><b>A "Directions" button</b> that opens the map app on the customer's phone.</li>
+<li><b>The last 50 metres:</b> which floor, which row of shops, what you are next to, and a photo of your entrance.</li>
+<li><b>Parking:</b> where to park, whether it is paid, and where to go when it is full.</li>
+<li><b>Public transport:</b> the nearest station and how long the walk takes.</li>
+<li><b>Access:</b> steps, a lift or a ramp, and whether a wheelchair or a pushchair fits.</li></ul>
+<p>More than one outlet? Give each outlet its own page with its own address, hours, map and phone number. Our <a href="/blog/company-website-malaysia/">company website guide</a> has an example layout for a business with several branches.</p>` },
+      { id: 'bookings', h: 'How do you take table bookings by WhatsApp?', html: `<p>Put a "Book a table" button on every page. It opens WhatsApp with the booking details already laid out, so the customer fills in the blanks and sends it. You reply to confirm.</p>
+<div class="btip"><b>Example</b>Hi, I would like to book a table. Date: … Time: … Number of people: … Name: …</div>
+<p>Make the link with the free link maker in our <a href="/blog/whatsapp-link-malaysia/">WhatsApp link guide</a>: enter your number and this message, then copy the link onto your button.</p>
+<h3>What should you say beside the button?</h3>
+<ul><li><b>When you reply,</b> such as "We confirm bookings between 10 am and 9 pm".</li>
+<li><b>That a table is booked only when you confirm it.</b></li>
+<li><b>How long you hold a table,</b> and the largest group you take.</li>
+<li><b>A phone number,</b> for a table in the next hour.</li></ul>
+<p>WhatsApp suits a place that confirms each booking by hand. If you take walk-ins only, say so near the top of the page, and name your quieter hours.</p>` },
+      { id: 'delivery', h: 'Should you link to delivery apps?', html: `<p>Yes. Add a button marked "Order delivery" that links to your own page on each delivery app you are on. Then keep your own website as the place every other link points to.</p>
+<h3>Why does your own page still matter?</h3>
+<ul><li><b>It is yours.</b> The menu, the hours, the photos and the words are in your control.</li>
+<li><b>It brings everything together:</b> table bookings, parking, events, catering and your story on one website of your own.</li>
+<li><b>Google's menu link needs it.</b> For the menu link on a Business Profile, Google's guidelines say: "Menu URLs can’t be direct links to third-party ordering or delivery services" (<a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>). A menu page on your own website can be that link.</li>
+<li><b>One address to print.</b> One web address on the signboard, the receipt and the takeaway bag leads to everything.</li></ul>
+<p>Keep the dish names the same on your website and on the apps. If a price is different on an app, say so on your menu page.</p>
+<p>Taking orders and payment on your own website is a bigger step. See our guides to <a href="/blog/ecommerce-website-malaysia/">online shops</a> and <a href="/blog/payment-gateway-malaysia/">payment gateways in Malaysia</a>.</p>` },
+      { id: 'photos', h: 'Which photos does a restaurant website need?', html: `<p>Your own photos, of your own food and your own place. Google's photo tips for a Business Profile make a good list for the website too:</p>
+<ul><li>"Add at least three photos of the food or drinks you serve."</li>
+<li>"Add at least three great exterior photos to help customers recognize your business."</li>
+<li>At least three interior photos, to show customers "what your business feels like inside".</li></ul>
+<p>The same page says a photo should be "in focus, well lit", without "excessive use of filters or AI": "the image should represent reality" (<a href="https://support.google.com/business/answer/6123536?hl=en" rel="noopener">Google's photo tips</a>).</p>
+<ul class="bcheck"><li><b>The dishes you sell most,</b> as they are served, on your own plates.</li>
+<li><b>The entrance from the street,</b> by day and by night, so people recognise it.</li>
+<li><b>The room,</b> with the tables as a customer sees them.</li>
+<li><b>Only food you serve.</b> The plate that arrives should look like the picture.</li>
+<li><b>People only with their agreement.</b> Ask before a customer or a staff member appears in a photo.</li></ul>
+<p>Put each photo beside the words about it, and describe it in its alt text. Google's image guide tells site owners to "Use descriptive filenames, titles, and alt text" (<a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Images best practices</a>).</p>` },
+      { id: 'markup', h: 'Which restaurant markup does Google document?', html: `<p>Google documents LocalBusiness structured data, and Restaurant is one of its types. It is a short block of code on the page that states your details in a form Google reads. Customers do not see it. Google says to use "the most specific LocalBusiness sub-type possible", and gives Restaurant as an example.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="LocalBusiness structured data properties for a restaurant"><table><thead><tr><th scope="col">Property</th><th scope="col">What it holds, and how Google marks it</th></tr></thead><tbody>
+<tr><th scope="row">name</th><td>The name of your restaurant. <b>Required.</b></td></tr>
+<tr><th scope="row">address</th><td>Your street address. <b>Required.</b></td></tr>
+<tr><th scope="row">openingHours<wbr>Specification</th><td>Your opening hours. Seasonal hours take a start date and an end date. <b>Recommended.</b></td></tr>
+<tr><th scope="row">menu</th><td>"For food establishments, the fully-qualified URL of the menu." <b>Recommended.</b></td></tr>
+<tr><th scope="row">servesCuisine</th><td>"The type of cuisine the restaurant serves." <b>Recommended.</b></td></tr>
+<tr><th scope="row">telephone, url, geo, priceRange</th><td>Your phone number, web address, map position and price range. <b>Recommended.</b></td></tr>
+</tbody></table></div>
+<p>The table follows <a href="https://developers.google.com/search/docs/appearance/structured-data/local-business" rel="noopener">Google's LocalBusiness structured data page</a>, read on 31 December 2026. The same page says Google "does not guarantee that features that consume structured data will show up in search results".</p>
+<p>For the menu, the property on that page is a link to your menu. That is one more use for a menu page of text on your own website. Keep the code and the page the same: when the hours change, change both. XpertForge™ Starter, Business and Growth include structured data.</p>` },
+      { id: 'google-profile', h: 'What should your Google Business Profile menu show?', html: `<p>Your whole menu, matching your website. Google gives food and drink businesses several menu settings on a Business Profile. It marks the menu editor "limited availability" (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>), so you may not see every one.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Menu settings on a Google Business Profile"><table><thead><tr><th scope="col">Setting</th><th scope="col">What Google says</th></tr></thead><tbody>
+<tr><th scope="row">Menu editor</th><td>"In your Business Profile, you may find an option to add menu items, along with their descriptions and prices." Changes can take 24 to 48 hours to show.</td></tr>
+<tr><th scope="row">Menu link</th><td>"Enter the URL link to where your menu can be found." It cannot be a direct link to a third-party ordering or delivery service.</td></tr>
+<tr><th scope="row">Photos of the menu</th><td>"You can also upload your own menu photo or a PDF that contains your menu." If a customer's photo shows an old menu, Google says to "flag it for removal and upload a new, accurate menu photo yourself".</td></tr>
+<tr><th scope="row">The whole menu</th><td>"Sample menus that only list “popular items” (or similar excerpts) should not be submitted."</td></tr>
+<tr><th scope="row">Booking and ordering links</th><td>A profile can carry links that help customers "Make a reservation" and "Place a food order". Links can also appear automatically through third-party partners, and Google lets you hide a food ordering provider.</td></tr>
+</tbody></table></div>
+<p>The first three rows are in <a href="https://support.google.com/business/answer/9455840?hl=en" rel="noopener">Google's menu editor guide</a>. The whole-menu rule and the limit on menu links are in <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines</a>. The last row is in <a href="https://support.google.com/business/answer/6218037?hl=en" rel="noopener">Google's guide to business links</a>.</p>
+<p>To create, claim or verify the profile, follow our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
+      { id: 'halal', h: 'What may a restaurant website say about halal?', html: `<p>Describe your food as halal on your website only if you hold a halal certificate from JAKIM or your state Islamic Religious Council.</p>
+<p>The rule is in the Trade Descriptions (Certification and Marking of Halal) Order 2011. Food "shall not be described as halal" unless it is "certified as halal by the competent authority" and marked with the official logo. The order names the Department of Islamic Development Malaysia (JAKIM) and the Islamic Religious Council in each state as the competent authorities. It applies to "services in relation to the food" as well, and says these include serving.</p>
+<p>The order also covers any "other expression to indicate that the food or goods can be consumed or used by a Muslim". So take the same care with other wording that suggests it.</p>
+<ul class="bcheck"><li><b>Certified?</b> Show the official halal logo, the name on the certificate, who issued it and its end date, on your home page and your menu page. Ask the body that issued your certificate how its logo may be used on a website.</li>
+<li><b>More than one outlet?</b> Check each one. JAKIM's search lists food premises by address, each with its own end date.</li>
+<li><b>Tell customers where to check.</b> JAKIM's <a href="https://www.halal.gov.my/" rel="noopener">Halal Malaysia Portal</a> has a "Verify Halal Status" search, with a category for food premises.</li>
+<li><b>No certificate in hand?</b> Leave the wording out until you have one, and take it down when one ends.</li></ul>
+<p>We read the <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20111230_P.U.%20(A)%20431-perintah%20perihal%20dagangan%20(perakuan%20dan%20penandaan%20halal)%202011.pdf" rel="noopener">2011 order</a> and its <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/pua_20120229_PERAKUAN%20DAN%20PENANDAAN%20HALAL.pdf" rel="noopener">2012 amendment</a> on the Attorney General's Chambers website on 31 December 2026. The order has been amended again since then, so ask JAKIM or your state Islamic Religious Council about the current rules and your own case.</p>` },
+      { id: 'found-on-google', h: 'How does a restaurant get found on Google?', html: `<p>SEO for restaurants is mostly the work in this guide, kept up to date: a menu of real text, the right hours everywhere, a complete Google Business Profile and real reviews. Three things add to it:</p>
+<ul><li><b>Say the food and the area in words,</b> in the page title and the first line. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the words customers use.</li>
+<li><b>Keep your name, address and phone number the same</b> on the website, the profile and the delivery apps. Our <a href="/blog/local-seo-malaysia/">local SEO guide</a> covers the rest.</li>
+<li><b>Invite every customer to leave a review,</b> and reply to each one.</li></ul>
+<p>Nobody can promise a place on Google. For websites and landing pages we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, called XpertRank™, keep the SEO going every month, with keyword tracking, on-page edits and technical checks. The profile and the reviews stay with you.</p>` },
+      { id: 'one-or-five', h: 'Do you need one page or five?', html: `<p>One page is enough for a cafe or a stall with one outlet and a short menu. Move to about five pages when the menu is long, when you take events or catering, or when you have more than one outlet.</p>
+${restaurantLayouts.one}
+${restaurantLayouts.five}
+<p>These are our XpertForge™ website builds. All three include the writing, keyword research, structured data, a contact page and a WhatsApp button.</p>
+${buildTable}
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>. Comparing quotes for your restaurant? Our price guide shows the lowest and highest <a href="/blog/website-design-price-malaysia/#published-prices">website prices published in Malaysia</a>, by type of site.</p>
+<p>A five-page restaurant website fits ${starter.name} in the table above: its pages, plus the blog posts written at launch. For a single page, the XpertForge™ Landing page package gives you ${landingList}. Google Ads setup means we set up your Google Ads account. You create the campaign and pay Google for the ads.</p>` },
+      { id: 'monthly-check', h: 'What should you check every month?', html: `<ul class="bcheck"><li>The hours on the website, the Google Business Profile and the delivery apps match, including the next public holiday.</li>
+<li>Every price on the website menu matches the printed menu.</li>
+<li>Dishes you stopped serving are gone, and new ones are in.</li>
+<li>The "Book a table" button opens WhatsApp on a phone, and a test message reached the right person.</li>
+<li>The "Directions" button opens the right pin on the map.</li>
+<li>Each delivery link opens your own page on that app.</li>
+<li>The photos are your own, and none shows a dish you no longer serve.</li>
+<li>The "last updated" date under the menu is recent.</li>
+<li>A halal certificate shown on the website is still valid.</li></ul>
+<p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read these official pages on 31 December 2026. The layouts, tables, example wording and checklists are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
+<ul><li><a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google Business Profile Help: guidelines for representing your business</a></li>
+<li><a href="https://support.google.com/business/answer/9455840?hl=en" rel="noopener">Google Business Profile Help: about the menu editor</a></li>
+<li><a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google Business Profile Help: edit your Business Profile</a></li>
+<li><a href="https://support.google.com/business/answer/6303076?hl=en" rel="noopener">Google Business Profile Help: how to set special hours</a></li>
+<li><a href="https://support.google.com/business/answer/6218037?hl=en" rel="noopener">Google Business Profile Help: manage your local business links</a></li>
+<li><a href="https://support.google.com/business/answer/6123536?hl=en" rel="noopener">Google Business Profile Help: tips for business-specific photos</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/structured-data/local-business" rel="noopener">Google Search Central: LocalBusiness structured data</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/google-images" rel="noopener">Google Search Central: Google Images best practices</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/indexable-file-types" rel="noopener">Google Search Central: file types indexable by Google</a></li>
+<li>Attorney General's Chambers of Malaysia: the Trade Descriptions (Certification and Marking of Halal) Order 2011 and its 2012 amendment, linked in the halal section above</li>
+<li><a href="https://www.halal.gov.my/" rel="noopener">JAKIM: Halal Malaysia Portal</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Does a restaurant need a website if it is on delivery apps and social media?', a: 'A website of your own gives customers one place for your menu, hours, map and bookings, in your control. Google also says the menu link on a Business Profile cannot be a direct link to a third-party ordering or delivery service, so a menu page of your own can fill that link.' },
+      { q: 'Can I put my menu on the website as a PDF?', a: 'You can, but text is better. A menu typed as text fits a phone screen, can be searched and is quick to change. Keep a PDF as an extra download at most, never as the only menu.' },
+      { q: 'Is one page enough for a restaurant website?', a: 'Yes, for a cafe or a stall with one outlet and a short menu. Move to about five pages when the menu is long, when you take events or catering, or when you have more than one outlet.' },
+      { q: 'What should a restaurant website show first?', a: 'Whether you are open now, what kind of food you serve and where, one photo of the dish you are known for, and four buttons: the menu, book a table, directions and delivery.' },
+      { q: 'Can customers book a table by WhatsApp?', a: 'Yes. Add a "Book a table" button that opens WhatsApp with the date, time, number of people and name ready to fill in. Say when you reply, and that a table is booked only when you confirm it.' },
+      { q: 'Can I describe my food as halal on my restaurant website?', a: 'Only if you hold a halal certificate from JAKIM or your state Islamic Religious Council. The Trade Descriptions (Certification and Marking of Halal) Order 2011 says food shall not be described as halal unless it is certified as halal by the competent authority and marked with the logo.' },
+      { q: 'What is SEO for restaurants?', a: 'It is the work of helping people find your restaurant on Google: a menu written as text, correct hours everywhere, a complete Google Business Profile, your own photos and real reviews. Nobody can promise a place on Google.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning a website for your restaurant or cafe?', href: '/contact/', label: 'Tell us about your place' },
+    related: ['google-business-profile-malaysia', 'whatsapp-link-malaysia', 'local-seo-malaysia'],
+  },
+  // Keyword research (Google Malaysia, 24 Dec 2026, monthly searches / difficulty): website design for services 110 / 17,
+  // seo for service providers 20 / 15, landing page for service business 10 / 5, seo for service business 10 / 5. No numbers are shown on the page.
+  // For businesses that sell a job by enquiry and often travel to the customer (aircond, cleaning, repairs, consultants). One owner page per search:
+  // company-website-malaysia keeps what a company website includes, landing-page-lead-generation keeps "form or WhatsApp button" in general,
+  // google-business-profile-malaysia keeps creating and verifying the profile, local-seo-malaysia keeps local searches. This guide links to them.
+  // Google facts read again on Google's own pages on 31 Dec 2026 (service areas 9157481, guidelines 3038177, services 9455399, spam policies, SEO Starter Guide).
+  // Malaysian registers: only those whose official page was opened on 25 Dec 2026 (31 Dec: DOE, ST, CIDB, SSM and HASiL read again; SPAN, MIA and MOF not, they block automated reading). Full list with the exact sentences: business folder,
+  // release/guides-service-restaurants-2026-12-25/research-notes.md. The accountants' institute is named without a link on purpose: read RESULT.md there before adding one.
+  // The forms and the page layout are our own drawings (serviceLayouts), always called "Example".
+  // No figure is typed for an example price: RMXX stands for the reader's own figure. Our prices and package sizes come from packages.ts, never typed.
+  {
+    slug: 'website-design-for-service-businesses', tag: 'Service businesses', art: 'service', date: '2026-12-31',
+    h1: 'Website Design for Service Businesses in Malaysia: A Guide',
+    title: 'Website Design for Service Businesses in Malaysia: A Guide',
+    description: 'Website design for services in Malaysia: one page per service, areas without copied pages, a clear "from" price, a short quote form and photos of real jobs.',
+    card: 'One page per service, your real areas, a "from" price and a quote form that asks only what you need: a plan for businesses that work by enquiry.',
+    short: `Website design for services starts with three answers a customer needs before they contact you: do you do this job, do you come to my area, and roughly what will it cost. Give each main service its own page, keep one full list of the areas you really cover, show a "from" price with what changes it, and end every page with a short quote form or a WhatsApp button. This guide is for businesses in Malaysia that work by enquiry and often travel to the customer, such as aircond servicing, cleaning, repairs and consultants.`,
+    sections: [
+      { id: 'what-it-must-do', h: 'What must a service business website do?', html: `<p>A service business sells a job that has not happened yet. The customer cannot pick it off a shelf, so the website has one task: turn a search into an enquiry you can quote.</p>
+<p>Before they contact you, a customer needs three answers:</p>
+<ul><li><b>Do you do my job?</b> Not "aircond services", but servicing, a repair or a new unit.</li>
+<li><b>Do you come to me?</b> The towns or districts you really travel to.</li>
+<li><b>Roughly how much, and how soon?</b> A starting price, and when you can come.</li></ul>
+<p>The rest of this guide takes those answers one at a time. For the pages every business needs, such as About, Contact and your registered company details, see <a href="/blog/company-website-malaysia/">what to put on a company website</a>.</p>` },
+      { id: 'service-pages', h: 'Should every service have its own page?', html: `<p>Yes, for each service a customer asks for by its own name. Someone who needs an aircond repair and someone planning a new unit have different questions, different prices and a different hurry. One long page called Services answers neither of them well.</p>
+<p>Use this test before you add or join a page:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="When a service gets its own page"><table><thead><tr><th scope="col">Check</th><th scope="col">Give it its own page</th><th scope="col">Keep it on the same page</th></tr></thead><tbody>
+<tr><th scope="row">What customers ask for</th><td>They ask for it by name</td><td>It is a step inside another job</td></tr>
+<tr><th scope="row">Price</th><td>It is priced in its own way</td><td>Same price list, same visit</td></tr>
+<tr><th scope="row">Buyer</th><td>A different customer, such as offices</td><td>The same customer, in one booking</td></tr>
+<tr><th scope="row">What you can say</th><td>Its own steps, time, photos and questions</td><td>Two lines at most</td></tr>
+</tbody></table></div>
+<div class="btip"><b>Example</b>An aircond company gives Servicing, Repairs and Installation a page each. Chemical wash stays on the Servicing page, because customers book it as a kind of servicing and the same team does it. Maintenance contracts for offices get their own page, because the buyer and the price are different.</div>
+<p>This is an example of one service page, from top to bottom:</p>
+${serviceLayouts.page}
+<p>For the questions a good service page answers, see <a href="/blog/local-seo-malaysia/#useful-content">step 5 of our local SEO guide</a>.</p>` },
+      { id: 'areas', h: 'How do you show your areas without copying pages?', html: `<p>Keep one full list of your areas, on an Areas page or in one section of the home page. Everywhere else, use one short line. Do not copy the same page for every town.</p>
+<p>Google names this pattern in its spam policies. Its examples of doorway abuse include "Having multiple domain names or pages targeted at specific regions or cities that funnel users to one page" (<a href="https://developers.google.com/search/docs/essentials/spam-policies#doorways" rel="noopener">Google's spam policies</a>).</p>
+<h3>What to do instead</h3>
+<ul class="bcheck"><li><b>One full list:</b> the towns or districts you really travel to, named the way customers say them, such as Petaling Jaya or Kuala Lumpur.</li>
+<li><b>One line on each service page:</b> where that service is offered, and any area with a different call-out charge.</li>
+<li><b>A limit, stated plainly.</b> "We do not travel outside Kuala Lumpur and Selangor" saves both sides a wasted call.</li></ul>
+<h3>When is an area page worth making?</h3>
+<p>Only when something on it is true for that area alone:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="When an area page is worth making"><table><thead><tr><th scope="col">Worth a page</th><th scope="col">Not worth a page</th></tr></thead><tbody>
+<tr><td>You have a branch or a team based there</td><td>Only the town name changes</td></tr>
+<tr><td>The price, call-out charge or hours are different there</td><td>The same words under a new heading</td></tr>
+<tr><td>You can show jobs you did there, with photos</td><td>A list of postcodes and nothing else</td></tr>
+</tbody></table></div>
+<p>For where to write your areas so customers and Google both see them, read <a href="/blog/local-seo-malaysia/#say-where-you-work">step 1 of our local SEO guide</a>.</p>` },
+      { id: 'prices', h: 'How do you show a price when every job is different?', html: `<p>Show a starting price for your most common job, say exactly what it covers, then list what makes it go up. A page with no price at all leaves the customer guessing.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="How to show a price for a service"><table><thead><tr><th scope="col">What to show</th><th scope="col">What it tells the customer</th><th scope="col">Example wording</th></tr></thead><tbody>
+<tr><th scope="row">A "from" price</th><td>The lowest price for a normal job</td><td>Servicing from RMXX for one wall unit</td></tr>
+<tr><th scope="row">What it covers</th><td>What they get for that price</td><td>Includes the visit, the labour and a written report</td></tr>
+<tr><th scope="row">Call-out charge</th><td>What a visit costs if they do not go ahead</td><td>Inspection RMXX, taken off the bill if you proceed</td></tr>
+<tr><th scope="row">What changes it</th><td>Why their own quote may be higher</td><td>More for cassette units, high ceilings and parts</td></tr>
+<tr><th scope="row">The date</th><td>That the price is current</td><td>Prices last checked: the month and year</td></tr>
+</tbody></table></div>
+<p>RMXX stands for your own figure. Use a real one: a "from" price that no customer ever pays costs you their trust on the first call.</p>
+<h3>If you charge by the hour or by the project</h3>
+<p>A consultant can show a price the same way. Give a fixed fee for a first review, a day rate, or the usual range for a common project, and say what decides where a client lands in that range. If you cannot give any figure, explain how the fee is worked out and how long a written proposal takes.</p>
+<div class="btip"><b>Tip</b>Write the price list once and use the same figures on your website, your Google Business Profile and your WhatsApp replies. A customer who sees two prices trusts neither.</div>` },
+      { id: 'quote-form', h: 'What should a quote form ask?', html: `<p>Ask only for what you need to give a first price. Work it out backwards: write down what you ask on the phone before you can quote, and make those your fields.</p>
+<p>These two examples show the idea. One is for an aircond job, the other for a consultant.</p>
+${serviceLayouts.forms}
+<h3>What both forms leave out</h3>
+<ul><li><b>The full address.</b> The area is enough for a price. Ask for the address when you confirm the visit.</li>
+<li><b>An email address, for a home job.</b> If you call back, the phone number is enough.</li>
+<li><b>"How did you hear about us?"</b> Ask it in the conversation afterwards.</li>
+<li><b>Anything you would not use to quote.</b> If an answer never changes your price, the question can go.</li></ul>
+<h3>What every quote form needs</h3>
+<ul class="bcheck"><li><b>Choices to tap</b> instead of boxes to type in, wherever you already know the possible answers: the kind of job, the kind of property, the timing.</li>
+<li><b>A label above every field,</b> so it stays in view after the customer starts typing.</li>
+<li><b>One line on what happens next,</b> and when you reply. Then keep to it.</li>
+<li><b>A test from your own phone</b> every month, to check that the message still reaches the right person.</li></ul>` },
+      { id: 'whatsapp-or-form', h: 'WhatsApp or a form: which one, and when?', html: `<p>Offer both, and lead with the one that fits the job. Our <a href="/blog/landing-page-lead-generation/#form-or-whatsapp">lead generation guide</a> compares the two in general. For service work, the kind of job decides:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Which contact button to lead with, by kind of service job"><table><thead><tr><th scope="col">Kind of job</th><th scope="col">Lead with</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><th scope="row">Something is broken today</th><td>Call and WhatsApp</td><td>The customer wants an answer now, and can send a photo</td></tr>
+<tr><th scope="row">Routine work that can wait</th><td>A short form, or WhatsApp with a ready message</td><td>You get the same details every time</td></tr>
+<tr><th scope="row">Large or regular work</th><td>A form, then a site visit</td><td>Nobody can price it before seeing it</td></tr>
+<tr><th scope="row">Advice or consulting</th><td>A form that asks for a first call</td><td>The client wants to explain in their own words, at a set time</td></tr>
+</tbody></table></div>
+<p>A WhatsApp button can open the chat with the first words already typed, such as "Hi, I need aircond servicing. Number of units:". Make yours with the free link maker in our <a href="/blog/whatsapp-link-malaysia/">WhatsApp link guide</a>.</p>
+<div class="btip"><b>Tip</b>Show your reply hours beside the button. A message sent at 11 pm can wait until morning if the page said so.</div>` },
+      { id: 'photos', h: 'Which photos of real jobs should you show?', html: `<p>Show your own work: the job before and after, your team doing it, and the van or tools the customer will see arrive. Google's SEO Starter Guide says to use images that are "sharp and clear" and to "place them near text that's relevant to the image" (<a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's SEO Starter Guide</a>). So each photo belongs on the page for that service, with a caption.</p>
+<h3>What should you ask the customer first?</h3>
+<p>The job was in someone's home or office. Ask before you take the photo, and again before you publish it. Keep the reply.</p>
+<ul class="bcheck"><li><b>May we photograph the work?</b> Say what you will photograph: the unit, the room or the finished floor.</li>
+<li><b>May we show it on our website and social media?</b> A photo for your records and a photo for the public are two different requests.</li>
+<li><b>May we name the area?</b> "A condo in Petaling Jaya" is enough. Leave out unit numbers, house numbers and car plates.</li>
+<li><b>Is anyone in the picture?</b> Keep the customer, their family and their staff out of the shot unless they agree to be in it.</li>
+<li><b>May we use your words?</b> Ask separately before you publish what they said about the job, or their name.</li></ul>
+<p>Write the caption while you remember the job: the kind of work, the kind of property and the area. "Chemical wash of two wall units, condo in Petaling Jaya" tells the next customer you have done their job before.</p>` },
+      { id: 'google-profile', h: 'How does Google Business Profile work for a business that travels?', html: `<p>Google calls it a service-area business: one that "visits or delivers to customers directly but doesn’t serve customers at their business address". These are Google's own rules, read on 31 December 2026.</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="Google's rules for a service-area business"><table><thead><tr><th scope="col">Topic</th><th scope="col">What Google says</th></tr></thead><tbody>
+<tr><th scope="row">Your address</th><td>"If you’re a service-area business, you should hide your business address from customers."</td></tr>
+<tr><th scope="row">How many profiles</th><td>One for the whole area you serve. A second location with its own staff and its own service area may have its own profile.</td></tr>
+<tr><th scope="row">How many areas</th><td>"You can set up to 20 service areas based on the cities, postal codes, or other areas you serve."</td></tr>
+<tr><th scope="row">How far</th><td>The overall area "shouldn’t extend farther than about 2 hours of driving time from where your business is based", though Google adds that larger areas may suit some businesses.</td></tr>
+<tr><th scope="row">A circle on the map</th><td>Not possible: "You can’t set your service area as a radius distance around your business."</td></tr>
+<tr><th scope="row">A virtual office</th><td>A mailing address where you do not work cannot be listed. A shared office must have clear signage, receive customers and be staffed by your own team during business hours.</td></tr>
+<tr><th scope="row">Customers also come to you</th><td>You may show the address and a service area if you have permanent signage there and your team can receive customers during the stated hours.</td></tr>
+</tbody></table></div>
+<p>The number of areas, the rule on circles and the permanent signage are in <a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>. The other rows are in <a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google's guidelines for representing your business</a>.</p>
+<p>Your profile may also list your services. Google says businesses in certain categories "might have the option" to add them, and that you can include "descriptions and prices" (<a href="https://support.google.com/business/answer/9455399?hl=en" rel="noopener">Google's services guide</a>). Use the same service names on your profile and on your website.</p>
+<p>To create, claim or verify the profile, follow our <a href="/blog/google-business-profile-malaysia/">Google Business Profile guide</a>.</p>` },
+      { id: 'licences', h: 'Which licences and registrations can a customer check?', html: `<p>Show the number of each licence or registration you hold for the work you do, and link to the official page where a customer can check it. A customer who is about to let a stranger into their home wants proof they can test for themselves.</p>
+<p>We opened each official page below on 25 December 2026. They cover the kinds of work used as examples in this guide. Your trade may have others: for a "type of business requiring prior approval", SSM tells registered businesses to obtain "the appropriate license, permit, or letter of authorization from the relevant authorities", "even if the business has been registered with SSM".</p>
+<div class="btable fit names" tabindex="0" role="region" aria-label="Licences and registrations a customer can check, by kind of work"><table><thead><tr><th scope="col">Kind of work</th><th scope="col">What the official page says, and where a customer can check</th></tr></thead><tbody>
+<tr><th scope="row">Aircond servicing or repair that uses a listed refrigerant</th><td>The Environmental Quality (Refrigerant Management) Regulations 2020 say no person shall do work that "involves the use of refrigerants" "unless he is a trained person who has attended any course for refrigerant handling certified by the Director General". They define a refrigerant as a substance listed in their two schedules, which name CFC and HCFC gases, such as HCFC-22 (R22). <b>Where to check:</b> Ask to see the technician's CSTP card or certificate. The Department of Environment also has a <a href="https://ecstp.doe.gov.my/technician" rel="noopener">technician search</a>, but part of a name did not find anyone when we tried it.</td></tr>
+<tr><th scope="row">Wiring in a home</th><td>The Energy Commission, the regulator for Peninsular Malaysia and Labuan, says: "Consumers need to contact any electrical contractor registered with the Energy Commission to carry out inspection and internal house wiring work." <b>Where to check:</b> The Commission's <a href="https://ecos.st.gov.my/senarai-kontraktor-elektrik-berdaftar" rel="noopener">list of registered electrical contractors</a>, by company name or state.</td></tr>
+<tr><th scope="row">Water pipes and fittings fed from the public main</th><td>SPAN, the water regulator for Peninsular Malaysia and Labuan, says a permit is needed to build, connect, alter or repair them. Its IPA Type A permit is the one for water plumbers. <b>Where to check:</b> SPAN's <a href="https://www.span.gov.my/article/view/permit-ipa-jenis-a1-a2-2" rel="noopener">list of Type A1 and A2 permit holders</a>, by state, with each permit's number and end date.</td></tr>
+<tr><th scope="row">Construction work</th><td>CIDB says it is "mandatory for all contractors whether local or foreign to register" with CIDB "before undertaking and completing any construction work in Malaysia", except those the Act exempts. <b>Where to check:</b> CIDB's <a href="https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml" rel="noopener">contractor search</a>, by name or registration number, with a filter for valid or expired.</td></tr>
+<tr><th scope="row">Calling yourself an accountant, or practising as one</th><td>The Malaysian Institute of Accountants (MIA) says "no one can hold himself out or practise as an Accountant unless he is registered as a member of the Malaysian Institute of Accountants". <b>Where to check:</b> Ask for the person's MIA membership number, and confirm it with the institute directly.</td></tr>
+<tr><th scope="row">Acting as a tax agent</th><td>The Inland Revenue Board says taxpayers "are responsible to ensure that the tax agent appointed is approved by the Ministry of Finance Malaysia (MOF) and that the approval remains valid and in force". <b>Where to check:</b> The Ministry of Finance's <a href="https://mycukai.treasury.gov.my/portal/web/guest/carian-lhdn-public" rel="noopener">search for approved tax agents</a>.</td></tr>
+</tbody></table></div>
+<p>The sources for each row are listed at the end of this guide. Each regulator decides which jobs its rule covers, so ask the regulator when you are not sure about yours. For your SSM registration number, see <a href="/blog/company-website-malaysia/#company-details">which company details to show</a>.</p>
+<h3>How to show a licence on your website</h3>
+<ul class="bcheck"><li><b>The number and the register it belongs to,</b> on the page for that service and in the footer.</li>
+<li><b>The name it is under.</b> If a technician holds the certificate, name the technician. Do not present it as the company's.</li>
+<li><b>A link to the regulator's own search page,</b> so the customer checks it there. Search for yourself first, to be sure it finds you.</li>
+<li><b>The end date,</b> if it has one. Update the page on the day you renew.</li>
+<li><b>Only what you hold today.</b> Take a number down when it lapses.</li></ul>` },
+      { id: 'found-on-google', h: 'How does a service business get found on Google?', html: `<p>SEO for a service business is mostly the work in this guide: a page for each service, your real areas in plain words, and proof that you do the job. Three things add to it:</p>
+<ul><li><b>Use the words customers use.</b> If they search for "aircond servicing", do not call the page "Climate solutions". Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find those words.</li>
+<li><b>Keep your Google Business Profile complete,</b> and matching your website: the same name, phone number, services and areas.</li>
+<li><b>Invite every customer to leave a review</b> after the job. Our <a href="/blog/local-seo-malaysia/#real-reviews">local SEO guide</a> covers how to ask and how to reply.</li></ul>
+<p>Nobody can promise a place on Google. For websites and landing pages we build, our <a href="/seo-services-malaysia/">SEO services in Malaysia</a>, called XpertRank™, keep the SEO going every month, with keyword tracking, on-page edits and technical checks. The profile and the reviews stay with you.</p>` },
+      { id: 'how-many-pages', h: 'How many pages does a service business need?', html: `<p>Count one page for each service that passes the test above, then add the pages every business needs. This plan is a starting point:</p>
+<div class="btable fit" tabindex="0" role="region" aria-label="A page plan by size of service business"><table><thead><tr><th scope="col">Your business</th><th scope="col">Pages to start with</th></tr></thead><tbody>
+<tr><th scope="row">One person, one or two services</th><td>Home, a page for each service, Contact. With ads for one service, a single landing page can be enough.</td></tr>
+<tr><th scope="row">A small team, three to six services</th><td>Home, a page for each service, Areas, Our work, About, Questions, Contact.</td></tr>
+<tr><th scope="row">Several teams, or homes and offices</th><td>All of the above, plus a page for each kind of customer, a page for each branch, and guides that answer the questions you hear every week.</td></tr>
+</tbody></table></div>
+<p>The first plan is 3 or 4 pages, and the second is 9 to 12. Count yours, then match it to the website pages in the table below.</p>
+<p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
+${buildTable}
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>. If two quotes are far apart, read <a href="/blog/website-design-price-malaysia/#what-changes-the-price">what changes the price of a website</a>: the pages, the writing and the search planning all count.</p>
+<p>Promoting one service with ads? The XpertForge™ Landing page package gives you ${landingList}. Google Ads setup means we set up your Google Ads account. You create the campaign and pay Google for the ads. Our <a href="/blog/landing-page-examples-malaysia/">landing page examples</a> show what one page can hold.</p>` },
+      { id: 'before-launch', h: 'What should you check before the website goes live?', html: `<ul class="bcheck"><li>Each service a customer asks for by name has its own page.</li>
+<li>Every service page says what is included, what is not, and which areas it covers.</li>
+<li>A "from" price, or the way the fee is worked out, is on every service page.</li>
+<li>The quote form asks only what you need to quote, and says what happens next.</li>
+<li>The call button and the WhatsApp button work from a phone, and a test enquiry reached the right person.</li>
+<li>Every photo is your own work, and the customer agreed to it.</li>
+<li>Your full list of areas is in one place, with no copied page for each town.</li>
+<li>If you visit customers and qualify for a Google Business Profile, it shows your service area, with the same phone number and service names as the website.</li>
+<li>Licence and registration numbers match your documents, letter by letter.</li></ul>
+<p>Want it planned, written and built for you? See our <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'sources', h: 'Where this guide comes from', html: `<p>We read Google's pages on 31 December 2026 and the Malaysian pages on 25 December 2026. The tests, tables, example forms and example wording are our own advice. Rules and screens change, so follow what each page shows on the day.</p>
+<ul><li><a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google Business Profile Help: manage your service areas</a></li>
+<li><a href="https://support.google.com/business/answer/3038177?hl=en" rel="noopener">Google Business Profile Help: guidelines for representing your business</a></li>
+<li><a href="https://support.google.com/business/answer/9455399?hl=en" rel="noopener">Google Business Profile Help: manage your services</a></li>
+<li><a href="https://developers.google.com/search/docs/essentials/spam-policies#doorways" rel="noopener">Google Search Central: spam policies, doorway abuse</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google Search Central: SEO Starter Guide</a></li>
+<li><a href="https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Registration/Responsibilities%20of%20Owners%20and%20Business%20Partners.pdf" rel="noopener">SSM: responsibilities of owners and business partners</a></li>
+<li><a href="https://www.doe.gov.my/2021/10/01/peraturan-peraturan-kualiti-alam-sekeliling-pengurusan-refrigeran-2020/" rel="noopener">Department of Environment: Environmental Quality (Refrigerant Management) Regulations 2020</a>, regulation 5(1), and its <a href="https://ecstp.doe.gov.my/about" rel="noopener">e-CSTP technician programme</a></li>
+<li><a href="https://www.st.gov.my/i-intend-carry-out-new-wiring-modification-wiring-upgrade-rewiring-additional-wiring-my-residence" rel="noopener">Energy Commission: wiring work at a residence</a></li>
+<li><a href="https://www.span.gov.my/article/view/permit-structure" rel="noopener">SPAN: permit structure</a> and its <a href="https://www.span.gov.my/article/view/permit-ipa-jenis-a1-a2-2" rel="noopener">list of Type A1 and A2 permit holders</a></li>
+<li><a href="https://www.cidb.gov.my/eng/contractor-registration/" rel="noopener">CIDB: contractor registration</a> and its <a href="https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml" rel="noopener">contractor search</a></li>
+<li>Malaysian Institute of Accountants: Members/Firm Search page, read on 25 December 2026</li>
+<li><a href="https://www.hasil.gov.my/en/ejen-cukai/pelantikan-ejen-cukai-oleh-pembayar-cukai/pelantikan-ejen-cukai-secara-dalam-talian/" rel="noopener">Inland Revenue Board: appointing a tax agent</a> and the Ministry of Finance's <a href="https://mycukai.treasury.gov.my/portal/web/guest/carian-lhdn-public" rel="noopener">search for approved tax agents</a></li></ul>` },
+    ],
+    faqs: [
+      { q: 'Is a landing page enough for a service business?', a: 'It can be, if you offer one service and send people to the page from ads or social media. Once you offer several services, give each one its own page, so every customer lands on the answer to their own job.' },
+      { q: 'Can one page cover two services?', a: 'Yes, when the same customer books both in one visit and they share a price list. Give a service its own page when customers ask for it by name, or when its price or its buyer is different.' },
+      { q: 'Should a service business show prices on its website?', a: 'Yes, where you can. Show a "from" price for your most common job, what it covers and what makes it higher. If every job is quoted, explain how the fee is worked out and how soon you send a quote.' },
+      { q: 'Should I make a page for every town I serve?', a: 'No. Keep one full list of your areas in plain words. Make a page for one area only when something on it is true for that area alone, such as a branch, a different price or jobs you did there.' },
+      { q: 'Do I have to show my home address if I work from home?', a: 'Not on Google Business Profile: Google says a service-area business should hide its address and show the areas it serves. On your website, show your areas and a way to reach you.' },
+      { q: 'What is SEO for a service business?', a: 'It is the work of helping people find your service on Google: a clear page for each service, the areas you cover in plain words, a complete Google Business Profile and real reviews. Nobody can promise a place on Google.' },
+    ],
+    cta: { pill: 'XpertForge', title: 'Planning a website for your service business?', href: '/contact/', label: 'Tell us what you do' },
+    related: ['company-website-malaysia', 'google-business-profile-malaysia', 'landing-page-lead-generation'],
+  },
   // One page for the SEO and the website searches of a law firm.
   // THE RULES: the Legal Profession (Publicity) Rules 2001 are REVOKED. The Legal Profession (Publicity) Rules 2025 [P.U. (A) 462/2025] apply since
   // 1 January 2026 (Gazette of 26 Dec 2025; Bar Circular 471/2025). "Specialisation" may be claimed if justified; "expert" may not; fees may not be specified.
@@ -479,7 +1317,7 @@ export const posts: Post[] = [
 <p>Our SEO guide explains <a href="/blog/seo-malaysia-guide/">how SEO works</a>.</p>` },
       { id: 'how-we-help', h: 'How can SEOXpert help with both?', html: `<p>XpertForge™ is our website build. We plan, write, design and code it in house. Starter, Business and Growth all start with full keyword research (finding the words customers type into Google) before anything is designed. We plan the website with you. Your first draft shows the words in the design, so you check both together, and we refine them in your revision rounds.</p>
 <ul>${[starter, business, growth].map((t) => `<li><b>${t.name}:</b> up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts, ${px(t)}</li>`).join('\n')}</ul>
-<p>Each is paid once.${offerHtml(` These are launch prices until ${offer.endsText}, then ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}.`)} All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>.</p>
+<p>Each is paid once.${offerHtml(` These are launch prices until ${offer.endsText}, then ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}.`)} All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>. Still working out your budget? Our guide explains <a href="/blog/website-design-price-malaysia/">what a website costs in Malaysia</a>.</p>
 <p>Want movement or 3D? Try <a href="/demos/">XpertLab</a>. Its effects load only when needed.</p>
 <p>After launch, XpertRank is our optional monthly SEO service, from ${px(basic)} a month${rankNoteHtml()}. It is only for websites and landing pages we build, so a site made by someone else would need a rebuild first.${rankRenewHtml()} We do not promise a place on Google.</p>
 <p>See our <a href="/website-design/">website design in Malaysia</a>, or what our <a href="/seo-services-malaysia/">SEO services</a> cover each month.</p>
@@ -596,7 +1434,7 @@ ${[starter, business, growth].map((t) => `<tr><th scope="row">${t.name}</th><td>
   // Sample numbers use X only. We are not WhatsApp: no logo, no suggestion of a partnership.
   // ${waMaker} is the link maker (src/data/wa-maker.ts); its script public/js/walink.js loads only on this guide.
   {
-    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-27',
+    slug: 'whatsapp-link-malaysia', tag: 'WhatsApp', art: 'walink', date: '2026-12-24', updated: '2026-12-31',
     h1: 'How to Create a WhatsApp Link for Your Number in Malaysia',
     title: 'How to Create a WhatsApp Link in Malaysia: Free Link Maker',
     description: 'Create a WhatsApp link for your Malaysian number with our free link maker, add a ready message, then put it on your website, Google profile, Instagram or a QR code.',
@@ -695,7 +1533,7 @@ ${waMaker}
 <li><b>Stop when someone asks,</b> on WhatsApp or anywhere else. Take them off the list and out of your contacts.</li></ol>
 <div class="btip"><b>Example</b>May we send you our new menu and offers on WhatsApp, about twice a month? Reply YES to join. You can reply STOP at any time.</div>
 <p>Malaysian law gives people a say too. Under section 43 of the <a href="https://www.pdp.gov.my/wp-content/uploads/2026/10/Akta-709-cetakan-semula-2026-BI.pdf" rel="noopener">Personal Data Protection Act 2010</a>, a person can tell a business in writing to stop, or not to start, using their personal data for direct marketing, and the business must be given a reasonable time to do it. WhatsApp also requires businesses to publish a privacy policy: see <a href="/blog/company-website-malaysia/#company-details">what a privacy notice covers</a>.</p>` },
-      { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries.</p>
+      { id: 'website-button', h: 'Does your website need a WhatsApp button?', html: `<p>It helps if customers often have a quick question before they buy or book, and someone on your team can answer. If you need the same details from everyone, a short form may suit you better. Our guide to <a href="/blog/landing-page-lead-generation/">landing page lead generation</a> compares the two and explains how to count the enquiries. For table bookings, our <a href="/blog/restaurant-website-malaysia/#bookings">restaurant website guide</a> has a message you can copy.</p>
 <p>Already have a website? Ask whoever looks after it to link a button to the address you made above.</p>
 <p>Planning a new one? Our XpertForge Starter, Business and Growth builds include a WhatsApp button and a contact page. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>We checked these official pages on 23 December 2026, and the pages linked in the part on broadcast messages on 25 December 2026. Apps change their menus from time to time, so follow what your own screen shows.</p>
@@ -726,7 +1564,7 @@ ${waMaker}
   // Registered businesses (read 26 Dec 2026): rule 13(2)(b), P.U. (A) 140/2020 p. 9, effective 7 May 2020. Companies: Companies Act 2016 s. 30(2)(b).
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-28',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-31',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -763,7 +1601,7 @@ ${waMaker}
 <p>Look at the finished page on a phone. You should see the first line and the main button before you scroll.</p>` },
       { id: 'examples', h: 'Which of these company website examples fits you?', html: `<p>These four example layouts show a home page from top to bottom. They were drawn for this guide. Start from the one closest to how your customers buy.</p>
 <h3>Example 1: a local service business</h3>
-<p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come.</p>
+<p>This suits a business that travels to the customer, such as air-con servicing. The service, the areas covered and the call or WhatsApp button come first, because someone with a broken air-con needs to know if you can come. Our guide to <a href="/blog/website-design-for-service-businesses/">website design for service businesses</a> goes further into service pages, prices and quote forms.</p>
 ${companyLayouts.local}
 <h3>Example 2: a professional firm</h3>
 <p>This suits a firm that sells knowledge, such as accounting. Who you help and what you help with come first, followed closely by the people who do the work and their qualifications. The client is choosing a person to trust, so the main button asks for a first conversation. A law firm also has publicity rules to follow: see our guide to <a href="/blog/law-firm-seo-malaysia/">law firm SEO and websites in Malaysia</a>.</p>
@@ -880,7 +1718,7 @@ ${buildTable}
   // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
   // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
   {
-    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-26',
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-31',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
     title: 'Website Builder or Web Designer in Malaysia: Which One?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
@@ -947,12 +1785,12 @@ ${buildTable}
 <h3>What goes in the designer column if you choose us?</h3>
 <p>${terms.build} These are our website builds:</p>
 ${buildTable}
-<p>${offerHtml(`These are launch prices until ${offer.endsText}. `)}The <a href="/packages/">packages page</a> ${offerHtml('shows what each build costs after that, and has a smaller landing page option.', 'has the full list, with a smaller landing page option.')}</p>
+<p>${offerHtml(`These are launch prices until ${offer.endsText}. `)}The <a href="/packages/">packages page</a> ${offerHtml('shows what each build costs after that, and has a smaller landing page option.', 'has the full list, with a smaller landing page option.')} Asking another designer too? Our price guide lists the <a href="/blog/website-design-price-malaysia/#costs-to-ask-about">website costs to ask about before you agree</a>, such as hosting and changes after launch.</p>
 <p>${hostingHtml()} The domain name is a separate cost, paid by you. All three builds include the writing, and a business email address on your domain that forwards to your inbox.</p>` },
       { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
 <ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
 <li><b>Squarespace</b> <a href="https://support.squarespace.com/hc/en-us/articles/206566687-Exporting-your-site" rel="noopener">exports some content</a> as a file for WordPress, such as layout pages, one blog, text and images. Style settings, store pages and drafts stay behind.</li>
-<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>.</li></ul>
+<li><b>WordPress.com</b> <a href="https://wordpress.com/support/export/" rel="noopener">exports posts, pages and comments</a>, without the design. On plans that allow plugins, you can <a href="https://wordpress.com/support/export-an-entire-website-with-a-plugin/" rel="noopener">move the whole site with a migration plugin</a>. Thinking about WordPress? See <a href="/blog/wordpress-web-design-malaysia/">when WordPress suits you</a>.</li></ul>
 <p>Ask a designer the same question. Our answer: ${buyer.owner} It is code, so the next person to look after it must be able to work with code.</p>
 <div class="btip"><b>Tip</b>Whichever way you go, register the domain name in the name of your business and keep the login. Then you can point it at a new site later. See <a href="/blog/register-domain-name-malaysia/">how to register a domain name in Malaysia</a>.</div>` },
       { id: 'google', h: 'Can a website made with a builder rank on Google?', html: `<p>Yes. Google’s <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">SEO Starter Guide</a> gives the same advice whichever way you build. It also says no secret will put a site first automatically. Check these on either kind of site:</p>
@@ -1065,7 +1903,7 @@ ${buildTable}
   // Contest winner 22 Dec 2026 (business/release/contest-guides-2026-12-22). Google, WhatsApp and web.dev facts read on their official pages, 22 Dec 2026.
   // The XpertForge Landing page package facts are read from packages.ts (landing.rows), never typed here, and no price is shown.
   {
-    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-27',
+    slug: 'landing-page-lead-generation', tag: 'Lead generation', art: 'leads', date: '2026-12-22', updated: '2026-12-31',
     h1: 'Landing Page Lead Generation in Malaysia: How to Get Enquiries',
     title: 'Landing Page Lead Generation: Get Enquiries in Malaysia',
     description: 'How a landing page turns visitors into enquiries in Malaysia: one goal, a short form or WhatsApp button, real proof, fast loading and tracking that counts leads.',
@@ -1093,7 +1931,7 @@ ${buildTable}
 <tr><th scope="row">Keep in mind</th><td>Every extra field is one more thing to fill in</td><td>Someone has to reply, and chats are harder to count without tracking</td></tr>
 </tbody></table></div>
 <h3>A short form</h3>
-<p>Ask only for what you need to reply, such as <b>Name</b>, <b>Phone number</b> and <b>Area</b>. Label every field clearly.</p>
+<p>Ask only for what you need to reply, such as <b>Name</b>, <b>Phone number</b> and <b>Area</b>. Label every field clearly. Our guide to <a href="/blog/website-design-for-service-businesses/#quote-form">website design for service businesses</a> shows two example quote forms.</p>
 <h3>A WhatsApp button</h3>
 <p>WhatsApp explains that a click to chat link opens a chat with you without the visitor saving your number. The link looks like this, with your full number in international format:</p>
 <p><code>https://wa.me/60XXXXXXXXX</code></p>
@@ -1121,6 +1959,7 @@ ${buildTable}
 <li><b>Count chats and calls yourself.</b> A website can record a tap on the button, not whether a message was sent or a call was answered. Count WhatsApp enquiries in your inbox and calls in your call log, and note how many turn into customers.</li></ol>
 <div class="btip"><b>Tip</b>A WhatsApp button tap shows interest, but not every tap becomes a chat. Compare the taps in Google Analytics with the chats you really receive.</div>` },
       { id: 'get-help', h: 'When should you get a landing page built for you?', html: `<p>If you run ads for one offer and want a focused page set up properly, SEOXpert builds it with the XpertForge™ Landing page package: ${landingList}.</p>
+<p>Still working out the ad budget? Read <a href="/blog/google-ads-price-malaysia/">what Google Ads cost in Malaysia</a> first.</p>
 <p>If customers need to compare several services before they get in touch, a full website may suit you better. Compare both on our <a href="/packages/">XpertForge packages</a> page, or see <a href="/website-design/">website design in Malaysia</a>.</p>` },
       { id: 'sources', h: 'Where this guide comes from', html: `<p>The facts in this guide come from these official pages, checked between 22 and 26 December 2026. Pages and screens change from time to time, so follow what each page shows on the day.</p>
 <ul><li><a href="https://support.google.com/google-ads/answer/6238826?hl=en" rel="noopener">Google Ads Help: optimise your ads and landing pages</a></li>
@@ -1403,7 +2242,7 @@ ${buildTable}
     // buy domain name malaysia 480 / 38, register domain name malaysia 210 / 39. Do not add the three together. No numbers are shown on the page.
     // Plan: business/release/guides-week51-2026-12-13/research-outline.md. MYNIC facts read on mynic.my, 13-14 Dec 2026.
     // Never name a registrar or hosting company: point to MYNIC's Find Our Registrars list. The cloud-hosting guide keeps hosting choices; /website-development/ keeps the build enquiry.
-    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'domain', date: '2026-12-14',
+    slug: 'register-domain-name-malaysia', tag: 'Domain names', art: 'domain', date: '2026-12-14', updated: '2026-12-31',
     h1: 'How to Choose and Register a Domain Name in Malaysia',
     title: 'How to Choose and Register a Domain Name in Malaysia',
     description: 'Choose between .my and .com.my, check availability with MYNIC and see which documents and renewal details to check before registering your business domain.',
@@ -1446,6 +2285,7 @@ ${buildTable}
 <li><b>After that:</b> an eligible applicant can register it, first come, first served.</li></ol>` },
       { id: 'new-website', h: 'What comes next if the domain is for a new website?', html: `<p>First decide what a customer should be able to do on the site, such as call, book, buy or simply find you. The answer shapes every page.</p>
 <p>Your domain and your hosting are separate services, so write down your domain's expiry date and check how your hosting plan is billed, as it may be included in another plan. Read <a href="/blog/cloud-hosting-malaysia/">how to choose hosting for your website</a>.</p>
+<p>Want an address such as name@yourbusiness.my on the new domain? Read <a href="/blog/business-email-malaysia/">how email hosting works in Malaysia</a>.</p>
 <p>Ready to plan the build? See <a href="/website-development/">XpertForge™ website development</a>.</p>
 <p>If we build your website, you pay for the domain and it is registered in your business's name, so you keep using it for as long as you renew it. We guide you to register it yourself, or we can register it for you and transfer it to you.</p>
 <p>MYNIC's <a href="https://www.mynic.my/my-registrant-agreement" rel="noopener">Registrant Agreement</a> says a registered domain gives you the right to use the name for a set period, as its domain name holder, rather than ownership.</p>` },
@@ -1472,7 +2312,7 @@ ${buildTable}
     // how to setup google business profile 20 / 7. No numbers are shown on the page. Plan: business/plans/blog/2026-12-google-business-profile-outline.md.
     // Every Google fact links to Google Business Profile Help, rechecked on 11 Dec 2026. Never promise a place on Google Maps.
     // The local SEO guide keeps "local seo malaysia" and its two FAQs (Maps without a shop address, no promised place); it links here only after this is live.
-    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-28',
+    slug: 'google-business-profile-malaysia', tag: 'Google Business Profile', art: 'profile', date: '2026-12-11', updated: '2026-12-31',
     h1: 'How to create, verify and optimise a Google Business Profile in Malaysia',
     title: 'Create and Optimise a Google Business Profile in Malaysia',
     description: 'Create or claim your Google Business Profile in Malaysia, prepare for verification and update your hours, service area, photos and reviews on Google Maps.',
@@ -1486,7 +2326,8 @@ ${buildTable}
 <tr><th scope="row">Service area</th><td>An aircon service that visits homes in Selangor</td><td>Hide your address from customers. List the areas you really serve, up to 20, by city or postcode.</td></tr>
 <tr><th scope="row">Hybrid</th><td>A bakery with a shop that also delivers</td><td>The shop address and a service area.</td></tr>
 </tbody></table></div>
-<div class="btip"><b>Good to know</b>If you visit or deliver directly to customers, you can list the areas you serve. If customers never visit your premises, hide the address (<a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>).</div>` },
+<div class="btip"><b>Good to know</b>If you visit or deliver directly to customers, you can list the areas you serve. If customers never visit your premises, hide the address (<a href="https://support.google.com/business/answer/9157481?hl=en" rel="noopener">Google's service-area guide</a>).</div>
+<p>Do you travel to your customers? Our guide to <a href="/blog/website-design-for-service-businesses/">website design for service businesses</a> covers the website side: service pages, areas and quote forms.</p>` },
       { id: 'create-or-claim', h: 'Should you create a profile, claim it or request access?', html: `<p>Check for an existing profile for this location before creating one. A business with several eligible locations can have a profile for each. Then pick one of three paths (<a href="https://support.google.com/business/answer/2911778?hl=en-MY" rel="noopener">Google's add or claim guide</a>):</p>
 <ol><li><b>Search Google Maps</b> for your business name and city.</li>
 <li><b>Found it, and it says "Claim this business":</b> on a computer, select <b>Claim this business</b>, then <b>Manage now</b>. In the Maps app, tap <b>About</b> first.</li>
@@ -1510,7 +2351,7 @@ ${buildTable}
       { id: 'optimise', h: 'How do you optimise the profile after verification?', html: `<p>Open <b>Edit profile</b> and read it the way a customer would. Change what is wrong, save, then check the public listing on Google Search and Maps (<a href="https://support.google.com/business/answer/3039617?hl=en" rel="noopener">Google's guide to editing a profile</a>).</p>
 <ul class="bcheck"><li><b>Phone and website.</b> The number someone should call, and the page they should land on to book or buy. If your profile shows a Chat option, you can also <a href="/blog/whatsapp-link-malaysia/">add a WhatsApp link</a>.</li>
 <li><b>Location or service area.</b> The pin sits where customers arrive, or the areas you really serve.</li>
-<li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are.</li>
+<li><b>Hours.</b> Your regular weekly hours, plus <b>Special hours</b> for exceptions. For example, if your shop closes for Hari Raya, set those dates as closed and leave your weekly hours as they are. Our <a href="/blog/restaurant-website-malaysia/#hours">restaurant website guide</a> shows which hours a restaurant should list.</li>
 <li><b>Photos.</b> Clear pictures of your shop entrance, or of the work you do at customers' premises, so customers know what to expect.</li>
 <li><b>Reviews.</b> Share your review link or QR code with customers and invite honest feedback. Give every customer the same invitation, whether their experience was good or bad. Never offer a gift or discount for a review (<a href="https://support.google.com/business/answer/3474122?hl=en" rel="noopener">Google's tips to get more reviews</a> and <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=en" rel="noopener">Google Maps review policy</a>).</li></ul>
 <div class="btip"><b>Good to know</b>Google ranks local results mainly by relevance, distance and prominence, and nobody can pay for a better place (<a href="https://support.google.com/business/answer/7091?hl=en" rel="noopener">how Google ranks local results</a>). A complete, correct profile helps, but nobody can promise where it shows on Maps.</div>` },
@@ -1584,7 +2425,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-28',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-31',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -1597,6 +2438,7 @@ ${buildTable}
 <p>WooCommerce adds a shop to a WordPress website. The core is free, with no monthly subscription. You choose your own host, and paid extensions are optional (<a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>). It suits a business that already runs WordPress.</p>
 <h3>A shop built for you</h3>
 <p>Consider a custom build if your shop needs a workflow your chosen platform cannot handle, such as orders that need approval from two people. Ask the builder to show which of your needs the standard platform already covers. We quote work like this on its scope. See <a href="/web-app-development-malaysia/">custom checkout and customer dashboards</a>.</p>
+<p>Not sure you need your own shop yet? Compare <a href="/blog/ecommerce-platforms-malaysia/">e-commerce platforms in Malaysia</a> first: marketplaces, TikTok Shop and your own website.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Three ways to build an online shop compared"><table><thead><tr><td></td><th scope="col">Hosted builder</th><th scope="col">WordPress shop</th><th scope="col">Built for you</th></tr></thead><tbody>
 <tr><th scope="row">Who hosts it</th><td>The platform</td><td>A host you choose</td><td>Agree in the quote</td></tr>
 <tr><th scope="row">Who sets up checkout</th><td>You, in the platform</td><td>You or your developer</td><td>The builder</td></tr>
@@ -1617,27 +2459,27 @@ ${buildTable}
 <li><b>The recurring costs</b>, such as hosting, domain and any plan, a month or a year</li>
 <li><b>The costs that grow with orders</b>, such as payment fees</li></ul>` },
       { id: 'payment-costs', h: 'What does it cost to take an order in Malaysia?', html: `<p>Ask which payment methods your customers use, and whether the checkout you are offered supports them. With FPX, buyers choose a participating bank and pay through online banking. PayNet lists RM1 to RM30,000 a payment from a personal account and RM2 to RM1,000,000 from a corporate account, and the bank may set a lower limit (<a href="https://paynet.my/personal-solutions/fpx.html" rel="noopener">PayNet FPX</a>).</p>
-<ul><li><b>The payment provider's fee.</b> Stripe Malaysia lists 3% + RM1 for a successful domestic card payment on standard pricing. On a RM100 sale, that fee alone is RM4 (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe Malaysia pricing</a>).</li>
+<ul><li><b>The payment provider's fee.</b> Stripe Malaysia's standard fee for a domestic card payment is 3% + RM1 until 31 January 2027 (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe Malaysia pricing</a>) and 1.7% + RM0.50 from 1 February 2027 (<a href="https://support.stripe.com/questions/lower-standard-payment-fees-in-malaysia-from-1-february-2027" rel="noopener">Stripe's notice</a>). On a RM100 sale, that fee alone is RM4 until 31 January and RM2.20 from 1 February.</li>
 <li><b>The platform's own fee.</b> Check it as a separate line. Shopify Basic lists a 2% fee when you use a third-party payment provider, which adds RM2 on that same RM100 sale (manual payments, such as a bank transfer you confirm yourself, are excluded). The provider's rate alone can understate your cost.</li></ul>
 <p>Fees differ a lot between providers and payment methods. Our <a href="/blog/payment-gateway-malaysia/">guide to Malaysian payment gateway fees and methods</a> compares published rates.</p>
 <div class="btip"><b>Good to know</b>For the websites and web apps we build, we set up Stripe for one-time payments by card or FPX, with GrabPay on request. Subscriptions that renew by themselves are paid by card.</div>
 <h3 id="shopify-full-year">What does Shopify cost in a full year?</h3>
-<p>For a small shop, the payment fees can cost more than the plan. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
+<p>For a small shop, the payment fees can cost about as much as the plan, or more. This <b>Example</b> adds them to the <a href="#first-year">plan-only total above</a>: Shopify Basic, billed yearly, with 20 orders a month. Each order is RM100 including delivery, paid by a Malaysian card.</p>
 <div class="btable fit slim" tabindex="0" role="region" aria-label="Example: a full year of Shopify Basic with 240 orders"><table><thead><tr><th scope="col">Cost</th><th scope="col">How we counted it</th><th scope="col">One year</th></tr></thead><tbody>
 <tr><th scope="row">Plan</th><td>RM89 × 12 months</td><td>RM1,068</td></tr>
 <tr><th scope="row">Shopify's fee</th><td>2% of RM24,000 in sales</td><td>RM480</td></tr>
-<tr><th scope="row">Card fee</th><td>3% of RM24,000, plus RM1 × 240 orders</td><td>RM960</td></tr>
+<tr><th scope="row">Card fee</th><td>1.7% of RM24,000, plus RM0.50 × 240 orders (Stripe from 1 February 2027)</td><td>RM528</td></tr>
 <tr><th scope="row">Paid apps</th><td>None in this example</td><td>RM0</td></tr>
-<tr><th scope="row">Total</th><td>Before the domain and SST</td><td><b>RM2,508</b></td></tr>
+<tr><th scope="row">Total</th><td>Before the domain and SST</td><td><b>RM2,076</b></td></tr>
 </tbody></table></div>
 <ul><li><b>Why Shopify's 2% applies.</b> It is charged when you use another company's payment provider. Malaysia is not on <a href="https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries" rel="noopener">Shopify's list of countries for its own Shopify Payments</a>. Cash on delivery and bank transfers you confirm yourself are <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/third-party-charges/third-party-transaction-fees" rel="noopener">not charged this fee</a>.</li>
-<li><b>The card fee</b> uses Stripe Malaysia's standard rate above. Your provider's rate can differ.</li>
+<li><b>The card fee</b> uses Stripe Malaysia's standard rate from 1 February 2027. At its rate until 31 January 2027, the card fee would be RM960 and the total RM2,508. Your provider's rate can differ.</li>
 <li><b>Domain.</b> Shopify says its domains <a href="https://www.shopify.com/my/domains" rel="noopener">typically start at US$9 a year</a>. You can also connect one you already own.</li>
 <li><b>SST.</b> Shopify <a href="https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/taxes/billing-taxes-india-malaysia-singapore-thailand" rel="noopener">adds it to its fees</a> for shops in Malaysia, on your bill. Your payment provider may charge tax too.</li>
 <li><b>Apps.</b> Each RM50 a month you spend on apps adds RM600 a year.</li></ul>
-<p>With 40 orders a month the fees double, so the same sum comes to RM3,948.</p>
+<p>With 40 orders a month the fees double, so the same sum comes to RM3,084.</p>
 <p>The next plan, Grow, is RM235 a month billed yearly and lowers Shopify's fee to 1%. It costs RM1,752 a year more (RM146 × 12) and saves 1% of your sales. On that fee alone, it pays back once you sell more than RM175,200 a year.</p>
-<p>Prices were read on 25 December 2026, without the starting offer or any credits.</p>` },
+<p>Shopify's prices were read on 25 December 2026, without the starting offer or any credits, and Stripe's fees on 31 December 2026.</p>` },
       { id: 'quote', h: 'What should you put in a shop build quote?', html: `<p>A clear brief gets you clear, comparable quotes. Include these four things:</p>
 <ol><li><b>Products and variations.</b> Give the number of products and the number of choices on each. A shirt in three sizes can need its own stock count, photo or price for each size (<a href="https://woocommerce.com/document/variable-product/" rel="noopener">WooCommerce variable products</a>).</li>
 <li><b>Delivery areas and rates.</b> Say where you deliver and what buyers should see at checkout. For example, if you charge one rate for Selangor and another for Sabah, ask for a checkout test with an address in each. Shipping zones decide which methods and rates a buyer sees, based on their address (<a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">WooCommerce shipping zones</a>).</li>
@@ -1651,10 +2493,10 @@ ${buildTable}
 <li>Customer logins, staff order screens and payment links when you need them</li></ul>
 <p>Once the shop is built, it has to be found: our <a href="/blog/ecommerce-seo-malaysia/">ecommerce SEO guide for Malaysia</a> covers category pages, product pages and free listings on Google.</p>
 <p>See <a href="/website-design/">website design in Malaysia</a> for how we plan and build, and the <a href="/packages/">packages and prices</a> for business websites. For a shop, <a href="/contact/">get a quote</a>.</p>` },
-      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026, and the full-year Shopify example on 25 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
+      { id: 'sources', h: 'Where these prices come from', html: `<p>Every price and fee in this guide was read on the provider's own page on 11 December 2026, the full-year Shopify example on 25 December 2026 and Stripe's fees on 31 December 2026. Prices and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://www.shopify.com/my/pricing" rel="noopener">Shopify pricing, Malaysia</a></li>
 <li><a href="https://woocommerce.com/pricing/" rel="noopener">WooCommerce pricing</a>, <a href="https://woocommerce.com/document/variable-product/" rel="noopener">variable products</a> and <a href="https://woocommerce.com/document/setting-up-shipping-zones/" rel="noopener">shipping zones</a></li>
-<li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a></li>
+<li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a> and <a href="https://support.stripe.com/questions/lower-standard-payment-fees-in-malaysia-from-1-february-2027" rel="noopener">lower fees from 1 February 2027</a></li>
 <li><a href="https://paynet.my/personal-solutions/fpx.html" rel="noopener">PayNet: FPX</a></li>
 <li><a href="https://www.pdp.gov.my/en/principles-of-personal-data-protection/" rel="noopener">Personal Data Protection Commissioner: principles of personal data protection</a></li></ul>` },
     ],
@@ -1779,6 +2621,7 @@ ${buildTable}
       { q: 'How do I find SEO keywords for my business?', a: 'Write down how customers describe what you sell, type those words into Google, read the suggestions and People also ask questions, add the local words and place names customers use, then check searches and difficulty before you choose.' },
     ],
     cta: { pill: 'XpertForesight', title: 'Keyword ideas, easy wins and AI questions in one tool', href: '/seo-tools/', label: 'See XpertForesight' },
+    related: ['google-keyword-planner-malaysia', 'seo-competitor-analysis', 'seo-malaysia-guide'],
   },
   {
     // Keyword research (XpertForesight live data, Google Malaysia, English, 12-month average, 19 Nov 2026):
@@ -1894,13 +2737,14 @@ ${buildTable}
       { q: 'Can I see which keywords a competitor ranks for?', a: 'Partly for free, by searching your keywords and reading their page titles and headings. For a full list, use a research tool: the Domain overview and Keyword gap tools in XpertForesight show a website\'s keywords and the ones you are missing.' },
     ],
     cta: { pill: 'XpertForesight', title: 'Find your real competitors and your keyword gap', href: '/seo-tools/', label: 'See XpertForesight' },
+    related: ['keyword-research-seo-malaysia', 'google-keyword-planner-malaysia', 'seo-malaysia-guide'],
   },
   {
     // Keyword research (our own research tool, Google Malaysia, 19 Nov 2026): payment gateway malaysia 1,600, payment gateway in malaysia 1,300,
     // malaysia payment gateway 1,300, stripe payment gateway malaysia 90, online payment gateway malaysia 70, cheapest payment gateway malaysia 50,
     // best payment gateway malaysia 40. See the Sources section for the providers' pages and dates checked.
     // We only set up Stripe: never say we have used the other gateways. A provider with no published fees says "fees on request".
-    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-27',
+    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-31',
     h1: 'Payment gateways in Malaysia: fees, methods and how to choose',
     title: 'Payment Gateway in Malaysia: Fees, Methods and How to Choose',
     description: 'Payment gateways in Malaysia compared: fees at Stripe, Billplz, toyyibPay, CHIP, senangPay and HitPay for cards, FPX and e-wallets, plus iPay88, Fiuu and eGHL.',
@@ -1921,7 +2765,7 @@ ${buildTable}
 <h3>DuitNow QR</h3><p>DuitNow QR is Malaysia's national QR code standard: one QR code that works with participating banking and e-wallet apps (<a href="https://knowledgebase.paynet.my/hc/en-us/articles/49581289084185-What-is-DuitNow-QR" rel="noopener">PayNet explains it here</a>). Online, the customer scans a QR code shown on the payment page.</p>
 <h3>Buy now, pay later</h3><p>Some gateways add instalment options such as Atome or PayLater by Grab. On the pricing pages below, these two are listed at 5% or more per payment, far above most card and FPX fees, so only switch them on if your customers want them.</p>` },
       { id: 'gateways-in-malaysia', h: 'Which payment gateways are used in Malaysia?', html: `<p>These are the gateways businesses in Malaysia most often compare. We set up <b>Stripe</b> for the websites and web apps we build, so we describe the others only from their own published pages. The figures below are standard published rates.</p>
-<h3>Stripe</h3><p><b>Methods:</b> cards (domestic and international), FPX, GrabPay and Alipay. <b>Fees:</b> 3% + RM1.00 for domestic cards and for FPX, 1% more for international cards and 2% more if currency conversion is needed; GrabPay 3%. Stripe says it charges no setup, monthly or hidden fees. Subscriptions use Stripe Billing, which adds 0.7% of billing volume (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing</a>). <b>May suit:</b> businesses that want one-time payments, subscriptions, payment links, receipts and a billing portal from one provider, or sell to customers abroad. Its published fees are higher per payment than most local gateways below. Stripe asks for your Business Registration Number before you can take FPX (<a href="https://docs.stripe.com/payments/fpx" rel="noopener">Stripe FPX</a>).</p>
+<h3>Stripe</h3><p><b>Methods:</b> cards (domestic and international), FPX, GrabPay and Alipay. <b>Fees until 31 January 2027:</b> 3% + RM1.00 for domestic cards and for FPX, 4% + RM1.00 for international cards, GrabPay 3%. <b>Fees from 1 February 2027:</b> 1.7% + RM0.50 for domestic cards, 1.3% + RM0.50 for FPX, 3.7% + RM0.50 for international cards, GrabPay 2% (<a href="https://support.stripe.com/questions/lower-standard-payment-fees-in-malaysia-from-1-february-2027" rel="noopener">Stripe's notice</a>). Currency conversion, if needed, adds 2% before and after that date. Stripe says it charges no setup, monthly or hidden fees. Subscriptions use Stripe Billing, which adds 0.7% of billing volume (<a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing</a>). <b>May suit:</b> businesses that want one-time payments, subscriptions, payment links, receipts and a billing portal from one provider, or sell to customers abroad. In the <a href="#fees-compared">example below</a>, its FPX fee is higher than at most of the local gateways, before and after the change. Its domestic card fee is the highest of the six until 31 January 2027 and in the middle from 1 February 2027. Stripe asks for your Business Registration Number before you can take FPX (<a href="https://docs.stripe.com/payments/fpx" rel="noopener">Stripe FPX</a>).</p>
 <h3>Billplz</h3><p><b>Methods:</b> FPX, cards and e-wallets through DuitNow QR (e-wallets and its Auto-Deduct option need a separate application). <b>Fees, free Basic plan:</b> FPX RM1.25 (B2C), cards in ringgit (MYR) 1.8%, e-wallets 1.5%. A Standard plan at RM999 a year lowers B2C FPX to RM0.75 and MYR cards to 1.5%. Billplz pays out FPX payments the next business day and card payments three business days after the transaction (<a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a>). <b>May suit:</b> businesses that collect mostly by FPX and want a flat fee per payment.</p>
 <h3>toyyibPay</h3><p><b>Methods:</b> FPX, cards (with toyyibPay's partners) and DuitNow QR. <b>Fees:</b> on the Standard plan, FPX RM1.00 (B2C) or RM2.00 (B2B). Cards are offered through toyyibPay's partners: local cards 1.50% and foreign cards 3.5%, with a RM100 onboarding fee and RM100 a year from the second year. DuitNow QR is "1.00% or RM 1.00 per transaction", as its page puts it, subject to the provider's approval. Its Santai plan charges RM0.00 for FPX B2C, only for non-profit organisations (<a href="https://www.toyyibpay.com/pricing-plans/" rel="noopener">toyyibPay pricing</a>). <b>May suit:</b> small businesses and non-profits that mainly take FPX.</p>
 <h3>CHIP</h3><p><b>Methods:</b> FPX, cards, DuitNow QR and e-wallets (Touch 'n Go, GrabPay, ShopeePay). <b>Fees:</b> FPX RM1.00 (B2C) or RM2.00 (B2B); local credit cards 2.0%, local debit cards 1.0%, foreign cards 3.0%; DuitNow QR 1.0%; e-wallets 1.4%. CHIP says it charges no setup, monthly or annual fees. Its pricing page also says transaction fees are subject to 8% SST, in a note beside its buy now, pay later rates, so ask CHIP which fees it covers (<a href="https://www.chip-in.asia/pricing" rel="noopener">CHIP pricing</a>). <b>May suit:</b> businesses that want low flat FPX fees and no fixed costs.</p>
@@ -1932,7 +2776,8 @@ ${buildTable}
 <h3>eGHL</h3><p>eGHL is the online payment gateway of GHL Systems, which became NTT DATA Payment Services in November 2024 (<a href="https://fintechnews.my/50468/payments-remittance-malaysia/ntt-data-adaptis/" rel="noopener">Fintech News Malaysia</a>). Its Shopify app is now listed as ADAPTIS Payment Gateway (eGHL) (<a href="https://apps.shopify.com/eghl-payment-gateway" rel="noopener">Shopify App Store</a>). <b>Fees:</b> on request; we found no published rates.</p>` },
       { id: 'fees-compared', h: 'Payment gateway fees compared', html: `<p>Published fees use two shapes: a flat amount per payment (like RM1.00), or a percentage, sometimes with a small amount added. Flat fees cost the same on a big payment as on a small one; percentages grow with the payment. That is why the cheapest payment gateway in Malaysia depends on how your customers pay and how much they spend.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Published payment gateway fees in Malaysia"><table><thead><tr><th scope="col">Gateway</th><th scope="col">Malaysian cards</th><th scope="col">FPX (B2C)</th><th scope="col">E-wallets and DuitNow QR</th><th scope="col">Fixed fees</th></tr></thead><tbody>
-<tr><th scope="row">Stripe</th><td>3% + RM1.00</td><td>3% + RM1.00</td><td>GrabPay 3%</td><td>None (Billing 0.7% for subscriptions)</td></tr>
+<tr><th scope="row">Stripe until 31 January 2027</th><td>3% + RM1.00</td><td>3% + RM1.00</td><td>GrabPay 3%</td><td>None (Billing 0.7% for subscriptions)</td></tr>
+<tr><th scope="row">Stripe from 1 February 2027</th><td>1.7% + RM0.50</td><td>1.3% + RM0.50</td><td>GrabPay 2%</td><td>None (Billing 0.7% for subscriptions)</td></tr>
 <tr><th scope="row">Billplz Basic</th><td>1.8% (MYR)</td><td>RM1.25</td><td>E-wallets 1.5%</td><td>None (Standard plan RM999 a year)</td></tr>
 <tr><th scope="row">toyyibPay Standard</th><td>1.50% (through partners)</td><td>RM1.00</td><td>DuitNow QR 1.00% or RM1.00</td><td>Cards: RM100 onboarding, RM100 a year from year two</td></tr>
 <tr><th scope="row">CHIP</th><td>Credit 2.0%, debit 1.0%</td><td>RM1.00</td><td>E-wallets 1.4%, DuitNow QR 1.0%</td><td>None (ask about 8% SST)</td></tr>
@@ -1943,7 +2788,8 @@ ${buildTable}
 <h3>An example with real numbers</h3>
 <p>Here is what one payment would cost at those published rates, before any SST or software fees. It is arithmetic, not a quote.</p>
 <div class="btable" tabindex="0" role="region" aria-label="Example fee on one payment"><table><thead><tr><th scope="col">Gateway</th><th scope="col">RM100 by FPX</th><th scope="col">RM1,000 by FPX</th><th scope="col">RM100 by Malaysian credit card</th><th scope="col">RM1,000 by Malaysian credit card</th></tr></thead><tbody>
-<tr><th scope="row">Stripe</th><td>RM4.00</td><td>RM31.00</td><td>RM4.00</td><td>RM31.00</td></tr>
+<tr><th scope="row">Stripe until 31 January 2027</th><td>RM4.00</td><td>RM31.00</td><td>RM4.00</td><td>RM31.00</td></tr>
+<tr><th scope="row">Stripe from 1 February 2027</th><td>RM1.80</td><td>RM13.50</td><td>RM2.20</td><td>RM17.50</td></tr>
 <tr><th scope="row">Billplz Basic</th><td>RM1.25</td><td>RM1.25</td><td>RM1.80</td><td>RM18.00</td></tr>
 <tr><th scope="row">toyyibPay Standard</th><td>RM1.00</td><td>RM1.00</td><td>RM1.50</td><td>RM15.00</td></tr>
 <tr><th scope="row">CHIP</th><td>RM1.00</td><td>RM1.00</td><td>RM2.00</td><td>RM20.00</td></tr>
@@ -1981,8 +2827,9 @@ ${buildTable}
 <li><b>Receipts by email</b> from Stripe, and a billing portal where customers change their card or plan</li>
 <li><b>Prices checked on the server</b> and every payment confirmed by a checked webhook before an order or access goes through</li></ul>
 <p>Payments, logins and dashboards are quoted on their scope. See <a href="/web-app-development-malaysia/">web app and payment gateway development in Malaysia</a>. For a business website, our website design packages start from ${px(starter)}: see the <a href="/packages/">packages and prices</a>. Online shops and booking systems get their own quote.</p>` },
-      { id: 'sources', h: 'Where these fees come from', html: `<p>We checked the rates for HitPay and Billplz on 26 December 2026 and the other published rates on 19 November 2026. Fees and plans change, so check the latest version before you sign up.</p>
+      { id: 'sources', h: 'Where these fees come from', html: `<p>We checked the published rates of all six gateways, and Stripe's notice of its lower fees, on 31 December 2026. Fees and plans change, so check the latest version before you sign up.</p>
 <ul><li><a href="https://stripe.com/en-my/pricing" rel="noopener">Stripe pricing, Malaysia</a> and <a href="https://stripe.com/en-my/pricing/local-payment-methods" rel="noopener">Stripe local payment methods pricing</a></li>
+<li><a href="https://support.stripe.com/questions/lower-standard-payment-fees-in-malaysia-from-1-february-2027" rel="noopener">Stripe: lower standard payment fees in Malaysia from 1 February 2027</a></li>
 <li><a href="https://docs.stripe.com/payments/fpx" rel="noopener">Stripe: FPX payments</a> and <a href="https://docs.stripe.com/payments/grabpay" rel="noopener">Stripe: GrabPay payments</a></li>
 <li><a href="https://main.billplz.com/pricing" rel="noopener">Billplz pricing</a></li>
 <li><a href="https://www.toyyibpay.com/pricing-plans/" rel="noopener">toyyibPay pricing plans</a></li>
@@ -1996,13 +2843,14 @@ ${buildTable}
     ],
     faqs: [
       { q: 'What is the cheapest payment gateway in Malaysia?', a: 'It depends on how your customers pay. For FPX, CHIP and toyyibPay (Standard plan) publish a flat RM1.00 per B2C payment, and Billplz RM0.75 on its Standard plan, which costs RM999 a year. For cards, the published percentages differ by gateway and plan. Work it out with your own average payment and add any yearly fee. Check the latest rates before you choose.' },
-      { q: 'Does Stripe work in Malaysia?', a: 'Yes. Businesses in Malaysia can take cards, FPX and GrabPay with Stripe. Its published fees are 3% + RM1.00 for domestic cards and FPX and 3% for GrabPay, with no setup or monthly fee. Stripe asks for a Business Registration Number before you can take FPX.' },
+      { q: 'Does Stripe work in Malaysia?', a: 'Yes. Businesses in Malaysia can take cards, FPX and GrabPay with Stripe. Until 31 January 2027, its published fees are 3% + RM1.00 for domestic cards and FPX and 3% for GrabPay. From 1 February 2027, they are 1.7% + RM0.50 for domestic cards, 1.3% + RM0.50 for FPX and 2% for GrabPay. There is no setup or monthly fee. Stripe asks for a Business Registration Number before you can take FPX.' },
       { q: 'Do I need SSM registration to use a payment gateway?', a: 'Usually, yes. Most gateways ask for your SSM registration, a bank account in the business name (or the owner\'s name for a sole proprietor) and the owner\'s IC. Check each gateway\'s own list of documents before you apply.' },
       { q: 'Can customers pay a subscription with FPX?', a: 'Not with Stripe: FPX and GrabPay are for single payments, so subscriptions renew by card. Other gateways have their own rules, so ask before you choose.' },
       { q: 'Will my website see my customers\' card details?', a: 'Not if you use a hosted payment page. The customer types their card details on the gateway\'s own page, and your website only receives the result.' },
       { q: 'Which payment gateway does SEOXpert set up?', a: 'Stripe, with card and FPX (GrabPay on request), one-time payments, subscriptions, payment links, receipts and a billing portal. seoxpert.my itself takes card and FPX only.' },
     ],
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
+    related: ['ecommerce-website-malaysia', 'ecommerce-platforms-malaysia', 'ecommerce-seo-malaysia'],
   },
   {
     slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-12-31',
@@ -2065,12 +2913,14 @@ ${careTable}
     related: ['website-maintenance-malaysia', 'website-design-price-malaysia', 'register-domain-name-malaysia'],
   },
   {
-    slug: 'local-seo-malaysia', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-27',
+    // Timings come only from Google's own help pages, read again on 31 Dec 2026. Google removed its "four months to a year" line in 2026: never quote it as current.
+    // The 30 days is about a new profile showing consistently, never about its position.
+    slug: 'local-seo-malaysia', pic: 'guide-local-seo-malaysia-2', tag: 'Local SEO', art: 'local', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Local SEO in Malaysia: how to be found in your area',
     title: 'Local SEO in Malaysia: How to Be Found in Your Area',
-    description: 'Local SEO in Malaysia, step by step: say where you work, complete your Google Business Profile, keep your details the same, earn real reviews and make contact easy.',
+    description: 'Local SEO in Malaysia in six steps: what you can do for free, what Google says about timing, and when it makes sense to hire someone.',
     card: 'A step by step guide to help people near you find your business on Google and Google Maps.',
-    short: 'Local SEO is the work of helping people near you find your business when they search with a place in mind, such as a service in Kuala Lumpur, Selangor or Petaling Jaya, or simply "near me". It comes down to six steps: say clearly where you work, complete your Google Business Profile, keep your details the same everywhere, earn real reviews, give each service something useful to say, and make it easy to get in touch.',
+    short: 'Local SEO is the work of helping people near you find your business when they search with a place in mind, such as a service in Kuala Lumpur, Selangor or Petaling Jaya, or simply "near me". It comes down to six steps: say clearly where you work, complete your Google Business Profile, keep your details the same everywhere, earn real reviews, give each service something useful to say, and make it easy to get in touch. A small local business can probably do much of this itself. There is no fixed time for it to work, so think in months, not days.',
     sections: [
       { id: 'what-is-local-seo', h: 'What local SEO means, and who needs it', html: `<p>Some searches are about a topic, like "how to clean an air conditioner". Others are about a place: "aircon service Petaling Jaya", "tuition centre near me", "dentist open now". For the second kind, Google shows results in two places: a map with a short list of businesses, and the normal list of websites below it. Our <a href="/blog/keyword-research-seo-malaysia/">keyword research guide</a> shows how to find the place words your customers search with.</p>
 <p>Local SEO is the work that helps your business appear in both. It matters most if customers come to you, or you go to them:</p>
@@ -2080,7 +2930,7 @@ ${careTable}
 <h3>Relevance</h3><p>How well your business matches what was searched. If someone searches "wedding cake" and your profile and website only say "bakery", Google has less to go on. Describe what you actually offer, in the words customers use.</p>
 <h3>Distance</h3><p>How far your business is from the person searching, or from the place they named. You cannot change where you are, but you can say clearly which areas you cover.</p>
 <h3>Prominence</h3><p>How well known and trusted your business looks. Reviews, mentions on other websites and a website with real, useful content all add to it.</p>
-<div class="btip"><b>Good to know</b>Nobody can pay Google to rank higher in the free local results. Anyone who sells a guaranteed spot on the map is selling something they do not control.</div>` },
+<div class="btip"><b>Good to know</b>Nobody can pay Google to rank higher in the free local results.</div>` },
       { id: 'say-where-you-work', h: '1. Say clearly where you work', html: `<p>Google cannot guess your area, and neither can a customer who lands on your website. Write it in plain words, in the places people look:</p>
 <ul><li><b>Your home page.</b> One clear sentence near the top: what you do and where.</li>
 <li><b>Each service page.</b> Mention the areas that service covers, naturally, once or twice.</li>
@@ -2100,7 +2950,7 @@ ${careTable}
 <li><b>Phone number and website,</b> the same as on your website.</li>
 <li><b>Services or products,</b> listed one by one with short descriptions.</li>
 <li><b>Real photos</b> of your work, your team and your premises. Customers trust real pictures far more than stock images.</li>
-<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>If your business qualifies, the <a href="/packages/">Starter, Business and Growth packages</a> include help setting up a Google Business Profile. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the rest? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>.</p>` },
+<li><b>A short description</b> in plain words: what you do, who it is for and where.</li></ul><p>If your business qualifies, the <a href="/packages/">Starter, Business and Growth packages</a> include help setting up a Google Business Profile. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Want help with the pages on your website? See our <a href="/seo-services-malaysia/">local SEO services in Malaysia</a>, or read <a href="#diy-or-hire">what to do yourself and when to hire someone</a>.</p>` },
       { id: 'same-details-everywhere', h: '3. Keep your details the same everywhere', html: `<p>Your business name, address and phone number appear in many places: your website, your Google profile, your Facebook page, map apps, directories and old listings you may have forgotten about. When they disagree, both customers and search engines become less sure which one is right.</p>
 <ul class="bcheck"><li>Write your name, address and phone number once, exactly as you want them, and use that version everywhere.</li>
 <li>Search for your business name and old phone numbers to find listings that need updating.</li>
@@ -2121,10 +2971,37 @@ ${careTable}
       { id: 'make-contact-easy', h: '6. Make it easy to get in touch', html: `<p>A local search usually ends with a call, a message or directions. Every extra step between a search and a conversation loses customers.</p>
 <ul class="bcheck"><li>A phone number people can tap to call on a phone</li><li>A WhatsApp button, since that is how many people prefer to reach a business</li><li>A short contact form for people who would rather write</li><li>Your opening hours, near the contact details</li><li>A website that loads quickly on mobile data</li></ul>
 <p>Starter, Business and Growth include a WhatsApp button and a contact page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. See <a href="/website-design/">website design in Malaysia</a>.</p>` },
+      { id: 'how-long', h: 'How long does local SEO take?', html: `<p>There is no fixed time. On help pages we checked on 31 December 2026, Google gives times for single steps, not for local SEO as a whole. They range from minutes for most changes to your profile to several months for some changes to a website.</p>
+<div class="btable" tabindex="0" role="region" aria-label="The six local SEO steps: who can do them, cost and timing"><table><thead><tr><th scope="col">Step</th><th scope="col">What you do</th><th scope="col">Who can do it</th><th scope="col">Cost in money</th><th scope="col">When you may notice something</th></tr></thead><tbody>
+<tr><th scope="row">1. Your area</th><td>Write where you work on your home, service and contact pages</td><td>You, or whoever looks after your website</td><td>Google charges nothing. Your web person may charge</td><td>A few hours to several months, <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" rel="noopener">Google's range for website changes</a></td></tr>
+<tr><th scope="row">2. Google profile</th><td>Create or claim it, verify it and fill it in</td><td>You</td><td>Free</td><td><a href="https://support.google.com/business/answer/7107242?hl=en" rel="noopener">Verification reviews</a> take up to 5 business days, rarely longer. A new profile can take <a href="https://support.google.com/business/answer/2911778?hl=en" rel="noopener">up to 30 days to show consistently</a></td></tr>
+<tr><th scope="row">3. Same details</th><td>Correct your name, address and phone number wherever they appear</td><td>You</td><td>Free on your Google profile. Other listings set their own terms</td><td>Google usually reviews <a href="https://support.google.com/business/answer/3038311?hl=en" rel="noopener">profile changes</a> within 10 minutes, but it can take up to 30 days</td></tr>
+<tr><th scope="row">4. Reviews</th><td>Send your review link and reply to what people write</td><td>You or your staff</td><td>Free. Never pay for a review</td><td>Google's checks can hold a new review back for <a href="https://support.google.com/business/answer/10313341?hl=en" rel="noopener">a few days</a>. <a href="https://support.google.com/business/answer/3474050?hl=en" rel="noopener">Your replies</a> are usually checked within 10 minutes, but it can take up to 30 days</td></tr>
+<tr><th scope="row">5. Service pages</th><td>Write a useful page for each main service</td><td>You, a writer or an SEO company</td><td>Nothing if you write and add them yourself. Otherwise, ask for a price</td><td>The same range as step 1</td></tr>
+<tr><th scope="row">6. Easy contact</th><td>Add a tap to call number, a WhatsApp button and your hours</td><td>You, or whoever looks after your website</td><td>Google charges nothing. Your web person may charge</td><td>The buttons work as soon as they are live on your website</td></tr>
+</tbody></table></div>
+<p>A new profile can take up to 30 days to appear consistently. That does not tell you how high it will show, which still depends on <a href="#how-google-picks">relevance, distance and prominence</a>.</p>
+<p>For website changes, Google suggests waiting a few weeks before you judge them. It also says some changes make no noticeable difference. If that happens, improve the page and try again.</p>` },
+      { id: 'diy-or-hire', h: 'Do it yourself or hire someone?', html: `<p>Google says that if you run a small local business, you can <a href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo" rel="noopener">probably do much of the work yourself</a>. Start by <a href="/blog/google-business-profile-malaysia/">setting up your Google Business Profile</a>, because it is free and nobody knows your business better than you do.</p>
+<h3>Do it yourself if</h3><ul><li>You can set aside time to ask for reviews, reply to them and keep your hours and photos current.</li>
+<li>You are happy to write about your own services.</li>
+<li>You can change the words on your website, or someone already does that for you.</li></ul>
+<h3>Hire someone if</h3><ul><li>You do not have the time.</li>
+<li>Your website needs technical fixes, keyword research or more writing than you can do yourself.</li>
+<li>You are planning a new website or a redesign. Google calls that a great time to hire and says that, for a redesign, the earlier the better.</li></ul>
+<h3>Before you pay anyone</h3>
+<ul class="bcheck"><li>Ask what they will change and why, and ask to see every change.</li>
+<li>Ask what results they expect, by when, and how they will measure them. Expect an estimate, not a guarantee.</li>
+<li>Get <a href="https://support.google.com/business/answer/7163406?hl=en" rel="noopener">the services and their costs in writing</a>.</li>
+<li>Walk away if they guarantee first place. Google says no one can.</li></ul>
+<h3>What we do, and for whom</h3>
+<p>Our <a href="/seo-services-malaysia/">monthly SEO services in Malaysia</a>, called XpertRank, are only for websites and landing pages we build. They cost ${px(basic)} to ${px(elite)} a month${rankNoteHtml(true)}. Which plan fits depends on the size of your website, and your plan renews monthly or yearly until you cancel.${rankRenewHtml()}</p>
+<p>XpertRank covers your website: target keywords, on-page edits, new blog posts and a weekly technical audit.</p>
+<p>${shop.outside}</p>` },
       { id: 'is-it-working', h: 'How to tell if it is working', html: `<p>You do not need expensive tools to see whether local SEO is helping. Two free tools from Google cover most of it:</p>
 <ul><li><b>Google Business Profile performance</b> shows how many people found your profile, and how often people tapped Call, requested directions or clicked through to your website. See <a href="/blog/google-business-profile-malaysia/#performance">what the Business Profile Performance numbers mean</a>.</li>
 <li><b>Google Search Console</b> shows which searches your website appeared for and how often people clicked.</li></ul>
-<p>The simplest check of all: ask every new customer how they found you, and keep a note. Local SEO builds slowly, so look at the trend over several months rather than week to week.</p>` },
+<p>The simplest check of all: ask every new customer how they found you, and keep a note. Then compare the numbers month by month, not day by day.</p>` },
       { id: 'mistakes', h: 'Common local SEO mistakes to avoid', html: `<ul><li><b>A half finished Google profile</b> with no hours, no photos and the wrong category.</li>
 <li><b>Different phone numbers</b> on the website, Google and Facebook.</li>
 <li><b>Stuffing town names</b> into every sentence, or making copies of one page for many towns.</li>
@@ -2133,59 +3010,73 @@ ${careTable}
 <li><b>Never updating anything,</b> so holiday hours, prices and photos go out of date.</li></ul>` },
     ],
     faqs: [
-      { q: 'Is a Google Business Profile free?', a: 'Yes. Google does not charge for a Business Profile.' },
+      { q: 'If I hire someone, who should own my Google Business Profile?', a: 'You should. Add the person or company as a manager with their own Google Account, so you never share your password. <a href="https://support.google.com/business/answer/3403100?hl=en" rel="noopener">Google says</a> managers can do most jobs, but only owners can add or remove users or remove the profile.' },
+      { q: 'Can I ask Google to look at my changed page sooner?', a: 'You can ask, but it may not be quick. If you are an owner or full user of your website in Google Search Console, use its URL Inspection tool. <a href="https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl" rel="noopener">Google says</a> a visit can take from a few days to a few weeks, asking again for the same page does not speed it up, and a visit does not guarantee the page will show.' },
       { q: 'Do I need a website for local SEO?', a: 'A Google Business Profile can work alone, but a clear website gives Google and customers far more to go on: what you do, where you work and how to reach you.' },
       { q: 'Should I list every town on my website?', a: 'No. Name the places you really serve, and give each page something useful to say. A long list of towns with nothing behind it does not help.' },
       { q: 'Can I show on Google Maps without a shop address?', a: 'Yes. If you travel to your customers, you can set a service area in your Google Business Profile and hide your address.' },
       { q: 'Can you promise I will show first on Google Maps?', a: 'No. Nobody controls Google. We build a clear website that says where you work and makes contact easy, which gives you the best chance.' },
     ],
     cta: { pill: 'XpertForge', title: 'A website that says clearly where you work', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['google-business-profile-malaysia', 'keyword-research-seo-malaysia', 'website-design-for-service-businesses'],
   },
   {
-    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-31',
-    h1: 'Website design in Kuala Lumpur and Selangor: a checklist',
-    title: 'Website Design in Kuala Lumpur and Selangor: A Checklist',
-    description: 'Getting a website designed for a business in Kuala Lumpur, Selangor or Petaling Jaya? Use this checklist before you choose a designer and before you pay.',
-    card: 'A practical checklist for businesses in Kuala Lumpur, Selangor and Petaling Jaya before they pay for a website.',
-    short: `Before you pay for website design in Kuala Lumpur, Selangor or Petaling Jaya, check seven things: the website will say where you work, the price is clear and in ringgit, the writing is included, it works well on a phone, it is planned for Google and AI search, you know what you will own, and someone looks after it after launch. With SEOXpert a website costs from ${px(starter)}, paid once.`,
+    slug: 'website-design-kuala-lumpur-selangor', pic: 'guide-website-design-kuala-lumpur-selangor-2', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-31',
+    h1: 'Website design in Kuala Lumpur and Selangor',
+    title: 'Website Design in Kuala Lumpur and Selangor | SEOXpert',
+    description: `Website design for businesses in Kuala Lumpur, Selangor and Petaling Jaya, from ${fmt(starter)} paid once. See what you get, websites we have built and a checklist.`,
+    card: 'What a business in Kuala Lumpur, Selangor or Petaling Jaya gets from us, what it costs, websites we have built, and a checklist to use before you pay.',
+    short: `SEOXpert designs, writes and builds websites for businesses in Kuala Lumpur, Selangor and Petaling Jaya. A website costs ${px(starter)} for up to 5 pages, ${px(business)} for up to 10 or ${px(growth)} for up to 20, paid once. The writing, the keyword research and the Google and AI search setup are included, and the price is the same wherever you are.`,
     sections: [
-      { id: 'before-you-start', h: 'Before you start: decide what the website is for', html: `<p>The best websites have one main job. Decide yours before you talk to any designer, because it shapes every page:</p>
+      { id: 'what-you-get', h: 'What does a business in KL or Selangor get?', html: `<p>You get a complete website. We are a founder led <a href="/">website design company in Malaysia</a>. We plan your pages, write the words, design every page by hand and code it in house, with no outsourcing. Starter, Business and Growth all include:</p>
+<ul class="bcheck"><li><b>The writing.</b> <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>, drafts it from full keyword research, and our experts check and refine every page.</li>
+<li><b>Google and AI search setup</b> on every page, planned before the design starts.</li>
+<li><b>Light pages that load quickly on phones.</b> See what goes into our <a href="/website-development/">website development</a>.</li>
+<li><b>Easy ways to reach you:</b> a WhatsApp button, a contact page and a business email address on your domain, forwarded to your inbox.</li>
+<li><b>Google tools:</b> Search Console and Analytics set up for you, and help setting up your Google Business Profile if your business qualifies.</li>
+<li><b>Your own blog,</b> with 2, 5 or 10 posts written at launch.</li>
+<li><b>${buyer.fixes}.</b></li></ul>
+<p>Not sure how many pages you need? <a href="/contact/">Describe your business to us</a> and we will count them with you.</p>` },
+      { id: 'clear-price', h: 'Our packages are the same in KL and Selangor', html: `<p>Our website builds are called XpertForge. What changes the price is the work, not where you are:</p>${buildTable}
+<p>Pages and blog posts together, that is ${parseInt(starter.short, 10)}, ${parseInt(business.short, 10)} or ${parseInt(growth.short, 10)} pages in total. You pay once, in full, before we start, and website builds are not refunded. See our <a href="/refunds/">refund policy</a>. Only need one page for a campaign? The landing page costs ${px(landing)}, paid once. It includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>
+${offerOn() ? `<p data-pk-offer><b>These are launch prices until ${offer.endsText}.</b> After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')}, ${growth.name} ${px(growth, 'new')} and the landing page ${px(landing, 'new')}.</p>` : ''}
+<p>Your domain name (your website address) is not included. You pay for it, and it is registered in your name. We guide you to buy it, or we buy it for you and transfer it to you.</p>
+<p>See <a href="/blog/website-design-packages-malaysia/">which web design package fits</a>, or read the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.</p>` },
+      { id: 'our-work', h: 'Can you see websites we have built?', html: `<p>Yes. Open these on your own phone and judge for yourself:</p>
+<ul><li><b><a href="https://cosmolinkos.com/" rel="noopener">CosmolinkOS</a>:</b> a product website with an animated 3D home page, guides, a glossary and a waitlist.</li>
+<li><b><a href="https://xpertstocks.com/" rel="noopener">XpertStocks</a>:</b> a web app with free Bursa Malaysia stock tools, guides and a glossary, built as fast static pages.</li>
+<li><b>seoxpert.my:</b> the website you are reading now, built the same way.</li></ul>
+<p>All three are our own projects, designed and built by us. See pictures of the <a href="/website-design/#work">website design we have built</a>, or read how seoxpert.my is doing on Google in our <a href="/case-studies/">SEO case study</a>.</p>` },
+      { id: 'how-it-works', h: 'How does it work, and how long does it take?', html: `<ol><li><b>Send us a message</b> by WhatsApp, email, chat or the <a href="/contact/">contact form</a>. Tell us what your business does and what your website should help with.</li>
+<li><b>Choose your package.</b> We suggest the size that fits. Once your payment is confirmed, we email you within one working day to plan your website with you.</li>
+<li><b>Give us your details</b> in a short call or a simple form: your business information, your logo and your photos. No photos yet? We use good stock photos.</li>
+<li><b>Check your first draft.</b> We refine it in your revision rounds (${buyer.rounds}). ${buyer.revision}</li>
+<li><b>Launch.</b> Your website goes live with the Google and AI setup in place.</li></ol>
+<p>${buyer.times}, counted from the day we have your details. These are usual times, not a promise. See <a href="/packages/#after-pay">what happens after you pay</a>.</p>` },
+      { id: 'do-you-need-to-meet', h: 'Do you need to meet in person?', html: `<p>No. We are based in Malaysia and work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia. You can do everything by WhatsApp, email or chat, with a short call if you would rather talk than fill in a form.</p>` },
+      { id: 'before-you-start', h: 'What should a local business website do?', html: `<p>Give it one main job, because that shapes every page:</p>
 <ul><li><b>Calls and WhatsApp messages,</b> for services people need soon, like repairs.</li>
 <li><b>Bookings or enquiries,</b> for clinics, studios, tuition and professional services.</li>
 <li><b>Trust,</b> for businesses where customers check you out before they call, like contractors and consultants.</li>
 <li><b>Visits,</b> for shops, cafes and restaurants.</li></ul>
-<p>Then gather what you already have: your logo, real photos, a list of your services, your prices if you show them, and the questions customers ask you most. A designer who receives this on day one can do far better work.</p>` },
-      { id: 'say-where-you-work', h: '1. The website will say where you work', html: `<p>People search with a place in mind: a service in Kuala Lumpur, in Selangor or in Petaling Jaya. Your website should name the areas you serve in plain words, on the home page, the service pages and the contact page, so both customers and Google know you are a match.</p>
-<p>Ask the designer how they will show your location and service area. More on this in <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</p>` },
-      { id: 'clear-price', h: '2. The price is clear, and in ringgit', html: `<p>You should know the full price, and what it includes, before you agree to anything. Ask for it in writing. Our website builds are called XpertForge, and each one is a single price, paid once:</p>${buildTable}
-<p>Whoever you choose, ask these questions about the price:</p>
-<ul class="bcheck"><li>Is this the full price, or are there extras later?</li><li>How many pages and how many rounds of changes are included?</li><li>Is anything charged every month or every year, and is it optional?</li><li>When do I pay, and how much up front?</li></ul>
-<p>See <a href="/blog/website-design-packages-malaysia/">which web design package fits</a>, or read the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.</p>` },
-      { id: 'writing-included', h: '3. The writing is included, and written to rank', html: `<p>Many quotes leave the words to you. Writing is usually the slowest part of a new website, and it is the part that decides whether people understand you and whether search engines can find you. A beautiful design with thin words does not bring customers.</p>
-<p>Ask who writes the pages, and how. Good website writing:</p>
-<ul><li>starts each page with a short, direct answer to what the visitor wants to know,</li><li>uses the words customers actually search for, found through keyword research,</li><li>sounds like your business, not like a template.</li></ul>
-<p>Starter, Business and Growth include highly rankable content. XpertCore drafts it from full keyword research, and our experts check and refine every page. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.</p>` },
-      { id: 'works-on-phones', h: '4. It works well on a phone', html: `<p>Many of your customers will meet your business on a phone, often on mobile data. Before you choose a designer, open some of the websites they have built on your own phone and check:</p>
-<ul class="bcheck"><li>Does it load quickly, even away from Wi-Fi?</li><li>Can you read the text without zooming in?</li><li>Are buttons big enough to tap easily?</li><li>Can you call or message the business in one or two taps?</li></ul>
-<p>Google also offers a free tool called PageSpeed Insights that tests any page and explains what slows it down. Speed is part of <a href="/website-development/">website development</a>, and it is easiest to get right when a website is built for it from the start.</p>` },
-      { id: 'planned-for-search', h: '5. It is planned for Google and AI search', html: `<p>A website nobody can find does not help your business. Ask how each page is planned: which searches it answers, what the title and headings say, and how the facts about your business are labelled for search engines and AI tools.</p>
-<p>If the answer is "we can do SEO later", be careful. Adding search after the design is finished often means rewriting pages and paying twice. We plan every page for Google and AI search before it is designed, guided by <a href="/ai-seo-advisor/">XpertCore, our own AI SEO advisor</a>.</p><p>This is how we work as a <a href="/">website design company in Malaysia</a>.</p>` },
-      { id: 'what-you-own', h: '6. You know what you will own', html: `<p>Ask these before you sign, whoever you work with:</p>
-<ul><li><b>The domain name:</b> whose name is it registered in, and who pays to renew it each year?</li>
-<li><b>Your content:</b> the words and photos made for your website.</li>
-<li><b>Accounts:</b> who has access to things like Google Search Console and Google Analytics for your website?</li></ul>
-<p>Clear answers now save a lot of trouble later, for example if you ever want to change providers.</p>` },
-      { id: 'after-launch', h: '7. Someone looks after it after launch', html: `<p>A website needs updates, backups and fixes once it is live, and it needs new content to keep growing. Ask who does this work, what it costs, and how you ask for a change.</p>
-<p>With us that is <a href="/website-maintenance/">XpertRank</a>, our optional expert SEO service, from ${px(basic)} a month${rankNoteHtml()}, with free high speed cloud hosting for websites we build. We actively check your website every few days, fix what we find and make SEO and AI search improvements when they are needed.${rankRenewHtml()}</p>` },
-      { id: 'do-you-need-to-meet', h: 'Do you need to meet in person?', html: `<p>No. We work remotely, with businesses in Kuala Lumpur, Selangor, Petaling Jaya, across Malaysia and all around the world. Everything starts with a friendly conversation by email or chat: tell us a little about your business and what you would love your website to do, and we take it from there.</p>` },
-      { id: 'the-checklist', h: 'The whole checklist on one screen', html: `<ul class="bcheck"><li>I know the one main job of my website</li><li>The website will say clearly where I work</li><li>I have the full price in writing, in ringgit</li><li>I know what is paid once and what is paid every month</li><li>The writing is included and planned around real searches</li><li>Their websites load quickly and work well on my phone</li><li>Every page is planned for Google and AI search before design</li><li>I know who owns the domain name, the content and the accounts</li><li>I know who looks after the website after launch</li></ul>` },
+<p>Then get three local details right:</p>
+<ul><li><b>Say where you work.</b> Name the areas you really serve on your home page, service pages and contact page. You do not need a copy of the same page for every town. See our guide to <a href="/blog/local-seo-malaysia/">local SEO in Malaysia</a>.</li>
+<li><b>Get your Google Maps details right.</b> If customers come to you, show your address; Google asks for a permanent sign there. If you only go to them, hide it and list the areas you serve. Check <a href="/blog/google-business-profile-malaysia/#qualify">whether your business qualifies</a>, then <a href="/blog/google-business-profile-malaysia/">set up a Google Business Profile</a>.</li>
+<li><b>Show your registered details.</b> A company (Sdn. Bhd. or Bhd.) or an LLP (PLT) must show its registered name and number on its website. See <a href="/blog/company-website-malaysia/#company-details">which company details to show</a>.</li></ul>` },
+      { id: 'after-launch', h: 'Who looks after your website after launch?', html: `<p>You choose. <a href="/website-maintenance/">XpertRank</a>, our expert SEO service, is optional. With XpertRank, we check your website every few days, fix what we find, and add on-page SEO edits and new SEO blog posts every month. It costs from ${px(basic)} a month for websites we build${rankNoteHtml()}.${rankRenewHtml()}</p>
+${offerOn() ? `<p data-pk-offer>With the launch offer you also get free months of XpertRank: ${freeMonths}. When they end, nothing is charged unless you choose to continue, and you see the price before you pay.</p>` : ''}
+<p>${hostingHtml()} ${buyer.handover}</p>
+<p>${buyer.edits} Your content and your data are yours either way.</p>` },
+      { id: 'the-checklist', h: 'Checklist: before you pay any web designer', html: `<p>Use it with every quote you get, including ours:</p>
+<ul class="bcheck"><li>I know the one main job of my website</li><li>The website will say clearly where I work</li><li>I have the full price in writing, in ringgit, and I know when I pay</li><li>I know what is paid once and what is paid every month or year</li><li>The writing is included and planned around real searches</li><li>Their websites load quickly and work well on my phone</li><li>Every page is planned for Google and AI search before design</li><li>I know whose name the domain is registered in, and who has the content and the accounts</li><li>I know who looks after the website after launch</li></ul>
+<p>For questions to ask and warning signs to watch for, read <a href="/blog/choose-web-design-company-malaysia/">how to choose a web design company in Malaysia</a>.</p>` },
     ],
     faqs: [
-      { q: 'Do you charge more for website design in Kuala Lumpur?', a: `No. With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, wherever you are. See the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.` },
-      { q: 'Do you only work with businesses in Kuala Lumpur and Selangor?', a: 'No. We work remotely, so we work with businesses across Malaysia and all around the world.' },
-      { q: 'Is the writing included?', a: 'Starter, Business and Growth include highly rankable content, written for you from keyword research and checked by our experts. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
-      { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services and the questions customers ask you most.' },
-      { q: 'How do I start?', a: 'Just send us a message. Tell us a little about your business and what you would love your website to do, and we will happily suggest the package that fits you best.' },
+      { q: 'Do you charge more for website design in Kuala Lumpur?', a: `No. With SEOXpert a multi-page website costs ${px(starter)} to ${px(growth)}, paid once, wherever you are. See the full <a href="/blog/website-design-price-malaysia/">web design price guide for Malaysia and Kuala Lumpur</a>.` },
+      { q: 'My business has an old website. Can you rebuild it?', a: 'Yes. Send us the address and tell us what is not working. Our redesign guide shows <a href="/blog/website-redesign-malaysia/#fix-or-redesign">whether to fix or redesign your website</a>. If it needs more than a fix, we build you a new one with XpertForge.' },
+      { q: 'Do you build online shops and booking websites?', a: 'Yes. They get their own quote. We agree the plan and the dates with you before we start.' },
+      { q: 'What should I prepare before I contact a designer?', a: 'Decide the one main job of your website, then gather your logo, real photos, a list of your services, the areas you serve and the questions customers ask you most.' },
+      { q: 'How do I start?', a: 'Just <a href="/contact/">send us a message</a>. Tell us a little about your business and what you would love your website to do, and we will happily suggest the package that fits you best.' },
     ],
     cta: { pill: 'XpertForge', title: 'Website design', price: px(starter), unit: 'paid once', href: '/packages/', label: 'See packages' },
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
@@ -2230,7 +3121,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
 <p>The <a href="/packages/#plan">plan picker</a> on the packages page adds it up for you.</p><p>See what the monthly <a href="/website-maintenance/">website maintenance and SEO service</a> includes, or see every <a href="/packages/">web design and SEO package, with prices</a>.</p>` },
       { id: 'still-not-sure', h: 'Between two sizes?', html: `<p>Think about the next year, not only launch day. If you plan to add services, or want a page for each type of job you do, the bigger size gives you room.</p>
 <p>If you are still unsure, <a href="/contact/">tell us about your business</a> and we will say honestly which size fits. If a smaller package is enough, we will tell you.</p>
-<p>We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, at the same prices. Comparing designers in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a>, and read what affects the <a href="/blog/website-design-price-malaysia/">web design price in Malaysia and Kuala Lumpur</a>.</p>` },
+<p>We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, at the same prices. See what our <a href="/blog/website-design-kuala-lumpur-selangor/">website design in Kuala Lumpur and Selangor</a> includes, and read what affects the <a href="/blog/website-design-price-malaysia/">web design price in Malaysia and Kuala Lumpur</a>.</p>` },
     ],
     faqs: [
       { q: 'What is the cheapest website design package?', a: `${landing.name} is the cheapest at ${px(landing)}, paid once. ${starter.name} is our cheapest multi-page build at ${px(starter)}.` },
@@ -2247,12 +3138,12 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'website-design-price-malaysia', pic: 'guide-website-design-price-malaysia-2', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-31',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
-    description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
-    card: `A new business website in Malaysia costs from ${px(starter)}, paid once. The price depends mostly on how many pages you need.`,
-    short: `The price of website design in Malaysia, including Kuala Lumpur and Selangor, depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. At SEOXpert a business website costs ${px(starter)} to ${px(growth)}, paid once. We work remotely, so the price is the same wherever you are in Malaysia. Highly rankable content, keyword research, and Google and AI search optimisation are included with Starter, Business and Growth. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. When you compare quotes, compare what is included, not only the price.`,
+    description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. Plus published prices from ${market.companies} companies.`,
+    card: `At SEOXpert a new multi-page website costs from ${px(starter)}, paid once. See what other companies in Malaysia publish, and what changes the price.`,
+    short: `${marketLine} At SEOXpert a multi-page business website costs ${pxRm(starter)} to ${pxRm(growth)}, paid once. The price of web design depends mostly on how many pages you need, whether the writing is included, and extra features such as booking or online payments. We work remotely, so our price is the same in Kuala Lumpur, Selangor and the rest of Malaysia. When you compare quotes, compare what is included, not only the price.`,
     sections: [
       { id: 'what-changes-the-price', h: 'What changes the price of a website?', html: `<p>Website design prices in Malaysia vary widely from one company to the next, which makes quotes hard to compare. Most of the cost is the amount of work, and five things decide how much work there is.</p>
 <h3>How many pages you need</h3><p>A five page website for a new business is far less work than a twenty page website with a blog. Each page needs planning, writing, design and checking.</p>
@@ -2260,20 +3151,25 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
 <h3>Whether search is planned in</h3><p>Keyword research, titles, descriptions, headings and structured data take time to do properly. Some quotes charge extra for this, and some skip it.</p>
 <h3>Custom design or a template</h3><p>An off-the-shelf template is quicker and cheaper to start with. A design made for your business takes longer, but fits your brand and your content. Thinking of doing it yourself? <a href="/blog/website-builder-or-web-designer-malaysia/">Compare a website builder with a web designer</a>. Who you hire matters too: compare a <a href="/blog/freelance-web-designer-or-company-malaysia/">freelance web designer or a company</a>.</p>
 <h3>How many rounds of changes you get</h3><p>Every round of changes is more work, so most companies set a number. Check it before you agree.</p>` },
+      { id: 'published-prices', h: 'Published website prices in Malaysia, by type of site', html: `<p>We read the public price pages of ${market.companies} companies that sell websites in Malaysia on ${market.readOn}. We found them by searching, so this is not a full list. The table shows the lowest and highest one-off price we saw for each type of site. These are published prices, not averages, and what is included differs.</p>${marketTable}
+<p>These prices are for the build. Yearly fees for a domain, hosting or care can come on top. ${market.notes}</p>
+<p>Some prices are promotions or starting prices. Some include a domain, hosting or writing, and some don't. SST may be extra. Ask each company what its price covers before you compare.</p>
+<p>"About 5 pages" means a package of 5 or 6 pages, or a range that includes 5. "About 10 pages" means a package with a limit of 8 to 12 pages. We left out websites sold only as a monthly or yearly plan, because they can't be compared with a single payment. Our own prices aren't in this table. They come next, with what they include. Websites bigger than our packages, online shops, bookings and web apps are quoted on their scope. This table is in ringgit (RM). If our prices show in US dollars, set the price switch at the foot of the page to RM before you compare.</p>` },
       { id: 'package-prices', h: 'Our website design prices in Malaysia', html: `<p>Our website builds are called XpertForge. The three multi-page builds are paid once.</p>${buildTable}
-<p>The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
+${offerOn() ? `<p data-pk-offer>These, and the landing page price below, are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')}, ${growth.name} ${px(growth, 'new')} and the landing page ${px(landing, 'new')}.</p>
+` : ''}<p>The landing page costs ${px(landing)}, paid once. It includes 1 page, setup, Google Ads setup and 7 days of fixes. Starter, Business and Growth include:</p>${inEvery}
 <p>You can compare them on the <a href="/packages/">packages and prices</a> page, in ringgit (RM) or US dollars.</p><p>See how our <a href="/website-design/">website design in Malaysia</a> works, from the first call to launch.</p>` },
-      { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)}, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
-<p>Choosing a designer in KL? Use our <a href="/blog/website-design-kuala-lumpur-selangor/">website design checklist for Kuala Lumpur and Selangor</a> before you pay.</p>` },
+      { id: 'kuala-lumpur', h: 'Is web design more expensive in Kuala Lumpur?', html: `<p>Not with us. We work remotely with businesses in Kuala Lumpur, Selangor, Petaling Jaya and across Malaysia, and the price is the same everywhere: ${px(starter)} to ${px(growth)} for a multi-page website, paid once. What changes the price is the work (the pages, the writing, the search planning and the rounds of changes), not where you are.</p>
+<p>Choosing a designer in KL? See our <a href="/blog/website-design-kuala-lumpur-selangor/">website design in Kuala Lumpur and Selangor</a>, with a short checklist to use before you pay.</p>` },
       { id: 'costs-to-ask-about', h: 'Costs to ask about before you agree', html: `<p>The build price is only part of what a website costs. Whoever you work with, ask about these before you sign:</p>
-<ul><li><b>Domain name.</b> Your address on the web is renewed every year with a registrar. Ask who pays, and make sure it is registered in your name.</li>
+<ul><li><b>Domain name.</b> Your address on the web is registered for one or more years, then renewed with a registrar. Ask who pays, and make sure it is registered in your name.</li>
 <li><b>Hosting.</b> Where the website lives, and what it costs each month or year.</li>
-<li><b>Business email.</b> Email addresses on your own domain are often a separate service.</li>
+<li><b>Business email.</b> Email addresses on your own domain are often a separate service: see <a href="/blog/business-email-malaysia/">what business email costs</a>.</li>
 <li><b>Changes after launch.</b> What it costs to update a price, a photo or a page later.</li>
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
-<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerHtml(` (and for the first ${hostMonths} months after launch with the launch offer)`)}. Changes, new blog posts and active checks are part of that plan.</p>` },
-      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)} and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
-<p>If you pay yearly you get ${yearly.text}. These prices are for websites we build. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
+<p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerHtml(` (and for the first ${hostMonths} months after launch with the launch offer)`)}. Changes, new blog posts and active checks are part of that plan. Without a paid plan, we hand your website over when any free hosting ends, and guide you through the move to hosting you choose and pay for. Our build price does not include the domain name: you pay for it, and it is registered in your name.</p>` },
+      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)}, with free high speed cloud hosting included.${rankRenewHtml()}</p>
+<p>See what each plan includes on our <a href="/seo-packages-malaysia/#compare">SEO packages</a> page, or read what <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance costs in Malaysia</a>.</p>` },
       { id: 'cheap-or-good-value', h: 'A cheap website or a good value one?', html: `<p>A very low price usually means something has been left out. It might be the writing, the search planning, the phone testing, or any help after launch. None of that shows on day one, but all of it shows over the following months, when the website brings few enquiries.</p>
 <p>A good value website is one that pays for itself: people can find it, understand it quickly and get in touch easily. When you compare two quotes, line them up against the same list of what is included, and ask about anything missing.</p>` },
       { id: 'which-package', h: 'Which website design package fits your business?', html: `<ul><li><b>${starter.name}</b> suits a first website: who you are, what you do and how to reach you, in up to 5 pages.</li>
@@ -2282,13 +3178,13 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
 <p>For worked examples, read <a href="/blog/website-design-packages-malaysia/">web design packages compared</a>. Not sure? <a href="/contact/">Tell us about your business</a> and we will say honestly which size fits.</p>` },
     ],
     faqs: [
-      { q: 'How much does a website cost in Malaysia?', a: `With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, depending mostly on how many pages you need.` },
-      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNoteHtml()}. It is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
+      { q: 'How much does a website cost in Malaysia?', a: `${marketLine} With SEOXpert a multi-page website costs ${pxRm(starter)} to ${pxRm(growth)}, paid once, depending mostly on how many pages you need.` },
+      { q: 'Is the price paid once or every month?', a: 'Our website builds are paid once. XpertRank, our monthly SEO service, is separate and optional: <a href="/seo-packages-malaysia/#compare">compare the SEO packages</a>.' },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
-      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars. You can switch currencies on the packages page.' },
-      { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${hostingHtml()} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNoteHtml()}.${rankRenewHtml()}` },
-      { q: 'How long does a website take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
+      { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars, and the switch at the foot of the page changes ours. Where we compare with other companies, every price stays in RM.' },
+      { q: 'How much does a website cost per year in Malaysia?', a: 'With us there is no yearly fee for the website itself. You pay to register and renew your domain name, and, without a paid XpertRank plan, for your own hosting once any free hosting included with your website ends. See <a href="#costs-to-ask-about">the costs to ask about</a>.' },
+      { q: 'How long does a website take?', a: `${buyer.times}, from the day we have your details. For a landing page, we agree the launch date with you before we start. See <a href="/website-design/#how">how a website project runs</a>.` },
     ],
     cta: { pill: 'XpertForge', title: 'Get a website', price: px(starter), href: '/packages/', label: 'See packages' },
     related: ['website-design-packages-malaysia', 'website-design-kuala-lumpur-selangor', 'website-maintenance-malaysia'],
@@ -2346,6 +3242,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
       { q: 'Can anyone guarantee page 1 on Google?', a: 'No. Nobody controls Google. An honest company promises the work, not the ranking.' },
     ],
     cta: { pill: 'XpertForge', title: 'A website planned for search from day one', href: '/website-design/', label: 'Website design in Malaysia' },
+    related: ['keyword-research-seo-malaysia', 'local-seo-malaysia', 'seo-and-website-design'],
   },
   {
     slug: 'ai-seo-malaysia', pic: 'guide-ai-seo-malaysia-2', tag: 'AI search', art: 'ai', date: '2026-11-11', updated: '2026-12-27',
@@ -2408,6 +3305,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
       { q: 'Can you guarantee an AI tool will recommend my business?', a: 'No, and nobody honestly can. We make your website clear, well structured and easy to quote, which gives it the best chance.' },
     ],
     cta: { pill: 'XpertCore', title: 'See how our AI SEO advisor guides every page', href: '/ai-seo-advisor/', label: 'How XpertCore works' },
+    related: ['seo-malaysia-guide', 'keyword-research-seo-malaysia', 'seo-and-website-design'],
   },
   {
     // 2026-12-25: additions only, nothing rewritten. Added: what moves the cost and what a quote

@@ -1660,7 +1660,7 @@ test('built landing card, MYR Offer and checkout agree across the February switc
         readFileSync(new URL('../public/js/ui.js', import.meta.url), 'utf8') + '</script><script>(' + askPrices + ')(' + JSON.stringify({ data: chatData, cases, cur, dates: 'The prices above are launch prices until 31 January 2027. From 1 February 2027: ' }).replaceAll('<', '\\u003c') + ').then(() => document.body.textContent = "PASS", e => document.body.textContent = e.message)</script>');
     });
     // What a launch price renews at (W-449): on every page where a plan can be started, only while that price can be bought, and never the opposite.
-    for (const page of ['index.html', 'blog/seo-and-website-design', 'blog/website-design-kuala-lumpur-selangor', 'packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
+    for (const page of ['index.html', 'blog/seo-and-website-design', 'blog/website-design-kuala-lumpur-selangor', 'blog/website-design-price-malaysia', 'packages', 'seo-services-malaysia', 'seo-packages-malaysia', 'ai-seo-services-malaysia', 'seo-audit-malaysia', 'website-maintenance', 'faq', 'terms', 'blog/website-maintenance-malaysia', 'llms.txt', 'chat.json']) {
       const text = readFileSync(join(dir, page, ...(page.includes('.') ? [] : ['index.html'])), 'utf8').replace(/data-(?:after|offer-renew)="[^"]*"/g, '');
       assert.equal(text.includes(rankRenew), at < cutoff && !rankFull, 'renewal sentence on ' + page);
     }

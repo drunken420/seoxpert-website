@@ -9,7 +9,7 @@ import pictures from './src/data/pictures.json' with { type: 'json' };
 const SITE = 'https://seoxpert.my';
 const extras = {};
 // a guide's last real update (or its first date), and every main page's date from src/data/updated.ts (2026-11-18: only guides had one)
-for (const p of posts) extras[`${SITE}/blog/${p.slug}/`] = { lastmod: p.updated || p.date, img: [{ url: `${SITE}/img/guide-${p.slug}.webp` }] };
+for (const p of posts) extras[`${SITE}/blog/${p.slug}/`] = { lastmod: p.updated || p.date, img: [{ url: `${SITE}/img/${p.pic || `guide-${p.slug}`}.webp` }] };
 for (const [path, day] of Object.entries(updated)) extras[`${SITE}${path}`] = { ...extras[`${SITE}${path}`], lastmod: day };
 for (const [page, pic] of Object.entries(pictures)) extras[`${SITE}/${page}/`] = { ...extras[`${SITE}/${page}/`], img: [{ url: `${SITE}/img/${pic.file}.webp` }] };
 

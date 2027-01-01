@@ -77,6 +77,29 @@ const tick = 'M-7 0l5 5 9-10';
       <g class="a-s" transform="translate(80 70) scale(3.900)" stroke-width="2.700"><path stroke={f} d="M14 11a5 5 0 0 0-7.540-.540l-3 3a5 5 0 0 0 7.070 7.070l1.710-1.710" /><path class="a-s a-d" d="M10 13a5 5 0 0 0 7.540.540l3-3a5 5 0 0 0-7.070-7.070l-1.720 1.710" /></g>
       <g class="a-fl a-sh"><path class="a-w" d="M170 18h54a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14h-36l-18 15V76a14 14 0 0 1-14-14V32a14 14 0 0 1 14-14z" /><rect class="a-k" x="170" y="32" width="54" height="7" rx="3.500" /><rect class="a-g" x="170" y="46" width="38" height="7" rx="3.500" /><rect class="a-p" x="212" y="45" width="3" height="16" rx="1.500" /><circle class="a-o" cx="229" cy="24" r="7.500" /></g>
     </>}
+    {kind === 'service' && <>
+      {/* a service van on its way to a customer's house, with the route and the pin: the business goes to the customer */}
+      <path class="a-s a-l" d="M140 92q16-44 46-48" stroke-width="3.200" stroke-dasharray="2 8" />
+      <g class="a-sh"><path class="a-w" d="M180 154v-48h52v48z" /></g>
+      <path class="a-d" d="M172 108l34-28 34 28z" />
+      <rect class="a-l" x="199" y="126" width="15" height="28" rx="3" /><rect class="a-g" x="185" y="116" width="10" height="10" rx="2.500" /><rect class="a-g" x="218" y="116" width="10" height="10" rx="2.500" />
+      <g class="a-sh"><path fill={f} d="M88 96h46a6 6 0 0 1 6 6v6h13l15 18v20H82v-44a6 6 0 0 1 6-6z" /></g>
+      <path class="a-w" d="M145 114h6l10 12h-16z" />
+      <g class="a-s a-w" stroke-width="4.600"><path d="M97 133l15-15" /><circle cx="116" cy="114" r="5.500" /></g>
+      <circle class="a-d" cx="104" cy="147" r="10.500" /><circle class="a-w" cx="104" cy="147" r="4" /><circle class="a-d" cx="149" cy="147" r="10.500" /><circle class="a-w" cx="149" cy="147" r="4" />
+      <rect class="a-d" x="80" y="156" width="160" height="5" rx="2.500" />
+      <g class="a-fl"><path class="a-d" d="M206 72c-11-14-17-21-17-30a17 17 0 0 1 34 0c0 9-6 16-17 30z" /><circle class="a-o" cx="206" cy="42" r="7" /></g>
+    </>}
+    {kind === 'restaurant' && <>
+      {/* a serving dome lifted off its tray, and under it the menu written out line by line, each dish with its price dot */}
+      <g class="a-sh"><rect class="a-w" x="122" y="80" width="76" height="68" rx="10" /></g>
+      <rect class="a-k" x="134" y="90" width="34" height="7" rx="3.500" />
+      <rect class="a-g" x="134" y="106" width="40" height="6" rx="3" /><circle class="a-o" cx="184" cy="109" r="4" />
+      <rect class="a-g" x="134" y="119" width="32" height="6" rx="3" /><circle class="a-o" cx="184" cy="122" r="4" />
+      <rect class="a-g" x="134" y="132" width="44" height="6" rx="3" /><circle class="a-o" cx="184" cy="135" r="4" />
+      <rect class="a-d" x="92" y="146" width="136" height="9" rx="4.500" />
+      <g class="a-fl a-sh"><path fill={f} d="M104 68a56 44 0 0 1 112 0z" /><rect class="a-d" x="98" y="66" width="124" height="7" rx="3.500" /><circle class="a-d" cx="160" cy="22" r="6" /></g>
+    </>}
     {kind === 'redesign' && <>
       {/* one website, old on the left and new on the right, with a slider between them */}
       <g class="a-sh"><rect class="a-w" x="84" y="30" width="152" height="122" rx="12" /></g>
@@ -94,6 +117,17 @@ const tick = 'M-7 0l5 5 9-10';
       {[64, 96, 128].map((y, r) => <><rect class={r === 0 ? 'a-p' : 'a-g'} x="98" y={y + 6} width={[50, 38, 44][r]} height="8" rx="4" />{[0, 1, 2, 3, 4, 5].map((n) => { const h = [[8, 12, 10, 16, 20, 22], [14, 9, 12, 7, 11, 9], [6, 8, 12, 11, 15, 13]][r][n]; return <rect class={r === 0 ? 'a-l' : 'a-g'} x={164 + n * 10} y={y + 22 - h} width="6" height={h} rx="2" />; })}</>)}
       <path class="a-s a-g" d="M98 90h124M98 122h124" stroke-width="1.5" />
       <g class="a-fl a-sh"><rect class="a-d" x="96" y="20" width="128" height="32" rx="16" /><circle class="a-s a-w" cx="115" cy="35" r="6" stroke-width="3" /><path class="a-s a-w" d="M120 40l5 5" stroke-width="3" /><rect class="a-l" x="134" y="32" width="56" height="7" rx="3.5" /><rect class="a-w" x="196" y="28" width="2.5" height="15" rx="1" /></g>
+    </>}
+    {kind === 'adclick' && <>
+      {/* one paid click: the pointer presses a search ad, and below it each day's spending stays under the limit line */}
+      <g class="a-sh"><rect class="a-w" x="84" y="18" width="152" height="80" rx="11" /></g>
+      <rect class="a-o" x="94" y="28" width="26" height="15" rx="5" /><text class="a-k" x="99.500" y="39.500" font-size="11" font-weight="700">Ad</text><rect class="a-g" x="126" y="32" width="44" height="7" rx="3.500" />
+      <rect class="a-p" x="94" y="52" width="108" height="9" rx="4.500" /><rect class="a-g" x="94" y="69" width="78" height="6" rx="3" /><rect class="a-g" x="94" y="81" width="58" height="6" rx="3" />
+      <g class="a-sh"><rect class="a-d" x="84" y="108" width="152" height="54" rx="11" /></g>
+      <path class="a-s a-o" d="M95 119h130" stroke-width="2.600" stroke-dasharray="1 5.500" />
+      <path class="a-l" d="M94 154v-15a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v15zM114 154v-23a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v23zM134 154v-10a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v10zM154 154v-26a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v26zM174 154v-18a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v18zM194 154v-13a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v13zM214 154v-21a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v21z" />
+      <path class="a-s a-o" d="M183 45l-6-6M195 41v-9M207 45l6-6" stroke-width="4" />
+      <g class="a-fl a-sh"><path fill={f} stroke="#fff" stroke-width="3" stroke-linejoin="round" d="M194 55l36 32-16 1.500 8.500 18-9.500 4.200-8-18-11 11z" /></g>
     </>}
     {kind === 'examples' && <>
       {/* two finished landing pages, desktop and phone */}
@@ -114,6 +148,16 @@ const tick = 'M-7 0l5 5 9-10';
       {/* a globe with its web address */}
       <circle fill={f} cx="160" cy="76" r="56" /><g class="a-s a-w" stroke-width="2.6" opacity=".75"><ellipse cx="160" cy="76" rx="24" ry="56" /><path d="M104 76h112M112 48h96M112 104h96" /></g>
       <g class="a-fl a-sh"><rect class="a-w" x="84" y="102" width="152" height="46" rx="23" /><path class="a-s a-p" d="M103 124v-5a6 6 0 0 1 12 0v5" stroke-width="3" /><rect class="a-p" x="100" y="123" width="18" height="13" rx="3.5" /><rect class="a-g" x="127" y="121" width="42" height="9" rx="4.5" /><text class="a-k" x="174" y="134" font-size="25" font-weight="700">.my</text></g>
+    </>}
+    {kind === 'email' && <>
+      {/* an open envelope with a letter that carries the @ of a business address, and a paper plane: mail coming in and going out */}
+      <path class="a-d" d="M90 90l56-46a10 10 0 0 1 12 0l56 46-62 60z" />
+      <g class="a-sh"><rect class="a-w" x="104" y="26" width="96" height="112" rx="10" /></g>
+      <g class="a-s a-p" transform="translate(121 32) scale(2.600)" stroke-width="2.300"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></g>
+      <g class="a-sh"><path fill={f} d="M88 90l57 40a12 12 0 0 0 14 0l57-40v60a11 11 0 0 1-11 11H99a11 11 0 0 1-11-11z" /></g>
+      <path class="a-s a-w" d="M97 152l34-27M207 152l-34-27" stroke-width="2.800" opacity=".5" />
+      <path class="a-s a-l" d="M208 80q14-4 14-19" stroke-width="3.200" stroke-dasharray="1 7" />
+      <g class="a-fl a-sh"><path class="a-o" d="M194 37l44-19-14 43-11-15z" /><path class="a-o2" d="M213 46l25-28-14 43z" /></g>
     </>}
     {kind === 'profile' && <>
       {/* a shop front with its Google stars */}
@@ -226,6 +270,24 @@ const tick = 'M-7 0l5 5 9-10';
       <g class="a-sh"><rect fill={f} x="96" y="26" width="112" height="136" rx="13" /><rect class="a-w" x="105" y="38" width="94" height="115" rx="7" /></g><rect class="a-d" x="130" y="17" width="44" height="22" rx="8" /><circle class="a-l" cx="152" cy="26" r="3.500" />
       {[58, 82, 106, 130].map((y, n) => <><rect class={n < 3 ? 'a-p' : 'a-g'} x="115" y={y - 7} width="15" height="15" rx="4.500" />{n < 3 && <path class="a-s a-w" d={tick} transform={`translate(122 ${y + .5}) scale(.6)`} stroke-width="4.200" />}<rect class="a-g" x="138" y={y - 3} width={[48, 38, 44, 34][n]} height="7" rx="3.500" /></>)}
       <g class="a-fl a-sh"><circle class="a-d" cx="208" cy="126" r="26" /><path class="a-o" transform="translate(208 126) scale(2)" d="M0-7.500l2.200 4.900 5.300.6-3.900 3.600 1 5.300L0 4.300l-4.600 2.600 1-5.300L-7.500-2l5.300-.6z" /></g>
+    </>}
+    {kind === 'signpost' && <>
+      {/* a signpost at a fork: three boards point to a market stall, a video and your own web page */}
+      <rect class="a-d" x="155" y="18" width="10" height="142" rx="5" /><circle class="a-o" cx="160" cy="20" r="7.500" />
+      <g class="a-sh"><path class="a-w" d="M100 30h112a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H100L83 47z" /></g>
+      <path class="a-p" d="M106 38h22l3 8h-28zM106 48h22v9h-22z" /><rect class="a-g" x="140" y="40" width="62" height="6" rx="3" /><rect class="a-g" x="140" y="51" width="42" height="5" rx="2.500" />
+      <g class="a-sh"><path class="a-d" d="M108 72h112l17 17-17 17H108a5 5 0 0 1-5-5V77a5 5 0 0 1 5-5z" /></g>
+      <circle class="a-l" cx="122" cy="89" r="11" /><path class="a-w" d="M118.500 83.500l9 5.500-9 5.500z" /><rect class="a-l" x="142" y="83" width="58" height="6" rx="3" /><rect class="a-l" x="142" y="94" width="36" height="5" rx="2.500" opacity=".6" />
+      <g class="a-fl a-sh"><path fill={f} d="M100 114h112a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H100l-17-17z" /><rect class="a-w" x="103" y="121" width="28" height="20" rx="3.500" /><rect class="a-p" x="103" y="121" width="28" height="6" rx="3" /><rect class="a-g" x="107" y="131" width="14" height="5" rx="2.500" /><rect class="a-w" x="142" y="124" width="60" height="6" rx="3" /><path class="a-o" transform="translate(148 139)" d="M0-5l1.500 3.300 3.500.4-2.600 2.400.7 3.500L0 2.900l-3.100 1.700.7-3.500L-5-1.300l3.500-.4z" /><rect class="a-w" x="158" y="136" width="32" height="5" rx="2.500" opacity=".6" /></g>
+    </>}
+    {kind === 'plugin' && <>
+      {/* a website with a socket in it, a plug on its way in, and a strip of code as the other way to build */}
+      <g class="a-sh"><rect class="a-w" x="84" y="20" width="96" height="108" rx="11" /></g><path class="a-g2" d="M95 20h74a11 11 0 0 1 11 11v7H84v-7a11 11 0 0 1 11-11z" /><circle class="a-w" cx="95" cy="29" r="3" /><circle class="a-w" cx="104" cy="29" r="3" />
+      <rect class="a-k" x="95" y="49" width="46" height="8" rx="4" /><rect class="a-g" x="95" y="64" width="34" height="6" rx="3" /><rect class="a-g" x="95" y="76" width="40" height="6" rx="3" /><rect class="a-g" x="95" y="88" width="28" height="6" rx="3" />
+      <rect fill={f} x="143" y="62" width="37" height="42" rx="9" /><rect class="a-w" x="153" y="73" width="16" height="5" rx="2.500" /><rect class="a-w" x="153" y="88" width="16" height="5" rx="2.500" />
+      <path class="a-s a-d" d="M224 83c17 0 13 32-4 35-9 2-12 10-9 17" stroke-width="6" />
+      <g class="a-fl a-sh"><rect class="a-o" x="184" y="73" width="17" height="5.500" rx="2.500" /><rect class="a-o" x="184" y="88" width="17" height="5.500" rx="2.500" /><path class="a-d" d="M199 64h15a14 14 0 0 1 14 14v10a14 14 0 0 1-14 14h-15z" /><rect class="a-l" x="206" y="74" width="5" height="18" rx="2.500" /></g>
+      <g class="a-sh"><rect class="a-d" x="92" y="134" width="112" height="30" rx="9" /></g><path class="a-s a-o" d="M110 143l-6 6 6 6M186 143l6 6-6 6" stroke-width="3.600" /><rect class="a-l" x="120" y="142" width="34" height="5" rx="2.500" /><rect class="a-w" x="159" y="142" width="16" height="5" rx="2.500" /><rect class="a-w" x="120" y="152" width="22" height="5" rx="2.500" opacity=".7" /><rect class="a-l" x="147" y="152" width="28" height="5" rx="2.500" opacity=".7" />
     </>}
   </svg>
 </div>
