@@ -18,16 +18,13 @@ import '../../../styles/look-base.css';
 import '../../../styles/look-a.css';
 import '../../../styles/look-phone.css';
 import { posts, niceDate, type Post } from '../../../data/blog';
-import { lookOf, tie, ownScenes } from '../../../data/guide-looks';
+import { lookOf, tie } from '../../../data/guide-looks';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
 const { post } = Astro.props as { post: Post };
 const L = lookOf(post, true);
 const tt = String(L.total).padStart(2, '0');
 const lens = 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500l5 5';
 
-// the labels sit above and below the scene, never on it
-// a guide with a stand-in picture: its labels (the names of its first parts, any length) stand in rows above and under the picture, so they can never meet
-const stand = !ownScenes.includes(post.art);
 // the labels stand under the scene as a short list on one left edge, ticked one after the other (they do not float: a floating label leaves its line)
 const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
 ---
@@ -51,7 +48,7 @@ const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
         </div>
         {L.rest && <p class="lk-rest" set:html={L.rest} />}
       </div>
-      <div class:list={['hart', 'a-art', { stand }]} aria-hidden="true">
+      <div class="hart a-art" aria-hidden="true">
         <i class="hglow"></i>
         <div class="a-scene"><GuideScene kind={post.art} uid="a" /></div>
         <p class="a-labs">{L.chips.slice(0, 4).map((c, i) => <span class="hchip seq" style={seq[i]}>{c}</span>)}</p>

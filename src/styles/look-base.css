@@ -36,16 +36,6 @@
 .lk [data-guide] :is(p,li,div) a{overflow-wrap:anywhere}
 .lk-more{padding-block:76px 70px}
 
-/* The drawn scenes (GuideScene.astro). The canvas scales to fit its frame, so no part of a picture can be cut off. */
-.gsc{display:block;width:100%;height:auto;overflow:visible;font-family:var(--f-d)}
-.gsc .s-w{fill:#fff}.gsc .s-k{fill:#2a0d47}.gsc .s-p{fill:#7b18c1}.gsc .s-l{fill:#b06cff}.gsc .s-g{fill:#e6d2fb}.gsc .s-g2{fill:#d3b3f7}.gsc .s-pale{fill:#f6eefd}.gsc .s-mu{fill:#a58fbd}.gsc .s-o{fill:#ffc857}
-.gsc .s-s{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.gsc .s-s.s-w{stroke:#fff}.gsc .s-s.s-k{stroke:#2a0d47}.gsc .s-s.s-p{stroke:#7b18c1}.gsc .s-s.s-l{stroke:#b06cff}.gsc .s-s.s-g{stroke:#e6d2fb}.gsc .s-s.s-g2{stroke:#d3b3f7}.gsc .s-s.s-mu{stroke:#a58fbd}.gsc .s-s.s-o{stroke:#ffc857}
-.gsc .s-sh{filter:drop-shadow(0 12px 20px rgba(74,14,120,.2))}
-.gsc .s-fl{animation:gsfl 7s ease-in-out infinite}.gsc .s-fl.s2{animation-duration:9s;animation-delay:-3s}
-@keyframes gsfl{50%{translate:0 -7px}}
-/* a scene's stand-in (a guide whose own scene is not drawn yet) keeps the card picture's frame */
-.lk .bpic{height:auto;aspect-ratio:320/180;border-radius:22px}
 
 /* tick used by the check lists */
 .lk .g-check{list-style:none;margin:0;padding:0}
@@ -112,10 +102,3 @@
   .lk .g-check li{margin:0}
   .lk :is(.lk-a,.lk-b) .g-check.many,.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px}}
 @media (min-width:701px) and (max-width:1080px){.lk-a .g-check.many,.lk-b .g-check.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* "Keep reading": each card shows that guide's own new drawing, the one its page opens with (the old small card picture showed another drawing) */
-.lk .lk-cpic{position:relative;height:190px;border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:10px;background:radial-gradient(80% 90% at 80% 10%,#d9b8ff,transparent 70%),linear-gradient(160deg,#f3e9fd,#e6d2fb)}
-.lk .lk-cpic .gsc{width:auto;height:100%;max-width:100%}
-.lk .lk-cpic .bpic{position:absolute;inset:0;height:auto;border-radius:0}
-/* the card's drawing is held by the box's height, so it is never cut at the bottom */
-.lk .lk-cpic{grid-template-rows:minmax(0,1fr)}

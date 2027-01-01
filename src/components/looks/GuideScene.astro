@@ -1,14 +1,13 @@
 ---
 // DRAFT, not live (guide looks, 28 Dec 2026). The header drawing of a guide: one OWN scene per guide topic, each a file of its own in
 // ./scenes/<kind>.astro, drawn as plain SVG (no picture file, no library). This file holds the canvas and picks the scene by its kind.
-// It is a new drawing for the header, not the small card picture from BlogArt.astro, and no two guides share one.
-// Canvas 480 x 380, everything inside it, so nothing can be cut off. Colours are the classes in src/styles/look-base.css:
+// It is a new drawing for the header, used on its page and on its cards (GuidePic.astro); no two guides share one.
+// Canvas 480 x 380, everything inside it, so nothing can be cut off. Colours are the classes in src/styles/guide-scenes.css:
 // s-w white, s-k ink, s-p purple, s-l light purple, s-g lavender, s-g2 deeper lavender, s-pale, s-mu muted, s-o gold, s-s line only, s-fl floats.
 // A scene stands on lavender (looks A and B) and on dark purple (look C): what stands free of a white card is white, purple, light purple
 // or gold, never ink or lavender. It must read at 300 px wide, so no part is finer than about 5 units.
-// A new scene: add the file, then its kind to `ownScenes` in src/data/guide-looks.ts. A guide without a scene yet gets its card picture
-// as a stand-in. Never put invented numbers or names in a scene. Law firms: sober, no celebration effect.
-import BlogArt from '../BlogArt.astro';
+// A new scene: add the file, then its kind to `ownScenes` in src/data/guide-looks.ts. The build stops when a guide has no scene. Never put invented numbers or names in a scene. Law firms: sober, no celebration effect.
+import '../../styles/guide-scenes.css';
 import type { ArtKind } from '../../data/blog';
 import { ownScenes } from '../../data/guide-looks';
 interface Props { kind: ArtKind; uid?: string }
@@ -17,10 +16,10 @@ const id = `gs-${kind}-${uid}`;
 const f = `url(#${id})`;
 const files = import.meta.glob<{ default: (props: { f: string; id: string }) => unknown }>('./scenes/*.astro', { eager: true });
 const drawn = ownScenes.includes(kind);
+if (!drawn) throw new Error(`GuideScene: the guide drawing "${kind}" is missing: draw src/components/looks/scenes/${kind}.astro and add it to ownScenes`);
 const Scene = drawn ? files[`./scenes/${kind}.astro`]?.default : undefined;
 if (drawn && !Scene) throw new Error(`GuideScene: "${kind}" is in ownScenes but src/components/looks/scenes/${kind}.astro is missing`);
 ---
-{!Scene && <BlogArt kind={kind} />}
 {Scene && <svg class="gsc" data-scene={kind} viewBox="0 0 480 380" focusable="false" aria-hidden="true">
   <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b06cff" /><stop offset="1" stop-color="#7b18c1" /></linearGradient></defs>
   <Scene f={f} id={id} />

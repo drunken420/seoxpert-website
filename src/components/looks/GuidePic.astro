@@ -1,0 +1,10 @@
+---
+// One guide's drawing on a card: the list page /blog/ and "Keep reading". It is the drawing the guide itself opens with (GuideScene.astro).
+// Sizes: '' a card, 'big' the newest guide on its dark card, 'sm' the two guides beside it. Frame: .bpic in src/styles/blog.css.
+// scripts/check-site.mjs reads data-art: every guide on /blog/ has a drawing, and no two share one.
+import GuideScene from './GuideScene.astro';
+import type { ArtKind } from '../../data/blog';
+interface Props { kind: ArtKind; size?: 'big' | 'sm' | '' }
+const { kind, size = '' } = Astro.props;
+---
+<div class:list={['bpic', 'gpic', size]} data-art={kind} aria-hidden="true"><GuideScene kind={kind} uid="k" /></div>

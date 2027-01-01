@@ -100,7 +100,7 @@ const fixed: Record<string, string> = { 'google-business-profile': 'Google Busin
 const proper: Record<string, string> = { seo: 'SEO', ai: 'AI', geo: 'GEO', qr: 'QR', google: 'Google', whatsapp: 'WhatsApp', wordpress: 'WordPress', stripe: 'Stripe', malaysia: 'Malaysia', malaysian: 'Malaysian', kuala: 'Kuala', lumpur: 'Lumpur', xpertrank: 'XpertRank', xpertforesight: 'XpertForesight' };
 export const partName = (id: string) => fixed[id] || id.split('-').map((w) => proper[w] || w).join(' ').replace(/^[a-z]/, (c) => c.toUpperCase());
 
-/** The guides whose OWN header scene is drawn (src/components/looks/GuideScene.astro); every other guide shows its card picture as a stand-in. */
+/** The guides whose OWN header scene is drawn (src/components/looks/GuideScene.astro); every guide needs one. */
 export const ownScenes: string[] = ['lawfirm', 'shopseo', 'both', 'freelance', 'walink', 'company', 'builder', 'redesign', 'leads', 'planner', 'examples', 'hacked', 'price', 'results', 'ai', 'care', 'choose', 'domain', 'profile', 'shop', 'keywords', 'rivals', 'payments', 'cloud', 'local', 'city', 'packages', 'restaurant', 'service', 'adclick', 'email', 'signpost', 'plugin', 'bridge'];
 
 import { posts, type Post } from './blog';

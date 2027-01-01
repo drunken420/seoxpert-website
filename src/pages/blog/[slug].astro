@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Cta from '../../components/Cta.astro';
-import BlogArt from '../../components/BlogArt.astro';
+import GuidePic from '../../components/looks/GuidePic.astro';
 import '../../styles/page.css';
 import '../../styles/blog.css';
 import '../../styles/service-layouts.css';
@@ -59,7 +59,7 @@ const extraLd = [
   <span class="eyebrow rv">More guides</span>
   <h2 class="rv">Keep reading.</h2>
   <div class="bgrid brelated">
-    {others.map((p, i) => <a class="bcard rv" style={`--d:${i}`} href={postUrl(p)}><BlogArt kind={p.art} /><div class="cb"><span class="btag">{p.tag}</span><h3>{p.h1}</h3><p set:html={nb(p.card)} /><span class="bmore">Read the guide</span></div></a>)}
+    {others.map((p, i) => <a class="bcard rv" style={`--d:${i}`} href={postUrl(p)}><GuidePic kind={p.art} /><div class="cb"><span class="btag">{p.tag}</span><h3>{p.h1}</h3><p set:html={nb(p.card)} /><span class="bmore">Read the guide</span></div></a>)}
   </div>
 </div></section>
 <Cta />

@@ -1,0 +1,15 @@
+/* The drawings of the guides (src/components/looks/GuideScene.astro): one per guide, on its own page, on /blog/ and under "Keep reading". Sizes in px. */
+/* The drawn scenes (GuideScene.astro). The canvas scales to fit its frame, so no part of a picture can be cut off. */
+.gsc{display:block;width:100%;height:auto;overflow:visible;font-family:var(--f-d)}
+.gsc .s-w{fill:#fff}.gsc .s-k{fill:#2a0d47}.gsc .s-p{fill:#7b18c1}.gsc .s-l{fill:#b06cff}.gsc .s-g{fill:#e6d2fb}.gsc .s-g2{fill:#d3b3f7}.gsc .s-pale{fill:#f6eefd}.gsc .s-mu{fill:#a58fbd}.gsc .s-o{fill:#ffc857}
+.gsc .s-s{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gsc .s-s.s-w{stroke:#fff}.gsc .s-s.s-k{stroke:#2a0d47}.gsc .s-s.s-p{stroke:#7b18c1}.gsc .s-s.s-l{stroke:#b06cff}.gsc .s-s.s-g{stroke:#e6d2fb}.gsc .s-s.s-g2{stroke:#d3b3f7}.gsc .s-s.s-mu{stroke:#a58fbd}.gsc .s-s.s-o{stroke:#ffc857}
+.gsc .s-sh{filter:drop-shadow(0 12px 20px rgba(74,14,120,.2))}
+.gsc .s-fl{animation:gsfl 7s ease-in-out infinite}.gsc .s-fl.s2{animation-duration:9s;animation-delay:-3s}
+@keyframes gsfl{50%{translate:0 -7px}}
+/* ON A CARD (GuidePic.astro): the frame and its three sizes are .bpic in blog.css. The drawing stands inside it with air on every side, never cut. */
+.bpic.gpic .gsc{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);overflow:visible}
+.bpic.gpic.sm .gsc{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+.bpic.gpic.big .gsc{inset:16px;width:calc(100% - 32px);height:calc(100% - 32px)}
+/* small steps, not every frame: many cards move at once, and phones must stay cool */
+.bpic.gpic .s-fl{animation-timing-function:steps(20)}

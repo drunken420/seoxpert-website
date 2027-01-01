@@ -313,10 +313,6 @@ html.lk-tight .lk-c .c-price{display:grid}
 @media (max-width:980px){.lk-c .c-price{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:14px 0 0;padding:20px 26px 22px}.lk-c .c-price .c-pt{grid-column:1/-1;padding-right:30px}}
 @media (max-width:700px){.lk-c .c-price{grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0 6px;padding:16px 16px 16px;border-radius:16px}
   .lk-c .c-price .btn{justify-content:center;text-align:center;min-height:46px;white-space:normal}}
-/* header panel, a guide whose own scene is not drawn yet (25 guides): the stand-in picture takes the width of the panel (it had no width of its own in the centred column and shrank to nothing) */
-.lk-c .c-plate .bpic{position:relative;flex:none;width:100%}
-@media (max-width:980px){.lk-c .c-plate .bpic{max-width:400px}}
-@media (max-width:700px){.lk-c .c-plate .bpic{max-width:none}}
 /* the price piece above part 01 in a low window: the same 28 px left and right, the corner petal smaller so it stays clear of the button */
 @media (min-width:981px){.lk-c .c-price{padding-right:28px}.lk-c .c-price::before{width:30px;height:30px}}
 /* 31 Dec, from 701px: a sheet is a sheet of paper INSIDE the page frame. It ended nowhere (it ran on to the edge of the window, 456 px
