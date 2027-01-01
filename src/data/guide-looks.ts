@@ -106,13 +106,14 @@ export const ownScenes: string[] = ['lawfirm', 'shopseo', 'both', 'freelance', '
 import { posts, type Post } from './blog';
 import { guideParts } from '../lib/guide-blocks';
 
-/** Everything a look needs from one guide: the title in two halves, the header labels, the big numbers, the parts and three more guides. */
-export function lookOf(post: Post) {
+/** Everything a look needs from one guide: the title in two halves, the header labels, the big numbers, the parts and three more guides.
+    `wide` (looks A and B): the text between the cards and tables is grouped, so it can use the whole width (src/lib/guide-blocks.ts). */
+export function lookOf(post: Post, wide = false) {
   const x = guideExtra[post.slug] || {};
   const h1 = x.h1 || post.h1;
   // "Law firm SEO in Malaysia, | within the publicity rules": the second half takes the brand colour, as on the other pages
   const cut = /^(.{12,}?[,:])\s+(.{8,})$/.exec(h1);
-  const parts = guideParts(post, partName, x.groups);
+  const parts = guideParts(post, partName, x.groups, wide);
   const picked = (post.related || []).map((s) => posts.find((p) => p.slug === s)).filter((p): p is Post => !!p);
   const others = picked.length === 3 ? picked : posts.filter((p) => p.slug !== post.slug).slice(0, 3);
   const [lead, rest] = leadOf(post.short);

@@ -9,6 +9,8 @@ import LookEnd from '../../../components/looks/LookEnd.astro';
 import LookScript from '../../../components/looks/LookScript.astro';
 import '../../../styles/page.css';
 import '../../../styles/blog.css';
+import '../../../styles/service-layouts.css';
+import '../../../styles/restaurant-layouts.css';
 import '../../../styles/wa-maker.css';
 import '../../../styles/company-layouts.css';
 import '../../../styles/ask-message.css';
@@ -19,7 +21,7 @@ import { posts, niceDate, type Post } from '../../../data/blog';
 import { lookOf, tie } from '../../../data/guide-looks';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
 const { post } = Astro.props as { post: Post };
-const L = lookOf(post);
+const L = lookOf(post, true);
 ---
 <Base title={post.title} description={post.description} path={`/looks/b/${post.slug}/`} noindex>
 <main id="main" class="lk lk-b">
@@ -54,7 +56,7 @@ const L = lookOf(post);
   </div>}
 </div></section>
 <div class="bbody" data-guide>
-  {L.parts.map((s, i) => <section class:list={['band b-part', i % 2 ? 't' : 'w']}><div class="wrap"><div class="b-in">
+  {L.parts.map((s, i) => <section class:list={['band b-part', i % 2 ? 't' : 'w', s.mix && !L.spots[s.id] && 'two']}><div class="wrap"><div class="b-in">
     <p class="b-node" aria-hidden="true">{s.n}</p>
     <p class="b-mark" aria-hidden="true">{s.name}</p>
     <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>

@@ -11,7 +11,7 @@ export function GET() {
     for (const s of p.sections) {
       const blocks = toBlocks(s.html, state, guideExtra[p.slug]?.groups?.[s.id]);
       for (const b of blocks) { kinds[b.t] = (kinds[b.t] || 0) + 1; if (b.t === 'raw') raw++; }
-      const html = renderBlocks(blocks);
+      const html = renderBlocks(blocks, true);
       if (/class="g-gh"/.test(html)) grouped.push(`${p.slug}#${s.id}`); if (/class="g-more"/.test(html)) folds.push(`${p.slug}#${s.id}`);
       const after = html.replace(/<span class="g-l" aria-hidden="true">[\s\S]*?<\/span>/g, '').replace(/<div class="g-gh">[\s\S]*?<\/div>/g, '').replace(/<summary class="g-ms">[\s\S]*?<\/summary>/g, '').replace(/<button type="button" class="g-ms g-less">[\s\S]*?<\/button>/g, '');
       if (flat(after) !== flat(s.html)) { bad++; where.push(s.id); }

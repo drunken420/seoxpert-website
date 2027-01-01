@@ -77,6 +77,12 @@
 .lk [data-spy] a{font-weight:400}.lk [data-spy] a.on{font-weight:600}
 /* round 3: the small drawings inside a guide (GuideSpot.astro) */
 .lk .lk-spot{margin:0}.lk .lk-spot .gsp{display:block;width:100%;height:auto}
+/* text grouped for wide windows (looks A and B, src/lib/guide-blocks.ts): below 1280px the wrappers are not there for the layout */
+.lk :is(.g-open,.g-sub,.g-sb,.g-cols,.g-c,.g-flow,.g-duo){display:contents}
+.lk .g-run>:is(.g-open,.g-flow):last-child>:last-child,.lk .g-cols:last-child>.g-c:last-child>:last-child,.lk .g-sub:last-child>.g-sb>:last-child{margin-bottom:0}
+/* the example pages, the message and the link maker inside a guide: the same air above and below as the other boxes (they touched the line before them) */
+.lk [data-guide] :is(.wam,.askm,.glay,.gsv,.grs-side){margin-block:28px}
+@media (max-width:700px){.lk [data-guide] :is(.wam,.askm,.glay,.gsv,.grs-side){margin-block:14px}}
 /* long tables: the fold button shows on phones only (look-phone.css); on a computer every row is open */
 .lk .g-ms{display:none}
 .lk .g-more>summary{list-style:none}.lk .g-more>summary::-webkit-details-marker{display:none}

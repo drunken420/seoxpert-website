@@ -9,6 +9,8 @@ import LookEnd from '../../../components/looks/LookEnd.astro';
 import LookScript from '../../../components/looks/LookScript.astro';
 import '../../../styles/page.css';
 import '../../../styles/blog.css';
+import '../../../styles/service-layouts.css';
+import '../../../styles/restaurant-layouts.css';
 import '../../../styles/wa-maker.css';
 import '../../../styles/company-layouts.css';
 import '../../../styles/ask-message.css';
@@ -19,7 +21,7 @@ import { posts, niceDate, type Post } from '../../../data/blog';
 import { lookOf, tie, ownScenes } from '../../../data/guide-looks';
 export function getStaticPaths() { return posts.map((post) => ({ params: { slug: post.slug }, props: { post } })); }
 const { post } = Astro.props as { post: Post };
-const L = lookOf(post);
+const L = lookOf(post, true);
 const tt = String(L.total).padStart(2, '0');
 const lens = 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500l5 5';
 
@@ -78,7 +80,7 @@ const seq = ['--n:0', '--n:1', '--n:2', '--n:3'];
 </div></section>
 
 <div class="bbody" data-guide>
-  {L.parts.map((s, i) => <section class:list={['solid band a-part', i % 2 === 0 && 'tint']}><div class="wrap">
+  {L.parts.map((s, i) => <section class:list={['solid band a-part', i % 2 === 0 && 'tint', s.mix && s.long && !L.spots[s.id] && 'two']}><div class="wrap">
     {!L.spots[s.id] && <b class="a-big" data-d={String(s.n).slice(-1)} aria-hidden="true">{s.n}</b>}
     <p class="a-no" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={lens} /></svg><span>{s.name}</span><i>{s.n} / {tt}</i></p>
     <h2 id={s.id} data-name={s.name}>{tie(s.h)[0]}<span class="lk-tie">{tie(s.h)[1]}</span></h2>

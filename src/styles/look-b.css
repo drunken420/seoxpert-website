@@ -317,3 +317,36 @@
 @media (min-width:701px){.lk-b .b-step .wrap{padding-right:0}}
 /* tables: no last word alone on a line */
 .lk-b :is(.btable td,.g-tri [role=cell]){text-wrap:pretty}
+/* ---------- wide windows, 2 Jan 2027: the text between cards and tables uses the whole width (groups: src/lib/guide-blocks.ts) ---------- */
+@media (min-width:1280px){
+  /* the opening beside its heading, on the lines of a part with only text */
+  .lk-b .two .b-in{display:grid;grid-template-columns:minmax(0,350px) minmax(0,var(--text));justify-content:space-between;column-gap:48px;align-items:start}
+  .lk-b .two .b-in>:where(:not(.b-node)){grid-column:1/-1}
+  .lk-b .two .b-in>h2{grid-column:1;grid-row:2;max-width:none;margin-bottom:0;text-wrap:balance}
+  .lk-b .two .b-in>h2 .lk-tie{white-space:normal}
+  .lk-b .two .b-in>h2+.g-run{display:contents}
+  .lk-b .two .b-in>h2+.g-run>*{grid-column:1/-1}
+  .lk-b .two .b-in>h2+.g-run>.g-open{grid-column:2;grid-row:2;display:block}
+  .lk-b .two .g-open>:first-child{margin-top:0}.lk-b .two .g-open>:last-child{margin-bottom:0}
+  /* in a grid margins do not fold into each other: one distance above every block */
+  .lk-b .two .b-in>:is(.g-run,.g-duo,.g-points,.g-check,.g-key,.g-tip,.g-tri,.g-pair,.btable,.wam,.askm,.glay,.gsv,.grs-side){margin-block:30px 0}
+  .lk-b .two .b-in>h2+.g-run>:is(h3,.g-sub){margin-top:34px}.lk-b .two .b-in>h2+.g-run>h3{margin-bottom:-14px}
+  /* a later text: the page width, in one of three forms */
+  .lk-b .b-in>.g-run:has(>:is(.g-cols,.g-flow,.g-sub)){max-width:none}
+  .lk-b .g-run>:not(.g-open,.g-sub,.g-cols,.g-flow){max-width:var(--text)}
+  .lk-b .g-open{display:block;max-width:var(--text)}
+  .lk-b .g-sub{display:grid;clear:both;grid-template-columns:minmax(0,350px) minmax(0,var(--text));justify-content:space-between;column-gap:48px;align-items:start;margin-top:30px}
+  .lk-b .g-run>:is(.g-sub,.g-cols):first-child{margin-top:0}
+  .lk-b .g-sub>h3{margin:0;text-wrap:balance}.lk-b .g-sb{display:block;margin-top:-.15em}
+  .lk-b .g-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start;clear:both}.lk-b .g-c{display:block}
+  .lk-b .g-flow{display:block;columns:2;column-gap:48px;orphans:2;widows:2;clear:both}
+  .lk-b :is(.g-sb,.g-c,.g-flow)>:last-child{margin-bottom:0}
+  /* a short text and a tip, or two tips, side by side */
+  .lk-b .g-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;align-items:start;margin-block:30px}
+  .lk-b .g-duo>:is(.g-tip,.g-run){margin:0;max-width:none}
+  .lk-b .b-in>.g-tip{max-width:none}.lk-b .b-in>.g-tip .g-tb{max-width:760px}
+  .lk-b .b-in>:last-child{margin-bottom:0}
+}
+/* inside a pair, in a narrower window: the same distances as a tip on its own */
+@media (min-width:701px) and (max-width:1279px){.lk-b .g-duo>.g-tip{margin-block:30px}.lk-b .g-duo>.g-tip:has(+.g-tip){margin-bottom:0}.lk-b .g-duo>.g-tip+.g-tip{margin-top:16px}.lk-b .g-duo>.g-run{max-width:var(--text)}.lk-b .g-duo:last-child>:last-child{margin-bottom:0}}
+@media (min-width:1280px){.lk-b .two .b-in>.b-mark{grid-row:1}.lk-b .two .b-in>h2{font-size:33px}}
