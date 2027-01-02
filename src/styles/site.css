@@ -596,6 +596,9 @@ main :where(p,li,dd,figcaption,td,small) a:where(:not([class])):hover{text-decor
 /* product suite (src/components/Suite.astro, 2026-11-19): "Done for you" (XpertForge, XpertRank + XpertInsight included) and
    "Do it yourself" (XpertForesight), as two glass panels of cards. `.here` marks the product of the page. */
 .suite{background:radial-gradient(46% 60% at 8% 0%,rgba(176,108,255,.13),transparent 72%),radial-gradient(40% 55% at 100% 100%,rgba(123,24,193,.09),transparent 72%),var(--bg2)}
+/* the gradient petals and marks on a small layer of their own: painted straight into the page they made the graphics card
+   prepare a new drawing step, a stop of 0.2 to 0.4 s at the first scroll (2 Jan 2027, measured) */
+.suite .pet,.suite .stmk svg{will-change:transform}
 .suite.tint{background:radial-gradient(46% 60% at 8% 0%,rgba(176,108,255,.16),transparent 72%),linear-gradient(180deg,#f6eefd,#fbf8ff)}
 .stgrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:22px;align-items:stretch}
 .stgrp{position:relative;display:flex;flex-direction:column;border-radius:30px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(247,240,253,.66));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(176,108,255,.22),0 26px 60px rgba(74,14,120,.08)}
@@ -727,3 +730,7 @@ main :where(p,li,dd,figcaption,td,small) a:where(:not([class])):hover{text-decor
 .suite .stafter .more{margin:12px auto 0;white-space:nowrap}
 /* chat header privacy link (W-88, 2026-11-30) */
 .cp-head small a{color:#e6d6fa;text-underline-offset:2px}
+
+/* endless animations rest while their part of the page is off screen (ui.js, 2 Jan 2027): without this some 50 ran at once and
+   the page was repainted on every frame, also while nobody scrolled. The class sits on the animated element itself. */
+.zz,.zz::before,.zz::after{animation-play-state:paused!important}

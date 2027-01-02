@@ -356,3 +356,35 @@
   function check() { var s = window.scrollY > 240; if (s !== on) { on = s; root.classList.toggle('scrolled', s); } }
   check(); window.addEventListener('scroll', check, { passive: true });
 })();
+
+/* Endless animations rest while their part of the page is off screen and go on from the same point when it comes back
+   (2 Jan 2027, Suhen: "why does the page feel laggy?"). Everything is found by itself, so a new animation needs nothing here.
+   One block = the largest box around the animation that is no taller than about a screen: its parts stay in step.
+   We watch the block, never the animated element: a shine that waits outside its card would count as off screen for ever. */
+(function () {
+  if (!('IntersectionObserver' in window) || !document.getAnimations) return;
+  var blocks = new Map(), known = new WeakMap(), tmr = 0;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { var b = blocks.get(e.target); if (!b) return; b.off = !e.isIntersecting; b.els.forEach(function (el) { el.classList.toggle('zz', b.off); }); });
+  }, { rootMargin: '200px 0px' });
+  function blockOf(el, pseudo) { // a ::before or ::after moves inside its own element, and a whole section is its own block
+    var up = el.parentElement, max = window.innerHeight * 1.2, box = pseudo || !up || up === document.body || up.tagName === 'MAIN' ? el : up, n = box;
+    while (n && n !== document.body && n.tagName !== 'MAIN') { if (n.offsetHeight === undefined || n.offsetHeight <= max) box = n; n = n.parentElement; }
+    return box;
+  }
+  function look() {
+    tmr = 0;
+    var fresh = [];
+    document.getAnimations().forEach(function (a) {
+      var fx = a.effect, el = fx && fx.target;
+      if (el && !known.has(el) && a.animationName && fx.getTiming().iterations === Infinity) { known.set(el, 1); fresh.push([el, blockOf(el, fx.pseudoElement)]); }
+    });
+    fresh.forEach(function (f) {
+      var b = blocks.get(f[1]);
+      if (b) { b.els.push(f[0]); f[0].classList.toggle('zz', b.off); } else { blocks.set(f[1], { els: [f[0]], off: false }); io.observe(f[1]); }
+    });
+  }
+  function soon() { if (!tmr) tmr = setTimeout(look, 120); }
+  document.addEventListener('animationstart', soon, true);
+  look();
+})();
