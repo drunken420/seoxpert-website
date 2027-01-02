@@ -1146,6 +1146,29 @@ try {
       return [...new Set(problems)];
     })()`);
   }
+  // 2027-01-02, scroll repair: endless animations rest while their part of the page is off screen (ui.js, class `zz`) and go on when it is back.
+  // Some 20 to 40 ran off screen at once before, and the page was drawn again on every frame.
+  const resting = `(async () => {
+    const problems = [], wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const count = () => {
+      const on = document.getAnimations().filter((a) => a.animationName && a.playState === 'running' && a.effect.getTiming().iterations === Infinity);
+      const far = on.filter((a) => { const r = a.effect.target.getBoundingClientRect(); return r.width && (r.top > innerHeight * 1.5 || r.bottom < -innerHeight * 0.5); });
+      return { near: on.length - far.length, far: far.map((a) => a.animationName) };
+    };
+    const look = async (place) => { // the 3D parts can hold a slow computer up for a moment, so give it up to 6 seconds
+      let now;
+      for (let i = 0; i < 30; i++) { await wait(200); now = count(); if (now.far.length <= 2 && (now.near || place === 'middle')) return; }
+      if (now.far.length > 2) problems.push(now.far.length + ' endless animations run off screen (' + place + '): ' + [...new Set(now.far)].join(', '));
+      if (!now.near && place !== 'middle') problems.push('The animations on screen stand still (' + place + ')');
+    };
+    await look('top');
+    scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: 'instant' }); await look('middle');
+    scrollTo({ top: 0, behavior: 'instant' }); await wait(300); await look('top again');
+    return problems;
+  })()`;
+  await motion('no-preference');
+  await viewport(1280);
+  for (const page of ['/', '/website-report-dashboard/']) await check(page + '?fluid=resting', 1280, resting);
   console.log(`${pages.length} page(s) checked for fluid layout at ${widths.join('/')}px, ${errors} problem(s).`);
   process.exitCode = errors ? 1 : 0;
 } finally {

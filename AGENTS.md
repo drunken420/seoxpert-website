@@ -113,5 +113,6 @@ See `C:\Websites\seoxpert\business\HANDOVER.md` §3.
 - Squash output only. Keep content, markup, links and schema. Use `/f/` for fonts. Then obfuscate our scripts in FULL and all animations in LIGHT. Exclude vendor, `land.js`, inline scripts and page/SEO content. Use unique prefixes and a fixed seed. Keep top-level names, properties, JS URLs and CSS classes. No source maps. Version plain `/js/` paths after build.
 
 ## Speed
+- 2027-01-02 (Suhen: "why does the page feel laggy?"): Smooth scrolling. `ui.js` rests every endless animation while its part of the page is off screen (class `zz`, found by itself; `check-fluid.mjs` tests it). Entry animations use `backwards`, never `both` (`both` keeps a layer for ever). No `backdrop-filter` over a plain or smooth background: it shows nothing and stops the first scroll. Gradient petals and marks get a small layer of their own.
 - Require Lighthouse mobile 95+ and working pages without 3D. Load phone 3D on touch or scroll and demos near view. Pause on interaction, keep a pause switch, use stills for reduced motion and play videos only in view.
 - Preload Sora/Inter with matched fallbacks. Remeasure `size-adjust` on heading font or weight changes. Use 640/900/1200px art. Prioritise guide art and rename refreshed art. Clip horizontal overflow, use px sizing and px breakpoints (menu at 1200px) and scale past 1920px.
