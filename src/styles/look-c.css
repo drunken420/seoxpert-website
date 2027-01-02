@@ -341,3 +341,5 @@ html.lk-tight .lk-c .c-price{display:grid}
 @media (min-width:701px){.lk-c [data-guide] h2{scroll-margin-top:calc(var(--head-h,70px) + 98px)}}
 /* a table whose last column holds the most text (marked l3) gives that column the room */
 @media (min-width:701px){.lk-c .g-tri.f1.l3:not(.grp):not(:has(.g-pr)) :is(.g-th,.g-row){grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1.3fr)}}
+/* a table of two columns shares the sheet: long words in the first column no longer squeeze the second (2027-01-02) */
+@media (min-width:641px){.lk-c .btable td:first-child:nth-last-child(2){white-space:normal;min-width:150px}}
