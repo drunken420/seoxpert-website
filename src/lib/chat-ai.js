@@ -140,7 +140,8 @@ const whatFor = /\bfor (?:(?!RM|US\$|\$)[^,;:]){0,40}?\b(?:keywords?|SEO|XpertRa
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
 export function checkReply(text, at = new Date()) {
   const out = [];
-  const t = String(text).replace(/\*\*/g, '');
+  // The same amount in other spellings (MYR 199, rm199, 199 ringgit, usd 49) is checked as RM199 and US$49.
+  const t = String(text).replace(/\*\*/g, '').replace(/\b(?:MYR|RM)\s?(?=\d)/gi, 'RM').replace(/\b(?:USD|US\$)\s?(?=\d)/gi, 'US$').replace(/(?<![\d,$M])(\d[\d,]*) ?(?:MYR|ringgit)\b/gi, 'RM$1');
     for (const m of t.matchAll(/(RM|US\$|USD\s?|\$)\s?(\d{1,3}(?:,\d{3})+|\d+)(?![\d,]*\s*(?:%|pages|keywords))/g)) {
     const cur = m[1] === 'RM' ? 'RM' : 'USD', n = Number(m[2].replace(/,/g, ''));
     const before = t.slice(0, m.index);
@@ -162,7 +163,11 @@ export function checkReply(text, at = new Date()) {
       || /(?:RM|\$)\s?[\d,]+(?:\s*\([^)]*\))? (?:to|-|–) *$/.test(before) || /\bbetween (?:RM|US\$|\$)\s?[\d,]+(?:\s*\([^)]*\))? and *$/i.test(before) || /^(?:\s*\([^)]*\))?\s*(?:to|-|–)\s*(?:RM|US\$|\$)\s?\d/.test(after)
       || (!lastPlans.length && (every || /\b(?:month|year|annual)/i.test(about))) || (!lastSites.length && !every && /\b(?:one-time|once|up ?front|(?:web)?site|build)\b/i.test(about));
     const carried = !near.length && !inSentence.length && !general ? [...lastPlans, ...(every ? [] : lastSites)] : [];
-    const names = near.length ? near : inClause.length === 1 ? inClause : inSentence.length ? inSentence : carried;
+    // "For 20 keywords, XpertRank costs RM... a month": no plan is named, but the one keyword count says which plan it is. "10 to 50 keywords" and "from" do not.
+    const kwOf = (s) => [...s.matchAll(/(?<!\b(?:to|and|or|up to) |[-–])\b(\d+) (?:target |tracked )?keywords?\b/gi)].map((k) => quoteNames.find((q) => q.tier.kw === +k[1])).filter(Boolean);
+    const kwNames = [kwOf(clause), kwOf(sentence)].find((list) => list.length === 1) || [];
+    const planByCount = !/\b(?:from|starts?(?: at)?|starting(?: at)?)\s*$/i.test(before) && (every || !/\b(?:web)?sites?\b|\bpages?\b|XpertForge/i.test(sentence)) ? kwNames : [];
+    const names = near.length ? near : inClause.length === 1 ? inClause : inSentence.length ? inSentence : carried.length ? carried : planByCount;
     const spoken = before.split(/[!?;\n]|\.(?=\s)/).pop().replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''); // this sentence, up to the price
     // Twelve monthly payments are only right as the price a year is compared with ("instead of RM...") or for paying monthly.
     const twelve = /\b(?:instead of|rather than|compared (?:with|to))(?: paying)?\s*$/i.test(spoken) || /(?<!\b(?:instead of|rather than|not|than) )\bpa(?:id|y|ying) (?:it )?monthly\b|(?<!\b(?:instead of|rather than|not|than) )\bmonth by month\b/i.test(sentence);
@@ -196,7 +201,7 @@ export function checkReply(text, at = new Date()) {
       const ours = /\bfor (?:the )?(?:web)?sites?(?: and landing pages)? (?:that )?we(?:'ve)? buil[dt]\b/gi;
       const site = siteWord.test(sentence.replace(ours, ' ')) && !(seoWord.test(spoken) && !siteWord.test(spoken)), seo = seoWord.test(sentence);
       const aPlan = plans.some((p) => planPrices(p).includes(n)), aSite = !every && sites.some((b) => price(b) === n);
-      const other = !near.length && !carried.length && ((every && !inSentence.some((q) => q.tier.kw) && aPlan) || (site && !inSentence.some((q) => !q.tier.kw) && aSite)
+      const other = !near.length && !carried.length && !(planByCount.length && names === planByCount) && ((every && !inSentence.some((q) => q.tier.kw) && aPlan) || (site && !inSentence.some((q) => !q.tier.kw) && aSite)
         || (!every && /\b(?:pass|trial|XpertInsight)\b/i.test(sentence) && price(trial) === n));
       const unnamed = !names.length && (aPlan || (aSite && (site || !seo)) || build.tiers.some((b) => care.tiers.some((p) => sums(b, p).includes(n))));
       return names.some(fits) || total || other || unnamed;
@@ -206,8 +211,14 @@ export function checkReply(text, at = new Date()) {
   // The launch prices ended on 2 January 2027. Nobody is told that there is one, or that the prices go up later.
   for (const s of t.split(/[!?;\n]|\.(?=\s|$)/)) {
     const over = /\bno (?:\w+ ){0,3}(?:launch|first|limit)\b|\b(?:ended|expired|over|no longer|any ?more)\b|\b(?:do|does|is|are)(?: not|n['’]t)\b/i.test(s);
-    if (!over && (/\blaunch[ -](?:price|rate|discount)s?\b/i.test(s) || /\bfirst (?:10|ten) (?:XpertRank )?(?:clients|customers)\b/i.test(s)
-      || /\b(?:price|rate|cost)s?\b[^,.;]*\b(?:go(?:es)? up|rises?|increases?|changes?)\b[^.;]*\bFebruary\b/i.test(s))) out.push('There is no launch price and no limit to the first clients: everybody pays the prices in the facts.');
+    if (!over && (/\blaunch[ -](?:price|rate|discount)s?\b/i.test(s) || /\bfirst (?:10|ten) (?:XpertRank )?(?:clients|customers)\b/i.test(s))) out.push('There is no launch price and no limit to the first clients: everybody pays the prices in the facts.');
+    // A rise that is announced ("From 1 February, prices will increase"), not one that depends on the work ("the price goes up if you need more pages").
+    const dated = /\b(?:January|February|March|next (?:month|year))\b/i.test(s), rise = /\b(?:go(?:es|ing)? up|rises?|rising|increas(?:es?|ing)|be (?:higher|raised)|get more expensive)\b/i;
+    const not = /\b(?:not|never|no|\w+n['’]t)\b[^,;]*$/i.test(s.slice(0, Math.max(0, s.search(rise))));
+    if (/\b(?:prices?|pricing|fees?)\b/i.test(s) && !not && !/^\s*(?:will|do|does|are|is|when)\b/i.test(s) && ((rise.test(s) && (dated || (/\b(?:will|soon|going to|about to)\b/i.test(s) && !/\b(?:if|when|depend\w*|with more|more (?:pages|keywords|work))\b/i.test(s)))) || (dated && /\b(?:price|rate|cost)s?\b[^,;]*\bchang(?:es?|ing)\b/i.test(s)))) out.push('No price rise is planned: everybody pays the prices in the facts.');
+    // No discount is offered. Paying by the year (12 months for the price of 10) is the only lower price; XpertForesight has its own for XpertRank clients.
+    const cheaper = s.match(/\b\d+ ?(?:%|percent) (?:off|discount|cheaper|less)\b|\b(?:discount|promo|coupon|voucher) codes?\b|\b(?:offer|give|have|get|receive|with|special|includes?) (?:you )?(?:an? |our |this )?(?:[\w%]+ ){0,2}discounts?\b/i);
+    if (cheaper && !/\bXpertForesight\b/.test(s) && !/\b(?:not|never|no|\w+n['’]t)\b/i.test(s.slice(0, cheaper.index + cheaper[0].length)) && !/\b(?:year|yearly|annual|annually)\b/i.test(s)) out.push('There is no discount: everybody pays the prices in the facts.');
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
   const names = build.tiers.map((b) => b.name.replace('XpertForge ', ''));
@@ -326,7 +337,7 @@ export function systemPrompt({ llms = '', faqs = [] } = {}, now = new Date()) {
   // Between midnight and the rebuild the two static sources can still quote January.
   // Keep their other facts, the prices too: those do not change that night (2 January 2027).
   if (!on && (llms + faqs.map((f) => f.q + f.a).join(' ')).includes(offer.endsText)) {
-    const priced = /\blaunch offer|free months|31 January 2027|1 February 2027|6 months of free/i;
+    const priced = /\blaunch offer|free months|31 January 2027|1 February 2027|\b(?:6|six) months\b/i;
     llms = llms.split(/\r?\n/).filter((line) => !priced.test(line)).join('\n');
     faqs = faqs.filter((f) => !priced.test(f.q + ' ' + f.a));
   }

@@ -1040,7 +1040,7 @@ ${buildTable}
 <p>${terms.build} Compare the website builds below and check the <a href="/packages/">full XpertForge packages</a> against your page list.</p>
 ${buildTable}
 <p>These packages include ${buyer.fixes}. ${buyer.bigger}</p>
-<p>${offerHtml(`These prices run until ${offer.endsText}, and the packages page shows what each build costs after that. Every website we build that is ordered by ${offer.endsText} also gets ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan.`, hostingForOffer(false))}</p>
+<p>${offerHtml(`Every website we build that is ordered by ${offer.endsText} also gets ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan.`, hostingForOffer(false))}</p>
 <p>Your domain name is not included. If you already have one, keep renewing it.</p>
 <p>XpertRank™, our monthly SEO service, is separate and optional. For websites and landing pages we build, see what its <a href="/seo-audit-malaysia/">SEO audit</a> checks after launch.</p>` },
       { id: 'brief', h: 'What should you bring and ask?', html: `<p>Bring your page list, logo, photos and current service details. Include a customer question the site fails to answer and a link to a page that already brings enquiries.</p>

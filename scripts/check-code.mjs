@@ -717,6 +717,21 @@ test('chat quotes the same website and SEO prices before and after the offer, in
   }
 });
 
+test('the chat announces no price rise and no discount, and reads MYR and keyword counts (GPT look, 2 January 2027)', async () => {
+  const { checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
+  const [basic, plus] = care.tiers, rm = (n) => 'RM' + n.toLocaleString('en-US');
+  for (const text of ['From 1 February, prices will increase.', 'Our prices will go up soon.', 'The price rises in February.', 'We offer 20% off XpertRank Basic if you order today.', 'You get a discount if you order now.',
+    `For ${plus.kw} keywords, XpertRank costs ${rm(basic.rm)} a month.`, `XpertRank Plus is MYR ${basic.rm} per month.`, `XpertRank Plus is rm${basic.rm} a month.`, `XpertRank Plus is ${basic.rm} ringgit a month.`, `SEO for ${basic.kw} keywords is ${rm(plus.rm)} a month.`])
+    for (const at of ['2027-01-20T12:00:00+08:00', '2027-02-03T12:00:00+08:00']) assert.ok(checkReply(text, new Date(at)).length, text);
+  for (const text of ["Prices won't go up in February.", 'No, the prices do not go up in February.', 'The price goes up if you need more pages.', 'The price will go up if you choose more keywords.', 'We do not offer discounts.', 'Will prices go up? No price rise is planned.', 'There is no discount code.',
+    `For ${plus.kw} keywords, XpertRank costs ${rm(plus.rm)} a month.`, `XpertRank Plus is MYR ${plus.rm} per month.`, `XpertRank starts from ${rm(basic.rm)} a month for ${basic.kw} to 50 keywords.`, `XpertRank covers 10 to 50 keywords, from ${rm(basic.rm)} a month.`,
+    `For ${basic.kw} keywords it is ${rm(basic.rm)} a month, and for ${plus.kw} keywords it is ${rm(plus.rm)} a month.`, 'Paid yearly you get 12 months for the price of 10, about 17% off.'])
+    assert.deepEqual(checkReply(text, new Date('2027-01-20T12:00:00+08:00')), [], text);
+  const facts = systemPrompt({ llms: '- Order by 31 January 2027.', faqs: [{ ready: true, q: 'Is hosting included?', a: 'Yes, hosting for 6 months from launch.' }, { ready: true, q: 'Who writes?', a: 'Our team.' }] }, new Date('2027-02-01T00:05:00+08:00'));
+  assert.doesNotMatch(facts, /hosting for 6 months from launch/);
+  assert.match(facts, /Our team\./);
+});
+
 test('the chat knows one price: no launch price, no first clients, no rise in February', async () => {
   const { checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
   const refused = (text, at) => assert.ok(checkReply(text, at).length, 'let through: ' + text);
@@ -1522,7 +1537,7 @@ test('built landing card, MYR Offer and checkout agree across the February switc
     const gone = Object.entries(oldPrices).flatMap(([id, old]) => { const t = [...build.tiers, ...care.tiers].find((x) => x.id === id); return [[t.name, old.rm, 'RM'], [t.name, old.usd, 'USD']]; });
     for (const file of globSync('**/*.{html,txt,json}', { cwd: dir }).filter((name) => !/^(?:picker-test\.html$|chrome\b)/.test(name))) { // not this test's own files
       const raw = readFileSync(join(dir, file), 'utf8'), text = raw.replace(/<[^>]+>/g, '');
-      assert.doesNotMatch(raw, /launch prices?\b|first (?:10|ten) (?:XpertRank )?clients|from 1 Feb|prices? (?:go(?:es)? up|rises?)|class="(?:pkwas|pkn|pklater)"|data-(?:rm|usd)(?:-y)?-n=/i, file);
+      assert.doesNotMatch(raw, /launch prices?\b|first (?:10|ten) (?:XpertRank )?clients|from 1 Feb|prices? (?:go(?:es)? up|rises?|run until)|class="(?:pkwas|pkn|pklater)"|data-(?:rm|usd)(?:-y)?-n=/i, file);
       for (const [name, was, cur] of gone) for (const join of [': ', ' ', ' is ', ' costs ']) assert.ok(!text.includes(name + join + money(was, cur) + ' ') && !text.includes(name + join + money(was, cur) + '.'), file + ': old price of ' + name);
     }
     for (const way of at < cutoff ? ['open', 'plain', 'timer', 'pageshow', 'visibilitychange', 'fast'] : ['open']) {
