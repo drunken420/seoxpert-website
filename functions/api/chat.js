@@ -9,11 +9,13 @@
 //   CHAT               optional, "off" turns the AI off (FAQ answers only) without a rebuild.
 //   CHAT_DAILY         optional, most AI answers a day for the whole site (default 500); after that FAQ answers only.
 //   CHAT_KV            optional KV binding: makes the limits below exact across Cloudflare's servers.
+//   ENQUIRY_KV         optional KV binding, live website only: one small note per chat lead (src/lib/enquiry-note.js).
 //   RESEND_API_KEY     already set for the contact form: used to email us the chat when a visitor leaves their email.
 // Hard money cap: set a monthly spend limit on the API key's workspace in console.anthropic.com.
 import Anthropic from '@anthropic-ai/sdk';
 import { systemPrompt, replySchema, cleanHistory, findEmail, checkReply } from '../../src/lib/chat-ai.js';
 import { teamMail } from '../../src/lib/team-mail.js';
+import { enquiryNote } from '../../src/lib/enquiry-note.js';
 
 const TO = 'contact@seoxpert.my';
 const FROM = 'SEOXpert <orders@seoxpert.my>'; // Suhen 2026-12-08: never hello@ ("i dont really like the email hello"); he picked orders@
@@ -60,7 +62,7 @@ function sameSite(request) {
   try { return new URL(o).host === new URL(request.url).host; } catch { return false; }
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameSite(request)) return json({ ok: false, error: 'origin' }, 403);
   if (!env.ANTHROPIC_API_KEY || env.CHAT === 'off') return json({ ok: false, error: 'off' }, 503);
   let body;
@@ -82,6 +84,10 @@ export async function onRequestPost({ request, env }) {
   const sent = Array.isArray(body.sent) ? body.sent.slice(0, 20).map(String) : []; // never trust the shape the browser sends
   if (email && env.RESEND_API_KEY && !sent.includes(email.toLowerCase())) {
     lead = await sendLead(env, email, messages, page).catch(() => false);
+    if (lead) {
+      const noted = enquiryNote({ request, env }, 'chat');
+      if (waitUntil) waitUntil(noted); else await noted;
+    }
   }
   // Website notes go after the visitor's message (a mid-conversation system message), so the cached brief stays the same for everyone.
   // The currency the visitor's page shows (picked by their country or their own switch; Suhen 2026-11-16), else their country.
