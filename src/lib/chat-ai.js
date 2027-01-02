@@ -163,10 +163,11 @@ export function checkReply(text, at = new Date()) {
       || /(?:RM|\$)\s?[\d,]+(?:\s*\([^)]*\))? (?:to|-|–) *$/.test(before) || /\bbetween (?:RM|US\$|\$)\s?[\d,]+(?:\s*\([^)]*\))? and *$/i.test(before) || /^(?:\s*\([^)]*\))?\s*(?:to|-|–)\s*(?:RM|US\$|\$)\s?\d/.test(after)
       || (!lastPlans.length && (every || /\b(?:month|year|annual)/i.test(about))) || (!lastSites.length && !every && /\b(?:one-time|once|up ?front|(?:web)?site|build)\b/i.test(about));
     const carried = !near.length && !inSentence.length && !general ? [...lastPlans, ...(every ? [] : lastSites)] : [];
-    // "For 20 keywords, XpertRank costs RM... a month": no plan is named, but the one keyword count says which plan it is. "10 to 50 keywords" and "from" do not.
+    // "For 20 keywords, XpertRank costs RM... a month": no plan is named, but the one keyword count says which plan it is. "10 to 50 keywords" does not. With more prices in the sentence, only the count in the same part counts.
     const kwOf = (s) => [...s.matchAll(/(?<!\b(?:to|and|or|up to) |[-–])\b(\d+) (?:target |tracked )?keywords?\b/gi)].map((k) => quoteNames.find((q) => q.tier.kw === +k[1])).filter(Boolean);
-    const kwNames = [kwOf(clause), kwOf(sentence)].find((list) => list.length === 1) || [];
-    const planByCount = !/\b(?:from|starts?(?: at)?|starting(?: at)?)\s*$/i.test(before) && (every || !/\b(?:web)?sites?\b|\bpages?\b|XpertForge/i.test(sentence)) ? kwNames : [];
+    const prices = sentence.replace(/\(\s*(?:RM|US\$|\$)\s?[\d,]+\s*\)/g, ' ').match(/(?:RM|\$)\s?\d/g) || []; // the other ones: this price is not in "sentence"
+    const kwNames = [kwOf(clause), prices.length ? [] : kwOf(sentence)].find((list) => list.length === 1) || [];
+    const planByCount = (every || !/\b(?:web)?sites?\b|\bpages?\b|XpertForge/i.test(sentence)) ? kwNames : [];
     const names = near.length ? near : inClause.length === 1 ? inClause : inSentence.length ? inSentence : carried.length ? carried : planByCount;
     const spoken = before.split(/[!?;\n]|\.(?=\s)/).pop().replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''); // this sentence, up to the price
     // Twelve monthly payments are only right as the price a year is compared with ("instead of RM...") or for paying monthly.
@@ -213,12 +214,12 @@ export function checkReply(text, at = new Date()) {
     const over = /\bno (?:\w+ ){0,3}(?:launch|first|limit)\b|\b(?:ended|expired|over|no longer|any ?more)\b|\b(?:do|does|is|are)(?: not|n['’]t)\b/i.test(s);
     if (!over && (/\blaunch[ -](?:price|rate|discount)s?\b/i.test(s) || /\bfirst (?:10|ten) (?:XpertRank )?(?:clients|customers)\b/i.test(s))) out.push('There is no launch price and no limit to the first clients: everybody pays the prices in the facts.');
     // A rise that is announced ("From 1 February, prices will increase"), not one that depends on the work ("the price goes up if you need more pages").
-    const dated = /\b(?:January|February|March|next (?:month|year))\b/i.test(s), rise = /\b(?:go(?:es|ing)? up|rises?|rising|increas(?:es?|ing)|be (?:higher|raised)|get more expensive)\b/i;
+    const dated = /\b(?:January|February|March|next (?:month|year))\b/i.test(s), rise = /\b(?:go(?:es|ing)? up|rises?|rising|increas(?:es?|ing)|be (?:higher|raised)|get more expensive|chang(?:es?|ing))\b/i;
     const not = /\b(?:not|never|no|\w+n['’]t)\b[^,;]*$/i.test(s.slice(0, Math.max(0, s.search(rise))));
-    if (/\b(?:prices?|pricing|fees?)\b/i.test(s) && !not && !/^\s*(?:will|do|does|are|is|when)\b/i.test(s) && ((rise.test(s) && (dated || (/\b(?:will|soon|going to|about to)\b/i.test(s) && !/\b(?:if|when|depend\w*|with more|more (?:pages|keywords|work))\b/i.test(s)))) || (dated && /\b(?:price|rate|cost)s?\b[^,;]*\bchang(?:es?|ing)\b/i.test(s)))) out.push('No price rise is planned: everybody pays the prices in the facts.');
+    if (/\b(?:prices?|pricing|fees?)\b/i.test(s) && !not && !/^\s*(?:will|do|does|are|is|when)\b/i.test(s) && rise.test(s) && (dated || /\boffer (?:ends|is over|has ended)\b/i.test(s) || (/\b(?:will|soon|going to|about to)\b/i.test(s) && !/\b(?:if|when you|depend\w*|with more|more (?:pages|keywords|work))\b/i.test(s)))) out.push('No price rise is planned: everybody pays the prices in the facts.');
     // No discount is offered. Paying by the year (12 months for the price of 10) is the only lower price; XpertForesight has its own for XpertRank clients.
     const cheaper = s.match(/\b\d+ ?(?:%|percent) (?:off|discount|cheaper|less)\b|\b(?:discount|promo|coupon|voucher) codes?\b|\b(?:offer|give|have|get|receive|with|special|includes?) (?:you )?(?:an? |our |this )?(?:[\w%]+ ){0,2}discounts?\b/i);
-    if (cheaper && !/\bXpertForesight\b/.test(s) && !/\b(?:not|never|no|\w+n['’]t)\b/i.test(s.slice(0, cheaper.index + cheaper[0].length)) && !/\b(?:year|yearly|annual|annually)\b/i.test(s)) out.push('There is no discount: everybody pays the prices in the facts.');
+    if (cheaper && !/\bXpertForesight\b/.test(s) && !/\b(?:not|never|no|\w+n['’]t)\b/i.test(s.slice(0, cheaper.index + cheaper[0].length)) && !(/\b(?:year|yearly|annual|annually)\b/i.test(s) && !(+(cheaper[0].match(/\d+/)?.[0] ?? 17) > 17))) out.push('There is no discount: everybody pays the prices in the facts.');
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
   const names = build.tiers.map((b) => b.name.replace('XpertForge ', ''));

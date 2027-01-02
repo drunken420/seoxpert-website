@@ -720,10 +720,10 @@ test('chat quotes the same website and SEO prices before and after the offer, in
 test('the chat announces no price rise and no discount, and reads MYR and keyword counts (GPT look, 2 January 2027)', async () => {
   const { checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
   const [basic, plus] = care.tiers, rm = (n) => 'RM' + n.toLocaleString('en-US');
-  for (const text of ['From 1 February, prices will increase.', 'Our prices will go up soon.', 'The price rises in February.', 'We offer 20% off XpertRank Basic if you order today.', 'You get a discount if you order now.',
+  for (const text of ['From 1 February, prices will increase.', 'Our prices will go up soon.', 'The price rises in February.', 'We offer 20% off XpertRank Basic if you order today.', 'You get a discount if you order now.', 'Our prices will increase when the launch offer ends.', 'Pay yearly and get 50% off XpertRank.', `For ${plus.kw} keywords, XpertRank starts at ${rm(basic.rm)} a month.`,
     `For ${plus.kw} keywords, XpertRank costs ${rm(basic.rm)} a month.`, `XpertRank Plus is MYR ${basic.rm} per month.`, `XpertRank Plus is rm${basic.rm} a month.`, `XpertRank Plus is ${basic.rm} ringgit a month.`, `SEO for ${basic.kw} keywords is ${rm(plus.rm)} a month.`])
     for (const at of ['2027-01-20T12:00:00+08:00', '2027-02-03T12:00:00+08:00']) assert.ok(checkReply(text, new Date(at)).length, text);
-  for (const text of ["Prices won't go up in February.", 'No, the prices do not go up in February.', 'The price goes up if you need more pages.', 'The price will go up if you choose more keywords.', 'We do not offer discounts.', 'Will prices go up? No price rise is planned.', 'There is no discount code.',
+  for (const text of ["Prices won't go up in February.", 'Prices will not change in February.', `For ${plus.kw} keywords, XpertRank costs from ${rm(plus.rm)} a month.`, `XpertRank starts at ${rm(basic.rm)} a month, and the plan with ${plus.kw} keywords is ${rm(plus.rm)} a month.`, 'No, the prices do not go up in February.', 'The price goes up if you need more pages.', 'The price will go up if you choose more keywords.', 'We do not offer discounts.', 'Will prices go up? No price rise is planned.', 'There is no discount code.',
     `For ${plus.kw} keywords, XpertRank costs ${rm(plus.rm)} a month.`, `XpertRank Plus is MYR ${plus.rm} per month.`, `XpertRank starts from ${rm(basic.rm)} a month for ${basic.kw} to 50 keywords.`, `XpertRank covers 10 to 50 keywords, from ${rm(basic.rm)} a month.`,
     `For ${basic.kw} keywords it is ${rm(basic.rm)} a month, and for ${plus.kw} keywords it is ${rm(plus.rm)} a month.`, 'Paid yearly you get 12 months for the price of 10, about 17% off.'])
     assert.deepEqual(checkReply(text, new Date('2027-01-20T12:00:00+08:00')), [], text);
@@ -1029,6 +1029,23 @@ test('delayed creation keeps the price and expiry chosen one second inside 24 ho
   assert.equal(quote.launch, true);
   assert.equal(quote.amount, 17900);
   assert.equal(quote.currency, 'USD');
+});
+
+test('the date changes the extras, never the price; a payment page opened at the old price is honoured', async () => {
+  const { item } = await import('../functions/api/checkout.js');
+  for (const b of build.tiers) for (const [cur, key] of [['MYR', 'rm'], ['USD', 'usd']]) {
+    const [january, february] = [cutoff - 1000, cutoff].map((at) => item(b.id, cur, at));
+    assert.deepEqual([january.amount, january.launch, february.amount, february.launch], [b[key] * 100, true, b[key] * 100, false], b.id);
+    // Opened before 2 January 2027 at the old price, paid after it: the buyer's email shows what was paid and keeps the extras.
+    const old = oldPrices[b.id][key];
+    const mail = orderMail({ created: Date.parse('2027-01-02T09:00:00+08:00') / 1000, customer_email: 'buyer@example.com', metadata: { kind: 'build', item: b.id, launch: 'true' }, currency: cur.toLowerCase(), amount_subtotal: old * 100, amount_total: old * 100 }, new Date('2027-01-03T08:00:00+08:00'));
+    for (const body of [mail.text, mail.html]) {
+      assert.ok(body.includes(money(old, key === 'rm' ? 'RM' : 'USD')), b.id + ' old amount');
+      assert.ok(!body.includes(money(b[key], key === 'rm' ? 'RM' : 'USD')), b.id + ' not the new amount');
+      assert.match(body, /6 months of free high speed cloud hosting/);
+      if (b.free) assert.ok(body.includes(b.free), b.id + ' free months');
+    }
+  }
 });
 
 test('the email about a bigger plan says that it renews, and nothing about a launch price', () => {
