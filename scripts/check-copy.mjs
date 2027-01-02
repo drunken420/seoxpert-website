@@ -1,7 +1,7 @@
 // Source checks for guide and package facts. Run alone with node scripts/check-copy.mjs.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
-import { build, care, offerOn, offersLd, rankFirst, rankNote, hostingShort } from '../src/data/packages.ts';
+import { build, care, offerOn, hostingShort } from '../src/data/packages.ts';
 
 const read = file => readFileSync(file, 'utf8');
 const guides = read('src/data/blog.ts');
@@ -56,20 +56,15 @@ const trial = read('src/components/TrialBox.astro');
 assert.ok(trial.includes('<i class="pkfpx">FPX</i>'), 'pass: FPX badge');
 assert.ok(/:global\(html\[data-cur="USD"\]\) \.pkfpx\s*{\s*display:\s*none/.test(trial), 'pass: FPX hidden for US dollars');
 
-for (const page of ['ai-seo-services-malaysia', 'packages', 'seo-services-malaysia', 'website-maintenance']) {
-  assert.ok(/description=\{`[^`]*a month\$\{rankShort\(\)\}/.test(read(`src/pages/${page}.astro`)), page + ': the launch price in the description says who gets it');
-}
-for (const offer of offersLd(care)) assert.ok(offer.description.endsWith(rankNote()), offer.name + ': the launch price in the structured data says who gets it');
-for (const offer of offersLd(build)) assert.ok(!offer.description.includes('XpertRank clients'), offer.name + ': a website price has no client limit');
-assert.ok(read('src/pages/contact.astro').includes('XpertRank for a website we built, from ${fmt(basic, cur)} a month${rankNote()}'), 'contact: the SEO hint says who gets the launch price');
-assert.ok(/rankLaunch\(\)[^\n]*rankFirst/.test(read('src/components/HeroArt.astro')), 'package picture: the launch price says who gets it');
-assert.ok(guides.includes('XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month${rankShort()}'), 'maintenance guide: the description says who gets the launch price');
+// One price for everybody since 2 January 2027 (Suhen: "lets increase the prices today").
+for (const file of ['src/data/packages.ts', 'src/data/faq-more.ts', 'src/data/blog.ts', 'src/components/Packages.astro', 'src/components/PlanPicker.astro', 'src/components/HeroArt.astro', 'src/components/Suite.astro', 'src/pages/contact.astro', 'src/pages/llms.txt.ts'])
+  assert.ok(!/\b(?:rmNew|usdNew|fmtNew|rankLaunch|rankNote|rankFull)\b/.test(read(file)), file + ': no second price');
 assert.ok(!/how many people (search|look) for/i.test(tools), 'XpertForesight: searches a month are not people');
 assert.ok(!/form messages and calls\b/.test(read('src/pages/website-report-dashboard.astro')), 'dashboard picture: a click on Call is not a call');
 const development = read('src/pages/website-development.astro');
 assert.ok(/<Base title=.*multi-page.*fmt\(build\.tiers\[0\]\).*description=.*multi-page.*fmt\(build\.tiers\[0\]\)/i.test(development), 'development page: title and description qualify the Starter price');
 const combined = read('src/pages/contact.astro').split("'A website and SEO',")[1]?.split('\n')[0] ?? '';
-assert.match(combined, /fmt\(starter, cur\).*upfront.*fmt\(basic, cur\).*rankNote\(\)/, 'contact: separate website and SEO amounts and eligibility');
+assert.match(combined, /fmt\(starter, cur\).*upfront.*fmt\(basic, cur\)/, 'contact: separate website and SEO amounts');
 const cards = read('src/components/Packages.astro');
 assert.equal(cards.split('{refundPromise}').length - 1, 2, 'packages: reuse the refund promise in both places');
 assert.equal(cards.split('{refundCoverage}').length - 1, 2, 'packages: reuse paid-plan coverage in both places');
@@ -84,8 +79,6 @@ assert.match(hostingShort(new Date('2027-01-31T04:00:00Z')), /^ for 6 months fro
 assert.equal(hostingShort(new Date('2027-02-01T04:00:00Z')), ' while you keep a paid XpertRank plan', 'short hosting terms after the offer');
 for (const page of ['src/data/faq-more.ts', 'src/pages/seo-services-malaysia.astro', 'src/pages/website-maintenance.astro']) assert.ok(/hostingShort(Html)?\(\)/.test(read(page)) && !read(page).includes('hosting while you keep'), page + ': the condition never stands without the free launch months');
 assert.ok(guides.includes('Prices are available in RM and US dollars') && !guides.includes('shown in RM first'), 'website price guide: both available currencies');
-const instructions = read('AGENTS.md');
-assert.ok(instructions.includes(`the ${rankFirst}th eligible XpertRank signup`) && instructions.includes(`first-${rankFirst} limit`), 'launch instructions: match the XpertRank signup limit');
 
 for (const slug of ['google-business-profile-malaysia', 'local-seo-malaysia']) {
   const article = guides.split(`slug: '${slug}'`)[1]?.split("slug: '")[0] ?? '';

@@ -3,7 +3,7 @@
 // Never promise rankings. No invented numbers, clients or results: examples are clearly marked as examples.
 // Add a new guide at the TOP of the list. Headings use single quotes and no apostrophes (scripts/make-pics.cjs reads them).
 // Styling helpers inside html: <h3>, <ol>, <div class="btip"><b>Tip</b>...</div>, <ul class="bcheck"> (tick list).
-import { build, landing, care, fmt, px, yearly, offer, offerOn, offerHtml, hostingHtml, hostingForOffer, rankLaunch, terms, hostMonths, rankNoteHtml, rankRenew, rankRenewHtml, rankCardLine, buyer, fixDays, rankFirst, rankShort } from './packages';
+import { build, landing, care, fmt, px, yearly, offer, offerOn, offerHtml, hostingHtml, hostingForOffer, terms, hostMonths, buyer, fixDays } from './packages';
 import { shop } from './tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 import { askMessage } from './ask-message';
 import { waMaker } from './wa-maker';
@@ -40,7 +40,7 @@ const careTable = `<div class="btable" tabindex="0" role="region" aria-label="Xp
 <tr><td>${plus.name}</td><td>${px(plus)}</td><td>${px(plus, 'year')}</td><td>4 on-page SEO edits, 2 new SEO blog posts, 20 target keywords optimised and tracked weekly</td></tr>
 <tr><td>${pro.name}</td><td>${px(pro)}</td><td>${px(pro, 'year')}</td><td>6 on-page SEO edits, 4 new SEO blog posts, 30 target keywords optimised and tracked weekly</td></tr>
 <tr><td>${elite.name}</td><td>${px(elite)}</td><td>${px(elite, 'year')}</td><td>10 on-page SEO edits, 8 new SEO blog posts, 50 target keywords optimised and tracked weekly</td></tr>
-</tbody></table></div>${rankLaunch() ? `<p data-pk-offer>Prices for websites we build. ${offer.rank} ${rankRenew}</p>` : ''}`;
+</tbody></table></div><p>Prices for websites we build.</p>`;
 // Maintenance guide helpers (SEO round 2026-11-25): every number is read from packages.ts, never typed.
 const rowNum = (t: typeof basic, re: RegExp) => t.rows.join(' ').match(re)?.[1] ?? '';
 const nEdits = (t: typeof basic) => rowNum(t, /<b>(\d+)<\/b> on-page SEO edit/);
@@ -49,7 +49,7 @@ const byPlan = (f: (t: typeof basic) => string | number) => { const v = care.tie
 const mEdits = byPlan(nEdits), mPosts = byPlan(nPosts), mKw = byPlan((t) => t.kw ?? ''), mAi = byPlan((t) => rowNum(t, /<b>(\d+)<\/b> AI search questions/)), mAudit = byPlan((t) => rowNum(t, /audit of up to <b>(\d+)<\/b>/));
 const maintTable = `<div class="btable" tabindex="0" role="region" aria-label="Website maintenance cost table"><table><thead><tr><th>Plan</th><th>Website we build, a month</th><th>Every month</th></tr></thead><tbody>
 ${care.tiers.map((t) => `<tr><td>${t.name}</td><td>${px(t)}</td><td>${nEdits(t)} on-page SEO edits, ${nPosts(t)} new SEO blog post${nPosts(t) === '1' ? '' : 's'}, ${t.kw} target keywords optimised and tracked weekly</td></tr>`).join('\n')}
-</tbody></table></div>${rankLaunch() ? `<p data-pk-offer>${offer.rank} ${rankRenew}</p>` : ''}`;
+</tbody></table></div>`;
 const inEvery = `<ul class="bcheck"><li>Highly rankable content: answer first copy for every page, checked by our experts</li>
 <li>Full keyword research with XpertCore, before anything is designed</li>
 <li>Google SEO and AI search optimisation, including structured data and an AI ranking file</li>
@@ -410,7 +410,7 @@ export const posts: Post[] = [
   // Google facts read on Google's own pages on 24 Dec 2026 (claim by claim, with the exact sentences: business folder, plans/draft-seo-and-website-design-2026-12-24.md).
   // Our advice, not Google's: the "who decides what" table, the "fair way to settle it" table, the curtain shop example and the questions for two teams.
   {
-    slug: 'seo-and-website-design', tag: 'SEO and design', art: 'both', date: '2026-12-26', updated: '2026-12-31',
+    slug: 'seo-and-website-design', tag: 'SEO and design', art: 'both', date: '2026-12-26', updated: '2027-01-02',
     h1: 'SEO and website design: what to decide before the design starts',
     title: 'SEO and Website Design: How They Work Together, Explained',
     description: 'SEO and website design are two jobs that need one plan. See who decides what and when, which design choices affect Google, and what to approve first.',
@@ -479,9 +479,9 @@ export const posts: Post[] = [
 <p>Our SEO guide explains <a href="/blog/seo-malaysia-guide/">how SEO works</a>.</p>` },
       { id: 'how-we-help', h: 'How can SEOXpert help with both?', html: `<p>XpertForge™ is our website build. We plan, write, design and code it in house. Starter, Business and Growth all start with full keyword research (finding the words customers type into Google) before anything is designed. We plan the website with you. Your first draft shows the words in the design, so you check both together, and we refine them in your revision rounds.</p>
 <ul>${[starter, business, growth].map((t) => `<li><b>${t.name}:</b> up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts, ${px(t)}</li>`).join('\n')}</ul>
-<p>Each is paid once.${offerHtml(` These are launch prices until ${offer.endsText}, then ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}.`)} All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>.</p>
+<p>Each is paid once. All three include the writing and Google Search Console setup. Your domain name (your web address) is separate. See everything included on the <a href="/packages/">packages page</a>.</p>
 <p>Want movement or 3D? Try <a href="/demos/">XpertLab</a>. Its effects load only when needed.</p>
-<p>After launch, XpertRank is our optional monthly SEO service, from ${px(basic)} a month${rankNoteHtml()}. It is only for websites and landing pages we build, so a site made by someone else would need a rebuild first.${rankRenewHtml()} We do not promise a place on Google.</p>
+<p>After launch, XpertRank is our optional monthly SEO service, from ${px(basic)} a month. It is only for websites and landing pages we build, so a site made by someone else would need a rebuild first. We do not promise a place on Google.</p>
 <p>See our <a href="/website-design/">website design in Malaysia</a>, or what our <a href="/seo-services-malaysia/">SEO services</a> cover each month.</p>
 <h3>Your next step</h3>
 <p>Write down every service you sell and every area you cover, one per line. That is the start of your list of pages. <a href="/contact/">Send it to us</a> and tell us what your site should do.</p>` },
@@ -504,7 +504,7 @@ export const posts: Post[] = [
   // The page asks every designer who steps in when they are away. It says nothing about our own cover (Suhen was not asked, 24 Dec 2026): never add a promise.
   // ${askMessage} is the message to copy (src/data/ask-message.ts); its script public/js/askcopy.js loads only on this guide.
   {
-    slug: 'freelance-web-designer-or-company-malaysia', tag: 'Freelancer or company', art: 'freelance', date: '2026-12-26',
+    slug: 'freelance-web-designer-or-company-malaysia', tag: 'Freelancer or company', art: 'freelance', date: '2026-12-26', updated: '2027-01-02',
     h1: 'Freelance web designer or web design company: which should you hire?',
     title: 'Freelance Web Designer or Company in Malaysia: How to Pick',
     description: 'Hire a freelance web designer in Malaysia, or a web design company? Compare the two, see what to check before you pay, and what to do if replies stop.',
@@ -566,7 +566,7 @@ ${askMessage}
 <div class="btable fit" tabindex="0" role="region" aria-label="XpertForge packages, prices and sizes"><table><thead><tr><th scope="col">Package</th><th scope="col">Price, paid once</th><th scope="col">Size</th></tr></thead><tbody>
 ${[starter, business, growth].map((t) => `<tr><th scope="row">${t.name}</th><td>${px(t)}</td><td>Up to ${pagesOf(t)} pages, plus ${postsOf(t)} blog posts</td></tr>`).join('\n')}
 </tbody></table></div>
-<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, they are ${px(starter, 'new')}, ${px(business, 'new')} and ${px(growth, 'new')}. `)}The domain name is separate and stays registered in your name.</p>
+<p>The domain name is separate and stays registered in your name.</p>
 <p>Know these before you choose us:</p>
 <ul><li><b>You pay in full before we start, and website builds are not refunded.</b> We do not split the price into stages. Read our <a href="/refunds/">refund policy</a> and ask us anything you are unsure about before you order.</li>
 <li><b>There is no drag-and-drop screen.</b> We write the website in code. Later changes are made by you or a developer you choose, or by our team if you take XpertRank, our optional monthly SEO service. It is only for websites and landing pages we build.</li>
@@ -726,7 +726,7 @@ ${waMaker}
   // Registered businesses (read 26 Dec 2026): rule 13(2)(b), P.U. (A) 140/2020 p. 9, effective 7 May 2020. Companies: Companies Act 2016 s. 30(2)(b).
   // The four layouts are our own drawings (companyLayouts), always called "Example". Package facts and prices come from packages.ts, never typed.
   {
-    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2026-12-28',
+    slug: 'company-website-malaysia', tag: 'Company websites', art: 'company', date: '2026-12-24', updated: '2027-01-02',
     h1: 'Company Website in Malaysia: What to Put on It, with 4 Example Layouts',
     title: 'Company Website in Malaysia: What to Include, with Examples',
     description: 'What to put on a company website in Malaysia: the pages you need, the home page in order, four example layouts, SSM details and a checklist before launch.',
@@ -858,7 +858,7 @@ ${companyLayouts.branches}
 <p>The cost depends mostly on the number of pages, who writes the words and any extra features, such as bookings or online payment. Our <a href="/blog/website-design-price-malaysia/">website design price guide</a> explains each part.</p>
 <p>These are our XpertForge™ website builds. All three include the writing, keyword research, a contact page and a WhatsApp button.</p>
 ${buildTable}
-<p>${offerHtml(`These are launch prices until ${offer.endsText}. After that, ${starter.name} costs ${px(starter, 'new')}, ${business.name} ${px(business, 'new')} and ${growth.name} ${px(growth, 'new')}. `)}Compare everything included on the <a href="/packages/">packages page</a>.</p>` },
+<p>Compare everything included on the <a href="/packages/">packages page</a>.</p>` },
     ],
     faqs: [
       { q: 'Is a corporate website the same as a company website?', a: 'Yes. In this guide both mean the official website of a business. A larger company may need extra pages, such as news, investor information or a page for each division.' },
@@ -880,7 +880,7 @@ ${buildTable}
   // (Do you need an SEO, 5 Jun 2026; SEO Starter Guide, 1 Dec 2026), MercuMaya, Exabytes and Shinjiru product pages. No other company's price is quoted: they change often. The RM8 plan is an example.
   // Our prices, times, hosting and hand-over words come from packages.ts. Full list: website-builder-or-web-designer-malaysia-notes.md.
   {
-    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2026-12-26',
+    slug: 'website-builder-or-web-designer-malaysia', tag: 'Builder or designer', art: 'builder', date: '2026-12-24', updated: '2027-01-02',
     h1: 'Website builder or web designer in Malaysia: which suits your business?',
     title: 'Website Builder or Web Designer in Malaysia: Which Suits You?',
     description: 'Create a website in Malaysia with a website builder, or pay a web designer? Compare the work, the first-year cost, moving later and Google, then decide.',
@@ -947,7 +947,7 @@ ${buildTable}
 <h3>What goes in the designer column if you choose us?</h3>
 <p>${terms.build} These are our website builds:</p>
 ${buildTable}
-<p>${offerHtml(`These are launch prices until ${offer.endsText}. `)}The <a href="/packages/">packages page</a> ${offerHtml('shows what each build costs after that, and has a smaller landing page option.', 'has the full list, with a smaller landing page option.')}</p>
+<p>The <a href="/packages/">packages page</a> has the full list, with a smaller landing page option.</p>
 <p>${hostingHtml()} The domain name is a separate cost, paid by you. All three builds include the writing, and a business email address on your domain that forwards to your inbox.</p>` },
       { id: 'moving', h: 'Can you move the website later?', html: `<p>You can copy your words and photos, and point a domain name in your own name at a new site. The design is the part that may not follow. Here is what three builder companies say in their own guides (checked on 23 December 2026):</p>
 <ul><li><b>Wix</b> says a Wix site needs to be <a href="https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere" rel="noopener">hosted and run on its own servers</a>. Its new Studio Two editor is different: it can <a href="https://support.wix.com/en/article/studio-two-editor-exporting-and-importing-site-code-files" rel="noopener">export the site as code</a> to host elsewhere. That feature is in beta, and leaves out the SEO data and the backend, the part that works behind the pages.</li>
@@ -985,7 +985,7 @@ ${buildTable}
   // Google Malaysia, 19 Dec 2026: website redesign services, 110 monthly searches, difficulty 21.
   // Google sources checked 23 Dec 2026. Package details come from packages.ts and the shared build table.
   {
-    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24', updated: '2026-12-26',
+    slug: 'website-redesign-malaysia', tag: 'Website redesign', art: 'redesign', date: '2026-12-24', updated: '2027-01-02',
     h1: 'Website Redesign Services in Malaysia',
     title: 'Website Redesign Services in Malaysia | Fix or Rebuild?',
     description: 'Decide when to fix or redesign your website in Malaysia. Use a launch checklist to keep useful pages, redirect old links and check Google Search traffic.',
@@ -1040,7 +1040,7 @@ ${buildTable}
 <p>${terms.build} Compare the website builds below and check the <a href="/packages/">full XpertForge packages</a> against your page list.</p>
 ${buildTable}
 <p>These packages include ${buyer.fixes}. ${buyer.bigger}</p>
-<p>${offerHtml(`These prices run until ${offer.endsText}, and the packages page shows what each build costs after that. Every website we build that is ordered by ${offer.endsText} also gets ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan.`, hostingForOffer(false))}</p>
+<p>${offerHtml(`Every website we build that is ordered by ${offer.endsText} also gets ${hostMonths} months of free high speed cloud hosting, counted from launch. After that, hosting stays free while you keep a paid XpertRank plan.`, hostingForOffer(false))}</p>
 <p>Your domain name is not included. If you already have one, keep renewing it.</p>
 <p>XpertRank™, our monthly SEO service, is separate and optional. For websites and landing pages we build, see what its <a href="/seo-audit-malaysia/">SEO audit</a> checks after launch.</p>` },
       { id: 'brief', h: 'What should you bring and ask?', html: `<p>Bring your page list, logo, photos and current service details. Include a customer question the site fails to answer and a link to a page that already brings enquiries.</p>
@@ -1584,7 +1584,7 @@ ${buildTable}
     // Shopify, WooCommerce, Stripe and PayNet facts rechecked on their own pages on 11 Dec 2026. Platform prices are dated examples only.
     // SEOXpert shop builds have NO published price: always "Get a quote". This guide owns ecommerce website design and shop costs;
     // general website prices and packages stay with website-design-price-malaysia and website-design-packages-malaysia.
-    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2026-12-28',
+    slug: 'ecommerce-website-malaysia', tag: 'Online shops', art: 'shop', date: '2026-12-11', updated: '2027-01-02',
     h1: 'Ecommerce website design in Malaysia: options and costs',
     title: 'Ecommerce Website Design in Malaysia: Options and Costs',
     description: 'Compare hosted builders, WooCommerce and custom shop builds in Malaysia. See RM pricing, payment fees and what to include in a website design quote.',
@@ -1900,7 +1900,7 @@ ${buildTable}
     // malaysia payment gateway 1,300, stripe payment gateway malaysia 90, online payment gateway malaysia 70, cheapest payment gateway malaysia 50,
     // best payment gateway malaysia 40. See the Sources section for the providers' pages and dates checked.
     // We only set up Stripe: never say we have used the other gateways. A provider with no published fees says "fees on request".
-    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2026-12-27',
+    slug: 'payment-gateway-malaysia', tag: 'Payments', art: 'payments', date: '2026-11-19', updated: '2027-01-02',
     h1: 'Payment gateways in Malaysia: fees, methods and how to choose',
     title: 'Payment Gateway in Malaysia: Fees, Methods and How to Choose',
     description: 'Payment gateways in Malaysia compared: fees at Stripe, Billplz, toyyibPay, CHIP, senangPay and HitPay for cards, FPX and e-wallets, plus iPay88, Fiuu and eGHL.',
@@ -2005,7 +2005,7 @@ ${buildTable}
     cta: { pill: 'Payments', title: 'Stripe payments set up on your website or web app', href: '/web-app-development-malaysia/', label: 'Web app development' },
   },
   {
-    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2026-12-31',
+    slug: 'cloud-hosting-malaysia', tag: 'Cloud hosting', art: 'cloud', date: '2026-11-15', updated: '2027-01-02',
     h1: 'Cloud hosting in Malaysia: what it is, and when it is free',
     title: 'Cloud Hosting in Malaysia: What It Is and When It Is Free',
     description: 'Cloud hosting in Malaysia in plain words: what it is, how it differs from shared hosting, what to check before you pay, and when free cloud hosting is real.',
@@ -2142,7 +2142,7 @@ ${careTable}
     cta: { pill: 'XpertForge', title: 'A website that says clearly where you work', href: '/website-design/', label: 'Website design in Malaysia' },
   },
   {
-    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'website-design-kuala-lumpur-selangor', tag: 'Website design', art: 'city', date: '2026-11-11', updated: '2027-01-02',
     h1: 'Website design in Kuala Lumpur and Selangor: a checklist',
     title: 'Website Design in Kuala Lumpur and Selangor: A Checklist',
     description: 'Getting a website designed for a business in Kuala Lumpur, Selangor or Petaling Jaya? Use this checklist before you choose a designer and before you pay.',
@@ -2176,7 +2176,7 @@ ${careTable}
 <li><b>Accounts:</b> who has access to things like Google Search Console and Google Analytics for your website?</li></ul>
 <p>Clear answers now save a lot of trouble later, for example if you ever want to change providers.</p>` },
       { id: 'after-launch', h: '7. Someone looks after it after launch', html: `<p>A website needs updates, backups and fixes once it is live, and it needs new content to keep growing. Ask who does this work, what it costs, and how you ask for a change.</p>
-<p>With us that is <a href="/website-maintenance/">XpertRank</a>, our optional expert SEO service, from ${px(basic)} a month${rankNoteHtml()}, with free high speed cloud hosting for websites we build. We actively check your website every few days, fix what we find and make SEO and AI search improvements when they are needed.${rankRenewHtml()}</p>` },
+<p>With us that is <a href="/website-maintenance/">XpertRank</a>, our optional expert SEO service, from ${px(basic)} a month, with free high speed cloud hosting for websites we build. We actively check your website every few days, fix what we find and make SEO and AI search improvements when they are needed.</p>` },
       { id: 'do-you-need-to-meet', h: 'Do you need to meet in person?', html: `<p>No. We work remotely, with businesses in Kuala Lumpur, Selangor, Petaling Jaya, across Malaysia and all around the world. Everything starts with a friendly conversation by email or chat: tell us a little about your business and what you would love your website to do, and we take it from there.</p>` },
       { id: 'the-checklist', h: 'The whole checklist on one screen', html: `<ul class="bcheck"><li>I know the one main job of my website</li><li>The website will say clearly where I work</li><li>I have the full price in writing, in ringgit</li><li>I know what is paid once and what is paid every month</li><li>The writing is included and planned around real searches</li><li>Their websites load quickly and work well on my phone</li><li>Every page is planned for Google and AI search before design</li><li>I know who owns the domain name, the content and the accounts</li><li>I know who looks after the website after launch</li></ul>` },
     ],
@@ -2191,7 +2191,7 @@ ${careTable}
     related: ['website-design-price-malaysia', 'website-design-packages-malaysia', 'local-seo-malaysia'],
   },
   {
-    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'website-design-packages-malaysia', tag: 'Packages', art: 'packages', date: '2026-11-11', updated: '2027-01-02',
     h1: 'Website design packages in Malaysia: which one fits?',
     title: `Multi-Page Web Design Packages in Malaysia from ${fmt(starter)}`,
     description: `Compare web design packages in Malaysia. A landing page starts at ${fmt(landing)}. Multi-page builds start at ${fmt(starter)} and include writing, keyword research and SEO.`,
@@ -2234,7 +2234,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
     ],
     faqs: [
       { q: 'What is the cheapest website design package?', a: `${landing.name} is the cheapest at ${px(landing)}, paid once. ${starter.name} is our cheapest multi-page build at ${px(starter)}.` },
-      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNoteHtml()}. It is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
+      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Do blog posts count as pages?', a: 'Starter, Business and Growth include 2, 5 and 10 blog posts respectively, in addition to the website pages. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Do all packages include the writing?', a: 'Starter, Business and Growth include highly rankable content and full keyword research. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
       { q: 'Can I take a small website with the biggest care plan?', a: `No. A care plan can be as big as the website, not bigger. ${starter.name} takes ${basic.name}.` },
@@ -2247,7 +2247,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
     related: ['website-design-price-malaysia', 'website-design-kuala-lumpur-selangor', 'choose-web-design-company-malaysia'],
   },
   {
-    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'website-design-price-malaysia', tag: 'Website design', art: 'price', date: '2026-11-11', updated: '2027-01-02',
     h1: 'Web design price in Malaysia and Kuala Lumpur: what does it cost?',
     title: 'Website Design Price in Malaysia and Kuala Lumpur | SEOXpert',
     description: `Web design price in Malaysia and Kuala Lumpur: ${fmt(starter)} to ${fmt(growth)} with SEOXpert, paid once, writing and SEO included. See what changes the price and the yearly costs.`,
@@ -2272,7 +2272,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
 <li><b>Changes after launch.</b> What it costs to update a price, a photo or a page later.</li>
 <li><b>Photos and licences.</b> Whether stock photos, fonts or paid plugins are included.</li></ul>
 <p>With us, websites we build get free high speed cloud hosting with every paid XpertRank plan${offerHtml(` (and for the first ${hostMonths} months after launch with the launch offer)`)}. Changes, new blog posts and active checks are part of that plan.</p>` },
-      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)} and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
+      { id: 'monthly-cost', h: 'How much does a website cost after launch?', html: `<p>A website needs looking after once it is live. With us that is optional, and it is called XpertRank. It costs ${px(basic)} to ${px(elite)} a month for websites we build and includes free high speed cloud hosting, backups, security, active checks every few days with fixes, SEO and AI search optimisation when needed, new blog posts and a monthly Google and AI visibility report.</p>${careTable}
 <p>If you pay yearly you get ${yearly.text}. These prices are for websites we build. Read more in our guide to <a href="/blog/website-maintenance-malaysia/#what-it-costs">website maintenance cost in Malaysia</a>.</p>` },
       { id: 'cheap-or-good-value', h: 'A cheap website or a good value one?', html: `<p>A very low price usually means something has been left out. It might be the writing, the search planning, the phone testing, or any help after launch. None of that shows on day one, but all of it shows over the following months, when the website brings few enquiries.</p>
 <p>A good value website is one that pays for itself: people can find it, understand it quickly and get in touch easily. When you compare two quotes, line them up against the same list of what is included, and ask about anything missing.</p>` },
@@ -2283,11 +2283,11 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
     ],
     faqs: [
       { q: 'How much does a website cost in Malaysia?', a: `With SEOXpert a website costs ${px(starter)} to ${px(growth)}, paid once, depending mostly on how many pages you need.` },
-      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month${rankNoteHtml()}. It is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
+      { q: 'Is the price paid once or every month?', a: `The website build is paid once. XpertRank, our expert SEO service, is separate and optional, from ${px(basic)} a month. It is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Is the writing included in the price?', a: 'Starter, Business and Growth include highly rankable content. We write answer first copy for each page and our experts check it. The landing page includes 1 page, setup, Google Ads setup and 7 days of fixes.' },
-      { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel.${rankRenewHtml()} ${terms.cancel}` },
+      { q: 'Do I have to take a monthly plan?', a: `No. XpertRank is optional. If you choose it, it is a subscription that renews monthly (or yearly) until you cancel. ${terms.cancel}` },
       { q: 'Are the prices in ringgit?', a: 'Yes. Prices are available in RM and US dollars. You can switch currencies on the packages page.' },
-      { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${hostingHtml()} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month${rankNoteHtml()}.${rankRenewHtml()}` },
+      { q: 'How much does a website cost per year in Malaysia?', a: `With us the build is paid once, so there is no yearly fee for the website itself. Your domain name renews at its own price, paid by you. ${hostingHtml()} ${buyer.handover} XpertRank is optional, from ${px(basic)} a month.` },
       { q: 'How long does a website take?', a: `${buyer.times}, ${buyer.from}. These are usual times, not a promise.` },
     ],
     cta: { pill: 'XpertForge', title: 'Get a website', price: px(starter), href: '/packages/', label: 'See packages' },
@@ -2416,12 +2416,12 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
     // SEO round 2026-11-25: this guide OWNS "website maintenance malaysia", "website maintenance", cost, what-is, how often,
     // the checklist and the one WordPress section. The service page /website-maintenance/ owns "website maintenance service(s)",
     // packages and plans: link up to it with those words, never copy its headings or FAQ questions.
-    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2026-12-31',
+    slug: 'website-maintenance-malaysia', tag: 'Website maintenance', art: 'care', date: '2026-11-11', updated: '2027-01-02',
     h1: 'Website maintenance in Malaysia: cost, checklist and what it covers',
     title: 'Website Maintenance Malaysia: Monthly Cost and Checklist',
-    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month${rankShort()} for websites we build. What it covers, plus a checklist.`,
+    description: `Website maintenance in Malaysia: XpertRank costs ${fmt(basic)} to ${fmt(elite)} a month for websites we build. What it covers, plus a checklist.`,
     card: 'What website maintenance costs in Malaysia, what it covers, how often it is done, and a checklist of questions to ask before you pay.',
-    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build${rankNoteHtml(true)}, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.${rankRenewHtml()}`,
+    short: `Website maintenance is the regular work that keeps a website safe, fast, up to date and easy to find after it goes live: backups, security and uptime checks, fixes, content changes, new content and search improvements. In Malaysia, our website maintenance plan, XpertRank, costs ${px(basic)} to ${px(elite)} a month for websites we build, with free high speed cloud hosting. Every plan includes expert SEO, checks every few days and a live report dashboard. It is a subscription that you can cancel any time from your XpertInsight dashboard.`,
     sections: [
       { id: 'what-is-website-maintenance', h: 'What is website maintenance?', html: `<p>Website maintenance is the regular work that keeps a website working, safe, up to date and easy to find after it goes live. Some people call it web maintenance, website support or site maintenance. It covers the checks, fixes, backups, content changes and search improvements that stop a website from slowly going out of date.</p>
 <p>A website is not finished on launch day. Details change, links break, forms stop sending and competitors keep publishing. Maintenance is how those things get noticed and put right while they are still small.</p>` },
@@ -2439,7 +2439,7 @@ ${offerOn() ? `<p data-pk-offer><b>Launch offer, until ${offer.endsText}:</b> ${
 ${maintTable}
 <p>XpertRank includes free high speed cloud hosting for websites we build. For a website built elsewhere, we can <a href="/website-design/">rebuild it with XpertForge</a> before starting XpertRank. ${shop.keepSite}</p>
 <h3>Website maintenance cost per year</h3>
-<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNoteHtml(true)}.</p>
+<p>Pay yearly and you get ${yearly.text}: 12 months for the price of ${yearly.pay}. That is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build.</p>
 <h3>What is not in the monthly fee</h3>
 <ul><li>Your domain name. You pay for it, and it is registered in your name.</li>
 <li>Standalone hosting. We only host websites we build.</li>
@@ -2534,16 +2534,16 @@ ${maintTable}
 <p>XpertRank is optional. If you want it, <a href="/website-maintenance/#xpertrank">compare our website maintenance packages</a>, or look at the live numbers from our own website in our <a href="/case-studies/">SEO case study</a>.</p>` },
     ],
     faqs: [
-      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build${rankNoteHtml(true)}. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard.${rankRenewHtml()} Other companies set their own prices, so compare what is included.` },
-      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build${rankNoteHtml(true)}. That is 12 months for the price of ${yearly.pay}.${rankRenewHtml()}` },
+      { q: 'How much does it cost to pay someone to maintain a website?', a: `Per month, with SEOXpert, ${px(basic)} to ${px(elite)} a month for a website we build. Every plan includes checks every few days, fixes, new SEO content and a live report dashboard. Other companies set their own prices, so compare what is included.` },
+      { q: 'How much does website maintenance cost per year?', a: `Paid yearly, XpertRank is ${px(basic, 'year')} to ${px(elite, 'year')} a year for a website we build. That is 12 months for the price of ${yearly.pay}.` },
       { q: 'Do I need website maintenance if my website is already live?', a: 'It is your choice, but a live website still needs someone to look after it. Forms stop sending, details go out of date and search visibility slips while competitors keep publishing. Maintenance is how those problems are caught while they are small.' },
       { q: 'What do you call someone who maintains websites?', a: 'Usually a webmaster or a web developer. Many small businesses use a <a href="/website-maintenance/">website maintenance company</a> instead, so one team handles the checks, the fixes and the new content. That is what our website maintenance services do.' },
-      { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel.${rankRenewHtml()} ${terms.cancel}` },
+      { q: 'Is website maintenance a contract? Can I cancel?', a: `XpertRank is a subscription. It renews every month, or every year if you pay yearly, until you cancel. ${terms.cancel}` },
       { q: 'What happens if my website goes down or something breaks?', a: 'With XpertRank we keep backups, watch uptime and check your website every few days, and we fix what we find. On a website we build, every version is kept, so we can put an earlier version back quickly.' },
       { q: 'Do you offer WordPress maintenance?', a: 'No. XpertRank is for websites and landing pages we build, and those do not run on WordPress. They are published as static files when we build and manage them, so there is no WordPress or plugin to keep updated. We can <a href="/website-design/">rebuild your website with XpertForge</a>, then look after it with XpertRank. To keep your WordPress website, make sure someone owns its updates, backups and checks.' },
       { q: 'Does website maintenance guarantee better rankings?', a: 'No. Nobody can promise rankings. Maintenance keeps your website healthy and improves the pages that are not ranking yet.' },
     ],
-    cta: { pill: 'XpertRank', title: 'Website maintenance with expert SEO', price: px(basic), unit: 'a month', note: `For websites we build.${rankLaunch() ? offerHtml(rankCardLine()) : ''}`, href: '/website-maintenance/', label: 'See website maintenance' },
+    cta: { pill: 'XpertRank', title: 'Website maintenance with expert SEO', price: px(basic), unit: 'a month', note: `For websites we build.`, href: '/website-maintenance/', label: 'See website maintenance' },
     related: ['cloud-hosting-malaysia', 'website-design-price-malaysia', 'seo-malaysia-guide'],
   },
   {
