@@ -766,6 +766,8 @@ try {
         await press(shown('USD'));
         await follows('USD pressed again', 'USD', 'USD');
         if (tab) {
+          // The other tab must have this page's USD before it can remove it: a value it does not know yet stays saved (2027-01-02, 4 of 18 runs).
+          for (let i = 0; i < 60 && await tab.run(`localStorage.getItem('sx-cur')`) !== 'USD'; i++) await new Promise((resolve) => setTimeout(resolve, 50));
           await tab.run(`localStorage.removeItem('sx-cur')`);
           await follows('The saved choice removed in another tab', '', 'USD');
           await restored();
