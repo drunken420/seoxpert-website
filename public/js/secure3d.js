@@ -11,13 +11,21 @@
   if (!('IntersectionObserver' in window)) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   [].forEach.call(document.querySelectorAll('.secfig'), function (fig) {
-    var io = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return;
-      io.disconnect();
-      three().then(function (T) { start(T, fig); }).catch(function (e) { if (window.console) console.warn('secure3d', e); });
-    }, { rootMargin: '300px 0px' });
-    io.observe(fig);
+    rested(fig, function () {
+      three().then(function (T) { rested(fig, function () { start(T, fig); }); }).catch(function (e) { if (window.console) console.warn('secure3d', e); });
+    });
   });
+
+  // Building a scene takes the page a moment, so it waits until the box is near the screen and the scroll has rested
+  // (2027-01-02: starting it during a scroll was the longest stop on these pages). The still picture stands there until then. The same in the other 3D scripts.
+  function rested(el, go) {
+    var near = false, t = 0, n = 0;
+    function wait() { clearTimeout(t); n++; if (near) t = setTimeout(ask, 350); }
+    function ask() { var k = n; requestAnimationFrame(function () { if (k === n) done(); }); } // a slow computer reports a scroll late: ask the next frame too
+    function done() { io.disconnect(); removeEventListener('scroll', wait); go(); }
+    var io = new IntersectionObserver(function (es) { near = es[es.length - 1].isIntersecting; wait(); }, { rootMargin: '300px 0px' });
+    io.observe(el); addEventListener('scroll', wait, { passive: true });
+  }
 
   function three() {
     if (window.THREE) return Promise.resolve(window.THREE);
@@ -197,7 +205,7 @@
 
     // ---- drawing ------------------------------------------------------------------------------------------
     var ease = function (x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); };
-    var running = false, raf = 0, t0 = performance.now(), ready = false;
+    var running = false, raf = 0, t0 = performance.now() - 2000, ready = false; // the plates are open from the first frame, like the still picture it takes over from
     function frame(now) {
       raf = 0; if (!running) return;
       var t = (now - t0) / 1000;

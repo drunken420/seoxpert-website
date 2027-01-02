@@ -14,7 +14,6 @@
   function init(box) {
   var small = box.classList.contains('pmsm');
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var started = false;
   var cap = box.parentNode.querySelector('[data-pm-cap]');
 
   function three() {
@@ -52,7 +51,6 @@
     renderer.setSize(w, h);
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-    box.classList.add('on');
     box.appendChild(renderer.domElement);
 
     var scene = new T.Scene();
@@ -258,7 +256,7 @@
     // Week 1 to week 4 of the first month (an example): 88, 71, 56, 43. Each week the example card swaps places with
     // the card above it; in week 4 it crosses the Top 50 line, turns gold and the shield charges.
     var WEEKS = [88, 71, 56, 43], STEP = 1.7, HOLD = 4.2, LOOP = 1.4 + STEP * 3 + HOLD + 0.8;
-    var shown = { num: -1, lit: null }, week = -1, won = false;
+    var shown = { num: -1, lit: null }, week = -1, won = true;
     function drawMine(num, lit) {
       if (shown.num === num && shown.lit === lit) return; shown.num = num; shown.lit = lit;
       face(me.c.getContext('2d'), true, num, lit); me.tex.needsUpdate = true;
@@ -320,7 +318,8 @@
     if (!still && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
       addEventListener('deviceorientation', function (e) { if (e.gamma == null) return; if (!tilt) tilt = { g: e.gamma, b: e.beta }; tx2 = Math.max(-0.5, Math.min(0.5, (e.gamma - tilt.g) / 40)); ty2 = Math.max(-0.5, Math.min(0.5, (e.beta - tilt.b) / 50)); }, { passive: true });
     }
-    var t0 = performance.now(), now = function () { return (performance.now() - t0) / 1000; }, last = 0;
+    // the story begins at the finished moment the still picture shows, so nothing jumps when the scene takes over
+    var t0 = performance.now() - (1.4 + STEP * 3 + 2) * 1000, now = function () { return (performance.now() - t0) / 1000; }, last = 0;
     function draw(t) {
       var dt = Math.min(0.05, t - last); last = t;
       var live = still ? 0 : 1;
@@ -354,12 +353,22 @@
     // for making the stand-in picture (scripts, by hand): box.__at(seconds) draws the finished moment and returns it as a PNG
     box.__at = function (t) { still = true; seen = false; run = false; cancelAnimationFrame(raf); draw(t); return renderer.domElement.toDataURL('image/png'); };
     seen = true; kick();
+    requestAnimationFrame(function () { box.classList.add('on'); }); // drawn: fade over from the still picture
   }
 
-  new IntersectionObserver(function (es, io) {
-    if (!es[0].isIntersecting || started) return;
-    started = true; io.disconnect();
-    three().then(start).catch(function (e) { if (window.console) console.warn('promise3d', e); });
-  }, { rootMargin: '300px' }).observe(box);
+  rested(box, function () {
+    three().then(function (T) { rested(box, function () { start(T); }); }).catch(function (e) { if (window.console) console.warn('promise3d', e); });
+  });
+
+  // Building a scene takes the page a moment, so it waits until the box is near the screen and the scroll has rested
+  // (2027-01-02: starting it during a scroll was the longest stop on these pages). The still picture stands there until then. The same in the other 3D scripts.
+  function rested(el, go) {
+    var near = false, t = 0, n = 0;
+    function wait() { clearTimeout(t); n++; if (near) t = setTimeout(ask, 350); }
+    function ask() { var k = n; requestAnimationFrame(function () { if (k === n) done(); }); } // a slow computer reports a scroll late: ask the next frame too
+    function done() { io.disconnect(); removeEventListener('scroll', wait); go(); }
+    var io = new IntersectionObserver(function (es) { near = es[es.length - 1].isIntersecting; wait(); }, { rootMargin: '300px 0px' });
+    io.observe(el); addEventListener('scroll', wait, { passive: true });
+  }
   }
 })();

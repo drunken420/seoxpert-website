@@ -1169,6 +1169,18 @@ try {
   await motion('no-preference');
   await viewport(1280);
   for (const page of ['/', '/website-report-dashboard/']) await check(page + '?fluid=resting', 1280, resting);
+  // 2027-01-02, scroll repair: a 3D scene never starts while the page is scrolling, only once the scroll has rested near it (`rested` in the 3D scripts).
+  const calm = (starts) => `(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), loaded = () => !!document.querySelector('script[src*="/vendor/three"]');
+    const box = document.querySelector('.secfig, .pm3d, .fsfig'); if (!box) return ['No 3D box on this page'];
+    const y = box.getBoundingClientRect().top + scrollY - 300;
+    for (let i = 0; i < 25; i++) { scrollTo({ top: y + i * 8, behavior: 'instant' }); await wait(80); if (loaded()) return ['The 3D scene starts while the page is scrolling']; }
+    for (let i = 0; i < 30 && ${starts}; i++) { await wait(200); if (loaded()) return []; }
+    return ${starts} ? ['The 3D scene does not start after the scroll has rested'] : [];
+  })()`;
+  // home loads the same file for its own opening scene, and its security part is the one on website development;
+  // SEO tools needs a graphics card before it loads anything, which this check does not have
+  for (const page of ['/packages/', '/seo-services-malaysia/', '/website-development/', '/seo-tools/']) await check(page + '?fluid=calm', 1280, calm(page !== '/seo-tools/'));
   console.log(`${pages.length} page(s) checked for fluid layout at ${widths.join('/')}px, ${errors} problem(s).`);
   process.exitCode = errors ? 1 : 0;
 } finally {
