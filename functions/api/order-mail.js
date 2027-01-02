@@ -12,7 +12,7 @@
 // Rules (CLAUDE.md): free high speed cloud hosting only for websites we build (6 months with the launch offer, then while a paid
 // XpertRank plan runs; Suhen 2026-11-20); 14 days of free fixes after launch; no money-back promise in these emails
 // (it covers only a first paid month on websites we build, which is never bought here); never promise rankings.
-import { build, care, trial, yearly, offer, offerOn, rankRenewed, terms, fixDays, buyer, hostingForOffer } from '../../src/data/packages.ts';
+import { build, care, trial, yearly, offer, offerOn, terms, fixDays, buyer, hostingForOffer } from '../../src/data/packages.ts';
 import { clientMail } from '../../src/lib/client-mail.js';
 
 /** A founder's invite (free code) and the Trial both run this long. Keep matching GUEST_DAYS in xpertinsight lib/stripe.js. */
@@ -87,9 +87,7 @@ export function content(d) {
   };
   const yr = d.bill === 'year';
   // Subscriptions (Suhen 2026-11-20, after his first test purchase): say it renews by itself, and where to cancel.
-  // An order in the launch time on a website we built also says what the launch price renews at (W-449, 2026-12-31).
-  const renewal = d.built === 'us' && offerOn(d.at) ? ` ${rankRenewed}` : '';
-  const billing = free ? '' : (yr ? `You paid ${d.paid} for 12 months (12 months for the price of ${yearly.pay}). This is a subscription: it renews automatically every year until you cancel.` : `You pay ${d.paid} a month. This is a subscription: it renews automatically every month until you cancel.`) + renewal;
+  const billing = free ? '' : (yr ? `You paid ${d.paid} for 12 months (12 months for the price of ${yearly.pay}). This is a subscription: it renews automatically every year until you cancel.` : `You pay ${d.paid} a month. This is a subscription: it renews automatically every month until you cancel.`);
   const manage = free ? '' : `${terms.cancel} You can also change your card and see your invoices there (Manage billing).`;
   const open = ['Open your dashboard', `${INSIGHT}/welcome/`];
   if (kind === 'upgrade') return {

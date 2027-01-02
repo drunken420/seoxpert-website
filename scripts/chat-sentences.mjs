@@ -1,7 +1,7 @@
 // Test sentences for the chat's fact check, used by check-code.mjs. Built from patterns for every website and plan, in January and
 // February 2027, each with a known answer: say(isWrong, date, sentence). Prices come from packages.ts.
 // This checks the sums only, for every pair; which plan fits which website is the plan picker's rule and has its own checks.
-import { build, care, rankFull } from '../src/data/packages.ts';
+import { build, care } from '../src/data/packages.ts';
 
 const january = new Date('2027-01-20T12:00:00+08:00'), february = new Date('2027-02-03T12:00:00+08:00');
 const rm = (n) => 'RM' + n.toLocaleString('en-US');
@@ -19,10 +19,11 @@ const patterns = {
   before: [(B, v) => `If you order before 1 February, ${B} costs ${v}.`, (B, v) => `${B} is ${v} until 31 January 2027.`, (B, v) => `${B} is ${v} now.`, (B, v) => `Until 1 February you pay ${v} for ${B}.`],
 };
 
-export function chatSentences(say) {
+/** old = the launch prices that ended on 2 January 2027, by tier id: always wrong now. */
+export function chatSentences(old, say) {
   for (const at of [january, february]) {
-    const now = (tier) => (at === january && (!tier.kw || !rankFull) ? tier.rm : tier.rmNew);
-    const amounts = (tiers) => new Set(tiers.flatMap((tier) => [tier.rm, tier.rmNew]));
+    const now = (tier) => tier.rm;
+    const amounts = (tiers) => new Set(tiers.flatMap((tier) => [tier.rm, old[tier.id].rm]));
     for (const b of build.tiers) {
       const B = short(b), once = now(b);
       for (const p of care.tiers) {
@@ -35,8 +36,8 @@ export function chatSentences(say) {
         }
       }
       if (at !== january) continue;
-      for (const v of [b.rm, b.rmNew]) {
-        for (const make of patterns.later) say(v !== b.rmNew, at, make(B, rm(v)));
+      for (const v of [b.rm, old[b.id].rm]) {
+        for (const make of patterns.later) say(v !== b.rm, at, make(B, rm(v)));
         for (const make of patterns.before) say(v !== b.rm, at, make(B, rm(v)));
       }
     }

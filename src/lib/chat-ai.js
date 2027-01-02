@@ -3,7 +3,7 @@
 // plus /llms.txt and /chat.json (the FAQ) that the build makes, so the AI only ever knows what the website already says.
 // The rules below are SEOXpert's own rules from CLAUDE.md and project memory: keep them in step when those change.
 import { site, whatsappLink } from '../config.ts';
-import { build, care, trial, offer, yearly, offerOn, rankLaunch, launchOn, buyer, buyerHosting, money, foresight, terms, hostMonths, fixDays, rankFirst, rankRenew, rankRenewed, rankContinue, usualFrom, offerCutoff, passLimits } from '../data/packages.ts';
+import { build, care, trial, offer, yearly, offerOn, buyer, buyerHosting, money, foresight, terms, hostMonths, fixDays, rankContinue, passLimits } from '../data/packages.ts';
 // Where the standalone tools are bought (our own sign-up pages, or BuySERP when its switch is on): every such word and link
 // in the rules and facts below comes from the one switch in tool-shop.ts. Never type a tool address or shop name here.
 import { shop } from '../data/tool-shop.ts';
@@ -20,18 +20,18 @@ const earlierOrders = `Websites ordered by ${offer.endsText} keep what their ord
     called XpertRank "separate" and left out the launch offer. So each package now leads with its TOTAL pages, its free extras
     sit on the same line, and ready-made quotes (keywords -> plan -> smallest build that can take it) mean the AI never has to work it out. */
 export function priceFacts(now = new Date()) {
-  const on = offerOn(now), rl = rankLaunch(now); // rl: XpertRank launch prices still on (the offer runs and the first 10 places are not all taken)
-  const p = (t, cur) => money(currentPrice(t, cur, now), cur);
+  const on = offerOn(now); // the launch offer extras (free months, free hosting); the prices are the same for everybody (2 January 2027)
+  const p = (t, cur) => money(currentPrice(t, cur), cur);
   const both = (t) => `${p(t, 'RM')} (${p(t, 'USD')})`;
   const pages = (t) => { if (t.id === 'landing') return { total: 1, site: 1, blog: 0 }; const n = t.short.match(/(\d+) pages in total: up to (\d+) website pages and (\d+) blog posts/); return { total: +n[1], site: +n[2], blog: +n[3] }; };
   const say = (t) => { if (t.id === 'landing') return t.short; const g = pages(t); return `${g.total} pages in total (${g.site} website pages + ${g.blog} blog posts)`; };
   const lines = [];
   lines.push(`Today is ${now.toLocaleDateString('sv-SE', { timeZone: 'Asia/Kuala_Lumpur' })}.`);
-  lines.push(on ? `LAUNCH PRICES apply until ${offer.endsText}. From 1 February 2027 the prices go up (shown as "from 1 February 2027" below). ${rl ? `XpertRank launch prices are for the first ${rankFirst} XpertRank clients only: after those ${rankFirst} clients the usual XpertRank price applies, even before 1 February 2027.` : `Our first ${rankFirst} XpertRank clients have joined, so the XpertRank prices below are already the later prices; the launch prices now apply to XpertForge builds only.`}` : `The launch offer has ended. ${earlierOrders}`);
+  lines.push(on ? 'The prices below are the prices for everybody, today and after the launch offer. There is no launch price and no discount for the first clients.' : `The launch offer has ended. ${earlierOrders}`);
 
   lines.push('', 'XPERTFORGE WEBSITE BUILDS (one-time price, paid in full before we start; design and development both included):');
   for (const t of build.tiers) {
-    lines.push(`- ${t.name} (${t.for.toLowerCase()}): ${both(t)} one-time. Size: ${say(t)}. ${strip(t.rows.find((r) => /revision/.test(r)) || '')}.${on ? ` ${t.free ? 'Launch offer: ' + t.free + '. ' : ''}From 1 February 2027: ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')}).` : ''}`);
+    lines.push(`- ${t.name} (${t.for.toLowerCase()}): ${both(t)} one-time. Size: ${say(t)}. ${strip(t.rows.find((r) => /revision/.test(r)) || '')}.${on && t.free ? ` Launch offer: ${t.free}.` : ''}`);
   }
   lines.push(`SIZE WORDING: always give a build's size as its TOTAL pages with the split, exactly as above (for example "${say(build.tiers[0])}"). Never describe ${build.tiers.map((t) => `${t.name.split(' ').pop()} as "up to ${pages(t).site} pages"`).join(', ')}.`);
   lines.push(`Starter, Business and Growth also include: ${build.all.join('; ')}.`);
@@ -55,8 +55,8 @@ export function priceFacts(now = new Date()) {
   lines.push(`Pay XpertForesight yearly: 12 months for the price of ${f.yearly}. ${shop.chat.sendBuyers} XpertForesight has NO money-back promise. Paid XpertForesight plans are SUBSCRIPTIONS that renew automatically every month (or year) until cancelled; the trial is one payment and does not renew. Cancelling: ${terms.fsCancel} Say only that; never describe a refund policy or anything more about cancelling: say a real person will answer by email.`);
 
   lines.push('', 'XPERTRANK, OUR EXPERT SEO SERVICE (monthly). It is how we grow a website after launch, so we recommend it with every website we build; it is only for websites and landing pages we build. The main difference between the plans is the number of target keywords we optimise for Google and AI search (LLM) and track weekly.');
-  lines.push(`Price for websites WE build (includes free high speed cloud hosting and the money-back promise)${rl ? `; launch prices for the first ${rankFirst} XpertRank clients only (after them, the usual price, even before 1 February 2027)` : ''}:`);
-  for (const t of care.tiers) lines.push(`- ${t.name} (${t.for}, ${t.kw} target keywords): ${both(t)} a month${rl ? ` until ${offer.endsText}, from ${usualFrom} ${money(t.rmNew, 'RM')} (${money(t.usdNew, 'USD')}) a month` : ''}. Paid yearly: ${money(currentPrice(t, 'RM', now) * yearly.pay, 'RM')} (${money(currentPrice(t, 'USD', now) * yearly.pay, 'USD')}) a year${rl ? ` until ${offer.endsText}, from ${usualFrom} ${money(t.rmNew * yearly.pay, 'RM')} (${money(t.usdNew * yearly.pay, 'USD')}) a year` : ''}. ${t.short}.${t.locked ? ` Not included: ${t.locked.join('; ')}.` : ''}`);
+  lines.push(`Price for websites WE build (includes free high speed cloud hosting and the money-back promise):`);
+  for (const t of care.tiers) lines.push(`- ${t.name} (${t.for}, ${t.kw} target keywords): ${both(t)} a month. Paid yearly: ${money(currentPrice(t, 'RM') * yearly.pay, 'RM')} (${money(currentPrice(t, 'USD') * yearly.pay, 'USD')}) a year. ${t.short}.${t.locked ? ` Not included: ${t.locked.join('; ')}.` : ''}`);
   lines.push(shop.outsideChat);
   lines.push(`Pay XpertRank yearly: 12 months for the price of ${yearly.pay} (${yearly.text}).`);
   // Subscriptions (Suhen 2026-11-20): say clearly what renews and how to cancel; words from `terms` in packages.ts.
@@ -77,28 +77,21 @@ export function priceFacts(now = new Date()) {
   care.tiers.forEach((t, i) => {
     const b = fits(i);
     const [, freeN, freePlan] = b.free.match(/^(\d+) months? of XpertRank (\w+)/) || [];
-    lines.push(`- ${t.kw} keywords -> ${b.name} ${p(b, 'RM')} one-time (${p(b, 'USD')}), then after launch ${t.name}: ${p(t, 'RM')} a month (${p(t, 'USD')})${rl ? ` if they start it by ${offer.endsText}, or ${money(t.rmNew, 'RM')} a month (${money(t.usdNew, 'USD')}) from 1 February 2027` : ''}. Upfront: ${p(b, 'RM')}.${on ? ` Launch offer extras with the build: ${b.free}.${freePlan && !t.name.endsWith(freePlan) ? ` (The ${freeN} free month${freeN === '1' ? ' is' : 's are'} XpertRank ${freePlan}. ${t.name} comes after ${freeN === '1' ? 'it' : 'them'}, only if the client chooses to continue.)` : ''}` : ''}`);
+    lines.push(`- ${t.kw} keywords -> ${b.name} ${p(b, 'RM')} one-time (${p(b, 'USD')}), then after launch ${t.name}: ${p(t, 'RM')} a month (${p(t, 'USD')}). Upfront: ${p(b, 'RM')}.${on ? ` Launch offer extras with the build: ${b.free}.${freePlan && !t.name.endsWith(freePlan) ? ` (The ${freeN} free month${freeN === '1' ? ' is' : 's are'} XpertRank ${freePlan}. ${t.name} comes after ${freeN === '1' ? 'it' : 'them'}, only if the client chooses to continue.)` : ''}` : ''}`);
   });
-  // The price is fixed on the day the client continues or starts (dashboard lib/prices.js, Suhen 2026-11-20).
-  if (rl) lines.push(`XPERTRANK PRICE AFTER THE FREE MONTHS OR AFTER LAUNCH: the price of the day the client chooses to continue or start. The launch prices above apply until ${offer.endsText}, the usual prices from ${usualFrom}. Never say that the launch price is kept for after the free months.`);
-  // What a launch price renews at (W-449, Suhen 2026-12-31: "The usual price from their next renewal").
-  lines.push(rl ? `XPERTRANK PRICE AT RENEWAL: ${rankRenew} Never say that a client keeps the launch price for longer.`
-    : `XPERTRANK CLIENTS WHO STARTED AT THE LAUNCH PRICE: ${rankRenewed} ${rankContinue} New clients pay the prices above.`);
+  lines.push(`XPERTRANK PRICE AFTER THE FREE MONTHS: ${rankContinue}`);
 
-  if (on) lines.push('', `LAUNCH OFFER (until ${offer.endsText}): ${offer.text} ${offer.months}${rl ? ` ${offer.rank}` : ''} Say "free months of XpertRank", never that XpertRank is free for a year. The free hosting is ${hostMonths} months (never a year), only for websites we build, never for websites built elsewhere or the Trial.`);
+  if (on) lines.push('', `LAUNCH OFFER (until ${offer.endsText}): ${offer.text} ${offer.months} Say "free months of XpertRank", never that XpertRank is free for a year. The free hosting is ${hostMonths} months (never a year), only for websites we build, never for websites built elsewhere or the Trial.`);
   return lines.join('\n');
 }
 
-export function currentPrice(tier, cur, at) {
-  const key = cur === 'RM' ? 'rm' : 'usd';
-  return tier[launchOn(tier, at) ? key : key + 'New'];
-}
+export const currentPrice = (tier, cur) => tier[cur === 'RM' ? 'rm' : 'usd'];
 
 /** Each current price, the annual totals and the build plus plan totals. */
-export function allowedMoney(at = new Date()) {
+export function allowedMoney() {
   const ok = { RM: new Set(), USD: new Set() };
   for (const cur of ['RM', 'USD']) {
-    const price = (tier) => currentPrice(tier, cur, at);
+    const price = (tier) => currentPrice(tier, cur);
     for (const t of [...build.tiers, trial]) ok[cur].add(price(t));
     for (const t of care.tiers) {
       const monthly = price(t);
@@ -112,7 +105,7 @@ export function allowedMoney(at = new Date()) {
   return ok;
 }
 
-// A launch amount for one tier can be the later price of another. Check either
+// The price of one tier can be wrong for another. Check either
 // "Starter costs RM..." or "RM... (Starter)" when the answer names the item.
 const quoteNames = [...build.tiers, ...care.tiers].map((tier) => {
   const name = shortName(tier);
@@ -147,10 +140,9 @@ const whatFor = /\bfor (?:(?!RM|US\$|\$)[^,;:]){0,40}?\b(?:keywords?|SEO|XpertRa
     Returns a list of problems in plain words (empty = fine). chat.js asks the AI once more with these when there are any. */
 export function checkReply(text, at = new Date()) {
   const out = [];
-  const t = String(text).replace(/\*\*/g, '');
-  const ok = allowedMoney(at);
-  let launchPlan = false, laterPlan = false; // an XpertRank launch price in this answer, and an XpertRank price from 1 February
-  for (const m of t.matchAll(/(RM|US\$|USD\s?|\$)\s?(\d{1,3}(?:,\d{3})+|\d+)(?![\d,]*\s*(?:%|pages|keywords))/g)) {
+  // The same amount in other spellings (MYR 199, rm199, 199 ringgit, usd 49) is checked as RM199 and US$49.
+  const t = String(text).replace(/\*\*/g, '').replace(/\b(?:MYR|RM)\s?(?=\d)/gi, 'RM').replace(/\b(?:USD|US\$)\s?(?=\d)/gi, 'US$').replace(/(?<![\d,$M])(\d[\d,]*) ?(?:MYR|ringgit)\b/gi, 'RM$1');
+    for (const m of t.matchAll(/(RM|US\$|USD\s?|\$)\s?(\d{1,3}(?:,\d{3})+|\d+)(?![\d,]*\s*(?:%|pages|keywords))/g)) {
     const cur = m[1] === 'RM' ? 'RM' : 'USD', n = Number(m[2].replace(/,/g, ''));
     const before = t.slice(0, m.index);
     const after = t.slice(m.index + m[0].length);
@@ -171,7 +163,12 @@ export function checkReply(text, at = new Date()) {
       || /(?:RM|\$)\s?[\d,]+(?:\s*\([^)]*\))? (?:to|-|–) *$/.test(before) || /\bbetween (?:RM|US\$|\$)\s?[\d,]+(?:\s*\([^)]*\))? and *$/i.test(before) || /^(?:\s*\([^)]*\))?\s*(?:to|-|–)\s*(?:RM|US\$|\$)\s?\d/.test(after)
       || (!lastPlans.length && (every || /\b(?:month|year|annual)/i.test(about))) || (!lastSites.length && !every && /\b(?:one-time|once|up ?front|(?:web)?site|build)\b/i.test(about));
     const carried = !near.length && !inSentence.length && !general ? [...lastPlans, ...(every ? [] : lastSites)] : [];
-    const names = near.length ? near : inClause.length === 1 ? inClause : inSentence.length ? inSentence : carried;
+    // "For 20 keywords, XpertRank costs RM... a month": no plan is named, but the one keyword count says which plan it is. "10 to 50 keywords" does not. With more prices in the sentence, only the count in the same part counts.
+    const kwOf = (s) => [...s.matchAll(/(?<!\b(?:to|and|or|up to) |[-–])\b(\d+) (?:target |tracked )?keywords?\b/gi)].map((k) => quoteNames.find((q) => q.tier.kw === +k[1])).filter(Boolean);
+    const prices = sentence.replace(/\(\s*(?:RM|US\$|\$)\s?[\d,]+\s*\)/g, ' ').match(/(?:RM|\$)\s?\d/g) || []; // the other ones: this price is not in "sentence"
+    const kwNames = [kwOf(clause), prices.length ? [] : kwOf(sentence)].find((list) => list.length === 1) || [];
+    const planByCount = (every || !/\b(?:web)?sites?\b|\bpages?\b|XpertForge/i.test(sentence)) ? kwNames : [];
+    const names = near.length ? near : inClause.length === 1 ? inClause : inSentence.length ? inSentence : carried.length ? carried : planByCount;
     const spoken = before.split(/[!?;\n]|\.(?=\s)/).pop().replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''); // this sentence, up to the price
     // Twelve monthly payments are only right as the price a year is compared with ("instead of RM...") or for paying monthly.
     const twelve = /\b(?:instead of|rather than|compared (?:with|to))(?: paying)?\s*$/i.test(spoken) || /(?<!\b(?:instead of|rather than|not|than) )\bpa(?:id|y|ying) (?:it )?monthly\b|(?<!\b(?:instead of|rather than|not|than) )\bmonth by month\b/i.test(sentence);
@@ -184,9 +181,8 @@ export function checkReply(text, at = new Date()) {
     const pair = !every && (pairOf(spoken) || pairOf(rest.split(/[!?;\n]|\.(?=\s|$)/)[0]));
     const together = (pair && alone) || !every && summed !== undefined && site1(sentence) && plan1(sentence) && site1(summed) === plan1(summed)
       && !(own && !([summed, upNext].some((s) => site1(s) && plan1(s)) && !/RM|\$/.test(summed)));
-    let ofPlan = false; // is it an XpertRank price?
-    const right = (when) => {
-      const price = (q) => currentPrice(q, cur, when);
+    const right = () => {
+      const price = (q) => currentPrice(q, cur);
       // A year is meant when the sentence says so beside its prices ("a year of Basic", "with annual billing"), not when only another price is per year.
       const year = /\b(?:years?|yearly|annual(?:ly)?|(?:10|ten|12|twelve) months)\b/i, says = sentence + ' ' + (term?.[0] || '');
       const bare = sentence.replace(/(?:RM|US\$|USD\s?|\$)\s?[\d,]+\)?(?:\s*\((?:RM|US\$|\$)\s?[\d,]+\))?\s*(?:a |per |\/\s*)?(?:month|year)(?:ly)?\b/gi, ' ');
@@ -197,7 +193,6 @@ export function checkReply(text, at = new Date()) {
       const sums = (b, p) => (every ? [] : [...(forMonth ? [1] : []), ...(year.test(says) ? [yearly.pay] : [])].map((x) => price(b) + x * price(p)));
       const fits = ({ tier }) => (tier.kw ? planPrices(tier).includes(n) : !every && price(tier) === n);
       const total = (pair || summed !== undefined || !near.length) && [inSentence, carried].some((said) => said.some((b) => !b.tier.kw && said.some((p) => p.tier.kw && (names.includes(b) || names.includes(p)) && sums(b.tier, p.tier).includes(n))));
-      ofPlan = total;
       if (together) return total;
       // A price of something without its name: "SEO from RM... a month", "a website from RM...", "the pass". "From" and "starts at" are for the cheapest one.
       const from = /\b(?:from|starts?(?: at)?|starting(?: at)?)\s*$/i.test(before.replace(/(?:RM|US\$|\$)\s?[\d,]+\s*\($/, ''));
@@ -207,44 +202,26 @@ export function checkReply(text, at = new Date()) {
       const ours = /\bfor (?:the )?(?:web)?sites?(?: and landing pages)? (?:that )?we(?:'ve)? buil[dt]\b/gi;
       const site = siteWord.test(sentence.replace(ours, ' ')) && !(seoWord.test(spoken) && !siteWord.test(spoken)), seo = seoWord.test(sentence);
       const aPlan = plans.some((p) => planPrices(p).includes(n)), aSite = !every && sites.some((b) => price(b) === n);
-      const other = !near.length && !carried.length && ((every && !inSentence.some((q) => q.tier.kw) && aPlan) || (site && !inSentence.some((q) => !q.tier.kw) && aSite)
+      const other = !near.length && !carried.length && !(planByCount.length && names === planByCount) && ((every && !inSentence.some((q) => q.tier.kw) && aPlan) || (site && !inSentence.some((q) => !q.tier.kw) && aSite)
         || (!every && /\b(?:pass|trial|XpertInsight)\b/i.test(sentence) && price(trial) === n));
       const unnamed = !names.length && (aPlan || (aSite && (site || !seo)) || build.tiers.some((b) => care.tiers.some((p) => sums(b, p).includes(n))));
-      ofPlan ||= names.some((q) => q.tier.kw && fits(q)) || (!names.some(fits) && aPlan && (!!every || seo || !aSite) && (other || unnamed));
       return names.some(fits) || total || other || unnamed;
     };
-    // While the offer runs, the later price is right beside its date: "from 1 February 2027 RM...".
-    // "Before" and "until 1 February" mean today's price; the date nearest to the price decides.
-    const next = rest.replace(/^\s*\((?:RM|US\$|\$)\s?[\d,]+\)/, '').split(/[!?;\n]|\.(?=\s|$)|(?:RM|\$)\s?\d|\b(?:and|but|while|then)\b/)[0]
-      .replace(/^\s*,\s*(?:from|after|on)\s(?:1(?:st)?\s(?:of\s)?)?February(?:\s2027)?,?\s*(?:it(?:'s| is| costs)\s*)?$/i, (d) => (/^(?:RM|US\$|\$)/.test(rest.slice(rest.indexOf(d) + d.length)) ? '' : d)); // ", from 1 February RM..." belongs to that next price
-    const dates = (s) => [...s.matchAll(/(\b(?:before|until|till|by|through)\s(?:the\s)?(?:(?:start|end|beginning) of\s)?(?:1(?:st)?\s(?:of\s)?)?)?\bFebruary\b|\blater\b|\busual price\b|\bafter (?:that|the (?:launch )?offer|(?:31(?:st)? )?January)\b|\bgoes? up to\b|(?<=\b(?:until|till|before|January)\b.*)\bthen (?:it(?:'s| is| costs?) |(?:goes|rises) (?:up )?to |becomes )?$|\b(?:now|today|currently|at the moment)\b/gi)].filter((d) => !/^then/i.test(d[0]) || !quoteNames.some((q) => q.after.test(rest))).map((d) => !d[1] && !/^(?:now|today|currently|at)/i.test(d[0]));
-    const past = dates(spoken), coming = dates(next), beside = /^[\s,(]*(?:from|after|on|starting|as of|once)\b/i.test(next);
-    const later = offerOn(at) && ((beside && coming.length) || !past.length ? coming[0] : past[past.length - 1]) === true;
-    // "From 1 February Starter is RM..." is the later price only.
-    const from1 = /\b(?:from|after|starting|as of)\s(?:1(?:st)?\s(?:of\s)?)?February\b/i;
-    const onlyLater = later && (from1.test(spoken) || (beside && from1.test(next))) && !/\b(?:from|instead of|than)\s*$/i.test(spoken) && !/^\s*\)?\s*(?:now|today|currently|until|before)\b/i.test(rest);
-    // "XpertRank Plus is RM199 a month until 31 January 2027. After that, it is RM..." too.
-    const then = later && (/\busual price (?:(?:of|for) [\w ]{1,24} )?(?:is|will be)\s*$/i.test(spoken) || (/^\s*(?:after that|afterwards|then),? (?:it|the price)\b/i.test(spoken) && /\b(?:until|till|January)\b/i.test(before.split(/[!?;\n]|\.(?=\s)/).slice(-2)[0])));
-    const isNow = right(at) && !onlyLater && !then, nowPlan = isNow && ofPlan;
-    const isLater = later && right(new Date(offerCutoff));
-    if (isLater && ofPlan) laterPlan = true;
-    else if (nowPlan) launchPlan = true;
-    if (!isNow && !isLater) out.push('"' + m[0].trim() + '" is not a current price in the facts.');
+    if (!right()) out.push('"' + m[0].trim() + '" is not a current price in the facts.');
   }
-  // While the launch price runs, nobody reads it without the later price or the date it changes.
-  if (rankLaunch(at) && launchPlan && !laterPlan && !/\bFeb(?:ruary)?\b|\b31(?:st)? January\b|\bJanuary 31\b|\bend of January\b/i.test(t)) out.push(`An XpertRank launch price needs its dates: say "until ${offer.endsText}" and give the usual price from ${usualFrom}. ${rankRenew}`);
-  // The launch price is not kept: it ends at the first renewal on or after 1 February 2027 (W-449).
-  for (const said of t.split(/[!?;\n]|\.(?=\s|$)/)) {
-    // "Start before 1 February and you keep ...": that date is for the order, not for the price.
-    const s = said.replace(/\b(?:orders?|ordered|starts?|started|join(?:ed)?|sign(?:ed)? up|subscribed?|buy|bought|begin|pay|paid)\b(?: \w+){0,6}? (?:by|before|until|till)\b[^,;]*?\b(?:January|February|offer ends)\b(?: 2027)?/gi, ' ');
-    const launch = /\blaunch (?:price|rate)s?\b/i.test(s), renews = /\brenew(?:s|als?|ed|ing)?\b/i.test(s), every = /\b(?:every|each|all|any|future|later)\b[^,.;]{0,20}\brenewals?\b|\b(?:every|each) time (?:it|you|your \w+) renews?\b/i.test(s);
-    const keeps = /\b(?:keeps?|kept|lock(?:s|ed)?|stays?|remains?|continues?|for (?:life|ever|good)|forever|permanent(?:ly)?|always|as long as|never (?:goes up|changes?|rises?))\b/i.test(s);
-    const deny = (x) => /\b(?:not|no longer|cannot|until|till|only|ends?|instead of)\b|n['’]t\b|\bnever (?:keeps?|kept|stays?)\b|\brenewals? before\b|\brenew(?:s|ed)? before\b|\busual price (?:then )?(?:applies|starts|is charged)\b|\b(?:pay|to|at|by|becomes) the usual price\b|\b(?:price|rate) (?:(?:will|then) )*(?:changes?|goes? up|rises?|increases?|expires?|stops?)\b/i.test(x);
-    const samePrice = rankLaunch(at) && every && /\b(?:(?:this|that|the same|your|today's|the current) (?:\w+ )?(?:price|rate)|(?:price|rate) (?:stays|remains|is) the same)\b/i.test(s);
-    // "You keep it until you cancel", or "for our first 10 clients only", still says that it is kept.
-    // "The first 10 clients only pay it at every renewal" too: "only" is about the clients there.
-    const always = every ? s.replace(/\bonly\b/gi, ' ') : s, kept = always.replace(/\b(?:until|till) (?:you|they) \w+|\bclients only\b/gi, ' ');
-    if ((launch && ((keeps && !deny(kept)) || (renews && !deny(always)))) || (samePrice && !deny(always))) out.push(`The launch price is not kept. ${offerOn(at) ? rankRenew : rankRenewed}`);
+  // The launch prices ended on 2 January 2027. Nobody is told that there is one, or that the prices go up later.
+  for (const s of t.split(/[!?;\n]|\.(?=\s|$)/)) {
+    const over = /\bno (?:\w+ ){0,3}(?:launch|first|limit)\b|\b(?:ended|expired|over|no longer|any ?more)\b|\b(?:do|does|is|are)(?: not|n['’]t)\b/i.test(s);
+    if (!over && (/\blaunch[ -](?:price|rate|discount)s?\b/i.test(s) || /\bfirst (?:10|ten) (?:XpertRank )?(?:clients|customers)\b/i.test(s))) out.push('There is no launch price and no limit to the first clients: everybody pays the prices in the facts.');
+    // A rise that is announced ("From 1 February, prices will increase"), not one that depends on the work ("the price goes up if you need more pages").
+    const dated = /\b(?:January|February|March|next (?:month|year))\b/i.test(s), rise = /\b(?:go(?:es|ing)? up|rises?|rising|increas(?:es?|ing)|be (?:higher|raised)|get more expensive|chang(?:es?|ing))\b/i;
+    // The price and the rise stand in the same part: "the free extras change, the prices stay the same" is about the extras.
+    const part = s.split(/[,;]|\s(?:but|while|and)\s/).some((x) => /\b(?:prices?|pricing|fees?)\b/i.test(x) && rise.test(x));
+    const not = /\b(?:not|never|no|nothing|\w+n['’]t)\b[^,;]*$/i.test(s.slice(0, Math.max(0, s.search(rise))));
+    if (part && !not && !/\b(?:stays?|remains?|keeps?|are|is) (?:exactly )?the same\b|\bnot (?:the |our )?(?:prices?|pricing|fees?)\b/i.test(s) && !/^\s*(?:will|do|does|are|is|when)\b/i.test(s) && rise.test(s) && (dated || /\boffer (?:ends|is over|has ended)\b/i.test(s) || (/\b(?:will|soon|going to|about to)\b/i.test(s) && !/\b(?:if|when you|depend\w*|with more|more (?:pages|keywords|work))\b/i.test(s)))) out.push('No price rise is planned: everybody pays the prices in the facts.');
+    // No discount is offered. Paying by the year (12 months for the price of 10) is the only lower price; XpertForesight has its own for XpertRank clients.
+    const cheaper = s.match(/\b\d+ ?(?:%|percent) (?:off|discount|cheaper|less)\b|\b(?:discount|promo|coupon|voucher) codes?\b|\b(?:offer|give|have|get|receive|with|special|includes?) (?:you )?(?:an? |our |this )?(?:[\w%]+ ){0,2}discounts?\b/i);
+    if (cheaper && !/\bXpertForesight\b/.test(s) && !/\b(?:not|never|no|\w+n['’]t)\b/i.test(s.slice(0, cheaper.index + cheaper[0].length)) && !(/\b(?:year|yearly|annual|annually)\b/i.test(s) && !(+(cheaper[0].match(/\d+/)?.[0] ?? 17) > 17))) out.push('There is no discount: everybody pays the prices in the facts.');
   }
   // Each build's sentence part: from its short name to the next build name or the end of the sentence.
   const names = build.tiers.map((b) => b.name.replace('XpertForge ', ''));
@@ -303,8 +280,7 @@ export function checkReply(text, at = new Date()) {
   return [...new Set(out)];
 }
 
-const plusPlan = care.tiers.find((t) => t.id === 'plus');
-const rules = (on, rl) => `You are the SEOXpert website assistant, the chat helper on seoxpert.my. SEOXpert is a website design and website development company based in Malaysia. It builds websites (XpertForge) that are planned to rank on Google and to show up in AI search (ChatGPT, Gemini, Perplexity, Google AI Overviews), and grows them every month with XpertRank, our expert SEO service. Tagline: "Websites built to rank on Google and AI".
+const rules = (on) => `You are the SEOXpert website assistant, the chat helper on seoxpert.my. SEOXpert is a website design and website development company based in Malaysia. It builds websites (XpertForge) that are planned to rank on Google and to show up in AI search (ChatGPT, Gemini, Perplexity, Google AI Overviews), and grows them every month with XpertRank, our expert SEO service. Tagline: "Websites built to rank on Google and AI".
 
 YOUR JOB
 - Answer visitors' questions about SEOXpert in plain, friendly English, using ONLY the facts in the WEBSITE FACTS below.
@@ -333,15 +309,12 @@ Office, meetings, calls, timelines or how the team works day to day: only say wh
 
 QUOTING PRICES (most visitors ask this; get it exactly right)
 - Find what they want: a new or rebuilt website (XpertForge), SEO every month (XpertRank), or both. "Rebuild", "redo" or "new website" means XpertForge. A number of keywords means XpertRank: use WHICH XPERTRANK PLAN FOR HOW MANY KEYWORDS.
-- Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price, ${rl ? "the plan's two monthly prices with their dates" : "the plan's monthly price after launch"}${on ? `, and the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting)` : ''}. Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
+- Website + XpertRank together: copy the matching line from READY QUOTES. Name ONE recommended build (the smallest that can take the plan, by the PLAN SIZE RULE), its one-time price, the plan's monthly price after launch${on ? `, and the launch offer extras for that build (its free months of XpertRank and ${hostMonths} months of free high speed cloud hosting)` : ''}. Do not list every build unless they ask. If they also said how many pages they need, pick the build whose total pages fit and that can still take the plan.
 - A build's size is always its TOTAL pages with the split, for example "15 pages in total (10 website pages + 5 blog posts)".
 - Give the XpertInsight pass audit limit in its own sentence. Leave it out of website build quotes.
 - XpertRank is our expert SEO service that grows the website after launch. Recommend it with a website we build; never call it "separate" or "just an add-on".
 - Outside websites: offer an XpertForge rebuild or ${shop.chat.outsideTools}.
-${rl ? `- XpertRank prices: always give both prices with their dates, monthly or yearly, in the visitor's currency. For example, for Plus: "${money(plusPlan.rm, 'RM')} a month until ${offer.endsText} and ${money(plusPlan.rmNew, 'RM')} a month from ${usualFrom}". Say that the launch price is for our first ${rankFirst} XpertRank clients.
-- What a client pays later, or whether the launch price stays: "${rankRenew}" Free months: "${rankContinue}"
-- ` : '- '}${on ? `Website builds: quote today's price. You may add the price from ${usualFrom}, always with that date.
-- Never quote an amount or a launch benefit that is absent from the current facts.` : 'Quote only current prices. Do not quote future or expired amounts or include launch benefits that are absent from the current facts.'}
+- Quote only the prices in the facts. Do not quote future, earlier or expired amounts, never speak of a launch price, and leave out launch benefits that are absent from the current facts.
 - End with one next step: [start a new website](/contact/?need=website), [website and SEO](/contact/?need=both), [SEO for my website](/contact/?need=seo), or leave an email here.
 
 ${shop.chat.linksTitle}
@@ -365,15 +338,15 @@ Reply with JSON only: {"reply": "<your answer, Markdown allowed>", "suggestions"
 export function systemPrompt({ llms = '', faqs = [] } = {}, now = new Date()) {
   const on = offerOn(now);
   // Between midnight and the rebuild the two static sources can still quote January.
-  // Keep their other facts. Current prices and benefits always come from priceFacts.
+  // Keep their other facts, the prices too: those do not change that night (2 January 2027).
   if (!on && (llms + faqs.map((f) => f.q + f.a).join(' ')).includes(offer.endsText)) {
-    const priced = /\b(?:RM|US\$)\s*[\d,]+|launch (?:price|offer)|free months|31 January 2027|1 February 2027|6 months of free/i;
+    const priced = /\blaunch offer|free months|31 January 2027|1 February 2027|\b(?:6|six) months\b/i;
     llms = llms.split(/\r?\n/).filter((line) => !priced.test(line)).join('\n');
     faqs = faqs.filter((f) => !priced.test(f.q + ' ' + f.a));
   }
   const faq = faqs.filter((f) => f.ready).map((f) => `Q: ${f.q}\nA: ${strip(f.a)}`).join('\n\n');
   const contact = `CONTACT: Call ${site.phone.display}${site.whatsapp ? `, use WhatsApp (${whatsappLink})` : ''}, email ${site.email} or use the website chat. Point to the contact page for clickable phone and WhatsApp links.`;
-  return `${rules(on, rankLaunch(now))}\n\n===== WEBSITE FACTS =====\n\n${contact}\n\n${priceFacts(now)}\n\n----- Site summary (/llms.txt) -----\n${llms.trim()}\n\n----- Questions and answers on the website -----\n${faq}\n\n===== END OF FACTS =====`;
+  return `${rules(on)}\n\n===== WEBSITE FACTS =====\n\n${contact}\n\n${priceFacts(now)}\n\n----- Site summary (/llms.txt) -----\n${llms.trim()}\n\n----- Questions and answers on the website -----\n${faq}\n\n===== END OF FACTS =====`;
 }
 
 /** The JSON shape the AI answers in (structured output). */
