@@ -147,3 +147,6 @@
 .btable.wide table{min-width:1360px}.btable.wide :is(td,thead th){min-width:170px}.btable.wide td:last-child{min-width:240px}
 .btable.wide::after{content:"Scroll sideways to see every column →";position:sticky;left:0;display:block;padding:10px 14px;font:600 12.5px/1.2 var(--f-b);color:var(--mute);border-top:1px solid var(--line);background:#fff}
 @media (max-width:540px){.btable.wide::after{content:"Swipe sideways to see every column →"}.btable.wide :is(td,thead th){min-width:190px}.btable.notes td:last-child{min-width:300px}}
+/* the guide list: when the packages card stands alone in the last row it takes the whole row, words left and button right (2027-01-02) */
+@media (min-width:981px){.bgrid>.cta:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:1fr auto;justify-items:start;gap:10px 40px;padding:30px 34px}.bgrid>.cta:nth-child(3n+1) b{grid-area:1/2/span 3;align-self:center}}
+@media (min-width:641px) and (max-width:980px){.bgrid>.cta:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:1fr auto;justify-items:start;gap:10px 40px;padding:30px 34px}.bgrid>.cta:nth-child(odd) b{grid-area:1/2/span 3;align-self:center}}

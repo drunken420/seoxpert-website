@@ -357,3 +357,5 @@
    A link you tab to stays clear of the header, the bar under it and the chat button. */
 @media (max-width:700px){.lk-a .a-q span{white-space:normal;overflow:visible}.lk-a .a-toc summary span{white-space:normal;overflow:visible;line-height:1.15;font-size:15px}}
 .lk-a [data-guide] a{scroll-margin-top:calc(var(--head-h,70px) + 90px);scroll-margin-bottom:100px}
+/* phones: the typing mark follows the last word, also when the search takes two lines (2027-01-02) */
+@media (max-width:700px){.lk-a .a-q i{display:none}.lk-a .a-q span::after{content:"";margin-left:3px;border-right:2px solid var(--acc);animation:acaret 1.1s steps(1) infinite}}

@@ -72,3 +72,14 @@
   /* the end of the page */
   .lk .lk-more{padding-block:44px 40px}
 }
+/* wide tables on a phone (2027-01-02): two columns share the width and wrap, without a swipe; with three or more, each column is as wide as its text, up to 240px, so no row grows tall for words further right */
+@media (max-width:640px){
+  .lk .btable:has(thead :first-child:nth-last-child(2)){background:#fff}
+  .lk .btable:has(thead :first-child:nth-last-child(2)) :is(table,td,th){min-width:0}
+  .lk .btable:has(thead :first-child:nth-last-child(2)) :is(td,th):first-child{width:auto;min-width:104px;max-width:none}
+  .lk .btable:has(thead :first-child:nth-last-child(2))::after{content:none}
+}
+@media (max-width:540px){
+  .lk .btable:not(.fit,.wide):has(thead :nth-child(3)) table{width:max-content;min-width:100%}
+  .lk .btable:not(.fit,.wide):has(thead :nth-child(3)) :is(td,th):nth-child(n+2){max-width:240px}
+}

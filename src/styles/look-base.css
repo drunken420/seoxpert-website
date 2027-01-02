@@ -107,3 +107,5 @@
    Long codes (mail records) wrap inside their card. */
 @media (min-width:701px){.lk :is(.a-step,.b-step,.c-step) .wrap>:is(.a-step-t,.b-step-t,.c-step-t){flex:1 1 200px;min-width:0}.lk :is(.a-step,.b-step,.c-step) .bnote{max-width:36em}}
 .lk [data-guide] .g-b{overflow-wrap:anywhere}
+/* the sums in the budget table stay on one line (2027-01-02) */
+@media (min-width:641px){.lk .btable[aria-label^="Example Google Ads budget"] tbody th{white-space:normal}.lk .btable[aria-label^="Example Google Ads budget"] td:nth-child(3){white-space:nowrap}}
