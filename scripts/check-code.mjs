@@ -834,6 +834,95 @@ test('chat refreshes the brief at midnight even with a January copy of the site'
   assert.equal(reads, 4);
 });
 
+// 2027-01-02 (W-469): one note per enquiry for the dashboard, and nothing about a person in it.
+const live = 'https://seoxpert.my', enquiryAt = Date.parse('2027-01-05T10:00:00+08:00');
+const mailOk = async () => Response.json({ id: 'example' });
+async function enquire(t, { from = 'form', at = live, mail = mailOk, store, fields = {}, context = {} } = {}) {
+  const notes = [], mails = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(String(url), 'https://api.resend.com/emails', 'only the mail service is called');
+    mails.push(JSON.parse(options.body));
+    return mail();
+  });
+  t.mock.method(console, 'log', () => {});
+  const put = async (key, value, options) => { notes.push({ key, value, ...options }); };
+  const env = { RESEND_API_KEY: 'example', ANTHROPIC_API_KEY: 'example', ENQUIRY_KV: store === undefined ? { put } : store,
+    ASSETS: { fetch: async () => { throw Error('no facts in this test'); } } }; // the chat stops after the lead: no AI is asked
+  const headers = { origin: at, referer: at + '/contact/', 'CF-Connecting-IP': '203.0.113.' + ++nextIp };
+  const person = { name: 'Example Person', email: 'person@example.com', biz: 'Example Cafe', site: 'cafe.example', message: 'Example message', need: 'Website redesign', ...fields };
+  let body;
+  if (from === 'form') {
+    body = new FormData();
+    for (const [name, value] of Object.entries(person)) body.append(name, value);
+  } else {
+    headers['content-type'] = 'application/json';
+    body = JSON.stringify({ page: '/packages/', messages: [{ role: 'user', text: 'I want a website redesign, write to person@example.com' }], ...fields });
+  }
+  const { onRequestPost } = await import('../functions/api/' + (from === 'form' ? 'contact' : 'chat') + '.js?enquiry'); // its own copy: no facts left over from another test
+  const response = await onRequestPost({ request: new Request(at + '/api/' + from, { method: 'POST', headers, body }), env, ...context });
+  return { notes, mails, status: response.status, body: await response.json() };
+}
+
+test('an enquiry leaves one note with no personal details, which ends 150 days later', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: enquiryAt });
+  const form = await enquire(t);
+  assert.deepEqual(form.body, { ok: true });
+  assert.equal(form.mails.length, 2);
+  const chat = await enquire(t, { from: 'chat' });
+  assert.equal(chat.mails.length, 1, 'the chat was emailed to us');
+  const expiration = Date.parse('2027-06-04T10:00:00+08:00') / 1000;
+  // The whole note is compared, so anything added to it fails here.
+  for (const [notes, metadata] of [[form.notes, { at: enquiryAt, from: 'form', need: 'Website redesign' }], [chat.notes, { at: enquiryAt, from: 'chat' }]]) {
+    assert.equal(notes.length, 1);
+    const { key, ...rest } = notes[0];
+    assert.match(key, new RegExp('^enquiry:' + (9999999999999 - enquiryAt) + '-[0-9a-f]{8}$'));
+    assert.deepEqual(rest, { value: '', expiration, metadata });
+  }
+  const odd = await enquire(t, { fields: { need: 'person@example.com' } });
+  assert.equal(odd.notes[0].metadata.need, 'Not sure yet', "only the form's own choices");
+  t.mock.timers.tick(1);
+  const later = await enquire(t);
+  assert.ok(later.notes[0].key < form.notes[0].key, 'the newest note comes first');
+});
+
+test('no note without a sent mail, for a bot, for a chat already passed on, or outside seoxpert.my', async (t) => {
+  for (const from of ['form', 'chat']) {
+    for (const mail of [async () => new Response('', { status: 500 }), async () => { throw Error('offline'); }]) {
+      const failed = await enquire(t, { from, mail });
+      assert.deepEqual([failed.mails.length, failed.notes.length], [1, 0], from + ': the mail failed');
+    }
+    for (const at of ['https://example.seoxpert-site.pages.dev', 'https://seoxpert-site.pages.dev', 'http://localhost:4321', 'https://www.seoxpert.my']) {
+      const other = await enquire(t, { from, at });
+      assert.ok(other.mails.length > 0, from + ' at ' + at + ': the mail goes');
+      assert.equal(other.notes.length, 0, from + ' at ' + at);
+    }
+  }
+  const bot = await enquire(t, { fields: { sx_hold: 'x' } });
+  assert.deepEqual([bot.body, bot.mails.length, bot.notes.length], [{ ok: true }, 0, 0]);
+  const again = await enquire(t, { from: 'chat', fields: { sent: ['person@example.com'] } });
+  assert.deepEqual([again.mails.length, again.notes.length], [0, 0]);
+  const question = await enquire(t, { from: 'chat', fields: { messages: [{ role: 'user', text: 'How much is a website?' }] } });
+  assert.deepEqual([question.mails.length, question.notes.length], [0, 0]);
+});
+
+test('a missing, broken or slow store changes nothing for the visitor', async (t) => {
+  let tries = 0;
+  const stores = [null, { put: async () => { tries++; throw Error('store down'); } }, { put: () => { tries++; throw Error('store down'); } }, {}];
+  for (const from of ['form', 'chat']) {
+    const good = await enquire(t, { from });
+    assert.equal(good.notes.length, 1);
+    for (const store of stores) {
+      const bad = await enquire(t, { from, store });
+      assert.deepEqual([bad.status, bad.body, bad.mails.length], [good.status, good.body, good.mails.length], from);
+    }
+    // Cloudflare finishes the note after the answer: a store that never answers holds nobody up.
+    const waiting = [];
+    const slow = await enquire(t, { from, store: { put: () => new Promise(() => {}) }, context: { waitUntil: (work) => waiting.push(work) } });
+    assert.deepEqual([slow.status, slow.body, waiting.length], [good.status, good.body, 1], from + ': slow store');
+  }
+  assert.equal(tries, 4, 'one try each, never a second');
+});
+
 test("the chat's day is the day in Malaysia, also in a brief that is already open", async (t) => {
   const { getBrief } = await import('../functions/api/chat.js?malaysia');
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-09T15:59:00Z') }); // 23:59 on 9 January in Malaysia

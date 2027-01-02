@@ -4,10 +4,12 @@
 //   RESEND_API_KEY        required, from resend.com (the seoxpert.my domain must be verified there)
 //   TURNSTILE_SECRET_KEY  optional, turns on the Cloudflare spam check when set
 //   CONTACT_TO            optional, where messages go (default contact@seoxpert.my, forwarded to Suhen)
+//   ENQUIRY_KV            optional KV binding, live website only: one small note per enquiry (src/lib/enquiry-note.js)
 const FROM = 'SEOXpert <orders@seoxpert.my>'; // Suhen 2026-12-08: never hello@ ("i dont really like the email hello"); he picked orders@
 const TO = 'contact@seoxpert.my';
 const SITE = 'https://seoxpert.my';
 import { teamMail } from '../../src/lib/team-mail.js';
+import { enquiryNote } from '../../src/lib/enquiry-note.js';
 
 /** Our own "New enquiry" email (src/lib/team-mail.js layout): reply button, their details, their message. */
 export function enquiryMail({ name, first, email, biz, site, need, message, page }) {
@@ -45,7 +47,7 @@ function tooMany(ip) {
   return n > 6;
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameSite(request)) return json({ ok: false, error: 'origin' }, 403);
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, error: 'bad_form' }, 400); }
@@ -86,6 +88,8 @@ export async function onRequestPost({ request, env }) {
     html: enquiryMail({ name, first, email, biz, site, need, message, page: request.headers.get('referer') }),
   });
   if (!inbox.ok) return json({ ok: false, error: 'send_failed' }, 502);
+  const noted = enquiryNote({ request, env }, 'form', need);
+  if (waitUntil) waitUntil(noted); else await noted;
 
   // 2. A friendly copy to the visitor (if this one fails, the message still reached us).
   await send({
