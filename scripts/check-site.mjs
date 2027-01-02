@@ -19,8 +19,8 @@ const legalHedges = [/\bnot legal advice\b/i, /\ba lawyer can check it\b/i, /\bg
 // Suhen 2026-12-15 (card, "Yes, everywhere (Recommended)"): XpertInsight's join link is the short https://insight.seoxpert.my/join,
 // never the old /join/insight/ path (links and visible text). XpertForesight's own join links (foresight.seoxpert.my/join) stay as they are.
 const oldInsightJoin = /(?<![a-z0-9.-])insight\.seoxpert\.my\/join\/insight(?![a-z0-9-])/i;
-// Suhen 2026-12-15: "10 clients change everywhere": the XpertRank launch price is for the first 10 XpertRank clients (was 20).
-const launchSeats = [/\b(first|those) (20|twenty) (XpertRank )?(clients|places|spots|seats)\b/i, /\b20th XpertRank client\b/i];
+// One price for everybody since 2 January 2027 (Suhen: "lets increase the prices today"): no launch price, no limit to the first clients, no "from 1 February" price.
+const launchSeats = [/\blaunch prices?\b/i, /\b(first|those) (10|ten|20|twenty) (XpertRank )?(clients|places|spots|seats)\b/i, /\bfrom 1 Feb(ruary)?( 2027)?: ?(RM|US\$)/i];
 // 2026-12-14 (GPT review of the domain guide): a domain is registered to you for a set period, not owned (MYNIC Registrant Agreement clause 3.2).
 // Also catches a broken text split (e.g. buyer.domain.split(...)[1]) that would print "undefined" on a page.
 // The retired phrases only (GPT review 2026-12-14: "you own it" about content or code is fine).
@@ -457,7 +457,7 @@ for (const f of ['src', 'functions', path.join('public', 'js')]) for (const file
   const src = fs.readFileSync(full, 'utf8');
   if (oldInsightJoin.test(src) || oldInsightJoinBuilt.test(src)) fail(full, 'uses or builds the old XpertInsight join path /join/insight/; use https://insight.seoxpert.my/join');
 }
-for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of offerOld) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
+for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const re of [...offerOld, ...launchSeats]) if (re.test(fs.readFileSync(p, 'utf8'))) fail(f, `old launch offer wording ${re}`); }
 for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (fs.existsSync(p)) for (const x of editPromises(fs.readFileSync(p, 'utf8'))) fail(f, `promises an editing dashboard, CMS or login to edit: "${x.slice(0, 140)}"`); }
 
 // Keep all contact surfaces in step, including the links visitors can use without JavaScript.
@@ -575,29 +575,27 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
 // The AI chat's facts and fact check (src/lib/chat-ai.js), free to run: no AI call. The paid test with real answers is scripts/chat-eval.mjs.
 {
   const { priceFacts, checkReply, systemPrompt } = await import('../src/lib/chat-ai.js');
-  const { build, care, rankFull, money } = await import('../src/data/packages.ts');
+  const { build, care, money } = await import('../src/data/packages.ts');
   const before = new Date('2027-01-31T23:59:59.999+08:00'), after = new Date('2027-02-01T00:00:00+08:00');
   const facts = priceFacts();
   for (const t of build.tiers) {
     if (!facts.includes(t.id === 'landing' ? t.short : parseInt(t.short, 10) + ' pages in total')) fail('chat-ai.js', t.name + ': build size missing');
   }
   for (const t of care.tiers) if (!facts.includes(`${t.kw} target keywords`)) fail('chat-ai.js', `${t.name}: keywords missing from the chat facts`);
-  const bad = 'For the rebuild: RM799 (Starter, up to 5 pages), RM1,499 (Business, up to 10 pages) or RM2,499 (Growth, up to 20 pages). Pro is RM350 a month.';
+  const bad = 'For the rebuild: RM1,199 (Starter, up to 5 pages), RM1,999 (Business, up to 10 pages) or RM2,999 (Growth, up to 20 pages). Pro is RM350 a month.';
   if (checkReply(bad, before).length !== 4) fail('chat-ai.js', 'the fact check missed a wrong page count or price: ' + JSON.stringify(checkReply(bad, before)));
   const pro = care.tiers.find((t) => t.id === 'pro');
-  const quote = (dates) => `XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **${money(rankFull ? pro.rmNew : pro.rm, 'RM')}** a month (${money(rankFull ? pro.usdNew : pro.usd, 'USD')})${dates}. Starter is 7 pages in total: up to 5 website pages and 2 blog posts.`;
-  const good = quote(rankFull ? '' : ` until 31 January 2027 and ${money(pro.rmNew, 'RM')} a month from 1 February 2027`);
+  const good = `XpertForge Growth is **RM2,999** for 30 pages in total (20 website pages + 10 blog posts), then XpertRank Pro **${money(pro.rm, 'RM')}** a month (${money(pro.usd, 'USD')}). Starter is 7 pages in total: up to 5 website pages and 2 blog posts.`;
   if (checkReply(good, before).length) fail('chat-ai.js', 'the fact check flagged a correct answer: ' + JSON.stringify(checkReply(good, before)));
-  // A launch price without its dates is refused (2026-12-31): the usual price applies from the first renewal on or after 1 February (W-449).
-  if (!rankFull && checkReply(quote(''), before).length !== 1) fail('chat-ai.js', 'the fact check must catch an XpertRank launch price without its dates once: ' + JSON.stringify(checkReply(quote(''), before)));
+  if (checkReply(good.replace('RM2,999', 'RM2,499'), before).length !== 1) fail('chat-ai.js', 'the fact check must catch an ended launch price once');
   // A build size and the pass's audit limit in one answer (2026-12-25): the fact check reads every page count in a build's sentence
   // as that build's size, so "Growth has 30 pages and the XpertInsight pass audits up to 20 pages." was flagged. The chat is told to
   // give the audit limit in its own sentence, and that answer must pass, while a wrong build size beside it is still caught.
   const passRule = 'Give the XpertInsight pass audit limit in its own sentence. Leave it out of website build quotes.';
   if (!systemPrompt(before).includes(passRule)) fail('chat-ai.js', 'the chat rules must say: ' + passRule);
-  const mixed = 'XpertForge Growth is **RM2,499** for 30 pages in total (20 website pages + 10 blog posts). The XpertInsight 14-day pass is RM25 and includes a site audit of up to 20 pages.';
+  const mixed = 'XpertForge Growth is **RM2,999** for 30 pages in total (20 website pages + 10 blog posts). The XpertInsight 14-day pass is RM25 and includes a site audit of up to 20 pages.';
   if (checkReply(mixed, before).length) fail('chat-ai.js', 'the fact check flagged a correct answer with the pass audit limit in its own sentence: ' + JSON.stringify(checkReply(mixed, before)));
-  const mixedWrong = 'XpertForge Growth is **RM2,499** for 20 pages. The XpertInsight 14-day pass is RM25 and includes a site audit of up to 20 pages.';
+  const mixedWrong = 'XpertForge Growth is **RM2,999** for 20 pages. The XpertInsight 14-day pass is RM25 and includes a site audit of up to 20 pages.';
   if (checkReply(mixedWrong, before).length !== 1) fail('chat-ai.js', 'the fact check must catch a wrong build size beside the pass audit limit once: ' + JSON.stringify(checkReply(mixedWrong, before)));
   // Where the standalone tools are bought follows the one switch in src/data/tool-shop.ts (2026-12-24); the full check,
   // which also fails on any BuySERP word or link while the switch is off, is scripts/tool-links.mjs (run alone: node scripts/tool-links.mjs).
@@ -614,7 +612,6 @@ for (const f of ['llms.txt', 'chat.json']) { const p = path.join(dist, f); if (f
   for (const at of [before, after]) {
     const quote = priceFacts(at), on = at === before;
     if (quote.includes('6 months of free high speed cloud hosting') !== on ||
-        quote.includes('launch prices for the first 10 XpertRank clients only') !== (on && !rankFull) ||
         quote.includes('The launch offer has ended.') !== !on) fail('chat-ai.js', 'wrong offer terms on ' + at.toISOString());
   }
   const fsPage = path.join(dist, 'seo-tools', 'index.html');

@@ -28,26 +28,12 @@
 
   // Plan picker
   var box = document.getElementById('planpicker'), sel = { build: 1, care: 1 };
-  var quotedLaunch, renderedLaunch;
+  var quotedLaunch; // do the launch offer extras (free months, free hosting) come with an order now? Our server's answer wins over this device's clock
   function pickerPrice(button) { return button.querySelector('span[data-rm]'); }
-  function refreshPickerPrices() {
-    var live = quotedLaunch;
-    if (live === undefined) {
-      var ends = box.dataset.offerEnds;
-      live = !!ends && Date.now() < new Date(ends + 'T00:00:00+08:00').getTime() + 864e5;
-    }
-    if (live === renderedLaunch) return;
-    renderedLaunch = live;
-    all('.pkpick button[data-rm-n]', box).forEach(function (button) {
-      var launchPrice = live && (!button.dataset.kw || !!box.dataset.offerRank);
-      var label = pickerPrice(button);
-      ['rm', 'usd', 'rm-y', 'usd-y'].forEach(function (attr) {
-        var value = button.getAttribute('data-' + attr + (launchPrice ? '' : '-n'));
-        if (value) label.setAttribute('data-' + attr, value);
-      });
-      label.textContent = label.getAttribute('data-' + key() + (bill === 'year' && button.dataset.kw ? '-y' : ''));
-      button.querySelector('.pkn').hidden = !launchPrice;
-    });
+  function offerLive() {
+    if (quotedLaunch !== undefined) return quotedLaunch;
+    var ends = box.dataset.offerEnds;
+    return !!ends && Date.now() < new Date(ends + 'T00:00:00+08:00').getTime() + 864e5;
   }
   // The biggest care plan a website size can take: the same position, and the biggest website (Growth) takes every plan.
   function capFor(i) {
@@ -59,7 +45,6 @@
   function plain(h) { return h.replace(/<[^>]+>/g, ''); }
   function draw() {
     if (!box) return;
-    refreshPickerPrices();
     /* a care plan can be as big as the website, not bigger: Starter takes Basic, Business takes Basic or Plus, Growth takes any (Pro or Elite too) */
     var cap = capFor(sel.build);
     if (sel.care > cap) sel.care = cap;
@@ -69,8 +54,7 @@
     var yr = bill === 'year', per = yr ? 'a year' : 'a month';
     var bp = pickerPrice(b).dataset[k], cp = c ? pickerPrice(c).dataset[yr ? k + 'Y' : k] : '';
     sum('bn').textContent = b.dataset.name; sum('bp').innerHTML = bp;
-    var live = renderedLaunch, lt = sum('later');
-    if (lt) { lt.hidden = !live; if (live) lt.innerHTML = 'Launch prices until ' + box.dataset.offerText + '.' + (c && box.dataset.offerRank ? ' ' + box.dataset.offerRank : '') + ' From 1 February 2027: ' + b.dataset[k + 'N'] + (c && box.dataset.offerRank && c.dataset[(yr ? k + 'YN' : k + 'N')] ? ' and ' + c.dataset[(yr ? k + 'YN' : k + 'N')] + ' ' + per : '') + '.'; }
+    var live = offerLive();
     sum('cn').innerHTML = c ? c.dataset.name + (c.dataset.kw ? '<em class="pksumkw">' + c.dataset.kw + ' target keywords</em>' : '') : 'No SEO plan'; /* keywords = the main difference (Suhen 2026-11-16) */ sum('cp').innerHTML = c ? cp + ' <small>' + per + '</small>' : (cur === 'USD' ? '$0' : 'RM0');
     var rows = (live ? ['<b>Launch offer:</b> ' + (b.dataset.free || box.dataset.hosting)] : []).concat(JSON.parse(b.dataset.rows)).concat(c ? JSON.parse(c.dataset.rows) : []).concat(b.dataset.id === 'landing' ? [] : JSON.parse(box.dataset.all)).concat(c ? ['Monthly Google + AI visibility report'] : []).concat(c && yr ? ['<b>Paid yearly:</b> 2 months free'] : []);
     // How it is paid (Suhen 2026-11-20: "its a subscription not a one time payment"): the website once, XpertRank renews until cancelled.
@@ -81,11 +65,8 @@
       // The free months are always the plan named with the package (packages.ts), also when a bigger plan is chosen for after them (2026-12-29).
       var optIn = c && live && b.dataset.free;
       var gift = optIn && b.dataset.free.match(/^(\d+) months? of (XpertRank \w+)/), one = gift && gift[1] === '1';
-      // XpertRank costs what it costs on the day the client continues or starts (dashboard lib/prices.js, Suhen 2026-11-20). While the launch
-      // price runs, both prices stand here: free months and builds often end after the launch prices do (2026-12-30).
-      var np = c && live && box.dataset.offerRank && c.dataset[yr ? k + 'YN' : k + 'N'];
-      var cost = !c ? '' : np ? ' the price of that day: ' + cp + ' ' + per + ' until ' + box.dataset.offerText + ', and ' + np + ' ' + per + ' from 1 February 2027' : ' ' + cp + ' ' + per;
-      var renews = '. It renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.' + (np ? ' ' + box.dataset.offerRenew : ''); // what a launch price renews at (W-449, 2026-12-31)
+      var cost = c ? ' ' + cp + ' ' + per : '';
+      var renews = '. It renews ' + (yr ? 'yearly' : 'monthly') + ' until you cancel.';
       var subLine = !c ? '' : optIn
         ? (gift ? 'Your ' + gift[1] + ' free month' + (one ? ' is ' : 's are ') + gift[2] : 'Your free launch-offer months of XpertRank come first') + '. If you choose to continue after ' + (one ? 'it' : 'them') + ', <b>' + c.dataset.name + '</b> is charged at' + cost + renews + (box.dataset.offerRemind ? ' ' + box.dataset.offerRemind : '')
         : '<b>' + c.dataset.name + ' is a subscription</b>' + ' that starts after launch. It is charged at' + cost + renews + ' ' + tm.dataset.cancel;
@@ -112,7 +93,6 @@
     box.addEventListener('checkoutpricechange', function (event) {
       var quote = event.detail;
       quotedLaunch = quote.launch;
-      refreshPickerPrices();
       var label = pickerPrice(chosen('build'));
       label.dataset.rm = quote.MYR;
       label.dataset.usd = quote.USD;
@@ -206,8 +186,7 @@
   function showBill() { billBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === bill)); }); document.documentElement.classList.toggle('pk-yearly', bill === 'year'); }
   billBtns.forEach(function (b) { b.addEventListener('click', function () { bill = b.dataset.b; billChosen = true; showBill(); setCur(cur); }); });
   curBtns.forEach(function (b) { b.addEventListener('click', function () { setCur(b.dataset.c, true); }); });
-  // Base.astro moves every price label to the later values together. Redraw the
-  // selected term and replace the Pay label so an earlier pending quote is ignored.
+  // Base.astro takes the launch offer off the page. Redraw the plan and replace the Pay label so an earlier pending quote is ignored.
   document.addEventListener('offerend', function () {
     quotedLaunch = false;
     setCur(cur, false);

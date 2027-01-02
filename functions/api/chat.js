@@ -31,7 +31,7 @@ export async function getBrief(env, request) {
     return r;
   };
   const [llms, chat] = await Promise.all([get('/llms.txt').then((r) => r.text()), get('/chat.json').then((r) => r.json())]);
-  // Kept for an hour, and never past midnight in Malaysia: the facts begin with today's date, and the launch prices end at a midnight.
+  // Kept for an hour, and never past midnight in Malaysia: the facts begin with today's date, and the launch offer ends at a midnight.
   const now = Date.now(), day = 864e5, malaysia = 8 * 3600e3;
   brief = systemPrompt({ llms, faqs: chat.faqs }, new Date(now));
   briefUntil = Math.min(now + 3600e3, (Math.floor((now + malaysia) / day) + 1) * day - malaysia);

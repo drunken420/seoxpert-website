@@ -1,11 +1,9 @@
 import { site, phoneLink, whatsappLink } from '../config';
-import { build, care, trial, passLimits, fmt, fmtNew, offer, offerOn, rankLaunch, rankFirst, rankRenew, rankContinue, yearly, buyer, foresight, terms } from '../data/packages';
+import { build, care, trial, passLimits, fmt, offer, offerOn, rankContinue, yearly, buyer, foresight, terms } from '../data/packages';
 import { posts, postUrl } from '../data/blog';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch, never an address typed here
 const line = (t: any, unit: string) => `- ${t.name}: ${fmt(t)} (${fmt(t, 'USD')}) ${unit}. ${t.short.replace(/\.$/, '')}.`;
-// The conditions on the prices travel with them (2026-11-19 review: AI tools quote this file on its own).
-const list = (ts: any[], f: (t: any, cur?: 'RM' | 'USD') => string) => ts.map((t) => `${t.name} ${f(t)} (${f(t, 'USD')})`).join(', ');
-const on = offerOn(), rl = rankLaunch(); // rl: XpertRank launch prices still on (rankFull in packages.ts)
+const on = offerOn();
 // A short, plain summary of the site for AI tools (see llmstxt.org).
 const body = `# ${site.name}
 
@@ -32,7 +30,7 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 - Changes after launch: ${buyer.edits}
 - Ownership: ${buyer.owner}
 - Prices are in Malaysian ringgit (RM), with US dollar prices for businesses outside ${site.country}.${on ? `
-- Launch offer (websites ordered by ${offer.endsText}): ${offer.text} These are free months of XpertRank, not a free year of XpertRank. ${offer.months}${rl ? ` ${offer.rank}` : ''}` : ''}
+- Launch offer (websites ordered by ${offer.endsText}): ${offer.text} These are free months of XpertRank, not a free year of XpertRank. ${offer.months}` : ''}
 
 ## Services
 - [Website design](${site.url}/website-design/): XpertForge Starter, Business and Growth websites are planned for Google and AI search with XpertCore, our team’s AI SEO advisor, and finished by hand.
@@ -51,15 +49,14 @@ Area: based in ${site.country}, working remotely with businesses in ${site.areas
 - [Interactive website demos](${site.url}/demos/): Live examples of 3D and animation we can build into a website: a 3D product to spin, a 3D logo, weather over a page, a website on a laptop and phone, a globe with world landmarks, moving backgrounds, particle text, tilt cards, a before and after slider and animated charts.
 - [Web design and SEO packages](${site.url}/packages/): Prices for XpertForge website builds and XpertRank SEO plans, what every package includes, and a plan picker.
 
-## Website design packages (one-time price${on ? `, launch prices until ${offer.endsText}` : ''})
-${build.tiers.map((t) => line(t, 'once')).join('\n')}${on ? `
-From 1 February 2027: ${list(build.tiers, fmtNew)}.` : ''}
+## Website design packages (one-time price)
+${build.tiers.map((t) => line(t, 'once')).join('\n')}
 Starter, Business and Growth include: ${build.all.join(', ')}.
 
 ## XpertRank website maintenance and SEO plans (monthly)
-Prices for websites built by SEOXpert${rl ? ` (launch prices for the first ${rankFirst} XpertRank clients only; after them, the usual price applies, even before 1 February 2027)` : ''}. Paid yearly: 12 months for the price of ${yearly.pay}.
-${care.tiers.map((t) => line(t, 'a month')).join('\n')}${rl ? `
-From 1 February 2027, for websites built by SEOXpert: ${list(care.tiers, fmtNew)} a month. ${rankContinue} ${rankRenew}` : ''}
+Prices for websites built by SEOXpert. Paid yearly: 12 months for the price of ${yearly.pay}.
+${care.tiers.map((t) => line(t, 'a month')).join('\n')}
+${rankContinue}
 ${shop.outsideLlms}
 ${line(trial, `for ${trial.days} days`)} ${passLimits}
 Every XpertRank plan includes: ${care.all.join(', ')}.

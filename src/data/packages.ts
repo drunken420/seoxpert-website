@@ -1,76 +1,48 @@
 // Packages and prices, in one place. Every page that shows a price reads it from here.
-// Prices come from Suhen (2026-11). Never change a number here without asking.
-export interface Tier { id: string; name: string; rm: number; usd: number; /** price from 1 February 2027 (Suhen picked the moderate rise, 2026-11-12) */ rmNew: number; usdNew: number; for: string; rows: string[]; short: string; free?: string; /** why this one is worth it over the package below */ up?: string; /** what only bigger plans have, shown greyed with a lock (Suhen 2026-11-15) */ locked?: string[]; /** the smallest care plan says what every plan starts with, in the same slot (2026-11-16) */ start?: string; hot?: boolean; /** XpertRank target keywords, the main difference between the plans (Suhen 2026-11-16); keep matching lib/plans.js in xpertinsight */ kw?: number; /** how long a build usually takes (Suhen 2026-11-19, usual times, not a promise) */ time?: string }
+// Prices come from Suhen. Never change a number here without asking. The launch prices ended on 2 January 2027 (Suhen: "lets increase the
+// prices today", card answer "All: XpertRank and websites"): one price for everybody, no crossed-out price and no limit to the first clients.
+export interface Tier { id: string; name: string; rm: number; usd: number; for: string; rows: string[]; short: string; free?: string; /** why this one is worth it over the package below */ up?: string; /** what only bigger plans have, shown greyed with a lock (Suhen 2026-11-15) */ locked?: string[]; /** the smallest care plan says what every plan starts with, in the same slot (2026-11-16) */ start?: string; hot?: boolean; /** XpertRank target keywords, the main difference between the plans (Suhen 2026-11-16); keep matching lib/plans.js in xpertinsight */ kw?: number; /** how long a build usually takes (Suhen 2026-11-19, usual times, not a promise) */ time?: string }
 
 
-/** Launch offer terms (Suhen 2026-11-20; prices unchanged):
+/** Launch offer terms (Suhen 2026-11-20; kept when the prices went up on 2 January 2027: "free months and free hosting stay for orders until 31 January"):
     - free high speed cloud hosting for 6 MONTHS (was 1 year), ONLY for websites we build (never websites built elsewhere, never the Trial);
     - after those months, hosting stays free only while the client keeps a paid XpertRank plan; without one we hand the website over to the
       hosting of their choice (at their own cost) and guide them; stopping XpertRank DURING the 6 months keeps the hosting until they end;
     - free fixes after launch: 14 DAYS (was 30);
-    - the XpertRank launch price is for our FIRST 10 XpertRank clients only (and only until the offer ends); after 10 clients the later
-      price (rmNew/usdNew) applies, even before 1 February 2027 (was 20; Suhen 2026-12-15: "10 clients change everywhere");
     - the free XpertRank months with each build are unchanged, billed "option A": the free months come first, then the client chooses to
       continue (nothing is charged unless they do); we remind them 14 days and 3 days before, and on the day the free months end. */
 export const hostMonths = 6;
 export const fixDays = 14;
-export const rankFirst = 10; // a COPY of the launch seat count in xpertdashboards lib/prices.js: keep them matching (Suhen 2026-12-15, was 20)
-/** Set to true on the day our 10th XpertRank client (on a website we build) joins (Suhen 2026-11-20). From the next build, every
-    XpertRank price on the website, the plan picker, the FAQ, llms.txt, the chat facts and the Offer structured data is the later
-    price (rmNew/usdNew), even before 1 February 2027. Build prices keep their launch price until the offer ends. No price changes here. */
-export const rankFull = false;
 /** Launch offer: free months of XpertRank (Starter 1, Business 2, Growth 4; Suhen 2026-11-15) and 6 months of free hosting with every website we build, until this date (inclusive). */
 export const offer = { ends: '2027-01-31', endsText: '31 January 2027', title: 'Free months of XpertRank with Starter, Business and Growth.', text: `Every website we build gets ${hostMonths} months of free high speed cloud hosting from launch. Starter also gets 1 month of XpertRank Basic free, Business 2 months of XpertRank Basic and Growth 4 months of XpertRank Plus.`,
   /** how the free months are billed (option A, Suhen 2026-11-20) */
   months: 'Your free months of XpertRank come first. When they end, you choose whether to continue: nothing is charged unless you do. We remind you 14 days and 3 days before they end, and on the day they end.',
   /** the reminder sentence on its own (the plan picker summary) */
-  remind: 'We remind you 14 days and 3 days before your free months end, and on the day they end.',
-  /** the XpertRank launch price limit (Suhen 2026-11-15, 2026-11-20) */
-  rank: `XpertRank launch prices are for our first ${rankFirst} XpertRank clients on websites we build. After those ${rankFirst} clients, the usual price applies, even before 1 February 2027.` };
+  remind: 'We remind you 14 days and 3 days before your free months end, and on the day they end.' };
+/** When the launch offer (the free months and the free hosting, never a price) ends. */
 export const offerCutoff = Date.parse('2027-02-01T00:00:00+08:00');
 export const offerOn = (at = new Date()) => at.getTime() < offerCutoff;
-/** The first day of the usual prices, in words ("1 February 2027"), read from the cutoff. */
-export const usualFrom = new Date(offerCutoff).toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'long', year: 'numeric' });
-const renewal = (start: string) => `If you ${start} XpertRank at the launch price, the usual price applies from your first renewal on or after ${usualFrom}. A year you have paid for runs to its end first.`;
-/** What an XpertRank client who pays the launch price pays later (W-449, Suhen 2026-12-31: "The usual price from their next renewal"). It stands
-    wherever a buyer reads the launch price and may start a plan. The dashboards say the same sentence: change both together. */
-export const rankRenew = renewal('start');
-/** The same for people who already started. It stays in the terms and in the chat facts after the offer. */
-export const rankRenewed = renewal('started');
-/** After the free months. Which price is paid then is being decided (W-476), so these words are true with either answer, before and after the offer. */
-export const rankContinue = 'If you continue XpertRank after your free months, you see the price before you pay.';
-/** XpertRank launch prices still on: the offer runs AND fewer than rankFirst (10) XpertRank clients have joined (`rankFull`). Use this, never
-    offerOn(), wherever an XpertRank (care) price or its launch note is chosen. Builds keep using offerOn(). */
-export const rankLaunch = (at?: Date) => offerOn(at) && !rankFull;
-/** Is the launch price on for this tier? XpertRank tiers (the ones with target keywords) follow rankLaunch(), the rest offerOn(). */
-export const launchOn = (t: Tier, at?: Date) => (t.kw != null ? rankLaunch(at) : offerOn(at));
-/** The launch limit in few words, for search descriptions and small cards. */
-export const rankShort = (at?: Date) => (rankLaunch(at) ? ` (first ${rankFirst} clients)` : '');
-/** " (launch price for our first 10 XpertRank clients)" after an XpertRank price for websites we build, while those launch prices run (Suhen 2026-11-20). */
-export const rankNote = (many = false) => (rankLaunch() ?` (launch ${many ? 'prices' : 'price'} for our first ${rankFirst} XpertRank clients)` : '');
+/** For a client who started XpertRank at a launch price (W-449, Suhen 2026-12-31: "The usual price from their next renewal"). In the terms only. */
+export const rankRenewed = `If you started XpertRank at an earlier, lower price, the usual price applies from your first renewal on or after 1 February 2027, unless your written offer says otherwise. A year you have paid for runs to its end first.`;
+/** After the free months (W-476): everybody pays the price on this page. */
+export const rankContinue = 'If you continue XpertRank after your free months, you pay the usual price of the plan you choose, and you see it before you pay.';
 
-/** Prices: today's launch prices until the offer ends, then the new prices (both from Suhen; never change without asking).
-    A prebuilt page also carries the later prices until the first February rebuild. */
-const now = (t: Tier) => (launchOn(t) ?{ rm: t.rm, usd: t.usd } : { rm: t.rmNew, usd: t.usdNew });
 export const money = (n: number, cur: 'RM' | 'USD') => (cur === 'RM' ? 'RM' : 'US$') + n.toLocaleString('en-US'); // US$, never a bare $ (2026-11-19 review)
-export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? now(t).rm : now(t).usd, cur);
-/** The price after the launch offer, shown crossed out while the offer runs. */
-export const fmtNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? t.rmNew : t.usdNew, cur);
-export const rmNow = (t: Tier) => now(t).rm;
-export const landing: Tier = { id: 'landing', name: 'XpertForge Landing page', rm: 599, usd: 139, rmNew: 799, usdNew: 179,
+export const fmt = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money(cur === 'RM' ? t.rm : t.usd, cur);
+export const landing: Tier = { id: 'landing', name: 'XpertForge Landing page', rm: 799, usd: 179,
       for: 'For one campaign', time: 'Agreed before we start', short: '1 page with setup, Google Ads setup and 7 days of fixes',
       rows: ['<b>1 page</b>', 'Landing page setup and Google Ads setup', '<b>7 days</b> of fixes after launch'] };
 
 export const build = {
   key: 'build', label: 'XpertForge website build', unit: '', allTitle: 'Included with Starter, Business and Growth',
   all: ['Your own blog, with posts written for you', 'Highly rankable content, written for you', 'Google SEO + AI search optimisation', 'Secure by design: no database or admin login to break into while we manage it with XpertRank, HTTPS on every page', 'Full keyword research with XpertCore, with a keyword plan for you', 'WhatsApp button + contact', 'Help setting up a Google Business Profile if your business qualifies', 'Google Search Console and Analytics set up', 'A business email address on your domain, forwarded to your inbox', `${fixDays} days of free fixes after launch`, 'Live help with your setup'],
-  // Build prices raised and six extras added by Suhen 2026-11-15: RM799/1,499/2,499 now, RM1,199/1,999/2,999 from 1 Feb 2027 (Growth lowered from 3,499 by Suhen the same day). USD prices picked by Suhen 2026-11-15 (about RM4.45 to US$1, clean numbers).
-  // `up` is the "why take the next package" line on each card (Suhen 2026-11-15). It must stay true for the launch and the later prices, in RM and USD.
+  // Prices picked by Suhen 2026-11-15 (six extras added the same day), in force since 2 January 2027. USD about RM4.45 to US$1, clean numbers.
+  // `up` is the "why take the next package" line on each card (Suhen 2026-11-15). It must stay true in RM and USD.
   tiers: [
     // `time` = how long the build usually takes, counted from the day we have the client's details (Suhen 2026-11-19: "give realistic ones").
-    { id: 'starter', name: 'XpertForge Starter', rm: 799, usd: 199, rmNew: 1199, usdNew: 279, time: '1 to 2 weeks', for: 'For a first website', start: 'A complete website with six setup extras', short: '7 pages in total: up to 5 website pages and 2 blog posts', rows: ['<b>7 pages in total</b>', 'Up to <b>5</b> website pages and <b>2</b> blog posts at launch', '<b>2</b> revision rounds'], free: `1 month of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
-    { id: 'business', name: 'XpertForge Business', rm: 1499, usd: 349, rmNew: 1999, usdNew: 449, time: '1 to 2 weeks', for: 'For a growing business', hot: true, up: 'Double the pages of Starter, at a lower price per page', short: '15 pages in total: up to 10 website pages and 5 blog posts', rows: ['<b>15 pages in total</b>', 'Up to <b>10</b> website pages and <b>5</b> blog posts at launch', '<b>3</b> revision rounds'], free: `2 months of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
-    { id: 'growth', name: 'XpertForge Growth', rm: 2499, usd: 549, rmNew: 2999, usdNew: 699, time: '2 to 4 weeks', for: 'For a bigger website', up: 'Double the pages and blog posts of Business, at our lowest price per page', short: '30 pages in total: up to 20 website pages and 10 blog posts', rows: ['<b>30 pages in total</b>', 'Up to <b>20</b> website pages and <b>10</b> blog posts at launch', '<b>3</b> revision rounds'], free: `4 months of XpertRank Plus free, plus ${hostMonths} months of free high speed cloud hosting` },
+    { id: 'starter', name: 'XpertForge Starter', rm: 1199, usd: 279, time: '1 to 2 weeks', for: 'For a first website', start: 'A complete website with six setup extras', short: '7 pages in total: up to 5 website pages and 2 blog posts', rows: ['<b>7 pages in total</b>', 'Up to <b>5</b> website pages and <b>2</b> blog posts at launch', '<b>2</b> revision rounds'], free: `1 month of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
+    { id: 'business', name: 'XpertForge Business', rm: 1999, usd: 449, time: '1 to 2 weeks', for: 'For a growing business', hot: true, up: 'Double the pages of Starter, at a lower price per page', short: '15 pages in total: up to 10 website pages and 5 blog posts', rows: ['<b>15 pages in total</b>', 'Up to <b>10</b> website pages and <b>5</b> blog posts at launch', '<b>3</b> revision rounds'], free: `2 months of XpertRank Basic free, plus ${hostMonths} months of free high speed cloud hosting` },
+    { id: 'growth', name: 'XpertForge Growth', rm: 2999, usd: 699, time: '2 to 4 weeks', for: 'For a bigger website', up: 'Double the pages and blog posts of Business, at our lowest price per page', short: '30 pages in total: up to 20 website pages and 10 blog posts', rows: ['<b>30 pages in total</b>', 'Up to <b>20</b> website pages and <b>10</b> blog posts at launch', '<b>3</b> revision rounds'], free: `4 months of XpertRank Plus free, plus ${hostMonths} months of free high speed cloud hosting` },
     landing,
   ] as Tier[],
 };
@@ -127,8 +99,7 @@ buyer.steps = [
 
 /** XpertRank paid yearly: 12 months for the price of 10 (Suhen, 2026-11-11). */
 export const yearly = { pay: 10, free: 2, text: '2 months free' };
-export const fmtYear = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money((cur === 'RM' ? now(t).rm : now(t).usd) * yearly.pay, cur);
-export const fmtYearNew = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money((cur === 'RM' ? t.rmNew : t.usdNew) * yearly.pay, cur);
+export const fmtYear = (t: Tier, cur: 'RM' | 'USD' = 'RM') => money((cur === 'RM' ? t.rm : t.usd) * yearly.pay, cur);
 
 export const care = {
   key: 'care', label: 'XpertRank expert SEO, monthly', unit: 'a month', allTitle: 'In every XpertRank plan',
@@ -137,12 +108,12 @@ export const care = {
   oursTitle: 'Only for websites we build',
   ours: ['Our money-back promise, on every paid plan', 'Free high speed cloud hosting'],
   tiers: [
-    { id: 'basic', kw: 10, name: 'XpertRank Basic', rm: 99, usd: 25, rmNew: 199, usdNew: 49, for: 'Essential SEO', start: 'The full XpertRank core: dashboard, SEO blog posts, AI checks and a monthly PDF report', short: '2 on-page SEO edits (text or photos), 1 new SEO blog post a month, 10 target keywords optimised for Google and AI search (LLM) and tracked weekly, 5 AI search questions checked monthly', rows: ['<b>10</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>1</b> new SEO blog post a month, written for you', '<b>2</b> on-page SEO edits a month (text or photos)', '<b>5</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>50</b> pages weekly', 'Backlinks checked <b>every month</b>: new and lost links', 'Refresh your dashboard <b>every week</b>', '<b>XpertRadar Priority</b> keyword results in about 1 to 5 minutes'], locked: ['Competitor tracking, from Plus', 'Daily refresh and XpertRadar Live keyword results in under a minute, from Pro'] },
-    { id: 'plus', kw: 20, name: 'XpertRank Plus', rm: 199, usd: 45, rmNew: 399, usdNew: 89, for: 'Growth SEO', hot: true, up: '20 target keywords instead of 10, with double the SEO blog posts and edits of Basic', short: '4 on-page SEO edits (text or photos), 2 new SEO blog posts a month, 20 target keywords optimised for Google and AI search (LLM) and tracked weekly, 10 AI search questions checked monthly', rows: ['<b>20</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>2</b> new SEO blog posts a month, written for you', '<b>4</b> on-page SEO edits a month (text or photos)', '<b>10</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>100</b> pages weekly', 'Backlinks checked <b>every month</b>: new and lost links', 'Refresh your dashboard <b>twice a week</b>', '<b>XpertRadar Priority</b> keyword results in about 1 to 5 minutes', '<b>Competitor tracking</b> on Google page 1'], locked: ['Daily refresh and XpertRadar Live keyword results in under a minute, from Pro'] },
-    { id: 'pro', kw: 30, name: 'XpertRank Pro', rm: 349, usd: 79, rmNew: 699, usdNew: 159, for: 'Competitive SEO', up: '30 target keywords instead of 20 and double the blog posts of Plus, for less than double the price', short: '6 on-page SEO edits (text or photos), 4 new SEO blog posts a month, 30 target keywords optimised for Google and AI search (LLM) and tracked weekly, 20 AI search questions checked monthly', rows: ['<b>30</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>4</b> new SEO blog posts a month, written for you', '<b>6</b> on-page SEO edits a month (text or photos)', '<b>20</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>200</b> pages weekly', 'Backlinks checked <b>every week</b>: new and lost links', 'Refresh your dashboard <b>every day</b>', '<b>XpertRadar Live</b> keyword results in under a minute', '<b>Competitor tracking</b> on Google page 1'] },
+    { id: 'basic', kw: 10, name: 'XpertRank Basic', rm: 199, usd: 49, for: 'Essential SEO', start: 'The full XpertRank core: dashboard, SEO blog posts, AI checks and a monthly PDF report', short: '2 on-page SEO edits (text or photos), 1 new SEO blog post a month, 10 target keywords optimised for Google and AI search (LLM) and tracked weekly, 5 AI search questions checked monthly', rows: ['<b>10</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>1</b> new SEO blog post a month, written for you', '<b>2</b> on-page SEO edits a month (text or photos)', '<b>5</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>50</b> pages weekly', 'Backlinks checked <b>every month</b>: new and lost links', 'Refresh your dashboard <b>every week</b>', '<b>XpertRadar Priority</b> keyword results in about 1 to 5 minutes'], locked: ['Competitor tracking, from Plus', 'Daily refresh and XpertRadar Live keyword results in under a minute, from Pro'] },
+    { id: 'plus', kw: 20, name: 'XpertRank Plus', rm: 399, usd: 89, for: 'Growth SEO', hot: true, up: '20 target keywords instead of 10, with double the SEO blog posts and edits of Basic', short: '4 on-page SEO edits (text or photos), 2 new SEO blog posts a month, 20 target keywords optimised for Google and AI search (LLM) and tracked weekly, 10 AI search questions checked monthly', rows: ['<b>20</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>2</b> new SEO blog posts a month, written for you', '<b>4</b> on-page SEO edits a month (text or photos)', '<b>10</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>100</b> pages weekly', 'Backlinks checked <b>every month</b>: new and lost links', 'Refresh your dashboard <b>twice a week</b>', '<b>XpertRadar Priority</b> keyword results in about 1 to 5 minutes', '<b>Competitor tracking</b> on Google page 1'], locked: ['Daily refresh and XpertRadar Live keyword results in under a minute, from Pro'] },
+    { id: 'pro', kw: 30, name: 'XpertRank Pro', rm: 699, usd: 159, for: 'Competitive SEO', up: '30 target keywords instead of 20 and double the blog posts of Plus, for less than double the price', short: '6 on-page SEO edits (text or photos), 4 new SEO blog posts a month, 30 target keywords optimised for Google and AI search (LLM) and tracked weekly, 20 AI search questions checked monthly', rows: ['<b>30</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>4</b> new SEO blog posts a month, written for you', '<b>6</b> on-page SEO edits a month (text or photos)', '<b>20</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>200</b> pages weekly', 'Backlinks checked <b>every week</b>: new and lost links', 'Refresh your dashboard <b>every day</b>', '<b>XpertRadar Live</b> keyword results in under a minute', '<b>Competitor tracking</b> on Google page 1'] },
     // Competitor tracking is for Plus and up (Suhen 2026-11-15; `rivals` in the dashboard's lib/plans.js).
-    // Plan limits raised by Suhen 2026-11-15 (match lib/plans.js in xpertinsight). Care prices raised by Suhen 2026-11-15: RM99/199/349/599 now, about double from 1 Feb 2027: RM199/399/699/1,199. USD prices picked by Suhen 2026-11-15.
-    { id: 'elite', kw: 50, name: 'XpertRank Elite', rm: 599, usd: 139, rmNew: 1199, usdNew: 269, for: 'Market-leading SEO', up: '50 target keywords instead of 30 and double the blog posts of Pro, for less than double the price', short: '10 on-page SEO edits (text or photos), 8 new SEO blog posts a month, 50 target keywords optimised for Google and AI search (LLM) and tracked weekly, 30 AI search questions checked monthly', rows: ['<b>50</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>8</b> new SEO blog posts a month, written for you', '<b>10</b> on-page SEO edits a month (text or photos)', '<b>30</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>300</b> pages weekly', 'Backlinks checked <b>every week</b>: new and lost links', 'Refresh your dashboard <b>every day</b>', '<b>XpertRadar Live</b> keyword results in under a minute', '<b>Competitor tracking</b> on Google page 1'] },
+    // Plan limits raised by Suhen 2026-11-15 (match lib/plans.js in xpertinsight). Prices (RM and USD) picked by Suhen 2026-11-15, in force since 2 January 2027.
+    { id: 'elite', kw: 50, name: 'XpertRank Elite', rm: 1199, usd: 269, for: 'Market-leading SEO', up: '50 target keywords instead of 30 and double the blog posts of Pro, for less than double the price', short: '10 on-page SEO edits (text or photos), 8 new SEO blog posts a month, 50 target keywords optimised for Google and AI search (LLM) and tracked weekly, 30 AI search questions checked monthly', rows: ['<b>50</b> target keywords we optimise for Google and AI search (LLM), tracked weekly', '<b>8</b> new SEO blog posts a month, written for you', '<b>10</b> on-page SEO edits a month (text or photos)', '<b>30</b> AI search questions checked monthly (ChatGPT, Gemini and more)', 'Technical SEO audit of up to <b>300</b> pages weekly', 'Backlinks checked <b>every week</b>: new and lost links', 'Refresh your dashboard <b>every day</b>', '<b>XpertRadar Live</b> keyword results in under a minute', '<b>Competitor tracking</b> on Google page 1'] },
   ] as Tier[],
 };
 
@@ -152,7 +123,7 @@ export const passCredit = "The credit is used once, on your first paid XpertInsi
     are, because the legal pages, the payment page and the order email use them. */
 export const passLimits = 'Includes 5 Google keywords, a site audit of up to 20 pages, one refresh of your numbers and a PDF report with a watermark. AI answer tracking and backlink checks start with the XpertInsight Basic plan. Competitor tracking starts with the XpertInsight Plus plan.';
 export const trial: Tier & { days: number; product: string; duration: string } = {
-  id: 'trial', product: 'seoxpert-insight-trial', name: 'XpertInsight 14-day pass', rm: 25, usd: 5, rmNew: 25, usdNew: 5,
+  id: 'trial', product: 'seoxpert-insight-trial', name: 'XpertInsight 14-day pass', rm: 25, usd: 5,
   days: 14, duration: '14 days from when your dashboard opens', for: 'One website',
   short: 'Try XpertInsight for 14 days: RM25 (US$5) paid once for dashboard access to one website. No SEO work is included, and it does not renew. If you choose a paid XpertInsight plan, the RM25 (US$5) comes off your first payment.', rows: ['Dashboard access for one website', '14 days, paid once'],
 };
@@ -161,22 +132,14 @@ export const trial: Tier & { days: number; product: string; duration: string } =
 const monthlyLd = (rm: number) => ({ priceSpecification: { '@type': 'UnitPriceSpecification', price: rm, priceCurrency: 'MYR', billingDuration: 'P1M', unitCode: 'MON' } });
 /** Structured data: the same names and RM prices people see on the page. XpertRank plans are monthly; the Trial and builds are paid once. */
 export const offersLd = (set: typeof build | typeof care) =>
-  set.tiers.map((t) => ({ '@type': 'Offer', name: t.name, price: now(t).rm, priceCurrency: 'MYR', description: t.short + (set.key === 'care' ? rankNote() : ''),
-    ...(set.key === 'care' ? monthlyLd(now(t).rm) : {}),
-    // a launch price (it changes on 1 February 2027, as every card says) is valid until the last day of the offer (2026-11-19)
-    ...(launchOn(t) && t.rmNew !== t.rm ?{ priceValidUntil: offer.ends } : {}) }));
+  set.tiers.map((t) => ({ '@type': 'Offer', name: t.name, price: t.rm, priceCurrency: 'MYR', description: t.short,
+    ...(set.key === 'care' ? monthlyLd(t.rm) : {}) }));
 
 /** A price people SEE on a page (Suhen 2026-11-16: prices by the visitor's country). The HTML always says RM; the browser
     swaps it to USD for visitors outside Malaysia (the inline script at the end of Base.astro, country from functions/_middleware.js).
     Only for visible HTML: titles, descriptions, structured data and llms.txt keep plain RM text (fmt and friends). */
-const kinds = { now: fmt, new: fmtNew, year: fmtYear, yearNew: fmtYearNew };
-export const priceData = (t: Tier, kind: keyof typeof kinds = 'now') => {
-  const f = kinds[kind];
-  const later = kind === 'year' ? fmtYearNew : fmtNew;
-  const changes = launchOn(t) && (kind === 'now' || kind === 'year') && (t.rm !== t.rmNew || t.usd !== t.usdNew);
-  return { 'data-rm': f(t, 'RM'), 'data-usd': f(t, 'USD'),
-    ...(changes ? { 'data-rm-n': later(t, 'RM'), 'data-usd-n': later(t, 'USD') } : {}) };
-};
+const kinds = { now: fmt, year: fmtYear };
+export const priceData = (t: Tier, kind: keyof typeof kinds = 'now') => ({ 'data-rm': kinds[kind](t, 'RM'), 'data-usd': kinds[kind](t, 'USD') });
 export const px = (t: Tier, kind: keyof typeof kinds = 'now') => {
   const data = priceData(t, kind);
   return `<span ${Object.entries(data).map(([k, v]) => `${k}="${v}"`).join(' ')}>${data['data-rm']}</span>`;
@@ -194,15 +157,6 @@ export const offerHtml = (html: string, after = '') => {
 export const offerKept = `If you ordered your website by ${offer.endsText}, the launch offer you ordered with still applies: ${hostMonths} months of free high speed cloud hosting from launch and, with Starter, Business and Growth, your free months of XpertRank (${build.tiers.filter((t) => t.free).map((t) => `${t.name.replace('XpertForge ', '')} ${t.free!.match(/^\d+ months? of XpertRank \w+/)![0]}`).join(', ')}).`;
 export const hostingHtml = () => offerHtml(hostingForOffer(true), hostingForOffer(false));
 export const hostingShortHtml = () => offerHtml(hostingShort(), hostingShort(new Date(offerCutoff)));
-export const rankShortHtml = () => rankLaunch() ? offerHtml(rankShort()) : '';
-export const rankNoteHtml = (many = false) => rankLaunch() ? offerHtml(rankNote(many)) : '';
-/** The renewal sentence after an answer or note that shows the launch price. It leaves by itself when the offer ends. */
-export const rankRenewHtml = () => rankLaunch() ? offerHtml(` ${rankRenew}`) : '';
-
-/** The same in a few words, for a small card with a launch price: in brackets after the price, or as a sentence of its own. */
-const rankCard = `aunch price for our first ${rankFirst} XpertRank clients, usual price from your first renewal on or after ${usualFrom}`;
-export const rankCardHtml = () => rankLaunch() ? offerHtml(` (l${rankCard})`) : '';
-export const rankCardLine = () => rankLaunch() ? ` L${rankCard}.` : '';
 
 /** Fills {{price:<tier id>}} and {{kw:<tier id>}} in hand-written HTML (the homepage) with today's price, so prices are never typed twice.
     show = true for the visible page (prices the browser can swap to USD); false for plain text (structured data, chat). */
@@ -210,16 +164,6 @@ export const fillPrices = (html: string, show = false) =>
   html.replace(/\{\{price:(\w+)\}\}/g, (all, id) => { const t = [...build.tiers, ...care.tiers, trial].find((x) => x.id === id); if (!t) throw new Error('Unknown price ' + all); return show ? px(t) : fmt(t); })
     // {{kw:<care tier id>}} = that plan's target keywords (Suhen 2026-11-16)
     .replace(/\{\{kw:(\w+)\}\}/g, (all, id) => { const t = [...care.tiers, trial].find((x) => x.id === id); if (!t || !t.kw) throw new Error('Unknown keywords ' + all); return String(t.kw); })
-    // {{launch:rank}} = " (launch prices for our first 10 XpertRank clients, until 31 January 2027)" while those launch prices run (rankLaunch), nothing after (Suhen 2026-11-20)
-    .replace(/\{\{launch:rank\}\}/g, () => {
-      const note = rankLaunch() ? ` (launch prices for our first ${rankFirst} XpertRank clients, until ${offer.endsText})` : '';
-      return show && note ? offerHtml(note) : note;
-    })
-    // {{renew:rank}} = what the launch price renews at (W-449), gone with the offer
-    .replace(/\{\{renew:rank\}\}/g, () => (show ? rankRenewHtml() : rankLaunch() ? ` ${rankRenew}` : ''))
-    // {{launch:seo}} = " for websites we build (launch price for our first 10 XpertRank clients)", the short form for the homepage lede.
-    // "for websites we build" stays after the offer too: the lower XpertRank price is only ever for websites we build.
-    .replace(/\{\{launch:seo\}\}/g, () => ` for websites we build${show ? rankNoteHtml() : rankNote()}`)
     // {{hosting}} = the hosting terms in full, the same words as on the packages page (2026-12-26)
     .replace(/\{\{hosting\}\}/g, () => (show ? hostingHtml() : buyerHosting()))
     // {{time:<build tier id>}} = how long that build usually takes (Suhen 2026-11-19)
@@ -263,10 +207,9 @@ function fsLines(plan: FsName) {
   ];
 }
 export type FsTier = Tier & { fs: FsLimits };
-// rmNew/usdNew equal today's price: XpertForesight has no launch price.
 const fsTier = (plan: FsName, rm: number, usd: number): FsTier => {
   const r = FS_PLANS[plan], rows = fsLines(plan);
-  return { id: 'fs-' + r.short.toLowerCase(), name: plan, rm, usd, rmNew: rm, usdNew: usd, for: r.sites === 1 ? '1 website' : `Up to ${r.sites} websites`, rows, short: rows.join('. '), fs: r };
+  return { id: 'fs-' + r.short.toLowerCase(), name: plan, rm, usd, for: r.sites === 1 ? '1 website' : `Up to ${r.sites} websites`, rows, short: rows.join('. '), fs: r };
 };
 export const foresight = {
   name: 'XpertForesight',

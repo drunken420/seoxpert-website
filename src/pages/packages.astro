@@ -13,23 +13,23 @@ import PlanPicker from '../components/PlanPicker.astro';
 import AfterPay from '../components/AfterPay.astro';
 import { site } from '../config';
 import { shop } from '../data/tool-shop'; // where the standalone tools are bought: one switch
-import { build, landing, care, trial, rmNow, offersLd, fmt, px, hostMonths, offerOn, rankNoteHtml, rankShort } from '../data/packages';
+import { build, landing, care, trial, offersLd, fmt, px, hostMonths, offerOn } from '../data/packages';
 // A real table of the XpertForge builds (2026-11-18 SEO review: the "at a glance" version was only a picture, which Google and AI tools cannot read)
 const bshort = (n: string) => n.replace('XpertForge ', '');
 const num = (row: string) => (String(row || '').match(/[0-9]+/) || [''])[0];
 const brows: [string, (t: any) => string][] = [['Price', (t) => px(t)], ['Pages in total', (t) => num(t.rows[0])], ['At launch', (t) => t.rows[1].replace(/<[^>]+>/g, '').replace(/ at launch$/, '')], ['Revision rounds', (t) => t.id === 'landing' ? '—' : num(t.rows[2])], ['Fixes after launch', (t) => t.id === 'landing' ? '7 days' : '14 days'], ['Usually takes', (t) => t.time || ''], ...(offerOn() ? [['Launch offer', (t: any) => t.free || `${hostMonths} months of free high speed cloud hosting from launch`]] as [string, (t: any) => string][] : [])];
 const extraLd = [
-  { '@type': 'Product', name: trial.name, description: trial.short, offers: { '@type': 'Offer', name: trial.name, price: rmNow(trial), priceCurrency: 'MYR', url: `${site.url}/packages/#prices` } },
+  { '@type': 'Product', name: trial.name, description: trial.short, offers: { '@type': 'Offer', name: trial.name, price: trial.rm, priceCurrency: 'MYR', url: `${site.url}/packages/#prices` } },
   { '@type': 'Service', name: 'XpertForge website builds', serviceType: 'Website design', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/packages/`, offers: offersLd(build) },
   { '@type': 'Service', name: 'XpertRank monthly website maintenance', serviceType: 'Website maintenance', provider: { '@id': `${site.url}/#org` }, url: `${site.url}/website-maintenance/`, offers: offersLd(care) },
 ];
 const pf = pageFaq(['Do your web design packages include SEO?', 'How much do web design and SEO cost together?', 'What is the difference between Starter, Business and Growth?', 'Is the website price paid once or every month?', 'Is there a launch offer?', 'Is there a discount if I pay yearly?', 'Is there a money-back promise?', 'What is the difference between the XpertRank plans?', 'Is XpertRank a subscription? How do I cancel?', 'Can I try XpertInsight first?', 'How long does a website take?', 'Is the domain name included?', 'What does my website cost after the first year?', 'Can I change text or photos after launch?']);
 ---
-<Base title="Web Design and SEO Packages in Malaysia, With Prices" image={`/img/${pictures["packages"].file}.jpg`} description={`Web design and SEO packages in Malaysia: a website from ${fmt(build.tiers[0])}, paid once, plus XpertRank SEO from ${fmt(care.tiers[0])} a month${rankShort()} for websites we build. See your total.`} path="/packages/" crumb="Packages" extraLd={[...extraLd, pf.ld]}>
+<Base title="Web Design and SEO Packages in Malaysia, With Prices" image={`/img/${pictures["packages"].file}.jpg`} description={`Web design and SEO packages in Malaysia: a website from ${fmt(build.tiers[0])}, paid once, plus XpertRank SEO from ${fmt(care.tiers[0])} a month for websites we build. See your total.`} path="/packages/" crumb="Packages" extraLd={[...extraLd, pf.ld]}>
 <main id="main">
 <PageHero kicker="Packages" brand="XpertForge" art="packages" crumb="Packages" word="Packages">
   <Fragment slot="title">Web design and SEO packages in Malaysia, <em>in plain language</em>.</Fragment>
-  <Fragment slot="lede">Choose an XpertForge landing page from <Fragment set:html={px(landing)} /> or a website from <Fragment set:html={px(build.tiers[0])} />, paid once. Add XpertRank SEO for a website or landing page we build, from <Fragment set:html={px(care.tiers[0])} /> a month<Fragment set:html={rankNoteHtml()} />. XpertInsight is included with every XpertRank plan.</Fragment>
+  <Fragment slot="lede">Choose an XpertForge landing page from <Fragment set:html={px(landing)} /> or a website from <Fragment set:html={px(build.tiers[0])} />, paid once. Add XpertRank SEO for a website or landing page we build, from <Fragment set:html={px(care.tiers[0])} /> a month. XpertInsight is included with every XpertRank plan.</Fragment>
   <Fragment slot="cta"><a class="btn" href="#prices">See the packages</a><a class="btn ghost" href="#plan" data-pk-planlink>Build your plan</a></Fragment>
 </PageHero>
 
