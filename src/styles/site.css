@@ -601,7 +601,9 @@ main :where(p,li,dd,figcaption,td,small) a:where(:not([class])):hover{text-decor
 .suite .pet,.suite .stmk svg{will-change:transform}
 .suite.tint{background:radial-gradient(46% 60% at 8% 0%,rgba(176,108,255,.16),transparent 72%),linear-gradient(180deg,#f6eefd,#fbf8ff)}
 .stgrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:22px;align-items:stretch}
-.stgrp{position:relative;display:flex;flex-direction:column;border-radius:30px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(247,240,253,.66));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(176,108,255,.22),0 26px 60px rgba(74,14,120,.08)}
+.stgrp{position:relative;display:flex;flex-direction:column;border-radius:30px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(247,240,253,.66));box-shadow:inset 0 0 0 1px rgba(176,108,255,.22),0 26px 60px rgba(74,14,120,.08)}
+/* no blur (only a smooth gradient lies behind, so it showed nothing) and the panel slides in without fading: each of the two cost a stop of 60 to 90 ms at the first scroll (2 Jan 2027, measured) */
+.stgrp.rv{opacity:1}
 .stdiy{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(243,233,253,.7))}
 .sthd{display:flex;align-items:center;gap:14px;margin:2px 4px 18px}
 .sthd>div{flex:1;min-width:0}.sthd b{display:block;font:700 21px/1.2 var(--f-d);letter-spacing:-.01em;color:var(--ink)}
